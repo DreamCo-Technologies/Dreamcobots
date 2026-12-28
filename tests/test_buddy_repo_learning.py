@@ -36,8 +36,9 @@ class BuddyRepoLearningTests(unittest.TestCase):
   self.assertTrue(allowed("docs/guide.md",POLICY)); self.assertFalse(allowed("../secrets.md",POLICY))
   self.assertFalse(allowed("docs/.env",POLICY)); self.assertFalse(allowed("node_modules/pkg/index.js",POLICY))
  def test_secret_scrub(self):
-  text=scrub('token = "sk-abcdefghijklmnopqrstuvwxyz123456"')
-  self.assertIn("[REDACTED",text); self.assertNotIn("sk-abcdefghijklmnopqrstuvwxyz123456",text)
+  fake_secret = "sk-" + "abcdefghijklmnopqrstuvwxyz123456"
+  text=scrub(f'token = "{fake_secret}"')
+  self.assertIn("[REDACTED",text); self.assertNotIn(fake_secret,text)
   email=scrub("Contact person@example.com or call 608-555-1212")
   self.assertNotIn("person@example.com",email); self.assertNotIn("608-555-1212",email)
  def test_chunk_overlap(self):
@@ -55,7 +56,12 @@ class BuddyRepoLearningTests(unittest.TestCase):
    root=Path(d); data=root/"dreamco-repository.jsonl"
    data.write_text(json.dumps({"task_id":"a"*64,"text":"DreamCo repository lesson"})+"\n")
    manifest=root/"manifest.json"; sig=root/"manifest.sig"; private=root/"private.pem"; public=root/"public.pem"
-   authorize(data,manifest,sig,private,public,"a"*40,"run-123","approved reviewer")
+   authorize(data,manifest,sig,private,public,"a"*40,"run-123","ireanjordan24")
+   authorization=json.loads(manifest.read_text())
+   self.assertEqual(authorization["authorization_mechanism"],"github_protected_environment")
+   self.assertEqual(authorization["initiated_by"],"ireanjordan24")
+   self.assertTrue(authorization["approval_reference"].startswith("github-environment:buddy-training-approval:workflow-run-"))
+   self.assertEqual(authorization["datasets"][0]["approved_by"],"GitHub protected environment reviewer gate (reviewer identity not exposed to runner)")
    self.assertTrue(verify(manifest,sig,public)["verified"])
    ticket=root/"run-ticket.json"; ticket_sig=root/"run-ticket.sig"
    payload=json.loads(ticket.read_text()); payload["expires_at"]=1
@@ -82,5 +88,12 @@ class BuddyRepoLearningTests(unittest.TestCase):
    matches=search(db,"aware OR")
    self.assertTrue(matches)
    self.assertIn("guide.md",matches[0]["citation"])
+
+ def test_repository_training_workflow_never_trains_on_push_or_schedule(self):
+  workflow=(Path(__file__).resolve().parents[1]/".github"/"workflows"/"buddy-dreamco-learning.yml").read_text(encoding="utf-8")
+  train=workflow.split("\n  train:",1)[1]
+  self.assertIn("if: github.event_name == 'workflow_dispatch'",train)
+  self.assertIn("environment: buddy-training-approval",train)
+  self.assertNotIn("owner-approved-dreamco-repository-training",workflow)
 
 if __name__=="__main__": unittest.main()

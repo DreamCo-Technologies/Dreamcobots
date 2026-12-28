@@ -1,8 +1,9 @@
 import json
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
-import subprocess
+from unittest.mock import patch
 
 from tools.implementation_quality_gate import run, scan_file, changed_files, is_generated, QualityGateError
 
@@ -16,6 +17,33 @@ class QualityGateTests(unittest.TestCase):
             findings = scan_file(root, "buddy/fake.py", [])
             self.assertTrue(any(x["code"] == "explicit_not_implemented" for x in findings))
             self.assertTrue(any(x["code"] == "implementation_todo" for x in findings))
+
+
+    def test_python_string_templates_are_not_executable_placeholders(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "generator.py"
+            source.write_text(
+                "SCAFFOLD = 'raise NotImplementedError(\"owner implementation required\")'\n",
+                encoding="utf-8",
+            )
+            findings = scan_file(root, "generator.py", [])
+            self.assertFalse(
+                any(item["code"] == "explicit_not_implemented" for item in findings)
+            )
+
+    def test_python_unimplemented_raise_is_detected_structurally(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "service.py"
+            source.write_text(
+                "def execute():\n    raise NotImplementedError()\n",
+                encoding="utf-8",
+            )
+            findings = scan_file(root, "service.py", [])
+            self.assertTrue(
+                any(item["code"] == "explicit_not_implemented" for item in findings)
+            )
 
     def test_test_fixtures_are_informational_not_blocking(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -40,6 +68,20 @@ class QualityGateTests(unittest.TestCase):
             source.write_text("def adapter():\n    raise NotImplementedError()\n", encoding="utf-8")
             self.assertEqual(scan_file(root, "buddy/legacy.py", json.loads((root / "config/implementation-quality-allowlist.json").read_text())["entries"]), [])
 
+    def test_line_scoped_allowlist_only_suppresses_the_reviewed_marker(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "tools" / "fleet_runtime_audit.py"
+            source.parent.mkdir()
+            source.write_text("PLACEHOLDER = 'audit classification'\nPLACEHOLDER = 'unfinished implementation'\n", encoding="utf-8")
+            entries = [{
+                "pattern": "tools/fleet_runtime_audit.py",
+                "line": "1",
+                "reason": "The first marker is an intentional audit classification value.",
+            }]
+            findings = scan_file(root, "tools/fleet_runtime_audit.py", entries)
+            self.assertEqual([(item["line"], item["code"]) for item in findings], [(2, "explicit_placeholder_marker")])
+
     def test_changed_file_selection_uses_git_diff(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -50,9 +92,15 @@ class QualityGateTests(unittest.TestCase):
             subprocess.run(["git", "add", "a.py"], cwd=root, check=True)
             subprocess.run(["git", "commit", "-qm", "base"], cwd=root, check=True)
             subprocess.run(["git", "branch", "-M", "main"], cwd=root, check=True)
+            subprocess.run(["git", "switch", "-c", "feature"], cwd=root, check=True)
             (root / "a.py").write_text("PLACEHOLDER = True\n", encoding="utf-8")
             subprocess.run(["git", "commit", "-qam", "candidate"], cwd=root, check=True)
-            result = changed_files(root, "main")
+            outer_root = Path(__file__).resolve().parents[1]
+            with patch.dict("os.environ", {
+                "GIT_DIR": str(outer_root / ".git"),
+                "GIT_WORK_TREE": str(outer_root),
+            }):
+                result = changed_files(root, "main")
             self.assertEqual(result, {"a.py"})
 
 

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Explore Buddy's 50-mode business and next-generation interface ecosystem.">
+  <meta name="theme-color" content="#0a0e1a">
+  <title>Buddy Interface Studio · 50 Modes</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="buddy-interface-studio.css">
+</head>
+<body>
+  <div id="nav-placeholder"></div>
+  <script src="nav.js"></script>
+  <main class="bis-shell">
+    <section class="bis-hero">
+      <div class="bis-panel">
+        <span class="bis-eyebrow">Buddy Experience Engine</span>
+        <h1>50 ways to work with Buddy.</h1>
+        <p>Explore the complete business-first and next-generation interface catalog. Each mode shares one Buddy identity, memory, model-routing, permissions, and evidence architecture.</p>
+      </div>
+      <aside class="bis-panel bis-truth" aria-label="Capability status notice">
+        <strong>Honest capability status</strong>
+        <p>This is the live catalog and interface explorer. A listed mode is not automatically a connected integration or production-certified capability. The studio will show that distinction rather than simulate successful execution.</p>
+      </aside>
+    </section>
+    <section class="bis-metrics" aria-label="Catalog totals">
+      <div class="bis-metric"><strong id="bis-total">—</strong><span>Registered modes</span></div>
+      <div class="bis-metric"><strong id="bis-business">—</strong><span>Business-first</span></div>
+      <div class="bis-metric"><strong id="bis-nextgen">—</strong><span>Revolutionary</span></div>
+    </section>
+    <section class="bis-toolbar" aria-label="Filter interface modes">
+      <label class="hidden" for="bis-search">Search interface modes</label>
+      <input id="bis-search" type="search" placeholder="Search modes, capabilities, dependencies…" autocomplete="off">
+      <label class="hidden" for="bis-collection">Collection</label>
+      <select id="bis-collection">
+        <option value="all">All collections</option>
+        <option value="business_first">Business-first</option>
+        <option value="revolutionary">Revolutionary</option>
+      </select>
+      <label class="hidden" for="bis-category">Category</label>
+      <select id="bis-category"><option value="all">All categories</option></select>
+    </section>
+    <div class="bis-layout">
+      <section aria-label="Interface catalog">
+        <p id="bis-count" class="bis-status" aria-live="polite">Loading the interface registry…</p>
+        <div id="bis-grid" class="bis-grid" aria-live="polite"></div>
+      </section>
+      <aside id="bis-detail" class="bis-panel bis-detail" aria-live="polite">
+        <p>Loading the selected interface…</p>
+      </aside>
+    </div>
+    <p class="bis-footnote">GitHub Pages hosts the public catalog and local task-brief builder. Private provider calls, persistent memory, background agents, account data, and external writes require the authenticated Buddy backend and their own verification.</p>
+  </main>
+  <script src="buddy-interface-studio.js" defer></script>
+</body>
+</html>

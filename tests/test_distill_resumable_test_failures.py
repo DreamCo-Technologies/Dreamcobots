@@ -1,4 +1,6 @@
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -7,6 +9,15 @@ from tools.distill_resumable_test_failures import build_distillation, render_mar
 
 
 class ResumableFailureDistillationTests(unittest.TestCase):
+    def test_cli_runs_from_tools_path_without_external_pythonpath(self):
+        root = Path(__file__).resolve().parents[1]
+        result = subprocess.run(
+            [sys.executable, str(root / "tools" / "distill_resumable_test_failures.py"), "--help"],
+            cwd=root, capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("--artifact-root", result.stdout)
+
     def write_report(self, root, slot, report):
         folder = root / f"shard-{slot}"
         folder.mkdir(parents=True, exist_ok=True)

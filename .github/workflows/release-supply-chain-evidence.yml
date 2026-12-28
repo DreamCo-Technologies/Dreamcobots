@@ -3,12 +3,31 @@ name: Release Supply Chain Evidence
 on:
   pull_request:
     paths:
+      - "buddy/**"
+      - "buddy_os/**"
+      - "schemas/**"
+      - "contracts/**"
+      - "scripts/master_preflight_repair.py"
+      - "tests/test_model_hub*.py"
+      - ".github/workflows/code-trust-gate.yml"
+      - ".github/workflows/master-preflight-gate.yml"
+      - ".github/workflows/release-supply-chain-evidence.yml"
+      - "buddy/**"
+      - "buddy_os/**"
+      - "schemas/**"
+      - "contracts/**"
+      - "scripts/master_preflight_repair.py"
+      - "tests/test_model_hub*.py"
+      - ".github/workflows/code-trust-gate.yml"
+      - ".github/workflows/master-preflight-gate.yml"
       - "tools/validate_capability_release.py"
       - "tools/verify_capability_release_attestation.py"
       - "tests/test_verify_capability_release_attestation.py"
       - "tests/test_validate_capability_release.py"
       - "schemas/capability-release-request.schema.json"
       - "docs/CAPABILITY_RELEASE_VALIDATION.md"
+      - "tools/triage_gitleaks_findings.py"
+      - "tests/test_gitleaks_triage.py"
       - "requirements*.txt"
       - "package-lock.json"
   push:
@@ -20,6 +39,9 @@ on:
       - "tests/test_verify_capability_release_attestation.py"
       - "schemas/capability-release-request.schema.json"
       - "docs/CAPABILITY_RELEASE_VALIDATION.md"
+      - "tools/triage_gitleaks_findings.py"
+      - ".github/workflows/release-supply-chain-evidence.yml"
+      - "tests/test_gitleaks_triage.py"
       - "requirements*.txt"
       - "package-lock.json"
   workflow_dispatch:
@@ -38,21 +60,43 @@ jobs:
       - name: Test fail-closed release evidence validator
         run: |
           python -m pip install --disable-pip-version-check "cryptography>=50.0.0,<51"
-          python -m unittest tests.test_validate_capability_release tests.test_verify_capability_release_attestation -v
+          python -m unittest tests.test_validate_capability_release tests.test_verify_capability_release_attestation tests.test_gitleaks_triage -v
       - name: Install pinned secret scanner and SBOM generator
         run: |
           go install github.com/zricethezav/gitleaks/v8@v8.24.2
           go install github.com/anchore/syft/cmd/syft@v1.22.0
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - name: Scan current working tree for secrets
+        run: |
+          mkdir -p artifacts/release
+          set +e
+          gitleaks detect --source . --no-git --report-format json --report-path "$RUNNER_TEMP/gitleaks.current.raw.json" --no-banner > /dev/null 2>&1
+          current_scan_status=$?
+          set -e
+          python tools/triage_gitleaks_findings.py "$RUNNER_TEMP/gitleaks.current.raw.json" --repository-root . --redacted-report-output artifacts/release/gitleaks-current.json --triage-output artifacts/release/gitleaks-current-triage.json --scanned-commit-sha "$(git rev-parse HEAD)" --tool-version "v8.24.2"
+          rm -f "$RUNNER_TEMP/gitleaks.current.raw.json"
+          if [ "$current_scan_status" -ne 0 ]; then
+            echo "Gitleaks found current-tree credential patterns; inspect the redacted current-tree triage artifact."
+            exit "$current_scan_status"
+          fi
       - name: Scan repository history for secrets
         run: |
           mkdir -p artifacts/release
-          gitleaks detect --source . --report-format json --report-path artifacts/release/gitleaks.json --redact --no-banner
+          set +e
+          gitleaks detect --source . --report-format json --report-path "$RUNNER_TEMP/gitleaks.raw.json" --no-banner > /dev/null 2>&1
+          scan_status=$?
+          set -e
+          python tools/triage_gitleaks_findings.py "$RUNNER_TEMP/gitleaks.raw.json" --repository-root . --redacted-report-output artifacts/release/gitleaks.json --triage-output artifacts/release/gitleaks-triage.json --scanned-commit-sha "$(git rev-parse HEAD)" --tool-version "v8.24.2"
+          rm -f "$RUNNER_TEMP/gitleaks.raw.json"
+          if [ "$scan_status" -ne 0 ]; then
+            echo "Gitleaks found unresolved history findings or failed to scan; inspect the redacted triage artifact."
+            exit "$scan_status"
+          fi
       - name: Generate CycloneDX SBOM
         run: syft dir:. -o cyclonedx-json=artifacts/release/sbom.cdx.json
       - name: Validate generated supply-chain artifacts
         run: |
-          python -c "import json; from tools.validate_capability_release import validate_secret_scan, validate_sbom; validate_secret_scan(json.load(open('artifacts/release/gitleaks.json'))); validate_sbom(json.load(open('artifacts/release/sbom.cdx.json')))"
+          python -c "import json; from tools.validate_capability_release import validate_secret_scan, validate_sbom; validate_secret_scan(json.load(open('artifacts/release/gitleaks-current.json'))); validate_secret_scan(json.load(open('artifacts/release/gitleaks.json'))); validate_sbom(json.load(open('artifacts/release/sbom.cdx.json')))"
       - name: Upload release supply-chain evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

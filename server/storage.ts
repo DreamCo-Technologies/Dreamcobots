@@ -66,6 +66,39 @@ import {
 } from "@shared/schema";
 import { and, desc, eq, ne, sql, count, inArray, sum, avg } from "drizzle-orm";
 
+const buddyConversationOwnerId = (ownerId: string) => {
+  if (!/^oauth_[a-f0-9]{48}$/.test(ownerId)) {
+    throw new Error("buddy_conversation_authenticated_owner_required");
+  }
+  return ownerId;
+};
+
+export type BuddyConversationTx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+/** Set a transaction-local owner context so PostgreSQL RLS protects every private transcript query. */
+export async function withBuddyConversationOwner<T>(
+  ownerId: string,
+  operation: (tx: BuddyConversationTx) => Promise<T>,
+): Promise<T> {
+  const safeOwnerId = buddyConversationOwnerId(ownerId);
+  return db.transaction(async (tx) => {
+    // FORCE ROW LEVEL SECURITY does not constrain superusers or BYPASSRLS roles.
+    // Refuse private transcript access if the effective application role can bypass policies.
+    await tx.execute(sql`DO $$
+      BEGIN
+        IF COALESCE(
+          (SELECT rolsuper OR rolbypassrls FROM pg_roles WHERE rolname = current_user),
+          true
+        ) THEN
+          RAISE EXCEPTION 'buddy_conversation_rls_requires_non_bypass_database_role';
+        END IF;
+      END
+    $$`);
+    await tx.execute(sql`select set_config('app.owner_id', ${safeOwnerId}, true)`);
+    return operation(tx);
+  });
+}
+
 export interface IStorage {
   listBotProfiles(): Promise<BotProfile[]>;
   getBotProfileById(id: number): Promise<BotProfile | undefined>;
@@ -242,39 +275,65 @@ export class DatabaseStorage implements IStorage {
   }
 
   async listConversations(ownerId: string) {
-    return await db.select().from(conversations)
-      .where(eq(conversations.ownerId, ownerId))
-      .orderBy(desc(conversations.createdAt));
+    const safeOwnerId = buddyConversationOwnerId(ownerId);
+    return withBuddyConversationOwner(safeOwnerId, async (tx) =>
+      tx.select().from(conversations)
+        .where(eq(conversations.ownerId, safeOwnerId))
+        .orderBy(desc(conversations.createdAt)),
+    );
   }
 
   async getConversation(id: number, ownerId: string) {
-    const [conv] = await db.select().from(conversations)
-      .where(and(eq(conversations.id, id), eq(conversations.ownerId, ownerId)));
-    return conv;
+    const safeOwnerId = buddyConversationOwnerId(ownerId);
+    return withBuddyConversationOwner(safeOwnerId, async (tx) => {
+      const [conv] = await tx.select().from(conversations).where(and(
+        eq(conversations.id, id),
+        eq(conversations.ownerId, safeOwnerId),
+      ));
+      return conv;
+    });
   }
 
   async createConversation(title: string, ownerId: string) {
-    if (!ownerId.trim()) throw new Error("A verified conversation owner is required.");
-    const [conv] = await db
-      .insert(conversations)
-      .values({ title, ownerId })
-      .returning();
-    return conv;
+    const safeOwnerId = buddyConversationOwnerId(ownerId);
+    return withBuddyConversationOwner(safeOwnerId, async (tx) => {
+      const [conv] = await tx.insert(conversations)
+        .values({ title, ownerId: safeOwnerId })
+        .returning();
+      return conv;
+    });
   }
 
   async deleteConversation(id: number, ownerId: string): Promise<void> {
-    // Delete only after confirming ownership; the FK cascade removes its messages.
-    await db.delete(conversations)
-      .where(and(eq(conversations.id, id), eq(conversations.ownerId, ownerId)));
+    const safeOwnerId = buddyConversationOwnerId(ownerId);
+    await withBuddyConversationOwner(safeOwnerId, async (tx) => {
+      // Delete children explicitly under the same RLS context, then the owned parent.
+      await tx.delete(messages).where(eq(messages.conversationId, id));
+      await tx.delete(conversations).where(and(
+        eq(conversations.id, id),
+        eq(conversations.ownerId, safeOwnerId),
+      ));
+    });
   }
 
   async getMessages(conversationId: number, ownerId: string) {
-    return await db
-      .select({ id: messages.id, conversationId: messages.conversationId, role: messages.role, content: messages.content, createdAt: messages.createdAt })
-      .from(messages)
-      .innerJoin(conversations, eq(messages.conversationId, conversations.id))
-      .where(and(eq(messages.conversationId, conversationId), eq(conversations.ownerId, ownerId)))
-      .orderBy(messages.createdAt);
+    const safeOwnerId = buddyConversationOwnerId(ownerId);
+    return withBuddyConversationOwner(safeOwnerId, async (tx) =>
+      tx.select({
+        id: messages.id,
+        conversationId: messages.conversationId,
+        role: messages.role,
+        content: messages.content,
+        createdAt: messages.createdAt,
+      })
+        .from(messages)
+        .innerJoin(conversations, eq(messages.conversationId, conversations.id))
+        .where(and(
+          eq(messages.conversationId, conversationId),
+          eq(conversations.ownerId, safeOwnerId),
+        ))
+        .orderBy(messages.createdAt),
+    );
   }
 
   async createMessage(
@@ -283,15 +342,20 @@ export class DatabaseStorage implements IStorage {
     role: "user" | "assistant",
     content: string,
   ) {
-    const [ownedConversation] = await db.select({ id: conversations.id })
-      .from(conversations)
-      .where(and(eq(conversations.id, conversationId), eq(conversations.ownerId, ownerId)));
-    if (!ownedConversation) throw new Error("Conversation not found.");
-    const [msg] = await db
-      .insert(messages)
-      .values({ conversationId, role, content })
-      .returning();
-    return msg;
+    const safeOwnerId = buddyConversationOwnerId(ownerId);
+    return withBuddyConversationOwner(safeOwnerId, async (tx) => {
+      const [ownedConversation] = await tx.select({ id: conversations.id })
+        .from(conversations)
+        .where(and(
+          eq(conversations.id, conversationId),
+          eq(conversations.ownerId, safeOwnerId),
+        ));
+      if (!ownedConversation) throw new Error("Conversation not found.");
+      const [msg] = await tx.insert(messages)
+        .values({ conversationId, role, content })
+        .returning();
+      return msg;
+    });
   }
 
   async listTasks(): Promise<AutonomousTask[]> {

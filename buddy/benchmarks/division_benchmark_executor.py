@@ -170,7 +170,7 @@ def run_local_division_benchmark(plan_path:str|Path,holdout_path:str|Path,approv
     else:
         model=AutoModelForCausalLM.from_pretrained(str(weights),local_files_only=True)
     measured_parameters=sum(parameter.numel() for parameter in model.parameters())
-    if measured_parameters != 45000000 or measured_parameters != plan.get("measured_parameter_count"):
+    if measured_parameters != 45038208 or measured_parameters != plan.get("measured_parameter_count"):
         raise DivisionBenchmarkExecutionError("benchmark_model_parameter_count_must_match_45m_training_evidence")
     device="cuda" if torch.cuda.is_available() else "cpu"
     model.to(device);model.eval()

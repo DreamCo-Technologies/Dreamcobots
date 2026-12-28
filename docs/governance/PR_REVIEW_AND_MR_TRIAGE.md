@@ -2,7 +2,9 @@
 
 ## Security model
 
-The workflow uses pull_request_target so it can update a deduplicated remediation issue and one PR comment. It checks out only the pull request base commit and never checks out or executes code from the untrusted PR head. It obtains the patch through GitHub's PR diff endpoint and passes that text to the auditor.
+The workflow uses the ordinary `pull_request` event because GitHub blocks `pull_request_target` by default in public repositories unless an applicable Actions event policy explicitly allows it. The workflow checks out only the trusted default branch, never checks out or executes code from the PR head, obtains the patch through GitHub's PR diff endpoint, and passes that patch as data to the auditor.
+
+Fork PRs receive a read-only `GITHUB_TOKEN`; the comment and remediation-issue write step is restricted to same-repository PRs. No privileged secret is exposed to PR code. External actions are pinned to full commit SHAs.
 
 The auditor is intentionally patch-level. It scans added lines for credential patterns and unsupported absolute claims, flags quarantined staging paths, checks checkpoint evidence updates, and rejects moving competitor revision labels. It does not execute changed Python, shell, JavaScript, or workflow code. Isolated CI jobs must perform syntax, tests, type checks, workflow linting, dependency checks, and CodeQL.
 

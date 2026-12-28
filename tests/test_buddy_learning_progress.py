@@ -79,8 +79,8 @@ class BuddyLearningProgressTests(unittest.TestCase):
             "schema": "dreamco.model_checkpoint.v1",
             "division_id": division_id,
             "weights_sha256": digest,
-            "parameter_count": 45000000,
-            "parameter_target": 45000000,
+            "parameter_count": 45038208,
+            "parameter_target": 45038208,
             "total_steps": 25,
             "steps": 25,
             "train_bytes": 4096,
@@ -113,7 +113,7 @@ class BuddyLearningProgressTests(unittest.TestCase):
         checkpoint.write_bytes(b"checkpoint")
         checkpoint.with_suffix(".pt.json").write_text(json.dumps({
             "schema": "dreamco.model_checkpoint.v1", "division_id": 1,
-            "weights_sha256": "0" * 64, "parameter_count": 45000000, "total_steps": 1
+            "weights_sha256": "0" * 64, "parameter_count": 45038208, "total_steps": 1
         }), encoding="utf-8")
         report = self.report()
         self.assertEqual(report["verified_checkpoint_count"], 0)

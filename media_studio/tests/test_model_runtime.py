@@ -4,7 +4,7 @@ import unittest
 
 from torch import nn
 
-from core.model_runtime import MediaStudioModelRuntime
+from media_studio.core.model_runtime import MediaStudioModelRuntime
 
 
 class ModelRuntimeContractTests(unittest.TestCase):

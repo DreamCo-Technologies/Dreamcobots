@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Repository-wide implementation quality inventory and changed-code regression gate."""
 from __future__ import annotations
-import argparse, ast, fnmatch, json, re, subprocess, sys
+import argparse, ast, fnmatch, json, os, re, subprocess, sys
 from pathlib import Path
 from typing import Any
 
@@ -19,12 +19,28 @@ MEDIUM_PATTERN = re.compile(r"\b(?:TODO|FIXME|XXX)\b", re.I)
 class QualityGateError(ValueError):
     pass
 
+def _git_environment() -> dict[str, str]:
+    """Avoid accidentally running a temporary-repo check against a parent checkout."""
+    env = os.environ.copy()
+    for key in (
+        "GIT_DIR",
+        "GIT_WORK_TREE",
+        "GIT_INDEX_FILE",
+        "GIT_COMMON_DIR",
+        "GIT_PREFIX",
+        "GIT_OBJECT_DIRECTORY",
+        "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+    ):
+        env.pop(key, None)
+    return env
+
+
 def git_files(root: Path) -> list[str]:
-    result = subprocess.run(["git", "ls-files", "-z"], cwd=root, check=True, capture_output=True)
+    result = subprocess.run(["git", "ls-files", "-z"], cwd=root, check=True, capture_output=True, env=_git_environment())
     return sorted(x for x in result.stdout.decode().split("\0") if x)
 
 def changed_files(root: Path, base_ref: str) -> set[str]:
-    result = subprocess.run(["git", "diff", "--name-only", "--diff-filter=ACMR", f"{base_ref}...HEAD"], cwd=root, check=True, capture_output=True, text=True)
+    result = subprocess.run(["git", "diff", "--name-only", "--diff-filter=ACMR", f"{base_ref}...HEAD"], cwd=root, check=True, capture_output=True, text=True, env=_git_environment())
     return {x.strip() for x in result.stdout.splitlines() if x.strip()}
 
 def is_test(path: str) -> bool:
@@ -86,16 +102,42 @@ def scan_file(root: Path, relative: str, allowlist: list[dict[str, str]]) -> lis
             tree = None
         if tree:
             for node in ast.walk(tree):
+                if isinstance(node, ast.Raise) and node.exc is not None:
+                    raised = node.exc.func if isinstance(node.exc, ast.Call) else node.exc
+                    raised_name = (
+                        raised.id
+                        if isinstance(raised, ast.Name)
+                        else raised.attr
+                        if isinstance(raised, ast.Attribute)
+                        else None
+                    )
+                    if raised_name == "NotImplementedError":
+                        findings.append(
+                            {
+                                "path": relative,
+                                "line": node.lineno,
+                                "code": "explicit_not_implemented",
+                                "severity": "info" if test_file else "high",
+                                "excerpt": "raise NotImplementedError(...)",
+                            }
+                        )
                 if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and len(node.body) == 1 and isinstance(node.body[0], ast.Pass):
                     abstract = any(_decorator_name(dec) == "abstractmethod" for dec in node.decorator_list)
                     if not abstract:
                         line = node.lineno
                         findings.append({"path": relative, "line": line, "code": "pass_only_function", "severity": "high" if not test_file else "info", "excerpt": f"def {node.name}(...) contains only pass"})
     for line_no, line in enumerate(text.splitlines(), 1):
+        # HTML's standard lowercase placeholder="..." input attribute is UI
+        # hint text, not a source-code implementation placeholder.
+        scan_line = re.sub(r"\bplaceholder\s*=", "input_hint=", line)
         for pattern, code, severity in HIGH_PATTERNS:
-            if pattern.search(line):
+            # Python string templates are data, not executable raises. Real
+            # NotImplementedError raises are detected structurally via the AST.
+            if code == "explicit_not_implemented" and Path(relative).suffix.lower() == ".py":
+                continue
+            if pattern.search(scan_line):
                 findings.append({"path": relative, "line": line_no, "code": code, "severity": "info" if test_file else severity, "excerpt": line.strip()[:220]})
-        if MEDIUM_PATTERN.search(line) and not any(p.search(line) for p, _, _ in HIGH_PATTERNS):
+        if MEDIUM_PATTERN.search(scan_line) and not any(p.search(scan_line) for p, _, _ in HIGH_PATTERNS):
             findings.append({"path": relative, "line": line_no, "code": "unfinished_work_marker", "severity": "info" if test_file else "medium", "excerpt": line.strip()[:220]})
     return [item for item in findings if not allowed(relative, item["line"], item["code"], allowlist)]
 

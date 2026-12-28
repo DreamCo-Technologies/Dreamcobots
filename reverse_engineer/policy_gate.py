@@ -1,9 +1,11 @@
 """Fail-closed permission, redaction, fixture, license and similarity checks."""
+
 import re
-from dataclasses import dataclass,field
-from typing import Any
+from dataclasses import dataclass, field
+from typing import Any, ClassVar
+
 SECRET=[re.compile(r"""(?i)(api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|secret)\s*[:=]\s*['\"]?[^\s,'\";}]+"""),re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}\b"),re.compile(r"\bsk-[A-Za-z0-9_-]{20,}\b")]
-PII=[re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b",re.I),re.compile(r"\b\d{3}-\d{2}-\d{4}\b"),re.compile(r"(?<!\d)(?:\+?1[ .-]?)?\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}(?!\d)")]
+PII=[re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b",re.IGNORECASE),re.compile(r"\b\d{3}-\d{2}-\d{4}\b"),re.compile(r"(?<!\d)(?:\+?1[ .-]?)?\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}(?!\d)")]
 @dataclass
 class PolicyResult:
     allowed:bool
@@ -11,8 +13,8 @@ class PolicyResult:
     findings:list[str]=field(default_factory=list)
     reason:str=""
 class PolicyGate:
-    ALLOWED={"user_owned","public_api","open_source","user_authorized_logs","user_authorized_workflow","user_authorized_schema"}
-    PERMISSIVE_LICENSES={"MIT","Apache-2.0","BSD-2-Clause","BSD-3-Clause","ISC","0BSD"}
+    ALLOWED: ClassVar[set[str]] = {"user_owned","public_api","open_source","user_authorized_logs","user_authorized_workflow","user_authorized_schema"}
+    PERMISSIVE_LICENSES: ClassVar[set[str]] = {"MIT","Apache-2.0","BSD-2-Clause","BSD-3-Clause","ISC","0BSD"}
     def authorize_and_scrub(self,content:str,permission:dict[str,Any])->PolicyResult:
         if permission.get("authorized") is not True:return PolicyResult(False,findings=["permission_missing"],reason="Explicit owner authorization required.")
         kind=permission.get("target_kind")

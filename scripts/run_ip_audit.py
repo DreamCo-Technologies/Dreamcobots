@@ -173,10 +173,22 @@ def load_guides(root: Path) -> list[tuple[str, dict[str, Any]]]:
                 item = json.loads(raw)
             except json.JSONDecodeError as exc:
                 raise ValueError(f"invalid JSON at {path}: {exc}") from exc
+            # Curriculum catalogs (for example, track/syllabus manifests) are
+            # source metadata, not individual lesson guides. Keep them out of the
+            # guide similarity screen instead of normalizing empty fields into
+            # records with a null guide_id.
+            if (isinstance(item, dict) and not (item.get("guide_id") or item.get("id"))
+                    and isinstance(item.get("tracks"), list)
+                    and ("schema_version" in item or "division_ownership" in item)):
+                continue
             items = item if isinstance(item, list) else [item]
             if not items or any(not isinstance(guide, dict) for guide in items):
                 raise ValueError(f"guides in {path} must be a non-empty object or list of objects")
-            guides.extend((str(path), normalize_guide_record(guide)) for guide in items)
+            for guide in items:
+                normalized = normalize_guide_record(guide)
+                if not normalized.get("guide_id") or not normalized.get("title"):
+                    raise ValueError(f"guide in {path} must include a stable ID and title")
+                guides.append((str(path), normalized))
     if not guides:
         raise ValueError(f"proprietary curriculum corpus contains no guide records: {root}")
     return guides

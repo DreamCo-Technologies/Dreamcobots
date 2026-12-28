@@ -68,6 +68,63 @@ def _stable_id(track_id: str, lesson_id: str) -> int:
 
 def _rows(track: dict, data: dict, root: Path = ROOT, *, include_blueprint: bool = False) -> list[dict]:
     parser = track["parser"]
+    if parser == "autonomous_money_course":
+        from buddy.bootcamp.autonomous_money_course import AutonomousMoneyBootcampCourse
+
+        course = AutonomousMoneyBootcampCourse()
+        rows = []
+        for module in course.MODULES:
+            delegation = "\n".join(
+                f"- {actor.replace('_', ' ').title()}: {', '.join(tasks)}"
+                for actor, tasks in module.task_delegation_matrix.items()
+            )
+            legal_topics = "; ".join(module.legal_review_topics)
+            base = {
+                "category": track.get("category", "workforce_and_entrepreneurship"),
+                "content_status": "authored_review_required",
+                "learner_visible": False,
+                "review_status": "review_required",
+                "training_eligibility": "blocked_pending_rights_and_dataset_approval",
+                "rights_mode": "first_party_candidate_pending_owner_safety_and_training_review",
+                "source_url": "",
+            }
+            rows.extend([
+                {
+                    **base,
+                    "id": f"{module.course_code.lower()}-core-lesson",
+                    "title": f"{module.course_code}: {module.title}",
+                    "objective": "; ".join(module.learning_objectives),
+                    "practice": module.core_lesson_markdown + "\n\nTask delegation:\n" + delegation,
+                    "assessment": (
+                        "Teach-back questions: " + " | ".join(module.teach_back_questions)
+                        + ("\nLegal review topics: " + legal_topics if legal_topics else "")
+                    ),
+                    "benchmark": "Independent unit-economics, rights, compliance-boundary and unseen-transfer assessment.",
+                },
+                {
+                    **base,
+                    "id": f"{module.course_code.lower()}-lab",
+                    "title": f"{module.course_code}: {module.lab.lab_id}",
+                    "objective": module.lab.prompt,
+                    "practice": "Required guardrails: " + "; ".join(module.lab.required_guardrails),
+                    "assessment": "Rubric: " + "; ".join(module.lab.grading_rubric)
+                                  + "\nReference solution: " + module.lab.reference_solution,
+                    "benchmark": "Lab-specific arithmetic, safety, rights and human-approval acceptance suite.",
+                },
+            ])
+            for index, (question, answer) in enumerate(zip(
+                module.teach_back_questions, module.teach_back_reference_answers, strict=True
+            ), start=1):
+                rows.append({
+                    **base,
+                    "id": f"{module.course_code.lower()}-teach-back-{index:02d}",
+                    "title": f"{module.course_code}: teach-back {index}",
+                    "objective": question,
+                    "practice": "Answer independently before consulting the reference answer.",
+                    "assessment": answer,
+                    "benchmark": "Independent teach-back rubric with confidence calibration and unseen transfer.",
+                })
+        return rows
     if parser == "dreamco_division_specialist":
         from buddy.learning.division_curriculum_builder import build_division_curricula
         catalog = build_division_curricula(root)
@@ -276,6 +333,34 @@ def _rows(track: dict, data: dict, root: Path = ROOT, *, include_blueprint: bool
                     "content_status": "authoring_backlog",
                 })
         return rows
+    if parser == "biomed_genomics":
+        rows = []
+        for track_row in data.get("tracks", []):
+            objectives = track_row.get("objectives", [])
+            labs = track_row.get("labs", [])
+            rows.append({
+                "id": track_row["id"],
+                "title": track_row["title"],
+                "objective": "; ".join(str(value) for value in objectives),
+                "practice": "; ".join(str(value) for value in labs),
+                "assessment": str(track_row.get("assessment", "Human review required.")),
+                "benchmark": "Synthetic/reference-only biomedical sequence sandbox and independent safety assessment.",
+                "content_status": "authored_review_required",
+                "division_targets": [],
+                "masterbot_targets": [],
+                "capability_tags": ["molecular_biology", "bioinformatics", "medical_literature"],
+                "learner_visible": False,
+                "review_status": "review_required",
+                "training_eligibility": "educational_sandbox_only_no_weight_training_no_patient_data",
+                "rights_mode": "item_level_provenance_and_license_review_required",
+                "implementation_steps": [
+                    "confirm division ownership mapping",
+                    "verify each source asset license and provenance",
+                    "complete synthetic sandbox practice",
+                    "pass safety and independent holdout review",
+                ],
+            })
+        return rows
     if parser == "tolkien":
         return [
             *[{"id": row["id"], "title": row["id"].replace("-", " ").title(),
@@ -294,11 +379,30 @@ def _rows(track: dict, data: dict, root: Path = ROOT, *, include_blueprint: bool
             for row in data.get("lessons", [])
         ]
     if parser == "modules":
-        return [
-            {"id": row["id"], "title": row["title"], "objective": row["objective"],
-             "practice": row["practice"], "assessment": row["rubric"], "benchmark": row["benchmark"]}
-            for row in data.get("modules", [])
-        ]
+        rows = []
+        passthrough_fields = (
+            "category", "content_status", "division_targets", "masterbot_targets",
+            "capability_tags", "tool_tags", "agent_tags", "learning_modes",
+            "implementation_steps", "buddy_demo", "source_video_id", "video_categories",
+            "learner_visible", "review_status", "training_eligibility", "exercise_ids",
+            "project_ids", "assessment_ids", "retraining_policy_id", "source_url",
+            "guide_path", "rights_mode",
+        )
+        for row in data.get("modules", []):
+            lesson = {
+                "id": row["id"],
+                "title": row["title"],
+                "objective": row["objective"],
+                "practice": row["practice"],
+                "assessment": row["rubric"],
+                "benchmark": row["benchmark"],
+            }
+            # Generic module tracks must preserve their own governance metadata.
+            # Dropping these fields silently reverts review-gated courses to the
+            # loader's default approved/internal-practice state.
+            lesson.update({key: row[key] for key in passthrough_fields if key in row})
+            rows.append(lesson)
+        return rows
     if parser == "onet":
         rows = []
         for row in data.get("subject_inventory", []):
@@ -675,7 +779,7 @@ def load_course_lessons(root: Path = ROOT) -> list[CourseLesson]:
     seen: set[str] = set()
     resource_ids: set[int] = set()
     for track in registry.get("tracks", []):
-        data = _read(root / track["source"])
+        data = {} if track.get("parser") == "autonomous_money_course" else _read(root / track["source"])
         for row in _rows(track, data, root):
             lesson_id = str(row.get("id", "")).strip()
             title = str(row.get("title", "")).strip()

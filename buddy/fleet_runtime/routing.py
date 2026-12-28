@@ -1,11 +1,5 @@
-"""Canonical 65-MasterBot routing with 55-domain ownership safeguards.
+"""Resolve owner-approved domain routes without granting execution authority."""
 
-A structurally resolved route is not an authorization grant. The 45 core
-name matches remain pending GitHub identity attestation/owner review; ten
-supplemental domain profiles remain unassigned; twenty shared services never
-become primary domain owners. Dream3D is a proposed subportfolio, not a new
-canonical or supplemental domain.
-"""
 from __future__ import annotations
 
 import json
@@ -13,186 +7,196 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
+
 ROOT = Path(__file__).resolve().parents[2]
-MASTERBOTS = ROOT / "config" / "masterbot-65-registry.json"
-DOMAINS = ROOT / "config" / "generated" / "masterbot-55-domain-crosswalk.json"
-CHARTERS = ROOT / "config" / "supplemental-portfolio-capability-charters.json"
-TEAMMATE_CROSSWALK = ROOT / "config" / "bots" / "teammate-lane-division-crosswalk.json"
-CORE_CROSSWALK = ROOT / "config" / "generated" / "masterbot-45-domain-crosswalk.json"
+DOMAINS = ROOT / "config/generated/masterbot-55-domain-crosswalk.json"
+BOTS = ROOT / "config/masterbot-65-registry.json"
+TEAMMATES = ROOT / "config/teammate-masterbot-crosswalk.json"
 
 
-@lru_cache(maxsize=1)
-def _masterbot_index() -> dict[int, str]:
-    data = json.loads(MASTERBOTS.read_text(encoding="utf-8"))
-    return {int(row["id"]): str(row["name"]) for row in data.get("divisions", [])}
+def _load(path: Path) -> dict[str, Any]:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _key(value: Any) -> str:
+    return "".join(char.lower() for char in str(value or "") if char.isalnum())
+
+
+def _valid_owner_approval(row: dict[str, Any] | None) -> bool:
+    approval = (row or {}).get("owner_approval")
+    return bool(
+        isinstance(approval, dict)
+        and approval.get("approval_record_id")
+        and approval.get("approver_github_login")
+        and approval.get("approver_github_user_id")
+        and approval.get("repository") == "DreamCo-Technologies/Dreamcobots"
+        and approval.get("repository_permission") == "admin"
+        and approval.get("verification_method") == "authenticated_github_account_and_repository_permission_lookup"
+        and approval.get("verified_on")
+        and approval.get("cryptographic_signature") == "not_present"
+    )
 
 
 @lru_cache(maxsize=1)
 def _domain_index() -> dict[str, dict[str, Any]]:
-    data = json.loads(DOMAINS.read_text(encoding="utf-8"))
-    return {str(row["domain_name"]): row for row in data.get("domains", [])}
+    payload = _load(DOMAINS)
+    index: dict[str, dict[str, Any]] = {}
+    for row in payload.get("domains", []):
+        index[_key(row.get("domain_name"))] = row
+        index[_key(row.get("domain_id"))] = row
+    return index
 
 
 @lru_cache(maxsize=1)
-def _core_masterbot_index() -> dict[str, int]:
-    data = json.loads(CORE_CROSSWALK.read_text(encoding="utf-8"))
-    return {
-        str(row["domain_name"]): int(row["masterbot_id"])
-        for row in data.get("domains", [])
-    }
+def _masterbot_index() -> dict[int, str]:
+    payload = _load(BOTS)
+    return {int(row["id"]): str(row["name"]) for row in payload.get("divisions", [])}
 
 
 @lru_cache(maxsize=1)
-def _portfolio_index() -> dict[str, dict[str, Any]]:
-    data = json.loads(CHARTERS.read_text(encoding="utf-8"))
-    return {str(row["portfolio"]): row for row in data.get("portfolios", [])}
+def _masterbot_crosswalk_index() -> dict[int, dict[str, Any]]:
+    payload = _load(DOMAINS)
+    return {int(row["masterbot_id"]): row for row in payload.get("masterbots", [])}
 
 
 @lru_cache(maxsize=1)
 def _teammate_index() -> dict[str, dict[str, Any]]:
-    data = json.loads(TEAMMATE_CROSSWALK.read_text(encoding="utf-8"))
-    return {str(row["lane_slug"]): row for row in data.get("lanes", [])}
+    payload = _load(TEAMMATES)
+    rows = payload.get("teammates", payload if isinstance(payload, list) else [])
+    return {str(row.get("teammate_id") or row.get("name")): row for row in rows}
 
 
-def _safe_int(value: Any) -> tuple[int | None, bool]:
-    if value is None:
-        return None, False
-    if isinstance(value, bool):
-        return None, True
-    try:
-        return int(value), False
-    except (TypeError, ValueError):
-        return None, True
-
-
-def resolve_route(manifest: dict[str, Any]) -> dict[str, Any]:
-    """Resolve only structurally valid core routes; keep supplemental domains unassigned."""
-    division = str(manifest.get("division") or "")
-    source_division = str(manifest.get("source_division") or "")
-    portfolio_name = str(manifest.get("supplemental_portfolio") or source_division or division)
-    if division in {"", "UNASSIGNED"} and source_division:
-        division = source_division
-    masterbots = _masterbot_index()
-    domains = _domain_index()
-    portfolios = _portfolio_index()
-    teammates = _teammate_index()
-
-    portfolio = portfolios.get(portfolio_name) or portfolios.get(division)
-    is_supplemental_domain = bool(
-        portfolio and portfolio.get("classification") == "supplemental_domain_profile"
+def _shared_platform_ids() -> list[int]:
+    return sorted(
+        ident for ident, row in _masterbot_crosswalk_index().items()
+        if row.get("mapping_status") == "approved_shared_platform_service" and _valid_owner_approval(row)
     )
-    is_dream3d = portfolio_name == "Dream3D" or division == "Dream3D"
-    is_teammate = division == "GrokTeammates" or manifest.get("shared_workforce_group") == "GrokTeammates"
 
-    proposed_owner = None
-    shared_id = None
-    shared_route_status = "not_requested"
 
-    if is_supplemental_domain:
-        # Charter owner is a proposal only. The 55-domain crosswalk remains unresolved.
-        owner = portfolio_name
-        proposed_owner = str(portfolio.get("owner") or "") or None
-        row = domains.get(portfolio_name)
-        status = "supplemental_domain_unassigned_pending_owner_review"
-    elif is_dream3d:
-        # Dream3D is a specialist portfolio under a core owner, not a new domain.
-        owner = str((portfolio or {}).get("owner") or manifest.get("primary_domain_owner") or "")
-        proposed_owner = owner or None
-        row = domains.get(owner)
-        status = "proposed_specialist_subportfolio_route_pending_owner_review"
-    elif is_teammate:
-        teammate = teammates.get(str(manifest.get("slug") or ""))
-        if teammate:
-            owner = str(teammate.get("canonical_owner_division") or "")
-            shared_id = teammate.get("shared_masterbot_id")
-        else:
-            owner = str(manifest.get("primary_domain_owner") or "")
-        row = domains.get(owner)
-        status = "proposed_core_route_pending_github_identity_attestation" if row else "blocked_domain_not_in_canonical_crosswalk"
+def resolve_route(manifest: dict[str, Any], supplied_primary_id: int | None = None) -> dict[str, Any]:
+    """Resolve structural ownership; runtime, training, and privileged execution stay disabled."""
+    portfolio_name = str(
+        manifest.get("portfolio_name") or manifest.get("division_name") or manifest.get("division") or manifest.get("name") or ""
+    )
+    owner = str(manifest.get("primary_domain_owner") or manifest.get("owner") or portfolio_name)
+    is_dream3d = bool(manifest.get("is_dream3d") or "Dream3D" in portfolio_name)
+    domain_index = _domain_index()
+    row = domain_index.get(_key(portfolio_name))
+    is_supplemental = bool(row and row.get("mapping_status") == "approved_collaborator_mapping")
+
+    if is_supplemental:
+        approved = _valid_owner_approval(row)
+        primary_id = None
+        proposed_id = None
+        canonical_owner = None
+        proposed_owner = None
+        collaborator_ids = sorted({int(x) for x in row.get("collaborator_masterbot_ids", [])})
+        route_valid = False
+        route_status = (
+            "approved_collaborator_mapping_no_primary_domain_owner"
+            if approved else "supplemental_domain_unassigned_pending_owner_review"
+        )
     else:
-        owner = str(manifest.get("primary_domain_owner") or division)
-        row = domains.get(owner)
-        status = "proposed_core_route_pending_github_identity_attestation" if row else "blocked_domain_not_in_canonical_crosswalk"
+        row = domain_index.get(_key(owner)) or domain_index.get(_key(portfolio_name))
+        approved = bool(
+            row
+            and row.get("mapping_status") == "approved_exact_name_match"
+            and _valid_owner_approval(row)
+        )
+        primary_id = int(row["masterbot_id"]) if approved and row.get("masterbot_id") is not None else None
+        proposed_id = int(row["masterbot_id"]) if row and not approved and row.get("masterbot_id") is not None else None
+        canonical_owner = str(row["domain_name"]) if approved else None
+        proposed_owner = owner if row and not approved else None
+        collaborator_ids = []
+        route_valid = bool(approved and primary_id in _masterbot_index())
+        route_status = (
+            "owner_approved_core_route_runtime_not_verified"
+            if route_valid else "blocked_domain_not_in_canonical_crosswalk" if row is None
+            else "owner_review_required_before_domain_routing"
+        )
+        if is_dream3d and route_valid:
+            route_status = "proposed_specialist_subportfolio_route_pending_owner_review"
 
-    proposed_id = row.get("masterbot_id") if row else None
-    raw_supplied_id = manifest.get("primary_masterbot_id")
-    supplied_id, invalid_supplied_id = _safe_int(raw_supplied_id)
+    shared_id_raw = manifest.get("shared_teammate_masterbot_id")
+    shared_id = int(shared_id_raw) if shared_id_raw is not None else None
+    shared_row = _masterbot_crosswalk_index().get(shared_id) if shared_id is not None else None
+    shared_valid = bool(
+        shared_row
+        and shared_id in _shared_platform_ids()
+        and shared_row.get("mapping_status") == "approved_shared_platform_service"
+        and _valid_owner_approval(shared_row)
+    )
+    shared_status = (
+        "owner_approved_shared_service_collaboration_runtime_not_verified"
+        if shared_valid else "blocked_invalid_shared_masterbot_route" if shared_id is not None and shared_id not in _shared_platform_ids()
+        else "unapproved_or_unverified_shared_service_route" if shared_id is not None else None
+    )
 
-    if is_supplemental_domain:
-        # A proposed owner/ID must never be promoted to an actual primary route.
-        proposed_id = _core_masterbot_index().get(str(proposed_owner)) if proposed_owner else None
-        route_valid = False
-        primary_id = None
-    elif invalid_supplied_id:
-        status = "blocked_invalid_primary_masterbot_id"
-        route_valid = False
-        primary_id = None
-    elif row is None:
-        route_valid = False
-        primary_id = None
-    elif row.get("mapping_status") == "unresolved" or proposed_id is None:
-        status = "supplemental_domain_unassigned_pending_owner_review"
-        route_valid = False
-        primary_id = None
-    elif row.get("mapping_status") == "proposed_exact_name_match" and proposed_id in range(1, 46):
-        if supplied_id is not None and supplied_id != proposed_id:
-            status = "blocked_inconsistent_primary_masterbot"
+    supplied = supplied_primary_id if supplied_primary_id is not None else manifest.get("primary_masterbot_id")
+    if supplied is not None:
+        if isinstance(supplied, bool):
             route_valid = False
+            route_status = "blocked_invalid_primary_masterbot_id"
+            proposed_id = primary_id or proposed_id
             primary_id = None
-        elif masterbots.get(int(proposed_id)) != row.get("masterbot_name"):
-            status = "blocked_invalid_domain_masterbot_mapping"
-            route_valid = False
-            primary_id = None
+            canonical_owner = None
         else:
-            route_valid = True
-            primary_id = int(proposed_id)
-    else:
-        status = "blocked_invalid_domain_masterbot_mapping"
-        route_valid = False
-        primary_id = None
+            try:
+                supplied_value = int(supplied)
+            except (TypeError, ValueError):
+                route_valid = False
+                route_status = "blocked_invalid_primary_masterbot_id"
+                proposed_id = primary_id or proposed_id
+                primary_id = None
+                canonical_owner = None
+            else:
+                if primary_id is not None and supplied_value != primary_id:
+                    route_valid = False
+                    route_status = (
+                        "blocked_inconsistent_primary_masterbot"
+                        if supplied_value in _shared_platform_ids()
+                        else "supplied_masterbot_id_mismatch"
+                    )
+                    proposed_id = primary_id
+                    primary_id = None
+                    canonical_owner = None
 
-    if is_dream3d and route_valid:
-        status = "proposed_specialist_subportfolio_route_pending_owner_review"
-
-    if is_teammate:
-        shared_id, invalid_shared_id = _safe_int(shared_id if shared_id is not None else manifest.get("shared_teammate_masterbot_id"))
-        if invalid_shared_id or shared_id not in range(46, 66) or shared_id not in masterbots:
-            shared_id = None
-            shared_route_status = "blocked_invalid_shared_masterbot_route"
-        else:
-            shared_route_status = "proposed_shared_service_collaboration_pending_owner_confirmation"
-    elif manifest.get("shared_teammate_masterbot_id") is not None:
-        shared_id, invalid_shared_id = _safe_int(manifest.get("shared_teammate_masterbot_id"))
-        if invalid_shared_id or shared_id not in range(46, 66) or shared_id not in masterbots:
-            shared_id = None
-            shared_route_status = "blocked_invalid_shared_masterbot_route"
-        else:
-            shared_route_status = "proposed_shared_service_collaboration_pending_owner_confirmation"
+    collaborating_ids = list(collaborator_ids)
+    if shared_valid and shared_id is not None and shared_id not in collaborating_ids:
+        collaborating_ids.append(shared_id)
 
     return {
-        "orchestrator": "Buddy",
-        "execution_division": division or None,
-        "canonical_domain_owner": owner if route_valid else None,
+        "portfolio_name": portfolio_name,
+        "canonical_domain_owner": canonical_owner,
         "proposed_domain_owner": proposed_owner,
+        "related_primary_domain": row.get("related_primary_domain") if is_supplemental and row else None,
         "domain_id": row.get("domain_id") if row else None,
-        "primary_masterbot_id": primary_id,
-        "primary_masterbot_name": masterbots.get(primary_id) if primary_id else None,
-        "proposed_primary_masterbot_id": proposed_id if not route_valid else None,
-        "shared_teammate_masterbot_id": shared_id,
-        "shared_route_status": shared_route_status,
-        "shared_route_valid": shared_id is not None,
-        "shared_platform_masterbot_ids": list(range(46, 66)),
-        "collaborating_masterbot_ids": [shared_id] if shared_id else [],
+        "domain_name": row.get("domain_name") if row else None,
         "mapping_status": row.get("mapping_status") if row else "unresolved",
-        "route_status": status,
+        "owner_approval": row.get("owner_approval") if approved and row else None,
+        "primary_masterbot_id": primary_id,
+        "proposed_primary_masterbot_id": proposed_id,
+        "masterbot_name": _masterbot_index().get(primary_id) if primary_id is not None else None,
+        "collaborator_masterbot_ids": collaborator_ids,
+        "collaborator_mapping_approved": bool(is_supplemental and approved),
+        "collaborator_execution_enabled": False,
+        "shared_teammate_masterbot_id": shared_id if shared_valid else None,
+        "shared_owner_approval": shared_row.get("owner_approval") if shared_valid and shared_row else None,
+        "shared_route_status": shared_status,
+        "shared_route_valid": shared_valid,
+        "shared_platform_masterbot_ids": _shared_platform_ids(),
+        "collaborating_masterbot_ids": collaborating_ids,
+        "is_supplemental_domain": is_supplemental,
+        "is_dream3d": is_dream3d,
+        "route_status": route_status,
         "route_valid": route_valid,
+        "mapping_approval_required": not approved,
+        "github_identity_attestation_required": not _valid_owner_approval(row),
         "owner_approval_required": True,
-        "github_identity_attestation_required": route_valid,
+        "runtime_authorization_required": True,
+        "runtime_route_verified": False,
         "privileged_execution_enabled": False,
         "live_external_actions_enabled": False,
         "training_execution_enabled": False,
-        "supplemental_portfolio": manifest.get("supplemental_portfolio") or (portfolio.get("portfolio") if portfolio else None),
-        "shared_workforce_group": "GrokTeammates" if is_teammate else manifest.get("shared_workforce_group"),
-        "learning_route": "evidence_backed_reviewed_learning",
-        "benchmark_route": "bot_capability_and_division_holdout_benchmarks",
+        "supplied_primary_masterbot_id": supplied,
     }

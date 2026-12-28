@@ -28,6 +28,8 @@ class DivisionModelManifestTests(unittest.TestCase):
 
     def test_every_division_has_independent_model_and_training_plan(self):
         manifest = build_manifest(self.registry, self.source_text)
+        policy = json.loads((ROOT / "config" / "division-model-training-policy.json").read_text(encoding="utf-8"))
+        expected_vocab_size = policy["tokenizer"]["vocab_size"]
         for row in manifest["records"]:
             self.assertTrue(row["model_id"].startswith("dreamco/"))
             self.assertTrue(row["model_id"].endswith("-mini"))
@@ -35,11 +37,11 @@ class DivisionModelManifestTests(unittest.TestCase):
             self.assertEqual(row["tokenizer"]["mode"], "division_owned_native_byte_fallback")
             self.assertTrue(row["tokenizer"]["division_owned"])
             self.assertEqual(row["tokenizer"]["fit_split"], "train")
-            self.assertEqual(row["tokenizer"]["vocab_size"], 268)
+            self.assertEqual(row["tokenizer"]["vocab_size"], expected_vocab_size)
             self.assertFalse(row["tokenizer"]["shared_across_divisions"])
             self.assertEqual(row["tokenizer"]["status"], "SPECIFIED_NOT_TRAINED")
             self.assertEqual(row["training"]["schedule"]["planner_cron"], "*/5 * * * *")
-            self.assertIn("From-scratch native PyTorch full-weight pretraining", row["training"]["recipe"])
+            self.assertIn("From-scratch native PyTorch full-weight training", row["training"]["recipe"])
             self.assertFalse(row["training"]["weights_trained"])
             self.assertIsNone(row["training"]["checkpoint"])
             self.assertIn("private_evaluation_only_holdout", row["evaluation"]["suite"])

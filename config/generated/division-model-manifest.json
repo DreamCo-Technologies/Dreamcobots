@@ -2,9 +2,9 @@
   "schema": "dreamco.division_model_manifest.v1",
   "status": "inventory_and_lifecycle_plan_only_not_trained",
   "source_of_truth": "config/masterbot-65-registry.json",
-  "source_blob_sha": "292690d384da3920d82dd57b2d87dbe07c76a98b",
+  "source_blob_sha": "c827e35aa8c55bf8f142cc1cfcf0fbfdba5b86f5",
   "training_policy_source": "config/division-model-training-policy.json",
-  "training_policy_sha256": "a0e054b266bb15f1853f1310474daa8102e27e9ff608066e90b54f34dd1096be",
+  "training_policy_sha256": "18cac47501e29cd67154ac3cbf1c6a54deb7a253292dad5473b0182cd1e6979a",
   "division_count": 65,
   "records": [
     {
@@ -34,10 +34,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -51,8 +51,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -163,7 +163,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -195,10 +195,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -212,8 +212,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -324,7 +324,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -356,10 +356,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -373,8 +373,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -485,7 +485,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -517,10 +517,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -534,8 +534,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -646,7 +646,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -678,10 +678,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -695,8 +695,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -807,7 +807,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -839,10 +839,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -856,8 +856,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -968,7 +968,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -1000,10 +1000,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -1017,8 +1017,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -1129,7 +1129,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -1161,10 +1161,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -1178,8 +1178,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -1290,7 +1290,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -1322,10 +1322,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -1339,8 +1339,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -1451,7 +1451,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -1483,10 +1483,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -1500,8 +1500,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -1612,7 +1612,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -1644,10 +1644,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -1661,8 +1661,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -1773,7 +1773,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -1805,10 +1805,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -1822,8 +1822,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -1934,7 +1934,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -1966,10 +1966,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -1983,8 +1983,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -2095,7 +2095,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -2127,10 +2127,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -2144,8 +2144,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -2256,7 +2256,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -2288,10 +2288,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -2305,8 +2305,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -2417,7 +2417,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -2449,10 +2449,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -2466,8 +2466,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -2578,7 +2578,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -2610,10 +2610,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -2627,8 +2627,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -2739,7 +2739,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -2771,10 +2771,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -2788,8 +2788,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -2900,7 +2900,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -2932,10 +2932,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -2949,8 +2949,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -3061,7 +3061,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -3093,10 +3093,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -3110,8 +3110,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -3222,7 +3222,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -3254,10 +3254,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -3271,8 +3271,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -3383,7 +3383,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -3415,10 +3415,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -3432,8 +3432,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -3544,7 +3544,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -3576,10 +3576,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -3593,8 +3593,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -3705,7 +3705,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -3737,10 +3737,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -3754,8 +3754,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -3866,7 +3866,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -3898,10 +3898,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -3915,8 +3915,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -4027,7 +4027,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -4059,10 +4059,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -4076,8 +4076,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -4188,7 +4188,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -4220,10 +4220,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -4237,8 +4237,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -4349,7 +4349,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -4381,10 +4381,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -4398,8 +4398,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -4510,7 +4510,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -4542,10 +4542,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -4559,8 +4559,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -4671,7 +4671,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -4703,10 +4703,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -4720,8 +4720,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -4832,7 +4832,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -4864,10 +4864,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -4881,8 +4881,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -4993,7 +4993,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -5025,10 +5025,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -5042,8 +5042,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -5154,7 +5154,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -5186,10 +5186,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -5203,8 +5203,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -5315,7 +5315,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -5347,10 +5347,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -5364,8 +5364,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -5476,7 +5476,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -5508,10 +5508,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -5525,8 +5525,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -5637,7 +5637,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -5669,10 +5669,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -5686,8 +5686,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -5798,7 +5798,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -5830,10 +5830,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -5847,8 +5847,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -5959,7 +5959,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -5991,10 +5991,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -6008,8 +6008,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -6120,7 +6120,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -6152,10 +6152,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -6169,8 +6169,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -6281,7 +6281,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -6313,10 +6313,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -6330,8 +6330,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -6442,7 +6442,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -6474,10 +6474,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -6491,8 +6491,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -6603,7 +6603,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -6635,10 +6635,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -6652,8 +6652,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -6764,7 +6764,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -6796,10 +6796,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -6813,8 +6813,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -6925,7 +6925,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -6957,10 +6957,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -6974,8 +6974,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -7086,7 +7086,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -7118,10 +7118,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -7135,8 +7135,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -7247,7 +7247,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -7279,10 +7279,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -7296,8 +7296,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -7408,7 +7408,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -7440,10 +7440,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -7457,8 +7457,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -7569,7 +7569,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -7601,10 +7601,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -7618,8 +7618,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -7730,7 +7730,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -7762,10 +7762,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -7779,8 +7779,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -7891,7 +7891,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -7923,10 +7923,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -7940,8 +7940,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -8052,7 +8052,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -8084,10 +8084,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -8101,8 +8101,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -8213,7 +8213,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -8245,10 +8245,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -8262,8 +8262,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -8374,7 +8374,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -8406,10 +8406,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -8423,8 +8423,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -8535,7 +8535,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -8567,10 +8567,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -8584,8 +8584,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -8696,7 +8696,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -8728,10 +8728,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -8745,8 +8745,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -8857,7 +8857,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -8889,10 +8889,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -8906,8 +8906,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -9018,7 +9018,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -9050,10 +9050,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -9067,8 +9067,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -9179,7 +9179,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -9211,10 +9211,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -9228,8 +9228,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -9340,7 +9340,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -9372,10 +9372,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -9389,8 +9389,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -9501,7 +9501,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -9533,10 +9533,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -9550,8 +9550,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -9662,7 +9662,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -9694,10 +9694,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -9711,8 +9711,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -9823,7 +9823,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -9855,10 +9855,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -9872,8 +9872,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -9984,7 +9984,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -10016,10 +10016,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -10033,8 +10033,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -10145,7 +10145,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -10177,10 +10177,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -10194,8 +10194,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -10306,7 +10306,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
@@ -10338,10 +10338,10 @@
       "base_model_selection_status": "PENDING_LICENSE_COMPUTE_AND_BENCHMARK_REVIEW",
       "tokenizer": {
         "mode": "division_owned_native_byte_fallback",
-        "reference": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "reference": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "division_owned": true,
         "fit_split": "train",
-        "vocab_size": 268,
+        "vocab_size": 512,
         "shared_across_divisions": false,
         "status": "SPECIFIED_NOT_TRAINED",
         "tokenizer_sha256": null,
@@ -10355,8 +10355,8 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
-        "parameter_count_target": 45000000,
+        "recipe": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+        "parameter_count_target": 45038208,
         "training_scope": "all_model_parameters_full_weight",
         "adapter_only_qualifies": false,
         "checkpoint": null,
@@ -10467,7 +10467,7 @@
         "adapter_only_qualifies": false,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
-        "tokenizer_policy": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+        "tokenizer_policy": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
         "buddy_is_coordinator_not_hidden_solver": true
       },
       "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."

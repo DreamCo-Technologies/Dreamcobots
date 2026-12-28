@@ -134,6 +134,8 @@ class DatasetHubRuntimeTests(unittest.TestCase):
                 "apache-2.0","https://example.com/license","VERIFIED","model-license-review-001",
                 output_dir=root/"jobs")
             manifest = json.loads(Path(job["manifest_path"]).read_text())
+            self.assertEqual(manifest["division_model"]["target_parameter_count"], 45_038_208)
+            self.assertEqual(manifest["training_config"]["target_parameter_count"], 45_038_208)
             object_path, checked_rows = validate_job(manifest,"budget-approval-fixture")
             self.assertEqual(object_path.name,Path(card["object_path"]).name)
             self.assertEqual(len(checked_rows),2)

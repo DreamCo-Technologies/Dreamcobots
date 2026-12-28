@@ -1,0 +1,168 @@
+{
+  "schema": "dreamco.bootcamp_course.v1",
+  "course_id": "dream-ai-401",
+  "course_code": "DREAM-AI-401",
+  "title": "Frontier Teacher-to-Student Distillation & Evaluation Engineering",
+  "division_id": "19_dream_artificial_intelligence",
+  "division_slug": "19_dream_artificial_intelligence",
+  "bootcamp_lane_id": 12,
+  "bootcamp_lane_slug": "12_dream_bootcamp",
+  "target_divisions": [
+    "19_dream_artificial_intelligence",
+    "12_dream_bootcamp"
+  ],
+  "level": "advanced",
+  "status": "draft_pending_owner_rights_and_subject_matter_review",
+  "learner_visible": false,
+  "training_eligible": false,
+  "certification_enabled": false,
+  "clean_room_status": "NOT_YET_VERIFIED",
+  "ownership_class": "proposed_dreamco_original_authorship_pending_confirmation",
+  "rights_policy": "config/buddy-training-data-provenance-policy.json",
+  "rights_review": {
+    "status": "pending",
+    "required_before_publication": true,
+    "required_before_training": true,
+    "required_evidence": [
+      "owner_assignment_or_confirmation",
+      "contributor_rights_review",
+      "source_asset_level_provenance",
+      "commercial_training_permission",
+      "privacy_review",
+      "safety_review"
+    ]
+  },
+  "description": "A practical engineering course on rights-aware teacher examples, deterministic rejection sampling, preference-pair construction, temperature-scaled teacher-student distillation, and independent holdout evaluation. All examples in this package are original synthetic fixtures; that fact alone does not constitute a legal ownership or training-rights determination.",
+  "learning_outcomes": [
+    "Record teacher and synthetic-example provenance at the individual trace level.",
+    "Reject examples lacking explicit, reviewable commercial training permission.",
+    "Build chosen/rejected preference pairs only from rights-cleared examples with the same normalized prompt.",
+    "Compute a temperature-scaled KL-divergence plus hard-target cross-entropy objective with PyTorch.",
+    "Keep evaluator-only holdout data separate from training workers and require a pinned baseline.",
+    "Produce concise, auditable teach-back explanations and evidence receipts without exposing hidden chain-of-thought."
+  ],
+  "execution_roles": {
+    "human_governance": [
+      "approve rights evidence and commercial scope",
+      "set quality, privacy, safety and compute rubrics",
+      "authorize dataset and compute tickets",
+      "review independent graduation receipt"
+    ],
+    "buddy_ai": [
+      "generate original synthetic task candidates",
+      "run deterministic sandbox checks",
+      "quarantine failed or unlicensed candidates",
+      "prepare preference pairs and training manifests",
+      "produce auditable teach-back cards"
+    ],
+    "embodied_robotics": [
+      "supply simulation edge cases when a validated simulator exists",
+      "verify kinematics and safety envelopes in simulation or hardware-in-the-loop",
+      "record E-stop and latency evidence using an approved test fixture"
+    ],
+    "integration_loop": "Human approval precedes rights-sensitive ingestion and compute; Buddy prepares bounded artifacts; robot simulation/HIL evidence is independently recorded; no stage self-promotes a model."
+  },
+  "modules": [
+    {
+      "id": "M1-TEACHER-TRACE",
+      "title": "Teacher Example Design, Provenance & Rights Gate",
+      "objective": "Create structured task examples and verify the exact teacher/model/output rights evidence before any training use.",
+      "practice": "Author synthetic prompts, solution steps, expected outputs and provenance records; quarantine missing, contradictory or unsigned rights evidence.",
+      "rubric": "All accepted examples carry complete trace-level rights metadata and pass provenance review; no Boolean-only rights assertion is accepted.",
+      "benchmark": "Rights evidence schema, source identity, content hash, approval reference and quarantine regression suite.",
+      "passing_threshold": 0.95,
+      "human_role": "Approve source, rights scope and quality rubric.",
+      "buddy_role": "Generate and validate synthetic candidates; quarantine failures.",
+      "robot_role": "Provide simulator edge-case specifications only when an approved simulator is connected.",
+      "content_status": "authoring_backlog",
+      "learner_visible": false,
+      "review_status": "review_required",
+      "training_eligibility": "blocked_pending_rights_and_dataset_approval"
+    },
+    {
+      "id": "M2-REJECTION-SAMPLING",
+      "title": "Sandbox Rejection Sampling & Preference Pairs",
+      "objective": "Execute candidate answers in deterministic sandboxes and construct chosen/rejected pairs only from rights-cleared examples.",
+      "practice": "Build deterministic verifiers, inject malformed and incorrect candidates, and group passing/failing outputs by normalized prompt.",
+      "rubric": "Only rights-approved candidates reach verification; verifier exceptions fail closed; preference pairs require one verified chosen and one rights-cleared rejected answer for the same prompt.",
+      "benchmark": "Sandbox determinism, failure injection, duplicate IDs, verifier error and preference-pair provenance suite.",
+      "passing_threshold": 0.95,
+      "human_role": "Audit quarantined failures and approve the verification rubric.",
+      "buddy_role": "Execute isolated verifiers and construct provenance-linked pairs.",
+      "robot_role": "Validate physical traces in a simulator; hardware checks remain unavailable until an approved HIL adapter exists.",
+      "content_status": "authoring_backlog",
+      "learner_visible": false,
+      "review_status": "review_required",
+      "training_eligibility": "blocked_pending_rights_and_dataset_approval"
+    },
+    {
+      "id": "M3-LOGIT-DISTILL",
+      "title": "Temperature-Scaled Knowledge Distillation",
+      "objective": "Combine teacher soft-target KL divergence with hard-target cross entropy while measuring compute and regression.",
+      "practice": "Use PyTorch tensors to compute T-squared-scaled KL divergence plus cross entropy, validate gradients and record the training configuration.",
+      "rubric": "Finite matching logits, valid targets, nonzero student gradients and reproducible configuration are required; loss computation alone is not evidence that model weights were trained.",
+      "benchmark": "Numerical loss, gradient-flow, invalid-shape, non-finite tensor and training-evidence contract tests.",
+      "passing_threshold": 0.9,
+      "human_role": "Set compute caps and approve a specific training ticket.",
+      "buddy_role": "Prepare the bounded training job and immutable evidence manifest.",
+      "robot_role": "Measure quantized ONNX/GGUF latency only through separately validated edge-runtime adapters.",
+      "content_status": "authoring_backlog",
+      "learner_visible": false,
+      "review_status": "review_required",
+      "training_eligibility": "blocked_pending_rights_and_dataset_approval"
+    },
+    {
+      "id": "M4-HOLDOUT-TEACHBACK",
+      "title": "Independent Holdout Exam & Teach-Back",
+      "objective": "Evaluate against a sealed evaluator-only holdout, compare against a pinned baseline and produce an auditable explanation.",
+      "practice": "Verify exact prompt-hash disjointness, unique holdout records, evaluator authorization, minimum sample size and baseline improvement.",
+      "rubric": "The holdout must be non-empty, separately authorized, evaluator-only, above the configured pass threshold and strictly better than the pinned baseline; semantic leakage checks and independent review are still required for graduation.",
+      "benchmark": "Holdout authorization, contamination, duplicate, baseline, threshold and teach-back evidence suite.",
+      "passing_threshold": 0.92,
+      "human_role": "Review graduation evidence and approve any promotion separately.",
+      "buddy_role": "Submit model predictions to the evaluator and generate a concise teach-back card.",
+      "robot_role": "Run HIL drills only when signed hardware test authorization and safety fixtures are present.",
+      "content_status": "authoring_backlog",
+      "learner_visible": false,
+      "review_status": "review_required",
+      "training_eligibility": "blocked_pending_rights_and_dataset_approval"
+    }
+  ],
+  "graduation_policy": {
+    "reading_is_not_mastery": true,
+    "training_run_is_not_graduation": true,
+    "require_independent_evaluation": true,
+    "require_pinned_baseline": true,
+    "require_holdout_minimum_sample": true,
+    "require_semantic_leakage_audit": true,
+    "require_regression_pass": true,
+    "require_safety_and_privacy_review": true,
+    "require_human_graduation_approval": true,
+    "model_weight_promotion_requires_separate_approval": true
+  },
+  "outputs": [
+    "courses/dream_ai_401/course.json",
+    "courses/dream_ai_401/distill_engine.py",
+    "courses/dream_ai_401/curriculum.jsonl",
+    "courses/dream_ai_401/test_course.py",
+    "courses/dream_ai_401/README.md"
+  ],
+  "provenance": {
+    "authoring": "Original DreamCo course specification and synthetic fixtures supplied for this implementation.",
+    "external_course_text_included": false,
+    "external_dataset_included": false,
+    "teacher_model_weights_included": false,
+    "verification_status": "pending independent rights and authorship review"
+  },
+  "aliases": [
+    "google-distill-401"
+  ],
+  "bootcamp_lane": "12_dream_bootcamp",
+  "target_division_mapping_status": "pending_reconciliation_with_current_runtime_registry",
+  "masterbot_routing": {
+    "status": "NOT_MAPPED",
+    "reason": "The supplied learning-division labels do not match the current canonical MasterBot registry IDs; no automatic routing is assigned until the mapping is verified."
+  },
+  "proposed_license": "All Rights Reserved - DreamCo Technologies (proposed; ownership and contributor-rights review required before assertion)",
+  "license_status": "PENDING_OWNER_AND_RIGHTS_REVIEW"
+}
