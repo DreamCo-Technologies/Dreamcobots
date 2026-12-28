@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dreamco.example/schemas/capability-collaboration-matrix.v1.json",
+  "title": "DreamCo Capability and Collaboration Matrix",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "layers",
+    "safety_constraints",
+    "human_approval_required"
+  ],
+  "properties": {
+    "schema": {
+      "const": "dreamco.capability_collaboration_matrix.v1"
+    },
+    "layers": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "task_layer",
+          "primary_executor",
+          "core_strengths_responsibilities",
+          "handoff_protocol"
+        ],
+        "properties": {
+          "task_layer": {
+            "enum": [
+              "cognitive_analytical",
+              "physical_precision",
+              "judgment_empathy",
+              "joint_workflow"
+            ]
+          },
+          "primary_executor": {
+            "enum": [
+              "ai_buddy",
+              "robots",
+              "humans",
+              "triad_team"
+            ]
+          },
+          "core_strengths_responsibilities": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "handoff_protocol": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "safety_constraints": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "human_approval_required": {
+      "const": true
+    }
+  }
+}

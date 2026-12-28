@@ -5,11 +5,107 @@
 .cc-metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:0 0 16px}.cc-metric{background:#15191f;border:1px solid #303741;border-radius:8px;padding:14px}.cc-metric strong{display:block;font-size:1.35rem}.cc-metric span{font-size:.68rem;color:#929ba8}@media(max-width:850px){.cc-metrics{grid-template-columns:repeat(2,1fr)}}
 </style></head>
 <body><div id="nav-placeholder"></div><script src="nav.js"></script><main class="actions-shell">
-<header class="actions-header"><div><p class="actions-kicker">Local-first DreamCo</p><h1>Buddy Command Center</h1><p>Owner workspace: repositories, bot specifications, approvals, evidence and releases. Private administration requires authenticated backend controls.</p><p>Build, test, benchmark and inspect Buddy from your own dashboard. The browser UI does not require a paid AI provider and never pretends that a local simulation executed a real command.</p></div><div class="actions-header-links"><a class="btn btn-outline" href="actions.html">Actions Control Tower</a><a class="btn btn-outline" href="test-center.html">Benchmark Center</a></div></header>
+<header class="actions-header"><div><p class="actions-kicker">Local-first DreamCo</p><h1>Buddy Command Center</h1><p>Owner workspace: repositories, bot specifications, approvals, evidence and releases. Private administration requires authenticated backend controls.</p><p>Build, test, benchmark and inspect Buddy from your own dashboard. The browser UI does not require a paid AI provider and never pretends that a local simulation executed a real command.</p></div><div class="actions-header-links"><a class="btn btn-outline" href="actions.html">Actions Control Tower</a><a class="btn btn-outline" href="test-center.html">Benchmark Center</a><a class="btn btn-outline" href="control-tower.html">GitHub Control Tower</a></div></header>
 <div class="cc-note"><strong>Local-first boundary:</strong> this dashboard is an orchestration and test surface. Real code execution happens only through an explicitly configured local runner. No API key is embedded here, and no paid cloud call is required for the planning, task decomposition, benchmark registry, or evidence journal.</div>
-<section aria-labelledby="cc-inventory-heading"><p class="actions-kicker">Generated repository truth</p><h2 id="cc-inventory-heading">Live command-center index</h2><div class="cc-metrics" id="cc-metrics"><article class="cc-metric"><strong>—</strong><span>Loading generated data</span></article></div><p id="cc-data-status" class="cc-status">Loading deterministic data from this deployed revision…</p></section>
+<section aria-labelledby="cc-inventory-heading"><p class="actions-kicker">Generated repository truth</p><h2 id="cc-inventory-heading">Generated Command Center index</h2><div class="cc-metrics" id="cc-metrics"><article class="cc-metric"><strong>—</strong><span>Loading generated data</span></article></div><p id="cc-data-status" class="cc-status">Loading deterministic data from this deployed revision…</p></section>
+<section class="cc-panel" style="margin-top:16px" aria-labelledby="cc-explorer-heading">
+  <p class="actions-kicker">DreamCo data library</p><h2 id="cc-explorer-heading">Universal Data Explorer</h2>
+  <p>Browse generated repository catalogs and your private synchronized MasterBot, training, benchmark, and activity records. Public catalogs are read-only; private records require sign-in and a completed catalog sync.</p>
+  <div class="cc-controls">
+    <select id="cc-catalog-type" class="cc-input" style="min-height:42px;flex:1" aria-label="Choose a data catalog">
+      <option value="bots">Bot catalog</option>
+      <option value="divisions">Domain divisions</option>
+      <option value="capabilities">Capability library</option>
+      <option value="benchmarks">Benchmark programs</option>
+      <option value="workflows">Workflow definitions</option>
+      <option value="repositories">Repository file index</option>
+      <option value="legacy-bots">Legacy bot portfolios</option>
+      <option value="project-coverage">Project coverage</option>
+      <option value="system-health">System health checks</option>
+      <option value="release-readiness">Release readiness</option>
+      <option value="data-observability">Data observability</option>
+      <option value="repository-inventory">Repository inventory</option>
+      <option value="github_status">Live GitHub repository status</option>
+      <option value="github_pulls">Live GitHub pull requests</option>
+      <option value="github_workflows">Live GitHub Actions workflows and runs</option>
+      <option value="github_dashboard_run">Latest dashboard run and jobs</option>
+      <option value="model_progress">Buddy model progress (authenticated)</option>
+      <option value="model_encyclopedia">Model encyclopedia (authenticated)</option>
+      <option value="model_connections">Model source connections (authenticated)</option>
+      <option value="model_benchmark_audit">Model benchmark catalog audit (authenticated)</option>
+      <option value="all_private_records">All private records (owner scoped)</option>
+      <option value="masterbots">MasterBots · 65 learning lanes (private)</option>
+      <option value="masterbot_missions">MasterBot mission contracts (private)</option>
+      <option value="domain_crosswalk">55-domain crosswalk (private)</option>
+      <option value="task_plan">Saved task plans (private)</option>
+      <option value="benchmark_contract">Saved benchmark contracts (private)</option>
+      <option value="activity_event">Activity history (private)</option>
+      <option value="catalog_sync">Catalog synchronization audit (private)</option>
+      <option value="buddy_memory">Buddy memory / Dream Brain (private)</option>
+    </select>
+    <input id="cc-catalog-query" class="cc-input" style="min-height:42px;flex:1" type="search" maxlength="160" placeholder="Filter this catalog…" aria-label="Filter selected catalog">
+    <button class="btn btn-outline" id="cc-catalog-load">Load / search catalog</button>
+  </div>
+  <p id="cc-catalog-status" class="cc-status">Loading bot catalog…</p>
+  <div id="cc-catalog-results" class="cc-log" aria-live="polite">Catalog entries will appear here.</div>
+  <div class="cc-controls"><button class="btn btn-outline" id="cc-catalog-more" hidden>Load more records</button><button class="btn btn-outline" id="cc-catalog-save" hidden>Save live snapshot</button></div>
+</section>
+<section class="cc-panel" style="margin-top:16px" aria-labelledby="cc-search-heading">
+  <p class="actions-kicker">Private persistent workspace</p><h2 id="cc-search-heading">Search saved Command Center records</h2>
+  <p>Search your owner-scoped PostgreSQL records. Sign in to search or save private records; generated public repository indexes remain read-only.</p>
+  <div class="cc-controls"><input id="cc-search-query" class="cc-input" style="min-height:42px;flex:1" type="search" maxlength="160" placeholder="Search tasks, benchmarks, evidence, activity…" aria-label="Search saved Command Center records"><button class="btn btn-primary" id="cc-search">Search records</button><button class="btn btn-outline" id="cc-sync">Sync repository catalog</button></div>
+  <p id="cc-persistence-status" class="cc-status">Checking authenticated persistent storage…</p>
+  <div class="cc-controls" aria-label="Command Center backup and recovery">
+    <button class="btn btn-outline" id="cc-export">Export backup</button>
+    <button class="btn btn-outline" id="cc-restore">Restore backup</button>
+    <input id="cc-restore-file" type="file" accept="application/json,.json" hidden>
+  </div>
+  <p class="cc-status">Backups contain only your private records. Restore merges records and never deletes existing data.</p>
+  <div id="cc-search-results" class="cc-log" aria-live="polite">Saved records will appear here after sign-in.</div>
+</section>
 <section class="cc-grid"><div class="cc-panel"><p class="actions-kicker">Universal Task Engine</p><h2>Give Buddy a job</h2><p>Describe the real outcome you want. Buddy will turn it into a capability plan and a testable definition of done.</p><textarea id="cc-task" class="cc-input" placeholder="Example: Build a small inventory app that tracks parts, lets me search them, exports CSV, and has tests."></textarea><div class="cc-controls"><button class="btn btn-primary" id="cc-plan">Plan Task</button><button class="btn btn-outline" id="cc-benchmark">Create Benchmark</button><button class="btn btn-outline" id="cc-clear">Clear</button></div><p id="cc-status" class="cc-status">Ready — local planning mode.</p></div>
 <div class="cc-panel"><p class="actions-kicker">Capability Router</p><h2>Suggested capabilities</h2><div id="cc-capabilities" class="cc-cards"></div></div></section>
+<section class="cc-panel" style="margin-top:16px" aria-labelledby="cc-real-estate-heading">
+  <p class="actions-kicker">DreamRealEstate · Private owner workspace</p>
+  <h2 id="cc-real-estate-heading">Buyer Registry &amp; Deal Matching</h2>
+  <p>Store opaque buyer IDs and investment criteria only. Do not enter buyer names, phone numbers, emails, bank account numbers, or personal circumstances. Cash-capacity proof is an operator-reviewed assertion, not independent bank verification.</p>
+  <div class="cc-grid">
+    <div class="cc-panel">
+      <h3>Buyer buy box</h3>
+      <div class="cc-controls"><label for="re-buyer-id">Opaque buyer ID</label><input id="re-buyer-id" class="cc-input" maxlength="80" placeholder="buyer-investor-001"></div>
+      <div class="cc-controls"><label for="re-buyer-states">States (comma separated)</label><input id="re-buyer-states" class="cc-input" maxlength="120" value="WI" placeholder="WI, IL"></div>
+      <div class="cc-controls"><label for="re-buyer-zips">ZIP prefixes (comma separated; blank = any)</label><input id="re-buyer-zips" class="cc-input" maxlength="240" placeholder="535, 537"></div>
+      <div class="cc-controls"><label for="re-buyer-types">Property types (comma separated)</label><input id="re-buyer-types" class="cc-input" maxlength="120" value="single_family" placeholder="single_family, small_multifamily"></div>
+      <div class="cc-controls"><label for="re-buyer-min">Minimum purchase ($)</label><input id="re-buyer-min" class="cc-input" type="number" min="0" step="1000" value="50000"></div>
+      <div class="cc-controls"><label for="re-buyer-max">Maximum purchase ($)</label><input id="re-buyer-max" class="cc-input" type="number" min="0" step="1000" value="180000"></div>
+      <div class="cc-controls"><label for="re-buyer-repairs">Maximum repairs ($)</label><input id="re-buyer-repairs" class="cc-input" type="number" min="0" step="1000" value="30000"></div>
+      <div class="cc-controls"><label for="re-buyer-ltv">Maximum combined purchase + repairs / ARV (0–1)</label><input id="re-buyer-ltv" class="cc-input" type="number" min="0" max="1" step="0.01" value="0.75"></div>
+      <div class="cc-controls"><label for="re-buyer-proof">Proof reference (vault ID only)</label><input id="re-buyer-proof" class="cc-input" maxlength="240" placeholder="vault://proof/buyer-investor-001"></div>
+      <div class="cc-controls"><label for="re-buyer-verified">Proof reviewed at</label><input id="re-buyer-verified" class="cc-input" type="datetime-local"></div>
+      <div class="cc-controls"><label for="re-buyer-expires">Proof expires at</label><input id="re-buyer-expires" class="cc-input" type="datetime-local"></div>
+      <div class="cc-controls"><label><input id="re-buyer-cash-reviewed" type="checkbox"> Operator reviewed cash-capacity proof</label></div>
+      <div class="cc-controls"><label><input id="re-buyer-terms" type="checkbox"> Source/provider terms reviewed</label></div>
+      <div class="cc-controls"><label><input id="re-buyer-consent" type="checkbox"> Buyer consented to receive deal summaries</label></div>
+      <div class="cc-controls"><label><input id="re-buyer-active" type="checkbox" checked> Buy box active</label></div>
+      <div class="cc-controls"><button class="btn btn-primary" id="re-buyer-save">Save / update buy box</button><button class="btn btn-outline" id="re-buyer-load">Load my buy boxes</button></div>
+      <p id="re-buyer-status" class="cc-status" aria-live="polite">Sign in to manage private buyer records.</p>
+    </div>
+    <div class="cc-panel">
+      <h3>Match a property</h3>
+      <div class="cc-controls"><label for="re-match-state">State</label><input id="re-match-state" class="cc-input" maxlength="2" value="WI"></div>
+      <div class="cc-controls"><label for="re-match-zip">ZIP code</label><input id="re-match-zip" class="cc-input" inputmode="numeric" maxlength="5" value="53545"></div>
+      <div class="cc-controls"><label for="re-match-type">Property type</label><select id="re-match-type" class="cc-input"><option value="single_family">Single family</option><option value="small_multifamily">Small multifamily</option><option value="condo">Condo</option><option value="land">Land</option><option value="commercial">Commercial</option></select></div>
+      <div class="cc-controls"><label for="re-match-price">Purchase price ($)</label><input id="re-match-price" class="cc-input" type="number" min="0" step="1000" value="100000"></div>
+      <div class="cc-controls"><label for="re-match-repairs">Repair estimate ($)</label><input id="re-match-repairs" class="cc-input" type="number" min="0" step="1000" value="20000"></div>
+      <div class="cc-controls"><label for="re-match-arv">Conservative after-repair value ($)</label><input id="re-match-arv" class="cc-input" type="number" min="1" step="1000" value="200000"></div>
+      <div class="cc-controls"><button class="btn btn-primary" id="re-buyer-match">Find matching buyers</button></div>
+      <p id="re-match-status" class="cc-status" aria-live="polite">Matching uses current server time and only your own active buy boxes.</p>
+      <pre id="re-match-results" class="cc-log" aria-live="polite">No match has been run.</pre>
+    </div>
+  </div>
+  <h3>Your saved buy boxes</h3>
+  <pre id="re-buyer-list" class="cc-log" aria-live="polite">No buyer records loaded.</pre>
+</section>
 <section class="cc-panel" style="margin-top:16px"><p class="actions-kicker">Evidence Journal</p><h2>What Buddy actually did</h2><div id="cc-log" class="cc-log">Command Center initialized.\nNo execution has been claimed.\n</div></section>
 <section class="cc-grid" style="margin-top:16px"><div class="cc-panel"><p class="actions-kicker">Sandbox Contract</p><h2>Test harness</h2><p>Use this area to prepare reproducible inputs and expected outcomes. A local runner can consume the contract later without changing the dashboard.</p><textarea id="cc-contract" class="cc-code">{
   "task": "",

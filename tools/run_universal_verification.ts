@@ -3,6 +3,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { VerificationExpectation, UniversalVerificationReport } from "../shared/universal-verification-contract.js";
 import { isVerificationRunSuccessful } from "../shared/universal-verification-policy.js";
+import { persistVerificationLog } from "../shared/universal-verification-diagnostics.js";
 
 const args = new Set(process.argv.slice(2));
 const mode = args.has("--production") ? "production" : args.has("--full") ? "full" : args.has("--quick") ? "quick" : "ci";
@@ -10,8 +11,9 @@ const mode = args.has("--production") ? "production" : args.has("--full") ? "ful
 const expectations: VerificationExpectation[] = [
   { id: "types", owner: "platform", level: "contract", description: "TypeScript contracts and imports compile cleanly", command: "npm run check", requiredForMerge: true, requiredForProduction: true, requiresCredentials: false, timeoutSeconds: 900 },
   { id: "dependencies", owner: "platform", level: "security", description: "Repository dependency graph and required files are valid", command: "npm run buddy:dependencies", requiredForMerge: true, requiredForProduction: true, requiresCredentials: false, timeoutSeconds: 600 },
-  { id: "governed-tests", owner: "fleet", level: "integration", description: "Governed bot, policy, runtime, UI, and Python tests pass", command: "npm run test:governed", requiredForMerge: true, requiredForProduction: true, requiresCredentials: false, timeoutSeconds: 1800 },
+  // Check generated inventory before test suites can create transient workspace artifacts.
   { id: "repository-audit", owner: "platform", level: "contract", description: "Repository registry is current with no blocked structural checks", command: "npm run buddy:repository-audit", requiredForMerge: true, requiredForProduction: true, requiresCredentials: false, timeoutSeconds: 900 },
+  { id: "governed-tests", owner: "fleet", level: "integration", description: "Governed bot, policy, runtime, UI, and Python tests pass", command: "npm run test:governed", requiredForMerge: true, requiredForProduction: true, requiresCredentials: false, timeoutSeconds: 1800 },
   { id: "fleet-catalog", owner: "fleet", level: "contract", description: "Canonical bot fleet catalog and routing metadata are current", command: "npm run buddy:fleet", requiredForMerge: true, requiredForProduction: true, requiresCredentials: false, timeoutSeconds: 900 },
   { id: "fleet-quality", owner: "fleet", level: "contract", description: "All generated fleet quality plans are current and valid", command: "npm run buddy:fleet-quality", requiredForMerge: true, requiredForProduction: true, requiresCredentials: false, timeoutSeconds: 900 },
   { id: "fleet-e2e", owner: "fleet", level: "e2e", description: "Bot fleet end-to-end execution profiles pass", command: "npm run buddy:fleet:e2e", requiredForMerge: false, requiredForProduction: true, requiresCredentials: false, timeoutSeconds: 3600 },
@@ -50,10 +52,11 @@ function run(item: VerificationExpectation) {
   const started = Date.now();
   if (!shouldRun(item)) return { expectationId: item.id, state: "skipped" as const, exitCode: null, durationMs: 0, summary: `Skipped in ${mode} mode` };
   const result = spawnSync(item.command, { shell: true, encoding: "utf8", timeout: item.timeoutSeconds * 1000, env: process.env });
-  const output = `${result.stdout ?? ""}\n${result.stderr ?? ""}`.trim();
+  const output = `${result.stdout ?? ""}\n${result.stderr ?? ""}\n${result.error?.message ?? ""}`.trim();
+  persistVerificationLog(resolve("tmp", "dreamco-verification"), item.id, output);
   const timedOut = result.error && (result.error as NodeJS.ErrnoException).code === "ETIMEDOUT";
   const state = result.status === 0 ? "passed" as const : "failed" as const;
-  return { expectationId: item.id, state, exitCode: result.status, durationMs: Date.now() - started, summary: timedOut ? `Timed out after ${item.timeoutSeconds}s` : output.slice(-4000) || (state === "passed" ? "Passed" : "Failed without output") };
+  return { expectationId: item.id, state, exitCode: result.status, durationMs: Date.now() - started, summary: timedOut ? `Timed out after ${item.timeoutSeconds}s` : output.slice(-(item.id === "governed-tests" ? 30000 : 4000)) || (state === "passed" ? "Passed" : "Failed without output") };
 }
 
 const startedAt = new Date().toISOString();

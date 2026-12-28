@@ -1,7 +1,43 @@
 (function () {
   'use strict';
 
-  const data = window.DREAMCO_SEARCH_DATA;
+  function expandPublishedIndex(index) {
+    if (!index || index.schema_version !== 1) return index;
+    if (!Array.isArray(index.documents)) throw new Error('Compact DreamSearch index has no documents array.');
+    const metadata = { ...index };
+    delete metadata.schema_version;
+    const documents = index.documents;
+    return {
+      ...metadata,
+      documents: documents.map((item) => {
+        if (!item || typeof item.i !== 'string' || !Array.isArray(item.k)) {
+          throw new Error('Compact DreamSearch document is malformed.');
+        }
+        return {
+          id: item.i,
+          type: item.y,
+          title: item.t,
+          summary: item.s,
+          url: item.u,
+          keywords: item.k,
+          category: item.c,
+          division: item.d,
+          status: item.x,
+          evidence_level: item.l,
+          evidence: item.e,
+        };
+      }),
+    };
+  }
+
+  const baseData = expandPublishedIndex(window.DREAMCO_SEARCH_DATA);
+  const markdownData = expandPublishedIndex(window.DREAMCO_MARKDOWN_DOCUMENTATION_DATA);
+  const data = markdownData?.documents?.length ? {
+    ...baseData,
+    summary: { ...baseData.summary, documents: baseData.summary.documents + markdownData.documents.length, indexed_markdown_documents: markdownData.documents.length, counts_by_type: { ...baseData.summary.counts_by_type, document: markdownData.documents.length } },
+    filters: { ...baseData.filters, evidence_levels: [...new Set([...baseData.filters.evidence_levels, "repository_documentation"])].sort() },
+    documents: [...baseData.documents, ...markdownData.documents],
+  } : baseData;
   const byId = (id) => document.getElementById(id);
   const input = byId('dream-search-input');
   const submitButton = byId('dream-search-submit');
@@ -25,10 +61,10 @@
     roadmap: 'Roadmap idea',
   };
   const typeLabels = {
-    bot: 'Bot specialist', capability: 'Capability', division: 'Division', library: 'Library',
+    bot: 'Bot specialist', capability: 'Capability', division: 'Division', document: 'Documentation', library: 'Library',
     model: 'Model reference', page: 'Public page', provider: 'Provider reference', roadmap: 'Roadmap', system: 'System',
   };
-  const typeIcons = { bot: 'B', capability: 'C', division: 'D', library: 'L', model: 'M', page: 'P', provider: 'AI', roadmap: 'R', system: 'S' };
+  const typeIcons = { bot: 'B', capability: 'C', division: 'D', document: 'DOC', library: 'L', model: 'M', page: 'P', provider: 'AI', roadmap: 'R', system: 'S' };
   const state = { mode: 'dreamco', query: '', visibleLimit: 30, ranked: [] };
 
   function normalize(value) {
@@ -268,7 +304,7 @@
       evidenceFilter.append(option);
     });
     byId('search-index-count').textContent = `${data.summary.documents.toLocaleString()} records`;
-    byId('search-index-detail').textContent = `${data.summary.indexed_bot_profiles.toLocaleString()} bots · ${data.summary.searchable_capability_terms.toLocaleString()} capability terms · ${data.summary.indexed_divisions} divisions · ${data.summary.indexed_models} models`;
+    byId('search-index-detail').textContent = `${data.summary.indexed_markdown_documents.toLocaleString()} docs · ${data.summary.indexed_bot_profiles.toLocaleString()} bots · ${data.summary.searchable_capability_terms.toLocaleString()} capability terms · ${data.summary.indexed_divisions} divisions · ${data.summary.indexed_models} models`;
   }
 
   function runSearch() {

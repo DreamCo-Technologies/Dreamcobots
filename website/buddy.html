@@ -3,7 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Buddy | DreamCo</title>
+  <title>Buddy | DreamCo Technologies</title>
+  <meta name="description" content="Explore Buddy by DreamCo Technologies: an AI assistant and planned operating system for specialist agents, software creation, learning, research, and governed automation.">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://dreamco-technologies.github.io/Dreamcobots/buddy.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Buddy by DreamCo Technologies">
+  <meta property="og:description" content="An AI assistant and planned operating system for specialist agents, software creation, learning, research, and governed automation.">
+  <meta property="og:url" content="https://dreamco-technologies.github.io/Dreamcobots/buddy.html">
+  <script type="application/ld+json">
+  {
+    "@context":"https://schema.org",
+    "@type":"WebPage",
+    "name":"Buddy by DreamCo Technologies",
+    "description":"An AI assistant and planned operating system for specialist agents, software creation, learning, research, and governed automation.",
+    "url":"https://dreamco-technologies.github.io/Dreamcobots/buddy.html",
+    "dateModified":"2026-12-01",
+    "publisher":{"@type":"Organization","name":"DreamCo Technologies","url":"https://dreamco-technologies.github.io/Dreamcobots/"}
+  }
+  </script>
   <meta name="description" content="Talk to Buddy to plan, build, debug, create, and route work through DreamCo's governed specialist fleet." />
   <meta name="theme-color" content="#101218" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -15,7 +33,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
-  <link rel="stylesheet" href="buddy.css?v=29" />
+  <link rel="stylesheet" href="buddy.css?v=32" />
+  <link rel="stylesheet" href="buddy-interface-studio.css?v=2" />
   <link rel="stylesheet" href="desks.css" />
 </head>
 <body class="buddy-home buddy-simple-home">
@@ -28,9 +47,12 @@
     </a>
     <div class="buddy-header-actions">
       <div class="buddy-model-switch" role="group" aria-label="Model cost mode">
-        <button id="model-free" class="active" type="button" aria-pressed="true" title="Use Buddy without a paid model">Free</button>
-        <button id="model-premium" type="button" aria-pressed="false" title="Use a connected paid model for one approved request">Premium</button>
+        <button id="model-free" class="active" type="button" aria-pressed="true" title="Use the configured local model; local compute cost is not measured">Local</button>
+        <button id="model-premium" type="button" aria-pressed="false" aria-disabled="true" disabled title="Frontier chat is not enabled; no paid provider will be called">Frontier (not enabled)</button>
       </div>
+      <button id="buddy-interface-open" class="buddy-header-link" type="button" aria-haspopup="dialog">View mode</button>
+      <span id="buddy-interface-active" aria-live="polite">Clean Thread (Classic)</span>
+      <span id="buddy-interface-provenance" class="buddy-interface-provenance" hidden>AI Voice / Likeness Simulation · locked</span>
       <button id="specialist-open" class="buddy-header-link" type="button">Specialists</button>
       <button id="task-open" class="buddy-header-link buddy-task-open" type="button">Tasks <span id="task-count" aria-label="0 current tasks">0</span></button>
       <button id="schedule-open" class="buddy-header-link" type="button">Schedules</button>
@@ -39,13 +61,14 @@
       <a class="buddy-header-link" href="success.html">Success</a>
       <button id="local-open" class="buddy-header-link" type="button">This laptop</button>
       <a class="buddy-header-link" href="https://github.com/DreamCo-Technologies/Dreamcobots" target="_blank" rel="noopener">GitHub</a>
-      <a class="buddy-header-link" href="buddy.html">New chat</a>
+      <a class="buddy-header-link" href="buddy.html?new=1">New chat</a>
       <details class="buddy-explore-menu">
         <summary>Explore</summary>
         <nav class="plan-desks" aria-label="Buddy tools">
           <div class="desk-group">
             <p>Talk and operate</p>
             <a href="buddy.html">Buddy chat</a>
+            <a href="capability-workbench.html">Capability workbench · evidence and runtime gates</a>
             <a href="command.html">Command — unique model per step</a>
             <a href="ops.html">Ops — operator jobs</a>
             <a href="work.html">Watch or idle work</a>
@@ -54,12 +77,21 @@
             <a href="branch-health.html">Branch health</a>
           </div>
           <div class="desk-group">
+          <div class="desk-group">
+            <p>Documentation library</p>
+            <a href="documentation-library.html">All Markdown files · searchable categories</a>
+            <a href="https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/README.md">Documentation index</a>
+            <a href="https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/MARKDOWN_CATEGORY_INDEX.md">Complete Markdown category index</a>
+            <a href="https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/BUDDY_ENGINEERING_INDEX.md">Buddy engineering index</a>
+            <a href="https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/ARCHITECTURE_RECONCILIATION.md">Architecture reconciliation</a>
+          </div>
             <p>Already on this site</p>
             <a href="bots.html">Specialists</a>
             <a href="connections.html">App connections</a>
             <a href="data-control.html">Data and memory</a>
             <a href="dashboard.html">Dashboard</a>
             <a href="actions.html">Actions</a>
+            <a href="buddy-capabilities.html">Public Buddy capabilities &amp; roadmap</a>
             <a href="system-map.html">Repository map</a>
             <a href="test-center.html">Test center</a>
           </div>
@@ -138,6 +170,65 @@
       <div class="buddy-success-links"><a href="success.html#profile">Build my Success Profile</a><a href="success.html#tracker">Track ideas and assets</a></div>
     </section>
 
+
+    <section class="card" id="documentation-library" aria-labelledby="documentation-library-title" style="margin:22px 0;padding:20px;border:1px solid var(--border);border-radius:14px">
+      <p class="buddy-eyebrow">DreamCo knowledge base</p>
+      <h2 id="documentation-library-title" style="margin:4px 0 8px">Documentation Library</h2>
+      <p style="color:var(--text2);margin:0 0 14px">Browse all 2,008 tracked Markdown documents, organized into repository categories. Search by filename or folder. Original files remain in place.</p>
+      <p><a class="buddy-header-link" href="documentation-library.html">Open the complete categorized library</a> <a class="buddy-header-link" href="https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/README.md">Documentation index</a> <a class="buddy-header-link" href="https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/MARKDOWN_CATEGORY_INDEX.md">Markdown category index</a></p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;margin-top:12px">
+        <a class="buddy-header-link" href="documentation-library.html#cat-docs">docs · architecture and engineering</a>
+        <a class="buddy-header-link" href="documentation-library.html#cat-bots">bots · specialist profiles</a>
+        <a class="buddy-header-link" href="documentation-library.html#cat-buddy">buddy · runtime and learning</a>
+        <a class="buddy-header-link" href="documentation-library.html#cat-study-packs">study_packs · curricula</a>
+        <a class="buddy-header-link" href="documentation-library.html#cat-reports">reports · audits and evidence</a>
+        <a class="buddy-header-link" href="documentation-library.html#cat-data">data · datasets and knowledge</a>
+        <a class="buddy-header-link" href="documentation-library.html#cat-masterbots">masterbots · division systems</a>
+        <a class="buddy-header-link" href="documentation-library.html#cat-systems">systems · platform systems</a>
+        <a class="buddy-header-link" href="documentation-library.html#cat-original-bots">original-bots · legacy records</a>
+        <a class="buddy-header-link" href="documentation-library.html#cat-benchmarks">benchmarks · evaluation</a>
+        <a class="buddy-header-link" href="documentation-library.html#cat-media-studio">media_studio · creator rights</a>
+        <a class="buddy-header-link" href="documentation-library.html#cat-money-os">money_os · finance and revenue</a>
+      </div>
+    </section>
+
+    <p id="buddy-model-auth-notice" class="buddy-model-auth-notice" hidden role="status">Sign in to see live model data. <a href="sign-in.html">Sign in</a></p>
+
+    <section class="card" id="buddy-sales-card" aria-labelledby="buddy-sales-title" style="margin:18px 0;padding:18px;border:1px solid var(--border);border-radius:14px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <div><h2 id="buddy-sales-title" style="font-size:1.05rem;margin:0">Sales task packet</h2><p style="margin:5px 0 0;color:var(--text2)">Prepare a quote and review the exact recipient, items, tax, total, and fee estimate before approving a payment link.</p></div>
+        <button id="buddy-sales-open" class="buddy-header-link" type="button">Prepare sales packet</button>
+      </div>
+      <div id="buddy-sales-form" hidden style="margin-top:16px">
+        <div class="grid-2" style="gap:12px">
+          <label>Owner billing token<input id="buddy-sales-token" type="password" autocomplete="off" required /></label>
+          <label>Merchant ID<input id="buddy-sales-merchant" value="merchant_default" required /></label>
+          <label>Customer email<input id="buddy-sales-email" type="email" required /></label>
+          <label>Currency<select id="buddy-sales-currency"><option value="USD">USD</option><option value="CAD">CAD</option><option value="EUR">EUR</option><option value="GBP">GBP</option></select></label>
+          <label>SKU<input id="buddy-sales-sku" required /></label>
+          <label>Item description<input id="buddy-sales-description" required /></label>
+          <label>Quantity<input id="buddy-sales-quantity" type="number" min="1" step="1" value="1" required /></label>
+          <label>Unit price (minor units, e.g. cents)<input id="buddy-sales-unit-price" type="number" min="0" step="1" required /></label>
+          <label>Tax amount (minor units)<input id="buddy-sales-tax" type="number" min="0" step="1" value="0" required /></label>
+          <label>Estimated processor fee (minor units)<input id="buddy-sales-fee" type="number" min="0" step="1" required /></label>
+        </div>
+        <label style="display:block;margin-top:12px">Processor fee estimate basis<input id="buddy-sales-fee-basis" style="width:100%" placeholder="Merchant fee schedule / configured estimate source" required /></label>
+        <p style="color:var(--text2);font-size:.82rem">Amounts use the currency's minor units. The processor fee is a merchant-supplied estimate, not a guaranteed settlement fee. The owner token is used for this request only and is not saved by this page.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+          <button id="buddy-sales-preview" class="buddy-send-button" type="button">Generate preview</button>
+          <button id="buddy-sales-approve" class="buddy-send-button" type="button" hidden>Approve &amp; create payment link</button>
+        </div>
+        <pre id="buddy-sales-preview-summary" style="white-space:pre-wrap;margin-top:12px"></pre>
+        <a id="buddy-sales-payment-link" hidden target="_blank" rel="noopener noreferrer">Open created payment link</a>
+        <p id="buddy-sales-status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <aside id="buddy-pages-preview-notice" class="buddy-pages-preview-notice" hidden role="status">
+      <strong>GitHub Pages interface preview</strong>
+      <span>Test the 100 layouts, themes, filters, and local UI state here. Pages cannot host Buddy's private model runtime or provider secrets. Messages in this preview create local routing plans only; no language model or external provider is called.</span>
+      <a href="https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/BUDDY_REALTIME_CHAT_RUNTIME.md" target="_blank" rel="noopener">Runtime requirements</a>
+    </aside>
     <section id="buddy-thread" class="buddy-simple-thread" aria-live="polite" aria-label="Conversation"></section>
 
     <section class="buddy-simple-composer" aria-label="Message Buddy">
@@ -152,12 +243,12 @@
         <label>Provider
           <select id="premium-provider"></select>
         </label>
-        <label>Model ID <span>(optional)</span>
+        <label>Requested model ID <span>(not executed)</span>
           <input id="premium-model-id" placeholder="Auto-pick for this task" autocomplete="off" />
         </label>
         <label class="buddy-premium-approval">
-          <input id="premium-approval" type="checkbox" />
-          <span>Allow this paid provider for this message only.</span>
+          <input id="premium-approval" type="checkbox" disabled />
+          <span>Paid provider execution is disabled until its adapter, exact price, and budget gates are verified.</span>
         </label>
         <button id="premium-back" type="button">Back to free</button>
       </div>
@@ -427,6 +518,24 @@
     </form>
   </dialog>
 
+
+  <dialog id="buddy-interface-dialog" class="buddy-interface-dialog" aria-labelledby="buddy-interface-title">
+    <header class="buddy-interface-studio-head">
+      <div><p class="buddy-eyebrow">One renderer · four configurable slots</p><h2 id="buddy-interface-title">Buddy Interface Studio</h2><p>Choose from all 100 interface presets. Your active conversation stays in place as the view changes.</p></div>
+      <button id="buddy-interface-close" type="button" aria-label="Close interface studio">Close</button>
+    </header>
+    <div class="buddy-interface-controls">
+      <input id="buddy-interface-search" type="search" placeholder="Search 100 views…" aria-label="Search interface views" />
+      <select id="buddy-interface-category" aria-label="Filter by category"><option value="">All categories</option></select>
+      <select id="buddy-interface-sensory" aria-label="Filter by sensory mode"><option value="">All sensory modes</option></select>
+      <select id="buddy-interface-persona" aria-label="Filter by persona support"><option value="">All persona modes</option></select>
+      <select id="buddy-interface-context" aria-label="Filter by work context"><option value="">All work contexts</option></select>
+    </div>
+    <p id="buddy-interface-status" class="buddy-interface-status" role="status" aria-live="polite">Loading interface presets…</p>
+    <div id="buddy-interface-grid" class="buddy-interface-grid" aria-label="Available interface presets"></div>
+    <footer class="buddy-interface-studio-foot"><span id="buddy-interface-count">Loading 100 views…</span><button id="buddy-interface-reset" type="button">Reset to Clean Thread</button></footer>
+  </dialog>
+
   <script src="data/buddy-routing-index.js"></script>
   <script src="data/buddy-model-router.js"></script>
   <script src="data/buddy-model-progress-center.js?v=2"></script>
@@ -435,7 +544,9 @@
   <script src="data/buddy-setup-catalog.js?v=25"></script>
   <script src="data/buddy-communication-behavior.js?v=28"></script>
   <script src="data/buddy-success-program.js?v=1"></script>
-  <script src="buddy.js?v=31" defer></script>
+  <script src="buddy-interface-studio.js?v=2" defer></script>
+  <script src="buddy-sales.js" defer></script>
+  <script src="buddy.js?v=37" defer></script>
 <script src="repository-actions.js" data-repository-actions="true" defer></script>
 </body>
 </html>

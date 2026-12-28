@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dreamco:schemas:approval-record:v1",
+  "title": "DreamCo Signed Approval Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "approval_id", "principal_id", "capability_id", "inputs_hash", "commit_sha", "scope", "expires_at", "nonce", "key_id", "signature"],
+  "properties": {
+    "schema": {"const": "dreamco.approval_record.v1"},
+    "approval_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "principal_id": {"type": "string", "minLength": 1, "maxLength": 256},
+    "capability_id": {"type": "string", "pattern": "^dreamco\\.[a-z0-9_]+$"},
+    "inputs_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "commit_sha": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "scope": {"type": "string", "minLength": 1, "maxLength": 256},
+    "expires_at": {"type": "string", "format": "date-time"},
+    "nonce": {"type": "string", "minLength": 16, "maxLength": 256},
+    "key_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "signature": {"type": "string", "minLength": 1}
+  }
+}
