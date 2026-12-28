@@ -302,6 +302,61 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
         self.assertEqual(tuple(output["logits"].shape), (2, 8, 300))
         self.assertTrue(self.torch.isfinite(output["loss"]).item())
 
+    def test_offline_bootcamp_synthetic_tokenizer_and_weight_learning(self):
+        """Small CPU fixture: real BPE, real gradients, unseen sequence evaluation."""
+        from buddy.learning.byte_bpe_trainer import train_byte_bpe
+        from local_byte_tokenizer import LocalByteTokenizer
+
+        torch = self.torch
+        # Owner-independent synthetic fixture; no private data or external models.
+        train_text = ("ab cd ef gh ij kl mn op qr st uv wx yz " * 16).strip()
+        heldout_text = "ab cd ef gh ij kl mn op qr st uv wx yz!"
+        learned = train_byte_bpe([train_text.encode("utf-8")], vocab_size=280)
+        tokenizer = LocalByteTokenizer(300, merges=learned["merges"])
+        self.assertGreater(len(tokenizer.merges), 0)
+        self.assertEqual(tokenizer.decode(tokenizer.encode(heldout_text)), heldout_text)
+        self.assertLess(len(tokenizer.encode(train_text)), len(train_text.encode("utf-8")))
+        with tempfile.TemporaryDirectory() as tmp:
+            tokenizer.save_pretrained(Path(tmp))
+            payload = json.loads((Path(tmp) / "tokenizer.json").read_text(encoding="utf-8"))
+            self.assertTrue(payload["tokenizer_learned_from_corpus"])
+        config = self.config()
+        config["max_position_embeddings"] = 64
+        # Use deterministic small batches. Held-out sequence is never optimized.
+        train_ids = tokenizer.encode(train_text, add_special_tokens=True)[:64]
+        heldout_ids = tokenizer.encode(heldout_text, add_special_tokens=True)
+        self.assertGreaterEqual(len(train_ids), 2)
+        self.assertGreaterEqual(len(heldout_ids), 2)
+        self.assertLessEqual(len(heldout_ids), 64)
+        x = torch.tensor([train_ids], dtype=torch.long)
+        y = torch.tensor([heldout_ids], dtype=torch.long)
+        self.assertNotEqual(train_ids, heldout_ids)
+        with torch.random.fork_rng(devices=[]):
+            torch.manual_seed(1729)
+            model = self.Model(config).cpu()
+            optimizer = torch.optim.AdamW(model.parameters(), lr=0.003)
+            before_sha = module._model_state_sha256(model)
+            with torch.no_grad():
+                before_loss = model(x, x)["loss"].item()
+                heldout_before = model(y, y)["loss"].item()
+            for _ in range(12):
+                optimizer.zero_grad()
+                loss = model(x, x)["loss"]
+                self.assertTrue(torch.isfinite(loss).item())
+                loss.backward()
+                gradients = [p.grad for p in model.parameters() if p.grad is not None]
+                self.assertTrue(gradients)
+                self.assertTrue(all(torch.isfinite(g).all().item() for g in gradients))
+                self.assertTrue(any(torch.count_nonzero(g).item() > 0 for g in gradients))
+                optimizer.step()
+            with torch.no_grad():
+                after_loss = model(x, x)["loss"].item()
+                heldout_after = model(y, y)["loss"].item()
+            self.assertNotEqual(before_sha, module._model_state_sha256(model))
+            self.assertLess(after_loss, before_loss)
+            self.assertTrue(torch.isfinite(torch.tensor([heldout_before, heldout_after])).all().item())
+        # This is a synthetic learning smoke test, not a production training receipt.
+
     def test_context_window_is_enforced(self):
         model = self.Model(self.config())
         ids = self.torch.ones((1, 17), dtype=self.torch.long)
