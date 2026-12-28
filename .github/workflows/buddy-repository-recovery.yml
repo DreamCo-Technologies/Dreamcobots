@@ -1,23 +1,57 @@
 name: Buddy Repository Recovery Inventory
 
 on:
+  pull_request:
+    paths:
+      - "scripts/dreamco_recovery_metrics.py"
+      - "scripts/dreamco_recovery_failures.py"
+      - "tests/test_dreamco_recovery_metrics.py"
+      - "tests/test_dreamco_recovery_failures.py"
+      - "website/repository-recovery-failures.js"
+      - "website/actions.html"
+      - "tests/repository-recovery-failures.test.mjs"
+      - ".github/workflows/buddy-repository-recovery.yml"
   workflow_dispatch:
   schedule:
     - cron: "17 * * * *"
 
 permissions:
-  contents: write
-  pull-requests: write
-  actions: read
-  checks: read
-  statuses: read
+  contents: read
 
 concurrency:
-  group: buddy-recovery-inventory
+  group: buddy-recovery-inventory-${{ github.event_name == 'pull_request' && github.event.pull_request.number || 'scheduled' }}
   cancel-in-progress: false
 
 jobs:
+  offline-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify read-only recovery inventory contracts
+        run: python -m unittest tests.test_dreamco_recovery_metrics tests.test_dreamco_recovery_failures
+      - name: Verify Actions recovery panel with synthetic offline DOM
+        run: node --test tests/repository-recovery-failures.test.mjs
+
   inventory:
+    if: github.event_name != 'pull_request'
+    needs: offline-contracts
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: read
+      checks: read
+      statuses: read
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -25,8 +59,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Test recovery inventory logic
-        run: python -m unittest discover -s tests -p 'test_dreamco_recovery_metrics.py'
       - name: Collect read-only repository recovery metrics
         env:
           GITHUB_TOKEN: ${{ secrets.BUDDY_RECOVERY_TOKEN || secrets.GITHUB_TOKEN }}
@@ -52,5 +84,7 @@ jobs:
             - No PRs were merged or closed.
             - No branches were deleted or updated.
             - Missing check data remains unknown, not passing.
+            - Failure/run/job coverage is bounded and explicitly reports partial or unavailable metadata.
+            - No raw job logs or credential-bearing API error bodies are included.
             - Review the generated JSON and exact workflow run before merging.
           add-paths: website/data/recovery/repository-recovery-status.json

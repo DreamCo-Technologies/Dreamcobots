@@ -29,3 +29,49 @@ GitHub Actions can schedule the inventory and publish the JSON snapshot as a bui
 
 ## Command Center metrics
 The dashboard shows snapshot values for repositories, open PRs, branches, workflow runs, PRs with failing/other non-passing checks, PRs requiring manual check action, PRs with pending checks, missing check data, coverage errors, and PRs that still require review. Check-state summary counts count pull requests, not individual check runs. Older snapshots missing the manual-action count display Unknown. It shows the snapshot timestamp and clearly labels unavailable data.
+
+
+## Unified Actions recovery inventory
+
+The existing recovery snapshot now includes a nested failure_inventory object
+(schema dreamco.buddy.actions_failure_inventory.v1). It covers configured
+repositories, canonical specialist catalogues and bounded public DreamCo
+organization discovery. Other personal accounts are not enumerated. Each
+observed non-passing, pending or unknown run preserves repository, workflow,
+run/attempt, exact head SHA, normalized status and conclusion, and exact-attempt
+job evidence within the page budget. Action-required runs are blocked on manual
+action, not failed tests or passing checks.
+
+Registered causes match exact repository/run/job identity and any registered
+head SHA. Existing remediation PR links and registry statuses do not prove
+repair success. Historical registry references are displayed separately.
+Unlinked failures remain untriaged. The public projection does not include raw
+job logs, provider error bodies, private repository run metadata or credentials.
+
+The default budget is ten run-list pages per repository, two public organization
+listing pages and 100 job pages across the scope. Partial or unavailable
+metadata, limits, inconsistent totals and budget exhaustion are explicit gaps,
+never passing claims. The API lists currently visible latest attempts, not all
+prior reruns. The owner may configure --max-run-pages and --max-job-pages on the
+existing read-only collection command, avoiding blind reruns after quota errors.
+The core workflow_runs total remains unknown unless all core run totals
+reconcile; workflow_runs_observed is distinct.
+
+Scoped pull-request checks exercise synthetic inventory/UI contracts with
+read-only contents access and no live API access. Only the existing scheduled
+or explicitly manually dispatched inventory job collects live metadata and
+proposes a reviewable snapshot PR; PR checks do not mutate the repository,
+dispatch runs, approve workflows, or merge.
+
+### Actions page mount
+
+The page mounts the separate recovery panel between the evidence registry and
+repository stages. It uses a same-origin GET of the existing
+data/recovery/repository-recovery-status.json snapshot; older snapshots show
+unknown coverage. The panel supports repository/state search and pagination,
+links exact GitHub runs and jobs and existing remediation PRs. GitHub handles
+sign-in, workflow approval and any authorized native rerun. The global Actions
+health and failure-sweep controls navigate to the existing Buddy command-router
+jobs actions_health and actions_failure_sweep; the latter may open repair issues
+only after an authorized operator submits its request. No public control applies
+repair code, directly dispatches, approves or merges work.

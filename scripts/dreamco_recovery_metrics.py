@@ -13,6 +13,23 @@ from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
 
+try:
+    from .dreamco_recovery_failures import (
+        DEFAULT_JOB_PAGES,
+        DEFAULT_RUN_PAGES,
+        collect_failure_inventory,
+        is_public_repository,
+        read_pages,
+    )
+except ImportError:
+    from dreamco_recovery_failures import (
+        DEFAULT_JOB_PAGES,
+        DEFAULT_RUN_PAGES,
+        collect_failure_inventory,
+        is_public_repository,
+        read_pages,
+    )
+
 REPOSITORIES = (
     "DreamCo-Technologies/Dreamcobots",
     "ireanjordan24/Dreamcobots-frontier-trust",
@@ -41,8 +58,8 @@ class GitHub:
             with urllib.request.urlopen(request, timeout=30) as response:
                 return json.load(response)
         except urllib.error.HTTPError as exc:
-            detail = exc.read().decode("utf-8", "replace")[:500]
-            raise RuntimeError(f"GitHub API {exc.code} for {path}: {detail}") from exc
+            # Never copy raw provider errors into public snapshots.
+            raise RuntimeError(f"GitHub API {exc.code}") from exc
 
     def pages(self, path: str, per_page: int = 100):
         page = 1
@@ -271,41 +288,69 @@ def check_state(api: GitHub, repo: str, sha: str) -> tuple[str, dict]:
     return "checks_completed_successfully_review_required", dict(counts)
 
 
-def collect(api: GitHub) -> dict:
+def collect(
+    api: GitHub,
+    *,
+    max_run_pages: int = DEFAULT_RUN_PAGES,
+    max_job_pages: int = DEFAULT_JOB_PAGES,
+    root: Path | None = None,
+) -> dict:
     repositories = []
     portfolio = Counter()
     errors = []
+    observations = {}
+    root = root or Path(__file__).resolve().parents[1]
 
     for name in REPOSITORIES:
         try:
             metadata = api.get(f"/repos/{name}")
-            pulls = list(api.pages(f"/repos/{name}/pulls?state=open"))
-            branches = list(api.pages(f"/repos/{name}/branches"))
-
-            runs = []
-            page = 1
-            while True:
-                run_payload = api.get(
-                    f"/repos/{name}/actions/runs?per_page=100&page={page}"
+            if not is_public_repository(metadata):
+                observations[name] = {"error": "visibility_not_public"}
+                errors.append({"repository": name, "error": "visibility_not_public"})
+                repositories.append(
+                    {
+                        "name": name,
+                        "error": "visibility_not_public",
+                        "pull_requests": [],
+                    }
                 )
-                page_runs = run_payload.get("workflow_runs", [])
-                runs.extend(page_runs)
-                if len(page_runs) < 100:
-                    break
-                page += 1
+                continue
+            # Retain run evidence even if branch and PR pagination later fails.
+            runs, run_coverage = read_pages(
+                api, f"/repos/{name}/actions/runs", "workflow_runs", max_run_pages
+            )
+            observations[name] = {
+                "metadata": metadata,
+                "pulls": [],
+                "runs": runs,
+                "run_coverage": run_coverage,
+                "open_pr_coverage": "not_collected",
+            }
+            if run_coverage["state"] != "complete":
+                errors.append(
+                    {
+                        "repository": name,
+                        "error": "workflow_run_coverage_incomplete",
+                        "coverage": run_coverage,
+                    }
+                )
+            pulls = list(api.pages(f"/repos/{name}/pulls?state=open"))
+            observations[name]["pulls"] = pulls
+            observations[name]["open_pr_coverage"] = "observed"
+            branches = list(api.pages(f"/repos/{name}/branches"))
 
             pr_rows = []
             for pr in pulls:
                 sha = pr["head"]["sha"]
                 try:
                     readiness, counts = check_state(api, name, sha)
-                except RuntimeError as exc:
+                except (RuntimeError, OSError, TypeError, ValueError):
                     readiness, counts = "checks_unavailable", {}
                     errors.append(
                         {
                             "repository": name,
                             "pr": pr["number"],
-                            "error": str(exc),
+                            "error": "exact_head_checks_unavailable",
                         }
                     )
 
@@ -328,14 +373,24 @@ def collect(api: GitHub) -> dict:
             workflow_counts = Counter(
                 run.get("conclusion") or run.get("status") or "unknown" for run in runs
             )
+            workflow_run_count = (
+                len(runs) if run_coverage["state"] == "complete" else None
+            )
+            observed_counts = (
+                dict(workflow_counts)
+                if run_coverage["observed_count"] is not None
+                else None
+            )
             repositories.append(
                 {
                     "name": name,
                     "default_branch": metadata["default_branch"],
                     "open_pr_count": len(pulls),
                     "branch_count": len(branches),
-                    "workflow_run_count": len(runs),
-                    "workflow_counts": dict(workflow_counts),
+                    "workflow_run_count": workflow_run_count,
+                    "workflow_runs_observed": run_coverage["observed_count"],
+                    "workflow_run_coverage": run_coverage,
+                    "workflow_counts": observed_counts,
                     "pull_requests": pr_rows,
                 }
             )
@@ -343,9 +398,18 @@ def collect(api: GitHub) -> dict:
             portfolio["open_pull_requests"] += len(pulls)
             portfolio["branches"] += len(branches)
             portfolio["workflow_runs"] += len(runs)
-        except (RuntimeError, TypeError, ValueError) as exc:
-            errors.append({"repository": name, "error": str(exc)})
-            repositories.append({"name": name, "error": str(exc), "pull_requests": []})
+        except (RuntimeError, OSError, TypeError, ValueError):
+            observations.setdefault(name, {"error": "repository_inventory_unavailable"})
+            errors.append(
+                {"repository": name, "error": "repository_inventory_unavailable"}
+            )
+            repositories.append(
+                {
+                    "name": name,
+                    "error": "repository_inventory_unavailable",
+                    "pull_requests": [],
+                }
+            )
 
     model_evidence = None
     business_evidence = None
@@ -383,11 +447,11 @@ def collect(api: GitHub) -> dict:
             ),
             read_masterbot_architecture_approval(api),
         )
-    except (RuntimeError, TypeError, ValueError) as exc:
+    except (RuntimeError, OSError, TypeError, ValueError):
         errors.append(
             {
                 "repository": "DreamCo-Technologies/Dreamcobots",
-                "model_evidence_error": str(exc),
+                "model_evidence_error": "model_evidence_unavailable",
             }
         )
 
@@ -406,13 +470,32 @@ def collect(api: GitHub) -> dict:
                 "main",
             ),
         )
-    except (RuntimeError, TypeError) as exc:
+    except (RuntimeError, OSError, TypeError, ValueError):
         errors.append(
             {
                 "repository": "DreamCo-Technologies/Dreamcobots",
-                "business_evidence_error": str(exc),
+                "business_evidence_error": "business_evidence_unavailable",
             }
         )
+
+    failure_inventory = collect_failure_inventory(
+        api,
+        REPOSITORIES,
+        root,
+        observations=observations,
+        max_run_pages=max_run_pages,
+        max_job_pages=max_job_pages,
+    )
+    observed_run_totals = [
+        item["run_coverage"]["observed_count"]
+        for item in observations.values()
+        if item.get("run_coverage", {}).get("observed_count") is not None
+    ]
+    workflow_runs_observed = sum(observed_run_totals) if observed_run_totals else None
+    full_run_coverage = all(
+        observations.get(name, {}).get("run_coverage", {}).get("state") == "complete"
+        for name in REPOSITORIES
+    )
 
     return {
         "schema": "dreamco.buddy.repository_recovery.v1",
@@ -424,7 +507,8 @@ def collect(api: GitHub) -> dict:
             "repository_count": portfolio["repositories"],
             "open_pull_requests": portfolio["open_pull_requests"],
             "branches": portfolio["branches"],
-            "workflow_runs": portfolio["workflow_runs"],
+            "workflow_runs": workflow_runs_observed if full_run_coverage else None,
+            "workflow_runs_observed": workflow_runs_observed,
             "checks_failing": portfolio["checks_failing"],
             "checks_action_required": portfolio["checks_action_required"],
             "checks_pending": portfolio["checks_pending"],
@@ -443,6 +527,7 @@ def collect(api: GitHub) -> dict:
         "coverage_errors": errors,
         "model_evidence": model_evidence,
         "business_evidence": business_evidence,
+        "failure_inventory": failure_inventory,
         "safety": {
             "mutations_performed": False,
             "automatic_merge": False,
@@ -459,16 +544,24 @@ def main() -> int:
         "--output",
         default="website/data/recovery/repository-recovery-status.json",
     )
+    parser.add_argument("--max-run-pages", type=int, default=DEFAULT_RUN_PAGES)
+    parser.add_argument("--max-job-pages", type=int, default=DEFAULT_JOB_PAGES)
     args = parser.parse_args()
+    if not 1 <= args.max_run_pages <= 100 or not 0 <= args.max_job_pages <= 1000:
+        parser.error("run page budget must be 1–100 and job page budget 0–1000")
     token = os.environ.get("GITHUB_TOKEN")
     if not token:
         print("GITHUB_TOKEN is required; no data was written.", file=sys.stderr)
         return 2
 
     try:
-        report = collect(GitHub(token))
-    except (RuntimeError, OSError, ValueError) as exc:
-        print(f"Recovery inventory failed: {exc}", file=sys.stderr)
+        report = collect(
+            GitHub(token),
+            max_run_pages=args.max_run_pages,
+            max_job_pages=args.max_job_pages,
+        )
+    except (RuntimeError, OSError, TypeError, ValueError):
+        print("Recovery inventory failed before snapshot generation.", file=sys.stderr)
         return 1
 
     destination = Path(args.output)

@@ -97,9 +97,13 @@ class RecoveryCheckStateTests(unittest.TestCase):
 
             def get(self, path):
                 if path == "/repos/owner/repo":
-                    return {"default_branch": "main"}
+                    return {
+                        "default_branch": "main",
+                        "private": False,
+                        "visibility": "public",
+                    }
                 if "/actions/runs?" in path:
-                    return {"workflow_runs": []}
+                    return {"workflow_runs": [], "total_count": 0}
                 return super().get(path)
 
         api = InventoryGitHub(
