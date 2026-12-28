@@ -263,6 +263,7 @@ jobs:
           node --check website/buddy-control.js
       - name: Validate public search discovery assets
         run: |
+          python3 -m unittest tests.test_public_documentation_discovery
           python3 - <<'PY'
           from pathlib import Path
           import xml.etree.ElementTree as ET
@@ -335,6 +336,10 @@ jobs:
           cp -a _site/. public_site/
           rsync -a website/ public_site/
           touch public_site/.nojekyll
+          test -s public_site/public-documentation.html
+          test -s public_site/data/public-documentation-discovery.json
+          test -s public_site/sitemap.xml
+          test -s public_site/robots.txt
           test -s public_site/index.html
           test -s public_site/repositories.html
           test -s public_site/project-conversations.html
