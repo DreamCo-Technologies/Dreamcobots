@@ -13,6 +13,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import tempfile
 from collections import Counter
 from datetime import UTC, datetime, timedelta
@@ -31,6 +32,65 @@ SCHEMA = "dreamco.recovery_controller.v1"
 MAX_ROWS = 1000
 MAX_AGE = timedelta(hours=2)
 MAX_TASKS = 100
+ADVISORY_SCHEMA = "dreamco.failure_recovery_receipts.v1"
+ADVISORY_REPO = "DreamCo-Technologies/Dreamcobots"
+ADVISORY_FIELDS = {
+    "receipt_id",
+    "repository",
+    "run_id",
+    "head_sha",
+    "job_id",
+    "conclusion",
+    "root_candidate_id",
+    "observation_state",
+    "repair_verified",
+    "training_eligible",
+}
+ADVISORY_CONCLUSIONS = {"failure", "timed_out", "action_required"}
+
+
+def advisory_rows(document):
+    """Validate the optional producer contract; metadata is not authenticated proof."""
+    if document is None:
+        return []
+    require(isinstance(document, dict) and set(document) == {"schema", "receipts"})
+    require(document["schema"] == ADVISORY_SCHEMA)
+    rows = document["receipts"]
+    require(isinstance(rows, list) and len(rows) <= MAX_ROWS)
+    seen = set()
+    for row in rows:
+        require(isinstance(row, dict) and set(row) == ADVISORY_FIELDS)
+        require(row["repository"] == ADVISORY_REPO)
+        require(isinstance(row["head_sha"], str) and SHA.fullmatch(row["head_sha"]))
+        for field in ("run_id", "job_id"):
+            require(
+                isinstance(row[field], str)
+                and re.fullmatch(r"[1-9][0-9]{0,19}", row[field])
+            )
+        require(
+            isinstance(row["conclusion"], str)
+            and row["conclusion"] in ADVISORY_CONCLUSIONS
+        )
+        require(row["repair_verified"] is False and row["training_eligible"] is False)
+        identity = hashlib.sha256(
+            f"{ADVISORY_REPO}|{row['run_id']}|{row['head_sha']}|{row['job_id']}".encode()
+        ).hexdigest()
+        key = (row["run_id"], row["job_id"])
+        require(row["receipt_id"] == identity and key not in seen)
+        seen.add(key)
+        group = row["root_candidate_id"]
+        if row["observation_state"] == "UNCONFIRMED_SIGNATURE_CANDIDATE":
+            require(isinstance(group, str) and re.fullmatch(r"rc-[0-9a-f]{20}", group))
+        else:
+            require(row["observation_state"] == "NEEDS_TRUSTED_LOG" and group is None)
+    return rows
+
+
+def read_advisory(path):
+    with path.open("rb") as source:
+        raw = source.read(2 * 1024 * 1024 + 1)
+    require(len(raw) <= 2 * 1024 * 1024)
+    return json.loads(raw, object_pairs_hook=unique_keys)
 
 
 def fingerprint(value):
@@ -74,14 +134,27 @@ def unwrap(document):
     return state
 
 
-def advance(snapshot, ledger, previous, now, limit=10):
+def advance(snapshot, ledger, previous, now, limit=10, advisory=None):
     """Local validation and queue advancement; never performs external effects."""
     require(type(limit) is int and 1 <= limit <= MAX_TASKS)
     require(snapshot["schema"] == "dreamco.buddy.repository_recovery.v1")
     require(snapshot["mode"] == "read_only_inventory")
     observed = stamp(snapshot["generated_at"])
     require(now - MAX_AGE <= observed <= now)
-    digest = fingerprint(snapshot)
+    validated_advisory = advisory_rows(advisory)
+    receipt_index = {
+        (
+            row["repository"].casefold(),
+            row["run_id"],
+            row["head_sha"],
+            row["job_id"],
+            row["conclusion"],
+        ): row
+        for row in validated_advisory
+    }
+    # Bind every input to the observation: replay cannot substitute a changed
+    # local lease or advisory ledger under the same timestamp.
+    digest = fingerprint([snapshot, ledger, advisory])
     if previous["last_observation"]:
         earlier = stamp(previous["last_observation"])
         require(observed >= earlier)
@@ -119,6 +192,7 @@ def advance(snapshot, ledger, previous, now, limit=10):
             rows[key] = (repo, pr)
     require(len(rows) <= MAX_ROWS)
     failures = {}
+    advisory_matches = {}
     seen_runs = set()
     for repo in inventory["repositories"]:
         name = repo["repository"].casefold()
@@ -145,6 +219,25 @@ def advance(snapshot, ledger, previous, now, limit=10):
                 # Never infer a common cause from failure names or historical SHAs.
                 groups = matching or {f"run:{run['run_id']}:{run['run_attempt']}"}
                 failures.setdefault(key, set()).update(groups)
+                # Only exact independently observed failed job identities count.
+                # Unconfirmed signatures never become registered root groups,
+                # verified repair evidence, or a readiness transition.
+                for job in run.get("jobs", []):
+                    if job.get("status") != "completed":
+                        continue
+                    receipt = receipt_index.get(
+                        (
+                            name,
+                            str(run["run_id"]),
+                            run["head_sha"],
+                            str(job.get("job_id")),
+                            job.get("conclusion"),
+                        )
+                    )
+                    if receipt:
+                        advisory_matches.setdefault(key, set()).add(
+                            receipt["receipt_id"]
+                        )
     tasks = {}
     for key, (repo, pr) in sorted(rows.items()):
         identity = fingerprint([*key])
@@ -206,6 +299,7 @@ def advance(snapshot, ledger, previous, now, limit=10):
             "base_sha": base,
             "stage": stage,
             "root_groups": groups,
+            "advisory_job_receipts": len(advisory_matches.get(key, set())),
             "attempts": attempts,
             "next_check_at": due.isoformat(),
             "lease_record_validated": lease_exact,
@@ -218,6 +312,7 @@ def advance(snapshot, ledger, previous, now, limit=10):
                 **old,
                 "stage": "refresh_inventory",
                 "lease_record_validated": False,
+                "advisory_job_receipts": 0,
             }
     # Keep a deterministic bounded queue; report truncation rather than guessing.
     require(len(tasks) <= MAX_ROWS)
@@ -239,6 +334,10 @@ def summary(state):
         "queued_tasks": len(state["tasks"]),
         "deferred_tasks": state["deferred_count"],
         "stage_counts": dict(Counter(t["stage"] for t in state["tasks"].values())),
+        "matched_advisory_job_receipts": sum(
+            t.get("advisory_job_receipts", 0) for t in state["tasks"].values()
+        ),
+        "advisory_authority": "metadata_only_not_repair_proof",
         "execution_authorized": False,
         "merge_authorized": False,
         "takeover_ready": False,
@@ -275,6 +374,11 @@ def main():
     parser.add_argument("--inventory", type=Path, required=True)
     parser.add_argument("--ledger", type=Path, required=True)
     parser.add_argument("--state", type=Path, required=True)
+    parser.add_argument(
+        "--advisory-receipts",
+        type=Path,
+        help="Optional locally restored metadata-only receipt ledger",
+    )
     args = parser.parse_args()
     args.state.parent.mkdir(parents=True, exist_ok=True)
     with args.state.with_suffix(".lock").open("a") as lock:
@@ -286,6 +390,11 @@ def main():
             previous,
             datetime.now(UTC),
             MAX_TASKS,
+            advisory=(
+                read_advisory(args.advisory_receipts)
+                if args.advisory_receipts
+                else None
+            ),
         )
         atomic_write(args.state, envelope(state))
     print(json.dumps(summary(state), sort_keys=True))

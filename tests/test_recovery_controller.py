@@ -162,3 +162,128 @@ class RecoveryControllerTests(unittest.TestCase):
             atomic_write(destination, envelope(state))
             self.assertEqual(unwrap(read_inventory(destination)), state)
             self.assertEqual(list(Path(tmp).iterdir()), [destination])
+
+
+class AdvisoryIntegrationTests(unittest.TestCase):
+    def fixture(self):
+        from hashlib import sha256
+
+        from scripts.recovery_controller import ADVISORY_REPO
+
+        inv, ledger, pr = fixture()
+        inv["repositories"][0]["name"] = ADVISORY_REPO
+        repo = inv["failure_inventory"]["repositories"][0]
+        repo["repository"] = ADVISORY_REPO
+        run = repo["runs"][0]
+        run["root_cause_evidence"] = []
+        run["jobs"] = [{"job_id": 7, "status": "completed", "conclusion": "failure"}]
+        advisory = {
+            "schema": "dreamco.failure_recovery_receipts.v1",
+            "receipts": [
+                {
+                    "receipt_id": sha256(
+                        f"{ADVISORY_REPO}|5|{SHA}|7".encode()
+                    ).hexdigest(),
+                    "repository": ADVISORY_REPO,
+                    "run_id": "5",
+                    "head_sha": SHA,
+                    "job_id": "7",
+                    "conclusion": "failure",
+                    "root_candidate_id": "rc-" + "0" * 20,
+                    "observation_state": "UNCONFIRMED_SIGNATURE_CANDIDATE",
+                    "repair_verified": False,
+                    "training_eligible": False,
+                }
+            ],
+        }
+        return inv, ledger, pr, advisory
+
+    def test_matching_advisory_is_counted_but_not_proof(self):
+        inv, ledger, pr, advisory = self.fixture()
+        state = advance(inv, ledger, initial(), NOW, advisory=advisory)
+        task = next(iter(state["tasks"].values()))
+        self.assertEqual(task["root_groups"], ["run:5:1"])
+        self.assertEqual(task["advisory_job_receipts"], 1)
+        self.assertEqual(task["stage"], "owner_assign_scope")
+        self.assertEqual(summary(state)["matched_advisory_job_receipts"], 1)
+        self.assertFalse(summary(state)["takeover_ready"])
+        self.assertEqual(
+            advance(inv, ledger, unwrap(envelope(state)), NOW, advisory=advisory), state
+        )
+        with self.assertRaises(ValueError):
+            advance(inv, ledger, state, NOW)
+
+        step = NOW + timedelta(minutes=2)
+        inv["generated_at"] = step.isoformat()
+        pr["head_sha"] = NEW
+        state = advance(inv, ledger, state, step, advisory=advisory)
+        self.assertEqual(summary(state)["matched_advisory_job_receipts"], 0)
+
+    def test_invalid_advisory_and_replayed_lease_rejected(self):
+        inv, ledger, _, advisory = self.fixture()
+        state = advance(inv, ledger, initial(), NOW, advisory=advisory)
+        for field, value in (
+            ("repair_verified", True),
+            ("training_eligible", True),
+            ("receipt_id", "bad"),
+            ("job_id", "9"),
+            ("head_sha", "bad"),
+        ):
+            bad = copy.deepcopy(advisory)
+            bad["receipts"][0][field] = value
+            with self.assertRaises(ValueError):
+                advance(inv, ledger, initial(), NOW, advisory=bad)
+        bad = copy.deepcopy(advisory)
+        bad["receipts"].append(bad["receipts"][0])
+        with self.assertRaises(ValueError):
+            advance(inv, ledger, initial(), NOW, advisory=bad)
+        changed = copy.deepcopy(ledger)
+        changed["assignments"].append(lease(SHA, "assigned"))
+        with self.assertRaises(ValueError):
+            advance(inv, changed, state, NOW, advisory=advisory)
+
+    def test_unobserved_job_does_not_count(self):
+        inv, ledger, _, advisory = self.fixture()
+        inv["failure_inventory"]["repositories"][0]["runs"][0]["jobs"] = []
+        state = advance(inv, ledger, initial(), NOW, advisory=advisory)
+        self.assertEqual(summary(state)["matched_advisory_job_receipts"], 0)
+
+    def test_cli_atomic_restart_with_advisory_document(self):
+        import json
+        import subprocess
+        import sys
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+
+        inv, ledger, _, advisory = self.fixture()
+        inv["generated_at"] = datetime.now(UTC).isoformat()
+        with TemporaryDirectory() as tmp:
+            paths = {
+                k: Path(tmp) / f"{k}.json"
+                for k in ("inventory", "ledger", "advisory", "state")
+            }
+            for key, value in (
+                ("inventory", inv),
+                ("ledger", ledger),
+                ("advisory", advisory),
+            ):
+                paths[key].write_text(json.dumps(value))
+            args = [
+                sys.executable,
+                "-m",
+                "scripts.recovery_controller",
+                "--inventory",
+                str(paths["inventory"]),
+                "--ledger",
+                str(paths["ledger"]),
+                "--state",
+                str(paths["state"]),
+                "--advisory-receipts",
+                str(paths["advisory"]),
+            ]
+            first = subprocess.check_output(args, text=True)
+            persisted = paths["state"].read_bytes()
+            second = subprocess.check_output(args, text=True)
+            self.assertEqual(first, second)
+            self.assertEqual(paths["state"].read_bytes(), persisted)
+            self.assertEqual(json.loads(first)["matched_advisory_job_receipts"], 1)
