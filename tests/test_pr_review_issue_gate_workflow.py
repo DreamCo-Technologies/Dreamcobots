@@ -1,3 +1,4 @@
+import json
 import os
 import re
 import subprocess
@@ -26,7 +27,7 @@ def test_pr_review_job_uses_trusted_default_branch_and_never_checks_out_pr_head(
     )[0]
     assert "ref: ${{ github.event.repository.default_branch }}" in job
     assert "persist-credentials: false" in job
-    assert "gh pr diff" in job
+    assert '["gh", "pr", "diff"' in job
     assert "github.event.pull_request.head.sha" not in job
 
 
@@ -65,12 +66,14 @@ def test_patch_fetch_retries_are_bounded_and_never_promote_partial_output():
         .split("      - name: Fetch PR patch without checking out PR code", 1)[1]
         .split("      - name: Run trusted patch auditor", 1)[0]
     )
-    assert "for attempt in 1 2 3" in step
-    assert "timeout 60s gh pr diff" in step
-    assert 'if [[ -s "$patch_tmp" ]]' in step
-    assert 'mv "$patch_tmp" artifacts/pr-audit/pr.patch' in step
-    assert "exit 1" in step
-    assert " > artifacts/pr-audit/pr.patch" not in step
+    assert "range(3)" in step
+    assert "timeout=120" in step
+    assert "temporary.replace(output)" in step
+    assert "Diff file inventory differs from API" in step
+    assert "Patch file count differs from API" in step
+    assert '"merge-base", "--all"' in step
+    assert '"--no-ext-diff"' in step
+    assert '"--no-textconv"' in step
 
 
 def test_patch_fetch_executes_retry_then_atomic_promotion(tmp_path):
@@ -82,30 +85,40 @@ def test_patch_fetch_executes_retry_then_atomic_promotion(tmp_path):
     )
     binary = tmp_path / "bin"
     binary.mkdir()
+    identity = {
+        "number": 1,
+        "base": {"sha": "a" * 40, "repo": {"full_name": "example/example"}},
+        "head": {"sha": "b" * 40, "repo": {"full_name": "example/example"}},
+        "changed_files": 1,
+    }
+    event = tmp_path / "event.json"
+    event.write_text(json.dumps({"pull_request": identity}))
     fake = binary / "gh"
     fake.write_text(
         "#!/bin/bash\n"
-        "echo partial\n"
+        'if [[ "$1" == api ]]; then cat "$METADATA"; exit 0; fi\n'
+        'echo "diff --git a/file b/file"\n'
         'if [[ "$ALWAYS_FAIL" == 1 || ! -f attempted ]]; then touch attempted; exit 1; fi\n'
         "echo complete\n"
     )
-    sleep = binary / "sleep"
-    sleep.write_text("#!/bin/bash\nexit 0\n")
     fake.chmod(0o755)
-    sleep.chmod(0o755)
+    metadata = tmp_path / "meta.json"
+    metadata.write_text(json.dumps(identity))
     env = {
         **os.environ,
         "PATH": f"{binary}:{os.environ['PATH']}",
         "PR_NUMBER": "1",
         "REPOSITORY": "example/example",
+        "GITHUB_EVENT_PATH": str(event),
+        "METADATA": str(metadata),
         "ALWAYS_FAIL": "0",
     }
     proc = subprocess.run(
         ["bash", "-c", step], cwd=tmp_path, env=env, capture_output=True, check=False
     )
     patch = tmp_path / "artifacts/pr-audit/pr.patch"
-    assert proc.returncode == 0
-    assert patch.read_text() == "partial\ncomplete\n"
+    assert proc.returncode == 0, proc.stderr
+    assert patch.read_text() == "diff --git a/file b/file\ncomplete\n"
     patch.unlink()
     env["ALWAYS_FAIL"] = "1"
     proc = subprocess.run(
@@ -113,3 +126,79 @@ def test_patch_fetch_executes_retry_then_atomic_promotion(tmp_path):
     )
     assert proc.returncode != 0
     assert not patch.exists()
+    identity["head"]["sha"] = "c" * 40
+    metadata.write_text(json.dumps(identity))
+    env["ALWAYS_FAIL"] = "0"
+    proc = subprocess.run(
+        ["bash", "-c", step], cwd=tmp_path, env=env, capture_output=True, check=False
+    )
+    assert proc.returncode != 0
+    assert not patch.exists()
+
+
+def test_large_patch_uses_exact_git_objects_without_checkout(tmp_path):
+    def git(*args):
+        return subprocess.run(
+            ["git", *args], cwd=tmp_path, check=True, capture_output=True, text=True
+        ).stdout.strip()
+
+    git("init")
+    git("config", "user.email", "ci@example.invalid")
+    git("config", "user.name", "CI")
+    (tmp_path / "seed").write_text("base")
+    git("add", "seed")
+    git("commit", "-m", "base")
+    base = git("rev-parse", "HEAD")
+    for i in range(301):
+        (tmp_path / f"file-{i}").write_text("candidate data")
+    git("add", ".")
+    git("commit", "-m", "candidate")
+    head = git("rev-parse", "HEAD")
+    git("update-ref", "refs/pull/1/head", head)
+    git("checkout", "--detach", base)
+    git("config", f"url.{tmp_path}.insteadOf", "https://github.com/example/example.git")
+    identity = {
+        "number": 1,
+        "base": {"sha": base, "repo": {"full_name": "example/example"}},
+        "head": {"sha": head, "repo": {"full_name": "example/example"}},
+        "changed_files": 301,
+    }
+    event = tmp_path / "event.json"
+    event.write_text(json.dumps({"pull_request": identity}))
+    metadata = tmp_path / "metadata.json"
+    metadata.write_text(json.dumps(identity))
+    fake = tmp_path / "gh"
+    fake.write_text(
+        '#!/bin/bash\nif [[ "$2" == *compare/* ]]; then echo "$MERGE_BASE"; elif [[ "$1" == api ]]; then cat "$METADATA"; else exit 99; fi\n'
+    )
+    fake.chmod(0o755)
+    workflow = yaml.safe_load(WORKFLOW.read_text())
+    step = next(
+        s["run"]
+        for s in workflow["jobs"]["review-and-triage"]["steps"]
+        if s["name"] == "Fetch PR patch without checking out PR code"
+    )
+    env = {
+        **os.environ,
+        "PATH": f"{tmp_path}:{os.environ['PATH']}",
+        "PR_NUMBER": "1",
+        "REPOSITORY": "example/example",
+        "GITHUB_EVENT_PATH": str(event),
+        "METADATA": str(metadata),
+        "MERGE_BASE": base,
+    }
+    result = subprocess.run(
+        ["bash", "-c", step], cwd=tmp_path, env=env, capture_output=True, check=False
+    )
+    assert result.returncode == 0, result.stderr
+    assert git("rev-parse", "HEAD") == base
+    assert not (tmp_path / "file-0").exists()
+    patch = tmp_path / "artifacts/pr-audit/pr.patch"
+    assert patch.read_text().count("diff --git ") == 301
+    patch.unlink()
+    identity["changed_files"] = 302
+    metadata.write_text(json.dumps(identity))
+    result = subprocess.run(
+        ["bash", "-c", step], cwd=tmp_path, env=env, capture_output=True, check=False
+    )
+    assert result.returncode != 0 and not patch.exists()

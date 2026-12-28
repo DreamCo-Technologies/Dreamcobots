@@ -44,21 +44,95 @@ jobs:
           REPOSITORY: ${{ github.repository }}
         shell: bash
         run: |
-          set -euo pipefail
-          mkdir -p artifacts/pr-audit
-          patch_tmp="$(mktemp)"
-          trap 'rm -f "$patch_tmp"' EXIT
-          for attempt in 1 2 3; do
-            if timeout 60s gh pr diff "$PR_NUMBER" --repo "$REPOSITORY" > "$patch_tmp"; then
-              if [[ -s "$patch_tmp" ]]; then
-                mv "$patch_tmp" artifacts/pr-audit/pr.patch
-                exit 0
-              fi
-            fi
-            if [[ "$attempt" != "3" ]]; then sleep "$((attempt * 2))"; fi
-          done
-          echo "Unable to retrieve a complete nonempty PR patch after bounded retries." >&2
-          exit 1
+          python - <<'PYCODE'
+          import json, os, re, resource, subprocess, tempfile
+          from pathlib import Path
+
+          repo, number = os.environ["REPOSITORY"], os.environ["PR_NUMBER"]
+          if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo) or not re.fullmatch(r"[1-9][0-9]*", number):
+              raise SystemExit("Invalid PR identity")
+          event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())["pull_request"]
+          base, head = event["base"]["sha"], event["head"]["sha"]
+          if not all(re.fullmatch(r"[0-9a-f]{40}", sha) for sha in (base, head)):
+              raise SystemExit("Invalid event commit identities")
+          if str(event["number"]) != number or event["base"]["repo"]["full_name"] != repo:
+              raise SystemExit("PR identity mismatch")
+
+          def run(args, timeout=60):
+              return subprocess.run(args, check=True, capture_output=True, timeout=timeout).stdout
+
+          def patch_data(args):
+              limit = 32 * 1024 * 1024
+              def bound():
+                  resource.setrlimit(resource.RLIMIT_FSIZE, (limit, limit))
+              with tempfile.TemporaryFile() as output:
+                  subprocess.run(args, check=True, stdout=output, stderr=subprocess.DEVNULL,
+                                 timeout=120, preexec_fn=bound)
+                  output.seek(0)
+                  data = output.read(limit + 1)
+              if len(data) >= limit:
+                  raise SystemExit("Patch exceeds byte budget")
+              return data
+
+          def metadata():
+              item = json.loads(run(["gh", "api", f"repos/{repo}/pulls/{number}"]))
+              if (str(item["number"]) != number or item["base"]["sha"] != base
+                  or item["head"]["sha"] != head or item["base"]["repo"]["full_name"] != repo
+                  or item["head"]["repo"]["full_name"] != event["head"]["repo"]["full_name"]):
+                  raise SystemExit("PR head/base moved; rerun for current event")
+              count = item["changed_files"]
+              if type(count) is not int or not 0 < count <= 2000:
+                  raise SystemExit("PR changed-file count outside audit budget")
+              return count
+
+          count = metadata()
+          if count <= 300:
+              for attempt in range(3):
+                  try:
+                      data = patch_data(["gh", "pr", "diff", number, "--repo", repo])
+                      if data:
+                          break
+                  except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+                      pass
+              else:
+                  raise SystemExit("Unable to retrieve complete nonempty PR patch")
+          else:
+              # GitHub refuses diffs above 300 files. Retrieve only objects, not
+              # a checkout. Require independently verified exact merge base.
+              if event["head"]["repo"]["full_name"] != repo:
+                  raise SystemExit("Large fork PR requires independent review")
+              if run(["git", "rev-parse", "HEAD"]).decode().strip() != base:
+                  raise SystemExit("Trusted checkout is no longer PR base")
+              run(["git", "-c", "core.hooksPath=/dev/null", "fetch", "--no-tags",
+                   "--no-recurse-submodules", "--depth=512",
+                   f"https://github.com/{repo}.git", base, f"refs/pull/{number}/head:refs/audit/pr-head"], timeout=120)
+              if run(["git", "rev-parse", "refs/audit/pr-head"]).decode().strip() != head:
+                  raise SystemExit("Fetched PR head differs from event")
+              merge_base = run(["gh", "api", f"repos/{repo}/compare/{base}...{head}",
+                                "--jq", ".merge_base_commit.sha"]).decode().strip()
+              if not re.fullmatch(r"[0-9a-f]{40}", merge_base):
+                  raise SystemExit("Unable to verify API comparison base")
+              if run(["git", "merge-base", "--all", base, head]).decode().strip() != merge_base:
+                  raise SystemExit("Local and API comparison bases differ")
+              flags = ["git", "-c", "core.quotePath=false", "diff", "--no-ext-diff",
+                       "--no-textconv", "--find-renames", "--src-prefix=a/", "--dst-prefix=b/"]
+              paths = run(flags + ["--name-only", "-z", merge_base, head]).split(b"\0")[:-1]
+              if len(paths) != count or len(set(paths)) != count:
+                  raise SystemExit("Diff file inventory differs from API")
+              if any(not re.fullmatch(rb"[A-Za-z0-9_./-]+", path) for path in paths):
+                  raise SystemExit("Unsupported patch path encoding; independent review required")
+              data = patch_data(flags + [merge_base, head])
+          if not data or len(data) > 32 * 1024 * 1024 or metadata() != count:
+              raise SystemExit("Patch missing, oversized, or PR changed")
+          if sum(line.startswith(b"diff --git a/") for line in data.splitlines()) != count:
+              raise SystemExit("Patch file count differs from API")
+          output = Path("artifacts/pr-audit/pr.patch")
+          output.parent.mkdir(parents=True, exist_ok=True)
+          with tempfile.NamedTemporaryFile(dir=output.parent, delete=False) as tmp:
+              tmp.write(data)
+              temporary = Path(tmp.name)
+          temporary.replace(output)
+          PYCODE
 
       - name: Run trusted patch auditor
         id: audit
@@ -147,7 +221,9 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.0
         with:
           name: dreamco-pr-audit-${{ github.run_id }}
-          path: artifacts/pr-audit/
+          path: |
+            artifacts/pr-audit/report.json
+            artifacts/pr-audit/comment.md
           if-no-files-found: error
           retention-days: 30
 

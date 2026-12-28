@@ -457,7 +457,7 @@
     },
     {
       "workflow": ".github/workflows/65-division-45m-recipe-contract.yml",
-      "name": "DreamCo 65-Division 45M Recipe Contract",
+      "name": "DreamCo 65-Division APR-021 54.342M Recipe Contract",
       "goal": "verification",
       "purpose": "Catch regressions before release",
       "what_happens": [
@@ -12706,6 +12706,7 @@
         "Set up Node for static syntax and targeted local tests",
         "Install only bounded preflight test tooling",
         "Plan locked dependency setup for selected regression lanes",
+        "Install CPU-only native trainer regression dependencies",
         "Install locked TypeScript regression dependencies without lifecycle scripts",
         "Prepare verified C++ and CUDA grammar cache for offline regression execution",
         "Run exact-revision admission or daily full static scan",
@@ -15100,6 +15101,7 @@
       "purpose": "Operate DreamCo Five-Stage Reverse Engineering Gate as a bounded DreamCo repository workflow",
       "what_happens": [
         "Install deterministic test dependencies",
+        "Prepare verified C++ and CUDA grammar cache for offline tests",
         "Run all five-stage contract and boundary tests",
         "Confirm no accidental tracked bytecode"
       ],
