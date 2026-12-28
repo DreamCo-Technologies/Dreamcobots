@@ -62,3 +62,11 @@ test('master build page renders searchable audit data and is linked in navigatio
   assert.match(worker,/master-directive-status\.json/);
   assert.match(pagesWorkflow,/python3 tools\/generate_master_directive_status\.py\n/);
 });
+
+test('nav links to the reviewed public documentation route', () => {
+  assert.match(nav, /href:\s*'public-documentation\.html',\s*label:\s*'Public documentation'/);
+  const publicDocs = readFileSync(new URL('../website/public-documentation.html', import.meta.url), 'utf8');
+  assert.match(publicDocs, /data\/public-documentation-discovery\.json/);
+  assert.match(pagesWorkflow, /python3 tools\/stage_public_pages\.py --target public_site/);
+  assert.doesNotMatch(pagesWorkflow, /source:\s*\.\/docs/);
+});

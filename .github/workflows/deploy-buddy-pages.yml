@@ -10,6 +10,8 @@ on:
       - "website/**"
       - "docs/**"
       - "ui_interface_manifest.schema.json"
+      - "tools/stage_public_pages.py"
+      - "tests/test_stage_public_pages.py"
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/deploy-buddy-pages.yml"
@@ -42,6 +44,7 @@ on:
       - "config/production-readiness-contract.json"
       - "governance/production-readiness-area-evidence.json"
       - "tools/build_buddy_public_site.py"
+      - "tools/stage_public_pages.py"
       - "tools/generate_github_control_tower.py"
       - "tools/buddy_control_plane.py"
       - "tools/build_engineering_scan_catalog.py"
@@ -325,17 +328,11 @@ jobs:
           PY
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
-      - name: Build rendered documentation
-        uses: actions/jekyll-build-pages@v1
-        with:
-          source: ./docs
-          destination: ./_site
-      - name: Combine documentation and Buddy website
+      - name: Stage public website (no private documentation copy)
         run: |
-          mkdir -p public_site
-          cp -a _site/. public_site/
-          rsync -a website/ public_site/
-          touch public_site/.nojekyll
+          python3 -m unittest tests.test_stage_public_pages
+          python3 tools/stage_public_pages.py --target public_site
+          test -f public_site/.nojekyll
           test -s public_site/public-documentation.html
           test -s public_site/data/public-documentation-discovery.json
           test -s public_site/sitemap.xml
