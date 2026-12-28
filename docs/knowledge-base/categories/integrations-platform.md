@@ -2,7 +2,8 @@
 
 APIs, adapters, connectors, external services, platform contracts, and interoperability.
 
-**Documents:** 14  
+**Documents:** 14
+
 **Classification:** deterministic path/title heuristic; review the catalog before treating this assignment as authoritative.
 
 ## Documents

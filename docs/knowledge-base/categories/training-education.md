@@ -2,7 +2,8 @@
 
 Bootcamp materials, courses, study packs, curricula, learning paths, and knowledge transfer.
 
-**Documents:** 190  
+**Documents:** 190
+
 **Classification:** deterministic path/title heuristic; review the catalog before treating this assignment as authoritative.
 
 ## Documents

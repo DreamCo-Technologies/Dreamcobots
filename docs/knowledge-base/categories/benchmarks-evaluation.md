@@ -2,7 +2,8 @@
 
 Benchmark suites, evaluations, scoring, model comparisons, and reproducibility.
 
-**Documents:** 52  
+**Documents:** 52
+
 **Classification:** deterministic path/title heuristic; review the catalog before treating this assignment as authoritative.
 
 ## Documents

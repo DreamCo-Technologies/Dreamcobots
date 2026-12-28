@@ -2,7 +2,8 @@
 
 Model architecture, model providers, AI research, model strategy, and technical research.
 
-**Documents:** 51  
+**Documents:** 51
+
 **Classification:** deterministic path/title heuristic; review the catalog before treating this assignment as authoritative.
 
 ## Documents

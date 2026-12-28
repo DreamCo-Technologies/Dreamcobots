@@ -2,7 +2,8 @@
 
 Bot profiles, agent instructions, specialist roles, division identities, and orchestration contracts.
 
-**Documents:** 1174  
+**Documents:** 1174
+
 **Classification:** deterministic path/title heuristic; review the catalog before treating this assignment as authoritative.
 
 ## Documents

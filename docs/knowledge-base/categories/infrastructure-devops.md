@@ -2,7 +2,8 @@
 
 CI/CD, workflows, deployment, build systems, runtime, hosting, and developer operations.
 
-**Documents:** 33  
+**Documents:** 33
+
 **Classification:** deterministic path/title heuristic; review the catalog before treating this assignment as authoritative.
 
 ## Documents
