@@ -25,28 +25,10 @@
     },
     {
       "pattern": "tools/fleet_runtime_audit.py",
-      "line": "268",
-      "reason": "The word is a metric key in Fleet audit output, not an unfinished implementation."
-    },
-    {
-      "pattern": "tools/fleet_runtime_audit.py",
-      "line": "299",
-      "reason": "The value labels an intentionally incomplete bot profile as placeholder; it is audit classification logic."
-    },
-    {
-      "pattern": "tools/fleet_runtime_audit.py",
-      "line": "503",
-      "reason": "The return value classifies missing code as placeholder; it is Fleet audit behavior, not a stub."
-    },
-    {
-      "pattern": "tools/fleet_runtime_audit.py",
-      "line": "563",
-      "reason": "The verdict is emitted when a source folder is absent; it is explicit fail-closed audit logic."
-    },
-    {
-      "pattern": "tools/fleet_runtime_audit.py",
-      "line": "755",
-      "reason": "The label describes a spec-only capability in the Fleet report; it is not an implementation placeholder."
+      "line": "366",
+      "code": "explicit_placeholder_marker",
+      "source_line": "            1 for r in rows if any(f.startswith(\"placeholder\") for f in r[\"flags\"])",
+      "reason": "This exact expression counts incomplete profile flags in the existing Fleet audit; it detects omissions rather than implementing a stub. Any expression change or other finding remains subject to the gate."
     }
   ]
 }
