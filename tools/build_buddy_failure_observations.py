@@ -18,6 +18,7 @@ from tools.buddy_failure_learning import (
     group_failure_observations,
     recommend,
 )
+from tools.buddy_failure_receipts import load_ledger, reconcile, save_ledger
 
 _SECRET_PATTERNS = (
     re.compile(r"(?i)\b(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,})\b"),
@@ -295,6 +296,7 @@ def main() -> int:
     parser.add_argument("--repository", default="")
     parser.add_argument("--fetch-job-logs", action="store_true")
     parser.add_argument("--max-log-jobs", type=int, default=20)
+    parser.add_argument("--receipt-state", type=Path)
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
     run = json.loads(args.run.read_text(encoding="utf-8"))
@@ -318,6 +320,13 @@ def main() -> int:
         if args.memory and args.memory.exists()
         else {"incidents": []}
     )
+    if args.receipt_state:
+        receipts = reconcile(
+            load_ledger(args.receipt_state),
+            run,
+            exact_fetch_performed=args.fetch_job_logs,
+        )
+        save_ledger(args.receipt_state, receipts)
     report = build_report(run, history, memory)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
