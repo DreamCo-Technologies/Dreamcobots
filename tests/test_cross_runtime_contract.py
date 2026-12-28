@@ -23,6 +23,26 @@ class CrossRuntimeContractTests(unittest.TestCase):
         data["implementations"][1]["tracked_paths"].remove("runtime-c/CMakeLists.txt")
         self.assertTrue(any("apple-c is missing required tracked paths" in error for error in validate(data)))
 
+    def test_separate_c_candidate_is_benchmark_only(self):
+        candidate = next(row for row in self.data["implementations"] if row["id"] == "apple-c")
+        self.assertEqual(candidate["repository"], "ireanjordan24/Dreamcobots-Grok-Revolutionary")
+        self.assertEqual(candidate["role"], "independent_c_benchmark_evaluator_only")
+        self.assertFalse(candidate["runtime_parity_verified"])
+        self.assertFalse(candidate["training_authorized"])
+        self.assertFalse(candidate["dispatch_authorized"])
+        self.assertEqual(candidate["specialist_repository"], "DreamCo-Technologies/dreamco-c-embedded")
+        self.assertEqual(
+            candidate["tracked_paths"],
+            ["runtime-c/CMakeLists.txt", "runtime-c/include/dreamco_competition.h", "runtime-c/src/competition.c", "runtime-c/tests/"],
+        )
+
+    def test_c_candidate_cannot_be_promoted_by_metadata(self):
+        for key in ("runtime_parity_verified", "training_authorized", "dispatch_authorized"):
+            with self.subTest(key=key):
+                data = json.loads(json.dumps(self.data))
+                data["implementations"][1][key] = True
+                self.assertTrue(any("benchmark-only" in error for error in validate(data)))
+
     def test_competition_includes_all_three_candidates(self):
         data = json.loads(json.dumps(self.data))
         data["competition"]["runtime_candidates"].remove("apple-swift")

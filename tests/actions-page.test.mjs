@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 
+const actionsPageSource = readFileSync(new URL('../client/src/pages/ActionsPage.tsx', import.meta.url), 'utf8');
+const serverRoutesSource = readFileSync(new URL('../server/routes.ts', import.meta.url), 'utf8');
+const serverStorageSource = readFileSync(new URL('../server/storage.ts', import.meta.url), 'utf8');
 const html = readFileSync(new URL('../website/actions.html', import.meta.url), 'utf8');
 const source = readFileSync(new URL('../website/actions.js', import.meta.url), 'utf8');
 const review = readFileSync(new URL('../website/actions-code-review.js', import.meta.url), 'utf8');
@@ -86,4 +89,60 @@ test('Actions is linked and cached in the GitHub Pages shell', () => {
   assert.match(nav, /actions\.html/);
   assert.match(worker, /\.\/actions\.html/);
   assert.match(worker, /\.\/data\/actions-health-report\.json/);
+});
+
+test('React Actions page presents revenue providers as planning candidates, not guaranteed earnings', () => {
+  const catalog = actionsPageSource.slice(actionsPageSource.indexOf('const REVENUE_INTEGRATIONS'), actionsPageSource.indexOf('function statusBadge'));
+  assert.match(actionsPageSource, /Revenue Integrations/);
+  assert.doesNotMatch(actionsPageSource, /MONEY_APIS|money-apis/i);
+  assert.match(catalog, /purpose:/);
+  assert.doesNotMatch(catalog, /revenue\s*:/i);
+  assert.doesNotMatch(catalog, /\$[0-9]/);
+  assert.match(actionsPageSource, /Plan with Buddy/);
+  assert.match(actionsPageSource, /does not connect or authorize the external service/i);
+});
+
+test('Restart All Failed targets only failed tasks and task actions are scoped per task', () => {
+  const failedAction = actionsPageSource.slice(actionsPageSource.indexOf('const restartFailed'), actionsPageSource.indexOf('const restartTask'));
+  assert.match(failedAction, /\/api\/tasks\/restart-failed/);
+  assert.match(serverRoutesSource, /app\.post\("\/api\/tasks\/restart-failed"/);
+  assert.match(serverRoutesSource, /storage\.restartFailedTasks\(\)/);
+  assert.match(serverStorageSource, /where\(eq\(autonomousTasks\.status, "failed"\)\)/);
+  const failedLabel = actionsPageSource.indexOf('Restart All Failed');
+  const failedPanelStart = actionsPageSource.lastIndexOf('<Card', failedLabel);
+  const failedPanel = actionsPageSource.slice(failedPanelStart, actionsPageSource.indexOf('GitHub connection status', failedLabel));
+  assert.match(failedPanel, /restartFailed\.mutate\(\)/);
+  assert.doesNotMatch(failedPanel, /restartAll\.mutate/);
+  assert.match(failedPanel, /Restart All Failed/);
+  assert.match(failedPanel, /"Restarting" : "Restart"/);
+  assert.match(actionsPageSource, /activeTaskIds\.has\(task\.id\)/);
+});
+
+test('All division filters remain available without a fake reset-to-All control', () => {
+  assert.doesNotMatch(actionsPageSource, /divisions\.slice\(0,\s*8\)/);
+  assert.doesNotMatch(actionsPageSource, /\+\{divisions\.length\s*-\s*8\}\s*more/);
+});
+
+test('Task statistic classes use static utility names that survive production CSS builds', () => {
+  assert.ok(!actionsPageSource.includes('`border-${s.color}'));
+  assert.ok(!actionsPageSource.includes('`text-${s.color}'));
+  assert.match(actionsPageSource, /TASK_STAT_STYLES\[s\.color\]\.card/);
+  assert.match(actionsPageSource, /TASK_STAT_STYLES\[s\.color\]\.value/);
+});
+
+test('Actions React page distinguishes loading, API failure, disconnected, and empty states', () => {
+  assert.match(actionsPageSource, /pullsQ\.isError/);
+  assert.match(actionsPageSource, /wfQ\.isError/);
+  assert.match(actionsPageSource, /repoTreeQ\.isError/);
+  assert.match(actionsPageSource, /botsQ\.isError/);
+  assert.match(actionsPageSource, /tasksQ\.isError/);
+  assert.match(actionsPageSource, /GitHub is not connected/);
+  assert.match(actionsPageSource, /No workflow runs were returned/);
+});
+
+test('GitHub status, pull requests, workflows, and repository tree can be refreshed independently', () => {
+  for (const query of ['githubQ.refetch()', 'pullsQ.refetch()', 'wfQ.refetch()', 'repoTreeQ.refetch()']) {
+    assert.ok(actionsPageSource.includes(query), query);
+  }
+  assert.match(actionsPageSource, /pr\.number \?\? pr\.id/);
 });

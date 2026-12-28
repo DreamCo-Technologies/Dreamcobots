@@ -1,40 +1,61 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Live monitor | Buddy</title><link rel="stylesheet" href="styles.css?v=41" /><link rel="stylesheet" href="actions.css?v=4" /></head>
-<body><div id="nav-placeholder"></div><script src="nav.js"></script><main class="actions-shell">
-<header class="actions-header"><div><p class="actions-kicker">Monitor</p><h1>Live repository check</h1><p id="monitor-status">Waiting for the latest commit.</p></div>
-<p><button class="btn btn-primary" id="refresh-monitor" type="button">Refresh now</button> <button class="btn btn-primary" id="run-all" type="button">Check all snapshots</button> <button class="btn btn-outline" id="run-monitor" type="button">Run live monitor</button> <a class="btn btn-outline" href="market-data.html">Market data</a> <a class="btn btn-outline" href="https://github.com/DreamCo-Technologies/Dreamcobots/actions">Actions runs</a> <button class="btn btn-outline" id="run-market" type="button">Open FX reference</button> <a class="btn btn-outline" href="https://github.com/DreamCo-Technologies/Dreamcobots/actions">Actions runs</a> <a class="btn btn-outline" href="secret-options.html">Secret options</a></p><p id="run-buttons"></p>
-<p id="source-buttons"></p></header>
-</main>
-<script>
-function refresh() {
-  const status = document.getElementById("monitor-status");
-  status.textContent = "Loading the public feeds…";
-  Promise.all([
-    fetch("https://api.github.com/repos/DreamCo-Technologies/Dreamcobots/commits/main").then((response) => response.json()),
-    fetch("https://api.github.com/repos/DreamCo-Technologies/Dreamcobots/actions/runs?per_page=1").then((response) => response.json())
-  ]).then(([commit, runs]) => {
-    const run = (runs.workflow_runs || [])[0] || {};
-    status.textContent = "Commit " + (commit.sha || "").slice(0, 7) + " " + ((commit.commit || {}).message || "").split("\n")[0] + " Latest run " + (run.name || "none") + " " + (run.conclusion || run.status || "unknown");
-  }).catch(() => { status.textContent = "Public feeds are not loaded."; });
-}
-document.getElementById("refresh-monitor").addEventListener("click", refresh);
-const checks = {"Pages wiring audit":"data/pages-feature-audit.json", "Repository connection index":"data/pages-connection-index.json", "Fleet runtime evidence":"data/fleet-runtime-status.json"};
-async function checkSnapshot(name, url) {
-  const response = await fetch(url, {cache: "no-cache"});
-  if (!response.ok) throw new Error(name + " HTTP " + response.status);
-  const data = await response.json();
-  return name + ": loaded " + (data.schema || "snapshot") + ". This is stored evidence; no new runtime test was executed.";
-}
-const box = document.getElementById("run-buttons");
-Object.entries(checks).forEach(([name, url]) => { const button = document.createElement("button"); button.className = "btn btn-outline"; button.type = "button"; button.textContent = "Check " + name; button.addEventListener("click", async () => { try { document.getElementById("monitor-status").textContent = await checkSnapshot(name, url); } catch(error) { document.getElementById("monitor-status").textContent = error.message; } }); box.appendChild(button); });
-document.getElementById("run-all").addEventListener("click", async () => { const results = await Promise.allSettled(Object.entries(checks).map(([name,url]) => checkSnapshot(name,url))); document.getElementById("monitor-status").textContent = results.map(r => r.status === "fulfilled" ? r.value : String(r.reason)).join(" "); });
-document.getElementById("run-monitor").addEventListener("click", refresh);
-document.getElementById("run-market").addEventListener("click", () => { window.location.href = "market-data.html"; });
-const sources = [["GitHub commits","https://github.com/DreamCo-Technologies/Dreamcobots/commits/main"],["Actions runs","https://github.com/DreamCo-Technologies/Dreamcobots/actions"],["FRED","https://fred.stlouisfed.org/"],["BLS","https://www.bls.gov/"],["SEC EDGAR","https://www.sec.gov/edgar"],["Census","https://data.census.gov/"],["Hugging Face","https://huggingface.co/models"],["arXiv","https://arxiv.org/"],["NIST","https://www.nist.gov/itl/ai-risk-management-framework"],["OWASP","https://genai.owasp.org/"]];
-const sourcesBox = document.getElementById("source-buttons");
-sources.forEach(([name, href]) => { const link = document.createElement("a"); link.className = "btn btn-outline"; link.href = href; link.textContent = name; sourcesBox.appendChild(link); });
-refresh();
-setInterval(refresh, 60000);
-</script>
-</body></html>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Live, read-only monitor for DreamCo GitHub Actions workflow runs and jobs." />
+  <title>All GitHub Actions Runs | DreamCo</title>
+  <link rel="stylesheet" href="styles.css?v=41" />
+  <link rel="stylesheet" href="actions.css?v=4" />
+  <style>
+    .runs-shell{max-width:1440px;margin:auto;padding:24px}
+    .runs-head,.runs-toolbar,.runs-card-head,.runs-meta{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+    .runs-head{margin-bottom:20px}.runs-head h1{margin:.2rem 0}
+    .runs-toolbar{padding:16px;border:1px solid var(--border,#263244);border-radius:16px;background:var(--card,#111827);margin:16px 0}
+    .runs-toolbar label{display:grid;gap:6px;min-width:150px;flex:1}
+    .runs-toolbar select,.runs-toolbar input{min-height:42px;padding:9px;border-radius:9px;border:1px solid var(--border,#334155);background:var(--card2,#172033);color:var(--text,#fff)}
+    .runs-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0}
+    .runs-stat,.run-card{padding:14px;border:1px solid var(--border,#263244);border-radius:14px;background:var(--card,#111827)}
+    .runs-stat span{display:block;color:var(--muted,#94a3b8);font-size:.85rem}.runs-stat strong{font-size:1.5rem}
+    .runs-list{display:grid;gap:10px}.run-card h3{margin:0;font-size:1rem}.run-card p{margin:.35rem 0;color:var(--muted,#94a3b8)}
+    .run-status{display:inline-block;border:1px solid currentColor;border-radius:999px;padding:3px 9px;font-size:.78rem;font-weight:700}
+    .run-success{color:#22c55e}.run-failure,.run-timed_out,.run-action_required,.run-startup_failure{color:#f87171}.run-in_progress,.run-queued,.run-waiting{color:#60a5fa}.run-cancelled,.run-skipped{color:#fbbf24}.run-unknown{color:#a1a1aa}
+    .run-actions{display:flex;gap:8px;flex-wrap:wrap}.run-actions button,.runs-toolbar button{border:1px solid var(--border,#334155);border-radius:9px;padding:8px 12px;background:var(--card2,#172033);color:var(--text,#fff);cursor:pointer}
+    .run-jobs{margin-top:12px;padding-top:12px;border-top:1px solid var(--border,#263244)}.run-job{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--border,#263244)}
+    .run-muted{color:var(--muted,#94a3b8)}.run-error{color:#fca5a5}.run-link{color:var(--link,#93c5fd)}
+    @media(max-width:640px){.runs-shell{padding:14px}.runs-head{align-items:flex-start}.run-job{display:block}}
+  </style>
+</head>
+<body>
+  <div id="nav-placeholder"></div><script src="nav.js"></script>
+  <main class="runs-shell">
+    <header class="runs-head">
+      <div><p class="actions-kicker">DreamCo · Live operations</p><h1>All GitHub Actions runs</h1><p class="run-muted">Live, read-only data from the public Dreamcobots repository. Each row is a workflow run; expand it to inspect individual jobs.</p></div>
+      <div class="run-actions">
+        <button id="runs-refresh" type="button">Refresh latest runs</button>
+        <a class="btn btn-outline" href="https://github.com/DreamCo-Technologies/Dreamcobots/actions" target="_blank" rel="noopener">Open GitHub Actions</a>
+        <a class="btn btn-outline" href="command-center.html">Command Center</a>
+      </div>
+    </header>
+    <section class="runs-summary" aria-label="Loaded run totals">
+      <div class="runs-stat"><span>Loaded runs</span><strong id="runs-total">—</strong></div>
+      <div class="runs-stat"><span>In progress / queued</span><strong id="runs-active">—</strong></div>
+      <div class="runs-stat"><span>Successful</span><strong id="runs-success">—</strong></div>
+      <div class="runs-stat"><span>Failed</span><strong id="runs-failed">—</strong></div>
+      <div class="runs-stat"><span>Cancelled / skipped</span><strong id="runs-other">—</strong></div>
+      <div class="runs-stat"><span>API requests remaining</span><strong id="runs-rate">—</strong></div>
+    </section>
+    <section class="runs-toolbar" aria-label="Run filters">
+      <label>Search workflow, branch or commit<input id="runs-search" type="search" placeholder="Search runs…" /></label>
+      <label>Workflow<select id="runs-workflow"><option value="">All workflows</option></select></label>
+      <label>Status<select id="runs-status"><option value="">All statuses</option><option value="active">Running / queued</option><option value="success">Success</option><option value="failure">Failed</option><option value="other">Cancelled / skipped / other</option></select></label>
+      <label>Trigger<select id="runs-event"><option value="">All events</option></select></label>
+      <button id="runs-older" type="button">Load older runs</button>
+    </section>
+    <p id="runs-message" role="status" aria-live="polite">Loading recent workflow runs…</p>
+    <section id="runs-list" class="runs-list" aria-label="Workflow run list"></section>
+    <p class="run-muted">The monitor loads 100 runs per page from GitHub. Use “Load older runs” to page through the run history. It refreshes the newest page every two minutes. GitHub's unauthenticated API rate limit applies; no token or secret is stored in this page.</p>
+  </main>
+  <script src="actions-runs-monitor.js" defer></script>
+</body>
+</html>

@@ -1,11 +1,17 @@
-# Shared 45M Backbone + 65 Division Adapter Program
+> **SUPERSEDED — NON-CANONICAL RESEARCH ONLY (owner decision APR-020, 2026-12-07).** Do not implement this as DreamCo's product/training architecture or count it toward the 120 independent 45,038,208-parameter models. The current user-specified canonical topology and unresolved 54,342,144-versus-45,038,208 parameter conflict are recorded in `config/model-architecture-decision.json` and `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`. The legacy APR-020 topology in that file is not canonical. This file is retained only as historical research context; any comparison experiment requires separate approval and must remain isolated from canonical model identities and releases.
 
-**Status:** proposed architecture; owner review required; no training run is claimed.  
+# Research-Only: Shared 45M Backbone + 65 Division Adapters
+
+**Status:** research-only alternative; explicitly NOT accepted as satisfying DreamCo's 65 independent 45M full-weight model requirement. No training run is claimed.  
 **Canonical identity source:** `config/masterbot-65-registry.json`  
 **Topic source:** `config/dreamco-100-topic-curriculum.json`  
 **Generated routing:** `config/generated/65-division-100-topic-matrix.json`
 
-## Architecture decision
+## Acceptance boundary
+
+This experiment is one shared trainable 45M backbone with 65 adapters. It is **not 65 independently trainable 45M models** and must never be counted toward the required 65-model deliverable. Each canonical division must instead have its own independently trainable full-weight 45M tensor set, unique checkpoint digest, training run, optimizer state or documented resume policy, dataset lineage, and independent evaluation. Shared orchestration, hardware, evaluation code, and storage remain permitted. Adapters may be supplemental experiments only.
+
+## Research experiment architecture
 
 The proposed cost-efficient experiment is one randomly initialized, shared 45,000,000-parameter text/code backbone followed by 65 independently versioned division adapters. It is a separate architecture option alongside the existing independent division-model lifecycle; it does not overwrite existing model identities, 45,038,208-parameter checkpoint contracts, commercial model SKUs, or per-division ownership and release requirements.
 

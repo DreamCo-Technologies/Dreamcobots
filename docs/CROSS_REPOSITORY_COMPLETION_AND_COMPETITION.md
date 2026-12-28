@@ -2,18 +2,18 @@
 
 ## Decision
 
-Preserve all three implementations as independent candidates: the canonical Python system, the Apple C runtime, and the existing Apple Swift implementation. Complete and verify the Python system first. The C and Swift implementations are then brought into conformance with the frozen shared contracts and benchmarked against Python and each other. No language is presumed faster, safer, or better.
+Preserve all three implementations as independent candidates: the canonical Python system, the separate C benchmark evaluator, and the existing Apple Swift implementation. Complete and verify the Python system first. The C and Swift implementations are then brought into conformance with the frozen shared contracts and benchmarked against Python and each other. No language is presumed faster, safer, or better.
 
 ## Repository responsibilities
 
 - **DreamCo-Technologies/Dreamcobots (Python):** canonical source of truth for the division registry, Buddy orchestration, task routing, model/provider policy, dataset and tokenizer lineage, training, evaluation, benchmark definitions, governance, shared schemas, conformance fixtures, and release evidence.
-- **ireanjordan24/dreamcobots — C candidate:** preserve the existing `core-c/` implementation, including its CMake project, public runtime header, C source, tests, and `.github/workflows/dreamco-c-runtime.yml`. Treat the existing C branch and main-branch work as history to inspect and reconcile, not as disposable stale code.
+- **ireanjordan24/Dreamcobots-Grok-Revolutionary — historical C competition candidate (`apple-c` compatibility ID):** the separate `runtime-c/` C11 library provides deterministic benchmark scoring/evaluation, not full Buddy task execution. Preserve the legacy `core-c/` history in the Apple repository without treating it as this competitor. The canonical specialist repository DreamCo-Technologies/dreamco-c-embedded is a different engineering domain; consult the specialist registry for its eligibility.
 - **ireanjordan24/dreamcobots — Swift candidate:** preserve the existing macOS app and its SwiftUI shell, including `dreamco/ContentView.swift`, `dreamco/OpenRouterService.swift`, app entry point, Xcode project, unit tests, and UI tests. Keep its provider path working while adapting its task execution/provider layer to the shared contracts.
-- **Shared contracts:** versioned JSON schemas and conformance fixtures are owned by the Python repository. Both Apple candidates consume reviewed versions and run the same fixtures. The Apple repository is not an independent source of truth.
+- **Shared contracts:** versioned JSON schemas and conformance fixtures are owned by the Python repository. Both native candidates must consume reviewed versions and pass the same applicable fixtures before parity is claimed. The Apple repository is not an independent source of truth.
 
-The C and Swift candidates may live in the same private Apple repository; they remain distinct implementations with separate build/test results and runtime identities. Do not move or delete the Swift application merely to make room for C.
+The C competition evaluator and Swift application live in separate repositories; they retain distinct build/test results and runtime identities. The existing `core-c/` folder is historical, not the competitor. Do not move or delete the Swift application merely to make room for C.
 
-## Completion before either Apple candidate is promoted
+## Completion before either native candidate is promoted
 
 1. Inventory both repositories, all relevant branches, open and merged PRs, workflows, app capabilities, submodules, and unique features. Produce a source-to-destination traceability ledger; no PR or feature is discarded because it is old.
 2. Reconcile existing Python PR work. Inspect divergence and conflicts before updating branches. Preserve distinct changes; do not merge merely because a PR is open or reports mergeable.
@@ -23,9 +23,9 @@ The C and Swift candidates may live in the same private Apple repository; they r
 6. Run private holdout, safety, regression, latency, throughput, memory, and cost benchmarks. Training output remains pending review until all required gates pass.
 7. Release-gate the Python implementation and freeze versioned shared contracts before either Apple candidate is declared compatible or promoted.
 
-## Apple C candidate
+## Separate C candidate — intended future runtime conformance
 
-Use C for the portable runtime core and stable ABI. Preserve the SwiftUI app as the native application shell. Keep provider SDKs and model-specific backends behind adapters. Use Metal/MLX or another supported Apple Silicon backend only through a measured, maintainable adapter; C itself does not magically provide Metal acceleration.
+The following describes future requirements, not current capabilities. Use C for the portable runtime core and stable ABI only after the Python-first gate; the current separate C component scores benchmark results only. Preserve the SwiftUI app as the native application shell. Keep provider SDKs and model-specific backends behind adapters. Use Metal/MLX or another supported Apple Silicon backend only through a measured, maintainable adapter; C itself does not magically provide Metal acceleration.
 
 Required C subsystems include task protocol, model/provider capability registry, policy and eligibility checks, tokenizer adapter, inference backend interface, bounded worker queue, cancellation and deadlines, telemetry/evidence writer, checkpoint metadata validation, benchmark harness, and safe local resource governor. Training kernels may remain in the Python/MLX training stack initially; the C runtime consumes verified tokenizer/model artifacts. Port training components only where a measured requirement justifies it.
 

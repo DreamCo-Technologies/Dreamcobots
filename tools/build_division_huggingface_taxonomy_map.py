@@ -86,7 +86,7 @@ def build_map(masterbots: dict, crosswalk: dict, hf_packs: dict, taxonomy: dict,
         domain_id = row.get("primary_domain_id")
         mapping_status = row.get("mapping_status", "unresolved")
         terms = [name, re.sub(r"^dream", "", name, flags=re.I)]
-        if domain_name and mapping_status == "proposed_exact_name_match":
+        if domain_name and mapping_status == "approved_primary_domain_owner":
             terms.append(domain_name)
         terms = list(dict.fromkeys(term.strip() for term in terms if term and term.strip()))
         haystack = norm(" ".join(terms))
@@ -112,7 +112,7 @@ def build_map(masterbots: dict, crosswalk: dict, hf_packs: dict, taxonomy: dict,
                 "domain_id": domain_id,
                 "domain_name": domain_name,
                 "mapping_status": mapping_status,
-                "owner_review_required": True,
+                "owner_review_required": mapping_status not in {"approved_primary_domain_owner", "approved_shared_platform_service"},
                 "owner_approval": row.get("owner_approval")
             },
             "capability_pack_ids": selected,
@@ -133,7 +133,9 @@ def build_map(masterbots: dict, crosswalk: dict, hf_packs: dict, taxonomy: dict,
         "counts": {
             "masterbots": len(routes),
             "domain_divisions": len(domain_rows),
-            "proposed_exact_name_matches": counts.get("proposed_exact_name_matches"),
+            "approved_primary_domain_mappings": counts.get("approved_primary_domain_mappings"),
+            "approved_collaborator_mappings": counts.get("approved_collaborator_mappings"),
+            "approved_shared_platform_services": counts.get("approved_shared_platform_services"),
             "unresolved_masterbots": counts.get("unresolved_masterbots"),
             "task_families": len(tasks),
             "capability_packs": len(packs)
@@ -146,9 +148,7 @@ def build_map(masterbots: dict, crosswalk: dict, hf_packs: dict, taxonomy: dict,
         "routes": routes,
         "rights_policy": policy.get("hard_gates", {}),
         "truth": (
-            "This is a subject and task discovery map only. It does not approve ownership, "
-            "dataset use, training, redistribution, model certification, or deployment. "
-            "Unresolved MasterBot-to-domain mappings remain unresolved."
+            "This is a subject and task discovery map only. The 45 primary-domain mappings and 20 shared-platform roles are owner-approved with authenticated GitHub account and repository-permission provenance, not a cryptographic signature. Ten supplemental domains have approved collaborator links but no primary owner. This map does not approve dataset use, training, redistribution, model certification, or deployment; rights remain unverified."
         )
     }
 

@@ -1,0 +1,11 @@
+{
+  "schema": "dreamco.buddy.feed_sources.v1",
+  "allowed_hosts": ["export.arxiv.org", "huggingface.co", "github.com"],
+  "sources": [
+    {"source_id":"arxiv-cs-ai","topic":"AI & Model Training","url":"https://export.arxiv.org/api/query?search_query=cat:cs.AI&sortBy=submittedDate&sortOrder=descending&max_results=20","enabled":false},
+    {"source_id":"arxiv-cs-lg","topic":"AI & Model Training","url":"https://export.arxiv.org/api/query?search_query=cat:cs.LG&sortBy=submittedDate&sortOrder=descending&max_results=20","enabled":false},
+    {"source_id":"arxiv-cs-cl","topic":"AI & Model Training","url":"https://export.arxiv.org/api/query?search_query=cat:cs.CL&sortBy=submittedDate&sortOrder=descending&max_results=20","enabled":false},
+    {"source_id":"arxiv-cs-cv","topic":"AI & Model Training","url":"https://export.arxiv.org/api/query?search_query=cat:cs.CV&sortBy=submittedDate&sortOrder=descending&max_results=20","enabled":false}
+  ],
+  "note": "All sources are disabled until the owner reviews source terms, host policy, rate limits, and item-level rights. Discovery never authorizes model training."
+}

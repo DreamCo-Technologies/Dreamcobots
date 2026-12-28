@@ -4,7 +4,7 @@ A boolean field in a data row is never an authorization. The caller must supply
 an Ed25519-signed manifest and a trusted public key obtained out-of-band.
 """
 from __future__ import annotations
-import base64, hashlib, json, tempfile
+import base64, hashlib, json, tempfile, math, socket, sys
 from pathlib import Path
 from typing import Any, Iterator
 
@@ -15,12 +15,46 @@ ALLOWED_SPLITS = {"train", "validation", "holdout"}
 def canonical_json(value: Any) -> bytes:
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
 
+
+def require_division_tokenizer(tokenizer_dir: Path, division_id: str) -> dict:
+    """Require a tokenizer artifact manifest bound to the selected division."""
+    manifest_path = Path(tokenizer_dir) / "foundry-tokenizer-manifest.json"
+    if not manifest_path.is_file():
+        raise FileNotFoundError("division training requires foundry-tokenizer-manifest.json")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if manifest.get("schema") != "dreamco.foundry.tokenizer_artifact.v1":
+        raise ValueError("unsupported division tokenizer manifest schema")
+    if manifest.get("division_id") != division_id:
+        raise PermissionError("tokenizer division_id does not match the selected lane")
+    return manifest
+
 def sha256_file(path: Path) -> str:
     h = hashlib.sha256()
     with path.open("rb") as f:
         for chunk in iter(lambda: f.read(1024 * 1024), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def network_namespace_isolated(self_namespace: str, init_namespace: str, interfaces: set[str]) -> bool:
+    """Check the Linux network namespace differs from PID 1 and exposes loopback only."""
+    return self_namespace != init_namespace and interfaces == {"lo"}
+
+
+def require_network_namespace_isolation() -> None:
+    """Fail closed unless the current process has no non-loopback network interface."""
+    if sys.platform != "linux":
+        raise PermissionError("Foundry offline execution requires an isolated Linux network namespace")
+    try:
+        self_namespace = str(Path("/proc/self/ns/net").readlink())
+        init_namespace = str(Path("/proc/1/ns/net").readlink())
+        interfaces = {name for _, name in socket.if_nameindex()}
+    except OSError as exc:
+        raise PermissionError("could not verify the active network namespace") from exc
+    if not network_namespace_isolated(self_namespace, init_namespace, interfaces):
+        raise PermissionError(
+            "offline execution requires a network namespace distinct from PID 1 with loopback as its only interface"
+        )
 
 def split_bucket(record_id: str) -> int:
     if not isinstance(record_id, str) or not record_id.strip():
@@ -82,14 +116,19 @@ def verify_signed_manifest(manifest_path: Path, signature_path: Path, public_key
     return manifest
 
 def iter_authorized_records(manifest: dict, *, categories: set[str] | None = None,
-                            splits: set[str] | None = None) -> Iterator[dict]:
+                            splits: set[str] | None = None,
+                            division_id: str | None = None) -> Iterator[dict]:
     """Yield only signature-verified, hash-verified, commercially cleared JSONL rows."""
     requested = splits or {"train"}
     if not requested <= ALLOWED_SPLITS:
         raise ValueError("unknown split requested")
     if "holdout" in requested and requested != {"holdout"}:
         raise PermissionError("holdout cannot be mixed with training or validation reads")
+    if division_id is not None and (not isinstance(division_id, str) or not division_id.strip()):
+        raise ValueError("division_id must be a non-empty string when lane-scoped reads are requested")
     for dataset in manifest["datasets"]:
+        if division_id is not None and dataset.get("division_id") != division_id:
+            continue
         if categories and dataset.get("category") not in categories:
             continue
         path = Path(dataset["_resolved_path"])
@@ -108,6 +147,10 @@ def iter_authorized_records(manifest: dict, *, categories: set[str] | None = Non
                 if not raw_line.strip():
                     continue
                 row = json.loads(raw_line.decode("utf-8"))
+                if division_id is not None and row.get("division_id") != division_id:
+                    raise PermissionError(
+                        f"{dataset['dataset_id']}: record division_id does not match requested lane {division_id}"
+                    )
                 rid = str(row.get("task_id") or row.get("id") or "")
                 actual = split_name(rid)
                 if actual not in requested:
@@ -135,31 +178,59 @@ def assert_training_split(rows):
 
 def validate_shard_payload(payload: dict, root: Path, source_manifest_path: Path,
                            *, attach_paths: bool = True) -> dict:
-    """Validate signed multi-shard metadata, containment, sequence geometry and bytes."""
+    """Validate signed shard geometry, lane mix, source binding, and total token budget."""
     if payload.get("schema") != "dreamco.foundry.token_shards.v1":
         raise ValueError("unsupported token-shard manifest schema")
     sequence_length = payload.get("sequence_length")
-    if not isinstance(sequence_length, int) or sequence_length < 8:
+    if isinstance(sequence_length, bool) or not isinstance(sequence_length, int) or sequence_length < 8:
         raise ValueError("invalid token-shard sequence_length")
     shard_size_tokens = payload.get("shard_size_tokens")
-    if not isinstance(shard_size_tokens, int) or shard_size_tokens < sequence_length:
+    if isinstance(shard_size_tokens, bool) or not isinstance(shard_size_tokens, int) or shard_size_tokens < sequence_length:
         raise ValueError("invalid token-shard size limit")
     if payload.get("dtype") != "uint32":
         raise ValueError("token shards must use uint32 storage")
-    if payload.get("training_splits") != ["train"] or "holdout" not in payload.get("excluded_splits", []):
-        raise PermissionError("token-shard manifest must declare train-only input and holdout exclusion")
-    if payload.get("mix_percent") != {"study_guides": 60, "verified_trajectories": 25, "general_replay": 15}:
-        raise ValueError("token-shard manifest must declare the approved 60/25/15 curriculum")
+    if payload.get("training_splits") != ["train"]:
+        raise PermissionError("only the authorized train split may be packed")
+    if payload.get("validation_splits") != ["validation"]:
+        raise ValueError("a separate authorized validation shard is required")
+    excluded_splits = payload.get("excluded_splits")
+    if (not isinstance(excluded_splits, list)
+            or any(not isinstance(item, str) for item in excluded_splits)
+            or len(excluded_splits) != len(set(excluded_splits))
+            or not {"test", "holdout"}.issubset(set(excluded_splits))):
+        raise ValueError("test and private holdout splits must be explicitly excluded")
+
+    configured_mix = payload.get("configured_mix_percent")
+    expected_configured_mix = {
+        "study_guides": 60, "verified_trajectories": 25, "general_replay": 15
+    }
+    if configured_mix != expected_configured_mix:
+        raise ValueError("configured category mix must retain the canonical 60/25/15 weights")
+    mix = payload.get("mix_percent")
+    if not isinstance(mix, dict) or not mix:
+        raise ValueError("actual category mix must be a non-empty object")
+    if any(key not in expected_configured_mix or isinstance(value, bool)
+           or not isinstance(value, (int, float)) or not math.isfinite(float(value))
+           or float(value) <= 0 for key, value in mix.items()):
+        raise ValueError("actual category mix contains invalid categories or weights")
+    expected_excluded_categories = [
+        key for key in expected_configured_mix if key not in mix
+    ]
+    if payload.get("excluded_categories") != expected_excluded_categories:
+        raise ValueError("excluded categories must match the actual lane data")
+    active_total = sum(expected_configured_mix[key] for key in mix)
+    expected_mix = {
+        key: round(expected_configured_mix[key] * 100.0 / active_total, 4)
+        for key in mix
+    }
+    if (mix != expected_mix
+            or not math.isclose(sum(float(value) for value in mix.values()), 100.0, abs_tol=0.0001)):
+        raise ValueError("actual category mix must be the normalized canonical mix for available categories")
     if payload.get("source_manifest_sha256") != sha256_file(source_manifest_path):
         raise PermissionError("token shards do not match the verified source authorization manifest")
-    validation_expected = payload.get("validation_splits") == ["validation"]
-    if payload.get("validation_splits") not in ([], ["validation"]):
-        raise ValueError("validation_splits must be empty or contain only validation")
 
     def entries_for(name: str) -> list[dict]:
         raw = payload.get(name)
-        if name == "train" and raw is None:
-            raise ValueError("missing train shard entries")
         if raw is None:
             return []
         if isinstance(raw, dict):
@@ -170,17 +241,20 @@ def validate_shard_payload(payload: dict, root: Path, source_manifest_path: Path
 
     root = root.resolve()
     seen_files = set()
+    token_totals = {"train": 0, "validation": 0}
     for name in ("train", "validation"):
         entries = entries_for(name)
-        if name == "train" and not entries:
-            raise ValueError("at least one train shard is required")
-        if name == "validation" and validation_expected != bool(entries):
-            raise ValueError("validation split declaration and validation shard entries disagree")
+        if not entries:
+            raise ValueError(f"at least one {name} shard is required")
         for entry in entries:
             relative = str(entry.get("file", ""))
-            if not relative or Path(relative).is_absolute():
+            if (not relative or Path(relative).is_absolute()
+                    or ".." in Path(relative).parts or Path(relative).suffix != ".bin"):
                 raise ValueError(f"invalid {name} shard path")
-            path = (root / relative).resolve()
+            bin_candidate = root / relative
+            if bin_candidate.is_symlink():
+                raise ValueError("token shard symlinks are not permitted")
+            path = bin_candidate.resolve()
             if path == root or root not in path.parents or not path.is_file():
                 raise ValueError(f"invalid {name} shard path")
             if relative in seen_files:
@@ -188,8 +262,11 @@ def validate_shard_payload(payload: dict, root: Path, source_manifest_path: Path
             seen_files.add(relative)
             tokens = entry.get("tokens")
             sequences = entry.get("sequences")
-            if not isinstance(tokens, int) or tokens <= 0 or tokens % sequence_length:
+            if (isinstance(tokens, bool) or not isinstance(tokens, int)
+                    or tokens <= 0 or tokens % sequence_length):
                 raise ValueError(f"{name} shard token count is not sequence-aligned")
+            if isinstance(sequences, bool) or not isinstance(sequences, int):
+                raise ValueError(f"{name} shard sequence count must be an integer")
             if tokens > shard_size_tokens:
                 raise ValueError(f"{name} shard exceeds the signed shard_size_tokens limit")
             if sequences != tokens // sequence_length or path.stat().st_size != tokens * 4:
@@ -200,9 +277,13 @@ def validate_shard_payload(payload: dict, root: Path, source_manifest_path: Path
             if sha256_file(path) != entry.get("sha256"):
                 raise ValueError(f"{name} shard SHA-256 mismatch")
             index_relative = str(entry.get("index_file", ""))
-            if not index_relative or Path(index_relative).is_absolute():
-                raise ValueError(f"{name} shard requires a relative .idx path")
-            index_path = (root / index_relative).resolve()
+            if (not index_relative or Path(index_relative).is_absolute()
+                    or ".." in Path(index_relative).parts or Path(index_relative).suffix != ".idx"):
+                raise ValueError(f"{name} shard requires a safe relative .idx path")
+            index_candidate = root / index_relative
+            if index_candidate.is_symlink():
+                raise ValueError("token shard index symlinks are not permitted")
+            index_path = index_candidate.resolve()
             if index_path == root or root not in index_path.parents or not index_path.is_file():
                 raise ValueError(f"invalid {name} shard .idx path")
             if index_relative in seen_files:
@@ -224,9 +305,25 @@ def validate_shard_payload(payload: dict, root: Path, source_manifest_path: Path
             }
             if index != expected_index:
                 raise ValueError(f"{name} shard .idx geometry mismatch")
+            token_totals[name] += tokens
             if attach_paths:
                 entry["_resolved_path"] = str(path)
                 entry["_resolved_index_path"] = str(index_path)
+    budget = payload.get("max_token_budget")
+    reported_train = payload.get("training_tokens")
+    reported_validation = payload.get("validation_tokens")
+    reported_total = payload.get("total_tokens")
+    if isinstance(budget, bool) or not isinstance(budget, int) or budget < 1:
+        raise ValueError("signed total token budget is required")
+    if any(isinstance(value, bool) or not isinstance(value, int)
+           for value in (reported_train, reported_validation, reported_total)):
+        raise ValueError("reported train/validation token totals must be integers")
+    if (reported_train != token_totals["train"]
+            or reported_validation != token_totals["validation"]
+            or reported_total != token_totals["train"] + token_totals["validation"]):
+        raise ValueError("reported train/validation token totals do not match shard contents")
+    if reported_total > budget:
+        raise ValueError("token shards exceed the signed total token budget")
     return payload
 
 def verify_signed_shard_manifest(shard_manifest_path: Path, shard_signature_path: Path,

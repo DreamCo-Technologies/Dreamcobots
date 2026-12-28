@@ -1,0 +1,39 @@
+name: Visual Learning Collection Governance
+
+on:
+  pull_request:
+    paths:
+      - "buddy/bootcamp/visual_learning/**"
+      - "schemas/visual_learning_collection_entry.schema.json"
+      - "tools/validate_visual_learning_collection.py"
+      - "tools/minimal_json_schema.py"
+      - "tests/test_visual_learning_collection.py"
+      - "config/buddy-universal-departments-and-technical-tiers.json"
+      - "config/masterbot-65-registry.json"
+      - ".github/workflows/visual-learning-collection.yml"
+  push:
+    branches: [main]
+    paths:
+      - "buddy/bootcamp/visual_learning/**"
+      - "schemas/visual_learning_collection_entry.schema.json"
+      - "tools/validate_visual_learning_collection.py"
+      - "tools/minimal_json_schema.py"
+      - "tests/test_visual_learning_collection.py"
+      - ".github/workflows/visual-learning-collection.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-collection:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate collection schemas, rights defaults, hashes, and duplicate keys
+        run: python tools/validate_visual_learning_collection.py
+      - name: Run collection regression tests
+        run: python -m unittest discover -s tests -p "test_visual_learning_collection.py" -v

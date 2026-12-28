@@ -1,8 +1,11 @@
 # DreamCo Model Foundry: owner-controlled training roadmap
 
+> **SUPERSEDED ARCHITECTURE PROPOSAL — NOT CANONICAL OR PRODUCTION-TRAINABLE.** The registered parameter target remains 45,038,208, but the user-specified canonical MasterBot topology (vocabulary 32,000; hidden size 512; 12 layers; 8 heads; FFN 1,376) evaluates to 54,342,144 under the same formula. The 9,303,936 mismatch is unresolved. `config/model-architecture-decision.json` is authoritative and optimizer execution remains blocked. The legacy 512/384/19/1536/512 APR-020 shape is a test fixture only. Do not use the old topology in this document as a production training recipe.
+
+
 ## What we are building
 
-DreamCo trains model weights from random initialization. No pretrained base model is silently imported. The owner controls the training code, model configuration, tokenizer strategy, local data, checkpoints, evaluation records and release decision. The first implementation is a small byte-level decoder-only research model; the existing 45,038,208-parameter division configurations remain architecture blueprints until a real run produces checkpoint hashes and evaluation evidence.
+DreamCo trains model weights from random initialization. No pretrained base model is silently imported. The owner controls the training code, model configuration, tokenizer strategy, local data, checkpoints, evaluation records and release decision. The first implementation is a small byte-level decoder-only research model; the existing 45,038,208-parameter MasterBot and domain model recipes remain architecture blueprints until a real run produces checkpoint hashes and evaluation evidence.
 
 ## FreeCodeCamp course concepts to implement
 
@@ -49,3 +52,7 @@ The storefront at `website/pretrained-model-store.html` includes a first-pass we
 Buyers choose their own local compute for local inference. DreamCo does not charge inference usage for local execution; electricity and hardware remain the buyer's responsibility. Hosted inference, if offered, is separately metered. Very large models may require multiple GPUs, distributed inference, CPU/RAM offload, quantization, or cloud compute; an unlimited catalog does not mean every model fits every device.
 
 Checkout is intentionally disabled until payments, signed model-package delivery, entitlement enforcement, license display/acceptance, refund handling, and download integrity checks are implemented. The current catalog is empty and the storefront clearly says no models are available for purchase yet.
+
+## Canonical fleet update (APR-020)
+
+The training program now targets 120 independent full-weight models: all 65 MasterBots and all 55 domain profiles. Each targets exactly 45,038,208 parameters, with its own dataset rights, tokenizer artifact, training run, checkpoint, private holdout and evaluation. The former 45,000,000-parameter runtime is superseded; training is blocked until the 384/19/8/1536/512 architecture and tokenizer migration is measured and verified. The 55 domains are not curriculum-only entries.

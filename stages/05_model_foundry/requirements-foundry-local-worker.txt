@@ -1,0 +1,6 @@
+# Native Foundry GPU-worker runtime dependencies.
+# A compatible CUDA-enabled PyTorch build must already be installed in the protected runner image.
+numpy>=1.26,<3
+safetensors>=0.4,<1
+cryptography>=50.0.0,<51
+PyYAML>=6,<7

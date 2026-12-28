@@ -1,6 +1,6 @@
 PYTHON ?= python3
-.PHONY: test-all test-contracts test-stages test-ci-tools test-repair-stage test-watchtower test-media-foundry compile build-sandbox test-sandbox-integration test-report
-test-all: test-contracts test-stages test-ci-tools test-repair-stage test-watchtower test-media-foundry compile
+.PHONY: test-all test-contracts test-stages test-ci-tools test-repair-stage test-watchtower test-media-foundry test-reverse-engineer compile build-sandbox test-sandbox-integration test-report audit-ip audit-ip-offline test-ip install-hooks test-bootcamp-tracks
+test-all: test-contracts test-stages test-ci-tools test-repair-stage test-watchtower test-media-foundry test-reverse-engineer test-bootcamp-tracks compile
 test-contracts:
 	$(PYTHON) -m pytest -q tests/test_pipeline_contracts.py
 test-stages:
@@ -13,6 +13,9 @@ test-watchtower:
 	$(PYTHON) -m pytest -q tests/test_watchtower_engine.py
 test-media-foundry:
 	$(PYTHON) -m pytest -q tests/test_media_foundry.py
+
+test-reverse-engineer:
+	$(PYTHON) -m pytest -q tests/test_reverse_engineer.py
 compile:
 	$(PYTHON) -m compileall -q stages reverse_engineer
 build-sandbox:
@@ -22,3 +25,45 @@ test-sandbox-integration:
 test-report:
 	mkdir -p reports
 	PYTEST_ADDOPTS="--json-report --json-report-file=reports/pytest-report.json" $(PYTHON) -m pytest -q tests
+
+## Run offline IP/compliance tests and clean-room screening (does not perform live Hub checks).
+audit-ip: audit-ip-offline
+
+## Run offline IP/compliance tests and clean-room screening (does not perform live Hub checks).
+audit-ip-offline:
+	$(PYTHON) scripts/run_ip_audit.py --skip-hub
+
+## Run the focused rights and clean-room regression suites.
+test-ip:
+	$(PYTHON) -m pytest -q tests/test_license_provenance_gate.py tests/test_cleanroom_gate.py tests/test_run_ip_audit.py
+
+## Run the Google and freeCodeCamp track contracts plus the combined offline readiness preflight.
+test-bootcamp-tracks:
+	$(PYTHON) -m unittest discover -s tests -p 'test_google_bootcamp_track.py' -v
+	$(PYTHON) -m unittest discover -s tests -p 'test_buddy_course_track_registry.py' -v
+	$(PYTHON) -m unittest discover -s tests -p 'test_freecodecamp_learning_inventory.py' -v
+	$(PYTHON) -m unittest discover -s tests -p 'test_freecodecamp_catalog.py' -v
+	$(PYTHON) -m unittest discover -s tests -p 'test_freecodecamp_catalog_categories.py' -v
+	$(PYTHON) -m unittest discover -s tests -p 'test_freecodecamp_study_guides.py' -v
+	$(PYTHON) -m unittest discover -s tests -p 'test_freecodecamp_github_curriculum_ingest.py' -v
+	$(PYTHON) -m unittest discover -s tests -p 'test_bootcamp_track_readiness.py' -v
+	$(PYTHON) tools/audit_bootcamp_track_readiness.py
+
+## Install the committed hook into the active Git hooks directory.
+install-hooks:
+	@hooks_dir="$$(git rev-parse --git-path hooks)" && mkdir -p "$$hooks_dir" && target="$$hooks_dir/pre-commit" && { if [ -e "$$target" ] && ! cmp -s scripts/git_hooks/pre-commit "$$target"; then echo "Existing pre-commit hook preserved at $$target; review and chain it manually before installing DreamCo's hook." >&2; exit 1; fi; install -m 0755 scripts/git_hooks/pre-commit "$$target"; echo "Installed $$target"; }
+
+.PHONY: build test lint re test-re-inspect
+build: compile
+
+test: test-all test-re-inspect
+
+test-re-inspect:
+	$(PYTHON) -m pytest -q tests/test_re_inspect.py
+
+lint:
+	ruff check reverse_engineer scripts/re_inspect.py
+	ruff format --check reverse_engineer scripts/re_inspect.py
+
+re:
+	$(PYTHON) scripts/re_inspect.py --root reverse_engineer --output build/re

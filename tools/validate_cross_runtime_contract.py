@@ -80,6 +80,17 @@ def validate(data: dict) -> list[str]:
         if not REQUIRED_PATHS[candidate_id].issubset(paths):
             errors.append(f"{candidate_id} is missing required tracked paths")
 
+    c_candidate = by_id.get("apple-c", {})
+    if (
+        c_candidate.get("role") != "independent_c_benchmark_evaluator_only"
+        or c_candidate.get("specialist_repository") != "DreamCo-Technologies/dreamco-c-embedded"
+        or any(
+            c_candidate.get(key) is not False
+            for key in ("runtime_parity_verified", "training_authorized", "dispatch_authorized")
+        )
+    ):
+        errors.append("apple-c is a separate benchmark-only evaluator, not a verified runtime, training, or dispatch target")
+
     if not REQUIRED_CANDIDATES.issubset(by_id):
         errors.append("all three runtime candidate IDs must be declared")
 

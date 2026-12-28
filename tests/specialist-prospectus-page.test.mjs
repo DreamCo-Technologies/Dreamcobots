@@ -9,6 +9,8 @@ const divisionsSource = readFileSync('website/divisions.js', 'utf8');
 const fleet = JSON.parse(readFileSync('website/data/bot-fleet-catalog.json', 'utf8'));
 const fleetE2E = JSON.parse(readFileSync('website/data/bot-fleet-e2e.json', 'utf8'));
 const divisions = JSON.parse(readFileSync('website/data/command-center/divisions.json', 'utf8'));
+const divisionReconciliation = JSON.parse(readFileSync('config/generated/division-reconciliation.json', 'utf8'));
+const masterbotRegistry = JSON.parse(readFileSync('config/masterbot-65-registry.json', 'utf8'));
 const worker = readFileSync('website/service-worker.js', 'utf8');
 
 test('every registered bot has a prospectus and shares the local specialist questionnaire', () => {
@@ -41,10 +43,11 @@ test('specialist matching is deterministic and supports direct division links', 
 });
 
 test('every generated division gets a prospectus, roster, and questionnaire', () => {
-  assert.equal(divisions.summary.registered_divisions, 56);
+  assert.equal(divisions.summary.registered_divisions, fleetE2E.summary.divisionsTested);
   assert.equal(divisions.items.length, fleetE2E.summary.divisionsTested);
   assert.deepEqual(divisions.items.map((division) => division.name).sort(), fleetE2E.divisions.map((division) => division.division).sort());
-  assert.equal(fleet.divisions.length + fleet.supplemental_divisions.length, 56);
+  assert.equal(divisionReconciliation.counts.total_domain_divisions, 55);
+  assert.equal(masterbotRegistry.canonical_count, 65);
   assert.ok(divisions.items.every((division) => division.bot_ids.length > 0 && division.evidence_refs.length > 0));
   assert.match(divisionsHtml, /id="division-summary"/);
   assert.match(divisionsHtml, /id="division-search"/);

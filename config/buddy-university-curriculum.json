@@ -3567,5 +3567,278 @@
       "Use collaboration when the task benefits from both machine scale and human judgment.",
       "Record task owner, permissions, inputs, outputs, acceptance tests and escalation path."
     ]
+  },
+  "sensory_and_language_learning": {
+    "schema": "dreamco.sensory_language_learning_plan.v1",
+    "status": "curriculum_plan_only_runtime_and_sensor_integrations_not_verified",
+    "intent": "Extend Buddy's existing human, AI and robotics learning plans with non-taste/non-smell sensory capabilities, animal-sound understanding, and multilingual language capability.",
+    "scope": {
+      "included_sensory_modalities": [
+        "vision",
+        "hearing_audio",
+        "touch_haptics",
+        "proprioception",
+        "vestibular_balance",
+        "interoception",
+        "spatial_motion"
+      ],
+      "excluded_sensory_modalities": [
+        "taste",
+        "smell"
+      ],
+      "boundary": "This curriculum addition does not claim Buddy has physical sensors, a deployed perception stack, or validated access to any sensor stream."
+    },
+    "sensory_tracks": [
+      {
+        "id": "vision_and_depth",
+        "modality": "vision",
+        "learning_outcomes": [
+          "image and video understanding",
+          "object and scene detection",
+          "depth and spatial estimation",
+          "visual change and motion detection"
+        ],
+        "practice": [
+          "evaluate on rights-cleared images and video",
+          "measure per-class precision, recall and calibration",
+          "test occlusion, lighting, distance and camera-domain shifts"
+        ],
+        "evidence": [
+          "dataset provenance and consent",
+          "sensor and model version",
+          "held-out evaluation by environment",
+          "failure examples and human review"
+        ]
+      },
+      {
+        "id": "hearing_and_audio_events",
+        "modality": "hearing_audio",
+        "learning_outcomes": [
+          "audio event detection",
+          "speech and non-speech separation",
+          "sound localization where supported",
+          "temporal segmentation and acoustic scene analysis"
+        ],
+        "practice": [
+          "evaluate clean, noisy and overlapping recordings",
+          "measure event-level precision, recall and false alarms",
+          "record microphone and environment constraints"
+        ],
+        "evidence": [
+          "recording rights and consent",
+          "microphone and codec metadata",
+          "held-out acoustic conditions",
+          "human-reviewed error analysis"
+        ]
+      },
+      {
+        "id": "touch_and_haptics",
+        "modality": "touch_haptics",
+        "learning_outcomes": [
+          "pressure and contact event interpretation",
+          "texture and force signal classification",
+          "haptic feedback design"
+        ],
+        "practice": [
+          "use calibrated tactile sensors or explicitly synthetic fixtures",
+          "test sensor drift, saturation and missing readings",
+          "verify safe force thresholds in simulation before physical trials"
+        ],
+        "evidence": [
+          "sensor calibration",
+          "force and safety limits",
+          "simulation and hardware test separation",
+          "operator sign-off"
+        ]
+      },
+      {
+        "id": "proprioception_and_body_state",
+        "modality": "proprioception",
+        "learning_outcomes": [
+          "joint and limb position estimation",
+          "pose and movement-state tracking",
+          "actuator and encoder consistency checks"
+        ],
+        "practice": [
+          "replay recorded telemetry",
+          "test calibration offsets and missing joints",
+          "compare estimates against independent reference measurements"
+        ],
+        "evidence": [
+          "robot model and sensor calibration",
+          "timestamp alignment",
+          "uncertainty and stop thresholds",
+          "human-reviewed physical validation"
+        ]
+      },
+      {
+        "id": "vestibular_and_balance",
+        "modality": "vestibular_balance",
+        "learning_outcomes": [
+          "orientation and angular motion estimation",
+          "balance-state monitoring",
+          "fall and instability event detection"
+        ],
+        "practice": [
+          "use IMU simulation and recorded test sequences",
+          "evaluate vibration, drift and rapid movement",
+          "test emergency-stop and safe-halt behavior"
+        ],
+        "evidence": [
+          "IMU calibration and sample rate",
+          "test environment and safety case",
+          "false-negative analysis",
+          "operator-approved limits"
+        ]
+      },
+      {
+        "id": "interoception_and_system_state",
+        "modality": "interoception",
+        "learning_outcomes": [
+          "interpretation of internal system and robot state",
+          "temperature, battery, pressure and actuator-health monitoring where instrumented",
+          "anomaly detection and safe degradation"
+        ],
+        "practice": [
+          "build deterministic telemetry fixtures",
+          "test sensor dropout and out-of-range readings",
+          "verify safe fallback and alert routing"
+        ],
+        "evidence": [
+          "signal definitions and units",
+          "sensor provenance and calibration",
+          "threshold rationale",
+          "incident and recovery record"
+        ]
+      },
+      {
+        "id": "spatial_motion_and_navigation",
+        "modality": "spatial_motion",
+        "learning_outcomes": [
+          "relative position and motion estimation",
+          "map and coordinate-frame reasoning",
+          "obstacle and trajectory awareness"
+        ],
+        "practice": [
+          "evaluate in bounded simulation before physical tests",
+          "measure localization error and collision-risk recall",
+          "test map changes and degraded sensing"
+        ],
+        "evidence": [
+          "map and coordinate-frame version",
+          "simulation-to-hardware gap report",
+          "safety boundary and emergency stop",
+          "human validation"
+        ]
+      }
+    ],
+    "animal_sound_track": {
+      "id": "animal_sounds_and_bioacoustics",
+      "status": "curriculum_plan_only",
+      "learning_outcomes": [
+        "identify supported species and vocalization classes within a validated dataset scope",
+        "detect and segment calls and other acoustic events",
+        "compare calls across time, habitat and recording conditions",
+        "support wildlife monitoring and animal-welfare review with uncertainty"
+      ],
+      "practice": [
+        "build rights-cleared, expert-labelled bioacoustic datasets",
+        "separate species identification from call-type classification",
+        "evaluate microphone distance, background noise, season and habitat shifts",
+        "route uncertain or welfare-critical outputs to qualified human reviewers"
+      ],
+      "supported_subjects": [
+        "bird vocalizations",
+        "mammal vocalizations",
+        "amphibian calls",
+        "insect and other environmental acoustic events"
+      ],
+      "evidence": [
+        "dataset license and collection permissions",
+        "species and call-label provenance",
+        "per-species held-out metrics",
+        "false-positive and false-negative review",
+        "expert validation and uncertainty thresholds"
+      ],
+      "boundaries": [
+        "Do not claim to translate animal language or know an animal's intent from a sound classification.",
+        "Do not diagnose animal illness or distress without qualified human review.",
+        "Do not record private locations or people without lawful authority and consent."
+      ]
+    },
+    "language_learning": {
+      "status": "curriculum_plan_only",
+      "tracks": [
+        {
+          "id": "language_foundations",
+          "outcomes": [
+            "language identification",
+            "phonetics and phonology",
+            "morphology, syntax and semantics",
+            "reading, writing and listening comprehension"
+          ],
+          "practice": [
+            "compare written and spoken language tasks",
+            "evaluate by language, script and proficiency level"
+          ]
+        },
+        {
+          "id": "multilingual_communication",
+          "outcomes": [
+            "translation and summarization",
+            "cross-lingual retrieval",
+            "transliteration and script conversion",
+            "code-switching and dialect/register awareness"
+          ],
+          "practice": [
+            "use parallel and independently reviewed evaluation sets",
+            "measure meaning preservation and named-entity accuracy"
+          ]
+        },
+        {
+          "id": "speech_and_sign_languages",
+          "outcomes": [
+            "speech recognition and synthesis",
+            "speaker-independent evaluation",
+            "sign-language recognition and generation only where validated visual data and fluent reviewers are available"
+          ],
+          "practice": [
+            "obtain consent and rights for voice/video",
+            "include fluent speakers and sign-language community reviewers",
+            "report language and dialect coverage explicitly"
+          ]
+        },
+        {
+          "id": "low_resource_language_support",
+          "outcomes": [
+            "documented coverage gaps",
+            "careful transfer learning and data augmentation",
+            "community-led evaluation and terminology review"
+          ],
+          "practice": [
+            "avoid presenting machine-translated material as authoritative",
+            "record uncertainty and request human review for high-impact communication"
+          ]
+        }
+      ],
+      "evaluation_requirements": [
+        "report results separately for each language, script, dialect and modality",
+        "include native or fluent human reviewers",
+        "test code-switching, accents, rare terms and noisy recordings",
+        "never infer universal language competence from English-only scores"
+      ]
+    },
+    "shared_governance": {
+      "requirements": [
+        "rights-cleared data and purpose-specific consent",
+        "data minimization and privacy review",
+        "pinned dataset, sensor, model and code versions",
+        "separate simulation evidence from real-world hardware evidence",
+        "document uncertainty, coverage limits and failure modes",
+        "human approval for safety-critical or welfare-related decisions"
+      ],
+      "promotion_rule": "A curriculum plan, catalog entry or simulation pass is not proof of a connected sensor, deployed capability, animal-language understanding, or production-ready robot.",
+      "training_rule": "Model-weight training requires a separately approved dataset manifest, actual run ID, checkpoint hash, held-out evaluation and regression evidence."
+    }
   }
 }

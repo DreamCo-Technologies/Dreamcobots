@@ -4,6 +4,7 @@ from pathlib import Path
 
 from tools.build_full_system_certification import (
     runtime_connection_evidence_valid,
+    production_runtime_smoke_ready,
     work_platform_benchmarks_ready,
 )
 
@@ -93,6 +94,62 @@ class FullSystemOperationalCertificationTests(unittest.TestCase):
         inconsistent_count = json.loads(json.dumps(valid))
         inconsistent_count["runtime_verified_count"] = 0
         self.assertFalse(runtime_connection_evidence_valid(inconsistent_count))
+        malformed_timestamp = json.loads(json.dumps(valid))
+        malformed_timestamp["connections"][0]["tested_at"] = "yesterday"
+        self.assertFalse(runtime_connection_evidence_valid(malformed_timestamp))
+        naive_timestamp = json.loads(json.dumps(valid))
+        naive_timestamp["connections"][0]["tested_at"] = "2026-11-25T12:00:00"
+        self.assertFalse(runtime_connection_evidence_valid(naive_timestamp))
+        whitespace_reference = json.loads(json.dumps(valid))
+        whitespace_reference["connections"][0]["evidence_reference"] = "   "
+        self.assertFalse(runtime_connection_evidence_valid(whitespace_reference))
+        unknown_state = json.loads(json.dumps(valid))
+        unknown_state["connections"][0]["state"] = "connected-ish"
+        self.assertFalse(runtime_connection_evidence_valid(unknown_state))
+        non_boolean_claim = json.loads(json.dumps(valid))
+        non_boolean_claim["all_declared_runtime_connections_verified"] = 1
+        self.assertFalse(runtime_connection_evidence_valid(non_boolean_claim))
+        non_integer_count = json.loads(json.dumps(valid))
+        non_integer_count["connection_count"] = True
+        self.assertFalse(runtime_connection_evidence_valid(non_integer_count))
+        mismatched_state_flag = json.loads(json.dumps(valid))
+        mismatched_state_flag["connections"][0]["runtime_verified"] = False
+        self.assertFalse(runtime_connection_evidence_valid(mismatched_state_flag))
+
+    def test_runtime_smoke_accepts_only_an_explicit_stripe_readiness_gap(self):
+        core_ready_with_external_gap = {
+            "passed": True, "health_status": 200, "readiness_status": 503,
+            "application_ready": False,
+            "route_runtime_initialized": True,
+            "database_configured": True,
+            "database_healthy": True,
+            "external_configuration": {"stripe": False, "stripe_webhook": False, "openai": False},
+        }
+        self.assertTrue(production_runtime_smoke_ready(core_ready_with_external_gap))
+
+        ready = dict(core_ready_with_external_gap, readiness_status=200, application_ready=True,
+                     external_configuration={"stripe": True, "stripe_webhook": True, "openai": False})
+        self.assertTrue(production_runtime_smoke_ready(ready))
+        inconsistent_ready = dict(core_ready_with_external_gap, readiness_status=200, application_ready=True)
+        self.assertFalse(production_runtime_smoke_ready(inconsistent_ready))
+
+        failed_liveness = dict(ready, health_status=503)
+        self.assertFalse(production_runtime_smoke_ready(failed_liveness))
+        failed_routes = dict(ready, route_runtime_initialized=False)
+        self.assertFalse(production_runtime_smoke_ready(failed_routes))
+        failed_database = dict(ready, database_healthy=False)
+        self.assertFalse(production_runtime_smoke_ready(failed_database))
+        missing_db_config = dict(ready, database_configured=False)
+        self.assertFalse(production_runtime_smoke_ready(missing_db_config))
+        unexplained_503 = dict(core_ready_with_external_gap, external_configuration={
+            "stripe": True, "stripe_webhook": True, "openai": False,
+        })
+        self.assertFalse(production_runtime_smoke_ready(unexplained_503))
+        missing_external_evidence = dict(core_ready_with_external_gap)
+        del missing_external_evidence["external_configuration"]
+        self.assertFalse(production_runtime_smoke_ready(missing_external_evidence))
+        unreachable_readiness = dict(ready, readiness_status=None)
+        self.assertFalse(production_runtime_smoke_ready(unreachable_readiness))
 
     def test_work_platform_catalog_missing_or_empty_backlog_blocks_certification(self):
         self.assertFalse(work_platform_benchmarks_ready({

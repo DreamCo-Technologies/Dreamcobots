@@ -1,4 +1,5 @@
 import { QueryClient, QueryFunction } from "@tanstack/react-query";
+import { handleConversationUnauthorized } from "./conversation-auth";
 
 async function throwIfResNotOk(res: Response) {
   if (!res.ok) {
@@ -19,6 +20,7 @@ export async function apiRequest(
     credentials: "include",
   });
 
+  if (handleConversationUnauthorized(url, res)) throw new Error("Sign-in required.");
   await throwIfResNotOk(res);
   return res;
 }
@@ -32,6 +34,8 @@ export const getQueryFn: <T>(options: {
     const res = await fetch(queryKey.join("/") as string, {
       credentials: "include",
     });
+
+    if (handleConversationUnauthorized(queryKey.join("/"), res)) throw new Error("Sign-in required.");
 
     if (unauthorizedBehavior === "returnNull" && res.status === 401) {
       return null;

@@ -136,7 +136,7 @@ def _rights_decision(asset: Mapping[str, Any]) -> Mapping[str, Any]:
         raise MediaRightsError(f"Asset {asset.get('asset_id', '<unknown>')} blocked: {result.get('reasons')}")
     return result
 
-def authorize_render_assets(assets: Sequence[Mapping[str, Any]], *, purpose: str = "commercial_render") -> list[dict[str, Any]]:
+def authorize_render_assets(assets: Sequence[Mapping[str, Any]], *, purpose: str = "commercials") -> list[dict[str, Any]]:
     """Check every supplied asset before rendering; empty manifests are denied."""
     if not isinstance(assets, (list, tuple)) or not assets:
         raise MediaRightsError("Rendering requires an explicit, non-empty rights manifest")
@@ -175,35 +175,74 @@ def authorize_render_assets(assets: Sequence[Mapping[str, Any]], *, purpose: str
     return authorized
 
 def authorize_model_checkpoints(
-    model_records: Sequence[Mapping[str, Any]], evidence_root: str | Path
+    model_records: Sequence[Mapping[str, Any]], evidence_root: str | Path,
+    *, required_components: Sequence[str],
 ) -> list[dict[str, Any]]:
-    """Require every model checkpoint and dependency to pass the commercial license gate."""
+    """Verify every checkpoint and require independently derived pipeline components."""
     if not isinstance(model_records, (list, tuple)) or not model_records:
         raise MediaRightsError("Rendering requires an explicit, non-empty model checkpoint manifest")
+    required = set(required_components)
+    if not required:
+        raise MediaRightsError("The production plan did not derive any required model components")
+    allowed = {"video", "voice", "music", "image", "lip_sync", "sound_effects"}
+    if not required <= allowed:
+        raise MediaRightsError(f"Unknown required model component(s): {sorted(required - allowed)}")
     try:
         from buddy.media.model_license_gate import verify_model_record
     except Exception as exc:
         raise MediaRightsError(f"Model license gate unavailable: {exc}") from exc
-    results = []
+    results, seen = [], set()
     for record in model_records:
         if not isinstance(record, Mapping):
             raise MediaRightsError("Every model manifest entry must be an object")
+        component = record.get("component")
+        if not isinstance(component, str) or component not in allowed:
+            raise MediaRightsError("Every model record requires a recognized component role")
+        if component in seen:
+            raise MediaRightsError(f"Duplicate model component in manifest: {component}")
         result = verify_model_record(record, evidence_root)
         if result.get("decision") != "approved":
             raise MediaRightsError(
                 f"Model {record.get('model_id', '<unknown>')} blocked: {result.get('reasons')}"
             )
-        results.append(result)
+        results.append({**result, "component": component})
+        seen.add(component)
+    missing = sorted(required - seen)
+    if missing:
+        raise MediaRightsError(f"Model manifest missing required components: {', '.join(missing)}")
     return results
+
+
+def required_model_components(plan: ProductionPlan) -> frozenset[str]:
+    """Derive required model roles from the requested output, never from its manifest."""
+    if not isinstance(plan, ProductionPlan):
+        raise MediaPlanError("plan must be a ProductionPlan")
+    required: set[str] = {"voice"} if plan.media_type == "podcast" else {"video"}
+    if plan.media_type == "music_video":
+        required.add("music")
+    for shot in plan.shots:
+        if shot.dialogue_line:
+            required.add("voice")
+        if shot.music_cue:
+            required.add("music")
+        if shot.sfx_cue:
+            required.add("sound_effects")
+        if shot.image_prompt:
+            required.add("image")
+        if shot.dialogue_line and shot.character_ids:
+            required.add("lip_sync")
+    return frozenset(required)
 
 
 def render_production(plan: ProductionPlan, *, assets: Sequence[Mapping[str, Any]],
                       model_records: Sequence[Mapping[str, Any]], license_evidence_root: str | Path,
                       adapters: Mapping[str, RenderAdapter], context: Mapping[str, Any] | None = None,
-                      purpose: str = "commercial_render") -> dict[str, Any]:
+                      purpose: str = "commercials") -> dict[str, Any]:
     """Render only after asset rights and exact model checkpoint licenses pass."""
     rights = authorize_render_assets(assets, purpose=purpose)
-    models = authorize_model_checkpoints(model_records, license_evidence_root)
+    models = authorize_model_checkpoints(
+        model_records, license_evidence_root, required_components=required_model_components(plan)
+    )
     outputs, context = [], dict(context or {})
     context.update({"job_id": plan.job_id, "media_type": plan.media_type, "title": plan.title})
     for shot in plan.shots:

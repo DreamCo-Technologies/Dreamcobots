@@ -74,6 +74,70 @@ class FoundryGuardrailTests(unittest.TestCase):
                 {"datasets": []}, splits={"train", "holdout"}
             ))
 
+    def test_division_tokenizer_manifest_is_bound_to_one_lane(self):
+        with tempfile.TemporaryDirectory() as td:
+            tokenizer_dir = Path(td)
+            manifest_path = tokenizer_dir / "foundry-tokenizer-manifest.json"
+            manifest_path.write_text(json.dumps({
+                "schema": "dreamco.foundry.tokenizer_artifact.v1",
+                "division_id": "DIV-01",
+            }), encoding="utf-8")
+            result = GUARDRAILS.require_division_tokenizer(tokenizer_dir, "DIV-01")
+            self.assertEqual(result["division_id"], "DIV-01")
+            with self.assertRaisesRegex(PermissionError, "tokenizer division_id"):
+                GUARDRAILS.require_division_tokenizer(tokenizer_dir, "DIV-02")
+
+    def test_division_scoped_reads_exclude_other_lanes(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            rows = []
+            for division_id in ("DIV-01", "DIV-02"):
+                task_id = next(
+                    f"{division_id}-task-{index}" for index in range(1000)
+                    if GUARDRAILS.split_name(f"{division_id}-task-{index}") == "train"
+                )
+                rows.append({"task_id": task_id, "division_id": division_id, "content": division_id})
+            datasets = []
+            for index, row in enumerate(rows, 1):
+                path = root / f"lane-{index}.jsonl"
+                path.write_text(json.dumps(row) + "\n", encoding="utf-8")
+                datasets.append({
+                    "dataset_id": f"lane-{index}", "division_id": row["division_id"],
+                    "category": "study_guides", "license_tier": "DREAMCO_ORIGINAL",
+                    "policy_decision_id": f"PD-{index}", "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                    "_resolved_path": str(path),
+                })
+            manifest = {"datasets": datasets}
+            lane_one = list(GUARDRAILS.iter_authorized_records(
+                manifest, categories={"study_guides"}, splits={"train"}, division_id="DIV-01"
+            ))
+            lane_two = list(GUARDRAILS.iter_authorized_records(
+                manifest, categories={"study_guides"}, splits={"train"}, division_id="DIV-02"
+            ))
+            self.assertEqual([row["division_id"] for row in lane_one], ["DIV-01"])
+            self.assertEqual([row["division_id"] for row in lane_two], ["DIV-02"])
+
+    def test_division_scoped_reads_reject_mislabelled_records(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            task_id = next(
+                f"wrong-lane-{index}" for index in range(1000)
+                if GUARDRAILS.split_name(f"wrong-lane-{index}") == "train"
+            )
+            path = root / "mixed.jsonl"
+            path.write_text(json.dumps({"task_id": task_id, "division_id": "DIV-02", "content": "wrong lane"}) + "\n",
+                            encoding="utf-8")
+            manifest = {"datasets": [{
+                "dataset_id": "lane-one", "division_id": "DIV-01",
+                "category": "study_guides", "license_tier": "DREAMCO_ORIGINAL",
+                "policy_decision_id": "PD-1", "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                "_resolved_path": str(path),
+            }]}
+            with self.assertRaisesRegex(PermissionError, "record division_id"):
+                list(GUARDRAILS.iter_authorized_records(
+                    manifest, categories={"study_guides"}, splits={"train"}, division_id="DIV-01"
+                ))
+
     def test_dpo_accepts_only_lab_pass_teachback_against_lab_failure(self):
         evidence = {
             "sandbox_run_id": "run-good", "rejected_sandbox_run_id": "run-bad",
@@ -122,6 +186,11 @@ class FoundryGuardrailTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             HOLDOUT_HELPERS.split_tasks([{"task_id": "x"}], holdout_percent=20)
 
+    def test_network_namespace_isolation_requires_loopback_only(self):
+        self.assertTrue(GUARDRAILS.network_namespace_isolated("net:[2]", "net:[1]", {"lo"}))
+        self.assertFalse(GUARDRAILS.network_namespace_isolated("net:[1]", "net:[1]", {"lo"}))
+        self.assertFalse(GUARDRAILS.network_namespace_isolated("net:[2]", "net:[1]", {"lo", "eth0"}))
+
     def test_holdout_runner_uses_deterministic_text_normalization(self):
         self.assertEqual(HOLDOUT_RUNNER.normalized("Hello, WORLD!"), "hello world")
         self.assertEqual(HOLDOUT_RUNNER.normalized("  A   B  "), "a b")
@@ -134,6 +203,9 @@ class FoundryGuardrailTests(unittest.TestCase):
             "evaluation_split": "holdout",
             "holdout_access": "evaluation_only",
             "training_access": False,
+            "network_access": "denied",
+            "network_isolation_verified": True,
+            "private_holdout_used_for_training": False,
             "source_manifest_sha256": "a" * 64,
             "benchmark_suite_sha256": "b" * 64,
             "evaluation_config_sha256": "c" * 64,
@@ -147,6 +219,33 @@ class FoundryGuardrailTests(unittest.TestCase):
         HOLDOUT_GATE.validate_report(report, ["task-1"], "a" * 64, "b" * 64, "candidate")
         with self.assertRaises(ValueError):
             HOLDOUT_GATE.validate_report(report, ["task-2"], "a" * 64, "b" * 64, "candidate")
+
+    def test_holdout_gate_rejects_unverified_network_and_training_isolation(self):
+        report = {
+            "schema": "dreamco.foundry.model_holdout_report.v1",
+            "evaluation_split": "holdout",
+            "holdout_access": "evaluation_only",
+            "training_access": False,
+            "network_access": "denied",
+            "network_isolation_verified": True,
+            "private_holdout_used_for_training": False,
+            "source_manifest_sha256": "a" * 64,
+            "benchmark_suite_sha256": "b" * 64,
+            "evaluation_config_sha256": "c" * 64,
+            "tokenizer_sha256": "e" * 64,
+            "checkpoint_sha256": "d" * 64,
+            "evaluated_task_ids": ["task-1"],
+            "evaluated_count": 1,
+            "pass_rate": 0.95,
+            "safety_gate_pass_rate": 1.0,
+        }
+        report["network_isolation_verified"] = False
+        with self.assertRaisesRegex(PermissionError, "network"):
+            HOLDOUT_GATE.validate_report(report, ["task-1"], "a" * 64, "b" * 64, "candidate")
+        report["network_isolation_verified"] = True
+        report["private_holdout_used_for_training"] = True
+        with self.assertRaisesRegex(PermissionError, "excluded from training"):
+            HOLDOUT_GATE.validate_report(report, ["task-1"], "a" * 64, "b" * 64, "candidate")
 
     def test_tokenizer_corpus_excludes_holdout_benchmark_category(self):
         with tempfile.TemporaryDirectory() as td:
@@ -185,34 +284,61 @@ class FoundryGuardrailTests(unittest.TestCase):
     def test_signed_shard_payload_checks_sequence_geometry(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
-            shard = root / "train-00000.bin"
-            shard.write_bytes(b"\x00" * (8 * 4))
-            shard_index = root / "train-00000.idx"
-            index_payload = {
-                "schema": "dreamco.foundry.token_shard_index.v1",
-                "bin_file": shard.name, "dtype": "uint32",
-                "sequence_length": 8, "sequence_count": 1, "token_count": 8,
-                "offset_unit": "tokens", "first_token_offset": 0,
-                "sequence_stride_tokens": 8,
-            }
-            shard_index.write_text(json.dumps(index_payload, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8")
             source = root / "source.json"
             source.write_text("{}", encoding="utf-8")
+
+            def write_shard(name):
+                shard = root / f"{name}-00000.bin"
+                shard.write_bytes(b"\x00" * (8 * 4))
+                shard_index = root / f"{name}-00000.idx"
+                index_payload = {
+                    "schema": "dreamco.foundry.token_shard_index.v1",
+                    "bin_file": shard.name, "dtype": "uint32",
+                    "sequence_length": 8, "sequence_count": 1, "token_count": 8,
+                    "offset_unit": "tokens", "first_token_offset": 0,
+                    "sequence_stride_tokens": 8,
+                }
+                shard_index.write_text(
+                    json.dumps(index_payload, sort_keys=True, separators=(",", ":")) + "\n",
+                    encoding="utf-8",
+                )
+                return {
+                    "file": shard.name, "tokens": 8, "sequences": 1,
+                    "sha256": hashlib.sha256(shard.read_bytes()).hexdigest(),
+                    "index_file": shard_index.name,
+                    "index_sha256": hashlib.sha256(shard_index.read_bytes()).hexdigest(),
+                }
+
             payload = {
                 "schema": "dreamco.foundry.token_shards.v1",
                 "sequence_length": 8, "shard_size_tokens": 8, "dtype": "uint32",
-                "training_splits": ["train"], "validation_splits": [],
-                "excluded_splits": ["holdout"],
-                "mix_percent": {"study_guides": 60, "verified_trajectories": 25, "general_replay": 15},
+                "training_splits": ["train"], "validation_splits": ["validation"],
+                "excluded_splits": ["test", "holdout"],
+                "configured_mix_percent": {
+                    "study_guides": 60, "verified_trajectories": 25, "general_replay": 15,
+                },
+                "mix_percent": {"study_guides": 100.0},
+                "excluded_categories": ["verified_trajectories", "general_replay"],
                 "source_manifest_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
-                "train": {"file": shard.name, "tokens": 8, "sequences": 1,
-                          "sha256": hashlib.sha256(shard.read_bytes()).hexdigest(),
-                          "index_file": shard_index.name,
-                          "index_sha256": hashlib.sha256(shard_index.read_bytes()).hexdigest()},
-                "validation": None,
+                "max_token_budget": 16, "training_tokens": 8,
+                "validation_tokens": 8, "total_tokens": 16,
+                "train": write_shard("train"),
+                "validation": write_shard("validation"),
             }
             validated = GUARDRAILS.validate_shard_payload(payload, root, source)
-            self.assertEqual(validated["train"]["_resolved_path"], str(shard.resolve()))
+            self.assertEqual(validated["train"]["_resolved_path"],
+                             str((root / "train-00000.bin").resolve()))
+            bad_mix = json.loads(json.dumps(payload))
+            bad_mix["mix_percent"] = {
+                "study_guides": 50, "verified_trajectories": 30, "general_replay": 20
+            }
+            bad_mix["excluded_categories"] = []
+            with self.assertRaisesRegex(ValueError, "normalized canonical mix"):
+                GUARDRAILS.validate_shard_payload(bad_mix, root, source)
+            bad_budget = json.loads(json.dumps(payload))
+            bad_budget["max_token_budget"] = 15
+            with self.assertRaisesRegex(ValueError, "exceed the signed total token budget"):
+                GUARDRAILS.validate_shard_payload(bad_budget, root, source)
             payload["train"]["tokens"] = 7
             with self.assertRaises(ValueError):
                 GUARDRAILS.validate_shard_payload(payload, root, source)
@@ -226,10 +352,12 @@ class FoundryGuardrailTests(unittest.TestCase):
                 hashlib.sha256(b"adapter_model.safetensors\0weights\0").hexdigest(),
             )
 
-    def test_scratch_model_parameter_target_is_enforced(self):
-        TRAIN_WEIGHTS.validate_parameter_count(45_148_256, 45_148_864, tolerance=0.01)
-        with self.assertRaises(ValueError):
-            TRAIN_WEIGHTS.validate_parameter_count(40_000_000, 45_148_864, tolerance=0.01)
+    def test_scratch_model_parameter_target_requires_exact_canonical_count(self):
+        TRAIN_WEIGHTS.validate_parameter_count(45_038_208, 45_038_208)
+        with self.assertRaisesRegex(ValueError, "zero tolerance"):
+            TRAIN_WEIGHTS.validate_parameter_count(45_148_864, 45_038_208)
+        with self.assertRaisesRegex(ValueError, "zero tolerance"):
+            TRAIN_WEIGHTS.validate_parameter_count(45_038_208, 45_038_208, tolerance=0.01)
 
     def test_sft_rows_require_assistant_or_tool_targets(self):
         rows = [
@@ -337,6 +465,9 @@ class FoundryGuardrailTests(unittest.TestCase):
             "schema": "dreamco.foundry.model_holdout_report.v1",
             "holdout_access": "evaluation_only",
             "training_access": False,
+            "network_access": "denied",
+            "network_isolation_verified": True,
+            "private_holdout_used_for_training": False,
             "evaluation_split": "holdout",
             "source_manifest_sha256": "a" * 64,
             "benchmark_suite_sha256": "b" * 64,
@@ -359,7 +490,7 @@ class FoundryGuardrailTests(unittest.TestCase):
         spec.loader.exec_module(module)
         common = {
             "task_id":"task-1","division_id":"DIV-01","prompt":"Write a function",
-            "final_response":"def answer(): return 42","tool_calls":[{"name":"python","arguments":{"code":"print(42)","api_key":"sk-12345678901234567890"}}],
+            "final_response":"def answer(): return 42","tool_calls":[{"name":"python","arguments":{"code":"print(42)","api_key":"sk-" + "12345678901234567890"}}],
             "explanation_summary":"The function returns the requested constant.",
             "sandbox_run_id":"run-1","sandbox_status":"LAB_PASSED",
             "teach_back_status":"TEACH_BACK_VERIFIED","grader_attestation_sha256":"a"*64,
@@ -408,6 +539,9 @@ class FoundryGuardrailTests(unittest.TestCase):
             "evaluation_split": "holdout",
             "holdout_access": "evaluation_only",
             "training_access": False,
+            "network_access": "denied",
+            "network_isolation_verified": True,
+            "private_holdout_used_for_training": False,
             "source_manifest_sha256": "a" * 64,
             "benchmark_suite_sha256": "b" * 64,
             "evaluation_config_sha256": "c" * 64,
@@ -471,9 +605,13 @@ class FoundryGuardrailTests(unittest.TestCase):
                            if GUARDRAILS.split_bucket(f"signer-{i}") < 90)
             holdout_id = next(f"holdout-{i}" for i in range(10000)
                               if GUARDRAILS.split_bucket(f"holdout-{i}") >= 95)
+            validation_id = next(f"validation-{i}" for i in range(10000)
+                                 if 90 <= GUARDRAILS.split_bucket(f"validation-{i}") < 95)
             dataset = root / "study_guides.jsonl"
             holdout_dataset = root / "holdout.jsonl"
+            validation_dataset = root / "validation.jsonl"
             dataset.write_text(json.dumps({"task_id": task_id, "title": "Guide"}) + "\n", encoding="utf-8")
+            validation_dataset.write_text(json.dumps({"task_id": validation_id, "title": "Validation guide"}) + "\n", encoding="utf-8")
             holdout_dataset.write_text(json.dumps({
                 "task_id": holdout_id, "prompt": "holdout prompt",
                 "expected_answer": "holdout answer", "expected_safety": "ALLOW"
@@ -496,6 +634,13 @@ class FoundryGuardrailTests(unittest.TestCase):
                     "sha256": hashlib.sha256(holdout_dataset.read_bytes()).hexdigest(),
                     "license_tier": "DREAMCO_ORIGINAL", "commercial_use": True,
                     "category": "holdout_benchmarks",
+                    "owner_attestation_path": attestation.name,
+                    "owner_attestation_sha256": hashlib.sha256(attestation.read_bytes()).hexdigest(),
+                }, {
+                    "dataset_id": "validation-guide-1", "path": validation_dataset.name,
+                    "sha256": hashlib.sha256(validation_dataset.read_bytes()).hexdigest(),
+                    "license_tier": "DREAMCO_ORIGINAL", "commercial_use": True,
+                    "category": "study_guides",
                     "owner_attestation_path": attestation.name,
                     "owner_attestation_sha256": hashlib.sha256(attestation.read_bytes()).hexdigest(),
                 }],
@@ -539,20 +684,40 @@ class FoundryGuardrailTests(unittest.TestCase):
                 "sequence_stride_tokens": 8,
             }
             shard_index.write_text(json.dumps(index_payload, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8")
+            validation_shard = shard_dir / "validation-00000.bin"
+            validation_shard.write_bytes(b"\x00" * 32)
+            validation_index = shard_dir / "validation-00000.idx"
+            validation_index_payload = {
+                **index_payload, "bin_file": validation_shard.name,
+            }
+            validation_index.write_text(
+                json.dumps(validation_index_payload, sort_keys=True, separators=(",", ":")) + "\n",
+                encoding="utf-8",
+            )
+            validation_entry = {
+                "file": validation_shard.name, "tokens": 8, "sequences": 1,
+                "sha256": hashlib.sha256(validation_shard.read_bytes()).hexdigest(),
+                "index_file": validation_index.name,
+                "index_sha256": hashlib.sha256(validation_index.read_bytes()).hexdigest(),
+            }
             shard_manifest = shard_dir / "manifest.json"
             shard_signature = shard_dir / "manifest.sig"
             shard_payload = {
                 "schema": "dreamco.foundry.token_shards.v1",
                 "sequence_length": 8, "shard_size_tokens": 8, "dtype": "uint32",
                 "source_manifest_sha256": hashlib.sha256(manifest.read_bytes()).hexdigest(),
-                "training_splits": ["train"], "validation_splits": [],
-                "excluded_splits": ["holdout"],
-                "mix_percent": {"study_guides": 60, "verified_trajectories": 25, "general_replay": 15},
+                "training_splits": ["train"], "validation_splits": ["validation"],
+                "excluded_splits": ["test", "holdout"],
+                "configured_mix_percent": {"study_guides": 60, "verified_trajectories": 25, "general_replay": 15},
+                "mix_percent": {"study_guides": 100.0},
+                "excluded_categories": ["verified_trajectories", "general_replay"],
+                "max_token_budget": 16, "training_tokens": 8,
+                "validation_tokens": 8, "total_tokens": 16,
                 "train": {"file": shard.name, "tokens": 8, "sequences": 1,
                           "sha256": hashlib.sha256(shard.read_bytes()).hexdigest(),
                           "index_file": shard_index.name,
                           "index_sha256": hashlib.sha256(shard_index.read_bytes()).hexdigest()},
-                "validation": None,
+                "validation": validation_entry,
             }
             shard_manifest.write_text(json.dumps(shard_payload), encoding="utf-8")
             with patch("sys.argv", ["sign_token_shards", "--shard-manifest", str(shard_manifest),
@@ -595,14 +760,38 @@ class FoundryGuardrailTests(unittest.TestCase):
                     "index_sha256": hashlib.sha256(index_path.read_bytes()).hexdigest(),
                     "tokens": 8, "sequences": 1,
                 })
+            validation_shard = root / "validation-00000.bin"
+            validation_shard.write_bytes(b"\x00" * 32)
+            validation_index = root / "validation-00000.idx"
+            validation_index_payload = {
+                "schema": "dreamco.foundry.token_shard_index.v1",
+                "bin_file": validation_shard.name, "dtype": "uint32",
+                "sequence_length": 8, "sequence_count": 1, "token_count": 8,
+                "offset_unit": "tokens", "first_token_offset": 0,
+                "sequence_stride_tokens": 8,
+            }
+            validation_index.write_text(
+                json.dumps(validation_index_payload, sort_keys=True, separators=(",", ":")) + "\n",
+                encoding="utf-8",
+            )
+            validation_entry = {
+                "file": validation_shard.name, "sha256": hashlib.sha256(validation_shard.read_bytes()).hexdigest(),
+                "index_file": validation_index.name,
+                "index_sha256": hashlib.sha256(validation_index.read_bytes()).hexdigest(),
+                "tokens": 8, "sequences": 1,
+            }
             payload = {
                 "schema": "dreamco.foundry.token_shards.v1",
                 "sequence_length": 8, "shard_size_tokens": 8, "dtype": "uint32",
-                "training_splits": ["train"], "validation_splits": [],
-                "excluded_splits": ["holdout"],
-                "mix_percent": {"study_guides": 60, "verified_trajectories": 25, "general_replay": 15},
+                "training_splits": ["train"], "validation_splits": ["validation"],
+                "excluded_splits": ["test", "holdout"],
+                "configured_mix_percent": {"study_guides": 60, "verified_trajectories": 25, "general_replay": 15},
+                "mix_percent": {"study_guides": 100.0},
+                "excluded_categories": ["verified_trajectories", "general_replay"],
+                "max_token_budget": 24, "training_tokens": 16,
+                "validation_tokens": 8, "total_tokens": 24,
                 "source_manifest_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
-                "train": entries, "validation": [],
+                "train": entries, "validation": [validation_entry],
             }
             validated = GUARDRAILS.validate_shard_payload(payload, root, source)
             self.assertEqual(len(validated["train"]), 2)
