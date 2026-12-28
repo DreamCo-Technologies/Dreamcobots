@@ -303,7 +303,7 @@ def test_identical_content_with_different_rights_provenance_is_not_deduplicated(
         "source_sha256": "c" * 64,
         "source_rights_refs": ["second-owner-approval"],
     }
-    source.write_text("\\n".join(json.dumps(row) for row in [first, second]) + "\\n", encoding="utf-8")
+    source.write_text("\n".join(json.dumps(row) for row in [first, second]) + "\n", encoding="utf-8")
     receipt = compile_families([source], tmp_path / "out", config_path=config)
     assert receipt["accepted_unique_records"] == 2
     assert receipt["duplicate_records_skipped"] == 0
@@ -315,7 +315,7 @@ def test_unmapped_record_does_not_reserve_record_id(tmp_path):
     source = tmp_path / "input.jsonl"
     unmapped = _row(record_id="reused-id", domain="not-mapped")
     valid = _row(record_id="reused-id")
-    source.write_text("\\n".join(json.dumps(row) for row in [unmapped, valid]) + "\\n", encoding="utf-8")
+    source.write_text("\n".join(json.dumps(row) for row in [unmapped, valid]) + "\n", encoding="utf-8")
     receipt = compile_families([source], tmp_path / "out", config_path=config)
     assert receipt["accepted_unique_records"] == 1
     assert receipt["rejected_records"] == 1
@@ -326,7 +326,7 @@ def test_refuses_symlinked_family_output_directory(tmp_path):
     config = tmp_path / "factory.json"
     _config(config)
     source = tmp_path / "input.jsonl"
-    source.write_text(json.dumps(_row()) + "\\n", encoding="utf-8")
+    source.write_text(json.dumps(_row()) + "\n", encoding="utf-8")
     output_dir = tmp_path / "out"
     output_dir.mkdir()
     outside = tmp_path / "outside"
@@ -346,7 +346,7 @@ def test_malformed_source_kind_is_rejected_without_crashing(tmp_path):
     _config(config)
     source = tmp_path / "input.jsonl"
     malformed = {**_row(), "source_kind": ["synthetic"]}
-    source.write_text(json.dumps(malformed) + "\\n", encoding="utf-8")
+    source.write_text(json.dumps(malformed) + "\n", encoding="utf-8")
     receipt = compile_families([source], tmp_path / "out", config_path=config)
     assert receipt["accepted_unique_records"] == 0
     assert receipt["rejection_reasons"]["invalid_source_kind"] == 1

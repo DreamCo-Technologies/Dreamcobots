@@ -43,6 +43,7 @@ These are existing repository systems. Extend them instead of creating parallel 
 | Markdown-to-code gap audit | `tools/audit_markdown_implementation_gaps.py` | Identify references and implementation gaps; generated outputs are not hand-edited |
 | Structured capability compiler | [Markdown-to-Capability Compiler](MARKDOWN_TO_CAPABILITY_COMPILER.md) | Compile only explicit structured capability blocks into reviewable candidate bundles |
 | Requirement-to-code map | [Markdown-to-code traceability inventory](MARKDOWN_TO_CODE_TRACEABILITY_INVENTORY.md) | Link requirement sources, code owners, tests, workflows, and known gaps |
+| Daily engineering scan catalog | [Daily Engineering Scan Catalog](engineering/DAILY_ENGINEERING_SCAN_CATALOG.md), `config/engineering-scan-catalog.json` | Machine-readable scan sources, Run Everything wiring, daily-mode coverage, external dependencies and generated evidence |
 | Organization and consolidation policy | [Notes organization](NOTES_ORGANIZATION.md) | Prevent competing sources of truth and preserve provenance |
 
 ## Run the existing checks

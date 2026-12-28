@@ -638,7 +638,7 @@ class BuddyGlobalIntelligenceHub:
             if envelope is None:
                 return
             parts = envelope.split(":", 3)
-            key_id = parts[2] if len(parts) == 4 and parts[:2] == ["enc", "v1"] else "invalid"
+            key_id = parts[2] if len(parts) == 4 and parts[:2] == ["enc", "v2"] else "invalid"
             usage[group][key_id] = usage[group].get(key_id, 0) + 1
 
         with self._db() as db:

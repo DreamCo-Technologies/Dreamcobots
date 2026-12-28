@@ -4,7 +4,6 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import { createOpenAIProviderClient } from "./openaiConfig";
-import type { ChatCompletionChunk, ChatCompletionMessageParam } from "openai/resources/chat/completions";
 import { z } from "zod";
 import { sql } from "drizzle-orm";
 import multer from "multer";
@@ -22,7 +21,6 @@ import { FORMULA_LIBRARY } from "@shared/formula-library";
 import { buildEnhancedSystemPrompt } from "@shared/tool-belt";
 import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
 import { billingOwnerAuthorized } from "./billing-auth";
-import { buildCheckoutReturnUrls, isEligibleSubscriptionPrice } from "./stripe-checkout-policy";
 import {
   createSalesActionPacket,
   assertSalesPacketApproval,
@@ -34,7 +32,7 @@ import { batchProcessWithSSE } from "./provider_integrations/batch";
 import { registerAudioRoutes } from "./provider_integrations/audio";
 import { registerImageRoutes } from "./provider_integrations/image";
 import { getAuthenticatedOAuthIdentity, isSameOriginRequest, registerOAuthLoginRoutes } from "./oauth-login";
-import { registerGmailOAuthRoutes } from "./gmail-oauth";
+import { authorizeCheckoutRequest, createAuthorizedCheckout } from "./stripe-checkout-policy";
 import { getPersonaStudioProfile, getPersonaStudioSystemPrompt, savePersonaStudioProfile } from "./persona-studio";
 import {
   connectionPlanRequestSchema,
@@ -69,7 +67,6 @@ import { outboundAdapterReadiness, SecureJsonWebhookAdapter } from "./outbound-a
 import {
   assessCommunicationAction,
   communicationTwinSettingsSchema,
-  resolveCommunicationProfile,
 } from "./communication-twin";
 import {
   acceptInboundMobileMessage,
@@ -142,6 +139,9 @@ import {
   selectBuddyModelsForTask,
 } from "./buddy-model-policy";
 import { buddyModelAccessFrom, buddyModelRouteGate } from "./buddy-model-route-gate";
+import { getBuddyModelPreferences, saveBuddyModelPreferences } from "./buddy-model-preferences";
+import { BuddyLocalModelError, completeBuddyLocalChat, resolveBuddyLocalModel, streamBuddyLocalChat, trimBuddyLocalChatHistory } from "./buddy-local-chat-adapter";
+import type { BuddyLocalChatMessage } from "./buddy-local-chat-adapter";
 import {
   createResourceOnboardingPlan,
   getModelSourceConnectionAudit,
@@ -344,12 +344,6 @@ function toCache(key: string, result: unknown): void {
 }
 
 // Trim conversation history to stay within token budget
-function trimHistory(messages: ChatCompletionMessageParam[], max = MAX_HISTORY_MSG) {
-  if (messages.length <= max) return messages;
-  // Always keep first message (context) + last (max-1) messages
-  return [messages[0], ...messages.slice(-(max - 1))];
-}
-
 const openai = createOpenAIProviderClient();
 
 function zodValidationError(err: z.ZodError) {
@@ -508,12 +502,6 @@ export async function registerRoutes(
   httpServer: Server,
   app: Express,
 ): Promise<Server> {
-  const stripeCheckoutRateLimit = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    limit: 20,
-    standardHeaders: "draft-8",
-    legacyHeaders: false,
-  });
   const commandCenterRecordSchema = z.object({
     recordType: z.string().min(1).max(80).regex(/^[a-z0-9][a-z0-9._-]*$/),
     recordKey: z.string().min(1).max(180),
@@ -2688,7 +2676,7 @@ export async function registerRoutes(
       const plan = buildCommunicationPlan({
         objective: "Prepare a concise, grounded draft reply for owner review. Never send or take action.",
         context,
-        profile: resolveCommunicationProfile(settings, accepted.channel).profile,
+        profile: settings.communicationProfile,
       });
       const completion = await openai.chat.completions.create({
         model: "gpt-4.1-mini",
@@ -3190,6 +3178,20 @@ export async function registerRoutes(
 
     try {
       const input = api.conversations.createMessage.input.parse(req.body);
+      let routingPreferences: Awaited<ReturnType<typeof getBuddyModelPreferences>>;
+      try {
+        routingPreferences = await getBuddyModelPreferences(identity.ownerId);
+      } catch {
+        return res.status(503).json({ code: "model_preferences_unavailable", message: "Model routing policy is unavailable; no provider was called." });
+      }
+      let localModelConfig: ReturnType<typeof resolveBuddyLocalModel>;
+      try {
+        localModelConfig = resolveBuddyLocalModel(routingPreferences);
+      } catch (error) {
+        const code = error instanceof BuddyLocalModelError ? error.code : "local_model_policy_rejected";
+        const message = error instanceof Error ? error.message : "No eligible local model adapter is configured.";
+        return res.status(409).json({ code, strategy: routingPreferences.strategy, providerCallExecuted: false, message });
+      }
       const bot = input.botSlug
         ? await storage.getBotProfileBySlug(input.botSlug)
         : await storage.getDefaultBotProfile();
@@ -3199,45 +3201,65 @@ export async function registerRoutes(
       const division = bot?.division ?? "CommandCore";
       const capabilities = Array.isArray(bot?.capabilities) ? (bot.capabilities as string[]) : [];
       const personaPrompt = await getPersonaStudioSystemPrompt(identity.ownerId);
-      const system = buildEnhancedSystemPrompt(basePrompt, botName, division, capabilities, "build", [], bot?.slug ?? "buddy-bot");
-
-      const userMsg = await storage.createMessage(conversationId, identity.ownerId, "user", input.content);
+      const system = [
+        buildEnhancedSystemPrompt(basePrompt, botName, division, capabilities, "build", [], bot?.slug ?? "buddy-bot"),
+        "Runtime boundary: this chat route is text-only. It cannot invoke tools, browse the web, execute code, access repository files, send messages, make purchases, or change external systems. Never claim an action was executed; explain what would be needed instead.",
+      ].join("\n\n");
 
       const history = await storage.getMessages(conversationId, identity.ownerId);
-      const historyMsgs: ChatCompletionMessageParam[] = history.map((m) => ({
+      const historyMsgs: BuddyLocalChatMessage[] = history.map((m) => ({
         role: m.role === "assistant" ? "assistant" : "user",
         content: m.content,
       }));
-      const messagesForModel = [
-        { role: "system" as const, content: system },
-        ...(personaPrompt ? [{ role: "user" as const, content: personaPrompt }] : []),
-        ...trimHistory(historyMsgs),
-      ];
+      let messagesForModel: BuddyLocalChatMessage[];
+      try {
+        messagesForModel = trimBuddyLocalChatHistory([
+          { role: "system" as const, content: system },
+          ...(personaPrompt ? [{ role: "user" as const, content: personaPrompt }] : []),
+          ...historyMsgs,
+          { role: "user" as const, content: input.content },
+        ], MAX_HISTORY_MSG, localModelConfig.maxInputTokens);
+      } catch (error) {
+        const code = error instanceof BuddyLocalModelError ? error.code : "input_budget_exceeded";
+        const message = error instanceof Error ? error.message : "The request exceeds the local model context budget.";
+        return res.status(413).json({ code, message, providerCallExecuted: false });
+      }
+      const userMsg = await storage.createMessage(conversationId, identity.ownerId, "user", input.content);
 
       const abortController = new AbortController();
       const abortOnDisconnect = () => {
-        if (!res.writableEnded && !res.destroyed) abortController.abort();
+        if (!res.writableEnded) abortController.abort();
       };
       res.on("close", abortOnDisconnect);
       try {
-        const completion = await openai.chat.completions.create({
-          model: "gpt-4.1-mini",
-          messages: messagesForModel,
-          max_completion_tokens: 1800,
-        }, {
+        const completion = await completeBuddyLocalChat(messagesForModel, routingPreferences, {
           signal: abortController.signal,
-          timeout: 90_000,
         });
 
         if (abortController.signal.aborted || res.destroyed) return;
-        const assistantText = completion.choices[0]?.message?.content ?? "";
-        const assistantMsg = await storage.createMessage(conversationId, identity.ownerId, "assistant", assistantText);
+        const assistantMsg = await storage.createMessage(conversationId, identity.ownerId, "assistant", completion.content);
         if (abortController.signal.aborted || res.destroyed) return;
         res.setHeader("Cache-Control", "no-store");
-        res.status(201).json({ message: userMsg, assistantMessage: assistantMsg });
+        res.status(201).json({
+          message: userMsg,
+          assistantMessage: assistantMsg,
+          modelReceipt: {
+            provider: completion.provider,
+            modelId: completion.modelId,
+            modelRevision: completion.modelRevision,
+            usage: completion.usage,
+            estimatedInputTokens: completion.estimatedInputTokens,
+            contextTokens: completion.contextTokens,
+            maxInputTokens: completion.maxInputTokens,
+            latencyMs: completion.latencyMs,
+            providerApiCostUsd: completion.providerApiCostUsd,
+            billingNote: completion.billingNote,
+            credentialsEmitted: completion.credentialsEmitted,
+          },
+        });
       } catch (error) {
         if (abortController.signal.aborted || res.destroyed) return;
-        console.error("Buddy chat provider request failed:", error);
+        console.error("Buddy local chat request failed:", error);
         return res.status(502).json({ message: "Chat provider unavailable" });
       } finally {
         res.off("close", abortOnDisconnect);
@@ -3269,6 +3291,21 @@ export async function registerRoutes(
       throw err;
     }
 
+    let routingPreferences: Awaited<ReturnType<typeof getBuddyModelPreferences>>;
+    try {
+      routingPreferences = await getBuddyModelPreferences(identity.ownerId);
+    } catch {
+      return res.status(503).json({ code: "model_preferences_unavailable", message: "Model routing policy is unavailable; no provider was called." });
+    }
+    let localModelConfig: ReturnType<typeof resolveBuddyLocalModel>;
+    try {
+      localModelConfig = resolveBuddyLocalModel(routingPreferences);
+    } catch (error) {
+        const code = error instanceof BuddyLocalModelError ? error.code : "local_model_policy_rejected";
+        const message = error instanceof Error ? error.message : "No eligible local model adapter is configured.";
+        return res.status(409).json({ code, strategy: routingPreferences.strategy, providerCallExecuted: false, message });
+      }
+
     const bot = input.botSlug
       ? await storage.getBotProfileBySlug(input.botSlug)
       : await storage.getDefaultBotProfile();
@@ -3291,18 +3328,29 @@ export async function registerRoutes(
     }
 
     const personaPrompt = await getPersonaStudioSystemPrompt(identity.ownerId);
-    const system = buildEnhancedSystemPrompt(basePrompt, botName, division, capabilities, mode, memories, bot?.slug ?? "");
-    const userMsg = await storage.createMessage(conversationId, identity.ownerId, "user", input.content);
+    const system = [
+      buildEnhancedSystemPrompt(basePrompt, botName, division, capabilities, mode, memories, bot?.slug ?? ""),
+      "Runtime boundary: this chat route is text-only. It cannot invoke tools, browse the web, execute code, access repository files, send messages, make purchases, or change external systems. Never claim an action was executed; explain what would be needed instead.",
+    ].join("\n\n");
     const history = await storage.getMessages(conversationId, identity.ownerId);
-    const historyMsgs: ChatCompletionMessageParam[] = history.map((m) => ({
+    const historyMsgs: BuddyLocalChatMessage[] = history.map((m) => ({
       role: m.role === "assistant" ? "assistant" : "user",
       content: m.content,
     }));
-    const messagesForModel = [
-      { role: "system" as const, content: system },
-      ...(personaPrompt ? [{ role: "user" as const, content: personaPrompt }] : []),
-      ...trimHistory(historyMsgs),
-    ];
+    let messagesForModel: BuddyLocalChatMessage[];
+    try {
+      messagesForModel = trimBuddyLocalChatHistory([
+        { role: "system" as const, content: system },
+        ...(personaPrompt ? [{ role: "user" as const, content: personaPrompt }] : []),
+        ...historyMsgs,
+        { role: "user" as const, content: input.content },
+      ], MAX_HISTORY_MSG, localModelConfig.maxInputTokens);
+    } catch (error) {
+      const code = error instanceof BuddyLocalModelError ? error.code : "input_budget_exceeded";
+      const message = error instanceof Error ? error.message : "The request exceeds the local model context budget.";
+      return res.status(413).json({ code, message, providerCallExecuted: false });
+    }
+    const userMsg = await storage.createMessage(conversationId, identity.ownerId, "user", input.content);
 
     const abortController = new AbortController();
     let clientDisconnected = false;
@@ -3315,26 +3363,6 @@ export async function registerRoutes(
     };
     res.on("close", abortOnDisconnect);
 
-    let stream: AsyncIterable<ChatCompletionChunk>;
-    try {
-      // The SDK timeout bounds provider setup; AbortController also covers disconnects
-      // while awaiting provider setup and while consuming the returned async stream.
-      stream = await openai.chat.completions.create({
-        model: CHAT_MODEL,
-        messages: messagesForModel,
-        stream: true,
-        max_completion_tokens: MAX_CHAT_TOKENS,
-      }, {
-        signal: abortController.signal,
-        timeout: 90_000,
-      });
-    } catch (error) {
-      res.off("close", abortOnDisconnect);
-      if (clientDisconnected || res.destroyed) return;
-      console.error("Buddy chat provider stream initialization failed:", error);
-      return res.status(502).json({ message: "Chat provider unavailable" });
-    }
-
     if (clientDisconnected || res.destroyed) {
       res.off("close", abortOnDisconnect);
       return;
@@ -3345,26 +3373,42 @@ export async function registerRoutes(
     res.setHeader("Connection", "keep-alive");
     res.setHeader("X-Accel-Buffering", "no");
 
-    let assistantText = "";
     try {
-      for await (const chunk of stream) {
-        if (abortController.signal.aborted || res.destroyed) break;
-        const delta = chunk.choices[0]?.delta?.content ?? "";
-        if (!delta) continue;
-        assistantText += delta;
-        res.write(`data: ${JSON.stringify({ type: "delta", content: delta, messageId: userMsg.id, conversationId })}\n\n`);
-      }
+      const completion = await streamBuddyLocalChat(
+        messagesForModel,
+        routingPreferences,
+        (delta) => {
+          if (abortController.signal.aborted || res.destroyed) return;
+          res.write(`data: ${JSON.stringify({ type: "delta", content: delta, messageId: userMsg.id, conversationId })}\n\n`);
+        },
+        { signal: abortController.signal },
+      );
 
       if (clientDisconnected || abortController.signal.aborted || res.destroyed) return;
-      const assistantMsg = await storage.createMessage(conversationId, identity.ownerId, "assistant", assistantText);
+      const assistantMsg = await storage.createMessage(conversationId, identity.ownerId, "assistant", completion.content);
       streamCompleted = true;
-      res.write(`data: ${JSON.stringify({ type: "done", conversationId, messageId: assistantMsg.id })}\n\n`);
+      res.write(`data: ${JSON.stringify({
+        type: "done",
+        conversationId,
+        messageId: assistantMsg.id,
+        modelReceipt: {
+          provider: completion.provider,
+          modelId: completion.modelId,
+          modelRevision: completion.modelRevision,
+          estimatedInputTokens: completion.estimatedInputTokens,
+          contextTokens: completion.contextTokens,
+          maxInputTokens: completion.maxInputTokens,
+          latencyMs: completion.latencyMs,
+          providerApiCostUsd: completion.providerApiCostUsd,
+          billingNote: completion.billingNote,
+        },
+      })}\n\n`);
       res.end();
     } catch (error) {
       if (clientDisconnected || abortController.signal.aborted || res.destroyed) return;
-      console.error("Buddy chat provider stream failed:", error);
+      const code = error instanceof BuddyLocalModelError ? error.code : "local_model_stream_failed";
       streamCompleted = true;
-      res.write(`data: ${JSON.stringify({ type: "error", error: "Stream failed" })}\n\n`);
+      res.write(`data: ${JSON.stringify({ type: "error", code, error: error instanceof Error ? error.message : "Local model stream failed." })}\n\n`);
       res.end();
     } finally {
       res.off("close", abortOnDisconnect);
@@ -4238,54 +4282,43 @@ export async function registerRoutes(
     }
   });
 
+  const stripeCheckoutRateLimit = rateLimit({
+    windowMs: 60_000,
+    limit: 5,
+    standardHeaders: true,
+    legacyHeaders: false,
+  });
   app.post("/api/stripe/checkout", stripeCheckoutRateLimit, async (req, res) => {
-    try {
-      const input = z.object({
-        priceId: z.string().regex(/^price_[A-Za-z0-9]+$/),
-      }).strict().parse(req.body ?? {});
-      const returnUrls = buildCheckoutReturnUrls(
-        process.env.PUBLIC_APP_URL,
-        process.env.NODE_ENV,
-        `${req.protocol}://${req.get("host")}`,
-      );
-      if (!returnUrls) {
-        return res.status(503).json({
-          error: "Checkout is unavailable until the canonical public application URL is configured.",
-          code: "checkout_origin_not_configured",
-        });
-      }
-
-      const stripe = await getUncachableStripeClient();
-      const price = await stripe.prices.retrieve(input.priceId, { expand: ["product"] });
-      const product = typeof price.product === "string"
-        ? await stripe.products.retrieve(price.product)
-        : price.product;
-      const productRecord = product && typeof product === "object"
-        ? {
-            active: "active" in product && product.active === true,
-            deleted: "deleted" in product && product.deleted === true,
-            metadata: "metadata" in product
-              ? product.metadata as Record<string, string>
-              : undefined,
-          }
-        : null;
-      if (!isEligibleSubscriptionPrice(price, productRecord)) {
-        return res.status(400).json({ error: "The selected price is not an active published DreamCo subscription tier." });
-      }
-
-      const session = await stripe.checkout.sessions.create({
-        payment_method_types: ["card"],
-        line_items: [{ price: input.priceId, quantity: 1 }],
-        mode: "subscription",
-        success_url: returnUrls.successUrl,
-        cancel_url: returnUrls.cancelUrl,
+    const identity = getAuthenticatedOAuthIdentity(req);
+    const decision = authorizeCheckoutRequest({
+      body: req.body,
+      ownerId: identity?.ownerId,
+      sameOrigin: isSameOriginRequest(req),
+      requestOrigin: req.get("origin"),
+      configuredPublicUrl: process.env.PUBLIC_APP_URL,
+      nodeEnv: process.env.NODE_ENV,
+      developmentFallbackOrigin: `${req.protocol}://${req.get("host")}`,
+      configuredPriceIds: process.env.BUDDY_STRIPE_CHECKOUT_PRICE_IDS,
+    });
+    if (!decision.ok) {
+      return res.status(decision.status).json({
+        error: decision.status === 401 ? "Sign in before starting checkout."
+          : decision.status === 503 ? "Checkout is not configured."
+          : "Checkout request rejected.",
+        code: decision.code,
       });
-
-      return res.json({ url: session.url });
-    } catch (error: unknown) {
-      if (error instanceof z.ZodError) return res.status(400).json(zodValidationError(error));
-      console.error("Checkout error:", error instanceof Error ? error.message : "unknown error");
-      return res.status(500).json({ error: "Failed to create checkout session" });
+    }
+    try {
+      const stripe = await getUncachableStripeClient();
+      const result = await createAuthorizedCheckout(decision, {
+        retrievePrice: (priceId) => stripe.prices.retrieve(priceId, { expand: ["product"] }),
+        retrieveProduct: (productId) => stripe.products.retrieve(productId),
+        createSession: (input) => stripe.checkout.sessions.create(input),
+      });
+      if (!result) return res.status(400).json({ error: "The selected price is not an active published DreamCo subscription tier." });
+      return res.json(result);
+    } catch {
+      return res.status(502).json({ error: "Checkout could not be prepared." });
     }
   });
 
@@ -4834,6 +4867,42 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     res.json(getModelProgressCenter());
   });
 
+  // Durable per-account model routing preferences. Paid approval remains per request, never stored here.
+  app.get("/api/buddy/models/preferences",
+    rateLimit({ windowMs: 60_000, limit: 60, standardHeaders: true, legacyHeaders: false }),
+    buddyModelRouteGate("preferences"),
+    async (req, res) => {
+      const identity = getAuthenticatedOAuthIdentity(req);
+      if (!identity) return res.status(401).json({ message: "Authentication required" });
+      try {
+        const preferences = await getBuddyModelPreferences(identity.ownerId);
+        res.setHeader("Cache-Control", "no-store, private");
+        return res.json({ preferences, persistence: "postgres_owner_scoped", providerCallExecuted: false });
+      } catch {
+        return res.status(503).json({ message: "Model preferences are temporarily unavailable." });
+      }
+    });
+
+  app.put("/api/buddy/models/preferences",
+    rateLimit({ windowMs: 60_000, limit: 20, standardHeaders: true, legacyHeaders: false }),
+    buddyModelRouteGate("preferences"),
+    async (req, res) => {
+      if (!isSameOriginRequest(req)) return res.status(403).json({ message: "Same-origin request required" });
+      const identity = getAuthenticatedOAuthIdentity(req);
+      if (!identity) return res.status(401).json({ message: "Authentication required" });
+      try {
+        const preferences = await saveBuddyModelPreferences(identity.ownerId, req.body);
+        res.setHeader("Cache-Control", "no-store, private");
+        return res.json({ preferences, persistence: "postgres_owner_scoped", providerCallExecuted: false });
+      } catch (error) {
+        if (error instanceof z.ZodError) return res.status(400).json(zodValidationError(error));
+        if (error instanceof Error && error.message === "custom_route_requires_exact_model_or_provider") {
+          return res.status(400).json({ message: error.message });
+        }
+        return res.status(503).json({ message: "Model preferences could not be saved." });
+      }
+    });
+
   app.get("/api/buddy/models/council", buddyModelRouteGate("selection"), (req, res) => {
     const parsed = modelCouncilRequestSchema.safeParse({
       taskCategory: req.query.taskCategory,
@@ -4871,7 +4940,20 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     if ((killSwitch?.value as { enabled?: boolean } | undefined)?.enabled) {
       return res.status(423).json({ message: "Model selection planning is locked by the kill switch" });
     }
-    const parsed = buddyModelSelectionRequestSchema.safeParse(req.body);
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ message: "Authentication required" });
+    let savedPreferences: Awaited<ReturnType<typeof getBuddyModelPreferences>>;
+    try {
+      savedPreferences = await getBuddyModelPreferences(identity.ownerId);
+    } catch {
+      return res.status(503).json({ message: "Private model preferences are unavailable; selection is paused." });
+    }
+    const { strategy, ...storedSelectionPreferences } = savedPreferences;
+    const parsed = buddyModelSelectionRequestSchema.safeParse({
+      ...storedSelectionPreferences,
+      routingStrategy: strategy,
+      ...req.body,
+    });
     if (!parsed.success) return res.status(400).json(zodValidationError(parsed.error));
     try {
       return res.status(201).json(selectBuddyModelsForTask(parsed.data, process.env, buddyModelAccessFrom(res)));
@@ -6021,7 +6103,6 @@ Return ONLY valid JSON with this exact shape:
 
   // Register media provider routes after core policies are installed.
   registerOAuthLoginRoutes(app);
-  registerGmailOAuthRoutes(app);
   registerImageRoutes(app);
   registerAudioRoutes(app);
 

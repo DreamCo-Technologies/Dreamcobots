@@ -233,7 +233,7 @@ def compile_families(
             raw_path = item.get("path") if isinstance(item, dict) else None
             relative = Path(raw_path) if isinstance(raw_path, str) else Path("/")
             if relative.is_absolute() or len(relative.parts) != 2 or ".." in relative.parts or relative.parts[0] not in families or not re.fullmatch(r"division-[0-9]{2,}.jsonl", relative.name):
-                raise ValueError("existing compile receipt contains an unsafe output path; refusing cleanup")
+                raise ValueError("existing compile receipt contains an unsafe output path; refusing unsafe cleanup")
             previous_paths.add(relative)
     family_for_domain: dict[str, str] = {}
     for family_id, domains in families.items():

@@ -1,46 +1,74 @@
-import assert from "node:assert/strict";
-import fs from "node:fs";
-import test from "node:test";
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
 
-const html = fs.readFileSync("website/buddy-interface-studio.html", "utf8");
-const script = fs.readFileSync("website/buddy-interface-studio.js", "utf8");
-const source = JSON.parse(fs.readFileSync("config/buddy/interface-ecosystem.v1.json", "utf8"));
-const published = JSON.parse(fs.readFileSync("website/data/buddy-interface-ecosystem.json", "utf8"));
-const nav = fs.readFileSync("website/nav.js", "utf8");
-const buddy = fs.readFileSync("website/buddy.html", "utf8");
+const manifest = JSON.parse(readFileSync('website/data/buddy-ui-interface-manifest.json', 'utf8'));
+const schema = JSON.parse(readFileSync('ui_interface_manifest.schema.json', 'utf8'));
+const html = readFileSync('website/buddy.html', 'utf8');
+const script = readFileSync('website/buddy-interface-studio.js', 'utf8');
+const buddyScript = readFileSync('website/buddy.js', 'utf8');
+const css = readFileSync('website/buddy-interface-studio.css', 'utf8');
 
-test("Pages interface studio publishes the exact canonical 50-mode registry", () => {
-  assert.deepEqual(published, source);
-  assert.equal(published.features.length, 50);
-  assert.equal(published.features.filter(x => x.collection === "business_first").length, 25);
-  assert.equal(published.features.filter(x => x.collection === "revolutionary").length, 25);
-  assert.match(script, /data\/buddy-interface-ecosystem\.json/);
+test('manifest defines exactly 100 uniquely identified presets across all ten interface categories', () => {
+  assert.equal(manifest.schema, 'dreamco.buddy_ui_interface_manifest.v1');
+  assert.equal(manifest.interfaces.length, 100);
+  assert.equal(schema.properties.interfaces.minItems, 100);
+  assert.equal(schema.properties.interfaces.maxItems, 100);
+  assert.equal(new Set(manifest.interfaces.map((item) => item.id)).size, 100);
+  assert.deepEqual(manifest.interfaces.map((item) => item.number), Array.from({ length: 100 }, (_, index) => index + 1));
+  assert.equal(new Set(manifest.interfaces.map((item) => item.categoryId)).size, 10);
 });
 
-test("studio exposes accessible search, collection and category filters plus a detail workspace", () => {
-  for (const id of ["bis-search", "bis-collection", "bis-category", "bis-grid", "bis-detail", "bis-count"]) {
-    assert.match(html, new RegExp('id="' + id + '"'));
+test('the five anchor templates are present in the shared manifest', () => {
+  const names = new Set(manifest.interfaces.map((item) => item.name));
+  for (const name of [
+    'Clean Thread (Classic)',
+    'IDE Co-Pilot (Replit Style)',
+    'JARVIS Holographic HUD',
+    'FaceTime Video Call',
+    'Unified Omnichannel Inbox',
+  ]) assert.ok(names.has(name), 'missing anchor interface: ' + name);
+});
+
+test('voice and likeness presets remain preview-only and require explicit consent or adapters', () => {
+  const likeness = manifest.interfaces.filter((item) => item.consentRequired);
+  assert.ok(likeness.length >= 5);
+  for (const item of likeness) {
+    assert.equal(item.previewOnly, true);
+    assert.ok(item.requiredAdapters.includes('signed_consent_record'));
+    assert.ok(item.requiredAdapters.includes('provenance_badge'));
+    assert.ok(item.requiredAdapters.includes('estate_or_next_of_kin_authorization_if_deceased'));
   }
-  assert.match(html, /aria-live="polite"/);
-  assert.match(html, /Buddy Interface Studio/);
-  assert.match(nav, /buddy-interface-studio\.html/);
-  assert.match(buddy, /buddy-interface-studio\.html/);
+  assert.ok(manifest.interfaces.every((item) => item.availability === 'layout_preview'));
 });
 
-test("every selected mode can produce a local-only typed task brief without executing actions", () => {
-  assert.match(script, /dreamco\.buddy\.interface_task_brief\.v1/);
-  assert.match(script, /execution_status: "not_submitted"/);
-  assert.match(script, /No provider, account, agent, or external action was invoked/);
-  assert.match(script, /Prepare task brief/);
-  assert.match(script, /required_dependencies: item\.dependencies/);
+test('interface studio supports search, three user filters, persistent selection, and four independent slots', () => {
+  for (const id of [
+    'buddy-interface-open',
+    'buddy-interface-dialog',
+    'buddy-interface-search',
+    'buddy-interface-category',
+    'buddy-interface-sensory',
+    'buddy-interface-persona',
+    'buddy-interface-context',
+    'buddy-interface-provenance',
+    'buddy-interface-grid',
+  ]) assert.ok(html.includes('id="' + id + '"'), 'missing interface control: ' + id);
+  assert.match(script, /buddy-ui-interface-manifest\.json/);
+  assert.match(script, /manifest\.interfaces\.length !== 100/);
+  assert.match(script, /localStorage\.setItem\(STORAGE_KEY/);
+  assert.match(script, /data-buddy-shell/);
+  assert.match(script, /data-buddy-persona/);
+  assert.match(script, /data-buddy-io/);
+  assert.match(script, /AI Voice \/ Likeness Simulation · locked pending consent/);
+  assert.match(script, /textContent = item\.name/);
+  assert.match(css, /--buddy-ui-background/);
 });
 
-test("registry data is rendered as text nodes and status never upgrades catalog entries to production", () => {
-  assert.doesNotMatch(script, /\.innerHTML\s*=/);
-  assert.match(script, /textContent/);
-  assert.match(script, /Lifecycle: " \+ item\.lifecycle_status/);
-  assert.match(script, /objectiveLabel\.htmlFor = "bis-objective"/);
-  assert.match(script, /item\.evidence_status\.replaceAll/);
-  assert.match(script, /credentials: "same-origin"/);
-  assert.match(script, /cache: "no-store"/);
+test('GitHub Pages preview never claims that a model or repository task executed', () => {
+  assert.match(html, /GitHub Pages interface preview/);
+  assert.match(buddyScript, /previewOnly: true, providerCallExecuted: false/);
+  assert.match(buddyScript, /local routing preview—not an AI-generated answer/);
+  assert.match(buddyScript, /status: result\.previewOnly \? 'preview_only' : 'planned'/);
+  assert.doesNotMatch(buddyScript, /Direct task started/);
 });

@@ -1,6 +1,17 @@
 name: Buddy Trusted Daily Distillation Rollup
 
 on:
+  workflow_call:
+    inputs:
+      run_mode:
+        required: false
+        type: string
+        default: build_daily_packages
+    secrets:
+      DREAMCO_PORTFOLIO_READ_TOKEN:
+        required: false
+      BUDDY_DISTILLATION_EVIDENCE_HMAC_KEY:
+        required: false
   schedule:
     - cron: "17 3 * * *"
   workflow_dispatch:

@@ -207,6 +207,7 @@ class BuddyProposalGenerator:
                 )
                     for row in budget
                 ],
+                f"| **Total requested** | **{_currency(amount)}** | Reconciles to requested amount |",
             ])
             sections = [
                 ("Applicant and program", {

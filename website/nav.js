@@ -41,7 +41,6 @@
     { href: 'master-build.html', label: '🧭 Master Build' },
     { href: 'command-center.html', label: 'Command Center' },
     { href: 'buddy-command-center.html', label: 'Buddy Command Center' },
-    { href: 'buddy-interface-studio.html', label: 'Buddy Interface Studio · 50 modes' },
     { href: 'control-tower.html', label: '🚦 GitHub Control Tower' },
     { href: 'device-backend.html', label: 'Device backend' },
     { href: 'world-lens.html', label: '🌍 World Lens GPS' },

@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.validate_markdown_knowledge_base import validate_catalog
+from scripts.validate_markdown_knowledge_base import validate_catalog
 
 
 def git(root: Path, *args: str) -> str:
@@ -32,7 +32,9 @@ class MarkdownKnowledgeBaseValidatorTests(unittest.TestCase):
         git(self.root, "add", "source.md")
         git(self.root, "commit", "-m", "source snapshot")
         self.source_commit = git(self.root, "rev-parse", "HEAD")
-        self.source_tree_sha = git(self.root, "rev-parse", f"{self.source_commit}^{{tree}}")
+        self.source_tree_sha = git(
+            self.root, "rev-parse", f"{self.source_commit}^{{tree}}"
+        )
         self.blob_sha = git(self.root, "rev-parse", f"{self.source_commit}:source.md")
         self.size_bytes = int(git(self.root, "cat-file", "-s", self.blob_sha))
 
@@ -51,24 +53,28 @@ class MarkdownKnowledgeBaseValidatorTests(unittest.TestCase):
             "source_tree_sha": self.source_tree_sha,
             "total_markdown_documents": 1,
             "classification_method": "repository_path_and_filename_rules_v1",
-            "categories": [{
-                "key": "reference-knowledge",
-                "name": "Reference & Knowledge Library",
-                "count": 1,
-                "index_path": "docs/knowledge-base/categories/reference.md",
-            }],
+            "categories": [
+                {
+                    "key": "reference-knowledge",
+                    "name": "Reference & Knowledge Library",
+                    "count": 1,
+                    "index_path": "docs/knowledge-base/categories/reference.md",
+                }
+            ],
             "duplicate_blob_groups": [],
-            "documents": [{
-                "path": "source.md",
-                "category": "reference-knowledge",
-                "artifact_type": "reference-document",
-                "documentation_lifecycle_intent": "reference",
-                "evidence_status": "not_assessed",
-                "classification_method": "repository_path_and_filename_rules_v1",
-                "source_blob_sha": self.blob_sha,
-                "size_bytes": self.size_bytes,
-                "tags": ["source", "reference"],
-            }],
+            "documents": [
+                {
+                    "path": "source.md",
+                    "category": "reference-knowledge",
+                    "artifact_type": "reference-document",
+                    "documentation_lifecycle_intent": "reference",
+                    "evidence_status": "not_assessed",
+                    "classification_method": "repository_path_and_filename_rules_v1",
+                    "source_blob_sha": self.blob_sha,
+                    "size_bytes": self.size_bytes,
+                    "tags": ["source", "reference"],
+                }
+            ],
         }
 
     def tearDown(self) -> None:

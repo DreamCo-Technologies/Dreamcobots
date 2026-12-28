@@ -722,6 +722,16 @@
     },
     {
       "sources": [
+        "server/stripe-checkout-policy.ts",
+        "client/src/pages/ChatIndexPage.tsx"
+      ],
+      "tests": [
+        "tests/stripe-checkout-policy.test.ts"
+      ],
+      "reason": "Exact checkout price allowlist, canonical origin, owner-bound session and client request contract."
+    },
+    {
+      "sources": [
         "server/routes.ts",
         "server/storage.ts",
         "server/oauth-login.ts",
@@ -743,7 +753,8 @@
         "tests/buddy-expert-mode-page.test.mjs",
         "tests/conversation-owner-isolation.integration.test.ts",
         "tests/conversation-owner-isolation.test.mjs",
-        "tests/lead-engine-storage-contract.test.mjs"
+        "tests/lead-engine-storage-contract.test.mjs",
+        "tests/stripe-checkout-policy.test.ts"
       ]
     },
     {
