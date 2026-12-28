@@ -10,6 +10,14 @@ class TestScorecard(unittest.TestCase):
     def setUp(self):
         self.base = {
             "benchmark_id": "b1",
+            "model_id": "reference-model",
+            "dataset_split": {
+                "train": "a" * 64,
+                "validation": "b" * 64,
+                "test": "2" * 64,
+            },
+            "evaluation_rights_sha256": "c" * 64,
+            "timing": {"warmup_runs": 1, "elapsed_ms": [98, 100, 102]},
             "protocol_sha256": "1" * 64,
             "task_set_sha256": "2" * 64,
             "environment_sha256": "3" * 64,
@@ -28,6 +36,7 @@ class TestScorecard(unittest.TestCase):
 
     def test_lower_latency_and_tokens_better_no_mastery(self):
         self.row["metrics"].update(speed=50, efficiency=50)
+        self.row["timing"]["elapsed_ms"] = [48, 50, 52]
         actual = evaluate(self.row, self.base)
         self.assertEqual(actual["overall"], 100)
         self.assertTrue(actual["submitted_thresholds_met"])
@@ -35,6 +44,7 @@ class TestScorecard(unittest.TestCase):
 
     def test_slow_more_tokens_fail(self):
         self.row["metrics"].update(speed=200, efficiency=200)
+        self.row["timing"]["elapsed_ms"] = [198, 200, 202]
         actual = evaluate(self.row, self.base)
         self.assertEqual(actual["scores"]["speed"], 50)
         self.assertFalse(actual["submitted_thresholds_met"])
@@ -86,6 +96,37 @@ class TestScorecard(unittest.TestCase):
         source["results"].append(self.row)
         with self.assertRaises(ValueError):
             build(json.dumps(source).encode())
+
+    def test_zero_quality_is_a_measured_failure(self):
+        self.row["metrics"]["quality"] = 0
+        report = evaluate(self.row, self.base)
+        self.assertEqual(report["scores"]["quality"], 0)
+        self.assertFalse(report["submitted_thresholds_met"])
+
+    def test_reject_inadequate_or_inconsistent_measurement(self):
+        for timing in (
+            {"warmup_runs": 1, "elapsed_ms": [100]},
+            {"warmup_runs": 2, "elapsed_ms": [98, 100, 102]},
+            {"warmup_runs": 1, "elapsed_ms": [50, 50, 50]},
+        ):
+            row = deepcopy(self.row)
+            row["timing"] = timing
+            with self.assertRaises(ValueError):
+                evaluate(row, self.base)
+
+    def test_reject_missing_rights_overlap_and_self_comparison(self):
+        for key, value in (
+            ("evaluation_rights_sha256", None),
+            (
+                "dataset_split",
+                {"train": "2" * 64, "validation": "b" * 64, "test": "2" * 64},
+            ),
+            ("model_id", "reference-model"),
+        ):
+            row = deepcopy(self.row)
+            row[key] = value
+            with self.assertRaises(ValueError):
+                evaluate(row, self.base)
 
     def test_duplicate_json_is_rejected(self):
         with self.assertRaises(ValueError):

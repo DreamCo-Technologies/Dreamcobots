@@ -9,6 +9,7 @@ import json
 import math
 import re
 from pathlib import Path
+from statistics import median
 
 WEIGHTS = {
     "quality": 0.4,
@@ -40,13 +41,13 @@ def reject_duplicates(pairs):
     return result
 
 
-def metric(value: object) -> float:
+def metric(value: object, *, allow_zero: bool = False) -> float:
     if (
         type(value) not in (int, float)
         or not math.isfinite(value)
-        or not 0 < value <= 1e12
+        or not (0 <= value <= 1e12 if allow_zero else 0 < value <= 1e12)
     ):
-        raise ValueError("metrics must be finite positive numbers")
+        raise ValueError("metrics must be finite numbers within their allowed range")
     return float(value)
 
 
@@ -56,6 +57,38 @@ def digest(value: object) -> bool:
 
 def valid_id(value: object) -> bool:
     return isinstance(value, str) and ID.fullmatch(value) is not None
+
+
+def protocol(row: dict) -> tuple:
+    """Validate declared evaluation context without claiming independent proof."""
+    split = row.get("dataset_split")
+    if not isinstance(split, dict) or set(split) != {"train", "validation", "test"}:
+        raise ValueError(
+            "separate declared train, validation and test split hashes required"
+        )
+    if (
+        not all(digest(value) for value in split.values())
+        or len(set(split.values())) != 3
+    ):
+        raise ValueError("split hashes must be distinct")
+    if split["test"] != row.get("task_set_sha256"):
+        raise ValueError("task set must match the declared test split")
+    if not digest(row.get("evaluation_rights_sha256")):
+        raise ValueError("evaluation rights review fingerprint required")
+    timing = row.get("timing")
+    if not isinstance(timing, dict) or set(timing) != {"warmup_runs", "elapsed_ms"}:
+        raise ValueError("timing protocol required")
+    warmup, samples = timing["warmup_runs"], timing["elapsed_ms"]
+    if type(warmup) is not int or not 0 <= warmup <= 100:
+        raise ValueError("invalid warmup count")
+    if not isinstance(samples, list) or not 3 <= len(samples) <= 100:
+        raise ValueError("three to one hundred measured repetitions required")
+    measured = [metric(value) for value in samples]
+    if not math.isclose(
+        metric(row["metrics"]["speed"]), median(measured), rel_tol=1e-9
+    ):
+        raise ValueError("reported speed must equal measured median")
+    return (split["test"], warmup, len(measured))
 
 
 def evaluate(row: dict, baseline: dict) -> dict:
@@ -77,10 +110,19 @@ def evaluate(row: dict, baseline: dict) -> dict:
         raise ValueError("positive sample count required")
     if row["sample_count"] != baseline.get("sample_count"):
         raise ValueError("sample counts differ")
+    if type(baseline.get("sample_count")) is not int:
+        raise ValueError("baseline sample count must be an integer")
+    if (
+        not valid_id(baseline.get("model_id"))
+        or baseline["model_id"] == row["model_id"]
+    ):
+        raise ValueError("a distinct named reference model is required")
+    if protocol(row) != protocol(baseline):
+        raise ValueError("evaluation split or timing protocol differs")
     scores = {}
     for key in WEIGHTS:
         candidate, reference = (
-            metric(row["metrics"][key]),
+            metric(row["metrics"][key], allow_zero=key not in LOWER),
             metric(baseline["metrics"][key]),
         )
         if key not in LOWER and (candidate > 1 or reference > 1):
