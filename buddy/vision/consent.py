@@ -5,10 +5,12 @@ live revocation source before returning claims. This adapter binds those trusted
 claims to the exact tenant, owner, purpose, modalities and expiry of a session.
 It does not treat creator likeness licensing as camera-capture consent.
 """
+
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from typing import Any, Callable, Mapping
+from collections.abc import Callable, Mapping
+from datetime import UTC, datetime
+from typing import Any
 
 from .contracts import VisualSession
 
@@ -18,7 +20,7 @@ class CanonicalConsentReceiptVerifier:
         self,
         verified_receipt_lookup: Callable[[str], Mapping[str, Any] | None],
         *,
-        clock: Callable[[], datetime] = lambda: datetime.now(timezone.utc),
+        clock: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
         if not callable(verified_receipt_lookup) or not callable(clock):
             raise TypeError("a trusted receipt lookup and clock are required")
@@ -28,17 +30,29 @@ class CanonicalConsentReceiptVerifier:
     def __call__(self, session: VisualSession) -> bool:
         try:
             claims = self._lookup(session.consent_receipt_id)
+        except (OSError, RuntimeError, LookupError, TypeError, ValueError):
+            return False
+        try:
             if not isinstance(claims, Mapping):
                 return False
             required = {
-                "receipt_id", "tenant_id", "owner_id", "purpose", "modalities",
-                "expires_at", "status", "revoked_at",
+                "receipt_id",
+                "tenant_id",
+                "owner_id",
+                "purpose",
+                "modalities",
+                "expires_at",
+                "status",
+                "revoked_at",
             }
             if not required.issubset(claims.keys()):
                 return False
             if claims["receipt_id"] != session.consent_receipt_id:
                 return False
-            if claims["tenant_id"] != session.tenant_id or claims["owner_id"] != session.owner_id:
+            if (
+                claims["tenant_id"] != session.tenant_id
+                or claims["owner_id"] != session.owner_id
+            ):
                 return False
             if claims["purpose"] != session.purpose or claims["status"] != "active":
                 return False
@@ -52,19 +66,22 @@ class CanonicalConsentReceiptVerifier:
 
             receipt_expiry = claims["expires_at"]
             if isinstance(receipt_expiry, str):
-                receipt_expiry = datetime.fromisoformat(receipt_expiry.replace("Z", "+00:00"))
+                receipt_expiry = datetime.fromisoformat(receipt_expiry)
             if not isinstance(receipt_expiry, datetime):
                 return False
             now = self._clock()
-            if now.tzinfo is None or receipt_expiry.tzinfo is None:
+            if (
+                not isinstance(now, datetime)
+                or now.utcoffset() is None
+                or receipt_expiry.utcoffset() is None
+            ):
                 return False
             session_expiry = session.expires_at
-            if session_expiry.tzinfo is None:
-                session_expiry = session_expiry.replace(tzinfo=timezone.utc)
-            receipt_expiry = receipt_expiry.astimezone(timezone.utc)
-            return bool(
-                receipt_expiry > now.astimezone(timezone.utc)
-                and session_expiry <= receipt_expiry
-            )
+            if (
+                not isinstance(session_expiry, datetime)
+                or session_expiry.utcoffset() is None
+            ):
+                return False
+            return now < session_expiry <= receipt_expiry
         except (KeyError, TypeError, ValueError, OverflowError):
             return False

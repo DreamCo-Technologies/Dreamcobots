@@ -1,15 +1,18 @@
 from __future__ import annotations
 
 import unittest
-from datetime import datetime, timedelta, timezone
+from dataclasses import replace
+from datetime import UTC, datetime, timedelta
 
 from buddy.vision.consent import CanonicalConsentReceiptVerifier
 from buddy.vision.contracts import VisualSession
 
+_DEFAULT_CLAIMS = object()
+
 
 class CanonicalConsentReceiptVerifierTests(unittest.TestCase):
     def setUp(self):
-        self.now = datetime(2026, 12, 27, 12, 0, tzinfo=timezone.utc)
+        self.now = datetime(2026, 12, 27, 12, 0, tzinfo=UTC)
         self.session = VisualSession(
             session_id="session-1",
             tenant_id="tenant-1",
@@ -32,8 +35,8 @@ class CanonicalConsentReceiptVerifierTests(unittest.TestCase):
             "revoked_at": None,
         }
 
-    def verifier(self, claims=None):
-        supplied = self.claims if claims is None else claims
+    def verifier(self, claims=_DEFAULT_CLAIMS):
+        supplied = self.claims if claims is _DEFAULT_CLAIMS else claims
         seen = []
         verifier = CanonicalConsentReceiptVerifier(
             lambda receipt_id: seen.append(receipt_id) or supplied,
@@ -83,6 +86,25 @@ class CanonicalConsentReceiptVerifierTests(unittest.TestCase):
         claims["expires_at"] = self.now + timedelta(minutes=2)
         verifier, _ = self.verifier(claims)
         self.assertFalse(verifier(self.session))
+
+    def test_unavailable_authority_naive_or_expired_session_are_rejected(self):
+        def unavailable(_receipt_id):
+            raise RuntimeError("authority unavailable")
+
+        verifier = CanonicalConsentReceiptVerifier(unavailable, clock=lambda: self.now)
+        self.assertFalse(verifier(self.session))
+        verifier, _ = self.verifier()
+        self.assertFalse(
+            verifier(
+                replace(
+                    self.session,
+                    expires_at=self.session.expires_at.replace(tzinfo=None),
+                )
+            )
+        )
+        self.assertFalse(
+            verifier(replace(self.session, expires_at=self.now - timedelta(seconds=1)))
+        )
 
     def test_missing_or_malformed_claims_fail_closed(self):
         for claims in (None, {}, {**self.claims, "expires_at": "not-a-date"}):
