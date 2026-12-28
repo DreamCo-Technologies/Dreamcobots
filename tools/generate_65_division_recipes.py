@@ -2,7 +2,7 @@
 """Generate one isolated 54.342M scratch-model recipe for each canonical MasterBot lane.
 
 Generated recipes are plans, not training evidence. They use the implemented
-native PyTorch v2 path. Every lane remains blocked until signed, rights-cleared
+native PyTorch v3 specification path. Every lane remains blocked until signed, rights-cleared
 data, a division-owned tokenizer, and a matching signed run ticket are present.
 """
 
@@ -89,7 +89,7 @@ def estimate_parameter_count(architecture: dict[str, Any]) -> int:
     )
 
 
-def build_recipes(
+def build_planning_recipes(
     registry: dict[str, Any], policy: dict[str, Any]
 ) -> list[dict[str, Any]]:
     divisions = registry.get("divisions")
@@ -173,8 +173,8 @@ def build_recipes(
         artifact_dir = f"artifacts/foundry/65_divisions/{division_id}/54m-v1"
         recipes.append(
             {
-                "schema": "dreamco.foundry.recipe.v2",
-                "status": "RECIPE_ONLY_NATIVE_RUNTIME_IMPLEMENTED",
+                "schema": "dreamco.foundry.masterbot_planning.v1",
+                "status": "PLANNING_ONLY_NOT_EXECUTABLE",
                 "run_name": run_name,
                 "model_id": model_id,
                 "model_version": identity["model_version"],
@@ -238,8 +238,8 @@ def build_recipes(
                     "key_value_heads": architecture["key_value_heads"],
                     "hidden_activation": architecture["hidden_activation"],
                 },
-                "pretrain": {"enabled": True, "epochs": 2, "learning_rate": 0.0006},
-                "sft": {"enabled": True, "epochs": 2, "learning_rate": 0.0001},
+                "pretrain": {"enabled": False, "epochs": 2, "learning_rate": 0.0006},
+                "sft": {"enabled": False, "epochs": 2, "learning_rate": 0.0001},
                 "dpo": {
                     "enabled": False,
                     "requires_separate_preference_data_authorization": True,
@@ -281,6 +281,95 @@ def build_recipes(
     return recipes
 
 
+def build_recipes(
+    registry: dict[str, Any], policy: dict[str, Any], root: Path = ROOT
+) -> list[dict[str, Any]]:
+    """Generate the canonical v3 MasterBot subset; never authorize optimization.
+
+    The older division planning projection is deliberately not loadable by the
+    native trainer. Canonical identities and independent artifact roots come
+    from the same 120-target registry/owner decision as the v3 bundle.
+    """
+    if __package__:
+        from .generate_120_target_training_recipes import (
+            architecture_for,
+            make_recipe,
+            tokenizer_for,
+        )
+    else:
+        from generate_120_target_training_recipes import (
+            architecture_for,
+            make_recipe,
+            tokenizer_for,
+        )
+
+    plans = build_planning_recipes(registry, policy)
+    fleet = json.loads(
+        (root / "config/model-fleet-120-registry.json").read_text(encoding="utf-8")
+    )
+    domains = json.loads(
+        (root / "config/domain-55-training-registry.json").read_text(encoding="utf-8")
+    )
+    decision = json.loads(
+        (root / "config/model-architecture-decision.json").read_text(encoding="utf-8")
+    )
+    rows = fleet.get("masterbot_models", [])
+    if (
+        len(rows) != 65
+        or len(fleet.get("domain_models", [])) != 55
+        or len(domains.get("domains", [])) != 55
+    ):
+        raise ValueError("expected the independent 65+55 model registry")
+    if (
+        not fleet.get("version")
+        or not domains.get("version")
+        or policy.get("architecture_decision_id") != "APR-021"
+    ):
+        raise ValueError(
+            "canonical model families and APR-021 require versioned registries"
+        )
+    by_id = {row.get("masterbot_id"): row for row in rows}
+    if any(not isinstance(key, int) or isinstance(key, bool) for key in by_id) or set(
+        by_id
+    ) != set(range(1, 66)):
+        raise ValueError("canonical MasterBot fleet IDs must be exactly 1..65")
+    architecture = architecture_for("masterbot", fleet, decision)
+    tokenizer = tokenizer_for("masterbot", policy, {})
+    recipes = []
+    for plan in plans:
+        number = plan["division_number"]
+        row = by_id[number]
+        name = plan["division_name"]
+        target_id = f"{number:03d}"
+        expected_model_id = (
+            f"dreamco/masterbot/{target_id}-{name.lower().replace(' ', '')}-54342144"
+        )
+        if (
+            row.get("masterbot_name") != name
+            or row.get("training_seed") != 42000 + number
+            or row.get("model_id") != expected_model_id
+            or row.get("model_status") != "SPECIFIED_NOT_TRAINED"
+            or row.get("parameter_count_target") != 54_342_144
+        ):
+            raise ValueError(
+                f"masterbot {target_id} registry identity differs from the APR-021 lane"
+            )
+        recipe = make_recipe(
+            row,
+            "masterbot",
+            target_id,
+            name,
+            str(fleet["version"]),
+            str(domains["version"]),
+            dict(architecture),
+            dict(tokenizer),
+        )
+        recipes.append(recipe)
+    if len({row["artifact_dir"] for row in recipes}) != 65:
+        raise ValueError("MasterBot artifact roots must be independent")
+    return recipes
+
+
 def render(recipe: dict[str, Any]) -> str:
     return json.dumps(recipe, indent=2, ensure_ascii=False) + "\n"
 
@@ -288,7 +377,11 @@ def render(recipe: dict[str, Any]) -> str:
 def write_or_check(recipes: list[dict[str, Any]], output_dir: Path, check: bool) -> int:
     expected_files: set[str] = set()
     for recipe in recipes:
-        filename = f"{recipe['division_id']}.json"
+        filename = (
+            f"masterbot-{recipe['training_target_id']}.json"
+            if recipe.get("schema") == "dreamco.foundry.recipe.v3"
+            else f"{recipe['division_id']}.json"
+        )
         expected_files.add(filename)
         path = output_dir / filename
         content = render(recipe)

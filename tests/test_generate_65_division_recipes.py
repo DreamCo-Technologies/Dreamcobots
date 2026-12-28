@@ -5,8 +5,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from tools.generate_65_division_recipes import build_planning_recipes as build_recipes
+from tools.generate_65_division_recipes import build_recipes as build_canonical_recipes
 from tools.generate_65_division_recipes import (
-    build_recipes,
     estimate_parameter_count,
     write_or_check,
 )
@@ -167,41 +168,48 @@ class DivisionRecipeTests(unittest.TestCase):
                 "IMPLEMENTED_CODE_CONTRACT_TESTED_NOT_TRAINED",
             )
             self.assertEqual(recipe["native_runtime"]["backend"], "native_pytorch")
-            self.assertEqual(recipe["status"], "RECIPE_ONLY_NATIVE_RUNTIME_IMPLEMENTED")
+            self.assertEqual(recipe["status"], "PLANNING_ONLY_NOT_EXECUTABLE")
             self.assertEqual(len(recipe["tokenizer"]["special_tokens"]), 12)
             self.assertEqual(recipe["offline_runtime"]["backend"], "native_pytorch")
 
     def test_all_65_canonical_recipes_pass_native_execution_gate(self):
-        registry = json.loads(
-            (ROOT / "config/masterbot-65-registry.json").read_text(encoding="utf-8")
-        )
+        registry = json.loads((ROOT / "config/masterbot-65-registry.json").read_text())
         policy = json.loads(
-            (ROOT / "config/masterbot-65-offline-policy.json").read_text(
-                encoding="utf-8"
-            )
+            (ROOT / "config/masterbot-65-offline-policy.json").read_text()
         )
-        recipes = build_recipes(registry, policy)
+        recipes = build_canonical_recipes(registry, policy)
         self.assertEqual(len(recipes), 65)
-        self.assertTrue(
-            all(
-                row["model_id"].startswith("dreamco/masterbot/")
-                and row["model_id"].endswith("-54342144")
-                for row in recipes
-            )
+        self.assertEqual(
+            {row["training_target_id"] for row in recipes},
+            {f"{n:03d}" for n in range(1, 66)},
         )
         with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp)
+            self.assertEqual(write_or_check(recipes, output, check=False), 65)
+            self.assertEqual(write_or_check(recipes, output, check=True), 65)
             for recipe in recipes:
-                path = Path(temp) / f"{recipe['division_id']}.json"
-                path.write_text(json.dumps(recipe), encoding="utf-8")
+                path = output / f"masterbot-{recipe['training_target_id']}.json"
                 loaded = weights_module.load_recipe(path)
-                self.assertEqual(loaded["division_id"], recipe["division_id"])
+                self.assertEqual(loaded, recipe)
+                self.assertEqual(loaded["schema"], "dreamco.foundry.recipe.v3")
                 self.assertEqual(
                     loaded["architecture"]["parameters_target"], 54_342_144
                 )
-                self.assertEqual(
-                    loaded["tokenizer"]["tokenizer_fit_method"],
-                    policy["tokenizer"]["fit_method"],
+                self.assertIs(
+                    loaded["architecture"]["training_execution_allowed"], False
                 )
+                self.assertEqual(loaded["model_status"], "SPECIFIED_NOT_TRAINED")
+            legacy = build_recipes(registry, policy)[0]
+            path = output / "legacy.json"
+            path.write_text(
+                json.dumps({**legacy, "schema": "dreamco.foundry.recipe.v2"})
+            )
+            with self.assertRaises(PermissionError):
+                weights_module.load_recipe(path)
+            recipe = recipes[0]
+            path.write_text(json.dumps({**recipe, "model_id": "unregistered"}))
+            with self.assertRaises((ValueError, PermissionError)):
+                weights_module.load_recipe(path)
 
     def test_rejects_noncanonical_count_and_duplicate_ids(self):
         registry = fixture_registry()

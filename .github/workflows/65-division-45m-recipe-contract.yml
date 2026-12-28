@@ -6,6 +6,10 @@ on:
       - "config/masterbot-65-registry.json"
       - "config/masterbot-65-offline-policy.json"
       - "tools/generate_65_division_recipes.py"
+      - "tools/generate_120_target_training_recipes.py"
+      - "config/model-fleet-120-registry.json"
+      - "config/domain-55-training-registry.json"
+      - "config/model-architecture-decision.json"
       - "stages/05_model_foundry/train_weights.py"
       - "stages/05_model_foundry/local_scratch_trainer.py"
       - "stages/05_model_foundry/local_byte_tokenizer.py"
@@ -50,20 +54,21 @@ jobs:
           assert len(files) == 65, f"expected 65 recipes, found {len(files)}"
           rows = [json.loads(path.read_text(encoding="utf-8")) for path in files]
           assert len({row["division_id"] for row in rows}) == 65
-          assert len({row["division_number"] for row in rows}) == 65
-          assert {row["division_number"] for row in rows} == set(range(1, 66))
+          assert len({row["training_target_id"] for row in rows}) == 65
+          assert {row["training_target_id"] for row in rows} == {f"{n:03d}" for n in range(1, 66)}
           assert len({row["model_id"] for row in rows}) == 65
           assert all(row["architecture"]["parameters_target"] == 54_342_144 for row in rows)
-          assert all(row["dataset"]["manifest_path"] == "data/clean_room/authorization_manifest.json" for row in rows)
+          assert all(row["dataset"]["manifest_path"] == f"data/clean_room/120_targets/masterbot/{row['training_target_id']}/authorization_manifest.json" for row in rows)
           assert all(row["dataset"]["division_scope"] == row["division_id"] for row in rows)
           assert all(row["offline_runtime"]["training_status"] == "BLOCKED_UNTIL_LANE_DATA_AND_SIGNED_RUN_TICKET" for row in rows)
           assert all(row["offline_runtime"]["native_runtime_implementation_required"] is False for row in rows)
-          assert all(row["status"] == "RECIPE_ONLY_NATIVE_RUNTIME_IMPLEMENTED" for row in rows)
-          assert all(row["native_runtime"]["status"] == "IMPLEMENTED_CODE_CONTRACT_TESTED_NOT_TRAINED" for row in rows)
-          assert all(row["native_runtime"]["backend"] == "native_pytorch" for row in rows)
+          assert all(row["status"] == "OWNER_APPROVED_SPECIFICATION_NOT_TRAINED" for row in rows)
+          assert all(row["schema"] == "dreamco.foundry.recipe.v3" for row in rows)
+          assert all(row["architecture"]["training_execution_allowed"] is False for row in rows)
+          assert all(row["offline_runtime"]["backend"] == "native_pytorch" for row in rows)
           assert all(row["architecture"]["parameter_count_method"] == "formula_plus_runtime_tensor_count" for row in rows)
           assert all(len(row["tokenizer"]["special_tokens"]) == 12 for row in rows)
-          print("Verified 65 unique native v2 54M recipes; lane data and signed run tickets remain required; no training is claimed.")
+          print("Verified 65 unique native v3 54M recipes; lane data and signed run tickets remain required; no training is claimed.")
           PY
       - name: Preserve generated recipe artifact
         uses: actions/upload-artifact@v4
