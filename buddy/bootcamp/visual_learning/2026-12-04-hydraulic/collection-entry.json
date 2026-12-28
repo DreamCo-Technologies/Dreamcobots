@@ -1,0 +1,80 @@
+{
+  "schema": "dreamco.visual_learning_collection_entry.v1",
+  "entry_id": "DBC-VIS-2026-12-04-02",
+  "title": "Hydraulic Power System — Follow the Fluid, Understand the Work",
+  "topic": "introductory_hydraulic_power_circuit",
+  "created_at": "2026-12-04",
+  "school": {
+    "id": "engineering_and_skilled_trades",
+    "name": "Engineering and Skilled Trades",
+    "mapping_status": "canonical_school_id_verified_division_mapping_pending"
+  },
+  "division_routes": [
+    {
+      "id": 34,
+      "name": "DreamMaintenance",
+      "role": "proposed_primary"
+    },
+    {
+      "id": 12,
+      "name": "DreamTrade",
+      "role": "proposed_collaborator"
+    }
+  ],
+  "novelty": {
+    "repository_search_performed": true,
+    "search_terms": [
+      "hydraulic circuit",
+      "fluid power schematic",
+      "hydraulic pump cylinder valve",
+      "hydraulic symbols"
+    ],
+    "dedicated_visual_lesson_found": false,
+    "status": "search_based_non_duplication_check_pending_human_review"
+  },
+  "assets": [
+    {
+      "path": "visual-hydraulic-power-system.svg",
+      "sha256": "a166152199ceed77528dbec80fb269825e77d5e4defe8710a2d00b5553e533f8",
+      "creator": "DreamCo original",
+      "created_at": "2026-12-04",
+      "source_url": null,
+      "license": "not_applicable_original_asset",
+      "permission_evidence": "Independently authored; no third-party visual or text incorporated.",
+      "display_eligible": true,
+      "adaptation_eligible": true,
+      "training_eligible": false
+    },
+    {
+      "path": "lesson-pack.md",
+      "sha256": "aa81ffefde94e83228772ec0e33ead4fd4c80dc4009f09b2ad8e6b185c3a226d",
+      "creator": "DreamCo original",
+      "created_at": "2026-12-04",
+      "source_url": null,
+      "license": "not_applicable_original_asset",
+      "permission_evidence": "Independently authored; no third-party visual or text incorporated.",
+      "display_eligible": true,
+      "adaptation_eligible": true,
+      "training_eligible": false
+    }
+  ],
+  "lesson": {
+    "objectives": 5,
+    "hands_on_exercise": "unpressurized paper/whiteboard activity only",
+    "teach_back_questions": 6,
+    "assessment_total": 12,
+    "proposed_threshold": 9,
+    "safety_critical_misconception_auto_fail": true
+  },
+  "evidence": {
+    "local_artifacts_created": true,
+    "repository_integration": "merged_pr_19106",
+    "lab_executed": false,
+    "tests_passed": false,
+    "human_review": "pending",
+    "model_training": "not_performed",
+    "mastery": "not_established"
+  },
+  "status": "draft_owner_and_subject_matter_review_required",
+  "next_step": "Complete engineering subject-matter review, learner accessibility review, schema validation, and owner approval of division mapping before learner release."
+}

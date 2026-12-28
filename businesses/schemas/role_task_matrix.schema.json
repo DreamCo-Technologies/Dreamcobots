@@ -24,6 +24,18 @@
         }
       }
     },
+    "business_knowledge_graph": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "workflow_summary": {"type": "string", "maxLength": 8000},
+        "departments": {"type": "array", "items": {"type": "object", "required": ["department_id", "name"], "properties": {"department_id": {"type": "string"}, "name": {"type": "string"}, "description": {"type": "string"}, "manager_role_id": {"type": ["string", "null"]}, "tools": {"type": "array", "items": {"type": "string"}}}}},
+        "approved_tools": {"type": "array", "items": {"type": "object", "required": ["tool_id", "name", "approval_status"], "properties": {"tool_id": {"type": "string"}, "name": {"type": "string"}, "system": {"type": "string"}, "approval_status": {"enum": ["approved", "pending_review", "blocked"]}, "data_scopes": {"type": "array", "items": {"type": "string"}}}}},
+        "sops": {"type": "array", "items": {"type": "object", "required": ["sop_id", "title", "steps"], "properties": {"sop_id": {"type": "string"}, "title": {"type": "string"}, "owner_role_id": {"type": ["string", "null"]}, "version": {"type": "string"}, "steps": {"type": "array", "items": {"type": "string"}}}}},
+        "revenue_bottlenecks": {"type": "array", "items": {"type": "object", "required": ["bottleneck_id", "description"], "properties": {"bottleneck_id": {"type": "string"}, "description": {"type": "string"}, "impact_evidence": {"type": "string"}, "affected_task_ids": {"type": "array", "items": {"type": "string"}}}}},
+        "workflow_edges": {"type": "array", "items": {"type": "object", "required": ["from_node", "to_node", "relationship"], "properties": {"from_node": {"type": "string"}, "to_node": {"type": "string"}, "relationship": {"type": "string"}}}}
+      }
+    },
     "source_evidence": {"type": "array", "items": {"type": "object"}},
     "reverse_engineered_schema": {"type": "object"},
     "source_review_status": {"type": "string"},

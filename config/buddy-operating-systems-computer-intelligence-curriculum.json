@@ -1,0 +1,314 @@
+{
+  "schema": "dreamco.buddy.operating_systems_computer_intelligence_curriculum.v1",
+  "title": "Buddy Module 13 — Operating Systems and Computer Operations",
+  "status": "curriculum_contract_not_mastery_evidence",
+  "canonical_curriculum": "docs/BUDDY_CAPABILITY_MASTERY_AND_REVENUE_CURRICULUM.md#11-module-13-expansion--operating-systems-and-computer-operations",
+  "numbering_policy": "These are supporting competencies within Module 13. Preserve the existing master curriculum Modules 14–45 without renumbering.",
+  "purpose": "Teach Buddy to understand, operate, troubleshoot, secure and verify computer systems and the software environments on which its agents and tools depend.",
+  "sections": [
+    {
+      "id": "13.1",
+      "title": "Operating-system foundations",
+      "topics": [
+        "kernel and user space",
+        "system calls",
+        "bootloaders and BIOS/UEFI",
+        "firmware and device drivers",
+        "process and thread scheduling",
+        "interrupts",
+        "services and daemons",
+        "system initialization",
+        "environment variables",
+        "resource allocation",
+        "security boundaries"
+      ]
+    },
+    {
+      "id": "13.2",
+      "title": "Linux operations",
+      "topics": [
+        "Linux distributions",
+        "filesystem hierarchy",
+        "APT, DNF, RPM and Pacman",
+        "systemd and journald",
+        "Bash and Zsh",
+        "SSH and cron",
+        "users, groups and permissions",
+        "process and disk administration",
+        "networking and firewalls",
+        "server deployment",
+        "diagnostics and recovery"
+      ]
+    },
+    {
+      "id": "13.3",
+      "title": "Windows operations",
+      "topics": [
+        "Windows client and Server",
+        "PowerShell and Command Prompt",
+        "registry and services",
+        "Task Scheduler and Event Viewer",
+        "NTFS permissions",
+        "Active Directory and Group Policy",
+        "Defender and Firewall",
+        "package management",
+        "WSL",
+        "remote administration",
+        "automation and troubleshooting"
+      ]
+    },
+    {
+      "id": "13.4",
+      "title": "macOS and Apple systems",
+      "topics": [
+        "macOS architecture",
+        "APFS",
+        "Terminal and zsh",
+        "Homebrew",
+        "LaunchAgents and LaunchDaemons",
+        "Keychain and FileVault",
+        "Gatekeeper and System Integrity Protection",
+        "Apple Silicon and Intel compatibility",
+        "application management",
+        "automation and diagnostics"
+      ]
+    },
+    {
+      "id": "13.5",
+      "title": "Mobile operating systems",
+      "topics": [
+        "Android architecture and SDK",
+        "ADB",
+        "permissions and application lifecycle",
+        "Android debugging and automation",
+        "iOS architecture and lifecycle",
+        "Apple development tooling",
+        "device management",
+        "mobile privacy and security",
+        "mobile testing",
+        "cross-platform compatibility"
+      ]
+    },
+    {
+      "id": "13.6",
+      "title": "Filesystems, processes and memory",
+      "topics": [
+        "NTFS, FAT32, exFAT, ext4, XFS, Btrfs, ZFS and APFS",
+        "inodes and links",
+        "partitions and volumes",
+        "RAID, snapshots and backups",
+        "processes and threads",
+        "IPC and shared memory",
+        "mutexes and semaphores",
+        "deadlocks and race conditions",
+        "virtual memory and paging",
+        "allocation and garbage collection",
+        "memory leaks and resource monitoring"
+      ]
+    },
+    {
+      "id": "13.7",
+      "title": "Networking and system communication",
+      "topics": [
+        "TCP/IP and UDP",
+        "IPv4 and IPv6",
+        "DNS and DHCP",
+        "HTTP, HTTPS and TLS",
+        "SSH",
+        "routing and subnets",
+        "ports and firewalls",
+        "proxies and VPNs",
+        "load balancing",
+        "network diagnostics",
+        "packet analysis",
+        "secure remote access"
+      ]
+    },
+    {
+      "id": "13.8",
+      "title": "Containers, virtualization and cloud",
+      "topics": [
+        "Docker and Docker Compose",
+        "images, registries, volumes and networking",
+        "Kubernetes, Pods, Deployments, Services and Ingress",
+        "Helm",
+        "container isolation and security",
+        "virtual machines and hypervisors",
+        "AWS, Azure and Google Cloud",
+        "IAM and serverless",
+        "managed databases and monitoring",
+        "Terraform/OpenTofu and Ansible",
+        "cost and disaster recovery controls"
+      ]
+    },
+    {
+      "id": "13.9",
+      "title": "Hardware and computer architecture",
+      "topics": [
+        "CPU, GPU, NPU, TPU, FPGA and ASIC",
+        "ARM, x86-64 and RISC-V",
+        "instruction sets, registers and caches",
+        "RAM, VRAM, HBM, SSD, NVMe and HDD",
+        "PCIe and accelerators",
+        "drivers and compatibility",
+        "thermal and power limits",
+        "model memory estimation",
+        "local, edge and cloud inference tradeoffs"
+      ]
+    },
+    {
+      "id": "13.10",
+      "title": "Computer science foundations",
+      "topics": [
+        "binary and hexadecimal",
+        "Boolean logic",
+        "data structures",
+        "algorithms",
+        "Big-O and complexity",
+        "concurrency and parallelism",
+        "compilers and interpreters",
+        "parsing and abstract syntax trees",
+        "type systems",
+        "static analysis",
+        "runtime environments and profiling"
+      ]
+    },
+    {
+      "id": "13.11",
+      "title": "Developer environments and delivery",
+      "topics": [
+        "VS Code and Visual Studio",
+        "JetBrains IDEs",
+        "Android Studio and Xcode",
+        "Vim and Neovim",
+        "cloud IDEs",
+        "Git and pull requests",
+        "merge conflict resolution",
+        "formatters, linters and debuggers",
+        "dependency managers",
+        "CI/CD and semantic versioning",
+        "artifact registries and rollback"
+      ]
+    },
+    {
+      "id": "13.12",
+      "title": "Software architecture and system design",
+      "topics": [
+        "modular monoliths and microservices",
+        "event-driven and serverless systems",
+        "plugin architectures",
+        "clean and hexagonal architecture",
+        "layered design and domain-driven design",
+        "CQRS and event sourcing",
+        "requirements and component boundaries",
+        "service ownership and interface contracts",
+        "scalability, availability and resilience",
+        "observability and cost planning"
+      ]
+    },
+    {
+      "id": "13.13",
+      "title": "Software quality and verification",
+      "topics": [
+        "unit and integration testing",
+        "system and acceptance testing",
+        "regression and end-to-end testing",
+        "contract and property-based testing",
+        "mutation and fuzz testing",
+        "compatibility and accessibility testing",
+        "test isolation and coverage",
+        "flaky-test diagnosis",
+        "SAST, DAST and dependency review",
+        "load, stress, soak, latency and throughput testing"
+      ]
+    },
+    {
+      "id": "13.14",
+      "title": "Software discovery and reverse architecture",
+      "topics": [
+        "repository and package discovery",
+        "API, dependency, license and version identification",
+        "source and AST analysis",
+        "call and dependency graphs",
+        "data-flow and control-flow analysis",
+        "configuration and runtime inspection",
+        "documented behavior analysis",
+        "capability mapping and alternative comparison",
+        "clean-room implementation from authorized specifications"
+      ]
+    }
+  ],
+  "practical_labs": [
+    "Identify an unfamiliar operating system and runtime environment.",
+    "Create users, groups and least-privilege file permissions.",
+    "Write Bash and PowerShell automation scripts.",
+    "Diagnose and recover a failed service using logs.",
+    "Diagnose a simulated CPU, memory, disk or network bottleneck.",
+    "Configure authenticated SSH and a test firewall.",
+    "Build and run a multi-container application with Docker Compose.",
+    "Deploy and inspect a controlled Kubernetes workload.",
+    "Configure backups and recover a disposable test environment.",
+    "Compare CPU, GPU and quantized model inference under a fixed budget.",
+    "Implement and benchmark common data structures and algorithms.",
+    "Inspect an unfamiliar repository and map dependencies and entry points.",
+    "Design a service contract and implement a small integration.",
+    "Write tests, diagnose a seeded failure and produce a reviewable fix.",
+    "Produce a reproducible operations report with environment, commands, logs, results and limitations."
+  ],
+  "repository_ownership": {
+    "buddy_core": "planning, authorization, routing and execution coordination",
+    "edge_runner": "approved local and remote execution",
+    "sandbox_executor": "isolated practical exercises",
+    "data_foundry": "system and software data preparation",
+    "model_foundry": "model packaging, hardware profiling and evaluation",
+    "reverse_architect": "codebase and workflow analysis",
+    "repo_sentinel": "repository health and integrity",
+    "ci_autofixer": "approved build and test repairs",
+    "pr_auditor": "change review and verification",
+    "division_evaluator": "competency assessment",
+    "dream_brain": "versioned technical knowledge and provenance",
+    "master_teacher": "lessons, exercises, remediation and mastery tracking"
+  },
+  "evidence_contract": {
+    "required": [
+      "curriculum_id",
+      "skill_id",
+      "source_uri",
+      "source_license_evidence",
+      "environment",
+      "tool_or_command_trace",
+      "exercise_inputs",
+      "test_results",
+      "benchmark_measurements",
+      "failure_and_recovery_history",
+      "reviewer",
+      "verified_at"
+    ],
+    "states": [
+      "discovered",
+      "researched",
+      "documented",
+      "training",
+      "tested",
+      "benchmarked",
+      "verified",
+      "certified",
+      "regression_monitored"
+    ],
+    "truth_rules": [
+      "A tutorial is not proof of skill.",
+      "A catalog entry is not proof of installation.",
+      "A successful build is not proof of production readiness.",
+      "A route plan is not proof of execution.",
+      "Only repeatable evidence can advance mastery state."
+    ]
+  },
+  "safety": {
+    "authorized_systems_only": true,
+    "least_privilege": true,
+    "destructive_actions_require_explicit_approval": true,
+    "production_changes_require_human_approval": true,
+    "secrets_must_use_secret_references": true,
+    "sandbox_required_for_untrusted_code": true
+  }
+}

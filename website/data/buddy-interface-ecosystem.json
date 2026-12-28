@@ -1,0 +1,1088 @@
+{
+  "schema": "dreamco.buddy_interface_ecosystem.v1",
+  "version": 1,
+  "title": "Buddy 50-Mode Interface Ecosystem",
+  "source": "Owner-supplied 25 Business-First and 25 Revolutionary interface collections, expanded with shared platform requirements.",
+  "counts": {
+    "business_first": 25,
+    "revolutionary": 25,
+    "total": 50
+  },
+  "truth_policy": {
+    "lifecycle_states": [
+      "catalogued",
+      "implemented",
+      "sandbox_verified",
+      "benchmark_verified",
+      "regression_verified",
+      "production_verified"
+    ],
+    "initial_lifecycle_status": "catalogued",
+    "initial_evidence_status": "not_verified",
+    "rules": [
+      "A catalog entry is not an implementation.",
+      "A rendered control is not a live integration.",
+      "A forecast is not a measured result.",
+      "A task plan is not an execution receipt.",
+      "A passing test is not production verification.",
+      "Unsupported hardware or services must be shown as unavailable or optional, never simulated as live."
+    ]
+  },
+  "shared_platform_contracts": [
+    "One canonical capability registry and typed input/output schemas.",
+    "One identity, tenant isolation, role, permission, consent, approval, and revocation model.",
+    "One shared memory and knowledge graph with personal, business, project, and tenant scopes.",
+    "One model router with measured latency, cost, quality, context limits, data policy, and provider availability.",
+    "One specialist/agent orchestrator with task DAGs, idempotency, cancellation, leases, and human handoffs.",
+    "One append-only, hash-chained evidence ledger binding action, actor, authorization, source revision, tool, outcome, and artifacts.",
+    "One event and notification system with user-controlled quiet hours and accessible alternatives.",
+    "One responsive design system and interface registry supporting static GitHub Pages previews and authenticated application surfaces.",
+    "One adapter contract for every integration: auth, capabilities, health, read/write scopes, rate limits, audit receipts, errors, and revocation.",
+    "One test and benchmark contract covering unit, accessibility, security, integration, regression, and end-to-end behavior."
+  ],
+  "features": [
+    {
+      "id": "cashflow-waterfall-wall",
+      "name": "Cashflow Waterfall Wall",
+      "collection": "business_first",
+      "category": "Financial operations",
+      "description": "Show measured spend, revenue, unit economics, and projected impact before approved actions.",
+      "capability_id": "finance_data",
+      "dependencies": [
+        "authenticated_finance",
+        "cost_metering",
+        "forecast_engine",
+        "approval_gate"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "boardroom-briefing-table",
+      "name": "Boardroom Briefing Table",
+      "collection": "business_first",
+      "category": "Executive operations",
+      "description": "Coordinate attributed Legal, Finance, Operations, and Sales specialist briefs with dissent and source links.",
+      "capability_id": "multi_agent_council",
+      "dependencies": [
+        "specialist_registry",
+        "source_attribution",
+        "tenant_permissions"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "deal-room-vault",
+      "name": "Deal Room Vault",
+      "collection": "business_first",
+      "category": "Commercial operations",
+      "description": "Review contracts, redlines, risk flags, and negotiation drafts in a private workspace.",
+      "capability_id": "contract_review",
+      "dependencies": [
+        "document_ingestion",
+        "access_control",
+        "versioned_redlines"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "unit-economics-grid",
+      "name": "Unit-Economics Calculator Grid",
+      "collection": "business_first",
+      "category": "Financial operations",
+      "description": "Recalculate break-even, margin, CAC, LTV, and sensitivity models from editable assumptions.",
+      "capability_id": "financial_modeling",
+      "dependencies": [
+        "formula_engine",
+        "scenario_data",
+        "export"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "audit-compliance-ledger",
+      "name": "Audit Trail & Compliance Ledger",
+      "collection": "business_first",
+      "category": "Governance",
+      "description": "Display append-only, hash-chained receipts for actions, approvals, integrations, and evidence.",
+      "capability_id": "audit_evidence",
+      "dependencies": [
+        "receipt_store",
+        "signature_verifier",
+        "identity"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "scenario-war-game",
+      "name": "Scenario War-Game Simulator",
+      "collection": "business_first",
+      "category": "Decision intelligence",
+      "description": "Compare best/base/worst cases with explicit assumptions, ranges, and sensitivity analysis.",
+      "capability_id": "scenario_simulation",
+      "dependencies": [
+        "forecast_engine",
+        "assumption_registry"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "cap-table-equity-modeler",
+      "name": "Cap Table & Equity Modeler",
+      "collection": "business_first",
+      "category": "Financial operations",
+      "description": "Model ownership, dilution, vesting, and fundraising scenarios without representing them as legal advice.",
+      "capability_id": "equity_modeling",
+      "dependencies": [
+        "cap_table_engine",
+        "scenario_data"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "human-ai-robot-dispatch",
+      "name": "Human-AI-Robot Dispatch Board",
+      "collection": "business_first",
+      "category": "Workforce operations",
+      "description": "Route tasks among people, AI agents, software automations, and connected robots with authorization and handoff states.",
+      "capability_id": "task_dispatch",
+      "dependencies": [
+        "task_orchestrator",
+        "identity",
+        "robot_adapter",
+        "approval_gate"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "sop-assembly-line",
+      "name": "SOP Assembly Line",
+      "collection": "business_first",
+      "category": "Workforce operations",
+      "description": "Convert authorized recordings and documents into reviewable SOPs, checklists, and training materials.",
+      "capability_id": "sop_generation",
+      "dependencies": [
+        "media_transcription",
+        "document_parser",
+        "human_review"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "sales-support-arena",
+      "name": "Role-Play Sales & Support Arena",
+      "collection": "business_first",
+      "category": "Training",
+      "description": "Run consented synthetic-customer simulations and score practice against transparent rubrics.",
+      "capability_id": "roleplay_training",
+      "dependencies": [
+        "voice_adapter",
+        "consent",
+        "rubric_engine"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "org-chart-live-pulse",
+      "name": "Org-Chart Live Pulse",
+      "collection": "business_first",
+      "category": "Workforce operations",
+      "description": "Visualize teams, responsibilities, workload, bottlenecks, and evidence-backed operational metrics.",
+      "capability_id": "org_analytics",
+      "dependencies": [
+        "workforce_data",
+        "metrics_pipeline",
+        "rbac"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "client-dossier-rolodex",
+      "name": "Client Dossier Rolodex",
+      "collection": "business_first",
+      "category": "CRM",
+      "description": "Present authorized client history, invoices, interactions, and suggested next steps with provenance.",
+      "capability_id": "crm_workspace",
+      "dependencies": [
+        "crm_adapter",
+        "identity",
+        "consent"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "shift-capacity-heatmap",
+      "name": "Shift & Capacity Heatmap",
+      "collection": "business_first",
+      "category": "Workforce operations",
+      "description": "Compare staff availability and scheduled automation capacity without exposing unnecessary personal data.",
+      "capability_id": "capacity_planning",
+      "dependencies": [
+        "calendar_adapter",
+        "workforce_data",
+        "privacy_filters"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "vendor-bid-matrix",
+      "name": "Vendor & Bid Comparison Matrix",
+      "collection": "business_first",
+      "category": "Procurement",
+      "description": "Compare quotes, contract terms, SLAs, and vendor evidence using explainable scoring.",
+      "capability_id": "vendor_comparison",
+      "dependencies": [
+        "document_ingestion",
+        "scoring_engine",
+        "source_links"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "five-stage-funnel",
+      "name": "Five-Stage Funnel Pipeline",
+      "collection": "business_first",
+      "category": "Growth",
+      "description": "Track Attract, Capture, Qualify, Nurture, and Convert stages and propose evidence-based bottleneck actions.",
+      "capability_id": "funnel_analytics",
+      "dependencies": [
+        "crm_adapter",
+        "analytics",
+        "approval_gate"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "bootcamp-mastery-studio",
+      "name": "Bootcamp & Skill Mastery Studio",
+      "collection": "business_first",
+      "category": "Learning",
+      "description": "Deliver lessons, practical tasks, isolated sandboxes, independent grading, and verifiable mastery receipts.",
+      "capability_id": "learning_mastery",
+      "dependencies": [
+        "curriculum_engine",
+        "sandbox_runner",
+        "grader",
+        "evidence_ledger"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "product-launch-countdown",
+      "name": "Product Launch Countdown Deck",
+      "collection": "business_first",
+      "category": "Product delivery",
+      "description": "Coordinate launch tasks, landing-page previews, content approvals, and release checklists.",
+      "capability_id": "launch_management",
+      "dependencies": [
+        "task_orchestrator",
+        "content_preview",
+        "approval_gate"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "customer-voice-radar",
+      "name": "Customer Voice Sentiment Radar",
+      "collection": "business_first",
+      "category": "Customer intelligence",
+      "description": "Cluster authorized feedback and support records into themes, with source samples and confidence limits.",
+      "capability_id": "feedback_analytics",
+      "dependencies": [
+        "ticket_adapter",
+        "privacy_filters",
+        "clustering"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "ab-copy-offer-tester",
+      "name": "A/B Copy & Offer Split-Tester",
+      "collection": "business_first",
+      "category": "Growth",
+      "description": "Create experiment variants and distinguish measured experiment outcomes from predicted conversion lift.",
+      "capability_id": "experimentation",
+      "dependencies": [
+        "experiment_store",
+        "analytics",
+        "copy_generation"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "inventory-supply-map",
+      "name": "Inventory & Supply Chain Map",
+      "collection": "business_first",
+      "category": "Operations",
+      "description": "Visualize inventory and shipment status, flag reorder thresholds, and prepare purchase-order drafts for approval.",
+      "capability_id": "supply_chain",
+      "dependencies": [
+        "inventory_adapter",
+        "maps",
+        "approval_gate"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "white-label-client-portal",
+      "name": "White-Label Client Portal",
+      "collection": "business_first",
+      "category": "Customer platform",
+      "description": "Provide tenant-isolated customer workspaces with configurable branding, roles, and licensed capability access.",
+      "capability_id": "multi_tenant_portal",
+      "dependencies": [
+        "tenant_identity",
+        "rbac",
+        "entitlements",
+        "billing"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "zero-inbox-conveyor",
+      "name": "Zero-Inbox Triage Conveyor",
+      "collection": "business_first",
+      "category": "Communications",
+      "description": "Classify, prioritize, label, and draft replies; sending and irreversible actions require explicit approval.",
+      "capability_id": "email_triage",
+      "dependencies": [
+        "gmail_adapter",
+        "approval_queue",
+        "audit_receipts"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "meeting-whisperer",
+      "name": "Meeting Whisperer Overlay",
+      "collection": "business_first",
+      "category": "Communications",
+      "description": "Provide user-enabled meeting notes, source-grounded context, and action-item capture with participant and platform permissions.",
+      "capability_id": "meeting_assistant",
+      "dependencies": [
+        "meeting_adapter",
+        "transcription",
+        "consent",
+        "privacy"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "morning-standup",
+      "name": "Morning Five-Minute Standup",
+      "collection": "business_first",
+      "category": "Daily operations",
+      "description": "Summarize wins, priorities, blockers, and proposed delegated tasks from authorized work records.",
+      "capability_id": "daily_briefing",
+      "dependencies": [
+        "task_orchestrator",
+        "calendar_adapter",
+        "memory"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "franchise-multilocation-grid",
+      "name": "Franchise & Multi-Location Grid",
+      "collection": "business_first",
+      "category": "Operations",
+      "description": "Compare location KPIs and operational alerts across authorized branches and customer accounts.",
+      "capability_id": "multi_location_ops",
+      "dependencies": [
+        "tenant_identity",
+        "location_data",
+        "analytics"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "living-neural-forest",
+      "name": "Living Neural Forest",
+      "collection": "revolutionary",
+      "category": "Spatial knowledge",
+      "description": "Render projects, goals, dependencies, and verified progress as a navigable living knowledge landscape.",
+      "capability_id": "knowledge_visualization",
+      "dependencies": [
+        "knowledge_graph",
+        "project_registry",
+        "webgl_optional"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "mycelium-network",
+      "name": "Mycelium Network View",
+      "collection": "revolutionary",
+      "category": "Spatial knowledge",
+      "description": "Explore provenance-linked connections among ideas, files, contacts, repositories, and projects.",
+      "capability_id": "knowledge_graph",
+      "dependencies": [
+        "entity_resolution",
+        "search_index",
+        "provenance"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "symbiotic-companion-aura",
+      "name": "Symbiotic Companion Aura",
+      "collection": "revolutionary",
+      "category": "Adaptive interface",
+      "description": "Offer user-configurable ambient status cues without inferring sensitive emotional or health states.",
+      "capability_id": "adaptive_ui",
+      "dependencies": [
+        "notification_state",
+        "accessibility_preferences"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "memory-palace",
+      "name": "Memory Palace Architecture",
+      "collection": "revolutionary",
+      "category": "Memory",
+      "description": "Navigate scoped personal, business, and project memory spaces with explicit access boundaries.",
+      "capability_id": "spatial_memory",
+      "dependencies": [
+        "memory_service",
+        "tenant_identity",
+        "permission_model"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "cellular-task-splitter",
+      "name": "Cellular Mitosis Task Splitter",
+      "collection": "revolutionary",
+      "category": "Planning",
+      "description": "Decompose approved goals into dependency-aware tasks that can be inspected and edited.",
+      "capability_id": "task_decomposition",
+      "dependencies": [
+        "planner",
+        "dependency_graph",
+        "task_orchestrator"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "circadian-canvas",
+      "name": "Chronobiology Circadian Canvas",
+      "collection": "revolutionary",
+      "category": "Adaptive interface",
+      "description": "Adapt density and appearance to user-selected schedules, accessibility, and quiet hours.",
+      "capability_id": "adaptive_ui",
+      "dependencies": [
+        "user_preferences",
+        "accessibility_preferences"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "time-scrubber",
+      "name": "Time-Scrubber Timeline",
+      "collection": "revolutionary",
+      "category": "Decision intelligence",
+      "description": "Replay versioned decisions, evidence, and project events; simulate futures separately from historical facts.",
+      "capability_id": "decision_history",
+      "dependencies": [
+        "event_ledger",
+        "version_control",
+        "scenario_engine"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "parallel-universe-forking",
+      "name": "Parallel Universe Forking",
+      "collection": "revolutionary",
+      "category": "Decision intelligence",
+      "description": "Compare alternative paths using explicit assumptions, uncertainty ranges, and editable scenario branches.",
+      "capability_id": "scenario_simulation",
+      "dependencies": [
+        "scenario_engine",
+        "assumption_registry"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "butterfly-ripple-pond",
+      "name": "Butterfly-Effect Ripple Pond",
+      "collection": "revolutionary",
+      "category": "Decision intelligence",
+      "description": "Visualize dependency and impact paths from a proposed change with confidence and source links.",
+      "capability_id": "impact_analysis",
+      "dependencies": [
+        "dependency_graph",
+        "scenario_engine"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "future-self-legacy-room",
+      "name": "Future-Self / Legacy Dialogue Room",
+      "collection": "revolutionary",
+      "category": "Personal planning",
+      "description": "Support long-horizon reflection and consented family archive interactions with strict likeness and voice permissions.",
+      "capability_id": "legacy_planning",
+      "dependencies": [
+        "memory_service",
+        "consent_vault",
+        "voice_adapter_optional"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "regret-minimization-horizon",
+      "name": "Regret-Minimization Horizon",
+      "collection": "revolutionary",
+      "category": "Personal planning",
+      "description": "Compare decisions against user-defined long-term values without presenting subjective predictions as facts.",
+      "capability_id": "values_planning",
+      "dependencies": [
+        "decision_framework",
+        "scenario_engine"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "momentum-flywheel",
+      "name": "Momentum Flywheel",
+      "collection": "revolutionary",
+      "category": "Habit & operations",
+      "description": "Visualize completed, verified habits and milestones without rewarding unverified activity.",
+      "capability_id": "progress_analytics",
+      "dependencies": [
+        "event_ledger",
+        "goal_tracker"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "deadline-gravity-well",
+      "name": "Deadline Gravity Well",
+      "collection": "revolutionary",
+      "category": "Task management",
+      "description": "Visualize due dates, dependencies, and workload pressure using transparent scheduling rules.",
+      "capability_id": "priority_visualization",
+      "dependencies": [
+        "calendar_adapter",
+        "task_orchestrator"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "gaze-whisper-interface",
+      "name": "Zero-UI Telepathic Gaze & Whisper",
+      "collection": "revolutionary",
+      "category": "Multimodal interaction",
+      "description": "Offer opt-in voice and contextual input first; gaze controls are optional and hardware-dependent.",
+      "capability_id": "multimodal_input",
+      "dependencies": [
+        "voice_adapter",
+        "accessibility",
+        "device_permission"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "synesthesia-sound-shape",
+      "name": "Synesthesia Sound-to-Shape Studio",
+      "collection": "revolutionary",
+      "category": "Creative tools",
+      "description": "Transform authorized audio and data into manipulable visual forms and original compositions.",
+      "capability_id": "creative_visualization",
+      "dependencies": [
+        "audio_processing",
+        "render_engine",
+        "consent"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "cognitive-load-dimmer",
+      "name": "Cognitive Load Dimmer",
+      "collection": "revolutionary",
+      "category": "Adaptive interface",
+      "description": "Let users simplify layouts and interaction steps through explicit preferences and optional local signals.",
+      "capability_id": "adaptive_ui",
+      "dependencies": [
+        "user_preferences",
+        "accessibility_preferences"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "socratic-mirror",
+      "name": "Socratic Mirror",
+      "collection": "revolutionary",
+      "category": "Reasoning support",
+      "description": "Expose assumptions, counterarguments, unknowns, and clarifying questions without revealing private hidden chain-of-thought.",
+      "capability_id": "decision_support",
+      "dependencies": [
+        "structured_reasoning_summary",
+        "source_attribution"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "dream-idea-incubator",
+      "name": "Dream & Idea Incubator",
+      "collection": "revolutionary",
+      "category": "Capture & planning",
+      "description": "Capture user-submitted voice or text ideas and organize them into reviewable drafts and tasks.",
+      "capability_id": "idea_capture",
+      "dependencies": [
+        "voice_adapter",
+        "memory_service",
+        "approval_gate"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "empathy-tone-prism",
+      "name": "Empathy & Tone Prism",
+      "collection": "revolutionary",
+      "category": "Writing support",
+      "description": "Compare likely tone interpretations as suggestions, not certainty about another person's emotions.",
+      "capability_id": "communication_assist",
+      "dependencies": [
+        "text_analysis",
+        "recipient_context_opt_in"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "ar-desk-surface",
+      "name": "AR Desk Surface Projection",
+      "collection": "revolutionary",
+      "category": "Spatial computing",
+      "description": "Provide an AR-ready workspace for documents and objects where supported devices and permissions exist.",
+      "capability_id": "spatial_workspace",
+      "dependencies": [
+        "webxr_optional",
+        "device_permission",
+        "document_viewer"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "council-of-mentors",
+      "name": "Council of Mentors",
+      "collection": "revolutionary",
+      "category": "Multi-agent intelligence",
+      "description": "Run attributable specialist perspectives, structured disagreement, source checks, and a reconciled summary.",
+      "capability_id": "multi_agent_council",
+      "dependencies": [
+        "specialist_registry",
+        "model_router",
+        "source_attribution"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "glass-box-reasoning",
+      "name": "Glass-Box Reasoning X-Ray",
+      "collection": "revolutionary",
+      "category": "Transparency",
+      "description": "Show evidence, citations, tool activity, policy decisions, uncertainty, and concise decision summaries—not fabricated neural traces.",
+      "capability_id": "decision_transparency",
+      "dependencies": [
+        "audit_evidence",
+        "source_attribution",
+        "policy_trace"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "friction-zero-gesture-orbit",
+      "name": "Friction-Zero Gesture Orbit",
+      "collection": "revolutionary",
+      "category": "Interaction",
+      "description": "Provide accessible gesture shortcuts for save, delegate, summarize, and navigate with confirmation for consequential actions.",
+      "capability_id": "gesture_controls",
+      "dependencies": [
+        "gesture_input_optional",
+        "approval_gate",
+        "accessibility"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "co-presence-shared-canvas",
+      "name": "Co-Presence Shared Canvas",
+      "collection": "revolutionary",
+      "category": "Collaboration",
+      "description": "Support permissioned multi-user editing, comments, presence, and Buddy assistance on shared artifacts.",
+      "capability_id": "collaborative_workspace",
+      "dependencies": [
+        "realtime_sync",
+        "tenant_identity",
+        "rbac"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    },
+    {
+      "id": "silent-guardian-perimeter",
+      "name": "Silent Guardian Perimeter",
+      "collection": "revolutionary",
+      "category": "Security",
+      "description": "Surface user-authorized scam, security, and contract-risk alerts with evidence and reversible controls.",
+      "capability_id": "security_monitoring",
+      "dependencies": [
+        "security_adapters",
+        "notification_state",
+        "approval_gate"
+      ],
+      "lifecycle_status": "catalogued",
+      "evidence_status": "not_verified",
+      "surfaces": [
+        "github_pages_preview",
+        "authenticated_app"
+      ],
+      "interaction_contract": "Functional controls must read/write through a typed capability contract; otherwise provide a clearly labeled preview or guided handoff.",
+      "safety": "Apply tenant scope, least privilege, data classification, consent, approval, audit, rate/cost limits, and revocation as applicable."
+    }
+  ]
+}

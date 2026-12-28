@@ -11,7 +11,9 @@ import hashlib
 import importlib.util
 import json
 import re
+import shutil
 import sys
+import uuid
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Mapping, Protocol
@@ -105,10 +107,37 @@ class BuddyDirectorEngine:
                 digest.update(chunk)
         return digest.hexdigest()
 
+    def _reverify_cast(self, cast: Mapping[str, Mapping[str, Any]], *,
+                        purpose: str, project_id: str | None) -> None:
+        """Recheck real-person permissions after inference and before artifact release."""
+        for identity_id, profile in cast.items():
+            if profile.get("subject_type") != "real_person":
+                continue
+            if self.consent_vault is not None:
+                if not project_id:
+                    raise DirectorError("project_id_is_required_for_project_scoped_consent_vault")
+                try:
+                    verified = self.consent_vault.load_verified_embeddings(
+                        identity_id, project_id, device="cpu"
+                    )
+                except Exception as exc:
+                    raise DirectorError(f"consent_revoked_or_invalid_during_render:{identity_id}") from exc
+                if verified.get("face_emb") is None or verified.get("voice_emb") is None:
+                    raise DirectorError(f"verified_identity_missing_required_embeddings:{identity_id}")
+            else:
+                image_ref, voice_ref = profile.get("image_reference"), profile.get("voice_reference")
+                if not image_ref or not voice_ref:
+                    raise DirectorError("real_person_requires_exact_image_and_voice_references")
+                try:
+                    self.consent_registry.require(image_ref, "image", purpose)
+                    self.consent_registry.require(voice_ref, "voice", purpose)
+                except Exception as exc:
+                    raise DirectorError(f"consent_revoked_or_invalid_during_render:{identity_id}") from exc
+
     def produce_scene(self, plan: ScenePlan, *, cast_profiles: Mapping[str, Mapping[str, Any]] | None = None,
                       rights_manifest: list[Mapping[str, Any]], model_records: list[Mapping[str, Any]],
                       license_evidence_root: str | Path, project_id: str | None = None,
-                      purpose: str = "commercial_render") -> dict[str, Any]:
+                      purpose: str = "commercials") -> dict[str, Any]:
         if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,100}", plan.scene_id):
             raise DirectorError("invalid_scene_id")
         if plan.mode not in {"movie", "commercial", "music_video"}:
@@ -156,37 +185,66 @@ class BuddyDirectorEngine:
 
         control = _load_control_plane()
         control.authorize_render_assets(rights_manifest, purpose=purpose)
-        verified_models = control.authorize_model_checkpoints(model_records, license_evidence_root)
+        # This engine always composes music, synthesizes voice, generates a keyframe,
+        # animates video, and runs lip-sync. Require every role independently of the
+        # supplied manifest so omitting a model cannot silently skip a pipeline stage.
+        verified_models = control.authorize_model_checkpoints(
+            model_records, license_evidence_root,
+            required_components=("music", "voice", "image", "video", "lip_sync"),
+        )
 
-        music_result = self.music.compose(genre=plan.music_genre, bpm=plan.bpm,
-                                          lyrics=plan.lyrics_or_dialogue, output_dir=self.output_dir)
-        if not isinstance(music_result, Mapping):
-            raise DirectorError("music_adapter_must_return_a_manifest")
-        lead_profile = cast[plan.lead_vocalist_id]
-        audio = self._output_file(self.voice.synthesize(text=plan.lyrics_or_dialogue,
-            identity_id=plan.lead_vocalist_id, speaker_embedding=lead_profile.get("voice_emb"),
-            music=music_result, output_dir=self.output_dir), "audio")
-        keyframe = self._output_file(self.image.generate(prompt=plan.prompt_text, cast=cast,
-            output_dir=self.output_dir), "keyframe")
-        raw_video = self._output_file(self.video.animate(image=keyframe, audio=audio,
-            output_dir=self.output_dir), "video")
-        synced_video = self._output_file(self.lip_sync.synchronize(video=raw_video, audio=audio,
-            output_dir=self.output_dir), "lip_sync_video")
+        # Each scene renders into a private, unique workspace so a revoked job can
+        # discard every intermediate without touching another concurrent production.
+        scene_output_dir = self.output_dir / f"{plan.scene_id}-{uuid.uuid4().hex}"
+        scene_output_dir.mkdir(mode=0o700, parents=False, exist_ok=False)
+        try:
+            music_result = self.music.compose(
+                genre=plan.music_genre, bpm=plan.bpm,
+                lyrics=plan.lyrics_or_dialogue, output_dir=scene_output_dir,
+            )
+            if not isinstance(music_result, Mapping):
+                raise DirectorError("music_adapter_must_return_a_manifest")
+            lead_profile = cast[plan.lead_vocalist_id]
+            audio = self._output_file(self.voice.synthesize(
+                text=plan.lyrics_or_dialogue, identity_id=plan.lead_vocalist_id,
+                speaker_embedding=lead_profile.get("voice_emb"), music=music_result,
+                output_dir=scene_output_dir,
+            ), "audio")
+            keyframe = self._output_file(self.image.generate(
+                prompt=plan.prompt_text, cast=cast, output_dir=scene_output_dir,
+            ), "keyframe")
+            raw_video = self._output_file(self.video.animate(
+                image=keyframe, audio=audio, output_dir=scene_output_dir,
+            ), "video")
+            synced_video = self._output_file(self.lip_sync.synchronize(
+                video=raw_video, audio=audio, output_dir=scene_output_dir,
+            ), "lip_sync_video")
 
-        artifacts = {}
-        for label, path in (("audio", audio), ("keyframe", keyframe),
-                            ("video", raw_video), ("lip_sync_video", synced_video)):
-            artifacts[label] = {"path": str(path.relative_to(self.output_dir)),
-                                "sha256": self._sha256(path), "size_bytes": path.stat().st_size}
-        result = {
-            "scene_id": plan.scene_id, "mode": plan.mode, "status": "rendered",
-            "cast_identity_ids": list(plan.cast_identity_ids),
-            "lead_vocalist_id": plan.lead_vocalist_id, "music": dict(music_result),
-            "verified_models": verified_models, "artifacts": artifacts,
-        }
-        manifest_path = self.output_dir / f"{plan.scene_id}.manifest.json"
-        temporary = manifest_path.with_suffix(".json.tmp")
-        temporary.write_text(json.dumps(result, indent=2, sort_keys=True, default=str), encoding="utf-8")
-        temporary.replace(manifest_path)
-        result["manifest_path"] = str(manifest_path)
-        return result
+            # Consent may be revoked while a long render is running. Do not publish
+            # artifacts or a success manifest unless every real-person grant is still active.
+            self._reverify_cast(cast, purpose=purpose, project_id=vault_project)
+
+            artifacts = {}
+            for label, path in (("audio", audio), ("keyframe", keyframe),
+                                ("video", raw_video), ("lip_sync_video", synced_video)):
+                artifacts[label] = {
+                    "path": str(path.relative_to(self.output_dir)),
+                    "sha256": self._sha256(path), "size_bytes": path.stat().st_size,
+                }
+            result = {
+                "scene_id": plan.scene_id, "mode": plan.mode, "status": "rendered",
+                "cast_identity_ids": list(plan.cast_identity_ids),
+                "lead_vocalist_id": plan.lead_vocalist_id, "music": dict(music_result),
+                "verified_models": verified_models, "artifacts": artifacts,
+            }
+            manifest_path = scene_output_dir / f"{plan.scene_id}.manifest.json"
+            temporary = manifest_path.with_suffix(".json.tmp")
+            temporary.write_text(
+                json.dumps(result, indent=2, sort_keys=True, default=str), encoding="utf-8"
+            )
+            temporary.replace(manifest_path)
+            result["manifest_path"] = str(manifest_path.relative_to(self.output_dir))
+            return result
+        except Exception:
+            shutil.rmtree(scene_output_dir, ignore_errors=True)
+            raise

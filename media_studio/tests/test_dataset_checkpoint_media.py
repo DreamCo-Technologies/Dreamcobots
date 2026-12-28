@@ -5,9 +5,9 @@ import torch
 import torchaudio
 import soundfile as sf
 from torch import nn
-from core.checkpoint_loader import CheckpointVerificationError,load_verified_checkpoint
-from core.media_assembler import MediaExportError,NativeMediaAssembler
-from training.prepare_datasets import DreamCoDatasetPreparer
+from media_studio.core.checkpoint_loader import CheckpointVerificationError,load_verified_checkpoint
+from media_studio.core.media_assembler import MediaExportError,NativeMediaAssembler
+from media_studio.training.prepare_datasets import DreamCoDatasetPreparer
 
 def approve(path):
     path.with_suffix(path.suffix+".rights.json").write_text(json.dumps({"training_use_approved":True,"license":"owner-approved-test-fixture","consent_record":"test-consent-001"}),encoding="utf-8")
@@ -25,6 +25,31 @@ def test_dataset_requires_rights_and_transcript(tmp_path):
     meta=json.loads(output.with_suffix(".json").read_text())
     assert meta["rights"]["training_use_approved"] is True
     assert meta["source_sha256"]==hashlib.sha256(wav.read_bytes()).hexdigest()
+
+def test_long_voice_recording_requires_timestamped_transcript_segments(tmp_path):
+    speaker=tmp_path/"raw"/"voice"/"speaker_a"; speaker.mkdir(parents=True)
+    wav=speaker/"long.wav"
+    sf.write(str(wav),torch.randn(8*24_000).numpy()*.05,24_000)
+    wav.with_suffix(".txt").write_text("one transcript for the whole recording",encoding="utf-8")
+    approve(wav)
+    prep=DreamCoDatasetPreparer(tmp_path/"raw",tmp_path/"data")
+    with pytest.raises(RuntimeError,match="transcript_alignment_required"):
+        prep.prepare_voice_clips()
+
+    wav.with_suffix(wav.suffix+".segments.json").write_text(json.dumps({
+        "segments":[
+            {"start_seconds":0.0,"end_seconds":4.0,"text":"first aligned phrase"},
+            {"start_seconds":4.0,"end_seconds":8.0,"text":"second aligned phrase"}
+        ]
+    }),encoding="utf-8")
+    assert prep.prepare_voice_clips()==2
+    clips=sorted((tmp_path/"data"/"train_audio"/"speaker_a").glob("*.wav"))
+    assert len(clips)==2
+    assert clips[0].with_suffix(".txt").read_text(encoding="utf-8")=="first aligned phrase"
+    assert clips[1].with_suffix(".txt").read_text(encoding="utf-8")=="second aligned phrase"
+    metadata=json.loads(clips[0].with_suffix(".json").read_text(encoding="utf-8"))
+    assert metadata["transcript_alignment"]=="timestamped"
+
 
 def test_dataset_requires_transcript_even_with_rights(tmp_path):
     speaker=tmp_path/"raw"/"voice"/"speaker_a"; speaker.mkdir(parents=True)
@@ -53,7 +78,7 @@ def test_media_assembler_does_not_fake_success_when_codec_missing(tmp_path,monke
 
 
 def test_stage2_3_dataset_requires_real_ordered_video_clips_and_music(tmp_path):
-    from training.train_visual_music import LocalVisualMusicDataset
+    from media_studio.training.train_visual_music import LocalVisualMusicDataset
     from torchvision.io import write_png
     images=tmp_path/"images"; images.mkdir()
     music=tmp_path/"music"/"hip_hop"; music.mkdir(parents=True)
@@ -71,11 +96,20 @@ def test_stage2_3_dataset_requires_real_ordered_video_clips_and_music(tmp_path):
         "description":"instrumental test beat","bpm_estimate":120.0,
         "source_sha256":"b"*64,"rights":rights
     }),encoding="utf-8")
+    unknown_audio=music/"unknown.wav"
+    sf.write(str(unknown_audio),torch.randn(24_000).numpy()*.02,24_000)
+    unknown_audio.with_suffix(".json").write_text(json.dumps({
+        "description":"instrumental beat with no reliable tempo estimate","bpm_estimate":None,
+        "source_sha256":"c"*64,"rights":rights
+    }),encoding="utf-8")
     dataset=LocalVisualMusicDataset(str(images),str(tmp_path/"music"),mel_frames=32)
     sample=dataset[0]
+    unknown_sample=dataset[1]
     assert sample[1].shape==(8,3,256,256)
     assert sample[3].shape==(32,80)
     assert sample[5].item()==0
+    assert sample[6].item()==120.0
+    assert unknown_sample[6].item()==0.0
 
 
 def test_music_composer_contract_shapes():
@@ -91,7 +125,7 @@ def test_music_composer_contract_shapes():
 
 
 def test_model_runtime_loads_only_hash_verified_component_sets(tmp_path):
-    from core.model_runtime import MediaStudioModelRuntime
+    from media_studio.core.model_runtime import MediaStudioModelRuntime
     names=("speaker_encoder","acoustic_model","image_vae","image_dit","video_dit","lip_sync","music_composer")
     source={name:nn.Linear(3,2) for name in names}
     target={name:nn.Linear(3,2) for name in names}

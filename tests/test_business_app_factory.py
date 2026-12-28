@@ -69,5 +69,29 @@ class BusinessFactoryTests(unittest.TestCase):
             self.assertNotIn("private@example.com", json.dumps(result))
             self.assertFalse(result["clean_room_verified"])
 
+
+    def test_business_knowledge_graph_is_preserved_and_compiled_per_role(self):
+        context = {
+            "workflow_summary": "Customer intake flows to estimate, approval, and service delivery.",
+            "departments": [{"department_id": "SERVICE", "name": "Service"}],
+            "approved_tools": [{"tool_id": "CRM", "name": "CRM", "approval_status": "approved"}],
+            "sops": [{"sop_id": "SOP-1", "title": "Quote approval", "steps": ["Draft", "Review"]}],
+            "revenue_bottlenecks": [{"bottleneck_id": "BOT-1", "description": "Quote turnaround"}],
+            "workflow_edges": [{"from_node": "intake", "to_node": "quote", "relationship": "feeds"}]
+        }
+        blueprint = BusinessProductivityRouter().organize_business("Example Auto", "Automotive", [
+            {"role_id": "ADVISOR", "role_title": "Service Advisor", "raw_tasks": [
+                {"description": "Draft a repair estimate", "frequency": "daily"},
+                {"description": "Follow up on quote approval", "frequency": "daily"}
+            ]}
+        ], business_context=context)
+        self.assertEqual(blueprint["business_knowledge_graph"]["departments"][0]["name"], "Service")
+        jobs = ReverseBusinessBridge().compile_vibe_coding_spec(
+            blueprint, {"inferred_schema": {"vin": ["str"]}}
+        )
+        self.assertEqual(len(jobs), 1)
+        self.assertEqual(len(jobs[0]["tasks"]), 2)
+        self.assertIn("business_knowledge_graph", jobs[0])
+
 if __name__ == "__main__":
     unittest.main()

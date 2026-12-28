@@ -4,6 +4,8 @@
 **Repository:** `DreamCo-Technologies/Dreamcobots`  
 **Purpose:** Use freeCodeCamp's public curriculum and engineering practices as a quality model for DreamCo without copying protected lesson content or claiming unverified capabilities.
 
+> **Superseding status note (2026-12-13):** This is a historical 2026-11-26 inventory snapshot. Its proposed/unresolved crosswalk figures and repository counts are preserved as historical evidence, not current status. The current owner-approved crosswalk is 45 primary domain links + 10 collaborator links + 20 shared-platform MasterBots, with zero unresolved mappings. See `config/generated/masterbot-55-domain-crosswalk.json` for the current machine-readable record. Mapping approval does not certify training, mastery, or production readiness.
+
 ## 1. What the current repository inventory says
 
 This is an inventory snapshot, not a production certification.

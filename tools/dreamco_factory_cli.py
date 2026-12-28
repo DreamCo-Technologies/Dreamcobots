@@ -63,11 +63,12 @@ def inspect_drop_target(source_path: str | None, description: str | None) -> dic
 
 def run_one_step_factory(*, company_name: str, industry: str, roles_json: list[dict[str, Any]],
                          source_path: str | None = None, description: str | None = None,
+                         business_context: dict[str, Any] | None = None,
                          output_dir: str = "generated_businesses") -> dict[str, Any]:
     if not isinstance(roles_json, list) or not roles_json or not all(isinstance(role, dict) for role in roles_json):
         raise ValueError("Provide a non-empty JSON array of explicit role/task objects; fabricated defaults are disabled")
     reverse = inspect_drop_target(source_path, description)
-    blueprint = BusinessProductivityRouter().organize_business(company_name, industry, roles_json)
+    blueprint = BusinessProductivityRouter().organize_business(company_name, industry, roles_json, business_context=business_context)
     blueprint["reverse_engineered_schema"] = reverse["inferred_schema"]
     blueprint["source_review_status"] = reverse["review_status"]
     generated = RoleAppSynthesizer(Path(output_dir)).build_apps_for_business(blueprint)
@@ -83,13 +84,14 @@ def run_one_step_factory(*, company_name: str, industry: str, roles_json: list[d
         "business_id": blueprint["business_id"],
         "generated_apps": [Path(path).resolve().relative_to(folder).as_posix() for path in generated],
         "vibe_jobs_queued": len(jobs),
+        "vibe_projects": [],
         "files": file_manifest,
         "build_hash": build_hash,
         "execution_enabled": False
     }
     signature_payload = {key: receipt[key] for key in (
         "status", "business_id", "generated_apps", "vibe_jobs_queued",
-        "files", "build_hash", "execution_enabled"
+        "vibe_projects", "files", "build_hash", "execution_enabled"
     )}
     signature_body = json.dumps(signature_payload, sort_keys=True, separators=(",", ":")).encode()
     receipt["build_signature"] = (
@@ -104,13 +106,15 @@ def main() -> None:
     parser.add_argument("--company", required=True)
     parser.add_argument("--industry", default="General Business")
     parser.add_argument("--roles-json", required=True, help="JSON file containing explicitly supplied roles and tasks")
+    parser.add_argument("--business-context-json", help="Optional JSON object with departments, approved tools, SOPs, bottlenecks, and workflow edges")
     parser.add_argument("--drop", help="CSV or directory to inspect")
     parser.add_argument("--desc", help="Owner-provided workflow description")
     parser.add_argument("--out", default="generated_businesses")
     args = parser.parse_args()
     roles = json.loads(Path(args.roles_json).read_text(encoding="utf-8"))
+    business_context = json.loads(Path(args.business_context_json).read_text(encoding="utf-8")) if args.business_context_json else None
     print(json.dumps(run_one_step_factory(company_name=args.company, industry=args.industry,
-        roles_json=roles, source_path=args.drop, description=args.desc, output_dir=args.out), indent=2))
+        roles_json=roles, source_path=args.drop, description=args.desc, business_context=business_context, output_dir=args.out), indent=2))
 
 if __name__ == "__main__":
     main()

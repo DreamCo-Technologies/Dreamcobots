@@ -22,6 +22,7 @@ class RuntimeTests(unittest.TestCase):
     def test_receipt_hash_and_quality(self):
         receipt = DemoDivision().run_mission(MissionRequest("task-1", "Plan a safe robot task", granted_permissions=("read:workspace", "execute:sandbox")))
         self.assertEqual(receipt.status, "VERIFIED")
+        self.assertEqual(receipt.verification_scope, "STRUCTURAL_ONLY")
         self.assertGreaterEqual(receipt.quality_score, 0.85)
         self.assertTrue(verify_receipt_hash(receipt))
         self.assertEqual(len(receipt.receipt_sha256), 64)
@@ -43,10 +44,36 @@ class RuntimeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             ledger = BuddyEvidenceLedger(Path(tmp) / "evidence.db")
             ledger.record_receipt(receipt)
-            self.assertEqual(ledger.fetch_weak_trajectories(), [])
+            weak = ledger.fetch_weak_trajectories()
+            self.assertEqual(len(weak), 1)
+            self.assertEqual(weak[0]["verification_scope"], "STRUCTURAL_ONLY")
+            import sqlite3
+            with sqlite3.connect(Path(tmp) / "evidence.db") as conn:
+                scope = conn.execute("SELECT verification_scope FROM execution_receipts").fetchone()[0]
+            self.assertEqual(scope, "STRUCTURAL_ONLY")
             with self.assertRaises(Exception):
                 ledger.record_receipt(receipt)
 
+
+    def test_legacy_ledger_schema_migrates_with_structural_scope(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            db = Path(tmp) / "legacy.db"
+            import sqlite3
+            with sqlite3.connect(db) as conn:
+                conn.execute("""CREATE TABLE execution_receipts (
+                    receipt_sha256 TEXT PRIMARY KEY, task_id TEXT NOT NULL,
+                    division_number INTEGER NOT NULL, division_id TEXT NOT NULL,
+                    division_name TEXT NOT NULL,
+                    status TEXT NOT NULL CHECK(status IN ('VERIFIED','DEGRADED','BLOCKED','FAILED')),
+                    quality_score REAL NOT NULL, latency_ms REAL NOT NULL, target_repo TEXT,
+                    dispatch_status TEXT NOT NULL DEFAULT 'NOT_REQUESTED',
+                    request_json TEXT NOT NULL DEFAULT '{}', deliverable_json TEXT NOT NULL,
+                    critique_json TEXT NOT NULL, timestamp_utc TEXT NOT NULL
+                )""")
+            BuddyEvidenceLedger(db)
+            with sqlite3.connect(db) as conn:
+                columns = {row[1] for row in conn.execute("PRAGMA table_info(execution_receipts)")}
+            self.assertIn("verification_scope", columns)
 
     def test_transient_failure_retries_then_succeeds(self):
         class FlakyDivision(DemoDivision):

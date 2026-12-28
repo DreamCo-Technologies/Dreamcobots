@@ -16,7 +16,7 @@ def main():
         model_id=request["model_id"],base_model_revision=request["base_model_revision"],
         compute_approval_id=request["compute_approval_id"],model_license=request["model_license"],
         model_license_url=request["model_license_url"],model_license_status=request["model_license_status"],
-        model_license_evidence=request["model_license_evidence"],training_method=request.get("training_method","sft"),
+        model_license_evidence=request["model_license_evidence"],training_method=request.get("training_method","full_weight_sft"),
         max_steps=int(request.get("max_steps",100)),output_dir=args.output_dir)
     print(json.dumps({"job_id":job["job_id"],"status":job["status"],"execution_status":job["execution_status"],"manifest_path":job["manifest_path"]}))
 if __name__=="__main__":

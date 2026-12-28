@@ -1,4 +1,5 @@
 """Offline MOSS-TTS-Nano adapter with pinned artifacts and fail-closed licensing."""
+
 from __future__ import annotations
 
 import hashlib
@@ -7,10 +8,11 @@ import json
 import os
 import re
 import shutil
+import socket
 import subprocess
 import tempfile
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
 
 class VoiceEngineError(RuntimeError):
@@ -60,16 +62,25 @@ def verify_model_manifest(
 
     if manifest.get("schema_version") != 1:
         raise ModelArtifactError("unsupported model manifest schema")
-    if manifest.get("model_id") != _TTS_REPO or manifest.get("tokenizer_id") != _TOKENIZER_REPO:
-        raise ModelArtifactError("only approved MOSS-TTS-Nano ONNX artifacts are accepted")
+    if (
+        manifest.get("model_id") != _TTS_REPO
+        or manifest.get("tokenizer_id") != _TOKENIZER_REPO
+    ):
+        raise ModelArtifactError(
+            "only approved MOSS-TTS-Nano ONNX artifacts are accepted"
+        )
     if manifest.get("license") != "Apache-2.0":
         raise ModelArtifactError("model family license must be Apache-2.0")
     if not _REVISION.fullmatch(str(manifest.get("model_revision", ""))):
         raise ModelArtifactError("model revision must be a full immutable commit SHA")
     if not _REVISION.fullmatch(str(manifest.get("tokenizer_revision", ""))):
-        raise ModelArtifactError("audio-tokenizer revision must be a full immutable commit SHA")
+        raise ModelArtifactError(
+            "audio-tokenizer revision must be a full immutable commit SHA"
+        )
     if not _REVISION.fullmatch(str(manifest.get("runtime_revision", ""))):
-        raise ModelArtifactError("MOSS-TTS-Nano runtime source revision must be a full immutable commit SHA")
+        raise ModelArtifactError(
+            "MOSS-TTS-Nano runtime source revision must be a full immutable commit SHA"
+        )
 
     review = manifest.get("license_review")
     if not isinstance(review, dict) or not all(
@@ -82,9 +93,13 @@ def verify_model_manifest(
     try:
         attested = license_verifier(manifest) if license_verifier is not None else False
     except Exception as exc:
-        raise ModelArtifactError("independent model/license attestation failed") from exc
+        raise ModelArtifactError(
+            "independent model/license attestation failed"
+        ) from exc
     if attested is not True:
-        raise ModelArtifactError("independent model/license attestation is missing or invalid")
+        raise ModelArtifactError(
+            "independent model/license attestation is missing or invalid"
+        )
 
     artifacts = manifest.get("artifacts")
     if not isinstance(artifacts, list) or not artifacts:
@@ -97,9 +112,18 @@ def verify_model_manifest(
         rel, digest, kind = item.get("path"), item.get("sha256"), item.get("kind")
         if not isinstance(rel, str) or not rel or rel in seen:
             raise ModelArtifactError("artifact paths must be unique relative paths")
-        if "\\" in rel or "\x00" in rel or Path(rel).is_absolute() or ".." in Path(rel).parts:
+        if (
+            "\\" in rel
+            or "\x00" in rel
+            or Path(rel).is_absolute()
+            or ".." in Path(rel).parts
+        ):
             raise ModelArtifactError("artifact path escapes the model directory")
-        if kind not in _REQUIRED_KINDS or not isinstance(digest, str) or not _SHA256.fullmatch(digest):
+        if (
+            kind not in _REQUIRED_KINDS
+            or not isinstance(digest, str)
+            or not _SHA256.fullmatch(digest)
+        ):
             raise ModelArtifactError("artifact kind or SHA-256 is invalid")
         candidate = root / rel
         if candidate.is_symlink() or not candidate.is_file():
@@ -107,14 +131,30 @@ def verify_model_manifest(
         try:
             candidate.resolve(strict=True).relative_to(root)
         except (OSError, ValueError) as exc:
-            raise ModelArtifactError("artifact resolves outside the model directory") from exc
+            raise ModelArtifactError(
+                "artifact resolves outside the model directory"
+            ) from exc
         if not hmac.compare_digest(_sha256(candidate), digest):
             raise ModelArtifactError(f"artifact digest mismatch: {rel}")
         seen.add(rel)
         kinds.add(kind)
     if kinds != _REQUIRED_KINDS:
-        raise ModelArtifactError("both TTS and audio-tokenizer artifacts must be inventoried")
+        raise ModelArtifactError(
+            "both TTS and audio-tokenizer artifacts must be inventoried"
+        )
     return manifest
+
+
+def require_offline_namespace() -> None:
+    """Fail closed unless the process is in a separate Linux namespace with only loopback."""
+    try:
+        current = os.readlink("/proc/self/ns/net")
+        initial = os.readlink("/proc/1/ns/net")
+        interfaces = {name for _, name in socket.if_nameindex()}
+    except OSError as exc:
+        raise VoiceEngineError("local network isolation could not be verified") from exc
+    if current == initial or interfaces != {"lo"}:
+        raise VoiceEngineError("verified isolated network namespace required")
 
 
 class MossTTSNanoEngine:
@@ -136,13 +176,15 @@ class MossTTSNanoEngine:
         resolved_executable = shutil.which(executable)
         if not resolved_executable:
             raise VoiceEngineError("moss-tts-nano executable is not installed")
-        self.executable = resolved_executable
-        self.models_root = Path(models_root).resolve(strict=True)
+        self.executable = os.path.abspath(resolved_executable)
+        self.license_verifier = license_verifier
+        requested_root = Path(models_root)
+        self.manifest = verify_model_manifest(
+            requested_root, license_verifier=license_verifier
+        )
+        self.models_root = requested_root.resolve(strict=True)
         self.timeout_seconds = timeout_seconds
         self.runner = runner
-        self.manifest = verify_model_manifest(
-            self.models_root, license_verifier=license_verifier
-        )
 
     def synthesize(self, *, text: str, reference_audio: bytes) -> bytes:
         if not isinstance(text, str) or not text.strip() or len(text) > 12000:
@@ -150,23 +192,39 @@ class MossTTSNanoEngine:
         if not isinstance(reference_audio, bytes) or not reference_audio:
             raise ValueError("reference_audio must be non-empty WAV bytes")
 
+        require_offline_namespace()
+        current_manifest = verify_model_manifest(
+            self.models_root, license_verifier=self.license_verifier
+        )
+        if current_manifest != self.manifest:
+            raise ModelArtifactError("model manifest changed after initialization")
         with tempfile.TemporaryDirectory(prefix="dreamco-voice-") as temporary:
             work = Path(temporary)
             reference_path = work / "reference.wav"
             output_path = work / "speech.wav"
-            reference_path.write_bytes(reference_audio)
+            with reference_path.open("xb") as handle:
+                os.chmod(reference_path, 0o600)
+                handle.write(reference_audio)
             command = [
-                self.executable, "generate",
-                "--backend", "onnx",
-                "--execution-provider", "cpu",
-                "--onnx-model-dir", str(self.models_root),
-                "--prompt-speech", str(reference_path),
-                "--text", text,
-                "--output-audio-path", str(output_path),
+                self.executable,
+                "generate",
+                "--backend",
+                "onnx",
+                "--execution-provider",
+                "cpu",
+                "--onnx-model-dir",
+                str(self.models_root),
+                "--prompt-speech",
+                str(reference_path),
+                "--text",
+                text,
+                "--output-audio-path",
+                str(output_path),
             ]
             environment = {
                 "PATH": os.environ.get("PATH", ""),
-                "HOME": os.environ.get("HOME", str(work)),
+                "HOME": str(work),
+                "TMPDIR": str(work),
                 "PYTHONNOUSERSITE": "1",
                 "HF_HUB_OFFLINE": "1",
                 "TRANSFORMERS_OFFLINE": "1",
@@ -175,20 +233,32 @@ class MossTTSNanoEngine:
             }
             try:
                 result = self.runner(
-                    command, cwd=str(self.models_root), env=environment,
-                    capture_output=True, text=True, timeout=self.timeout_seconds,
+                    command,
+                    cwd=str(work),
+                    env=environment,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    timeout=self.timeout_seconds,
                     check=False,
                 )
             except subprocess.TimeoutExpired as exc:
-                raise VoiceEngineError("local voice generation exceeded its time limit") from exc
+                raise VoiceEngineError(
+                    "local voice generation exceeded its time limit"
+                ) from exc
             except OSError as exc:
-                raise VoiceEngineError("local voice runtime could not be started") from exc
+                raise VoiceEngineError(
+                    "local voice runtime could not be started"
+                ) from exc
             if result.returncode != 0:
                 raise VoiceEngineError(
                     f"local voice runtime failed with exit code {result.returncode}"
                 )
             if output_path.is_symlink() or not output_path.is_file():
-                raise VoiceEngineError("local voice runtime did not produce a regular WAV file")
+                raise VoiceEngineError(
+                    "local voice runtime did not produce a regular WAV file"
+                )
+            if output_path.stat().st_size > 64_000_000:
+                raise VoiceEngineError("generated output exceeds size limit")
             output = output_path.read_bytes()
             if not output:
                 raise VoiceEngineError("local voice runtime produced an empty file")

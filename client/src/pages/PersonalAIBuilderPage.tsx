@@ -10,6 +10,7 @@ import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { BrainCircuit, Check, ChevronLeft, ChevronRight, FileText, Image, MessageCircle, Sparkles, Video, Mic, ShieldCheck, Rocket } from "lucide-react";
 import { Link } from "wouter";
+import PersonaStudioPanel from "@/components/PersonaStudioPanel";
 
 const STEPS = ["Name it", "Tell it the job", "Give it knowledge", "Teach a skill", "Try it", "Make it yours"];
 const SOURCES = [
@@ -75,6 +76,7 @@ export default function PersonalAIBuilderPage() {
 
         <div className="flex justify-between gap-3"><Button variant="outline" disabled={step === 0} onClick={() => setStep(s => s - 1)} className="rounded-xl"><ChevronLeft className="mr-1 h-4 w-4" />Back</Button><Button disabled={(step === 0 && !name.trim()) || (step === 1 && !job.trim()) || (step === 2 && !sources.length) || (step === 3 && !skill) || (step === 4 && !tested)} onClick={next} className="rounded-xl">{step === STEPS.length - 1 ? "Save my AI" : "Continue"}<ChevronRight className="ml-1 h-4 w-4" /></Button></div>
       </div>
+      <div className="mx-auto mt-8 max-w-5xl pb-12"><PersonaStudioPanel /></div>
     </AppShell>
   );
 }

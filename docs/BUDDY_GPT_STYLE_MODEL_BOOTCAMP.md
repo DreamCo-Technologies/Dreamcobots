@@ -112,3 +112,10 @@ The current course reference is [freeCodeCamp's 25M CPU LLM article](https://www
 The track includes residual/hyperconnection paths, tied weights, RMSNorm, RoPE/NoPE, linear and sparse attention/indexers, MoE/shared experts, image patch embeddings, pretraining and data interleaving, sandboxed code-execution RL, reward functions/GRPO, parameter-efficient updates, frozen layers, temperature/group-size experiments, multiple seeds, statistical significance, regression testing and rollback.
 
 The course is available as shared learning to all 55 canonical divisions and 65 MasterBot lanes. Specialist routing preserves the reviewed ownership crosswalk. The source course/video are link-only references; transcripts are not ingested, third-party course text is not model-training data, paid compute is not authorized, and no Buddy weights are claimed trained.
+
+
+## GitHub CPU optimizer-training proof (separate from the 120-model fleet)
+
+See [Buddy GitHub CPU Training Proof](BUDDY_GITHUB_CPU_TRAINING_PROOF.md) and `tools/run_buddy_github_training_proof.py`. This follow-up runs a tiny synthetic next-token GRU with real AdamW updates, records pre/post weight hashes, requires train and validation loss to fall, saves and reloads a checkpoint, and stores an integrity receipt in SQLite. GitHub Actions runs it on a standard CPU runner.
+
+This is a training-engine smoke proof only. It does not complete the 45M GPT-style course, train any canonical MasterBot/domain model, certify Bootcamp mastery, or create a commercial asset. The canonical 120 model program still requires the signed, per-division Foundry data/ticket/compute/holdout path. The 45,038,208-parameter recipe is the current baseline target, not a permanent maximum; larger model configurations must be separately sized, implemented, trained, evaluated, and released with evidence.
