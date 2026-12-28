@@ -36,11 +36,8 @@ jobs:
       - name: Detect accidental secret-like strings
         shell: bash
         run: |
-          set -o pipefail
-          if git grep -nE '(sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|BEGIN (RSA|OPENSSH|EC|DSA) PRIVATE KEY)' -- ':!package-lock.json' ':!*.lock'; then
-            echo "Potential secret material detected. Review before merging."
-            exit 1
-          fi
+          python3 -m unittest tests.test_preventive_secret_scan
+          python3 tools/preventive_secret_scan.py
       - name: Record changed-file risk signals
         shell: bash
         run: |

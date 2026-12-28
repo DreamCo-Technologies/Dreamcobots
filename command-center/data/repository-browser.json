@@ -39411,6 +39411,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_preventive_secret_scan.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_process_authorized_bootcamp_media.py",
       "protected": false
     },
@@ -42634,6 +42640,12 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/pr_review_manifest.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/preventive_secret_scan.py",
       "protected": false
     },
     {
@@ -48024,7 +48036,7 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 7913,
+    "files": 7915,
     "pages": 246,
     "protected_paths": 4
   }

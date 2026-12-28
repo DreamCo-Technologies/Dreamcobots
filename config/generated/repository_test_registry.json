@@ -55,23 +55,23 @@
     ".html": 306,
     ".ini": 1,
     ".js": 153,
-    ".json": 1479,
+    ".json": 1481,
     ".jsonc": 1,
     ".jsonl": 15,
     ".log": 11,
-    ".md": 2011,
+    ".md": 2012,
     ".mjs": 86,
     ".nix": 1,
     ".npz": 2,
     ".png": 7,
     ".ps1": 1,
-    ".py": 2152,
+    ".py": 2162,
     ".selfplay": 1,
     ".sh": 10,
     ".sql": 17,
     ".svg": 2,
     ".swift": 1,
-    ".toml": 4,
+    ".toml": 5,
     ".ts": 266,
     ".tsv": 2,
     ".tsx": 100,
@@ -86,17 +86,17 @@
   "file_kinds": {
     "bot_source": 1207,
     "client_source": 112,
-    "configuration": 630,
-    "documentation": 875,
-    "generator_or_tool": 491,
+    "configuration": 632,
+    "documentation": 876,
+    "generator_or_tool": 497,
     "platform_module": 32,
     "policy": 26,
-    "project_file": 1952,
+    "project_file": 1953,
     "provider_adapter": 17,
     "reference_asset": 153,
     "server_source": 49,
     "shared_contract": 44,
-    "test": 1011,
+    "test": 1015,
     "web_asset": 196,
     "web_page": 246,
     "workflow": 326
@@ -343,13 +343,13 @@
       "suite_id": "github"
     },
     {
-      "bytes": 3954,
+      "bytes": 4310,
       "kind": "workflow",
       "path": ".github/workflows/65-division-45m-recipe-contract.yml",
       "suite_id": "github"
     },
     {
-      "bytes": 2083,
+      "bytes": 3124,
       "kind": "workflow",
       "path": ".github/workflows/65-division-readiness-audit.yml",
       "suite_id": "github"
@@ -955,7 +955,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 2490,
+      "bytes": 2316,
       "kind": "workflow",
       "path": ".github/workflows/buddy-preventive-engineering.yml",
       "suite_id": "github"
@@ -1513,7 +1513,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 7211,
+      "bytes": 12617,
       "kind": "workflow",
       "path": ".github/workflows/dreamco-pr-review-issue-gate.yml",
       "suite_id": "github"
@@ -1699,7 +1699,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 23063,
+      "bytes": 23800,
       "kind": "workflow",
       "path": ".github/workflows/full-system-certification.yml",
       "suite_id": "github"
@@ -1795,7 +1795,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 3680,
+      "bytes": 4141,
       "kind": "workflow",
       "path": ".github/workflows/issue-catalog.yml",
       "suite_id": "github"
@@ -1849,7 +1849,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 5530,
+      "bytes": 6064,
       "kind": "workflow",
       "path": ".github/workflows/master-preflight-gate.yml",
       "suite_id": "github"
@@ -2041,7 +2041,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 4324,
+      "bytes": 4395,
       "kind": "workflow",
       "path": ".github/workflows/production-readiness.yml",
       "suite_id": "github"
@@ -2065,7 +2065,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 5063,
+      "bytes": 6190,
       "kind": "workflow",
       "path": ".github/workflows/release-supply-chain-evidence.yml",
       "suite_id": "github"
@@ -2143,7 +2143,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 1307,
+      "bytes": 2325,
       "kind": "workflow",
       "path": ".github/workflows/reverse-engineer-clean-room.yml",
       "suite_id": "github"
@@ -11815,13 +11815,13 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 9996,
+      "bytes": 10775,
       "kind": "project_file",
       "path": "buddy/datasets/training_jobs.py",
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 21172,
+      "bytes": 24170,
       "kind": "project_file",
       "path": "buddy/datasets/transformers_runner.py",
       "suite_id": "repository-contracts"
@@ -12073,7 +12073,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 6144,
+      "bytes": 7479,
       "kind": "project_file",
       "path": "buddy/fleet_runtime/divisions.py",
       "suite_id": "bot-fleet"
@@ -12130,6 +12130,12 @@
       "bytes": 6145,
       "kind": "project_file",
       "path": "buddy/fleet_runtime/semantic_router.py",
+      "suite_id": "bot-fleet"
+    },
+    {
+      "bytes": 3347,
+      "kind": "project_file",
+      "path": "buddy/fleet_runtime/shared_diagnostics.py",
       "suite_id": "bot-fleet"
     },
     {
@@ -13261,7 +13267,7 @@
       "suite_id": "model-routing"
     },
     {
-      "bytes": 8824,
+      "bytes": 10791,
       "kind": "project_file",
       "path": "buddy/models/division_model_registry.py",
       "suite_id": "model-routing"
@@ -13303,7 +13309,7 @@
       "suite_id": "model-routing"
     },
     {
-      "bytes": 7187,
+      "bytes": 8107,
       "kind": "project_file",
       "path": "buddy/models/unified_model_fleet.py",
       "suite_id": "model-routing"
@@ -17197,7 +17203,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 136338,
+      "bytes": 136350,
       "kind": "configuration",
       "path": "config/buddy/run-with-buddy.generated.json",
       "suite_id": "repository-contracts"
@@ -17545,7 +17551,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 32459,
+      "bytes": 33632,
       "kind": "configuration",
       "path": "config/change-impact-test-policy.json",
       "suite_id": "repository-contracts"
@@ -17695,7 +17701,7 @@
       "suite_id": "model-routing"
     },
     {
-      "bytes": 9660,
+      "bytes": 10813,
       "kind": "configuration",
       "path": "config/division-model-training-policy.json",
       "suite_id": "model-routing"
@@ -17713,271 +17719,271 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 146389,
+      "bytes": 152613,
       "kind": "configuration",
       "path": "config/divisions/commandcore.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 194513,
+      "bytes": 200783,
       "kind": "configuration",
       "path": "config/divisions/dreamadmin.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 200200,
+      "bytes": 209405,
       "kind": "configuration",
       "path": "config/divisions/dreamagents.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 130005,
+      "bytes": 131052,
       "kind": "configuration",
       "path": "config/divisions/dreamagriculture.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 236585,
+      "bytes": 245790,
       "kind": "configuration",
       "path": "config/divisions/dreamaiinfra.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 125022,
+      "bytes": 126934,
       "kind": "configuration",
       "path": "config/divisions/dreamarts.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 224429,
+      "bytes": 233590,
       "kind": "configuration",
       "path": "config/divisions/dreamautomation.json",
       "suite_id": "task-automation"
     },
     {
-      "bytes": 137795,
+      "bytes": 138274,
       "kind": "configuration",
       "path": "config/divisions/dreambizlaunch.json",
       "suite_id": "distribution"
     },
     {
-      "bytes": 1077892,
+      "bytes": 1087053,
       "kind": "configuration",
       "path": "config/divisions/dreamcodelab.json",
       "suite_id": "code-lab"
     },
     {
-      "bytes": 125277,
+      "bytes": 126324,
       "kind": "configuration",
       "path": "config/divisions/dreamconstruction.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 114119,
+      "bytes": 116031,
       "kind": "configuration",
       "path": "config/divisions/dreamcontent.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 131978,
+      "bytes": 132764,
       "kind": "configuration",
       "path": "config/divisions/dreamcrypto.json",
       "suite_id": "crypto"
     },
     {
-      "bytes": 166002,
+      "bytes": 166294,
       "kind": "configuration",
       "path": "config/divisions/dreamcustintel.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 205219,
+      "bytes": 211258,
       "kind": "configuration",
       "path": "config/divisions/dreamcyber.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 176735,
+      "bytes": 185940,
       "kind": "configuration",
       "path": "config/divisions/dreamdata.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 223121,
+      "bytes": 229391,
       "kind": "configuration",
       "path": "config/divisions/dreamdecision.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 174157,
+      "bytes": 174931,
       "kind": "configuration",
       "path": "config/divisions/dreameducation.json",
       "suite_id": "games-education"
     },
     {
-      "bytes": 39743,
+      "bytes": 40222,
       "kind": "configuration",
       "path": "config/divisions/dreamempire.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 169395,
+      "bytes": 170181,
       "kind": "configuration",
       "path": "config/divisions/dreamentfinance.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 162574,
+      "bytes": 163410,
       "kind": "configuration",
       "path": "config/divisions/dreamfinance.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 124521,
+      "bytes": 133759,
       "kind": "configuration",
       "path": "config/divisions/dreamflow.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 171146,
+      "bytes": 171920,
       "kind": "configuration",
       "path": "config/divisions/dreamfood.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 104244,
+      "bytes": 104723,
       "kind": "configuration",
       "path": "config/divisions/dreamglobal.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 173261,
+      "bytes": 174035,
       "kind": "configuration",
       "path": "config/divisions/dreamhealth.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 166596,
+      "bytes": 166888,
       "kind": "configuration",
       "path": "config/divisions/dreaminfluence.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 207428,
+      "bytes": 213544,
       "kind": "configuration",
       "path": "config/divisions/dreamlegal.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 150740,
+      "bytes": 151526,
       "kind": "configuration",
       "path": "config/divisions/dreamloans.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 137227,
+      "bytes": 138274,
       "kind": "configuration",
       "path": "config/divisions/dreammaintenance.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 46551,
+      "bytes": 47276,
       "kind": "configuration",
       "path": "config/divisions/dreammarket.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 174919,
+      "bytes": 180958,
       "kind": "configuration",
       "path": "config/divisions/dreammilitary.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 252890,
+      "bytes": 262128,
       "kind": "configuration",
       "path": "config/divisions/dreamops.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 153245,
+      "bytes": 154031,
       "kind": "configuration",
       "path": "config/divisions/dreampayments.json",
       "suite_id": "payments"
     },
     {
-      "bytes": 237011,
+      "bytes": 237785,
       "kind": "configuration",
       "path": "config/divisions/dreampersonalcare.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 207495,
+      "bytes": 208269,
       "kind": "configuration",
       "path": "config/divisions/dreamplanetary.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 129111,
+      "bytes": 130235,
       "kind": "configuration",
       "path": "config/divisions/dreamproduction.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 205444,
+      "bytes": 206218,
       "kind": "configuration",
       "path": "config/divisions/dreamproservices.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 174680,
+      "bytes": 180719,
       "kind": "configuration",
       "path": "config/divisions/dreamprotection.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 159807,
+      "bytes": 160854,
       "kind": "configuration",
       "path": "config/divisions/dreamrealestate.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 171439,
+      "bytes": 172164,
       "kind": "configuration",
       "path": "config/divisions/dreamretail.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 236434,
+      "bytes": 236726,
       "kind": "configuration",
       "path": "config/divisions/dreamsalespro.json",
       "suite_id": "leads"
     },
     {
-      "bytes": 204348,
+      "bytes": 213630,
       "kind": "configuration",
       "path": "config/divisions/dreamscience.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 209014,
+      "bytes": 209306,
       "kind": "configuration",
       "path": "config/divisions/dreamsocial.json",
       "suite_id": "social"
     },
     {
-      "bytes": 85611,
+      "bytes": 86397,
       "kind": "configuration",
       "path": "config/divisions/dreamtrade.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 125443,
+      "bytes": 126490,
       "kind": "configuration",
       "path": "config/divisions/dreamtransport.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 41117,
+      "bytes": 42952,
       "kind": "configuration",
       "path": "config/divisions/gametitan.json",
       "suite_id": "games-education"
@@ -18385,7 +18391,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 2277,
+      "bytes": 1749,
       "kind": "configuration",
       "path": "config/implementation-quality-allowlist.json",
       "suite_id": "repository-contracts"
@@ -18511,7 +18517,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1077003,
+      "bytes": 1082057,
       "kind": "configuration",
       "path": "config/markdown-requirements-audit.json",
       "suite_id": "repository-contracts"
@@ -18538,6 +18544,12 @@
       "bytes": 146127,
       "kind": "configuration",
       "path": "config/masterbot-65-mission-contracts.json",
+      "suite_id": "bot-fleet"
+    },
+    {
+      "bytes": 6897,
+      "kind": "configuration",
+      "path": "config/masterbot-65-offline-policy.json",
       "suite_id": "bot-fleet"
     },
     {
@@ -18619,13 +18631,13 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 3520,
+      "bytes": 4386,
       "kind": "configuration",
       "path": "config/model-architecture-decision.json",
       "suite_id": "model-routing"
     },
     {
-      "bytes": 219595,
+      "bytes": 221393,
       "kind": "configuration",
       "path": "config/model-fleet-120-registry.json",
       "suite_id": "model-routing"
@@ -19039,10 +19051,16 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 701,
+      "bytes": 775,
       "kind": "configuration",
       "path": "config/runtime-connection-evidence.json",
       "suite_id": "connections"
+    },
+    {
+      "bytes": 306,
+      "kind": "configuration",
+      "path": "config/runtime-probe-trusted-signers.json",
+      "suite_id": "repository-contracts"
     },
     {
       "bytes": 461,
@@ -22021,7 +22039,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 5341,
+      "bytes": 5766,
       "kind": "documentation",
       "path": "docs/CAPABILITY_RELEASE_VALIDATION.md",
       "suite_id": "repository-contracts"
@@ -22969,7 +22987,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 2914,
+      "bytes": 3362,
       "kind": "documentation",
       "path": "docs/ISSUE_CATALOG.md",
       "suite_id": "repository-contracts"
@@ -22987,7 +23005,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1031267,
+      "bytes": 1031774,
       "kind": "documentation",
       "path": "docs/knowledge-base/catalog.json",
       "suite_id": "repository-contracts"
@@ -23053,7 +23071,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 6367,
+      "bytes": 6521,
       "kind": "documentation",
       "path": "docs/knowledge-base/categories/other-review.md",
       "suite_id": "repository-contracts"
@@ -23651,6 +23669,12 @@
       "kind": "documentation",
       "path": "docs/REVERSE_ENGINEERING_CLEAN_ROOM.md",
       "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 6791,
+      "kind": "documentation",
+      "path": "docs/RUNTIME_CONNECTION_PROBE_SETUP.md",
+      "suite_id": "connections"
     },
     {
       "bytes": 1435,
@@ -26203,7 +26227,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 5100,
+      "bytes": 6458,
       "kind": "documentation",
       "path": "offline-bench/README.md",
       "suite_id": "repository-contracts"
@@ -26971,7 +26995,7 @@
       "suite_id": "task-automation"
     },
     {
-      "bytes": 20896,
+      "bytes": 30385,
       "kind": "project_file",
       "path": "scripts/audit_65_divisions_readiness.py",
       "suite_id": "bot-fleet"
@@ -28471,7 +28495,7 @@
       "suite_id": "model-routing"
     },
     {
-      "bytes": 3226,
+      "bytes": 3315,
       "kind": "project_file",
       "path": "stages/05_model_foundry/recipes/scratch_45m_division.yaml",
       "suite_id": "model-routing"
@@ -28537,7 +28561,7 @@
       "suite_id": "model-routing"
     },
     {
-      "bytes": 62965,
+      "bytes": 73858,
       "kind": "project_file",
       "path": "stages/05_model_foundry/train_weights.py",
       "suite_id": "model-routing"
@@ -33637,7 +33661,7 @@
       "suite_id": "task-automation"
     },
     {
-      "bytes": 6879,
+      "bytes": 8528,
       "kind": "test",
       "path": "tests/test_120_target_training_recipes.py",
       "suite_id": "repository-contracts"
@@ -33673,7 +33697,7 @@
       "suite_id": "model-routing"
     },
     {
-      "bytes": 1616,
+      "bytes": 1664,
       "kind": "test",
       "path": "tests/test_65_division_recipe_contract_workflow.py",
       "suite_id": "bot-fleet"
@@ -33847,7 +33871,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 2505,
+      "bytes": 6559,
       "kind": "test",
       "path": "tests/test_audit_65_divisions_readiness.py",
       "suite_id": "bot-fleet"
@@ -34417,7 +34441,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 10507,
+      "bytes": 12895,
       "kind": "test",
       "path": "tests/test_buddy_dataset_hub_runtime.py",
       "suite_id": "repository-contracts"
@@ -35065,7 +35089,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 705,
+      "bytes": 3923,
       "kind": "test",
       "path": "tests/test_buddy_scan_hubs.py",
       "suite_id": "repository-contracts"
@@ -35251,7 +35275,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 9176,
+      "bytes": 11603,
       "kind": "test",
       "path": "tests/test_buddy_training_job_evidence.py",
       "suite_id": "repository-contracts"
@@ -35503,7 +35527,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 7265,
+      "bytes": 8832,
       "kind": "test",
       "path": "tests/test_canonical_120_division_catalog.py",
       "suite_id": "bot-fleet"
@@ -35923,7 +35947,7 @@
       "suite_id": "model-routing"
     },
     {
-      "bytes": 4207,
+      "bytes": 4843,
       "kind": "test",
       "path": "tests/test_division_model_manifest.py",
       "suite_id": "model-routing"
@@ -35935,7 +35959,7 @@
       "suite_id": "model-routing"
     },
     {
-      "bytes": 8443,
+      "bytes": 11134,
       "kind": "test",
       "path": "tests/test_division_model_registry.py",
       "suite_id": "model-routing"
@@ -35953,7 +35977,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 6525,
+      "bytes": 8987,
       "kind": "test",
       "path": "tests/test_division_resource_readiness.py",
       "suite_id": "bot-fleet"
@@ -36049,7 +36073,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 9797,
+      "bytes": 11556,
       "kind": "test",
       "path": "tests/test_dreamco_bootcamp_120_candidates.py",
       "suite_id": "repository-contracts"
@@ -36349,7 +36373,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 8239,
+      "bytes": 9221,
       "kind": "test",
       "path": "tests/test_fleet_divisions.py",
       "suite_id": "bot-fleet"
@@ -36613,7 +36637,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 8981,
+      "bytes": 11082,
       "kind": "test",
       "path": "tests/test_generate_65_division_recipes.py",
       "suite_id": "bot-fleet"
@@ -36667,7 +36691,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 7310,
+      "bytes": 10841,
       "kind": "test",
       "path": "tests/test_gitleaks_triage.py",
       "suite_id": "repository-contracts"
@@ -36865,7 +36889,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 7396,
+      "bytes": 11954,
       "kind": "test",
       "path": "tests/test_implementation_quality_gate.py",
       "suite_id": "repository-contracts"
@@ -36883,7 +36907,7 @@
       "suite_id": "task-automation"
     },
     {
-      "bytes": 11991,
+      "bytes": 15038,
       "kind": "test",
       "path": "tests/test_incoming_test_coverage_receipt.py",
       "suite_id": "repository-contracts"
@@ -36925,7 +36949,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 17464,
+      "bytes": 25016,
       "kind": "test",
       "path": "tests/test_issue_catalog.py",
       "suite_id": "repository-contracts"
@@ -37087,7 +37111,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 15634,
+      "bytes": 16784,
       "kind": "test",
       "path": "tests/test_master_preflight_repair.py",
       "suite_id": "repository-contracts"
@@ -37105,7 +37129,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 5276,
+      "bytes": 5411,
       "kind": "test",
       "path": "tests/test_masterbot_architecture_contract.py",
       "suite_id": "bot-fleet"
@@ -37309,7 +37333,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 29779,
+      "bytes": 38357,
       "kind": "test",
       "path": "tests/test_native_local_scratch_trainer.py",
       "suite_id": "repository-contracts"
@@ -37513,7 +37537,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 2103,
+      "bytes": 7557,
       "kind": "test",
       "path": "tests/test_pr_review_issue_gate_workflow.py",
       "suite_id": "repository-contracts"
@@ -37523,6 +37547,12 @@
       "kind": "test",
       "path": "tests/test_pretrained_model_catalog.py",
       "suite_id": "model-routing"
+    },
+    {
+      "bytes": 4509,
+      "kind": "test",
+      "path": "tests/test_preventive_secret_scan.py",
+      "suite_id": "repository-contracts"
     },
     {
       "bytes": 2436,
@@ -37543,7 +37573,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 3964,
+      "bytes": 9675,
       "kind": "test",
       "path": "tests/test_production_readiness_evidence_manifest.py",
       "suite_id": "repository-contracts"
@@ -37555,7 +37585,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 3271,
+      "bytes": 4053,
       "kind": "test",
       "path": "tests/test_production_readiness_workflow.py",
       "suite_id": "repository-contracts"
@@ -37765,7 +37795,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 4794,
+      "bytes": 4899,
       "kind": "test",
       "path": "tests/test_repair_distiller.py",
       "suite_id": "repository-contracts"
@@ -37777,7 +37807,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 3182,
+      "bytes": 3221,
       "kind": "test",
       "path": "tests/test_repair_pr_guard.py",
       "suite_id": "repository-contracts"
@@ -37837,7 +37867,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 4072,
+      "bytes": 4867,
       "kind": "test",
       "path": "tests/test_repository_master_map.py",
       "suite_id": "repository-contracts"
@@ -37987,7 +38017,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 3917,
+      "bytes": 7717,
       "kind": "test",
       "path": "tests/test_runtime_connection_probe_evidence.py",
       "suite_id": "connections"
@@ -38050,6 +38080,12 @@
       "bytes": 14795,
       "kind": "test",
       "path": "tests/test_server_api.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1890,
+      "kind": "test",
+      "path": "tests/test_shared_platform_diagnostics.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -38135,6 +38171,12 @@
       "kind": "test",
       "path": "tests/test_study_resource_scheduler.py",
       "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 808,
+      "kind": "test",
+      "path": "tests/test_superbot_inventory_paths.py",
+      "suite_id": "bot-fleet"
     },
     {
       "bytes": 1275,
@@ -38233,7 +38275,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 3362,
+      "bytes": 3759,
       "kind": "test",
       "path": "tests/test_transformers_runner.py",
       "suite_id": "repository-contracts"
@@ -38263,7 +38305,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 2375,
+      "bytes": 3212,
       "kind": "test",
       "path": "tests/test_unified_model_fleet.py",
       "suite_id": "model-routing"
@@ -38477,6 +38519,12 @@
       "kind": "test",
       "path": "tests/test_world_private_data_crypto.py",
       "suite_id": "crypto"
+    },
+    {
+      "bytes": 11232,
+      "kind": "test",
+      "path": "tests/test_write_runtime_connection_probe.py",
+      "suite_id": "connections"
     },
     {
       "bytes": 1933,
@@ -38737,7 +38785,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 7442,
+      "bytes": 13021,
       "kind": "generator_or_tool",
       "path": "tools/audit_runtime_connections.py",
       "suite_id": "connections"
@@ -39013,7 +39061,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 4880,
+      "bytes": 7236,
       "kind": "generator_or_tool",
       "path": "tools/buddy_scan_hubs.py",
       "suite_id": "repository-contracts"
@@ -39265,7 +39313,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 15171,
+      "bytes": 17165,
       "kind": "generator_or_tool",
       "path": "tools/build_canonical_120_division_catalog.py",
       "suite_id": "bot-fleet"
@@ -39349,7 +39397,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 27528,
+      "bytes": 31287,
       "kind": "generator_or_tool",
       "path": "tools/build_division_resource_readiness_map.py",
       "suite_id": "bot-fleet"
@@ -39385,7 +39433,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 15068,
+      "bytes": 17020,
       "kind": "generator_or_tool",
       "path": "tools/build_dreamco_bootcamp_120_candidates.py",
       "suite_id": "repository-contracts"
@@ -39577,7 +39625,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 29768,
+      "bytes": 36430,
       "kind": "generator_or_tool",
       "path": "tools/build_issue_catalog.py",
       "suite_id": "repository-contracts"
@@ -39691,7 +39739,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 6226,
+      "bytes": 9262,
       "kind": "generator_or_tool",
       "path": "tools/build_production_readiness_evidence_manifest.py",
       "suite_id": "repository-contracts"
@@ -39727,7 +39775,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 7264,
+      "bytes": 9807,
       "kind": "generator_or_tool",
       "path": "tools/build_superbot_repository_inventory.py",
       "suite_id": "bot-fleet"
@@ -40219,13 +40267,13 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 46521,
+      "bytes": 55462,
       "kind": "generator_or_tool",
       "path": "tools/fleet_runtime_audit.py",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 12912,
+      "bytes": 22485,
       "kind": "generator_or_tool",
       "path": "tools/generate_120_target_training_recipes.py",
       "suite_id": "repository-contracts"
@@ -40237,7 +40285,7 @@
       "suite_id": "model-routing"
     },
     {
-      "bytes": 12754,
+      "bytes": 17889,
       "kind": "generator_or_tool",
       "path": "tools/generate_65_division_recipes.py",
       "suite_id": "bot-fleet"
@@ -40435,7 +40483,7 @@
       "suite_id": "connections"
     },
     {
-      "bytes": 8399,
+      "bytes": 10196,
       "kind": "generator_or_tool",
       "path": "tools/generate_division_model_manifest.py",
       "suite_id": "model-routing"
@@ -40507,7 +40555,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 17122,
+      "bytes": 19175,
       "kind": "generator_or_tool",
       "path": "tools/generate_repository_test_registry.py",
       "suite_id": "repository-contracts"
@@ -40579,7 +40627,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 10045,
+      "bytes": 13408,
       "kind": "generator_or_tool",
       "path": "tools/implementation_quality_gate.py",
       "suite_id": "repository-contracts"
@@ -40591,7 +40639,7 @@
       "suite_id": "task-automation"
     },
     {
-      "bytes": 20383,
+      "bytes": 20950,
       "kind": "generator_or_tool",
       "path": "tools/incoming_test_coverage_receipt.py",
       "suite_id": "repository-contracts"
@@ -40681,6 +40729,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 4888,
+      "kind": "generator_or_tool",
+      "path": "tools/offline_component_lab.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 18211,
       "kind": "generator_or_tool",
       "path": "tools/organize_buddy_learning_assets.py",
@@ -40732,6 +40786,12 @@
       "bytes": 1581,
       "kind": "generator_or_tool",
       "path": "tools/pr_review_manifest.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3628,
+      "kind": "generator_or_tool",
+      "path": "tools/preventive_secret_scan.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -40876,6 +40936,12 @@
       "bytes": 2233,
       "kind": "generator_or_tool",
       "path": "tools/register_grok_team.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 170,
+      "kind": "generator_or_tool",
+      "path": "tools/release-gitleaks.toml",
       "suite_id": "repository-contracts"
     },
     {
@@ -41068,6 +41134,12 @@
       "bytes": 1359,
       "kind": "generator_or_tool",
       "path": "tools/run_weight_balancer.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 6714,
+      "kind": "generator_or_tool",
+      "path": "tools/runtime_device_probe_server.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -41497,6 +41569,12 @@
       "suite_id": "model-routing"
     },
     {
+      "bytes": 2664,
+      "kind": "generator_or_tool",
+      "path": "tools/verify_release_scanner.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 1239,
       "kind": "generator_or_tool",
       "path": "tools/video_evidence_validator.py",
@@ -41525,6 +41603,12 @@
       "kind": "generator_or_tool",
       "path": "tools/workflow_inventory.py",
       "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 23916,
+      "kind": "generator_or_tool",
+      "path": "tools/write_runtime_connection_probe.py",
+      "suite_id": "connections"
     },
     {
       "bytes": 1166,
@@ -47573,7 +47657,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "fc8ca0d80e829ca513f923a3",
+  "scan_id": "afb9934d3458d8163ba4f510",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -48205,13 +48289,13 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 9,
-    "files_scanned": 7367,
+    "files_scanned": 7381,
     "literal_api_routes": 303,
     "locally_testable_suites": 25,
     "platform_modules": 32,
     "provider_adapters": 17,
     "shared_route_contracts": 22,
-    "test_files": 1011,
+    "test_files": 1015,
     "test_suites": 27,
     "web_pages": 246,
     "workflows": 326

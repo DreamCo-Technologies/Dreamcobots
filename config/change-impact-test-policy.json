@@ -186,6 +186,16 @@
   ],
   "focused_test_mappings": [
     {
+      "sources": ["tools/preventive_secret_scan.py"],
+      "tests": ["tests/test_preventive_secret_scan.py"],
+      "reason": "Direct scanner regressions verify exact synthetic marker review and fail-closed redaction"
+    },
+    {
+      "sources": ["tools/generate_repository_test_registry.py"],
+      "tests": ["tests/test_repository_master_map.py"],
+      "reason": "Tracked-only registry regression verifies untracked private data and caches are excluded"
+    },
+    {
       "sources": ["tools/verify_release_scanner.py"],
       "tests": ["tests/test_gitleaks_triage.py"],
       "reason": "Direct focused tests exercise scanner version rejection, redaction and both mandatory synthetic detector rules"
