@@ -66,6 +66,12 @@
     byId('model-source-summary').textContent = `${Number(data.summary.sourceLinked || 0).toLocaleString()} of ${targets.length.toLocaleString()} targets have an official or owner-controlled source, and ${Number(data.summary.setupPathsReady || 0).toLocaleString()} have a secure setup path. ${Number(data.summary.liveConnected || 0).toLocaleString()} have passed an exact-model live connection probe.`;
   }
 
+  function showModelLiveAuthNotice() {
+    const notice = byId('model-live-auth-notice');
+    if (!notice || !notice.hidden) return;
+    notice.hidden = false;
+  }
+
   async function hydrateBackendConnectionState() {
     const configuredBase = typeof window.BUDDY_BACKEND_API_BASE === 'string'
       ? window.BUDDY_BACKEND_API_BASE.trim()
@@ -75,7 +81,12 @@
     if (!backendBase) return;
     try {
       const endpoint = new URL('/api/buddy/models/connections', backendBase).toString();
-      const response = await fetch(endpoint, { headers: { Accept: 'application/json' } });
+      const response = await fetch(endpoint, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+      // Keep the local catalog fallback; only surface a clear sign-in notice on 401.
+      if (response.status === 401) {
+        showModelLiveAuthNotice();
+        return;
+      }
       if (!response.ok || !String(response.headers.get('content-type') || '').includes('application/json')) return;
       const audit = await response.json();
       const summary = audit.summary || {};
@@ -83,8 +94,104 @@
       byId('model-credential-state').textContent = `${Number(summary.credentialConfiguredTargets || 0).toLocaleString()} target routes configured`;
       byId('model-probe-state').textContent = `${Number(summary.liveVerifiedTargets || 0).toLocaleString()} passed`;
       byId('model-source-summary').textContent = `${Number(summary.sourceLinkedTargets || 0).toLocaleString()} of ${Number(summary.targets || 0).toLocaleString()} targets have a governed source; ${Number(summary.setupPathTargets || 0).toLocaleString()} have setup paths; ${Number(summary.connectorContractTargets || 0).toLocaleString()} have connector or handoff contracts. Live status still requires an exact-model probe.`;
+      const notice = byId('model-live-auth-notice');
+      if (notice) notice.hidden = true;
     } catch (_) {
       // Static hosting intentionally falls back to the generated public manifest.
+    }
+  }
+
+  function modelPreferencesApiBase() {
+    const configuredBase = typeof window.BUDDY_BACKEND_API_BASE === 'string'
+      ? window.BUDDY_BACKEND_API_BASE.trim()
+      : '';
+    const base = configuredBase || (new URLSearchParams(location.search).get('backend') === '1' ? location.origin : '');
+    if (!base) return '';
+    try {
+      const url = new URL(base, location.origin);
+      if (url.origin !== location.origin) return '';
+      return url.origin;
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function currentModelPreferences() {
+    return {
+      strategy: byId('model-route-strategy').value,
+      preferredProviders: byId('model-route-providers').value.split(',').map((value) => value.trim()).filter(Boolean),
+      exactModelId: byId('model-route-custom-model').value.trim(),
+      preferredTier: byId('model-route-tier').value,
+      priorities: {
+        quality: Number(byId('model-priority-quality').value),
+        cost: Number(byId('model-priority-cost').value),
+        latency: Number(byId('model-priority-latency').value),
+        privacy: Number(byId('model-priority-privacy').value),
+      },
+      minimumQuality: Number(byId('model-route-min-quality').value),
+      maximumCostUsd: Number(byId('model-route-max-cost').value),
+      maxCandidates: Number(byId('model-route-count').value),
+      allowDiscovery: byId('model-route-discovery').checked,
+    };
+  }
+
+  async function hydrateModelPreferences() {
+    const base = modelPreferencesApiBase();
+    if (!base) return;
+    try {
+      const response = await fetch(new URL('/api/buddy/models/preferences', base), {
+        headers: { Accept: 'application/json' }, credentials: 'same-origin',
+      });
+      if (response.status === 401) {
+        showModelLiveAuthNotice();
+        byId('model-route-preference-status').textContent = 'Sign in to load and save private routing preferences. Current controls remain local to this page.';
+        return;
+      }
+      if (!response.ok) throw new Error('preferences_load_failed');
+      const { preferences } = await response.json();
+      if (!preferences || typeof preferences !== 'object') throw new Error('preferences_invalid');
+      byId('model-route-strategy').value = preferences.strategy || 'auto';
+      byId('model-route-providers').value = Array.isArray(preferences.preferredProviders) ? preferences.preferredProviders.join(', ') : '';
+      byId('model-route-custom-model').value = preferences.exactModelId || '';
+      byId('model-route-tier').value = preferences.preferredTier || 'free';
+      byId('model-route-count').value = String(preferences.maxCandidates || 5);
+      byId('model-route-min-quality').value = String(preferences.minimumQuality ?? 0.85);
+      byId('model-route-max-cost').value = String(preferences.maximumCostUsd ?? 0);
+      byId('model-route-discovery').checked = preferences.allowDiscovery === true;
+      for (const key of ['quality', 'cost', 'latency', 'privacy']) {
+        const control = byId('model-priority-' + key);
+        if (control && preferences.priorities && Number.isFinite(preferences.priorities[key])) control.value = String(preferences.priorities[key]);
+      }
+      byId('model-route-preference-status').textContent = 'Your routing preferences are loaded from your private Buddy account.';
+    } catch (_) {
+      byId('model-route-preference-status').textContent = 'Private preference storage is unavailable. No preference was saved; local shortlist controls still work.';
+    }
+  }
+
+  async function saveModelPreferences() {
+    const base = modelPreferencesApiBase();
+    if (!base) return;
+    const preferences = currentModelPreferences();
+    if (preferences.strategy === 'custom' && !preferences.exactModelId && !preferences.preferredProviders.length) {
+      byId('model-route-preference-status').textContent = 'Choose an exact catalogued model or at least one provider before saving Custom routing.';
+      return;
+    }
+    try {
+      const response = await fetch(new URL('/api/buddy/models/preferences', base), {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify(preferences),
+      });
+      if (response.status === 401) {
+        showModelLiveAuthNotice();
+        byId('model-route-preference-status').textContent = 'Sign in before saving private routing preferences.';
+        return;
+      }
+      if (!response.ok) throw new Error('preferences_save_failed');
+      byId('model-route-preference-status').textContent = 'Routing preferences saved privately to your Buddy account. Paid approval is still required separately for each paid request.';
+    } catch (_) {
+      byId('model-route-preference-status').textContent = 'Could not save preferences. Your current choices remain active only in this page.';
     }
   }
 
@@ -208,7 +315,7 @@
     downloadFile('buddy-ai-systems-encyclopedia.csv', `${csv}\n`, 'text/csv');
   }
 
-  function prepareModelRoute(event) {
+  async function prepareModelRoute(event) {
     event.preventDefault();
     const objective = byId('model-route-objective').value.trim();
     if (objective.length < 3) return;
@@ -216,6 +323,10 @@
     const tier = byId('model-route-tier').value;
     const maxCandidates = Number(byId('model-route-count').value);
     const includeDiscovery = byId('model-route-discovery').checked;
+    const routingStrategy = byId('model-route-strategy').value;
+    const preferredProviders = byId('model-route-providers').value.split(',').map((value) => value.trim().toLowerCase()).filter(Boolean);
+    const customModel = byId('model-route-custom-model').value.trim().toLowerCase();
+    const openWeightProviderHints = ['ollama', 'hugging face', 'huggingface', 'deepseek', 'mistral', 'alibaba', 'meta', 'qwen', 'nvidia'];
     const priorities = {
       quality: Number(byId('model-priority-quality').value),
       cost: Number(byId('model-priority-cost').value),
@@ -225,7 +336,70 @@
     const requestText = `${objective} ${capabilities.join(' ')}`.toLowerCase();
     const signals = routingSignals.filter(([, terms]) => terms.some((term) => requestText.includes(term))).map(([id]) => id);
     if (!signals.length) signals.push('reasoning');
-    const scored = targets.filter((target) => includeDiscovery || !target.discoveryTarget).map((target) => {
+
+    let serverSelection = null;
+    let backendSelectionNote = '';
+    const backendBase = modelPreferencesApiBase();
+    if (backendBase) {
+      try {
+        const response = await fetch(new URL('/api/buddy/models/select', backendBase), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({
+            objective,
+            requiredCapabilities: capabilities,
+            preferredTier: tier,
+            routingStrategy,
+            preferredProviders,
+            exactModelId: customModel || undefined,
+            priorities,
+            minimumQuality: Number(byId('model-route-min-quality').value),
+            maximumCostUsd: Number(byId('model-route-max-cost').value),
+            maxCandidates,
+            allowDiscovery: includeDiscovery,
+            approvePaidModelForThisRequest: false,
+          }),
+        });
+        if (response.status === 401) {
+          showModelLiveAuthNotice();
+          backendSelectionNote = 'Sign in required for private server-side selection; showing only the public catalog shortlist.';
+        } else if (response.status === 403) {
+          const denied = await response.json().catch(() => ({}));
+          byId('model-route-status').textContent = denied.message || denied.error || 'Server policy denied this selection. No provider has been called.';
+          return;
+        } else if (!response.ok) {
+          const rejected = await response.json().catch(() => ({}));
+          byId('model-route-status').textContent = rejected.message || rejected.error || 'Server-side model selection is unavailable. No provider has been called.';
+          return;
+        } else {
+          serverSelection = await response.json();
+        }
+      } catch (_) {
+        backendSelectionNote = 'Backend selection could not be reached; showing only the public catalog shortlist.';
+      }
+    } else {
+      backendSelectionNote = 'No same-origin Buddy backend is configured; this is a public catalog shortlist only.';
+    }
+    const serverAllowedIds = serverSelection && Array.isArray(serverSelection.candidates)
+      ? new Set(serverSelection.candidates.map((candidate) => candidate.targetId))
+      : null;
+    const strategyTargets = targets.filter((target) => {
+      if (!includeDiscovery && target.discoveryTarget) return false;
+      if (serverAllowedIds && !serverAllowedIds.has(target.id)) return false;
+      const provider = target.provider.toLowerCase();
+      const normalizedProvider = provider.replace(/[^a-z0-9]/g, '');
+      if (routingStrategy === 'open_source' && !(target.openSource === true && target.licenseVerified === true)) return false;
+      if (routingStrategy === 'buddy' && normalizedProvider !== 'dreamco') return false;
+      if (routingStrategy === 'frontier' && !['paid', 'freemium'].includes(target.tier)) return false;
+      if (routingStrategy === 'open_weight' && !openWeightProviderHints.some((hint) => provider.includes(hint))) return false;
+      if (preferredProviders.length && !preferredProviders.some((choice) => provider.includes(choice))) return false;
+      if (routingStrategy === 'custom' && customModel
+        && target.name.toLowerCase() !== customModel && String(target.exactModelId || '').toLowerCase() !== customModel) return false;
+      if (routingStrategy === 'custom' && !customModel && !preferredProviders.length) return false;
+      return true;
+    });
+    const scored = strategyTargets.map((target) => {
       const searchable = targetText(target);
       const matchedSignals = signals.filter((signal) => searchable.includes(signal));
       const matchedCapabilities = capabilities.filter((capability) => searchable.includes(capability));
@@ -246,7 +420,7 @@
     }).sort((left, right) => right.score - left.score || left.target.id - right.target.id);
     const candidates = scored.filter((candidate, index, all) => all.findIndex((item) => item.target.provider.toLowerCase() === candidate.target.provider.toLowerCase()) === index).slice(0, maxCandidates);
     const results = byId('model-route-results');
-    results.innerHTML = candidates.map((candidate, index) => `
+    results.innerHTML = `<p class="model-route-evidence-note">Quality contributed 0 points because no live benchmark evidence exists for these candidates. Ranking uses metadata fit only.</p>` + candidates.map((candidate, index) => `
       <article class="model-route-candidate">
         <div class="model-route-rank">${index + 1}</div>
         <div class="model-route-copy"><span>${escapeHtml(candidate.target.provider)} · ${escapeHtml(candidate.target.tier)}</span><h3>${escapeHtml(candidate.target.name)}</h3><p>${escapeHtml(candidate.target.bestFor)}</p></div>
@@ -261,7 +435,26 @@
       selected.clear(); selected.add(targetId); renderRows();
       byId('model-route-status').textContent = `${target?.name || 'Model'} selected for benchmark preparation. Selection does not call the provider, authorize payment, or prove live availability.`;
     }));
-    byId('model-route-status').textContent = `${candidates.length} provider-diverse candidates prepared for ${signals.join(', ')}. Quality contributed 0 points because no live signed benchmark evidence exists.`;
+    const strategyLabels = {
+      auto: 'automatic quality + efficiency',
+      open_source: 'verified open-source only (exact license evidence required)',
+      open_weight: 'open-weight / self-host-first (license review required)',
+      frontier: 'frontier models (paid approval still required)',
+      buddy: 'Buddy custom intelligence',
+      custom: 'your exact custom model/provider preference',
+      council: 'cross-provider model council',
+    };
+    const serverStatus = serverSelection
+      ? `Server policy: ${serverSelection.status}. ${serverSelection.nextStep || ''}`
+      : backendSelectionNote;
+    const wantsLocalRuntime = preferredProviders.some((provider) => /ollama|local open model/i.test(provider));
+    const localRuntimeNote = routingStrategy === 'open_weight'
+      || (routingStrategy === 'auto' && (!preferredProviders.length || wantsLocalRuntime))
+      ? ' Live chat uses the exact loopback model configured on the Buddy backend; this catalog shortlist does not enumerate installed Ollama models or certify their quality/license.'
+      : '';
+    byId('model-route-status').textContent = candidates.length
+      ? `${candidates.length} provider-diverse candidates prepared using ${strategyLabels[routingStrategy] || routingStrategy} for ${signals.join(', ')}. Metadata fit is not measured quality. ${serverStatus}${localRuntimeNote} No provider has been called.`
+      : `No eligible catalogued candidates match ${strategyLabels[routingStrategy] || routingStrategy}. ${serverSelection?.nextStep || (routingStrategy === 'open_source' ? 'No model currently carries the required exact-model open-source license verification in the catalog.' : 'Add an exact catalogued model or provider, or register and verify the model before routing.')} ${serverStatus}${localRuntimeNote} No provider has been called.`;
   }
 
   function filteredTargets() {
@@ -280,6 +473,12 @@
     byId('selected-count').textContent = selected.size.toLocaleString();
   }
 
+  function modelBuddySetupUrl(target) {
+    const official = target.sourceConnection?.setupPath || target.sourceConnection?.officialSource || target.officialCatalog || 'connections.html';
+    const prompt = `Help me configure ${target.name} from ${target.provider}. Official signup or setup source: ${official}. Explain the account, terms, access method, minimum scopes, local secret reference, health check, and exact-model benchmark. The user must personally handle terms, identity checks, CAPTCHA, MFA, payment, and final account creation. Do not ask for or store a password, raw token, API key, recovery code, or payment data. Do not claim the model is live until the exact model probe passes.`;
+    return `buddy.html?prompt=${encodeURIComponent(prompt)}`;
+  }
+
   function renderRows() {
     visible = filteredTargets();
     const body = byId('model-rows');
@@ -290,7 +489,7 @@
         <td>${escapeHtml(target.provider)}</td>
         <td>${escapeHtml(target.category)}</td>
         <td class="model-evidence ${target.sourceConnection?.sourceLinked ? 'ready' : ''}">${target.sourceConnection?.sourceLinked ? 'Linked' : 'Missing'}</td>
-        <td><a class="model-connection-link" href="${escapeHtml(target.sourceConnection?.setupPath || 'connections.html')}">${escapeHtml((target.sourceConnection?.status || 'setup_required').replaceAll('_', ' '))}</a></td>
+        <td><div class="model-target-copy"><a class="model-connection-link" href="${escapeHtml(target.sourceConnection?.setupPath || target.sourceConnection?.officialSource || target.officialCatalog || 'connections.html')}">Sign up / connect</a><a class="model-connection-link" href="${escapeHtml(modelBuddySetupUrl(target))}">Buddy setup</a><span class="model-tier">${escapeHtml((target.sourceConnection?.status || 'setup_required').replaceAll('_', ' '))}</span></div></td>
         <td class="model-evidence">Not run</td>
       </tr>`).join('');
     body.querySelectorAll('[data-select-target]').forEach((input) => input.addEventListener('change', (event) => {
@@ -312,7 +511,7 @@
       <p><strong>Declared task fit:</strong> ${escapeHtml(target.bestFor)}</p>
       <h3>Source connection</h3>
       <p><strong>Status:</strong> ${escapeHtml((target.sourceConnection?.status || 'setup_required').replaceAll('_', ' '))}. A source link or setup route is not proof of a live provider connection.</p>
-      <div class="model-detail-actions"><a class="btn btn-outline btn-sm" href="${escapeHtml(target.sourceConnection?.officialSource || target.officialCatalog || 'connections.html')}" ${String(target.sourceConnection?.officialSource || '').startsWith('http') ? 'target="_blank" rel="noopener"' : ''}>Official source</a><a class="btn btn-outline btn-sm" href="${escapeHtml(target.sourceConnection?.setupPath || 'connections.html')}">Prepare connection</a></div>
+      <div class="model-detail-actions"><a class="btn btn-outline btn-sm" href="${escapeHtml(target.sourceConnection?.officialSource || target.officialCatalog || 'connections.html')}" ${String(target.sourceConnection?.officialSource || '').startsWith('http') ? 'target="_blank" rel="noopener"' : ''}>Official source</a><a class="btn btn-outline btn-sm" href="${escapeHtml(target.sourceConnection?.setupPath || target.sourceConnection?.officialSource || target.officialCatalog || 'connections.html')}">Sign up / connect</a><a class="btn btn-outline btn-sm" href="${escapeHtml(modelBuddySetupUrl(target))}">Let Buddy prepare setup</a></div>
       <h3>Declared capabilities</h3><ul>${target.declaredCapabilities.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>
       <h3>Prompt and test library</h3><div class="model-prompt-library">${(target.promptLibrary || target.benchmarkSuites || []).map((suiteId) => data.suites.find((suite) => suite.id === suiteId)).filter(Boolean).map((prompt) => `<article><div><strong>${escapeHtml(prompt.label)}</strong><span>${escapeHtml(prompt.grader)} · ${escapeHtml(prompt.modality)}</span></div><p>${escapeHtml(prompt.prompt_fixture)}</p><button class="btn btn-outline btn-sm" type="button" data-prepare-model-test="${escapeHtml(prompt.id)}">Load test</button></article>`).join('')}</div>
       <h3>Evidence status</h3><p>No live score exists yet. Availability, quality, latency, and cost must be recorded by an authenticated adapter using the exact provider model id.</p>`;
@@ -555,6 +754,7 @@
   byId('export-model-json').addEventListener('click', exportCatalogJson);
   byId('export-model-csv').addEventListener('click', exportCatalogCsv);
   byId('model-route-form').addEventListener('submit', prepareModelRoute);
+  ['model-route-strategy', 'model-route-providers', 'model-route-custom-model', 'model-route-tier', 'model-route-count', 'model-route-discovery', 'model-priority-quality', 'model-priority-cost', 'model-priority-latency', 'model-priority-privacy', 'model-route-min-quality', 'model-route-max-cost'].forEach((id) => byId(id).addEventListener('change', saveModelPreferences));
   byId('demand-search').addEventListener('input', renderDemandReasons);
   byId('demand-category').addEventListener('change', renderDemandReasons);
   byId('model-detail-close').addEventListener('click', () => byId('model-detail').close());
@@ -568,6 +768,7 @@
 
   renderMetrics();
   hydrateBackendConnectionState();
+  hydrateModelPreferences();
   renderDemandExplorer();
   renderFilters();
   renderSuites();

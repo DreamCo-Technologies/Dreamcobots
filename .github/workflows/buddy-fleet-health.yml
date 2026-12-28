@@ -1,0 +1,74 @@
+name: Buddy Fleet Health
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'bots/**'
+      - 'App_bots/**'
+      - 'buddy/**'
+      - 'buddy_os/**'
+      - 'tools/generate_bot_fleet_catalog.ts'
+      - 'tools/generate_buddy_fleet_quality_program.ts'
+      - '.github/workflows/buddy-fleet-health.yml'
+      - 'tests/bot-fleet-catalog.test.ts'
+      - 'tests/fleet-runtime.test.ts'
+      - 'tests/test_buddy_fleet_health_workflow.py'
+  schedule:
+    - cron: '41 4 * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'bots/**'
+      - 'App_bots/**'
+      - 'buddy/**'
+      - 'buddy_os/**'
+      - 'tools/generate_bot_fleet_catalog.ts'
+      - 'tools/run_bot_fleet_e2e.ts'
+      - 'tools/generate_buddy_fleet_quality_program.ts'
+      - 'tests/bot-fleet-catalog.test.ts'
+      - 'tests/fleet-runtime.test.ts'
+      - 'tests/test_buddy_fleet_health_workflow.py'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: buddy-fleet-health-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fleet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - run: npm ci --ignore-scripts
+      - name: Validate fleet health workflow contract
+        run: python3 -m unittest discover -s tests -p 'test_buddy_fleet_health_workflow.py' -v
+      - name: Regenerate deterministic fleet catalog
+        run: npx tsx tools/generate_bot_fleet_catalog.ts
+      - name: Regenerate dependent fleet-quality and calculator contracts
+        run: |
+          npx tsx tools/generate_buddy_fleet_quality_program.ts
+          python3 tools/generate_buddy_bot_calculators.py
+      - name: Validate fleet catalog
+        run: npm run buddy:fleet
+      - name: Validate fleet quality contracts
+        run: npm run buddy:fleet-quality
+      - name: Regenerate deterministic fleet E2E evidence
+        run: node --import tsx tools/run_bot_fleet_e2e.ts
+      - name: Execute bounded fleet E2E checks
+        run: npm run buddy:fleet:e2e
+      - name: Verify routing/runtime contracts
+        run: node --import tsx --test tests/bot-fleet-catalog.test.ts tests/fleet-runtime.test.ts tests/fleet-quality-program.test.ts

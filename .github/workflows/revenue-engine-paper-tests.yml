@@ -1,0 +1,35 @@
+name: Revenue Engine Paper Trading Tests
+on:
+  pull_request:
+    paths:
+      - "buddy/revenue_engine/**"
+      - "schemas/opportunity-ticket.schema.json"
+      - "tests/test_day_trading_engine.py"
+      - "docs/REVENUE_ENGINE_GOVERNANCE.md"
+      - ".github/workflows/revenue-engine-paper-tests.yml"
+  push:
+    branches: [main]
+    paths:
+      - "buddy/revenue_engine/**"
+      - "schemas/opportunity-ticket.schema.json"
+      - "tests/test_day_trading_engine.py"
+      - "docs/REVENUE_ENGINE_GOVERNANCE.md"
+      - ".github/workflows/revenue-engine-paper-tests.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  paper-trading-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate opportunity schema JSON
+        run: python -m json.tool schemas/opportunity-ticket.schema.json > /dev/null
+      - name: Compile day-trading engine
+        run: python -m py_compile buddy/revenue_engine/day_trading.py
+      - name: Run paper-trading safety tests
+        run: python -m unittest discover -s tests -p "test_day_trading_engine.py" -v

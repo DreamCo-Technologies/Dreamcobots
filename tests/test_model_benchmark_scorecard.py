@@ -1,0 +1,110 @@
+import json
+import unittest
+from copy import deepcopy
+from pathlib import Path
+
+from tools.build_model_benchmark_scorecard import build, evaluate
+
+
+class TestScorecard(unittest.TestCase):
+    def setUp(self):
+        self.base = {
+            "benchmark_id": "b1",
+            "protocol_sha256": "1" * 64,
+            "task_set_sha256": "2" * 64,
+            "environment_sha256": "3" * 64,
+            "evidence_sha256": "4" * 64,
+            "sample_count": 40,
+            "metrics": {
+                "quality": 1,
+                "speed": 100,
+                "efficiency": 100,
+                "reliability": 1,
+                "safety": 1,
+            },
+        }
+        self.row = deepcopy(self.base)
+        self.row.update(model_id="m1", baseline_id="base-v1", evidence_sha256="5" * 64)
+
+    def test_lower_latency_and_tokens_better_no_mastery(self):
+        self.row["metrics"].update(speed=50, efficiency=50)
+        actual = evaluate(self.row, self.base)
+        self.assertEqual(actual["overall"], 100)
+        self.assertTrue(actual["submitted_thresholds_met"])
+        self.assertFalse(actual["mastery"])
+
+    def test_slow_more_tokens_fail(self):
+        self.row["metrics"].update(speed=200, efficiency=200)
+        actual = evaluate(self.row, self.base)
+        self.assertEqual(actual["scores"]["speed"], 50)
+        self.assertFalse(actual["submitted_thresholds_met"])
+
+    def test_rounded_display_does_not_promotion(self):
+        self.row["metrics"]["quality"] = 0.949999
+        actual = evaluate(self.row, self.base)
+        self.assertEqual(actual["scores"]["quality"], 95)
+        self.assertFalse(actual["submitted_thresholds_met"])
+
+    def test_reject_incomparable_context(self):
+        for key in ("protocol_sha256", "task_set_sha256", "environment_sha256"):
+            row = deepcopy(self.row)
+            row[key] = "9" * 64
+            with self.assertRaises(ValueError):
+                evaluate(row, self.base)
+
+    def test_reject_invalid_numeric_values(self):
+        for value in (True, 0, -1, float("nan"), float("inf"), "2"):
+            row = deepcopy(self.row)
+            row["metrics"]["speed"] = value
+            with self.assertRaises(ValueError):
+                evaluate(row, self.base)
+
+    def test_reject_same_evidence_and_missing_samples(self):
+        for key, value in (
+            ("evidence_sha256", "4" * 64),
+            ("sample_count", 0),
+            ("sample_count", 39),
+        ):
+            row = deepcopy(self.row)
+            row[key] = value
+            with self.assertRaises(ValueError):
+                evaluate(row, self.base)
+
+    def test_no_raw_evidence_leak_or_self_certification(self):
+        self.row.update(
+            raw_evidence="secret-placeholder", mastery=True, independently_verified=True
+        )
+        source = {
+            "schema_version": "dreamco.model_benchmark_results.v1",
+            "frontier_baselines": {"base-v1": self.base},
+            "results": [self.row],
+        }
+        report = build(json.dumps(source).encode())
+        self.assertNotIn("secret-placeholder", json.dumps(report))
+        self.assertFalse(report["results"][0]["mastery"])
+        self.assertEqual(report["mastered_count"], 0)
+        source["results"].append(self.row)
+        with self.assertRaises(ValueError):
+            build(json.dumps(source).encode())
+
+    def test_duplicate_json_is_rejected(self):
+        with self.assertRaises(ValueError):
+            build(b'{"schema_version":"a","schema_version":"b"}')
+
+    def test_public_projection_and_existing_workflow(self):
+        root = Path(__file__).resolve().parents[1]
+        report = json.loads(
+            (root / "website/data/model-benchmark-scorecard.json").read_text()
+        )
+        source = (root / "config/model-benchmark-results.json").read_bytes()
+        self.assertEqual(report, build(source))
+        self.assertEqual(report["mastered_count"], 0)
+        self.assertIn(
+            'href="data/model-benchmark-scorecard.json"',
+            (root / "website/benchmark-tracker.html").read_text(),
+        )
+        workflow = (root / ".github/workflows/benchmark-tracker.yml").read_text()
+        self.assertIn(
+            "python tools/build_model_benchmark_scorecard.py --check", workflow
+        )
+        self.assertIn("persist-credentials: false", workflow)

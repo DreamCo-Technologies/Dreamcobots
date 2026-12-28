@@ -1,0 +1,86 @@
+name: Benchmark Tracker
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'tools/build_model_benchmark_scorecard.py'
+      - 'tests/test_model_benchmark_scorecard.py'
+      - 'config/model-benchmark-results.json'
+      - 'website/data/model-benchmark-scorecard.json'
+      - 'website/benchmark-tracker.html'
+      - '.github/workflows/benchmark-tracker.yml'
+  schedule:
+    - cron: '17 5 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark-tracker:
+    name: Build Benchmark Dashboard Data
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Generate capability discovery report
+        run: python tools/capability_discovery_report.py
+
+      - name: Validate and generate canonical Buddy benchmark index
+        run: python tools/generate_buddy_benchmark_index.py
+
+      - name: Run executable reality benchmark protocol smoke test
+        run: python tools/reality_benchmark_smoke.py
+
+      - name: Validate submitted model scorecard and regressions
+        run: |
+          python -m unittest discover -s tests -p test_model_benchmark_scorecard.py
+          python tools/build_model_benchmark_scorecard.py --check
+
+      - name: Collect benchmark metadata
+        shell: bash
+        run: |
+          mkdir -p artifacts/benchmark-dashboard
+          cp website/data/model-benchmark-scorecard.json artifacts/benchmark-dashboard/
+          cp -f config/generated/buddy_benchmark_index.json artifacts/benchmark-dashboard/ 2>/dev/null || true
+          cp -f reports/BUDDY_BENCHMARK_INDEX.md artifacts/benchmark-dashboard/ 2>/dev/null || true
+          cp -f config/reality_benchmark_suite.json artifacts/benchmark-dashboard/ 2>/dev/null || true
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          out = Path('artifacts/benchmark-dashboard/benchmark-run.json')
+          out.write_text(json.dumps({
+              'schema': 'dreamco.benchmark_run.v1',
+              'status': 'generated',
+              'score_scale': {'min': 0, 'max': 100},
+              'reality_suite_protocol': 'pass',
+              'commit': os.environ.get('GITHUB_SHA'),
+              'workflow': os.environ.get('GITHUB_WORKFLOW'),
+              'run_id': os.environ.get('GITHUB_RUN_ID')
+          }, indent=2) + '\n')
+          PY
+
+      - name: Upload benchmark dashboard artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: dreamco-benchmark-dashboard-${{ github.run_id }}
+          path: artifacts/benchmark-dashboard
+          retention-days: 30
+
+      - name: Upload capability discovery artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: dreamco-capability-discovery-${{ github.run_id }}
+          path: artifacts/capability_discovery_report.json
+          if-no-files-found: warn
+          retention-days: 30

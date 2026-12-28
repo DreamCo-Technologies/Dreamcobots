@@ -126,7 +126,7 @@ def build_public_map() -> dict[str, Any]:
             "name": "DreamCo-Technologies/Dreamcobots",
             "default_branch": "main",
             "public_site_source": "website/",
-            "deployment": "GitHub Pages",
+            "deployment": "not_deployed",
         },
         "summary": {
             "registered_bots": int(registry_summary.get("profiles", 0)),
@@ -156,7 +156,7 @@ def build_public_map() -> dict[str, Any]:
             system_status(
                 "ready",
                 "Public website",
-                "Static Buddy, Studio, dashboard, division, and catalog pages pass deployment preflight.",
+                "Static Buddy, Studio, dashboard, division, and catalog assets pass repository preflight; deployment remains disabled.",
                 "website/",
             ),
             system_status(
@@ -279,6 +279,35 @@ def resolve_reference(source: Path, raw: str) -> tuple[Path | None, str]:
     return target.resolve(), split.fragment
 
 
+def is_archival_inventory_snapshot(relative: str) -> bool:
+    """Return True only for dated, generated repository inventory snapshots.
+
+    These files are historical source metadata, not public-facing product branding.
+    Keep the exception narrow so ordinary reports and source files remain scanned.
+    """
+    return bool(re.fullmatch(r"reports/repository-markdown-inventory-\d{4}-\d{2}-\d{2}\.json", relative))
+
+def is_archival_repository_reconciliation_snapshot(relative: str) -> bool:
+    """Return True only for dated, calendar-valid internal reconciliation snapshots.
+
+    These snapshots preserve historical branch names and repository metadata;
+    they are not public product copy or assets deployed from website/.
+    """
+    if not re.fullmatch(
+        r"reports/reconciliation/repository-reconciliation-\d{4}-\d{2}-\d{2}\.json",
+        relative,
+    ):
+        return False
+    date_text = relative.removeprefix(
+        "reports/reconciliation/repository-reconciliation-"
+    ).removesuffix(".json")
+    try:
+        datetime.strptime(date_text, "%Y-%m-%d")
+    except ValueError:
+        return False
+    return True
+
+
 def validate_site() -> dict[str, Any]:
     errors: list[str] = []
     warnings: list[str] = []
@@ -344,6 +373,10 @@ def validate_site() -> dict[str, Any]:
         WEBSITE / "service-worker.js",
         WEBSITE / "styles.css",
         WEBSITE / "system-map.html",
+        WEBSITE / "master-build.html",
+        WEBSITE / "master-build.css",
+        WEBSITE / "master-build.js",
+        WEBSITE / "data" / "master-directive-status.json",
         WEBSITE / "data" / "buddy-site-status.json",
         WEBSITE / "data" / "buddy-routing-index.js",
         WEBSITE / "data" / "dreamco-search-index.js",
@@ -358,6 +391,7 @@ def validate_site() -> dict[str, Any]:
         WEBSITE / "data" / "buddy-fleet-quality-program.js",
         WEBSITE / "data" / "buddy-capability-certifications.js",
         WEBSITE / "data" / "buddy-connection-catalog.json",
+        WEBSITE / "data" / "buddy-learning-os-connections.json",
         WEBSITE / "data" / "buddy-specialized-hubs.js",
         WEBSITE / "data" / "bot-calculators.json",
         WEBSITE / "data" / "buddy-distribution-catalog.json",
@@ -618,6 +652,22 @@ def validate_site() -> dict[str, Any]:
         if not path.is_file() or any(part in skipped_roots for part in path.relative_to(ROOT).parts):
             continue
         relative = path.relative_to(ROOT).as_posix()
+        # Source catalogs preserve factual upstream repository names and URLs; they are not public-site branding.
+        if relative == "docs/FREECODECAMP_REPOSITORY_INVENTORY_2026-11-24.json":
+            continue
+        # Historical pull-request inventory is archival metadata, not public-site branding.
+        if relative.startswith("docs/engineering/pr-inventory-snapshots/"):
+            continue
+        # Dated full-repository inventory snapshots preserve factual source names for audit.
+        if is_archival_inventory_snapshot(relative):
+            continue
+        # Internal reconciliation snapshots retain historical repository/branch names.
+        if is_archival_repository_reconciliation_snapshot(relative):
+            continue
+        # The dated repository problem catalog is an internal audit snapshot; its issue titles
+        # must remain historically accurate and are not copied into public-site branding.
+        if relative == "docs/REPOSITORY_PROBLEM_CATALOG_2026-12-09.md":
+            continue
         if LEGACY_PROVIDER_NAME.search(relative):
             branding_hits.append(relative)
             continue

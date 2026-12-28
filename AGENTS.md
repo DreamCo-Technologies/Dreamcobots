@@ -2,6 +2,24 @@
 
 These instructions apply to coding agents working anywhere in this repository unless a nearer `AGENTS.md` overrides them.
 
+## Mandatory production-readiness contract
+
+Before any implementation or readiness claim, read `docs/PRODUCTION_READY_DEFINITION_AND_CONTRIBUTOR_CONTRACT.md`. It defines the scope-specific readiness states, the HQ UI and 65-division/four-bot curriculum milestone, the shared G0–G6 ladder, CI expectations, and explicit non-claims for datasets, model weights and continuous training.
+
+- Treat the canonical registry and approved taxonomy crosswalk as the authority. The current 55-domain-route versus 65-MasterBot-lane distinction must be reconciled by its owner; do not silently relabel or fabricate 65 division records.
+- For the requested curriculum milestone, validate 65 approved division records, four canonical bot assignments per division, and goals/course Markdown for every division and bot (260 assignments total).
+- Follow APR-020: 120 independent full-weight models (65 MasterBots plus 55 domain-specialist models), exactly 45,038,208 measured trainable parameters each. Domain-to-MasterBot mappings never merge model identities, weights, tokenizers, datasets, optimizer state, checkpoints, run IDs, or evaluation lineage. Never substitute a shared backbone or adapter-only model; see `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`.
+- Map existing goals into G0–G6 without discarding domain outcomes: G0 orientation/prerequisites; G1 foundations; G2 guided practice; G3 independent execution; G4 integrated projects; G5 specialization/optimization; G6 mastery/teach-back/independent assessment.
+- Never describe docs, curriculum, generated catalogs, mocks, plans, or green static CI as proof of real datasets, trained weights, continuous training, model mastery, live integrations, or deployed services.
+- Use precise lifecycle labels: Planned, Documented, Implemented, Repository-tested, Sandbox-tested, Integration-tested, Live-verified, Production-ready. State the exact scope and evidence.
+
+
+## Documentation discovery
+
+- Start broad documentation discovery at `docs/knowledge/README.md` and `docs/MARKDOWN_CATEGORY_INDEX.md`.
+- Use `docs/KNOWLEDGE_CATALOG.json` and the generated `config/generated/markdown_documentation_search.json` for path/title/category lookup; open the original Markdown before acting.
+- Keep documentation, plans, generated reports, implementation evidence, and production readiness as separate states. A search result is not proof that a capability exists or works.
+
 ## Evidence-first debugging
 
 1. When a GitHub Actions check is failing, inspect the Actions run/job logs and available artifacts before changing code.
@@ -41,3 +59,17 @@ Keep external network access, paid services, real outreach, publishing, account 
 ## Agent handoff
 
 For CI/debugging tasks, use the repository custom agent `.github/agents/buddy-debugger.agent.md` when available. Preserve the failing command, root cause, focused fix, verification evidence, and residual risk in the task/PR summary.
+
+- Model-factory and Bootcamp changes must target 120 independently trained models: 65 MasterBots plus all 55 domain profiles, each with exactly 45,038,208 measured trainable parameters. Do not treat domain profiles as routing-only labels or merge same-name domain and MasterBot models. See `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`.
+
+
+## Standardized vibe-coding and reverse-engineering contract
+
+- This repository is the Python member of the C/Rust/Swift/Python engineering arena. Keep its native Python toolchain; do not replace the repository's broader governed verification.
+- Standard commands: `make build`, `make lint`, `make test`, and `make re`.
+- `make build` runs the existing compile check. `make test` runs the existing `test-all` contract; preserve its component targets and all repository-specific verification.
+- `make lint` applies Ruff to the maintained `reverse_engineer/` package. Expand scope only after the wider repository has an explicit, verified Ruff baseline.
+- `make re` statically parses and compiles source files under `reverse_engineer/` without importing or executing them, then writes AST, bytecode-disassembly, and SHA-256 manifest evidence under `build/re/`.
+- Inspect source, AST, bytecode, and locally generated artifacts only. Never execute untrusted bytecode or unknown binaries.
+- Never commit, promote, or claim readiness until the relevant build, lint, test, and inspection checks pass on the exact proposed commit.
+- Do not weaken tests, suppress diagnostics, use `|| true`, or represent missing tools/artifacts as successful checks.

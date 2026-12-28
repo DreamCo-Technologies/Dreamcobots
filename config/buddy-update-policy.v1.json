@@ -1,0 +1,63 @@
+{
+  "schema": "dreamco.buddy_update_policy.v1",
+  "version": "1.0.0",
+  "status": "CONTRACT_DEFINED_RUNTIME_INTEGRATION_REQUIRED",
+  "principles": {
+    "updates_available_without_data_sharing": true,
+    "private_user_data_never_required_for_updates": true,
+    "offline_core_must_remain_operational": true,
+    "no_unverified_update_installation": true,
+    "no_silent_major_version_migration": true
+  },
+  "channels": ["stable", "security", "beta"],
+  "default_channel": "stable",
+  "check_policy": {
+    "check_on_startup_when_online": true,
+    "background_check_interval_hours": 24,
+    "respect_metered_connections": true,
+    "bounded_retry_with_backoff": true,
+    "offline_behavior": "show_last_verified_manifest_and_queue_check_for_reconnect",
+    "manual_signed_bundle_import": true,
+    "local_lan_mirror_supported": true
+  },
+  "manifest_requirements": {
+    "schema": "schemas/buddy-update-manifest.schema.json",
+    "signature_algorithm": "Ed25519",
+    "trusted_keys_pinned_in_installed_client": true,
+    "verify_signature_before_package_download": true,
+    "verify_sha256_and_size_before_install": true,
+    "bind_package_to_component_version_platform_and_channel": true,
+    "reject_downgrade_except_explicit_rollback": true,
+    "reject_expired_or_revoked_signing_keys": true
+  },
+  "installation": {
+    "stage_before_activation": true,
+    "verify_dependencies_and_compatibility": true,
+    "run_post_install_smoke_tests": true,
+    "atomic_activation": true,
+    "retain_last_known_good_version": true,
+    "automatic_rollback_on_health_check_failure": true,
+    "major_updates_require_user_confirmation": true,
+    "automatic_security_updates_require_separate_user_opt_in": true,
+    "never_apply_updates_while_user_data_migration_is_unrecoverable": true
+  },
+  "user_controls": [
+    "view_update_history", "choose_channel", "pause_non_security_updates",
+    "choose_automatic_security_updates", "install_now", "schedule_install",
+    "rollback", "import_offline_bundle", "select_local_update_mirror"
+  ],
+  "update_scope": [
+    "buddy_core", "security_advisories", "models", "capabilities",
+    "extensions", "curricula", "device_runtimes"
+  ],
+  "release_safety": {
+    "require_ci_on_exact_release_commit": true,
+    "require_signed_release_attestation": true,
+    "require_sbom_and_dependency_provenance": true,
+    "require_rollback_artifact": true,
+    "require_migration_compatibility_declaration": true,
+    "separate_user_data_from_application_packages": true,
+    "never_upload_user_data_as_update_telemetry": true
+  },
+  "truth_boundary": "This policy is not an implemented client updater. Runtime manifest verification, transport, installation, rollback, device integration, and end-to-end evidence are required before updates can be called production-ready."
+}

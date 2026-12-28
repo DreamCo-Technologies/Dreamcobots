@@ -14,7 +14,20 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 SKIPPED_ROOTS = {".git", ".vercel", "__pycache__", "dist", "logs", "node_modules", "reports"}
 DEPENDENCY_SECTIONS = ("dependencies", "devDependencies", "optionalDependencies")
-PYTHON_REQUIREMENT_FILES = ("requirements.txt", "requirements-dev.txt", "requirements-tools.txt")
+PYTHON_REQUIREMENT_FILES = (
+    "requirements.txt",
+    "requirements-dev.txt",
+    "requirements-tools.txt",
+    "requirements-buddy-learning.txt",
+    "requirements-buddy-os.txt",
+    "requirements-media.txt",
+    "requirements-hf-learning.txt",
+    "requirements-buddy-os.txt",
+    "requirements-vibe-studio.txt",
+    "huggingface/dreamco-router/requirements.txt",
+    "study_packs/career_pathways/requirements.txt",
+)
+IMPORT_ALIASES = {"pillow": {"pil"}, "chatterbox_tts": {"chatterbox"}, "pyyaml": {"yaml"}}
 
 
 def read_object(path: Path) -> dict[str, Any]:
@@ -35,6 +48,12 @@ def python_files() -> list[Path]:
 def local_python_roots() -> set[str]:
     roots = {path.stem for path in ROOT.glob("*.py")}
     roots.update(path.name for path in ROOT.iterdir() if path.is_dir() and not path.name.startswith("."))
+    roots.update(path.stem for path in python_files())
+    for marker in ROOT.rglob("__init__.py"):
+        relative = marker.parent.relative_to(ROOT)
+        if any(part in SKIPPED_ROOTS for part in relative.parts):
+            continue
+        roots.add(marker.parent.name)
     return roots
 
 
@@ -48,11 +67,39 @@ def scan_python_imports(files: list[Path]) -> tuple[set[str], list[str]]:
         except SyntaxError as error:
             syntax_errors.append(f"{relative}:{error.lineno}: {error.msg}")
             continue
+        optional_imports: set[str] = set()
+        file_imports: set[str] = set()
         for node in ast.walk(tree):
+            if isinstance(node, ast.Try):
+                handles_optional_import = any(
+                    (
+                        handler.type is None
+                        or (
+                            isinstance(handler.type, ast.Name)
+                            and handler.type.id in {"ImportError", "ModuleNotFoundError"}
+                        )
+                        or (
+                            isinstance(handler.type, ast.Tuple)
+                            and any(
+                                isinstance(element, ast.Name)
+                                and element.id in {"ImportError", "ModuleNotFoundError"}
+                                for element in handler.type.elts
+                            )
+                        )
+                    )
+                    for handler in node.handlers
+                )
+                if handles_optional_import:
+                    for body_node in ast.walk(node):
+                        if isinstance(body_node, ast.Import):
+                            optional_imports.update(alias.name.split(".")[0] for alias in body_node.names)
+                        elif isinstance(body_node, ast.ImportFrom) and body_node.level == 0 and body_node.module:
+                            optional_imports.add(body_node.module.split(".")[0])
             if isinstance(node, ast.Import):
-                imports.update(alias.name.split(".")[0] for alias in node.names)
+                file_imports.update(alias.name.split(".")[0] for alias in node.names)
             elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
-                imports.add(node.module.split(".")[0])
+                file_imports.add(node.module.split(".")[0])
+        imports.update(file_imports - optional_imports)
     return imports, syntax_errors
 
 
@@ -63,13 +110,16 @@ def standard_library_roots() -> set[str]:
     stdlib_path = Path(sysconfig.get_path("stdlib"))
     if not stdlib_path.is_dir():
         return roots
-    for path in stdlib_path.iterdir():
-        if path.name in {"__pycache__", "site-packages"}:
+    for directory in (stdlib_path, stdlib_path / "lib-dynload"):
+        if not directory.is_dir():
             continue
-        if path.is_file() and path.suffix in {".py", ".so"}:
-            roots.add(path.stem.split(".")[0])
-        elif path.is_dir() and (path / "__init__.py").exists():
-            roots.add(path.name)
+        for path in directory.iterdir():
+            if path.name in {"__pycache__", "site-packages", "lib-dynload"}:
+                continue
+            if path.is_file() and path.suffix in {".py", ".so"}:
+                roots.add(path.stem.split(".")[0])
+            elif path.is_dir() and (path / "__init__.py").exists():
+                roots.add(path.name)
     return roots
 
 
@@ -91,6 +141,7 @@ def declared_python_roots() -> tuple[set[str], list[str]]:
             root = package.strip().replace("-", "_").lower()
             if root:
                 declared.add(root)
+                declared.update(IMPORT_ALIASES.get(root, ()))
     return declared, manifests
 
 

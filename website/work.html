@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tasks | Buddy</title>
+  <meta name="theme-color" content="#101218" />
+  <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="buddy.css?v=29" />
+  <link rel="stylesheet" href="desks.css" />
+  <link rel="stylesheet" href="desks-chat.css" />
+</head>
+<body class="buddy-home buddy-simple-home">
+  <div id="desk-header"></div>
+  <main class="desk-page">
+    <p class="desk-kicker">Any job Buddy can actually run</p>
+    <h1>Tasks: device, internet, API, MCP</h1>
+    <p class="desk-note">Buddy can work while you watch, with the screen off, or either — your choice. The device must stay powered and this tab must stay alive. A closed laptop is not a worker. Teacher API is blocked here (no keys on Pages). Hub search is live. GitHub uses cached JSON.</p>
+    
+<div class="desk-stats">
+  <div class="desk-stat"><strong id="stat-queue">0</strong><span>Open</span></div>
+  <div class="desk-stat"><strong id="stat-done">0</strong><span>Done</span></div>
+  <div class="desk-stat"><strong id="stat-tools">0</strong><span>Live tools</span></div>
+</div>
+<p class="desk-status watch" id="mode-now">Watch this tab</p>
+<div class="desk-actions">
+  <button type="button" data-mode="watch">Watch</button>
+  <button type="button" data-mode="off">Screen off</button>
+  <button type="button" data-mode="either">Either</button>
+  <button type="button" id="task-notify">Allow notify</button>
+  <button type="button" id="task-wake">Hold Wake Lock</button>
+</div>
+<p><label for="task-text">Task</label><textarea id="task-text" placeholder="Study squad on Hugging Face and pin the license"></textarea></p>
+<div class="desk-actions"><button type="button" class="primary" id="task-go">Queue and run</button></div>
+<div class="desk-actions" id="task-templates"></div>
+<div id="task-list"></div>
+<h2>MCP tools Buddy has now</h2>
+<div class="desk-grid" id="mcp-list"></div>
+<pre class="desk-pre" id="task-log"></pre>
+
+  </main>
+  <script src="chat-data.js"></script>
+  <script src="desk-chrome.js"></script>
+  <script src="tasks.js"></script>
+</body>
+</html>

@@ -2,31 +2,200 @@
   "schema": "dreamco.change_impact_test_policy.v2",
   "version": "2.0.0",
   "mission": "Ensure changed executable code cannot be labeled release-ready solely because unrelated, deleted, or skipped tests exist.",
-  "executable_extensions": [".py", ".ts", ".tsx", ".js", ".mjs", ".cjs"],
-  "test_paths": ["tests/"],
-  "high_risk_path_keywords": ["stripe", "payment", "billing", "auth", "security", "secret", "privacy", "webhook", "migration", "schema", "database", "deploy", "release", "permission", "tenant", "delete"],
+  "executable_extensions": [
+    ".py",
+    ".ts",
+    ".tsx",
+    ".js",
+    ".mjs",
+    ".cjs"
+  ],
+  "test_paths": [
+    "tests/",
+    "buddy/learning/continuous_learning_controller_test.py",
+    "buddy/learning/registered_runner_test.py",
+    "buddy/learning/workflow_benchmark_readiness_test.py",
+    "media_studio/tests/",
+    "stages/08_media_studio/tests/",
+    "buddy/bootcamp/live_learning_bridge_test.py",
+    "tests/test_canonical_120_division_catalog.py",
+    "tests/test_native_local_scratch_trainer.py",
+    "tests/test_120_target_training_recipes.py"
+  ],
+  "high_risk_path_keywords": [
+    "stripe",
+    "payment",
+    "billing",
+    "auth",
+    "security",
+    "secret",
+    "privacy",
+    "webhook",
+    "migration",
+    "schema",
+    "database",
+    "deploy",
+    "release",
+    "permission",
+    "tenant",
+    "delete",
+    "consent",
+    "identity"
+  ],
   "high_risk_test_aliases": {
-    "stripe": ["stripe", "payment", "revenue", "billing"],
-    "payment": ["payment", "stripe", "billing", "revenue"],
-    "billing": ["billing", "payment", "stripe", "revenue"],
-    "auth": ["auth", "permission", "security", "session", "login"],
-    "security": ["security", "auth", "permission", "secret"],
-    "secret": ["secret", "security", "credential", "connection"],
-    "privacy": ["privacy", "data", "permission"],
-    "webhook": ["webhook", "stripe", "integration"],
-    "migration": ["migration", "schema", "database"],
-    "schema": ["schema", "database", "contract"],
-    "database": ["database", "schema", "storage", "migration"],
-    "deploy": ["deploy", "runtime", "build", "smoke"],
-    "release": ["release", "deploy", "build", "trust"],
-    "permission": ["permission", "auth", "security"],
-    "tenant": ["tenant", "isolation", "auth", "security"],
-    "delete": ["delete", "data", "storage", "permission"]
+    "stripe": [
+      "stripe",
+      "payment",
+      "revenue",
+      "billing"
+    ],
+    "payment": [
+      "payment",
+      "stripe",
+      "billing",
+      "revenue"
+    ],
+    "billing": [
+      "billing",
+      "payment",
+      "stripe",
+      "revenue"
+    ],
+    "auth": [
+      "auth",
+      "permission",
+      "security",
+      "session",
+      "login",
+      "conversation-owner-isolation"
+    ],
+    "security": [
+      "security",
+      "auth",
+      "permission",
+      "secret",
+      "conversation-owner-isolation"
+    ],
+    "secret": [
+      "secret",
+      "security",
+      "credential",
+      "connection"
+    ],
+    "privacy": [
+      "privacy",
+      "data",
+      "permission",
+      "conversation-owner-isolation"
+    ],
+    "webhook": [
+      "webhook",
+      "stripe",
+      "integration"
+    ],
+    "migration": [
+      "migration",
+      "schema",
+      "database",
+      "conversation-owner-isolation"
+    ],
+    "schema": [
+      "schema",
+      "database",
+      "contract",
+      "conversation-owner-isolation"
+    ],
+    "database": [
+      "database",
+      "schema",
+      "storage",
+      "migration",
+      "conversation-owner-isolation"
+    ],
+    "deploy": [
+      "deploy",
+      "runtime",
+      "build",
+      "smoke"
+    ],
+    "release": [
+      "release",
+      "deploy",
+      "build",
+      "trust"
+    ],
+    "permission": [
+      "permission",
+      "auth",
+      "security"
+    ],
+    "tenant": [
+      "tenant",
+      "isolation",
+      "auth",
+      "security",
+      "conversation-owner-isolation"
+    ],
+    "delete": [
+      "delete",
+      "data",
+      "storage",
+      "permission"
+    ],
+    "consent": [
+      "consent",
+      "permission",
+      "privacy",
+      "vault"
+    ],
+    "identity": [
+      "identity",
+      "biometric",
+      "consent",
+      "privacy",
+      "conversation-owner-isolation"
+    ]
   },
-  "skip_markers": [".skip(", ".skip(", "skipTest(", "@unittest.skip", "pytest.mark.skip", "test.skip(", "describe.skip(", "it.skip("],
-  "shared_core_prefixes": ["server/", "shared/", "tools/", "script/"],
-  "generic_source_tokens": ["index", "server", "shared", "client", "tools", "script", "build", "run", "generate", "main", "app"],
+  "skip_markers": [
+    ".skip(",
+    "skipTest(",
+    "@unittest.skip",
+    "pytest.mark.skip",
+    "test.skip(",
+    "describe.skip(",
+    "it.skip("
+  ],
+  "shared_core_prefixes": [
+    "server/",
+    "shared/",
+    "tools/",
+    "script/"
+  ],
+  "generic_source_tokens": [
+    "index",
+    "server",
+    "shared",
+    "client",
+    "tools",
+    "script",
+    "build",
+    "run",
+    "generate",
+    "main",
+    "app"
+  ],
   "focused_test_mappings": [
+    {
+      "sources": [
+        "buddy/bootcamp/professional_training.py",
+        "tools/generate_professional_bootcamp.py",
+        "website/professional-bootcamp.js"
+      ],
+      "tests": [
+        "tests/professional-bootcamp-page.test.mjs",
+        "tests/test_professional_training.py"
+      ]
+    },
     {
       "sources": [
         "client/src/components/AppShell.tsx",
@@ -38,26 +207,870 @@
         "client/src/pages/ConversationPage.tsx",
         "client/src/pages/SandboxPage.tsx"
       ],
-      "tests": ["tests/ui-library-compatibility.test.mjs"]
+      "tests": [
+        "tests/practice-page.test.mjs",
+        "tests/ui-library-compatibility.test.mjs"
+      ]
     },
     {
-      "sources": ["client/src/pages/ActionsPage.tsx", "website/nav.js"],
-      "tests": ["tests/actions-page.test.mjs"]
+      "sources": [
+        "website/nav.js",
+        "website/desk-chrome.js"
+      ],
+      "tests": [
+        "tests/actions-page.test.mjs",
+        "tests/capability-workbench.test.mjs",
+        "tests/professional-bootcamp-page.test.mjs",
+        "tests/repository-workbench.browser.cjs",
+        "tests/shared-repository-controls.test.mjs"
+      ]
     },
     {
-      "sources": ["website/connections.js"],
-      "tests": ["tests/connection-secret-intake-page.test.mjs", "tests/resource-onboarding-page.test.mjs"]
+      "sources": [
+        "website/buddy-command-center.js"
+      ],
+      "tests": [
+        "tests/buddy-model-auth-notice.test.mjs",
+        "tests/command-center-page.test.mjs",
+        "tests/repository-workbench.browser.cjs"
+      ]
+    },
+    {
+      "sources": [
+        "website/connections.js"
+      ],
+      "tests": [
+        "tests/connection-secret-intake-page.test.mjs",
+        "tests/resource-onboarding-page.test.mjs"
+      ]
+    },
+    {
+      "sources": [
+        "website/service-worker.js"
+      ],
+      "tests": [
+        "tests/master-directive-nav-buddy-public-site.test.mjs"
+      ]
+    },
+    {
+      "sources": [
+        "client/src/main.tsx"
+      ],
+      "tests": [
+        "tests/test_buddy_benchmark_runner_main_postcss_vite_audit_actions_health_optional.py"
+      ]
+    },
+    {
+      "sources": [
+        "buddy_os/intelligence/planner_arbitration.py",
+        "buddy_os/intelligence/prediction_error.py"
+      ],
+      "tests": [
+        "tests/test_decision_planning.py"
+      ]
+    },
+    {
+      "sources": [
+        "server/bot-seed-registry.ts",
+        "server/seed-bots.ts",
+        "server/seed-github-bots.ts",
+        "server/seed-codelabs.ts"
+      ],
+      "tests": [
+        "tests/bot-fleet-catalog.test.ts",
+        "tests/bot-seed-registry.test.ts"
+      ]
+    },
+    {
+      "sources": [
+        "website/sign-in.js"
+      ],
+      "tests": [
+        "tests/oauth-login-policy.test.mjs"
+      ]
+    },
+    {
+      "sources": [
+        "client/src/pages/SettingsPage.tsx",
+        "website/studio.js"
+      ],
+      "tests": [
+        "tests/practice-page.test.mjs"
+      ]
+    },
+    {
+      "sources": [
+        "website/resource-connection-center.js"
+      ],
+      "tests": [
+        "tests/resource-connection-center.test.mjs"
+      ]
+    },
+    {
+      "sources": [
+        "website/bots.js",
+        "website/divisions.js"
+      ],
+      "tests": [
+        "tests/specialist-prospectus-page.test.mjs"
+      ]
+    },
+    {
+      "sources": [
+        "website/success.js",
+        "website/data/buddy-success-program.js"
+      ],
+      "tests": [
+        "tests/buddy-success-page.test.mjs"
+      ]
+    },
+    {
+      "sources": [
+        "tools/generate_dreamco_search_index.ts",
+        "website/data/dreamco-search-index.js"
+      ],
+      "tests": [
+        "tests/dreamco-search.test.ts"
+      ]
+    },
+    {
+      "sources": [
+        "website/models.js"
+      ],
+      "tests": [
+        "tests/models-demand-page.test.mjs"
+      ]
+    },
+    {
+      "sources": [
+        "website/system-map.js",
+        "tools/generate_command_center_data.py",
+        "tools/connect_repository_pages.py"
+      ],
+      "tests": [
+        "tests/system-map-organization-page.test.mjs",
+        "tests/test_command_center_data.py",
+        "tests/test_repository_browser.py"
+      ]
+    },
+    {
+      "sources": [
+        "website/page-actions.js"
+      ],
+      "tests": [
+        "tests/page-actions-all-pages.test.mjs"
+      ]
+    },
+    {
+      "sources": [
+        "website/repositories.js",
+        "website/project-conversations.js",
+        "website/buddy-model-lab.js",
+        "website/buddy-model-worker.js",
+        "tools/generate_connection_indexes.py"
+      ],
+      "tests": [
+        "tests/connected-product.browser.cjs",
+        "tests/test_connected_product.py"
+      ]
+    },
+    {
+      "sources": [
+        "server/seed-supplemental-bots.ts",
+        "tools/generate_bot_fleet_catalog.ts"
+      ],
+      "tests": [
+        "tests/fleet-runtime.test.ts",
+        "tests/supplemental-fleet.test.ts",
+        "tests/test_full_system_certification_workflow_order.py"
+      ]
+    },
+    {
+      "sources": [
+        "tools/compile_md_bots.py"
+      ],
+      "tests": [
+        "tests/test_compile_md_bots.py"
+      ]
+    },
+    {
+      "sources": [
+        "tools/audit_all_bots_categories_and_agents.py"
+      ],
+      "tests": [
+        "tests/test_bot_accounting_placement.py"
+      ]
+    },
+    {
+      "sources": [
+        "buddy/builder/division_audit.py",
+        "buddy/builder/division_gaps.py",
+        "buddy/builder/division_resources.py",
+        "buddy/builder/model_selection.py",
+        "buddy/builder/promotion_gate.py"
+      ],
+      "tests": [
+        "tests/test_buddy_os_evidence_gate.py"
+      ],
+      "reason": "Buddy OS evidence gate fail-closed contracts"
+    },
+    {
+      "sources": [
+        "buddy/capabilities/__init__.py"
+      ],
+      "tests": [
+        "tests/test_observed_capability_runtime.py"
+      ]
+    },
+    {
+      "sources": [
+        "tools/build_pages_connection_index.py"
+      ],
+      "tests": [
+        "tests/test_build_pages_connection_index.py"
+      ]
+    },
+    {
+      "sources": [
+        "website/repository-actions.js",
+        "website/step-models.js"
+      ],
+      "tests": [
+        "tests/capability-workbench.test.mjs"
+      ]
+    },
+    {
+      "sources": [
+        "tools/generate_github_control_tower.py"
+      ],
+      "tests": [
+        "tests/test_github_control_tower.py"
+      ]
+    },
+    {
+      "sources": [
+        "website/control-tower.js"
+      ],
+      "tests": [
+        "tests/master-directive-nav-buddy-public-site.test.mjs"
+      ]
+    },
+    {
+      "sources": [
+        "tools/audit_change_test_coverage.py"
+      ],
+      "tests": [
+        "tests/test_change_impact_test_policy.py"
+      ]
+    },
+    {
+      "sources": [
+        "tools/build_buddy_revenue_playbook_queue.py"
+      ],
+      "tests": [
+        "tests/test_buddy_revenue_playbook_queue.py"
+      ],
+      "reason": "Revenue playbook queue and missing-capstone authoring backlog"
+    },
+    {
+      "sources": [
+        "buddy/bootcamp/biomed_study_engine.py",
+        "buddy/bootcamp/biomed_alignment.py"
+      ],
+      "tests": [
+        "tests/test_biomed_alignment.py",
+        "tests/test_biomed_study_engine.py"
+      ],
+      "reason": "Biomedical sequence provenance, rights, and reference-baseline validation"
+    },
+    {
+      "sources": [
+        "scripts/run_ip_audit.py"
+      ],
+      "tests": [
+        "tests/test_run_ip_audit.py"
+      ],
+      "reason": "Offline clean-room audit of authored curriculum and metadata"
+    },
+    {
+      "sources": [
+        "buddy/datasets/transformers_runner.py"
+      ],
+      "tests": [
+        "tests/test_buddy_dataset_hub_runtime.py",
+        "tests/test_buddy_training_job_evidence.py"
+      ],
+      "reason": "Full-weight training worker contract and manifest validation"
+    },
+    {
+      "sources": [
+        "tools/audit_bootcamp_division_masterbot_coverage.py",
+        "config/buddy-25m-cpu-llm-course.json"
+      ],
+      "tests": [
+        "tests/test_bootcamp_division_masterbot_coverage.py",
+        "tests/test_buddy_25m_cpu_llm_course.py"
+      ],
+      "reason": "Verify owner-approved crosswalks while keeping runtime and mastery claims gated"
+    },
+    {
+      "sources": [
+        "tools/build_division_huggingface_taxonomy_map.py"
+      ],
+      "tests": [
+        "tests/test_buddy_bootcamp_curriculum.py",
+        "tests/test_division_huggingface_taxonomy_map.py"
+      ],
+      "reason": "Canonical MasterBot ownership and discovery-only Hugging Face taxonomy routing"
+    },
+    {
+      "sources": [
+        "tools/build_daily_lesson_plan.py"
+      ],
+      "tests": [
+        "tests/test_daily_lesson_plan.py"
+      ],
+      "reason": "Daily study planning across approved primary and collaborator domain mappings"
+    },
+    {
+      "sources": [
+        "tools/build_division_owner_review_queue.py"
+      ],
+      "tests": [
+        "tests/test_division_owner_review_queue.py"
+      ],
+      "reason": "Owner-approved and pending mapping queue generation"
+    },
+    {
+      "sources": [
+        "tools/dreamco_division_mastery_orchestrator.py"
+      ],
+      "tests": [
+        "tests/test_dreamco_division_mastery_orchestrator.py"
+      ],
+      "reason": "Evidence inventory and ownership/runtime gates for the 65 MasterBots and 55 domains"
+    },
+    {
+      "sources": [
+        "tools/build_division_resource_readiness_map.py"
+      ],
+      "tests": [
+        "tests/test_division_resource_readiness.py"
+      ],
+      "reason": "Canonical MasterBot/domain resource-readiness mapping"
+    },
+    {
+      "sources": [
+        "tools/sync_freecodecamp_learning_inventory.py"
+      ],
+      "tests": [
+        "tests/test_freecodecamp_learning_inventory.py"
+      ],
+      "reason": "FreeCodeCamp learning inventory synchronization and course-asset accounting"
+    },
+    {
+      "sources": [
+        "buddy/learning/course_track_registry.py",
+        "buddy/learning/runtime_bridge.py",
+        "config/buddy-course-track-registry.json",
+        "config/freecodecamp-division-routing-overrides.json",
+        "config/freecodecamp-division-category-profiles.json"
+      ],
+      "tests": [
+        "tests/test_buddy_course_track_registry.py",
+        "tests/test_buddy_learning_runtime_bridge.py",
+        "tests/test_freecodecamp_division_queues.py",
+        "tests/test_freecodecamp_specialist_routing.py"
+      ]
+    },
+    {
+      "sources": [
+        "website/data/buddy-routing-index.js",
+        "website/data/buddy-capability-certifications.js"
+      ],
+      "tests": [
+        "tests/bot-fleet-catalog.test.ts",
+        "tests/buddy-capability-certifications.test.mjs",
+        "tests/supplemental-fleet.test.ts"
+      ],
+      "reason": "Validate generated Buddy routing and capability indexes against canonical and supplemental fleet sources"
+    },
+    {
+      "sources": [
+        "tools/run_bot_fleet_e2e.ts"
+      ],
+      "tests": [
+        "tests/buddy-capability-certifications.test.mjs",
+        "tests/fleet-runtime.test.ts",
+        "tests/test_full_system_operational_certification.py"
+      ],
+      "reason": "Fleet E2E evidence generation ordering, write-only refresh semantics, and runtime certification contracts"
+    },
+    {
+      "sources": [
+        "tools/run_everything_now.py"
+      ],
+      "tests": [
+        "tests/test_run_everything_now.py"
+      ],
+      "reason": "Run Everything mode selection and certification prerequisite ordering"
+    },
+    {
+      "sources": [
+        "tools/build_freecodecamp_division_queues.py",
+        "config/review/freecodecamp-supplemental-domain-learning-approval.json"
+      ],
+      "tests": [
+        "tests/test_freecodecamp_division_queues.py"
+      ],
+      "reason": "Owner-approved FreeCodeCamp subject-learning routes for all 55 domain divisions; MasterBot ownership remains separately governed."
+    },
+    {
+      "sources": [
+        "tools/build_freecodecamp_study_guides.py",
+        "config/freecodecamp-detailed-video-study-guide.schema.json",
+        "config/authorized-transcripts/manifest.json"
+      ],
+      "tests": [
+        "tests/test_freecodecamp_study_guides.py"
+      ],
+      "reason": "Rights-gated FreeCodeCamp video study-guide completeness, original exercises, independent projects and capstone acceptance evidence."
+    },
+    {
+      "sources": [
+        ".github/workflows/buddy-fleet-health.yml"
+      ],
+      "tests": [
+        "tests/test_buddy_fleet_health_workflow.py"
+      ],
+      "reason": "Fleet health must refresh its deterministic E2E report before the strict generated-evidence check."
+    },
+    {
+      "sources": [
+        "tools/validate_checkpoint.py",
+        "tools/run_heldout_evaluation.py"
+      ],
+      "tests": [
+        "tests/test_heldout_evaluation.py"
+      ],
+      "reason": "Held-out evaluator provenance, candidate binding, dataset rights, and HMAC authentication"
+    },
+    {
+      "sources": [
+        "tools/build_500_model_prospectus_matrix.py"
+      ],
+      "tests": [
+        "tests/test_500_model_prospectus_matrix.py"
+      ],
+      "reason": "Verified-only model prospectus; prevent placeholder slot expansion"
+    },
+    {
+      "sources": [
+        "tools/plan_500_model_shards.py",
+        "config/verified-model-inventory.json",
+        ".github/workflows/benchmark_500_matrix.yml"
+      ],
+      "tests": [
+        "tests/test_500_model_prospectus_matrix.py",
+        "tests/test_500_model_shard_planner.py"
+      ],
+      "reason": "Fail-closed 10x50 sharded readiness planning and no model execution"
+    },
+    {
+      "sources": [
+        "stages/02_clean_room_synth/clean_room.py",
+        "stages/03_learning_engine/learning_engine.py",
+        "stages/04_division_matrix/division_matrix.py",
+        "stages/07_dashboard/dashboard.py"
+      ],
+      "tests": [
+        "tests/test_bootcamp_completion_stages.py"
+      ],
+      "reason": "DreamCo Bootcamp clean-room, learner evidence, canonical division matrix, and evidence-truth dashboard integration tests."
+    },
+    {
+      "sources": [
+        "server/route-params.ts"
+      ],
+      "tests": [
+        "tests/bot-seed-registry.test.ts",
+        "tests/buddy-expert-mode-page.test.mjs",
+        "tests/buddy-learning-lab-page.test.mjs",
+        "tests/communication-twin-storage-contract.test.mjs",
+        "tests/fleet-runtime.test.ts",
+        "tests/lead-engine-storage-contract.test.mjs",
+        "tests/oauth-login-policy.test.mjs",
+        "tests/route-params.test.ts",
+        "tests/supplemental-fleet.test.ts"
+      ],
+      "reason": "Lead Engine CRM routes, OAuth owner identity, same-origin writes, and Buddy readiness discovery."
+    },
+    {
+      "sources": [
+        "buddy/runtime/golden_division.py",
+        "tools/audit_golden_divisions.py",
+        "tools/bootstrap_golden_divisions.py",
+        "schemas/golden-division-capability.schema.json",
+        "schemas/golden-division-io-contract.schema.json",
+        ".github/workflows/golden-division-blueprint.yml"
+      ],
+      "tests": [
+        "tests/test_golden_division_blueprint.py",
+        "tests/test_golden_division_runtime.py"
+      ],
+      "reason": "Golden Division capability contracts, safe non-overwriting bootstrap, shared runtime receipts, and 65-lane audit."
+    },
+    {
+      "sources": [
+        "server/routes.ts",
+        "server/storage.ts",
+        "server/oauth-login.ts",
+        "server/index.ts",
+        "server/provider_integrations/chat/storage.ts",
+        "server/provider_integrations/chat/routes.ts",
+        "server/provider_integrations/audio/routes.ts",
+        "shared/schema.ts",
+        "shared/models/chat.ts",
+        "shared/routes.ts",
+        "client/src/hooks/use-conversations.ts",
+        "client/src/lib/conversation-auth.ts",
+        "client/src/lib/queryClient.ts",
+        "client/provider_integrations/audio/useVoiceStream.ts",
+        "server/provider_integrations/audio/client.ts"
+      ],
+      "tests": [
+        "tests/buddy-bot-seeding.test.ts",
+        "tests/buddy-expert-mode-page.test.mjs",
+        "tests/conversation-owner-isolation.integration.test.ts",
+        "tests/conversation-owner-isolation.test.mjs",
+        "tests/lead-engine-storage-contract.test.mjs"
+      ]
+    },
+    {
+      "sources": [
+        "server/seed-buddy-bot.ts"
+      ],
+      "tests": [
+        "tests/test_repository_browser.py"
+      ]
+    },
+    {
+      "sources": [
+        "buddy/fleet_runtime/routing.py"
+      ],
+      "tests": [
+        "tests/test_fleet_runtime_routing.py"
+      ],
+      "reason": "Fail-closed owner-approved routing and collaborator-only supplemental domain links"
+    },
+    {
+      "sources": [
+        "media_studio/core/model_runtime.py"
+      ],
+      "tests": [
+        "tests/test_media_studio_model_runtime.py"
+      ],
+      "reason": "Media Studio checkpoint loading and hash-verification runtime contract"
+    },
+    {
+      "sources": [
+        "config/dreamco-universal-division-mastery-contract.json"
+      ],
+      "tests": [
+        "tests/test_universal_division_mastery_contract.py"
+      ],
+      "reason": "Canonical 65-lane kit count remains separate from the 120 independent model-target inventory"
+    },
+    {
+      "sources": [
+        ".github/workflows/offline-bootcamp-ip-audit.yml"
+      ],
+      "tests": [
+        "tests/test_offline_bootcamp_ip_audit_workflow.py",
+        "tests/test_run_ip_audit.py"
+      ],
+      "reason": "Run full clean-room screening only when curriculum/reference inputs change; keep manual dispatch fail-closed"
+    },
+    {
+      "sources": [
+        "buddy/knowledge/capability_library.py",
+        "scripts/run_vc_vector_demo.py"
+      ],
+      "tests": [
+        "tests/test_arena_language_routing.py",
+        "tests/test_language_arena_competition.py"
+      ],
+      "reason": "Four-language arena routing evidence and VC-INDEX-001 vector benchmark contract"
+    },
+    {
+      "sources": [
+        "tools/fleet_runtime_audit.py",
+        ".github/workflows/fleet-runtime-truth.yml",
+        ".github/workflows/65-division-45m-recipe-contract.yml"
+      ],
+      "tests": [
+        "tests/buddy-model-auth-notice.test.mjs",
+        "tests/test_65_division_recipe_contract_workflow.py",
+        "tests/test_fleet_runtime_audit.py",
+        "tests/test_fleet_runtime_dependency_contract.py"
+      ],
+      "reason": "Fleet runtime test discovery, recipe-contract workflow dependencies, and Buddy Command Center gated model API authentication"
+    },
+    {
+      "sources": [
+        "tools/distill_resumable_test_failures.py"
+      ],
+      "tests": [
+        "tests/test_distill_resumable_test_failures.py"
+      ],
+      "reason": "Resumable test-failure distillation CLI import and artifact-root contract"
+    },
+    {
+      "sources": [
+        ".github/workflows/dreamco-daily-research-benchmark.yml",
+        "requirements-ci-tools.txt"
+      ],
+      "tests": [
+        "tests/test_dreamco_daily_research_benchmark_workflow.py"
+      ],
+      "reason": "Daily research benchmark workflow installs its declared Python CI tooling before Actions health audit"
+    },
+    {
+      "sources": [
+        "tools/build_ai_college_task_routing.py"
+      ],
+      "tests": [
+        "tests/test_build_ai_college_task_routing.py"
+      ],
+      "reason": "Canonical primary, collaborator, and unresolved domain mapping counts"
+    },
+    {
+      "sources": [
+        ".github/workflows/dreamco-division-curriculum.yml"
+      ],
+      "tests": [
+        "tests/test_build_ai_college_task_routing.py"
+      ],
+      "reason": "55-division curriculum workflow validates approved collaborator coverage without relabeling it unresolved"
+    },
+    {
+      "sources": [
+        "tools/generate_buddy_success_program.ts"
+      ],
+      "tests": [
+        "tests/generate_buddy_success_program.test.ts"
+      ],
+      "reason": "Generated resource inventory exclusions and deterministic Buddy Success output"
+    },
+    {
+      "sources": [
+        "scripts/arena_teacher_distill.py"
+      ],
+      "tests": [
+        "tests/test_arena_teacher_distill.py"
+      ]
+    },
+    {
+      "sources": [
+        "scripts/arena_teacher_task_factory.py"
+      ],
+      "tests": [
+        "tests/test_arena_teacher_task_factory.py"
+      ]
+    },
+    {
+      "sources": [
+        "config/division-model-training-policy.json",
+        "config/generated/masterbot-55-domain-crosswalk.json",
+        "config/review/division-owner-conversation-approval.json"
+      ],
+      "tests": [
+        "tests/test_division_model_registry.py"
+      ],
+      "reason": "Reconcile owner-approved 45 primary, ten collaborator-only, and 20 shared-platform mappings without fabricating primary owners."
+    },
+    {
+      "sources": [
+        "config/specialist-repository-registry.json",
+        "website/data/specialist-repository-registry.json"
+      ],
+      "tests": [
+        "tests/test_specialist_repository_registry.py"
+      ],
+      "reason": "Keep specialist PR merge counts, lifecycle claims, and public registry projection aligned with verified GitHub state."
+    },
+    {
+      "sources": [
+        "tools/smoke_production_runtime.py",
+        ".github/workflows/full-system-certification.yml"
+      ],
+      "tests": [
+        "tests/test_full_system_certification_workflow_order.py",
+        "tests/test_smoke_production_runtime.py"
+      ],
+      "reason": "Require production smoke verification of registered routes and live database health, with redacted startup diagnostics for failures."
+    },
+    {
+      "sources": [
+        "tools/generate_buddy_open_model_lab.py",
+        "config/buddy-open-model-coding-lab.json",
+        "config/buddy-model-router.json",
+        "config/model-hub-scan-targets.json",
+        "config/generated/buddy_open_model_coding_lab.json",
+        "website/data/buddy-open-model-coding-lab.js"
+      ],
+      "tests": [
+        "tests/test_amazon_ergo_catalog.py",
+        "tests/test_model_resource_catalog.py"
+      ],
+      "reason": "Validated open-model catalog, provider/router parity, metadata-only source controls, and generated JSON/public projection must remain synchronized."
+    },
+    {
+      "sources": [
+        "server/buddy-bot-seeding.ts"
+      ],
+      "tests": [
+        "tests/buddy-bot-seeding.test.ts",
+        "tests/bot-seed-registry.test.ts"
+      ],
+      "reason": "Buddy Bot startup seed must be idempotent under stale snapshots and concurrent inserts; duplicate slug conflicts are re-read and reconciled."
+    },
+    {
+      "sources": [
+        "tools/dreamco_production_readiness.py",
+        "governance/dreamco-requirement-evidence.json",
+        "governance/dreamco-always-on-policy.json"
+      ],
+      "tests": [
+        "tests/test_dreamco_production_readiness.py"
+      ],
+      "reason": "Production-gate evidence must bind successful GitHub checks to immutable artifact blobs at the recorded evidence revision, without circular same-commit ledger requirements."
+    },
+    {
+      "sources": [
+        "server/real-estate-buyer-storage.ts"
+      ],
+      "tests": [
+        "tests/conversation-owner-isolation.integration.test.ts"
+      ],
+      "reason": "Real-estate buyer buybox owner isolation and privacy-safe proof-reference validation."
+    },
+    {
+      "sources": [
+        "buddy/models/backend_probes.py"
+      ],
+      "tests": [
+        "tests/test_backend_probes.py"
+      ],
+      "reason": "Loopback-only model backend probes, bounded local HTTP behavior, and explicit no-remote-fallback guarantees."
+    },
+    {
+      "sources": [
+        "tools/build_buddy_public_site.py"
+      ],
+      "tests": [
+        "tests/test_master_preflight_repair.py",
+        "tests/test_buddy_public_site_preflight.py"
+      ],
+      "reason": "The public-site builder's dated internal reconciliation-snapshot exception and read-only CLI preflight are directly covered by boundary and command-level tests."
+    },
+    {
+      "sources": [
+        "tools/validate_governed_agent_contracts.py"
+      ],
+      "tests": [
+        "tests/test_governed_agent_contracts.py"
+      ],
+      "reason": "Field-path validation diagnostics are covered by the governed-agent contract schema regression tests."
+    },
+    {
+      "sources": [
+        "tools/build_live_user_testing_readiness.py"
+      ],
+      "tests": [
+        "tests/test_live_user_testing_readiness.py"
+      ],
+      "reason": "Separate internal sandbox readiness from live-user and production gates without weakening external-provider requirements."
+    },
+    {
+      "sources": [
+        "buddy_os/learning/app_workflow_analyzer.py"
+      ],
+      "tests": [
+        "tests/test_buddy_sovereignty_creator_consent.py"
+      ],
+      "reason": "Private workflow observer requires canonical Buddy private memory in production; isolated unit tests explicitly select the local in-memory test backend while verifying per-user opt-in and revocation."
+    },
+    {
+      "sources": [
+        "tools/build_canonical_120_division_catalog.py",
+        "config/model-fleet-120-registry.json",
+        "config/domain-55-training-registry.json"
+      ],
+      "tests": [
+        "tests/test_canonical_120_division_catalog.py",
+        "tests/test_120_target_training_recipes.py"
+      ],
+      "reason": "Fail-closed 120-target identity, full-weight training, isolated artifact, and approved crosswalk contract."
+    },
+    {
+      "sources": [
+        "tools/generate_120_target_training_recipes.py",
+        "stages/05_model_foundry/train_weights.py",
+        "config/generated/training-recipes-120.json",
+        ".github/workflows/120-target-native-training-recipes.yml",
+        ".github/workflows/dreamco-first-party-training-data.yml"
+      ],
+      "tests": [
+        "tests/test_120_target_training_recipes.py",
+        "tests/test_canonical_120_division_catalog.py"
+      ],
+      "reason": "The native training recipe bundle must cover all 120 independent targets, bind each target to its exact registry identity and planned artifact root, and remain non-executable until rights-cleared target data and a signed run ticket exist."
+    },
+    {
+      "sources": [
+        "stages/05_model_foundry/local_scratch_trainer.py",
+        "stages/05_model_foundry/local_byte_tokenizer.py"
+      ],
+      "tests": [
+        "tests/test_native_local_scratch_trainer.py",
+        "tests/test_120_target_training_recipes.py"
+      ],
+      "reason": "Native scratch execution must accept only the validated full-weight 45M recipe contract and division-owned tokenizer without shared trainable weights."
     }
   ],
   "evidence_rules": {
-    "normal": ["at least one relevant changed test file or focused verification mapping", "type/syntax check", "affected regression suite"],
-    "high": ["normal evidence", "domain-relevant changed test", "negative/error-path test", "security/privacy/permission review", "integration/contract evidence", "rollback or safe-revert evidence when applicable"],
-    "shared_core": ["dependent-system regression evidence", "broad repository verification"],
-    "anti_bypass": ["changed test files cannot be deleted as the only evidence", "new skip markers are blockers when executable behavior changes", "unrelated changed tests do not satisfy high-risk evidence"]
+    "normal": [
+      "at least one relevant changed test file or focused verification mapping",
+      "type/syntax check",
+      "affected regression suite"
+    ],
+    "high": [
+      "normal evidence",
+      "domain-relevant changed test",
+      "negative/error-path test",
+      "security/privacy/permission review",
+      "integration/contract evidence",
+      "rollback or safe-revert evidence when applicable"
+    ],
+    "shared_core": [
+      "dependent-system regression evidence",
+      "broad repository verification"
+    ],
+    "anti_bypass": [
+      "changed test files cannot be deleted as the only evidence",
+      "new skip markers are blockers when executable behavior changes",
+      "unrelated changed tests do not satisfy high-risk evidence"
+    ]
   },
   "exemptions": {
     "file": "config/change-impact-test-exemptions.json",
-    "required_fields": ["path", "reason", "owner", "expires"],
+    "required_fields": [
+      "path",
+      "reason",
+      "owner",
+      "expires"
+    ],
     "rule": "Exemptions are temporary, explicit, reviewable, and cannot be used for critical payment/auth/security/destructive behavior changes."
   },
   "release_blockers": [

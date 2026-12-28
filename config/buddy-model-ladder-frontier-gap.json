@@ -1,0 +1,185 @@
+{
+  "schema": "dreamco.model_ladder_and_frontier_gap.v1",
+  "purpose": "Evidence-backed progression from custom course to deployable specialist model; curriculum completion is not weight training or frontier capability.",
+  "ladder": [
+    {
+      "id": "L0_COURSE",
+      "label": "Custom course",
+      "evidence": [
+        "approved syllabus",
+        "sourced lessons",
+        "learning objectives",
+        "rights and provenance review"
+      ],
+      "weight_updates": false
+    },
+    {
+      "id": "L1_TINY_STUDENT",
+      "label": "Tiny student",
+      "methods": [
+        "LoRA SFT"
+      ],
+      "evidence": [
+        "signed training manifest",
+        "trainer preflight",
+        "checkpoint hash",
+        "held-out course exam"
+      ],
+      "weight_updates": "explicit authorized run"
+    },
+    {
+      "id": "L2_DISTILLED_STUDENT",
+      "label": "Distilled student",
+      "methods": [
+        "verified teacher demonstrations via SFT",
+        "preference optimization from lab-verified pairs"
+      ],
+      "evidence": [
+        "teacher-output rights",
+        "trajectory provenance",
+        "student-versus-teacher report",
+        "independent holdout"
+      ],
+      "weight_updates": "explicit authorized run"
+    },
+    {
+      "id": "L3_DIVISION_SPECIALIST",
+      "label": "Division specialist",
+      "methods": [
+        "division-specific adapter",
+        "optional continued pretraining",
+        "division tools and retrieval"
+      ],
+      "evidence": [
+        "owner-approved curriculum",
+        "domain benchmark",
+        "safety exam",
+        "regression suite"
+      ],
+      "weight_updates": "explicit authorized run"
+    },
+    {
+      "id": "L4_RELEASE_CANDIDATE",
+      "label": "Release candidate",
+      "evidence": [
+        "reproducible checkpoint",
+        "public benchmark",
+        "private holdout attestation",
+        "cost and latency",
+        "model card",
+        "rollback test"
+      ],
+      "weight_updates": false
+    },
+    {
+      "id": "L5_COMMERCIAL",
+      "label": "Commercial model",
+      "evidence": [
+        "rights and redistribution approvals",
+        "independent benchmark signoff",
+        "privacy and security signoff",
+        "support policy",
+        "human commercial approval"
+      ],
+      "weight_updates": false
+    }
+  ],
+  "gap_items": [
+    {
+      "id": "GAP_WEIGHT_FILE",
+      "label": "Trainable weight artifact",
+      "severity": "critical",
+      "evidence_required": [
+        "checkpoint_manifest.json",
+        "checkpoint_sha256"
+      ],
+      "owner": "Model Foundry"
+    },
+    {
+      "id": "GAP_SIGNED_DATA",
+      "label": "Rights-cleared signed dataset",
+      "severity": "critical",
+      "evidence_required": [
+        "signed_manifest",
+        "signature",
+        "policy_decision_id",
+        "commercial_use_permission"
+      ],
+      "owner": "Data Governance"
+    },
+    {
+      "id": "GAP_HIDDEN_EXAM",
+      "label": "Private holdout exam",
+      "severity": "critical",
+      "evidence_required": [
+        "holdout_manifest_hash",
+        "independent_evaluator_attestation",
+        "contamination_scan"
+      ],
+      "owner": "Evaluation"
+    },
+    {
+      "id": "GAP_LIVE_BENCHMARK",
+      "label": "Runtime benchmark",
+      "severity": "high",
+      "evidence_required": [
+        "benchmark_run_id",
+        "environment_manifest",
+        "latency_throughput_cost_metrics"
+      ],
+      "owner": "Runtime"
+    },
+    {
+      "id": "GAP_TEACHER_DELTA",
+      "label": "Teacher/student capability gap",
+      "severity": "high",
+      "evidence_required": [
+        "teacher_revision",
+        "teacher_output_rights",
+        "paired_task_report"
+      ],
+      "owner": "Distillation"
+    },
+    {
+      "id": "GAP_SAFETY",
+      "label": "Safety and security examination",
+      "severity": "critical",
+      "evidence_required": [
+        "prompt_injection_report",
+        "privacy_scan",
+        "domain_safety_report"
+      ],
+      "owner": "Safety"
+    },
+    {
+      "id": "GAP_RELEASE",
+      "label": "Release and rollback package",
+      "severity": "high",
+      "evidence_required": [
+        "model_card",
+        "deployment_manifest",
+        "rollback_test",
+        "support_policy"
+      ],
+      "owner": "Release"
+    },
+    {
+      "id": "GAP_COMMERCIAL",
+      "label": "Commercial rights and terms",
+      "severity": "critical",
+      "evidence_required": [
+        "base_model_distribution_rights",
+        "dataset_derivative_rights",
+        "contract_approval"
+      ],
+      "owner": "Legal and Commercial"
+    }
+  ],
+  "policy": {
+    "holdouts_never_enter_training": true,
+    "teacher_outputs_require_explicit_rights": true,
+    "public_reference_is_not_training_permission": true,
+    "no_frontier_parity_claim_without_independent_benchmarks": true,
+    "commercial_release_requires_human_approval": true
+  }
+}

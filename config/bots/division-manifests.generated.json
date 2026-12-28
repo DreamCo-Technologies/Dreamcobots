@@ -1,0 +1,3580 @@
+{
+  "divisions": [
+    {
+      "blocked_reason": null,
+      "bots": 13,
+      "description": "CommandCore: 13 bots across 6 analysis, 2 classification, 5 workflow.",
+      "engines": {
+        "analysis": 6,
+        "classification": 2,
+        "workflow": 5
+      },
+      "name": "CommandCore",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 13,
+          "primary_domain_owner": "CommandCore",
+          "primary_masterbot_id": 15
+        }
+      ],
+      "primary_domain_owner": "CommandCore",
+      "primary_masterbot_id": 15,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 12,
+        "blocked_destructive": 1
+      },
+      "seed_bots": 8,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "ai-self-learner",
+        "security-compliance",
+        "buddy-bot"
+      ],
+      "sources": [
+        "App_bots/CommandCore.json",
+        "server/seed-bots.ts"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 19,
+      "description": "Dream3D: 19 bots across 4 analysis, 1 classification, 14 workflow.",
+      "engines": {
+        "analysis": 4,
+        "classification": 1,
+        "workflow": 14
+      },
+      "name": "Dream3D",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 19,
+          "primary_domain_owner": "DreamCodeLab",
+          "primary_masterbot_id": 41
+        }
+      ],
+      "primary_domain_owner": "DreamCodeLab",
+      "primary_masterbot_id": 41,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 19
+      },
+      "seed_bots": 0,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "threejs-addons",
+        "threejs-extras",
+        "threejs-animation"
+      ],
+      "sources": [
+        "App_bots/Dream3D.json"
+      ],
+      "supplemental_portfolio": "Dream3D",
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 25,
+      "description": "DreamAIInfra: 25 bots across 18 analysis, 3 classification, 4 workflow.",
+      "engines": {
+        "analysis": 18,
+        "classification": 3,
+        "workflow": 4
+      },
+      "name": "DreamAIInfra",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 25,
+          "primary_domain_owner": "DreamAIInfra",
+          "primary_masterbot_id": 4
+        }
+      ],
+      "primary_domain_owner": "DreamAIInfra",
+      "primary_masterbot_id": 4,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 23,
+        "blocked_money": 2
+      },
+      "seed_bots": 25,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "ai-governance-hub",
+        "ai-security-scanner",
+        "deployment-manager"
+      ],
+      "sources": [
+        "App_bots/DreamAIInfra.json",
+        "server/seed-bots.ts"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 21,
+      "description": "DreamAdmin: 21 bots across 8 analysis, 1 classification, 2 drafting, 10 workflow.",
+      "engines": {
+        "analysis": 8,
+        "classification": 1,
+        "drafting": 2,
+        "workflow": 10
+      },
+      "name": "DreamAdmin",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 21,
+          "primary_domain_owner": "DreamAdmin",
+          "primary_masterbot_id": 37
+        }
+      ],
+      "primary_domain_owner": "DreamAdmin",
+      "primary_masterbot_id": 37,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 20,
+        "blocked_money": 1
+      },
+      "seed_bots": 20,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "admin-analytics-elite",
+        "business-card-scanner",
+        "document-manager",
+        "contract-admin"
+      ],
+      "sources": [
+        "App_bots/DreamAdmin.json",
+        "server/seed-bots.ts"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 5,
+      "description": "DreamAffiliate: 5 bots across 3 analysis, 2 drafting.",
+      "engines": {
+        "analysis": 3,
+        "drafting": 2
+      },
+      "name": "DreamAffiliate",
+      "owner_approval_required": true,
+      "owner_routes": [],
+      "primary_domain_owner": null,
+      "primary_masterbot_id": null,
+      "proposed_domain_owner": "DreamSalesPro",
+      "proposed_owner_routes": [
+        {
+          "bots": 5,
+          "proposed_domain_owner": "DreamSalesPro",
+          "proposed_primary_masterbot_id": 3
+        }
+      ],
+      "run_policy": {
+        "allowed": 3,
+        "blocked_money": 2
+      },
+      "seed_bots": 0,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "partner-tracker",
+        "creative-tester"
+      ],
+      "sources": [
+        "App_bots/DreamAffiliate.json"
+      ],
+      "supplemental_portfolio": "DreamAffiliate",
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 5,
+      "description": "DreamAgency: 5 bots across 2 analysis, 1 drafting, 2 workflow.",
+      "engines": {
+        "analysis": 2,
+        "drafting": 1,
+        "workflow": 2
+      },
+      "name": "DreamAgency",
+      "owner_approval_required": true,
+      "owner_routes": [],
+      "primary_domain_owner": null,
+      "primary_masterbot_id": null,
+      "proposed_domain_owner": "DreamProServices",
+      "proposed_owner_routes": [
+        {
+          "bots": 5,
+          "proposed_domain_owner": "DreamProServices",
+          "proposed_primary_masterbot_id": 6
+        }
+      ],
+      "run_policy": {
+        "allowed": 5
+      },
+      "seed_bots": 0,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "case-study",
+        "scope-writer",
+        "delivery-board"
+      ],
+      "sources": [
+        "App_bots/DreamAgency.json"
+      ],
+      "supplemental_portfolio": "DreamAgency",
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 20,
+      "description": "DreamAgents: 20 bots across 5 analysis, 4 drafting, 11 workflow.",
+      "engines": {
+        "analysis": 5,
+        "drafting": 4,
+        "workflow": 11
+      },
+      "name": "DreamAgents",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 20,
+          "primary_domain_owner": "DreamAgents",
+          "primary_masterbot_id": 45
+        }
+      ],
+      "primary_domain_owner": "DreamAgents",
+      "primary_masterbot_id": 45,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 20
+      },
+      "seed_bots": 20,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "beam-agent",
+        "devin-agent",
+        "agentgpt-browser"
+      ],
+      "sources": [
+        "App_bots/DreamAgents.json",
+        "server/seed-bots.ts"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 20,
+      "description": "DreamAgriculture: 20 bots across 16 analysis, 1 classification, 3 workflow.",
+      "engines": {
+        "analysis": 16,
+        "classification": 1,
+        "workflow": 3
+      },
+      "name": "DreamAgriculture",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 20,
+          "primary_domain_owner": "DreamAgriculture",
+          "primary_masterbot_id": 33
+        }
+      ],
+      "primary_domain_owner": "DreamAgriculture",
+      "primary_masterbot_id": 33,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 20
+      },
+      "seed_bots": 20,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "ag-analytics-elite",
+        "pest-disease-scout",
+        "farm-safety-check"
+      ],
+      "sources": [
+        "App_bots/DreamAgriculture.json",
+        "server/seed-bots.ts"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 18,
+      "description": "DreamArts: 18 bots across 5 analysis, 1 classification, 7 drafting, 5 workflow.",
+      "engines": {
+        "analysis": 5,
+        "classification": 1,
+        "drafting": 7,
+        "workflow": 5
+      },
+      "name": "DreamArts",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 18,
+          "primary_domain_owner": "DreamArts",
+          "primary_masterbot_id": 31
+        }
+      ],
+      "primary_domain_owner": "DreamArts",
+      "primary_masterbot_id": 31,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 18
+      },
+      "seed_bots": 20,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "3d-asset-mgr",
+        "music-production",
+        "brand-guidelines",
+        "animation-pipeline"
+      ],
+      "sources": [
+        "App_bots/DreamArts.json",
+        "server/seed-bots.ts"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 21,
+      "description": "DreamAutomation: 21 bots across 3 analysis, 1 classification, 1 drafting, 16 workflow.",
+      "engines": {
+        "analysis": 3,
+        "classification": 1,
+        "drafting": 1,
+        "workflow": 16
+      },
+      "name": "DreamAutomation",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 21,
+          "primary_domain_owner": "DreamAutomation",
+          "primary_masterbot_id": 9
+        }
+      ],
+      "primary_domain_owner": "DreamAutomation",
+      "primary_masterbot_id": 9,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 21
+      },
+      "seed_bots": 21,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "api-integration-hub",
+        "it-service-desk",
+        "chatbot-builder",
+        "approval-workflow"
+      ],
+      "sources": [
+        "App_bots/DreamAutomation.json",
+        "server/seed-bots.ts"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 21,
+      "description": "DreamBizLaunch: 21 bots across 13 analysis, 1 classification, 2 drafting, 5 workflow.",
+      "engines": {
+        "analysis": 13,
+        "classification": 1,
+        "drafting": 2,
+        "workflow": 5
+      },
+      "name": "DreamBizLaunch",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 21,
+          "primary_domain_owner": "DreamBizLaunch",
+          "primary_masterbot_id": 40
+        }
+      ],
+      "primary_domain_owner": "DreamBizLaunch",
+      "primary_masterbot_id": 40,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 20,
+        "blocked_money": 1
+      },
+      "seed_bots": 20,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "business-plan-gen",
+        "accelerator-prep",
+        "brand-builder",
+        "franchise-launcher"
+      ],
+      "sources": [
+        "App_bots/DreamBizLaunch.json",
+        "server/seed-bots.ts"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 146,
+      "description": "DreamCodeLab: 146 bots across 32 analysis, 6 classification, 90 drafting, 18 workflow.",
+      "engines": {
+        "analysis": 32,
+        "classification": 6,
+        "drafting": 90,
+        "workflow": 18
+      },
+      "name": "DreamCodeLab",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 146,
+          "primary_domain_owner": "DreamCodeLab",
+          "primary_masterbot_id": 41
+        }
+      ],
+      "primary_domain_owner": "DreamCodeLab",
+      "primary_masterbot_id": 41,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 144,
+        "blocked_destructive": 1,
+        "blocked_money": 1
+      },
+      "seed_bots": 22,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "accessibility-auditor",
+        "code-review-ai",
+        "ab-testing-bot",
+        "beta-tester-bot"
+      ],
+      "sources": [
+        "App_bots/DreamCodeLab.json",
+        "server/seed-bots.ts"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 19,
+      "description": "DreamConstruction: 19 bots across 13 analysis, 6 workflow.",
+      "engines": {
+        "analysis": 13,
+        "workflow": 6
+      },
+      "name": "DreamConstruction",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 19,
+          "primary_domain_owner": "DreamConstruction",
+          "primary_masterbot_id": 27
+        }
+      ],
+      "primary_domain_owner": "DreamConstruction",
+      "primary_masterbot_id": 27,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 18,
+        "blocked_money": 1
+      },
+      "seed_bots": 20,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "blueprint-analyzer",
+        "bim-coordinator"
+      ],
+      "sources": [
+        "App_bots/DreamConstruction.json",
+        "server/seed-bots.ts"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 16,
+      "description": "DreamContent: 16 bots across 4 analysis, 11 drafting, 1 workflow.",
+      "engines": {
+        "analysis": 4,
+        "drafting": 11,
+        "workflow": 1
+      },
+      "name": "DreamContent",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 16,
+          "primary_domain_owner": "DreamContent",
+          "primary_masterbot_id": 11
+        }
+      ],
+      "primary_domain_owner": "DreamContent",
+      "primary_masterbot_id": 11,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 16
+      },
+      "seed_bots": 16,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "content-analytics",
+        "ad-copy",
+        "content-calendar"
+      ],
+      "sources": [
+        "App_bots/DreamContent.json",
+        "server/seed-bots.ts"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 20,
+      "description": "DreamCrypto: 20 bots across 16 analysis, 1 classification, 3 workflow.",
+      "engines": {
+        "analysis": 16,
+        "classification": 1,
+        "workflow": 3
+      },
+      "name": "DreamCrypto",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 20,
+          "primary_domain_owner": "DreamCrypto",
+          "primary_masterbot_id": 38
+        }
+      ],
+      "primary_domain_owner": "DreamCrypto",
+      "primary_masterbot_id": 38,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 18,
+        "blocked_money": 2
+      },
+      "seed_bots": 20,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "blockchain-analytics",
+        "crypto-compliance",
+        "crypto-security"
+      ],
+      "sources": [
+        "App_bots/DreamCrypto.json",
+        "server/seed-bots.ts"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 25,
+      "description": "DreamCustIntel: 25 bots across 18 analysis, 6 classification, 1 drafting.",
+      "engines": {
+        "analysis": 18,
+        "classification": 6,
+        "drafting": 1
+      },
+      "name": "DreamCustIntel",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 25,
+          "primary_domain_owner": "DreamCustIntel",
+          "primary_masterbot_id": 22
+        }
+      ],
+      "primary_domain_owner": "DreamCustIntel",
+      "primary_masterbot_id": 22,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 25
+      },
+      "seed_bots": 25,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "brand-perception-monitor",
+        "behavioral-anomaly-alert",
+        "emerging-pattern-detector"
+      ],
+      "sources": [
+        "App_bots/DreamCustIntel.json",
+        "server/seed-bots.ts"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 25,
+      "description": "DreamCyber: 25 bots across 11 analysis, 9 classification, 2 drafting, 3 workflow.",
+      "engines": {
+        "analysis": 11,
+        "classification": 9,
+        "drafting": 2,
+        "workflow": 3
+      },
+      "name": "DreamCyber",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 25,
+          "primary_domain_owner": "DreamCyber",
+          "primary_masterbot_id": 24
+        }
+      ],
+      "primary_domain_owner": "DreamCyber",
+      "primary_masterbot_id": 24,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 25
+      },
+      "seed_bots": 25,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "adversarial-ai-defense",
+        "brand-impersonation",
+        "cross-tenant-correlation",
+        "auto-defense-deploy"
+      ],
+      "sources": [
+        "App_bots/DreamCyber.json",
+        "server/seed-bots.ts"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 16,
+      "description": "DreamData: 16 bots across 13 analysis, 1 classification, 2 workflow.",
+      "engines": {
+        "analysis": 13,
+        "classification": 1,
+        "workflow": 2
+      },
+      "name": "DreamData",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 16,
+          "primary_domain_owner": "DreamData",
+          "primary_masterbot_id": 7
+        }
+      ],
+      "primary_domain_owner": "DreamData",
+      "primary_masterbot_id": 7,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 15,
+        "blocked_money": 1
+      },
+      "seed_bots": 16,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "bi-dashboard",
+        "privacy-compliance",
+        "etl-pipeline"
+      ],
+      "sources": [
+        "App_bots/DreamData.json",
+        "server/seed-bots.ts"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 25,
+      "description": "DreamDecision: 25 bots across 20 analysis, 4 classification, 1 workflow.",
+      "engines": {
+        "analysis": 20,
+        "classification": 4,
+        "workflow": 1
+      },
+      "name": "DreamDecision",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 25,
+          "primary_domain_owner": "DreamDecision",
+          "primary_masterbot_id": 18
+        }
+      ],
+      "primary_domain_owner": "DreamDecision",
+      "primary_masterbot_id": 18,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 25
+      },
+      "seed_bots": 25,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "bottleneck-predictor",
+        "auto-recommender",
+        "contingency-planner"
+      ],
+      "sources": [
+        "App_bots/DreamDecision.json",
+        "server/seed-bots.ts"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 20,
+      "description": "DreamEducation: 20 bots across 14 analysis, 5 drafting, 1 workflow.",
+      "engines": {
+        "analysis": 14,
+        "drafting": 5,
+        "workflow": 1
+      },
+      "name": "DreamEducation",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 20,
+          "primary_domain_owner": "DreamEducation",
+          "primary_masterbot_id": 26
+        }
+      ],
+      "primary_domain_owner": "DreamEducation",
+      "primary_masterbot_id": 26,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 20
+      },
+      "seed_bots": 20,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "adaptive-learning",
+        "assessment-builder",
+        "parent-comm-hub"
+      ],
+      "sources": [
+        "App_bots/DreamEducation.json",
+        "server/seed-bots.ts"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 5,
+      "description": "DreamEmpire: 5 bots across 4 analysis, 1 classification.",
+      "engines": {
+        "analysis": 4,
+        "classification": 1
+      },
+      "name": "DreamEmpire",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 5,
+          "primary_domain_owner": "DreamEmpire",
+          "primary_masterbot_id": 10
+        }
+      ],
+      "primary_domain_owner": "DreamEmpire",
+      "primary_masterbot_id": 10,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 5
+      },
+      "seed_bots": 5,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "auto-scaler",
+        "whitelabel-empire"
+      ],
+      "sources": [
+        "App_bots/DreamEmpire.json",
+        "server/seed-bots.ts"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 25,
+      "description": "DreamEntFinance: 25 bots across 23 analysis, 2 classification.",
+      "engines": {
+        "analysis": 23,
+        "classification": 2
+      },
+      "name": "DreamEntFinance",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 25,
+          "primary_domain_owner": "DreamEntFinance",
+          "primary_masterbot_id": 21
+        }
+      ],
+      "primary_domain_owner": "DreamEntFinance",
+      "primary_masterbot_id": 21,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 24,
+        "blocked_money": 1
+      },
+      "seed_bots": 25,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "asset-perf-scorer",
+        "expense-anomaly-ai"
+      ],
+      "sources": [
+        "App_bots/DreamEntFinance.json",
+        "server/seed-bots.ts"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 25,
+      "description": "DreamFinance: 25 bots across 17 analysis, 6 classification, 2 workflow.",
+      "engines": {
+        "analysis": 17,
+        "classification": 6,
+        "workflow": 2
+      },
+      "name": "DreamFinance",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 25,
+          "primary_domain_owner": "DreamFinance",
+          "primary_masterbot_id": 1
+        }
+      ],
+      "primary_domain_owner": "DreamFinance",
+      "primary_masterbot_id": 1,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 20,
+        "blocked_money": 5
+      },
+      "seed_bots": 25,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "bond-income",
+        "credit-underwriter",
+        "crypto-trading"
+      ],
+      "sources": [
+        "App_bots/DreamFinance.json",
+        "server/seed-bots.ts"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 5,
+      "description": "DreamFlow: 5 bots across 3 analysis, 2 workflow.",
+      "engines": {
+        "analysis": 3,
+        "workflow": 2
+      },
+      "name": "DreamFlow",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 5,
+          "primary_domain_owner": "DreamFlow",
+          "primary_masterbot_id": 13
+        }
+      ],
+      "primary_domain_owner": "DreamFlow",
+      "primary_masterbot_id": 13,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 5
+      },
+      "seed_bots": 5,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "crm-exporter",
+        "captcha-handler"
+      ],
+      "sources": [
+        "App_bots/DreamFlow.json",
+        "server/seed-bots.ts"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 20,
+      "description": "DreamFood: 20 bots across 12 analysis, 1 classification, 7 workflow.",
+      "engines": {
+        "analysis": 12,
+        "classification": 1,
+        "workflow": 7
+      },
+      "name": "DreamFood",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 20,
+          "primary_domain_owner": "DreamFood",
+          "primary_masterbot_id": 29
+        }
+      ],
+      "primary_domain_owner": "DreamFood",
+      "primary_masterbot_id": 29,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 18,
+        "blocked_money": 2
+      },
+      "seed_bots": 20,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "delivery-integration",
+        "health-inspection",
+        "bartender-ai"
+      ],
+      "sources": [
+        "App_bots/DreamFood.json",
+        "server/seed-bots.ts"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 5,
+      "description": "DreamFoundry: 5 bots across 4 analysis, 1 workflow.",
+      "engines": {
+        "analysis": 4,
+        "workflow": 1
+      },
+      "name": "DreamFoundry",
+      "owner_approval_required": true,
+      "owner_routes": [],
+      "primary_domain_owner": null,
+      "primary_masterbot_id": null,
+      "proposed_domain_owner": "DreamAIInfra",
+      "proposed_owner_routes": [
+        {
+          "bots": 5,
+          "proposed_domain_owner": "DreamAIInfra",
+          "proposed_primary_masterbot_id": 4
+        }
+      ],
+      "run_policy": {
+        "allowed": 5
+      },
+      "seed_bots": 0,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "eval-card",
+        "lora-plan"
+      ],
+      "sources": [
+        "App_bots/DreamFoundry.json"
+      ],
+      "supplemental_portfolio": "DreamFoundry",
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 5,
+      "description": "DreamFranchise: 5 bots across 2 analysis, 1 classification, 1 drafting, 1 workflow.",
+      "engines": {
+        "analysis": 2,
+        "classification": 1,
+        "drafting": 1,
+        "workflow": 1
+      },
+      "name": "DreamFranchise",
+      "owner_approval_required": true,
+      "owner_routes": [],
+      "primary_domain_owner": null,
+      "primary_masterbot_id": null,
+      "proposed_domain_owner": "DreamBizLaunch",
+      "proposed_owner_routes": [
+        {
+          "bots": 5,
+          "proposed_domain_owner": "DreamBizLaunch",
+          "proposed_primary_masterbot_id": 40
+        }
+      ],
+      "run_policy": {
+        "allowed": 5
+      },
+      "seed_bots": 0,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "royalty-modeler",
+        "franchise-compliance",
+        "playbook-writer",
+        "franchise-packager"
+      ],
+      "sources": [
+        "App_bots/DreamFranchise.json"
+      ],
+      "supplemental_portfolio": "DreamFranchise",
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 16,
+      "description": "DreamGlobal: 16 bots across 11 analysis, 1 classification, 2 drafting, 2 workflow.",
+      "engines": {
+        "analysis": 11,
+        "classification": 1,
+        "drafting": 2,
+        "workflow": 2
+      },
+      "name": "DreamGlobal",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 16,
+          "primary_domain_owner": "DreamGlobal",
+          "primary_masterbot_id": 8
+        }
+      ],
+      "primary_domain_owner": "DreamGlobal",
+      "primary_masterbot_id": 8,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 13,
+        "blocked_money": 3
+      },
+      "seed_bots": 16,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "cross-border-ma",
+        "global-compliance",
+        "export-docs",
+        "intl-hr"
+      ],
+      "sources": [
+        "App_bots/DreamGlobal.json",
+        "server/seed-bots.ts"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 20,
+      "description": "DreamHealth: 20 bots across 7 analysis, 2 classification, 1 drafting, 10 workflow.",
+      "engines": {
+        "analysis": 7,
+        "classification": 2,
+        "drafting": 1,
+        "workflow": 10
+      },
+      "name": "DreamHealth",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 20,
+          "primary_domain_owner": "DreamHealth",
+          "primary_masterbot_id": 25
+        }
+      ],
+      "primary_domain_owner": "DreamHealth",
+      "primary_masterbot_id": 25,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 18,
+        "blocked_money": 2
+      },
+      "seed_bots": 20,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "chronic-care-mgr",
+        "health-compliance",
+        "therapy-notes-ai",
+        "clinical-decision"
+      ],
+      "sources": [
+        "App_bots/DreamHealth.json",
+        "server/seed-bots.ts"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 25,
+      "description": "DreamInfluence: 25 bots across 17 analysis, 5 classification, 3 drafting.",
+      "engines": {
+        "analysis": 17,
+        "classification": 5,
+        "drafting": 3
+      },
+      "name": "DreamInfluence",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 25,
+          "primary_domain_owner": "DreamInfluence",
+          "primary_masterbot_id": 17
+        }
+      ],
+      "primary_domain_owner": "DreamInfluence",
+      "primary_masterbot_id": 17,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 25
+      },
+      "seed_bots": 25,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "advocacy-scorer",
+        "cross-industry-influence",
+        "competitor-narrative"
+      ],
+      "sources": [
+        "App_bots/DreamInfluence.json",
+        "server/seed-bots.ts"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 5,
+      "description": "DreamIntegrations: 5 bots across 1 classification, 1 drafting, 3 workflow.",
+      "engines": {
+        "classification": 1,
+        "drafting": 1,
+        "workflow": 3
+      },
+      "name": "DreamIntegrations",
+      "owner_approval_required": true,
+      "owner_routes": [],
+      "primary_domain_owner": null,
+      "primary_masterbot_id": null,
+      "proposed_domain_owner": "DreamCodeLab",
+      "proposed_owner_routes": [
+        {
+          "bots": 5,
+          "proposed_domain_owner": "DreamCodeLab",
+          "proposed_primary_masterbot_id": 41
+        }
+      ],
+      "run_policy": {
+        "allowed": 5
+      },
+      "seed_bots": 0,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "idempotency-check",
+        "integration-runbook",
+        "api-map"
+      ],
+      "sources": [
+        "App_bots/DreamIntegrations.json"
+      ],
+      "supplemental_portfolio": "DreamIntegrations",
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 25,
+      "description": "DreamLegal: 25 bots across 13 analysis, 8 classification, 4 workflow.",
+      "engines": {
+        "analysis": 13,
+        "classification": 8,
+        "workflow": 4
+      },
+      "name": "DreamLegal",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 25,
+          "primary_domain_owner": "DreamLegal",
+          "primary_masterbot_id": 23
+        }
+      ],
+      "primary_domain_owner": "DreamLegal",
+      "primary_masterbot_id": 23,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 25
+      },
+      "seed_bots": 25,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "compliance-kpi-monitor",
+        "cross-entity-governance",
+        "contract-loophole"
+      ],
+      "sources": [
+        "App_bots/DreamLegal.json",
+        "server/seed-bots.ts"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 5,
+      "description": "DreamLicensing: 5 bots across 3 analysis, 1 drafting, 1 workflow.",
+      "engines": {
+        "analysis": 3,
+        "drafting": 1,
+        "workflow": 1
+      },
+      "name": "DreamLicensing",
+      "owner_approval_required": true,
+      "owner_routes": [],
+      "primary_domain_owner": null,
+      "primary_masterbot_id": null,
+      "proposed_domain_owner": "DreamLegal",
+      "proposed_owner_routes": [
+        {
+          "bots": 5,
+          "proposed_domain_owner": "DreamLegal",
+          "proposed_primary_masterbot_id": 23
+        }
+      ],
+      "run_policy": {
+        "allowed": 5
+      },
+      "seed_bots": 0,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "license-chooser",
+        "takedown-draft",
+        "renewal-calendar"
+      ],
+      "sources": [
+        "App_bots/DreamLicensing.json"
+      ],
+      "supplemental_portfolio": "DreamLicensing",
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 23,
+      "description": "DreamLoans: 23 bots across 18 analysis, 2 classification, 1 drafting, 2 workflow.",
+      "engines": {
+        "analysis": 18,
+        "classification": 2,
+        "drafting": 1,
+        "workflow": 2
+      },
+      "name": "DreamLoans",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 23,
+          "primary_domain_owner": "DreamLoans",
+          "primary_masterbot_id": 42
+        }
+      ],
+      "primary_domain_owner": "DreamLoans",
+      "primary_masterbot_id": 42,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 16,
+        "blocked_money": 7
+      },
+      "seed_bots": 20,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "coupon-aggregator",
+        "business-loan",
+        "grant-finder",
+        "bill-reminder"
+      ],
+      "sources": [
+        "App_bots/DreamLoans.json",
+        "server/seed-bots.ts"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 21,
+      "description": "DreamMaintenance: 21 bots across 9 analysis, 3 classification, 9 workflow.",
+      "engines": {
+        "analysis": 9,
+        "classification": 3,
+        "workflow": 9
+      },
+      "name": "DreamMaintenance",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 21,
+          "primary_domain_owner": "DreamMaintenance",
+          "primary_masterbot_id": 34
+        }
+      ],
+      "primary_domain_owner": "DreamMaintenance",
+      "primary_masterbot_id": 34,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 19,
+        "blocked_money": 2
+      },
+      "seed_bots": 20,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "appliance-repair",
+        "electrical-inspector",
+        "building-automation"
+      ],
+      "sources": [
+        "App_bots/DreamMaintenance.json",
+        "server/seed-bots.ts"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 5,
+      "description": "DreamMarket: 5 bots across 3 analysis, 2 workflow.",
+      "engines": {
+        "analysis": 3,
+        "workflow": 2
+      },
+      "name": "DreamMarket",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 5,
+          "primary_domain_owner": "DreamMarket",
+          "primary_masterbot_id": 14
+        }
+      ],
+      "primary_domain_owner": "DreamMarket",
+      "primary_masterbot_id": 14,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 4,
+        "blocked_money": 1
+      },
+      "seed_bots": 5,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "arbitrage-finder",
+        "digital-franchise"
+      ],
+      "sources": [
+        "App_bots/DreamMarket.json",
+        "server/seed-bots.ts"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 20,
+      "description": "DreamMilitary: 20 bots across 8 analysis, 3 drafting, 9 workflow.",
+      "engines": {
+        "analysis": 8,
+        "drafting": 3,
+        "workflow": 9
+      },
+      "name": "DreamMilitary",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 20,
+          "primary_domain_owner": "DreamMilitary",
+          "primary_masterbot_id": 44
+        }
+      ],
+      "primary_domain_owner": "DreamMilitary",
+      "primary_masterbot_id": 44,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 20
+      },
+      "seed_bots": 20,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "cybersecurity-mil",
+        "after-action-review",
+        "awards-decorations"
+      ],
+      "sources": [
+        "App_bots/DreamMilitary.json",
+        "server/seed-bots.ts"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 26,
+      "description": "DreamOps: 26 bots across 15 analysis, 1 classification, 10 workflow.",
+      "engines": {
+        "analysis": 15,
+        "classification": 1,
+        "workflow": 10
+      },
+      "name": "DreamOps",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 26,
+          "primary_domain_owner": "DreamOps",
+          "primary_masterbot_id": 19
+        }
+      ],
+      "primary_domain_owner": "DreamOps",
+      "primary_masterbot_id": 19,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 26
+      },
+      "seed_bots": 26,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "continuous-task-opt",
+        "workflow-anomaly-alerts",
+        "auto-failover-ops"
+      ],
+      "sources": [
+        "App_bots/DreamOps.json",
+        "server/seed-bots.ts"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 23,
+      "description": "DreamPayments: 23 bots across 9 analysis, 5 classification, 9 workflow.",
+      "engines": {
+        "analysis": 9,
+        "classification": 5,
+        "workflow": 9
+      },
+      "name": "DreamPayments",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 23,
+          "primary_domain_owner": "DreamPayments",
+          "primary_masterbot_id": 39
+        }
+      ],
+      "primary_domain_owner": "DreamPayments",
+      "primary_masterbot_id": 39,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 8,
+        "blocked_money": 15
+      },
+      "seed_bots": 20,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "apple-google-pay",
+        "pci-compliance",
+        "chargeback-mgr"
+      ],
+      "sources": [
+        "App_bots/DreamPayments.json",
+        "server/seed-bots.ts"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 30,
+      "description": "DreamPersonalCare: 30 bots across 11 analysis, 4 classification, 4 drafting, 11 workflow.",
+      "engines": {
+        "analysis": 11,
+        "classification": 4,
+        "drafting": 4,
+        "workflow": 11
+      },
+      "name": "DreamPersonalCare",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 30,
+          "primary_domain_owner": "DreamPersonalCare",
+          "primary_masterbot_id": 43
+        }
+      ],
+      "primary_domain_owner": "DreamPersonalCare",
+      "primary_masterbot_id": 43,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 28,
+        "blocked_money": 2
+      },
+      "seed_bots": 20,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "beauty-school",
+        "hustle-finder-bot",
+        "education-app-bot",
+        "barber-booking"
+      ],
+      "sources": [
+        "App_bots/DreamPersonalCare.json",
+        "server/seed-bots.ts"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 25,
+      "description": "DreamPlanetary: 25 bots across 17 analysis, 6 classification, 2 workflow.",
+      "engines": {
+        "analysis": 17,
+        "classification": 6,
+        "workflow": 2
+      },
+      "name": "DreamPlanetary",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 25,
+          "primary_domain_owner": "DreamPlanetary",
+          "primary_masterbot_id": 20
+        }
+      ],
+      "primary_domain_owner": "DreamPlanetary",
+      "primary_masterbot_id": 20,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 25
+      },
+      "seed_bots": 25,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "cross-border-task-opt",
+        "global-redundancy-alert",
+        "disaster-response-coord"
+      ],
+      "sources": [
+        "App_bots/DreamPlanetary.json",
+        "server/seed-bots.ts"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 25,
+      "description": "DreamProServices: 25 bots across 11 analysis, 2 classification, 2 drafting, 10 workflow.",
+      "engines": {
+        "analysis": 11,
+        "classification": 2,
+        "drafting": 2,
+        "workflow": 10
+      },
+      "name": "DreamProServices",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 25,
+          "primary_domain_owner": "DreamProServices",
+          "primary_masterbot_id": 6
+        }
+      ],
+      "primary_domain_owner": "DreamProServices",
+      "primary_masterbot_id": 6,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 23,
+        "blocked_money": 2
+      },
+      "seed_bots": 25,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "capacity-planner",
+        "risk-manager",
+        "consulting-proposal",
+        "client-portal"
+      ],
+      "sources": [
+        "App_bots/DreamProServices.json",
+        "server/seed-bots.ts"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 20,
+      "description": "DreamProduction: 20 bots across 11 analysis, 1 classification, 8 workflow.",
+      "engines": {
+        "analysis": 11,
+        "classification": 1,
+        "workflow": 8
+      },
+      "name": "DreamProduction",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 20,
+          "primary_domain_owner": "DreamProduction",
+          "primary_masterbot_id": 35
+        }
+      ],
+      "primary_domain_owner": "DreamProduction",
+      "primary_masterbot_id": 35,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 20
+      },
+      "seed_bots": 21,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "5s-audit-tool",
+        "compliance-mfg",
+        "inventory-mfg"
+      ],
+      "sources": [
+        "App_bots/DreamProduction.json",
+        "server/seed-bots.ts"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 20,
+      "description": "DreamProtection: 20 bots across 8 analysis, 3 classification, 2 drafting, 7 workflow.",
+      "engines": {
+        "analysis": 8,
+        "classification": 3,
+        "drafting": 2,
+        "workflow": 7
+      },
+      "name": "DreamProtection",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 20,
+          "primary_domain_owner": "DreamProtection",
+          "primary_masterbot_id": 32
+        }
+      ],
+      "primary_domain_owner": "DreamProtection",
+      "primary_masterbot_id": 32,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 20
+      },
+      "seed_bots": 20,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "crowd-management",
+        "cyber-physical",
+        "crisis-management",
+        "access-control-mgr"
+      ],
+      "sources": [
+        "App_bots/DreamProtection.json",
+        "server/seed-bots.ts"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 25,
+      "description": "DreamRealEstate: 25 bots across 21 analysis, 1 classification, 3 workflow.",
+      "engines": {
+        "analysis": 21,
+        "classification": 1,
+        "workflow": 3
+      },
+      "name": "DreamRealEstate",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 25,
+          "primary_domain_owner": "DreamRealEstate",
+          "primary_masterbot_id": 2
+        }
+      ],
+      "primary_domain_owner": "DreamRealEstate",
+      "primary_masterbot_id": 2,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 25
+      },
+      "seed_bots": 25,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "commercial-scanner",
+        "zoning-compliance",
+        "exchange-1031"
+      ],
+      "sources": [
+        "App_bots/DreamRealEstate.json",
+        "server/seed-bots.ts"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 26,
+      "description": "DreamRetail: 26 bots across 15 analysis, 4 classification, 2 drafting, 5 workflow.",
+      "engines": {
+        "analysis": 15,
+        "classification": 4,
+        "drafting": 2,
+        "workflow": 5
+      },
+      "name": "DreamRetail",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 26,
+          "primary_domain_owner": "DreamRetail",
+          "primary_masterbot_id": 5
+        }
+      ],
+      "primary_domain_owner": "DreamRetail",
+      "primary_masterbot_id": 5,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 24,
+        "blocked_money": 2
+      },
+      "seed_bots": 26,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "brand-protector",
+        "catalog-manager",
+        "product-photo",
+        "inventory-manager"
+      ],
+      "sources": [
+        "App_bots/DreamRetail.json",
+        "server/seed-bots.ts"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 5,
+      "description": "DreamRobotics: 5 bots across 2 analysis, 3 workflow.",
+      "engines": {
+        "analysis": 2,
+        "workflow": 3
+      },
+      "name": "DreamRobotics",
+      "owner_approval_required": true,
+      "owner_routes": [],
+      "primary_domain_owner": null,
+      "primary_masterbot_id": null,
+      "proposed_domain_owner": "DreamAIInfra",
+      "proposed_owner_routes": [
+        {
+          "bots": 5,
+          "proposed_domain_owner": "DreamAIInfra",
+          "proposed_primary_masterbot_id": 4
+        }
+      ],
+      "run_policy": {
+        "allowed": 5
+      },
+      "seed_bots": 0,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "field-log",
+        "parts-list"
+      ],
+      "sources": [
+        "App_bots/DreamRobotics.json"
+      ],
+      "supplemental_portfolio": "DreamRobotics",
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 5,
+      "description": "DreamSaaS: 5 bots across 3 analysis, 1 drafting, 1 workflow.",
+      "engines": {
+        "analysis": 3,
+        "drafting": 1,
+        "workflow": 1
+      },
+      "name": "DreamSaaS",
+      "owner_approval_required": true,
+      "owner_routes": [],
+      "primary_domain_owner": null,
+      "primary_masterbot_id": null,
+      "proposed_domain_owner": "DreamAutomation",
+      "proposed_owner_routes": [
+        {
+          "bots": 5,
+          "proposed_domain_owner": "DreamAutomation",
+          "proposed_primary_masterbot_id": 9
+        }
+      ],
+      "run_policy": {
+        "allowed": 5
+      },
+      "seed_bots": 0,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "saas-churn",
+        "saas-builder",
+        "saas-onboarding"
+      ],
+      "sources": [
+        "App_bots/DreamSaaS.json"
+      ],
+      "supplemental_portfolio": "DreamSaaS",
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 37,
+      "description": "DreamSalesPro: 37 bots across 18 analysis, 9 classification, 3 drafting, 7 workflow.",
+      "engines": {
+        "analysis": 18,
+        "classification": 9,
+        "drafting": 3,
+        "workflow": 7
+      },
+      "name": "DreamSalesPro",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 37,
+          "primary_domain_owner": "DreamSalesPro",
+          "primary_masterbot_id": 3
+        }
+      ],
+      "primary_domain_owner": "DreamSalesPro",
+      "primary_masterbot_id": 3,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 33,
+        "blocked_money": 4
+      },
+      "seed_bots": 25,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "campaign-controller",
+        "icp-builder",
+        "landing-page-ai",
+        "appointment-setter"
+      ],
+      "sources": [
+        "App_bots/DreamSalesPro.json",
+        "server/seed-bots.ts"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 20,
+      "description": "DreamScience: 20 bots across 14 analysis, 1 classification, 3 drafting, 2 workflow.",
+      "engines": {
+        "analysis": 14,
+        "classification": 1,
+        "drafting": 3,
+        "workflow": 2
+      },
+      "name": "DreamScience",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 20,
+          "primary_domain_owner": "DreamScience",
+          "primary_masterbot_id": 30
+        }
+      ],
+      "primary_domain_owner": "DreamScience",
+      "primary_masterbot_id": 30,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 19,
+        "blocked_money": 1
+      },
+      "seed_bots": 20,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "clinical-trial-mgr",
+        "citation-formatter",
+        "grant-writer-sci",
+        "chemical-inventory"
+      ],
+      "sources": [
+        "App_bots/DreamScience.json",
+        "server/seed-bots.ts"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 33,
+      "description": "DreamSocial: 33 bots across 17 analysis, 2 classification, 3 drafting, 11 workflow.",
+      "engines": {
+        "analysis": 17,
+        "classification": 2,
+        "drafting": 3,
+        "workflow": 11
+      },
+      "name": "DreamSocial",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 33,
+          "primary_domain_owner": "DreamSocial",
+          "primary_masterbot_id": 36
+        }
+      ],
+      "primary_domain_owner": "DreamSocial",
+      "primary_masterbot_id": 36,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 32,
+        "blocked_money": 1
+      },
+      "seed_bots": 20,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "advocacy-tracker",
+        "housing-services",
+        "books-app-bot",
+        "crisis-hotline"
+      ],
+      "sources": [
+        "App_bots/DreamSocial.json",
+        "server/seed-bots.ts"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 5,
+      "description": "DreamStreaming: 5 bots across 3 drafting, 2 workflow.",
+      "engines": {
+        "drafting": 3,
+        "workflow": 2
+      },
+      "name": "DreamStreaming",
+      "owner_approval_required": true,
+      "owner_routes": [],
+      "primary_domain_owner": null,
+      "primary_masterbot_id": null,
+      "proposed_domain_owner": "DreamContent",
+      "proposed_owner_routes": [
+        {
+          "bots": 5,
+          "proposed_domain_owner": "DreamContent",
+          "proposed_primary_masterbot_id": 11
+        }
+      ],
+      "run_policy": {
+        "allowed": 5
+      },
+      "seed_bots": 0,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "audience-notes",
+        "channel-planner"
+      ],
+      "sources": [
+        "App_bots/DreamStreaming.json"
+      ],
+      "supplemental_portfolio": "DreamStreaming",
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 12,
+      "description": "DreamTrade: 12 bots across 7 analysis, 2 classification, 3 workflow.",
+      "engines": {
+        "analysis": 7,
+        "classification": 2,
+        "workflow": 3
+      },
+      "name": "DreamTrade",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 12,
+          "primary_domain_owner": "DreamTrade",
+          "primary_masterbot_id": 12
+        }
+      ],
+      "primary_domain_owner": "DreamTrade",
+      "primary_masterbot_id": 12,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 9,
+        "blocked_money": 3
+      },
+      "seed_bots": 12,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "demand-planner",
+        "quality-inspector",
+        "logistics-router"
+      ],
+      "sources": [
+        "App_bots/DreamTrade.json",
+        "server/seed-bots.ts"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 19,
+      "description": "DreamTransport: 19 bots across 14 analysis, 5 workflow.",
+      "engines": {
+        "analysis": 14,
+        "workflow": 5
+      },
+      "name": "DreamTransport",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 19,
+          "primary_domain_owner": "DreamTransport",
+          "primary_masterbot_id": 28
+        }
+      ],
+      "primary_domain_owner": "DreamTransport",
+      "primary_masterbot_id": 28,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 19
+      },
+      "seed_bots": 20,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "cold-chain-monitor",
+        "autonomous-fleet"
+      ],
+      "sources": [
+        "App_bots/DreamTransport.json",
+        "server/seed-bots.ts"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 5,
+      "description": "DreamTravel: 5 bots across 2 analysis, 3 workflow.",
+      "engines": {
+        "analysis": 2,
+        "workflow": 3
+      },
+      "name": "DreamTravel",
+      "owner_approval_required": true,
+      "owner_routes": [],
+      "primary_domain_owner": null,
+      "primary_masterbot_id": null,
+      "proposed_domain_owner": "DreamTransport",
+      "proposed_owner_routes": [
+        {
+          "bots": 5,
+          "proposed_domain_owner": "DreamTransport",
+          "proposed_primary_masterbot_id": 28
+        }
+      ],
+      "run_policy": {
+        "allowed": 5
+      },
+      "seed_bots": 0,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "budget-trip",
+        "itinerary-builder"
+      ],
+      "sources": [
+        "App_bots/DreamTravel.json"
+      ],
+      "supplemental_portfolio": "DreamTravel",
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 4,
+      "description": "GameTitan: 4 bots across 4 analysis.",
+      "engines": {
+        "analysis": 4
+      },
+      "name": "GameTitan",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 4,
+          "primary_domain_owner": "GameTitan",
+          "primary_masterbot_id": 16
+        }
+      ],
+      "primary_domain_owner": "GameTitan",
+      "primary_masterbot_id": 16,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 4
+      },
+      "seed_bots": 4,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": null,
+      "smoke_bots": [
+        "game-ai-player"
+      ],
+      "sources": [
+        "App_bots/GameTitan.json",
+        "server/seed-bots.ts"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    },
+    {
+      "blocked_reason": null,
+      "bots": 112,
+      "description": "GrokTeammates: 112 bots across 28 analysis, 8 classification, 17 drafting, 59 workflow.",
+      "engines": {
+        "analysis": 28,
+        "classification": 8,
+        "drafting": 17,
+        "workflow": 59
+      },
+      "name": "GrokTeammates",
+      "owner_approval_required": true,
+      "owner_routes": [
+        {
+          "bots": 8,
+          "primary_domain_owner": "CommandCore",
+          "primary_masterbot_id": 15
+        },
+        {
+          "bots": 26,
+          "primary_domain_owner": "DreamAIInfra",
+          "primary_masterbot_id": 4
+        },
+        {
+          "bots": 1,
+          "primary_domain_owner": "DreamAutomation",
+          "primary_masterbot_id": 9
+        },
+        {
+          "bots": 3,
+          "primary_domain_owner": "DreamBizLaunch",
+          "primary_masterbot_id": 40
+        },
+        {
+          "bots": 12,
+          "primary_domain_owner": "DreamCodeLab",
+          "primary_masterbot_id": 41
+        },
+        {
+          "bots": 5,
+          "primary_domain_owner": "DreamContent",
+          "primary_masterbot_id": 11
+        },
+        {
+          "bots": 4,
+          "primary_domain_owner": "DreamData",
+          "primary_masterbot_id": 7
+        },
+        {
+          "bots": 1,
+          "primary_domain_owner": "DreamDecision",
+          "primary_masterbot_id": 18
+        },
+        {
+          "bots": 22,
+          "primary_domain_owner": "DreamEducation",
+          "primary_masterbot_id": 26
+        },
+        {
+          "bots": 2,
+          "primary_domain_owner": "DreamLegal",
+          "primary_masterbot_id": 23
+        },
+        {
+          "bots": 2,
+          "primary_domain_owner": "DreamMarket",
+          "primary_masterbot_id": 14
+        },
+        {
+          "bots": 21,
+          "primary_domain_owner": "DreamOps",
+          "primary_masterbot_id": 19
+        },
+        {
+          "bots": 2,
+          "primary_domain_owner": "DreamProtection",
+          "primary_masterbot_id": 32
+        },
+        {
+          "bots": 2,
+          "primary_domain_owner": "DreamSalesPro",
+          "primary_masterbot_id": 3
+        },
+        {
+          "bots": 1,
+          "primary_domain_owner": "GameTitan",
+          "primary_masterbot_id": 16
+        }
+      ],
+      "primary_domain_owner": null,
+      "primary_masterbot_id": null,
+      "proposed_domain_owner": null,
+      "proposed_owner_routes": [],
+      "run_policy": {
+        "allowed": 106,
+        "blocked_destructive": 3,
+        "blocked_money": 3
+      },
+      "seed_bots": 0,
+      "shared_platform_masterbot_ids": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "shared_workforce_group": "GrokTeammates",
+      "smoke_bots": [
+        "grok-lane-500-model-bench-runner",
+        "grok-lane-65-masterbot-os-lead",
+        "grok-lane-buddy-av-trainer",
+        "grok-lane-biz-productivity-programs"
+      ],
+      "sources": [
+        "config/bots/teammate-lanes.json"
+      ],
+      "supplemental_portfolio": null,
+      "triggerable": true
+    }
+  ],
+  "generator": "tools/generate_bot_manifests.py",
+  "policy": "Generated from the bot manifests. smoke_bots = one bot per engine present (preferring runnable bots); the division smoke passes only if all of them pass offline.",
+  "schema": "dreamco.division_manifests.v1"
+}

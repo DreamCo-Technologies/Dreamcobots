@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { persistVerificationLog } from "../shared/universal-verification-diagnostics.js";
 import { isVerificationRunSuccessful } from "../shared/universal-verification-policy.js";
 
 test("quick mode passes completed selected checks without claiming merge readiness", () => {
@@ -45,3 +49,33 @@ test("ci and full modes retain their stronger readiness gates", () => {
     productionReady: false,
   }), false);
 });
+
+test("verification diagnostics preserve complete failure output in an artifact-ready log", () => {
+  const root = mkdtempSync(join(tmpdir(), "dreamco-verification-"));
+  try {
+    const output = "first line\\nnot ok 7 - a representative regression\\nfull stack details";
+    const path = persistVerificationLog(root, "governed-tests", output);
+    assert.equal(readFileSync(path, "utf8"), output);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("verification diagnostics reject unsafe expectation IDs", () => {
+  const root = mkdtempSync(join(tmpdir(), "dreamco-verification-"));
+  try {
+    assert.throws(() => persistVerificationLog(root, "../escape", "output"), /Invalid verification expectation ID/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("repository inventory audit runs before governed tests can create workspace artifacts", () => {
+  const source = readFileSync(new URL("../tools/run_universal_verification.ts", import.meta.url), "utf8");
+  const audit = source.indexOf('id: "repository-audit"');
+  const governed = source.indexOf('id: "governed-tests"');
+  assert.notEqual(audit, -1);
+  assert.notEqual(governed, -1);
+  assert.ok(audit < governed);
+});
+

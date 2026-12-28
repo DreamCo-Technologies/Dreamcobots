@@ -1,18 +1,781 @@
 {
   "schema": "dreamco.global_government_source_adapters.v1",
-  "version": "1.0.0",
+  "version": "1.5.0",
   "sources": [
-    {"id":"us_treasury_debt_to_penny","jurisdiction":"US","authority":"U.S. Department of the Treasury Fiscal Data","purpose":"daily business-day federal debt tracking","data_types":["total public debt outstanding","debt held by public","intragovernmental holdings"],"runtime_state":"public_api_adapter_required","freshness_expectation":"business-day publication; display source date","live_claim_rule":"use latest authoritative record and display record date"},
-    {"id":"us_usaspending","jurisdiction":"US","authority":"USAspending.gov / U.S. Treasury","purpose":"federal spending transparency","data_types":["agency spending","awards","contracts","grants","accounts","budgetary resources","obligations","object classes","recipients","geography"],"runtime_state":"public_api_adapter_required","freshness_expectation":"endpoint/dataset dependent","live_claim_rule":"preserve fiscal period, agency/account definitions and source freshness"},
-    {"id":"oecd_cofog","jurisdiction":"MULTI","authority":"OECD / national accounts sources","purpose":"cross-country government-function and expenditure normalization","data_types":["government expenditure by function","public revenues","fiscal balance","gross debt where published"],"runtime_state":"research_or_data_adapter_required","freshness_expectation":"periodic statistical releases","live_claim_rule":"never represent periodic COFOG data as daily fiscal data"},
-    {"id":"jurisdiction_official_budget","jurisdiction":"ANY","authority":"jurisdiction official finance/budget authority","purpose":"budget appropriations plans and enacted budgets","data_types":["budget","appropriation","program","department","fund"],"runtime_state":"jurisdiction_adapter_required","freshness_expectation":"jurisdiction dependent","live_claim_rule":"official source required"},
-    {"id":"jurisdiction_official_spending","jurisdiction":"ANY","authority":"jurisdiction official finance/open-data authority","purpose":"actual spending/expenditure/obligation transparency","data_types":["spending","expenditure","obligation","vendor","recipient","program"],"runtime_state":"jurisdiction_adapter_required","freshness_expectation":"jurisdiction dependent","live_claim_rule":"official source required; distinguish budget from actual spending"},
-    {"id":"jurisdiction_official_debt","jurisdiction":"ANY","authority":"jurisdiction treasury/finance/debt-management authority","purpose":"public debt and debt-service transparency","data_types":["debt","debt service","interest","maturity","holder/category where published"],"runtime_state":"jurisdiction_adapter_required","freshness_expectation":"jurisdiction dependent","live_claim_rule":"preserve local debt definition and source date; do not synthesize unavailable daily values"},
-    {"id":"jurisdiction_service_directory","jurisdiction":"ANY","authority":"official government service portal/directory","purpose":"citizen and business service discovery","data_types":["services","forms","fees","eligibility rules","processing guidance","contacts"],"runtime_state":"jurisdiction_adapter_required","freshness_expectation":"current web/API source","live_claim_rule":"fees, eligibility and application requirements require current authoritative source"},
-    {"id":"jurisdiction_procurement","jurisdiction":"ANY","authority":"official procurement authority/portal","purpose":"contract opportunities awards and vendor processes","data_types":["solicitations","awards","vendors","deadlines","requirements"],"runtime_state":"jurisdiction_adapter_required","freshness_expectation":"current opportunity/award source","live_claim_rule":"current opportunity status and deadlines require runtime verification"},
-    {"id":"jurisdiction_grants","jurisdiction":"ANY","authority":"official grants/program authority","purpose":"grant opportunity and program discovery","data_types":["grant programs","funding opportunities","eligibility sources","deadlines","awards"],"runtime_state":"jurisdiction_adapter_required","freshness_expectation":"program dependent","live_claim_rule":"never invent funding availability or eligibility"}
+    {
+      "id": "us_treasury_debt_to_penny",
+      "jurisdiction": "US",
+      "authority": "U.S. Department of the Treasury Fiscal Data",
+      "purpose": "daily business-day federal debt tracking",
+      "data_types": [
+        "total public debt outstanding",
+        "debt held by public",
+        "intragovernmental holdings"
+      ],
+      "runtime_state": "public_api_adapter_required",
+      "freshness_expectation": "business-day publication; display source date",
+      "live_claim_rule": "use latest authoritative record and display record date"
+    },
+    {
+      "id": "us_usaspending",
+      "jurisdiction": "US",
+      "authority": "USAspending.gov / U.S. Treasury",
+      "purpose": "federal spending transparency",
+      "data_types": [
+        "agency spending",
+        "awards",
+        "contracts",
+        "grants",
+        "accounts",
+        "budgetary resources",
+        "obligations",
+        "object classes",
+        "recipients",
+        "geography"
+      ],
+      "runtime_state": "public_api_adapter_required",
+      "freshness_expectation": "endpoint/dataset dependent",
+      "live_claim_rule": "preserve fiscal period, agency/account definitions and source freshness"
+    },
+    {
+      "id": "oecd_cofog",
+      "jurisdiction": "MULTI",
+      "authority": "OECD / national accounts sources",
+      "purpose": "cross-country government-function and expenditure normalization",
+      "data_types": [
+        "government expenditure by function",
+        "public revenues",
+        "fiscal balance",
+        "gross debt where published"
+      ],
+      "runtime_state": "research_or_data_adapter_required",
+      "freshness_expectation": "periodic statistical releases",
+      "live_claim_rule": "never represent periodic COFOG data as daily fiscal data"
+    },
+    {
+      "id": "jurisdiction_official_budget",
+      "jurisdiction": "ANY",
+      "authority": "jurisdiction official finance/budget authority",
+      "purpose": "budget appropriations plans and enacted budgets",
+      "data_types": [
+        "budget",
+        "appropriation",
+        "program",
+        "department",
+        "fund"
+      ],
+      "runtime_state": "jurisdiction_adapter_required",
+      "freshness_expectation": "jurisdiction dependent",
+      "live_claim_rule": "official source required"
+    },
+    {
+      "id": "jurisdiction_official_spending",
+      "jurisdiction": "ANY",
+      "authority": "jurisdiction official finance/open-data authority",
+      "purpose": "actual spending/expenditure/obligation transparency",
+      "data_types": [
+        "spending",
+        "expenditure",
+        "obligation",
+        "vendor",
+        "recipient",
+        "program"
+      ],
+      "runtime_state": "jurisdiction_adapter_required",
+      "freshness_expectation": "jurisdiction dependent",
+      "live_claim_rule": "official source required; distinguish budget from actual spending"
+    },
+    {
+      "id": "jurisdiction_official_debt",
+      "jurisdiction": "ANY",
+      "authority": "jurisdiction treasury/finance/debt-management authority",
+      "purpose": "public debt and debt-service transparency",
+      "data_types": [
+        "debt",
+        "debt service",
+        "interest",
+        "maturity",
+        "holder/category where published"
+      ],
+      "runtime_state": "jurisdiction_adapter_required",
+      "freshness_expectation": "jurisdiction dependent",
+      "live_claim_rule": "preserve local debt definition and source date; do not synthesize unavailable daily values"
+    },
+    {
+      "id": "jurisdiction_service_directory",
+      "jurisdiction": "ANY",
+      "authority": "official government service portal/directory",
+      "purpose": "citizen and business service discovery",
+      "data_types": [
+        "services",
+        "forms",
+        "fees",
+        "eligibility rules",
+        "processing guidance",
+        "contacts"
+      ],
+      "runtime_state": "jurisdiction_adapter_required",
+      "freshness_expectation": "current web/API source",
+      "live_claim_rule": "fees, eligibility and application requirements require current authoritative source"
+    },
+    {
+      "id": "jurisdiction_procurement",
+      "jurisdiction": "ANY",
+      "authority": "official procurement authority/portal",
+      "purpose": "contract opportunities awards and vendor processes",
+      "data_types": [
+        "solicitations",
+        "awards",
+        "vendors",
+        "deadlines",
+        "requirements"
+      ],
+      "runtime_state": "jurisdiction_adapter_required",
+      "freshness_expectation": "current opportunity/award source",
+      "live_claim_rule": "current opportunity status and deadlines require runtime verification"
+    },
+    {
+      "id": "jurisdiction_grants",
+      "jurisdiction": "ANY",
+      "authority": "official grants/program authority",
+      "purpose": "grant opportunity and program discovery",
+      "data_types": [
+        "grant programs",
+        "funding opportunities",
+        "eligibility sources",
+        "deadlines",
+        "awards"
+      ],
+      "runtime_state": "jurisdiction_adapter_required",
+      "freshness_expectation": "program dependent",
+      "live_claim_rule": "never invent funding availability or eligibility"
+    },
+    {
+      "id": "un_global_marketplace",
+      "jurisdiction": "MULTI",
+      "authority": "United Nations Global Marketplace (UNGM)",
+      "official_url": "https://www.ungm.org/",
+      "purpose": "United Nations system procurement notices and supplier discovery",
+      "data_types": [
+        "UN system procurement notices",
+        "supplier registration guidance",
+        "solicitations",
+        "award information where published"
+      ],
+      "runtime_state": "official_catalog_adapter_required",
+      "freshness_expectation": "notice-specific live status and deadline",
+      "live_claim_rule": "verify each notice status, deadline, eligibility and buyer instructions at source"
+    },
+    {
+      "id": "world_bank_procurement",
+      "jurisdiction": "MULTI",
+      "authority": "World Bank Group",
+      "official_url": "https://projects.worldbank.org/en/projects-operations/procurement",
+      "purpose": "World Bank-financed project procurement and business opportunities",
+      "data_types": [
+        "project procurement plans",
+        "procurement notices",
+        "contract awards",
+        "borrower procurement information"
+      ],
+      "runtime_state": "official_catalog_adapter_required",
+      "freshness_expectation": "project and notice dependent",
+      "live_claim_rule": "preserve project country, borrower, procurement method, notice status and source date"
+    },
+    {
+      "id": "eu_funding_tenders",
+      "jurisdiction": "MULTI",
+      "authority": "European Commission Funding & Tenders Portal",
+      "official_url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/home",
+      "purpose": "EU grants, tenders, calls for proposals and related funding opportunities",
+      "data_types": [
+        "calls for proposals",
+        "tenders",
+        "grants",
+        "eligibility conditions",
+        "deadlines",
+        "programme guidance"
+      ],
+      "runtime_state": "official_catalog_adapter_required",
+      "freshness_expectation": "call-specific live status and deadline",
+      "live_claim_rule": "check eligible country, applicant type, consortium rules, programme and deadline for every call"
+    },
+    {
+      "id": "undp_procurement_notices",
+      "jurisdiction": "MULTI",
+      "authority": "United Nations Development Programme",
+      "official_url": "https://procurement-notices.undp.org/",
+      "purpose": "UNDP procurement notices and supplier opportunities",
+      "data_types": [
+        "procurement notices",
+        "requests for proposals",
+        "requests for quotations",
+        "deadlines",
+        "supplier requirements"
+      ],
+      "runtime_state": "official_catalog_adapter_required",
+      "freshness_expectation": "notice-specific live status and deadline",
+      "live_claim_rule": "verify issuing office, place of performance, supplier requirements and amendments"
+    },
+    {
+      "id": "adb_procurement",
+      "jurisdiction": "MULTI",
+      "authority": "Asian Development Bank",
+      "official_url": "https://www.adb.org/business/main",
+      "purpose": "ADB-financed project procurement and consulting opportunities",
+      "data_types": [
+        "project procurement",
+        "consulting opportunities",
+        "business opportunities",
+        "supplier guidance"
+      ],
+      "runtime_state": "official_catalog_adapter_required",
+      "freshness_expectation": "project and notice dependent",
+      "live_claim_rule": "preserve member-country, borrower, procurement rules and current notice status"
+    },
+    {
+      "id": "afdb_procurement",
+      "jurisdiction": "MULTI",
+      "authority": "African Development Bank Group",
+      "official_url": "https://www.afdb.org/en/projects-and-operations/procurement",
+      "purpose": "AfDB project procurement and consulting opportunities",
+      "data_types": [
+        "procurement notices",
+        "project opportunities",
+        "consulting assignments",
+        "supplier guidance"
+      ],
+      "runtime_state": "official_catalog_adapter_required",
+      "freshness_expectation": "project and notice dependent",
+      "live_claim_rule": "verify country, executing agency, procurement method and deadline"
+    },
+    {
+      "id": "idb_procurement",
+      "jurisdiction": "MULTI",
+      "authority": "Inter-American Development Bank",
+      "official_url": "https://www.iadb.org/en/how-we-can-work-together/procurement",
+      "purpose": "IDB-financed project procurement and consulting opportunities",
+      "data_types": [
+        "project procurement",
+        "consulting opportunities",
+        "contract notices",
+        "supplier guidance"
+      ],
+      "runtime_state": "official_catalog_adapter_required",
+      "freshness_expectation": "project and notice dependent",
+      "live_claim_rule": "verify country, borrower, eligibility and live solicitation status"
+    },
+    {
+      "id": "gef_projects",
+      "jurisdiction": "MULTI",
+      "authority": "Global Environment Facility",
+      "official_url": "https://www.thegef.org/projects-operations",
+      "purpose": "Global environmental funding projects and country programme discovery",
+      "data_types": [
+        "funded projects",
+        "country programmes",
+        "project agencies",
+        "funding themes"
+      ],
+      "runtime_state": "official_project_catalog_adapter_required",
+      "freshness_expectation": "project-cycle dependent",
+      "live_claim_rule": "project listings do not imply an open grant application; verify implementing agency and country access"
+    },
+    {
+      "id": "green_climate_fund",
+      "jurisdiction": "MULTI",
+      "authority": "Green Climate Fund",
+      "official_url": "https://www.greenclimate.fund/projects",
+      "purpose": "Climate-finance project and accredited-entity opportunity discovery",
+      "data_types": [
+        "funded projects",
+        "country programmes",
+        "accredited entities",
+        "funding windows",
+        "project pipeline guidance"
+      ],
+      "runtime_state": "official_project_catalog_adapter_required",
+      "freshness_expectation": "programme and project-cycle dependent",
+      "live_claim_rule": "distinguish funded projects from open calls and verify accredited-entity and country requirements"
+    },
+    {
+      "id": "wi_211_region_lookup",
+      "jurisdiction": "US-WI",
+      "authority": "211 Wisconsin",
+      "official_url": "https://211wisconsin.communityos.org/locations",
+      "purpose": "authoritative regional 211 center and county service-area discovery",
+      "data_types": [
+        "regional 211 operators",
+        "explicit county coverage",
+        "public contact channels"
+      ],
+      "runtime_state": "catalogued_not_connected",
+      "freshness_expectation": "reverify at least every 30 days and on operator changes",
+      "live_claim_rule": "only explicitly listed counties count; service categories require separate evidence"
+    },
+    {
+      "id": "janesville_city_services",
+      "jurisdiction": "US-WI-ROCK-JANESVILLE",
+      "authority": "City of Janesville",
+      "official_url": "https://www.janesvillewi.gov/departments-services",
+      "purpose": "municipal department and service discovery",
+      "data_types": [
+        "city departments",
+        "resident and business services",
+        "service request channels"
+      ],
+      "runtime_state": "catalogued_not_connected",
+      "freshness_expectation": "reverify at least every 90 days",
+      "live_claim_rule": "catalogue each service and route to its current official form or contact channel"
+    },
+    {
+      "id": "janesville_city_service_directory",
+      "jurisdiction": "US-WI-ROCK-JANESVILLE",
+      "authority": "City of Janesville",
+      "official_url": "https://www.janesvillewi.gov/about-janesville/contact-us/service-directory",
+      "purpose": "municipal service contacts and routing",
+      "data_types": [
+        "service names",
+        "department contacts",
+        "phone numbers",
+        "service categories"
+      ],
+      "runtime_state": "catalogued_not_connected",
+      "freshness_expectation": "reverify at least every 90 days",
+      "live_claim_rule": "contact details are source facts, not a guarantee of service availability"
+    },
+    {
+      "id": "janesville_city_online_requests",
+      "jurisdiction": "US-WI-ROCK-JANESVILLE",
+      "authority": "City of Janesville",
+      "official_url": "https://www.janesvillewi.gov/departments-services/online-service-requests",
+      "purpose": "online non-emergency municipal service requests",
+      "data_types": [
+        "service request categories",
+        "reporting channels",
+        "emergency boundary"
+      ],
+      "runtime_state": "catalogued_not_connected",
+      "freshness_expectation": "reverify at least every 90 days",
+      "live_claim_rule": "never route emergencies to online forms; preserve the city's 911 instruction"
+    },
+    {
+      "id": "janesville_city_i_want_to",
+      "jurisdiction": "US-WI-ROCK-JANESVILLE",
+      "authority": "City of Janesville",
+      "official_url": "https://www.janesvillewi.gov/i-want-to",
+      "purpose": "municipal task discovery for applications, payments, reports and records",
+      "data_types": [
+        "permit applications",
+        "housing assistance links",
+        "jobs",
+        "licenses",
+        "records",
+        "payments",
+        "RFP/RFQ and bids"
+      ],
+      "runtime_state": "catalogued_not_connected",
+      "freshness_expectation": "reverify at least every 90 days",
+      "live_claim_rule": "each task must resolve to a current authoritative service destination"
+    },
+    {
+      "id": "rock_county_departments",
+      "jurisdiction": "US-WI-ROCK",
+      "authority": "Rock County, Wisconsin",
+      "official_url": "https://www.co.rock.wi.us/departments",
+      "purpose": "county department, program and service discovery",
+      "data_types": [
+        "department directory",
+        "human services",
+        "public health",
+        "ADRC",
+        "courts",
+        "veterans services",
+        "permits",
+        "employment",
+        "county services"
+      ],
+      "runtime_state": "catalogued_not_connected",
+      "freshness_expectation": "reverify at least every 90 days",
+      "live_claim_rule": "department directory is a discovery index; eligibility and service details require program-level source"
+    },
+    {
+      "id": "rock_county_dhs_resources",
+      "jurisdiction": "US-WI-ROCK",
+      "authority": "Wisconsin Department of Health Services",
+      "official_url": "https://www.dhs.wisconsin.gov/legislative/rock.htm",
+      "purpose": "Rock County-specific state health and human-service resource routing",
+      "data_types": [
+        "health coverage",
+        "FoodShare",
+        "WIC",
+        "TEFAP",
+        "ADRC",
+        "disability and aging services",
+        "utility assistance",
+        "legal aid"
+      ],
+      "runtime_state": "catalogued_not_connected",
+      "freshness_expectation": "reverify at least every 90 days",
+      "live_claim_rule": "follow linked program authority for current eligibility, applications and availability"
+    },
+    {
+      "id": "rock_county_purchasing",
+      "jurisdiction": "US-WI-ROCK",
+      "authority": "Rock County Financial Services - Purchasing",
+      "official_url": "https://www.co.rock.wi.us/departments/financial-services-purchasing",
+      "purpose": "county procurement discovery and supplier onboarding",
+      "data_types": [
+        "current bids",
+        "DemandStar links",
+        "bidder registration",
+        "purchasing ordinance",
+        "procurement contact"
+      ],
+      "runtime_state": "catalogued_not_connected",
+      "freshness_expectation": "check open bids at each search and verify amendments before deadlines",
+      "live_claim_rule": "do not represent a closed or unverified solicitation as open"
+    },
+    {
+      "id": "rock_county_current_bids",
+      "jurisdiction": "US-WI-ROCK",
+      "authority": "Rock County Financial Services - Purchasing",
+      "official_url": "https://www.co.rock.wi.us/departments/financial-services-purchasing/current-bids",
+      "purpose": "current county bids and RFP/RFQ opportunities",
+      "data_types": [
+        "bid notices",
+        "RFPs",
+        "online bidding links",
+        "purchasing questions"
+      ],
+      "runtime_state": "catalogued_not_connected",
+      "freshness_expectation": "live per notice and amendment",
+      "live_claim_rule": "verify the current DemandStar solicitation record and deadline"
+    },
+    {
+      "id": "rock_county_community_initiatives_funding",
+      "jurisdiction": "US-WI-ROCK",
+      "authority": "Rock County Administration",
+      "official_url": "https://www.co.rock.wi.us/departments/administration/community-initiatives-funding",
+      "purpose": "county community initiative funding discovery",
+      "data_types": [
+        "community project funding",
+        "eligible organizations",
+        "local partner requirements",
+        "application guidelines",
+        "deadlines"
+      ],
+      "runtime_state": "catalogued_not_connected",
+      "freshness_expectation": "per funding round",
+      "live_claim_rule": "distinguish organization/local-partner awards from individual household grants; verify current cycle and deadline"
+    },
+    {
+      "id": "wi_resident_business_directories",
+      "jurisdiction": "US-WI",
+      "authority": "Wisconsin.gov",
+      "official_url": "https://www.wisconsin.gov/Pages/onlineservices.aspx",
+      "purpose": "official statewide resident, business, visitor, government and workforce service navigation",
+      "data_types": [
+        "resident services",
+        "business services",
+        "government services",
+        "workforce services",
+        "agency directory"
+      ],
+      "runtime_state": "catalogued_not_connected",
+      "freshness_expectation": "reverify at least every 90 days",
+      "live_claim_rule": "use linked agency or program source for current requirements"
+    },
+    {
+      "id": "wi_esupplier_vendornet",
+      "jurisdiction": "US-WI",
+      "authority": "Wisconsin Department of Administration State Bureau of Procurement",
+      "official_url": "https://doa.wi.gov/Pages/StateEmployees/SBOP-Gov.aspx",
+      "purpose": "statewide public procurement, bid search and vendor opportunity discovery",
+      "data_types": [
+        "eSupplier solicitations",
+        "VendorNet bids",
+        "current contracts",
+        "NIGP codes",
+        "municipal and UW opportunities"
+      ],
+      "runtime_state": "catalogued_not_connected",
+      "freshness_expectation": "check each solicitation and amendment at search time",
+      "live_claim_rule": "supplier registration, bid response and submission remain user-approved actions"
+    },
+    {
+      "id": "wi_dwd_grant_funding",
+      "jurisdiction": "US-WI",
+      "authority": "Wisconsin Department of Workforce Development",
+      "official_url": "https://dwd.wisconsin.gov/funding",
+      "purpose": "workforce development and employer/organization grant opportunity discovery",
+      "data_types": [
+        "current funding opportunities",
+        "grant program announcements",
+        "application materials",
+        "scoring rubrics",
+        "deadlines"
+      ],
+      "runtime_state": "catalogued_not_connected",
+      "freshness_expectation": "check each search and funding round",
+      "live_claim_rule": "match applicant class and current deadline; never assume individual eligibility from organization-focused funding"
+    },
+    {
+      "id": "wi_local_government_directory",
+      "jurisdiction": "US-WI",
+      "authority": "Wisconsin Department of Administration Division of Enterprise Technology",
+      "official_url": "https://det.wi.gov/Pages/localgovernment.aspx",
+      "purpose": "official local government directory and municipal discovery starting point",
+      "data_types": [
+        "municipality directory links",
+        "city and village associations",
+        "town association",
+        "local-government technology resources"
+      ],
+      "runtime_state": "catalogued_not_connected",
+      "freshness_expectation": "reverify at least every 180 days",
+      "live_claim_rule": "directory links are discovery aids; each local authority portal must be verified independently"
+    },
+    {
+      "id": "us_usa_gov_services_benefits",
+      "jurisdiction": "US",
+      "authority": "U.S. General Services Administration / USA.gov",
+      "official_url": "https://www.usa.gov/",
+      "purpose": "federal government services, benefits and public assistance navigation",
+      "data_types": [
+        "federal services",
+        "benefits",
+        "personal assistance programs",
+        "agency contacts",
+        "application guidance"
+      ],
+      "runtime_state": "catalogued_not_connected",
+      "freshness_expectation": "reverify at least every 90 days and per program at query time",
+      "live_claim_rule": "follow the responsible agency's current eligibility and application source"
+    },
+    {
+      "id": "us_grants_gov",
+      "jurisdiction": "US",
+      "authority": "U.S. Department of Health and Human Services / Grants.gov",
+      "official_url": "https://www.grants.gov/",
+      "purpose": "federal discretionary grant opportunity search for eligible applicants",
+      "data_types": [
+        "open grant opportunities",
+        "applicant types",
+        "agency notices",
+        "deadlines",
+        "application packages",
+        "grant program guidance"
+      ],
+      "runtime_state": "catalogued_not_connected",
+      "freshness_expectation": "verify notice status and deadline at every query",
+      "live_claim_rule": "Grants.gov states federal discretionary grant opportunities are generally for organizations/entities, not personal financial assistance; route individual benefit needs to USA.gov and program agencies"
+    },
+    {
+      "id": "us_sam_assistance_listings",
+      "jurisdiction": "US",
+      "authority": "U.S. General Services Administration / SAM.gov",
+      "official_url": "https://sam.gov/assistance-listings",
+      "purpose": "authoritative federal assistance program descriptions",
+      "data_types": [
+        "grant programs",
+        "loans",
+        "scholarships",
+        "insurance",
+        "other assistance awards",
+        "program agency and eligibility descriptions"
+      ],
+      "runtime_state": "catalogued_not_connected",
+      "freshness_expectation": "verify active status and agency program source at query time",
+      "live_claim_rule": "assistance listing is a program description, not proof that an application window is open"
+    },
+    {
+      "id": "us_sam_contract_opportunities",
+      "jurisdiction": "US",
+      "authority": "U.S. General Services Administration / SAM.gov",
+      "official_url": "https://sam.gov/content/opportunities",
+      "purpose": "federal contract solicitation and procurement discovery",
+      "data_types": [
+        "contract opportunities",
+        "solicitations",
+        "amendments",
+        "deadlines",
+        "contracting offices",
+        "set-aside and vendor requirements"
+      ],
+      "runtime_state": "catalogued_not_connected",
+      "freshness_expectation": "verify notice status, amendment and deadline at every query",
+      "live_claim_rule": "registration, representations, certifications and bid submission require user-controlled authorization"
+    },
+    {
+      "id": "us_sba_loans",
+      "jurisdiction": "US",
+      "authority": "U.S. Small Business Administration",
+      "official_url": "https://www.sba.gov/funding-programs/loans",
+      "purpose": "small-business loan program and lender pathway discovery",
+      "data_types": [
+        "loan programs",
+        "eligible uses",
+        "borrower requirements",
+        "lender pathways",
+        "loan terms and guidance"
+      ],
+      "runtime_state": "catalogued_not_connected",
+      "freshness_expectation": "verify current program and lender terms at query time",
+      "live_claim_rule": "SBA program information is not loan approval; compare lender APR, fees, collateral, guarantees and repayment terms"
+    },
+    {
+      "id": "us_govloans",
+      "jurisdiction": "US",
+      "authority": "U.S. government loan information portal",
+      "official_url": "https://www.govloans.gov/",
+      "purpose": "federal loan program discovery for individuals and businesses",
+      "data_types": [
+        "federal loan programs",
+        "program purposes",
+        "eligibility guidance",
+        "agency referrals"
+      ],
+      "runtime_state": "catalogued_not_connected",
+      "freshness_expectation": "verify current responsible agency program source at query time",
+      "live_claim_rule": "program discovery is not eligibility or approval; verify current program status at the administering agency"
+    },
+    {
+      "id": "us_studentaid",
+      "jurisdiction": "US",
+      "authority": "U.S. Department of Education / Federal Student Aid",
+      "official_url": "https://studentaid.gov/",
+      "purpose": "federal student aid, grants, loans and repayment service discovery",
+      "data_types": [
+        "student aid programs",
+        "FAFSA guidance",
+        "grants",
+        "federal student loans",
+        "repayment and forgiveness programs"
+      ],
+      "runtime_state": "catalogued_not_connected",
+      "freshness_expectation": "verify current aid-year rules and application deadlines",
+      "live_claim_rule": "preserve aid-year, school, enrollment and applicant-specific eligibility rules"
+    },
+    {
+      "id": "un_m49_country_area_codes",
+      "jurisdiction": "MULTI",
+      "authority": "United Nations Statistics Division",
+      "official_url": "https://unstats.un.org/unsd/methodology/m49/overview/",
+      "purpose": "statistical country-or-area, region, subregion and ISO code seed for global jurisdiction discovery",
+      "data_types": [
+        "M49 numeric codes",
+        "country or area names",
+        "global region",
+        "subregion",
+        "intermediate region",
+        "ISO alpha-2 and alpha-3 codes",
+        "statistical grouping flags"
+      ],
+      "runtime_state": "official_seed_adapter_implemented_population_pending",
+      "freshness_expectation": "check for UN Statistics Division revisions at each seed refresh; retain source retrieval date and source version",
+      "live_claim_rule": "M49 is a statistical classification, not a sovereignty, recognition, government-authority or service-coverage determination; never infer an official government portal from a country code"
+    },
+    {
+      "id": "us_cfpb_card_agreements",
+      "jurisdiction": "US",
+      "authority": "Consumer Financial Protection Bureau",
+      "official_url": "https://www.consumerfinance.gov/credit-cards/agreements/",
+      "purpose": "public issuer-submitted general credit-card agreement and fee disclosure database",
+      "data_types": [
+        "issuer agreements",
+        "APR and pricing terms",
+        "fees",
+        "general contract conditions"
+      ],
+      "runtime_state": "official_disclosure_source_catalogued_not_connected",
+      "freshness_expectation": "check the issuer's own current offer and agreement before presenting terms as current",
+      "live_claim_rule": "CFPB records are general issuer-submitted agreements, not individualized offers, approvals or guaranteed current product terms"
+    },
+    {
+      "id": "us_cfpb_card_terms_survey",
+      "jurisdiction": "US",
+      "authority": "Consumer Financial Protection Bureau",
+      "official_url": "https://www.consumerfinance.gov/data-research/credit-card-data/terms-credit-card-plans-survey/",
+      "purpose": "semiannual public credit-card plan terms survey for market context",
+      "data_types": [
+        "credit-card APR data",
+        "fees",
+        "issuer terms",
+        "semiannual market survey"
+      ],
+      "runtime_state": "official_public_data_source_catalogued_not_connected",
+      "freshness_expectation": "record survey reporting period; verify live issuer offers separately",
+      "live_claim_rule": "survey data is market context and not a live card comparison, personalized prequalification or approval prediction"
+    }
   ],
-  "adapter_contract": ["source_id","jurisdiction_id","authority","source_url_or_endpoint_reference","data_dictionary","accounting_or_program_definition","refresh_frequency","last_successful_probe","last_source_date","license_or_terms","parser_version","schema_version","quality_checks","runtime_status"],
-  "quality_checks": ["source authority verified","date/fiscal period parsed","currency parsed","units preserved","definitions preserved","duplicate records handled","missing data explicit","totals reconciled when source supports it","provenance retained","schema drift detected"],
-  "truth_rule": "Buddy may normalize and analyze government data, but the source record, accounting/program definition and freshness must remain visible. Missing official data is reported as missing, never guessed."
+  "adapter_contract": [
+    "source_id",
+    "jurisdiction_id",
+    "authority",
+    "source_url_or_endpoint_reference",
+    "data_dictionary",
+    "accounting_or_program_definition",
+    "refresh_frequency",
+    "last_successful_probe",
+    "last_source_date",
+    "license_or_terms",
+    "parser_version",
+    "schema_version",
+    "quality_checks",
+    "runtime_status"
+  ],
+  "quality_checks": [
+    "source authority verified",
+    "date/fiscal period parsed",
+    "currency parsed",
+    "units preserved",
+    "definitions preserved",
+    "duplicate records handled",
+    "missing data explicit",
+    "totals reconciled when source supports it",
+    "provenance retained",
+    "schema drift detected"
+  ],
+  "truth_rule": "Buddy may normalize and analyze government data, but the source record, accounting/program definition and freshness must remain visible. Missing official data is reported as missing, never guessed.",
+  "global_adapter_policy": {
+    "discovery_seed": "United Nations Statistics Division M49 country-or-area and region tables are a statistical discovery index, not a political recognition or sovereignty determination.",
+    "hierarchy_rule": "Map multilateral institutions separately from sovereign jurisdictions and link programmes to eligible country/area and applicant types.",
+    "opportunity_rule": "Global procurement and funding catalogues are discovery sources only; verify solicitation-specific eligibility, local partner rules, sanctions/export restrictions where applicable, currency, language, deadline and official terms.",
+    "no_cross_border_assumption": true,
+    "country_area_seed_source": "un_m49_country_area_codes",
+    "country_area_seed_policy": "Import country-or-area records and regional codes from the official UN M49 table as statistical discovery seeds. Preserve M49 and ISO codes as separate identifiers. Do not infer sovereignty, diplomatic recognition, legal status, official government portals, eligibility or service availability from the seed."
+  },
+  "wisconsin_local_pilot": {
+    "id": "US-WI-ROCK-JANESVILLE",
+    "scope": "Janesville city + Rock County + Wisconsin state + United States national",
+    "status": "official_sources_catalogued_adapters_not_connected",
+    "as_of": "2026-12-09",
+    "seed_sources": [
+      "wi_211_region_lookup",
+      "janesville_city_services",
+      "janesville_city_service_directory",
+      "janesville_city_online_requests",
+      "janesville_city_i_want_to",
+      "rock_county_departments",
+      "rock_county_dhs_resources",
+      "rock_county_purchasing",
+      "rock_county_current_bids",
+      "rock_county_community_initiatives_funding",
+      "wi_resident_business_directories",
+      "wi_esupplier_vendornet",
+      "wi_dwd_grant_funding",
+      "wi_local_government_directory"
+    ],
+    "coverage_truth": "The sources establish official discovery points only. No live API/feed adapter, full city/county service inventory, funding availability, or complete 211 category coverage is claimed."
+  },
+  "us_national_pilot_sources": [
+    "us_usa_gov_services_benefits",
+    "us_grants_gov",
+    "us_sam_assistance_listings",
+    "us_sam_contract_opportunities",
+    "us_sba_loans",
+    "us_govloans",
+    "us_studentaid"
+  ]
 }
