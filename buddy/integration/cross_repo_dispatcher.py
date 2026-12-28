@@ -12,10 +12,16 @@ import os
 import re
 import urllib.error
 import urllib.request
-from collections.abc import Callable
-from typing import Any
+from collections.abc import Callable, Mapping
+from typing import TYPE_CHECKING, Any
 
 from buddy_os.assets.specialist_repository_registry import SpecialistRepositoryRegistry
+
+if TYPE_CHECKING:
+    from buddy.integration.repository_task_selector import (
+        EvidenceVerifier,
+        TaskRequirements,
+    )
 
 CAPABILITY_TO_SPECIALIST_REPO = {
     "dreamco.game_simulation": "DreamCo-Technologies/dreamco-game-simulation",
@@ -139,6 +145,24 @@ class CrossRepoMCPDispatcher:
         if not isinstance(capability_id, str):
             return None
         return CAPABILITY_TO_SPECIALIST_REPO.get(capability_id)
+
+    def recommend_repository(
+        self,
+        task: TaskRequirements,
+        *,
+        authorized_repositories: frozenset[str],
+        current_revisions: Mapping[str, str],
+        evidence_verifier: EvidenceVerifier | None = None,
+    ) -> dict[str, Any]:
+        """Recommend from verified task evidence without dispatch or credential use."""
+        from buddy.integration.repository_task_selector import select_repository
+
+        return select_repository(
+            task,
+            authorized_repositories=authorized_repositories,
+            current_revisions=current_revisions,
+            evidence_verifier=evidence_verifier,
+        )
 
     def build_mission_payload(
         self,

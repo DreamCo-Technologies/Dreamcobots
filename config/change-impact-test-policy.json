@@ -1040,10 +1040,12 @@
     },
     {
       "sources": [
-        "buddy/integration/cross_repo_dispatcher.py"
+        "buddy/integration/cross_repo_dispatcher.py",
+        "buddy/integration/repository_task_selector.py"
       ],
       "tests": [
         "tests/test_revolutionary_division_runtime.py",
+        "tests/test_repository_task_selector.py",
         "tests/test_specialist_repository_registry.py"
       ],
       "reason": "Canonical specialist capability routing, bounded mission payloads, registry-backed production authorization, immutable target commit pinning, and explicit NOT_EXECUTED truth boundary."
