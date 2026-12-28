@@ -301,10 +301,18 @@ def build_recipes(root: Path = ROOT) -> tuple[dict[str, dict[str, Any]], dict[st
             raise ValueError(f"domain_model:{target_id}: domain target must remain separate and not trained")
         if row.get("artifacts", {}).get("root") != canonical.get("artifacts", {}).get("root"):
             raise ValueError(f"domain model {target_id} has inconsistent independent artifact roots")
-        if canonical.get("masterbot_mapping", {}).get("mapping_status") not in {
-            "approved_exact_name_match", "approved_primary_link", "approved_collaborator_link"
+        mapping = canonical.get("masterbot_mapping", {})
+        if row.get("masterbot_mapping") != mapping:
+            raise ValueError(f"domain model {target_id} disagrees with the domain registry crosswalk")
+        if mapping.get("mapping_status") not in {
+            "approved_exact_name_match", "approved_collaborator_mapping"
         }:
             raise ValueError(f"domain model {target_id} requires an approved crosswalk relationship")
+        if mapping["mapping_status"] == "approved_collaborator_mapping" and (
+            mapping.get("relationship") != "collaborator"
+            or not mapping.get("collaborator_masterbot_ids")
+        ):
+            raise ValueError(f"domain model {target_id} requires an approved collaborator identity")
         recipe = make_recipe(row, "domain_model", target_id, row["domain_name"], fleet_version, domain_version, domain_arch, domain_tokenizer)
         recipes[f"domain-{target_id}.json"] = recipe
 
