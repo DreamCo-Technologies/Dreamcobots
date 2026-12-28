@@ -45,6 +45,39 @@ jobs:
           node-version: "22"
       - name: Install only bounded preflight test tooling
         run: python3 -m pip install --disable-pip-version-check "PyYAML==6.0.3" "pytest>=8,<10"
+      - name: Plan locked dependency setup for selected regression lanes
+        id: regression-tools
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from scripts.master_preflight_repair import ROOT, changed_files, regression_plan, tracked_files
+          base, head, event = (os.environ[k] for k in ("BASE_SHA", "HEAD_SHA", "EVENT_NAME"))
+          changed = changed_files(base, head) if event in {"pull_request", "push"} and base and base != "0" * 40 else None
+          plan = regression_plan(changed, {p.relative_to(ROOT).as_posix() for p in tracked_files()})
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              print(f"typescript={str(bool(plan['typescript'])).lower()}", file=output)
+              print(f"reverse_engineer={str('tests/test_reverse_engineer.py' in plan['python']).lower()}", file=output)
+          PY
+      - name: Install locked TypeScript regression dependencies without lifecycle scripts
+        if: steps.regression-tools.outputs.typescript == 'true'
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Prepare verified C++ and CUDA grammar cache for offline regression execution
+        if: steps.regression-tools.outputs.reverse_engineer == 'true'
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check -r requirements-reverse-engineer.txt tree-sitter-language-pack==1.29.0 tree-sitter==0.26.1
+          archive="$RUNNER_TEMP/tree-sitter-parsers-1.29.0-linux-x86_64.tar.zst"
+          curl --fail --location --proto '=https' --max-time 120 --output "$archive" https://github.com/xberg-io/tree-sitter-language-pack/releases/download/v1.29.0/parsers-linux-x86_64.tar.zst
+          echo "e0d0020a31a9c16c701d46d529f42d962085dc101091d324c8f7f7b434e01a28  $archive" | sha256sum -c -
+          cache="$(python3 -c 'import tree_sitter_language_pack as p; print(p.cache_dir())')"
+          mkdir -p "$cache"
+          tar --zstd -xOf "$archive" ./libtree_sitter_cpp.so > "$cache/libtree_sitter_cpp.so"
+          tar --zstd -xOf "$archive" ./libtree_sitter_cuda.so > "$cache/libtree_sitter_cuda.so"
+          python3 -c 'from tree_sitter_language_pack import get_language_cache_only; get_language_cache_only("cpp"); get_language_cache_only("cuda")'
       - name: Run exact-revision admission or daily full static scan
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}

@@ -1054,6 +1054,48 @@ def regression_plan(
     }
 
 
+MATRIX_INTEGRATION_TEST = "tests/conversation-owner-isolation.integration.test.ts"
+
+
+def verify_governed_matrix_integration() -> bool:
+    """Only delegate the exact test to the already-existing isolated PostgreSQL gate."""
+    import yaml
+
+    matrix = yaml.load(
+        (ROOT / ".github/workflows/repository-test-matrix.yml").read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    job = matrix["jobs"]["conversation-owner-isolation"]
+    admin = urlsplit(job["env"]["DATABASE_ADMIN_URL"])
+    app = urlsplit(job["env"]["BUDDY_APP_DATABASE_URL"])
+    steps = job["steps"]
+    checkout = next(
+        step for step in steps if step.get("uses", "").startswith("actions/checkout@")
+    )
+    run = next(
+        step["run"]
+        for step in steps
+        if step.get("name")
+        == "Verify real PostgreSQL owner isolation and legacy quarantine"
+    )
+    return (
+        job["needs"] == "detect-training-college-changes"
+        and job["if"]
+        == "needs.detect-training-college-changes.outputs.governed == 'true'"
+        and job["services"]["postgres"]["image"] == "postgres:16"
+        and admin.hostname == app.hostname == "localhost"
+        and admin.path == app.path == "/dreamco_test"
+        and admin.username == "dreamco"
+        and app.username == "buddy_app"
+        and checkout["with"]["ref"]
+        == "${{ github.event.pull_request.head.sha || github.sha }}"
+        and checkout["with"]["persist-credentials"] == "false"
+        and f"node --import tsx --test --test-reporter=tap {MATRIX_INTEGRATION_TEST}"
+        in run
+        and "grep -Eq '^# skipped 0$'" in run
+    )
+
+
 def check_regressions(plan: dict[str, list[str]], execute: bool) -> list[Check]:
     results = []
     runners = {
@@ -1061,6 +1103,37 @@ def check_regressions(plan: dict[str, list[str]], execute: bool) -> list[Check]:
         "node": ["node", "--test"],
         "typescript": ["node", "--import", "tsx", "--test"],
     }
+    if MATRIX_INTEGRATION_TEST in plan.get("typescript", []):
+        try:
+            delegated = verify_governed_matrix_integration()
+        except (OSError, ValueError, TypeError, KeyError, StopIteration, ImportError):
+            delegated = False
+        results.append(
+            Check(
+                "RC-10-matrix-integration",
+                "Exact-head PostgreSQL integration evidence",
+                status="REQUIRES_MATRIX" if delegated else "BLOCKED",
+                required_for_admission=not delegated,
+                evidence={
+                    "paths": [MATRIX_INTEGRATION_TEST],
+                    "required_for_release": True,
+                    "execution_verified": False,
+                    "required_workflow": "Repository Test Matrix",
+                    "required_job": "conversation-owner-isolation",
+                },
+                details=[
+                    (
+                        "Requires successful exact-head isolated PostgreSQL matrix result; not executed or passed by preflight."
+                        if delegated
+                        else "No validated exact-head isolated PostgreSQL matrix lane exists."
+                    )
+                ],
+            )
+        )
+        plan = {
+            lane: [path for path in paths if path != MATRIX_INTEGRATION_TEST]
+            for lane, paths in plan.items()
+        }
     for lane, paths in plan.items():
         result = Check(
             f"RC-10-{lane}",
@@ -1419,6 +1492,7 @@ def main(argv: list[str] | None = None) -> int:
             "blocked": len(blocked),
             "unavailable": sum(item.status == "UNAVAILABLE" for item in checks),
             "skipped": sum(item.status == "SKIPPED" for item in checks),
+            "requires_matrix": sum(item.status == "REQUIRES_MATRIX" for item in checks),
         },
         "results": [asdict(item) for item in checks],
         "safety": {

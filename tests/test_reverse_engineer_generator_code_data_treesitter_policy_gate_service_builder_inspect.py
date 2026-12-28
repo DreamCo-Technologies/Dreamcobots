@@ -3,6 +3,8 @@ import types
 from io import StringIO
 from types import SimpleNamespace
 
+import pytest
+
 from reverse_engineer.clean_room_gen.generator import (
     build_generation_request,
     generate_python_scaffold,
@@ -71,7 +73,14 @@ def test_tree_sitter_adapter_and_safe_inspector_contracts(monkeypatch, tmp_path)
             return SimpleNamespace(root_node=Node())
 
     fake_package = types.ModuleType("tree_sitter_language_pack")
-    fake_package.get_parser = lambda _language: Parser()
+    fake_package.get_parser = lambda _language: pytest.fail(
+        "offline parser attempted a network-capable lookup"
+    )
+    fake_package.get_language_cache_only = lambda _language: object()
+    fake_tree = types.ModuleType("tree_sitter")
+    fake_tree.Parser = lambda _language: Parser()
+    monkeypatch.setitem(sys.modules, "tree_sitter", fake_tree)
+    monkeypatch.setenv("DREAMCO_NETWORK", "off")
     monkeypatch.setitem(sys.modules, "tree_sitter_language_pack", fake_package)
 
     parsed = parse_tree_sitter("function add() {}", "javascript")

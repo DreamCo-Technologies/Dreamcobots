@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import test from "node:test";
+import vm from "node:vm";
 import {
   FailureReportSession, MAX_JSON_BYTES, parseBoundedJson,
   redactReportText, verifyFailureReportExport,
@@ -224,6 +225,15 @@ test("local UI connects to Complaints entrypoint without network/storage", () =>
   const controller = fs.readFileSync("website/buddy-failure-report.js", "utf8");
   const commandCenter = fs.readFileSync("website/command-center/app.js", "utf8");
   assert.match(html, /connect-src 'none'/);
+  assert.match(html, /<body data-private-local-report>/);
+  assert.match(html, /src="repository-actions\.js"/);
+  const shared = fs.readFileSync("website/repository-actions.js", "utf8");
+  const privateStart = shared.indexOf("if(document.body.hasAttribute('data-private-local-report'))");
+  const selectionStart = shared.indexOf("document.addEventListener('selectionchange'");
+  assert.ok(privateStart >= 0 && selectionStart > privateStart);
+  const block = shared.slice(privateStart, shared.indexOf("document.addEventListener('click'", privateStart));
+  assert.match(block, /prepend\(dock\);return;/);
+  assert.doesNotMatch(block, /explore\(|getSelection|prompt=/);
   assert.match(html, /form-action 'none'/);
   assert.ok(fs.existsSync("website/command-center.html"));
   assert.match(commandCenter, /href="buddy-failure-report\.html"/);
@@ -233,6 +243,34 @@ test("local UI connects to Complaints entrypoint without network/storage", () =>
   assert.match(controller, /prepareExport/);
   assert.match(controller, /verifyFailureReportExport/);
   assert.doesNotMatch(controller, /\bfetch\s*\(|localStorage|sessionStorage|innerHTML\s*=/);
+});
+
+test("shared repository controls on private reporting page expose navigation only", () => {
+  const inserted = [];
+  const loaded = [];
+  class Element {
+    constructor(tag) { this.tag = tag; this.children = []; }
+    append(...children) { this.children.push(...children); }
+    setAttribute(name, value) { this[name] = value; }
+    addEventListener() { assert.fail("private report must not register exploration controls"); }
+  }
+  const body = { hasAttribute: name => name === "data-private-local-report" };
+  const main = { prepend: dock => inserted.push(dock) };
+  const document = { body, currentScript: {src: "https://example.invalid/website/repository-actions.js"},
+    head: {append: node => loaded.push(node)}, readyState: "complete",
+    createElement: tag => new Element(tag), querySelector: selector => selector === "main" ? main : null,
+    addEventListener() { assert.fail("private report must not register selection or click handlers"); },
+    querySelectorAll() { assert.fail("private report must not inspect headings or preview"); }
+  };
+  vm.runInNewContext(fs.readFileSync("website/repository-actions.js", "utf8"), {
+    window: {getSelection() { assert.fail("private report must not inspect selection"); }}, document, URL,
+    location: {pathname: "/website/buddy-failure-report.html"},
+  });
+  assert.equal(inserted.length, 1);
+  const links = inserted[0].children[0].children;
+  assert.deepEqual(Array.from(links, link => link.textContent), ["Command center", "All pages"]);
+  assert.ok(Array.from(links).every(link => !link.href.includes("prompt=")));
+  assert.equal(loaded[0].href, "https://example.invalid/website/repository-actions.css");
 });
 
 test("actual page controller invalidates edited drafts, requires private scopes, exports once, and clears on cancel", async () => {

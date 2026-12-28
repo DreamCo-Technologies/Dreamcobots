@@ -281,6 +281,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -309,7 +310,10 @@ jobs:
           GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO buddy_app;
           SQL
       - name: Verify real PostgreSQL owner isolation and legacy quarantine
-        run: npm run test:conversation-owner-integration
+        run: |
+          set -euo pipefail
+          node --import tsx --test --test-reporter=tap tests/conversation-owner-isolation.integration.test.ts | tee "$RUNNER_TEMP/conversation-owner-isolation.tap"
+          grep -Eq '^# skipped 0$' "$RUNNER_TEMP/conversation-owner-isolation.tap"
 
   detect-training-college-changes:
     runs-on: ubuntu-latest

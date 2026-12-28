@@ -369,15 +369,22 @@ def capture(root, expected, event, base):
     governed_required = scope == "full_tracked_snapshot" or any(
         row["category"] != "documentation" for row in rows
     )
-    plan = (
-        "full_snapshot"
-        if scope == "full_tracked_snapshot"
-        else (
-            "governed_incoming"
-            if governed_required
-            else "targeted_documentation" if rows else "targeted_empty_diff"
-        )
-    )
+    if scope == "full_tracked_snapshot":
+        plan = "full_snapshot"
+    elif governed_required:
+        plan = "governed_incoming"
+    elif rows:
+        plan = "targeted_documentation"
+    else:
+        plan = "targeted_empty_diff"
+    if not governed_required:
+        universal_mode = "not_applicable"
+    elif event in {"schedule", "workflow_dispatch"}:
+        universal_mode = "full"
+    elif event in {"pull_request", "push"}:
+        universal_mode = "ci"
+    else:
+        universal_mode = "local_scope"
     coverage_identity = {
         "source_commit": expected,
         "event_base_commit": base_commit,
@@ -389,15 +396,7 @@ def capture(root, expected, event, base):
         "event": event,
         "expected_head": expected,
         "source_commit": expected,
-        "planned_universal_verification_mode": (
-            "not_applicable"
-            if not governed_required
-            else (
-                "full"
-                if event in {"schedule", "workflow_dispatch"}
-                else "ci" if event in {"pull_request", "push"} else "local_scope"
-            )
-        ),
+        "planned_universal_verification_mode": universal_mode,
         "verification_plan": plan,
         "governed_required": governed_required,
         "source_coverage_sha256": digest(canonical(coverage_identity)),
@@ -460,11 +459,12 @@ def finalize(root, payload, expected, outcomes, job_status, stage="governed"):
                 not docs_required or outcomes["documentation_source_check"] == "success"
             )
         )
-        fill = (
-            "pending"
-            if governed and passed
-            else "not_applicable" if not governed else "unavailable"
-        )
+        if governed and passed:
+            fill = "pending"
+        elif not governed:
+            fill = "not_applicable"
+        else:
+            fill = "unavailable"
         outcomes = {
             key: outcomes[key] if key in own_steps else fill for key in STEP_NAMES
         }

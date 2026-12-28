@@ -1,6 +1,6 @@
-#!/usr/bin/env python3
 from __future__ import annotations
 
+import hashlib
 import json
 import subprocess
 import time
@@ -10,7 +10,6 @@ ROOT = Path(__file__).resolve().parents[1]
 CFG = ROOT / "config" / "system-speed-accuracy-benchmarks.json"
 OUT = ROOT / "config" / "generated" / "system-speed-accuracy-benchmarks.json"
 REPORT = ROOT / "reports" / "SYSTEM_SPEED_ACCURACY_BENCHMARKS.md"
-
 
 
 def summarize_failures(stdout: str, stderr: str, *, limit: int = 40) -> list[str]:
@@ -23,11 +22,13 @@ def summarize_failures(stdout: str, stderr: str, *, limit: int = 40) -> list[str
         re.compile(r"^\s*FAILED\s+([^ ]+)(?:\s+-.*)?$"),
     )
     found: list[str] = []
+    seen: set[str] = set()
     for line in f"{stdout}\n{stderr}".splitlines():
         for pattern in patterns:
             match = pattern.match(line)
             if match:
                 identifier = match.group(1).strip()
+                fingerprint = hashlib.sha256(identifier.encode("utf-8")).hexdigest()
                 credential_patterns = (
                     r"\b(?:sk|rk)_(?:live|test)_[A-Za-z0-9_-]{8,}\b",
                     r"\bgh[pousr]_[A-Za-z0-9]{8,}\b",
@@ -38,8 +39,12 @@ def summarize_failures(stdout: str, stderr: str, *, limit: int = 40) -> list[str
                     r"(?i)\b(?:api[_-]?key|password|token|secret)\s*[:=]\s*[^,\s]+",
                 )
                 for credential_pattern in credential_patterns:
-                    identifier = re.sub(credential_pattern, "[REDACTED_CREDENTIAL]", identifier)
-                if identifier and identifier not in found:
+                    identifier = re.sub(
+                        credential_pattern, "[REDACTED_CREDENTIAL]", identifier
+                    )
+                # Distinct failures may redact to the same label; deduplicate only repeated source identifiers.
+                if identifier and fingerprint not in seen:
+                    seen.add(fingerprint)
                     found.append(identifier[:240])
                 break
         if len(found) >= limit:
@@ -55,7 +60,14 @@ def artifact_diagnostics(result: dict) -> dict:
 def run(command: list[str], timeout: int) -> dict:
     started = time.perf_counter()
     try:
-        proc = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=timeout)
+        proc = subprocess.run(
+            command,
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            check=False,
+        )
         elapsed = time.perf_counter() - started
         return {
             "command": command,
@@ -72,8 +84,12 @@ def run(command: list[str], timeout: int) -> dict:
             "command": command,
             "exit_code": None,
             "duration_seconds": round(elapsed, 3),
-            "stdout_tail": (exc.stdout or "")[-3000:] if isinstance(exc.stdout, str) else "",
-            "stderr_tail": (exc.stderr or "")[-3000:] if isinstance(exc.stderr, str) else "",
+            "stdout_tail": (
+                (exc.stdout or "")[-3000:] if isinstance(exc.stdout, str) else ""
+            ),
+            "stderr_tail": (
+                (exc.stderr or "")[-3000:] if isinstance(exc.stderr, str) else ""
+            ),
             "failure_summary": summarize_failures(
                 exc.stdout if isinstance(exc.stdout, str) else "",
                 exc.stderr if isinstance(exc.stderr, str) else "",
@@ -91,7 +107,11 @@ def main() -> int:
     for bench in cfg["speed_benchmarks"]:
         budget = int(bench["hard_budget_seconds"])
         result = run(list(bench["command"]), budget + 30)
-        passed = result["exit_code"] == 0 and not result["timed_out"] and result["duration_seconds"] <= budget
+        passed = (
+            result["exit_code"] == 0
+            and not result["timed_out"]
+            and result["duration_seconds"] <= budget
+        )
         row = {
             "id": bench["id"],
             "budget_seconds": budget,
@@ -153,13 +173,33 @@ def main() -> int:
         "| --- | ---: | ---: | --- |",
     ]
     for row in speed_rows:
-        lines.append(f"| {row['id']} | {row['duration_seconds']} | {row['budget_seconds']} | {'PASS' if row['passed'] else 'FAIL'} |")
-    lines += ["", "## Accuracy", "", "| Check | Score | Minimum | Result |", "| --- | ---: | ---: | --- |"]
+        lines.append(
+            f"| {row['id']} | {row['duration_seconds']} | {row['budget_seconds']} | {'PASS' if row['passed'] else 'FAIL'} |"
+        )
+    lines += [
+        "",
+        "## Accuracy",
+        "",
+        "| Check | Score | Minimum | Result |",
+        "| --- | ---: | ---: | --- |",
+    ]
     for row in accuracy_rows:
-        lines.append(f"| {row['id']} | {row['score']:.3f} | {row['minimum']:.3f} | {'PASS' if row['passed'] else 'FAIL'} |")
+        lines.append(
+            f"| {row['id']} | {row['score']:.3f} | {row['minimum']:.3f} | {'PASS' if row['passed'] else 'FAIL'} |"
+        )
     REPORT.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
-    print(json.dumps({"ok": not blockers, "speed": f"{payload['speed_passed']}/{payload['speed_total']}", "accuracy": f"{payload['accuracy_passed']}/{payload['accuracy_total']}", "blockers": blockers}, indent=2))
+    print(
+        json.dumps(
+            {
+                "ok": not blockers,
+                "speed": f"{payload['speed_passed']}/{payload['speed_total']}",
+                "accuracy": f"{payload['accuracy_passed']}/{payload['accuracy_total']}",
+                "blockers": blockers,
+            },
+            indent=2,
+        )
+    )
     return 0 if not blockers else 1
 
 

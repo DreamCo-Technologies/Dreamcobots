@@ -1,5 +1,7 @@
 """Optional Tree-sitter adapter for supported source languages."""
 
+import os
+
 
 def parse_tree_sitter(source, language):
     try:
@@ -9,7 +11,13 @@ def parse_tree_sitter(source, language):
             "Install requirements-reverse-engineer.txt to enable Tree-sitter parsing."
         ) from exc
 
-    parser = get_parser(language)
+    if os.environ.get("DREAMCO_NETWORK") == "off":
+        from tree_sitter import Parser
+        from tree_sitter_language_pack import get_language_cache_only
+
+        parser = Parser(get_language_cache_only(language))
+    else:
+        parser = get_parser(language)
     tree = parser.parse(source.encode("utf-8"))
     if tree.root_node.has_error:
         raise ValueError(

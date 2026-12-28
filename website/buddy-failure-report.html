@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>Buddy failure report | Local review</title>
   <style>
     :root { color-scheme: dark; font-family: system-ui, sans-serif; background:#101723; color:#e9f0f7; }
@@ -20,7 +20,7 @@
     :focus-visible { outline:3px solid #f5d680; outline-offset:3px; }
   </style>
 </head>
-<body>
+<body data-private-local-report>
 <main>
   <p><a href="command-center.html">← Buddy Command Center</a></p>
   <h1>Report a Buddy failure</h1>
@@ -73,5 +73,6 @@
   <p class="hint">An export receipt records a local content fingerprint only. It does not prove consent to any external delivery, support acceptance, independent diagnosis, or repair.</p>
 </main>
 <script type="module" src="buddy-failure-report.js"></script>
+<script src="repository-actions.js" data-repository-actions="true" defer></script>
 </body>
 </html>

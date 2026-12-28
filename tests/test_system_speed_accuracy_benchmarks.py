@@ -75,6 +75,7 @@ ERROR: test_revocation (tests.test_persona.PersonaTests)
                 f"not ok 3 - slack {slack_key}",
                 "not ok 4 - api_key=" + "private" + "-value",
                 "not ok 5 - " + private_key_header,
+                "not ok 6 - " + private_key_header,
             ]
         )
         self.assertEqual(

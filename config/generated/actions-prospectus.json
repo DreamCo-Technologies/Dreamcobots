@@ -4339,6 +4339,7 @@
       "goal": "Buddy automation",
       "purpose": "Operate one governed Buddy capability",
       "what_happens": [
+        "Install signed Foundry receipt test dependency",
         "Compile Gmail productivity worker",
         "Run Gmail productivity safety tests",
         "Run Gmail OAuth contract tests"
@@ -12704,6 +12705,9 @@
         "Set up Python",
         "Set up Node for static syntax and targeted local tests",
         "Install only bounded preflight test tooling",
+        "Plan locked dependency setup for selected regression lanes",
+        "Install locked TypeScript regression dependencies without lifecycle scripts",
+        "Prepare verified C++ and CUDA grammar cache for offline regression execution",
         "Run exact-revision admission or daily full static scan",
         "Upload sanitized preflight receipt"
       ],
@@ -14822,7 +14826,6 @@
       ],
       "benchmark_commands": [
         "npm run test:command-center",
-        "npm run test:conversation-owner-integration",
         "npm run test:oauth-login",
         "tools/audit_actions_health.py",
         "tools/audit_all_bots_categories_and_agents.py",

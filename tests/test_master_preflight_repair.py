@@ -306,6 +306,25 @@ class ContinuousAdmissionTests(unittest.TestCase):
         self.assertEqual(result[1].status, "SKIPPED")
         self.assertFalse(result[1].required_for_admission)
 
+    def test_postgres_integration_requires_exact_head_matrix_not_fake_pass(self):
+        self.assertTrue(preflight.verify_governed_matrix_integration())
+        plan = {
+            "python": [],
+            "node": [],
+            "typescript": [preflight.MATRIX_INTEGRATION_TEST],
+        }
+        with patch.object(preflight, "execute_check") as run:
+            results = preflight.check_regressions(plan, True)
+        run.assert_not_called()
+        self.assertEqual(results[0].status, "REQUIRES_MATRIX")
+        self.assertTrue(results[0].evidence["required_for_release"])
+        self.assertFalse(results[0].evidence["execution_verified"])
+        with patch.object(
+            preflight, "verify_governed_matrix_integration", return_value=False
+        ):
+            blocked = preflight.check_regressions(plan, True)
+        self.assertEqual(blocked[0].status, "BLOCKED")
+
     def test_filtered_environment_does_not_inherit_provider_or_git_tokens(self):
         with patch.dict(
             "os.environ", {"GH_TOKEN": "fixture", "OPENAI_API_KEY": "fixture"}
@@ -330,6 +349,10 @@ class ContinuousAdmissionTests(unittest.TestCase):
         self.assertNotIn("contents: write", text)
         self.assertIn("persist-credentials: false", text)
         self.assertIn("if-no-files-found: error", text)
+        self.assertIn("npm ci --ignore-scripts --no-audit --no-fund", text)
+        self.assertIn("get_language_cache_only", text)
+        self.assertIn("sha256sum -c -", text)
+        self.assertIn("tree-sitter-language-pack==1.29.0", text)
 
 
 if __name__ == "__main__":
