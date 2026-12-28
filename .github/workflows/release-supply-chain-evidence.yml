@@ -27,6 +27,8 @@ on:
       - "schemas/capability-release-request.schema.json"
       - "docs/CAPABILITY_RELEASE_VALIDATION.md"
       - "tools/triage_gitleaks_findings.py"
+      - "tools/release-gitleaks.toml"
+      - "tools/verify_release_scanner.py"
       - "tests/test_gitleaks_triage.py"
       - "requirements*.txt"
       - "package-lock.json"
@@ -40,6 +42,8 @@ on:
       - "schemas/capability-release-request.schema.json"
       - "docs/CAPABILITY_RELEASE_VALIDATION.md"
       - "tools/triage_gitleaks_findings.py"
+      - "tools/release-gitleaks.toml"
+      - "tools/verify_release_scanner.py"
       - ".github/workflows/release-supply-chain-evidence.yml"
       - "tests/test_gitleaks_triage.py"
       - "requirements*.txt"
@@ -63,17 +67,19 @@ jobs:
           python -m unittest tests.test_validate_capability_release tests.test_verify_capability_release_attestation tests.test_gitleaks_triage -v
       - name: Install pinned secret scanner and SBOM generator
         run: |
-          go install github.com/zricethezav/gitleaks/v8@v8.24.2
+          go install github.com/zricethezav/gitleaks/v8@v8.25.1
           go install github.com/anchore/syft/cmd/syft@v1.22.0
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - name: Verify release scanner detects synthetic secrets
+        run: python tools/verify_release_scanner.py
       - name: Scan current working tree for secrets
         run: |
           mkdir -p artifacts/release
           set +e
-          gitleaks detect --source . --no-git --report-format json --report-path "$RUNNER_TEMP/gitleaks.current.raw.json" --no-banner > /dev/null 2>&1
+          gitleaks detect --config tools/release-gitleaks.toml --source . --no-git --report-format json --report-path "$RUNNER_TEMP/gitleaks.current.raw.json" --no-banner > /dev/null 2>&1
           current_scan_status=$?
           set -e
-          python tools/triage_gitleaks_findings.py "$RUNNER_TEMP/gitleaks.current.raw.json" --repository-root . --redacted-report-output artifacts/release/gitleaks-current.json --triage-output artifacts/release/gitleaks-current-triage.json --scanned-commit-sha "$(git rev-parse HEAD)" --tool-version "v8.24.2"
+          python tools/triage_gitleaks_findings.py "$RUNNER_TEMP/gitleaks.current.raw.json" --repository-root . --redacted-report-output artifacts/release/gitleaks-current.json --triage-output artifacts/release/gitleaks-current-triage.json --scanned-commit-sha "$(git rev-parse HEAD)" --tool-version "v8.25.1"
           rm -f "$RUNNER_TEMP/gitleaks.current.raw.json"
           if [ "$current_scan_status" -ne 0 ]; then
             echo "Gitleaks found current-tree credential patterns; inspect the redacted current-tree triage artifact."
@@ -83,10 +89,10 @@ jobs:
         run: |
           mkdir -p artifacts/release
           set +e
-          gitleaks detect --source . --report-format json --report-path "$RUNNER_TEMP/gitleaks.raw.json" --no-banner > /dev/null 2>&1
+          gitleaks detect --config tools/release-gitleaks.toml --source . --report-format json --report-path "$RUNNER_TEMP/gitleaks.raw.json" --no-banner > /dev/null 2>&1
           scan_status=$?
           set -e
-          python tools/triage_gitleaks_findings.py "$RUNNER_TEMP/gitleaks.raw.json" --repository-root . --redacted-report-output artifacts/release/gitleaks.json --triage-output artifacts/release/gitleaks-triage.json --scanned-commit-sha "$(git rev-parse HEAD)" --tool-version "v8.24.2"
+          python tools/triage_gitleaks_findings.py "$RUNNER_TEMP/gitleaks.raw.json" --repository-root . --redacted-report-output artifacts/release/gitleaks.json --triage-output artifacts/release/gitleaks-triage.json --scanned-commit-sha "$(git rev-parse HEAD)" --tool-version "v8.25.1"
           rm -f "$RUNNER_TEMP/gitleaks.raw.json"
           if [ "$scan_status" -ne 0 ]; then
             echo "Gitleaks found unresolved history findings or failed to scan; inspect the redacted triage artifact."

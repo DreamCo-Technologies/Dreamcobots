@@ -47,6 +47,10 @@ jobs:
           GITHUB_ORGANIZATION: DreamCo-Technologies
           ISSUE_CATALOG_PRIVATE_COVERAGE_VERIFIED: ${{ secrets.DREAMCO_ORG_READ_TOKEN != '' }}
         run: python3 tools/build_issue_catalog.py
+      - name: Enforce catalog publication size ceiling
+        if: github.event_name != 'pull_request'
+        run: |
+          python3 -c 'from pathlib import Path; from tools.build_issue_catalog import MAX_PUBLISH_BYTES; paths = [Path("docs/ISSUE_CATALOG.md"), Path("reports/issue-catalog.json")]; raise SystemExit(0 if all(0 < p.stat().st_size <= MAX_PUBLISH_BYTES for p in paths) else "Catalog exceeds safe publication size")'
       - name: Publish catalog updates as a reviewable pull request
         if: github.event_name != 'pull_request'
         uses: peter-evans/create-pull-request@v7
@@ -60,7 +64,7 @@ jobs:
             ## Summary
             - Discover the current DreamCo-Technologies repository inventory on every run, including archived repositories visible to the token.
             - Paginate open and closed issues in every discovered public and private repository; exclude pull requests.
-            - Publish detailed issue records only for public repositories; redact private repository names and issue details from all public outputs.
+            - Publish bounded metadata and normalized related-title groups only for public repositories; redact private repository names and issue details from all public outputs.
             - Report private scan coverage as aggregate counts only; private detail persistence remains blocked until an approved private destination is configured.
             - Record P0-P3 priority, explicit root-cause/subsystem/division labels, evidence references, related PRs, and next actions without claiming unverified root causes.
             - Preserve every source issue unchanged; related-title groups remain candidates, not proof of duplicate defects.

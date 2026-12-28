@@ -1315,6 +1315,8 @@ def division_runtime_receipt() -> dict[str, Any]:
     unit_ok = unit_tests_pass(skip=False)
     rows = audit_bots(unit_ok)["rows"]
     divisions = audit_divisions(rows, unit_ok)
+    from buddy.fleet_runtime.shared_diagnostics import build_shared_diagnostics
+
     tested = sum(
         row["pieces"]["health_status"]
         and row["pieces"]["smoke_test"]
@@ -1340,6 +1342,7 @@ def division_runtime_receipt() -> dict[str, Any]:
         "offline_tested_bot_count": tested,
         "division_count": len(divisions),
         "divisions": divisions,
+        "shared_collaboration_diagnostics": build_shared_diagnostics(rows),
     }
 
 

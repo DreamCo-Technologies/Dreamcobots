@@ -154,6 +154,14 @@ def validate_runtime_receipt(
                 "runtime receipt inconsistent or non-offline division state"
             )
 
+    if "shared_collaboration_diagnostics" in receipt:
+        from buddy.fleet_runtime.shared_diagnostics import validate_shared_diagnostics
+
+        validate_shared_diagnostics(
+            receipt["shared_collaboration_diagnostics"],
+            receipt["engine_unit_tests_passed"],
+        )
+
 
 def audit(runtime_evidence: Path | None = None) -> dict[str, Any]:
     global_issues: list[dict[str, str]] = []
@@ -435,6 +443,17 @@ def audit(runtime_evidence: Path | None = None) -> dict[str, Any]:
                     "PLATFORM_PROFILE_MISSING",
                     "shared-platform profile is missing or mismatched",
                 )
+            diagnostics = (
+                {
+                    row["id"]: row
+                    for row in fleet_status.get("shared_collaboration_diagnostics", [])
+                }
+                if scope == "SAME_REVISION_OFFLINE_RECEIPT"
+                else {}
+            )
+            diagnostic = diagnostics.get(ident)
+            if diagnostic is not None:
+                runtime_detail = {"shared_collaboration_diagnostics": diagnostic}
             add_issue(
                 issues,
                 "BLOCKER",
