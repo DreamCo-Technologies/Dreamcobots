@@ -12,7 +12,6 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "config" / "repository-test-suites.json"
 GENERATED = ROOT / "config" / "generated" / "repository_test_registry.json"
@@ -102,14 +101,18 @@ def normalized_files() -> list[Path]:
 def path_kind(relative: str) -> str:
     path = Path(relative)
     name = path.name.lower()
-    parts = path.parts
     if relative.startswith(".github/workflows/"):
         return "workflow"
     if relative.startswith("attached_assets/"):
         return "reference_asset"
     if relative.startswith(("App_bots/", "bots/", "original-bots/")):
         return "bot_source"
-    if relative.startswith("tests/") or ".test." in name or ".spec." in name or name.startswith("test_"):
+    if (
+        relative.startswith("tests/")
+        or ".test." in name
+        or ".spec." in name
+        or name.startswith("test_")
+    ):
         return "test"
     if relative.startswith("website/") and path.suffix == ".html":
         return "web_page"
@@ -119,9 +122,13 @@ def path_kind(relative: str) -> str:
         return "generator_or_tool"
     if relative.startswith("dreamco_platform/"):
         return "platform_module"
-    if relative.startswith("server/provider_integrations/") or relative.startswith("client/provider_integrations/"):
+    if relative.startswith(
+        ("server/provider_integrations/", "client/provider_integrations/")
+    ):
         return "provider_adapter"
-    if relative.startswith("server/") and ("policy" in name or name in {"fleet-runtime.ts", "outbound-adapters.ts"}):
+    if relative.startswith("server/") and (
+        "policy" in name or name in {"fleet-runtime.ts", "outbound-adapters.ts"}
+    ):
         return "policy"
     if relative.startswith("server/"):
         return "server_source"
@@ -147,7 +154,16 @@ def file_suite(relative: str) -> str:
         ("github", ("github", ".github/workflows")),
         ("creative-media", ("creative", "studio", "audio", "voice", "image", "music")),
         ("games-education", ("game", "course", "education", "simulation")),
-        ("connections", ("connection", "device-action", "token-transfer", "approval-notification", "outbound-adapter")),
+        (
+            "connections",
+            (
+                "connection",
+                "device-action",
+                "token-transfer",
+                "approval-notification",
+                "outbound-adapter",
+            ),
+        ),
         ("calculators", ("calculator", "formula", "deal-calculation")),
         ("distribution", ("distribution", "install", "launch")),
         ("social", ("social",)),
@@ -181,16 +197,38 @@ def route_suite(path: str) -> str:
         ("creative-media", ("/voice", "/generate-image", "/analyze-image", "/batch")),
         ("open-source-lab", ("/open-source", "/open-model")),
         ("model-routing", ("/model",)),
-        ("connections", ("/connection", "/device", "/signup", "/token-transfer", "/approval-notification")),
+        (
+            "connections",
+            (
+                "/connection",
+                "/device",
+                "/signup",
+                "/token-transfer",
+                "/approval-notification",
+            ),
+        ),
         ("calculators", ("/calculator", "/formula")),
         ("distribution", ("/distribution", "/deploy-config")),
         ("social", ("/social",)),
         ("leads", ("/lead",)),
         ("government", ("/government",)),
         ("crypto", ("/crypto",)),
-        ("observability", ("/metric", "/debug", "/error", "/cost", "/alert", "/interaction")),
+        (
+            "observability",
+            ("/metric", "/debug", "/error", "/cost", "/alert", "/interaction"),
+        ),
         ("task-automation", ("/task", "/kill-switch", "/snapshot")),
-        ("code-lab", ("/code", "/bot-builder", "/vibe-code", "/architect", "/refactor", "/security-scan")),
+        (
+            "code-lab",
+            (
+                "/code",
+                "/bot-builder",
+                "/vibe-code",
+                "/architect",
+                "/refactor",
+                "/security-scan",
+            ),
+        ),
         ("bot-fleet", ("/fleet", "/bots", "/empire", "/council")),
         ("buddy-routing", ("/buddy", "/conversations")),
     ]
@@ -206,10 +244,30 @@ def route_classification(method: str, path: str) -> str:
         return "shared_contract"
     if method == "DELETE" or any(
         marker in value
-        for marker in ("/push", "/sync", "/trigger", "/checkout", "/portal", "/install", "/uninstall", "/kill-switch")
+        for marker in (
+            "/push",
+            "/sync",
+            "/trigger",
+            "/checkout",
+            "/portal",
+            "/install",
+            "/uninstall",
+            "/kill-switch",
+        )
     ):
         return "external_or_destructive_gate"
-    if any(marker in value for marker in ("/plan", "/catalog", "/status", "/health", "/features", "/resources", "/classify")):
+    if any(
+        marker in value
+        for marker in (
+            "/plan",
+            "/catalog",
+            "/status",
+            "/health",
+            "/features",
+            "/resources",
+            "/classify",
+        )
+    ):
         return "plan_or_readiness"
     if method == "GET":
         return "read_only"
@@ -221,7 +279,15 @@ def route_runtime(classification: str, suite_id: str) -> str:
         return "credentials_and_exact_approval_required"
     if suite_id in {"payments", "github"}:
         return "credentials_required"
-    if suite_id in {"creative-media", "connections", "distribution", "social", "leads", "government", "model-routing"}:
+    if suite_id in {
+        "creative-media",
+        "connections",
+        "distribution",
+        "social",
+        "leads",
+        "government",
+        "model-routing",
+    }:
         return "adapter_optional"
     return "local_contract"
 
@@ -242,32 +308,42 @@ def scan_routes(files: list[Path]) -> list[dict[str, Any]]:
             line = text.count("\n", 0, match.start()) + 1
             classification = route_classification(method, route_path)
             suite_id = route_suite(route_path)
-            routes.append({
-                "id": hashlib.sha256(f"{method}:{route_path}:{relative}:{line}".encode()).hexdigest()[:20],
-                "method": method,
-                "path": route_path,
-                "source": relative,
-                "line": line,
-                "classification": classification,
-                "runtime": route_runtime(classification, suite_id),
-                "suite_id": suite_id,
-            })
+            routes.append(
+                {
+                    "id": hashlib.sha256(
+                        f"{method}:{route_path}:{relative}:{line}".encode()
+                    ).hexdigest()[:20],
+                    "method": method,
+                    "path": route_path,
+                    "source": relative,
+                    "line": line,
+                    "classification": classification,
+                    "runtime": route_runtime(classification, suite_id),
+                    "suite_id": suite_id,
+                }
+            )
         if relative == "shared/routes.ts":
             for match in SHARED_PATH_PATTERN.finditer(text):
                 route_path = match.group(1)
                 line = text.count("\n", 0, match.start()) + 1
                 suite_id = route_suite(route_path)
-                routes.append({
-                    "id": hashlib.sha256(f"CONTRACT:{route_path}:{relative}:{line}".encode()).hexdigest()[:20],
-                    "method": "CONTRACT",
-                    "path": route_path,
-                    "source": relative,
-                    "line": line,
-                    "classification": "shared_contract",
-                    "runtime": route_runtime("shared_contract", suite_id),
-                    "suite_id": suite_id,
-                })
-    return sorted(routes, key=lambda row: (row["path"], row["method"], row["source"], row["line"]))
+                routes.append(
+                    {
+                        "id": hashlib.sha256(
+                            f"CONTRACT:{route_path}:{relative}:{line}".encode()
+                        ).hexdigest()[:20],
+                        "method": "CONTRACT",
+                        "path": route_path,
+                        "source": relative,
+                        "line": line,
+                        "classification": "shared_contract",
+                        "runtime": route_runtime("shared_contract", suite_id),
+                        "suite_id": suite_id,
+                    }
+                )
+    return sorted(
+        routes, key=lambda row: (row["path"], row["method"], row["source"], row["line"])
+    )
 
 
 def scan() -> dict[str, Any]:
@@ -281,12 +357,14 @@ def scan() -> dict[str, Any]:
     file_rows = []
     for path in files:
         relative = path.relative_to(ROOT).as_posix()
-        file_rows.append({
-            "path": relative,
-            "kind": path_kind(relative),
-            "suite_id": file_suite(relative),
-            "bytes": path.stat().st_size,
-        })
+        file_rows.append(
+            {
+                "path": relative,
+                "kind": path_kind(relative),
+                "suite_id": file_suite(relative),
+                "bytes": path.stat().st_size,
+            }
+        )
 
     suite_rows = []
     suite_ids: set[str] = set()
@@ -298,9 +376,13 @@ def scan() -> dict[str, Any]:
         if suite_id in suite_ids:
             raise ValueError(f"Duplicate suite id: {suite_id}")
         suite_ids.add(suite_id)
-        missing_scripts = [key for key in suite.get("scripts", []) if key not in scripts]
+        missing_scripts = [
+            key for key in suite.get("scripts", []) if key not in scripts
+        ]
         evidence_paths = [*suite.get("sources", []), *suite.get("tests", [])]
-        missing_evidence = [item for item in evidence_paths if not (ROOT / item).exists()]
+        missing_evidence = [
+            item for item in evidence_paths if not (ROOT / item).exists()
+        ]
         if missing_scripts or missing_evidence:
             status = "blocked_missing_evidence"
         elif suite.get("level") == "credentials_required":
@@ -311,20 +393,26 @@ def scan() -> dict[str, Any]:
             status = "repository_sandbox_ready"
         else:
             status = "local_contract_ready"
-        suite_rows.append({
-            **suite,
-            "status": status,
-            "missing_scripts": missing_scripts,
-            "missing_evidence": missing_evidence,
-            "tests_execute_from_browser": False,
-        })
+        suite_rows.append(
+            {
+                **suite,
+                "status": status,
+                "missing_scripts": missing_scripts,
+                "missing_evidence": missing_evidence,
+                "tests_execute_from_browser": False,
+            }
+        )
 
     routes = scan_routes(files)
     unmapped_routes = [route for route in routes if route["suite_id"] not in suite_ids]
     if unmapped_routes:
         raise ValueError(f"Routes map to unknown suites: {unmapped_routes[:3]}")
 
-    duplicate_counter = Counter((route["method"], route["path"]) for route in routes if route["method"] != "CONTRACT")
+    duplicate_counter = Counter(
+        (route["method"], route["path"])
+        for route in routes
+        if route["method"] != "CONTRACT"
+    )
     duplicates = [
         {"method": method, "path": path, "registrations": count}
         for (method, path), count in sorted(duplicate_counter.items())
@@ -333,7 +421,9 @@ def scan() -> dict[str, Any]:
     kinds = Counter(row["kind"] for row in file_rows)
     route_classes = Counter(route["classification"] for route in routes)
     suite_statuses = Counter(suite["status"] for suite in suite_rows)
-    extension_counts = Counter(Path(row["path"]).suffix.lower() or "[none]" for row in file_rows)
+    extension_counts = Counter(
+        Path(row["path"]).suffix.lower() or "[none]" for row in file_rows
+    )
     source_hash = hashlib.sha256(
         (
             SOURCE.read_text(encoding="utf-8")
@@ -348,8 +438,12 @@ def scan() -> dict[str, Any]:
         "summary": {
             "files_scanned": len(file_rows),
             "api_route_registrations": len(routes),
-            "literal_api_routes": sum(route["method"] != "CONTRACT" for route in routes),
-            "shared_route_contracts": sum(route["method"] == "CONTRACT" for route in routes),
+            "literal_api_routes": sum(
+                route["method"] != "CONTRACT" for route in routes
+            ),
+            "shared_route_contracts": sum(
+                route["method"] == "CONTRACT" for route in routes
+            ),
             "web_pages": kinds["web_page"],
             "test_files": kinds["test"],
             "bot_sources": kinds["bot_source"],
@@ -358,7 +452,12 @@ def scan() -> dict[str, Any]:
             "workflows": kinds["workflow"],
             "test_suites": len(suite_rows),
             "locally_testable_suites": sum(
-                suite["status"] in {"local_contract_ready", "repository_sandbox_ready", "local_contract_ready_live_adapter_required"}
+                suite["status"]
+                in {
+                    "local_contract_ready",
+                    "repository_sandbox_ready",
+                    "local_contract_ready_live_adapter_required",
+                }
                 for suite in suite_rows
             ),
             "credential_required_suites": suite_statuses["credentials_required"],
@@ -368,8 +467,12 @@ def scan() -> dict[str, Any]:
         "safety_contract": {
             "browser_executes_repository_commands": False,
             "network_default": source.get("defaults", {}).get("network", "off"),
-            "external_writes": source.get("defaults", {}).get("external_writes", "forbidden"),
-            "test_data": source.get("defaults", {}).get("data", "synthetic_or_owner_authorized"),
+            "external_writes": source.get("defaults", {}).get(
+                "external_writes", "forbidden"
+            ),
+            "test_data": source.get("defaults", {}).get(
+                "data", "synthetic_or_owner_authorized"
+            ),
             "adapter_tests_require_credentials": True,
             "external_actions_require_exact_approval": True,
             "results_must_distinguish_contract_from_live_e2e": True,
@@ -405,13 +508,20 @@ def public_payload(payload: dict[str, Any]) -> dict[str, Any]:
 
 def serialized(payload: dict[str, Any]) -> tuple[str, str]:
     repository = json.dumps(payload, indent=2, sort_keys=True) + "\n"
-    public = json.dumps(public_payload(payload), separators=(",", ":"), sort_keys=True) + "\n"
+    public = (
+        json.dumps(public_payload(payload), separators=(",", ":"), sort_keys=True)
+        + "\n"
+    )
     return repository, public
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="Verify generated registries without rewriting them.")
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="Verify generated registries without rewriting them.",
+    )
     args = parser.parse_args()
     payload = scan()
     expected = serialized(payload)
@@ -419,19 +529,29 @@ def main() -> int:
     if args.check:
         for path, content in zip((GENERATED, PUBLIC), expected):
             if not path.exists():
-                raise SystemExit(f"Missing generated registry: {path.relative_to(ROOT)}")
+                raise SystemExit(
+                    f"Missing generated registry: {path.relative_to(ROOT)}"
+                )
             if path.read_text(encoding="utf-8") != content:
-                raise SystemExit(f"Generated registry is stale: {path.relative_to(ROOT)}")
+                raise SystemExit(
+                    f"Generated registry is stale: {path.relative_to(ROOT)}"
+                )
     else:
         for path, content in zip((GENERATED, PUBLIC), expected):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(content, encoding="utf-8")
 
-    print(json.dumps({
-        "ok": True,
-        "scan_id": payload["scan_id"],
-        **payload["summary"],
-    }, indent=2, sort_keys=True))
+    print(
+        json.dumps(
+            {
+                "ok": True,
+                "scan_id": payload["scan_id"],
+                **payload["summary"],
+            },
+            indent=2,
+            sort_keys=True,
+        )
+    )
     return 0
 
 
