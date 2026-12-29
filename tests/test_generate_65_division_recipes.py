@@ -5,19 +5,27 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.generate_65_division_recipes import build_recipes, estimate_parameter_count, write_or_check
+from tools.generate_65_division_recipes import (
+    build_recipes,
+    estimate_parameter_count,
+    write_or_check,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 FOUNDRY_DIR = ROOT / "stages" / "05_model_foundry"
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(FOUNDRY_DIR))
-weights_spec = importlib.util.spec_from_file_location("dreamco_recipe_gate_train_weights", FOUNDRY_DIR / "train_weights.py")
+weights_spec = importlib.util.spec_from_file_location(
+    "dreamco_recipe_gate_train_weights", FOUNDRY_DIR / "train_weights.py"
+)
 weights_module = importlib.util.module_from_spec(weights_spec)
 weights_spec.loader.exec_module(weights_module)
 
 
 def fixture_registry():
-    divisions = [{"id": index, "name": f"DreamDivision{index:02d}"} for index in range(1, 66)]
+    divisions = [
+        {"id": index, "name": f"DreamDivision{index:02d}"} for index in range(1, 66)
+    ]
     return {"canonical_count": 65, "divisions": divisions}
 
 
@@ -29,7 +37,7 @@ def fixture_policy():
         "identity": {
             "model_id_pattern": "dreamco/{masterbot_slug}-mini",
             "model_version": "0.1.0",
-            "division_id_pattern": "DIV-{division_number:02d}-{division_slug_upper}"
+            "division_id_pattern": "DIV-{division_number:02d}-{division_slug_upper}",
         },
         "architecture": {
             "family": "decoder_only_transformer",
@@ -50,7 +58,7 @@ def fixture_policy():
             "final_norm": True,
             "positional_embedding": "rotary_parameter_free",
             "parameter_count_formula": "vocab_size*hidden_size + layers*(4*hidden_size^2 + 3*hidden_size*intermediate_size + norms_per_layer*hidden_size) + (final_norm ? hidden_size : 0)",
-            "parameter_count_method": "native_model_factory_tensor_count_verified_by_unit_tests; per_lane_checkpoint_tensor_count_pending"
+            "parameter_count_method": "native_model_factory_tensor_count_verified_by_unit_tests; per_lane_checkpoint_tensor_count_pending",
         },
         "tokenizer": {
             "implementation": "DreamCo native byte-level BPE tokenizer with full UTF-8 byte fallback",
@@ -58,14 +66,27 @@ def fixture_policy():
             "learned_merges": 244,
             "requires_corpus_learned_tokenizer": True,
             "fit_method": "train_split_only",
-            "special_tokens": ["<|pad|>", "<|bos|>", "<|eos|>", "<|unk|>", "<|system|>", "<|user|>", "<|assistant|>", "<|tool_call|>", "<|division_id|>", "<|sandbox_stdout|>", "<|teach_back|>", "<|rubric_pass|>"]
+            "special_tokens": [
+                "<|pad|>",
+                "<|bos|>",
+                "<|eos|>",
+                "<|unk|>",
+                "<|system|>",
+                "<|user|>",
+                "<|assistant|>",
+                "<|tool_call|>",
+                "<|division_id|>",
+                "<|sandbox_stdout|>",
+                "<|teach_back|>",
+                "<|rubric_pass|>",
+            ],
         },
         "native_runtime": {
             "backend": "native_pytorch",
             "entrypoint": "stages/05_model_foundry/train_weights.py --backend local_torch",
             "implementation": "stages/05_model_foundry/local_scratch_trainer.py",
-            "status": "IMPLEMENTED_CODE_CONTRACT_TESTED_NOT_TRAINED"
-        }
+            "status": "IMPLEMENTED_CODE_CONTRACT_TESTED_NOT_TRAINED",
+        },
     }
 
 
@@ -79,7 +100,9 @@ class DivisionRecipeTests(unittest.TestCase):
     def test_rejects_odd_rope_head_dimension(self):
         architecture = fixture_policy()["architecture"]
         architecture["hidden_size"] = 600
-        with self.assertRaisesRegex(ValueError, "RoPE attention head dimension must be even"):
+        with self.assertRaisesRegex(
+            ValueError, "RoPE attention head dimension must be even"
+        ):
             estimate_parameter_count(architecture)
 
     def test_generates_65_unique_independent_45m_recipes(self):
@@ -92,42 +115,85 @@ class DivisionRecipeTests(unittest.TestCase):
         self.assertEqual(len({row["artifact_dir"] for row in recipes}), 65)
         for recipe in recipes:
             self.assertEqual(recipe["run_name"], recipe["model_id"])
-            self.assertEqual(recipe["dataset"]["manifest_path"], "data/clean_room/authorization_manifest.json")
+            self.assertEqual(
+                recipe["dataset"]["manifest_path"],
+                "data/clean_room/authorization_manifest.json",
+            )
             self.assertEqual(recipe["dataset"]["division_scope"], recipe["division_id"])
             self.assertEqual(recipe["architecture"]["parameters_target"], 45_038_208)
             self.assertEqual(recipe["architecture"]["estimated_parameters"], 45_038_208)
-            self.assertEqual(recipe["architecture"]["formula_parameter_count"], 45_038_208)
-            self.assertEqual(recipe["architecture"]["vocab_size"], recipe["tokenizer"]["vocab_size"])
-            self.assertEqual(recipe["architecture"]["parameter_count_method"],
-                             fixture_policy()["architecture"]["parameter_count_method"])
-            self.assertTrue(recipe["independent_model_contract"]["independent_full_weights"])
-            self.assertFalse(recipe["independent_model_contract"]["shared_trainable_weights"])
-            self.assertFalse(recipe["offline_runtime"]["huggingface_dependencies_allowed"])
-            self.assertEqual(recipe["offline_runtime"]["training_status"],
-                             "BLOCKED_UNTIL_LANE_DATA_AND_SIGNED_RUN_TICKET")
-            self.assertFalse(recipe["offline_runtime"]["native_runtime_implementation_required"])
-            self.assertEqual(recipe["native_runtime"]["status"], "IMPLEMENTED_CODE_CONTRACT_TESTED_NOT_TRAINED")
+            self.assertEqual(
+                recipe["architecture"]["formula_parameter_count"], 45_038_208
+            )
+            self.assertEqual(
+                recipe["architecture"]["vocab_size"], recipe["tokenizer"]["vocab_size"]
+            )
+            self.assertEqual(
+                recipe["architecture"]["parameter_count_method"],
+                fixture_policy()["architecture"]["parameter_count_method"],
+            )
+            self.assertTrue(
+                recipe["independent_model_contract"]["independent_full_weights"]
+            )
+            self.assertFalse(
+                recipe["independent_model_contract"]["shared_trainable_weights"]
+            )
+            self.assertFalse(
+                recipe["offline_runtime"]["huggingface_dependencies_allowed"]
+            )
+            self.assertEqual(
+                recipe["offline_runtime"]["training_status"],
+                "BLOCKED_UNTIL_LANE_DATA_AND_SIGNED_RUN_TICKET",
+            )
+            self.assertFalse(
+                recipe["offline_runtime"]["native_runtime_implementation_required"]
+            )
+            self.assertEqual(
+                recipe["native_runtime"]["status"],
+                "IMPLEMENTED_CODE_CONTRACT_TESTED_NOT_TRAINED",
+            )
             self.assertEqual(recipe["native_runtime"]["backend"], "native_pytorch")
             self.assertEqual(recipe["status"], "RECIPE_ONLY_NATIVE_RUNTIME_IMPLEMENTED")
             self.assertEqual(len(recipe["tokenizer"]["special_tokens"]), 12)
             self.assertEqual(recipe["offline_runtime"]["backend"], "native_pytorch")
 
     def test_all_65_legacy_recipes_are_blocked_from_native_execution(self):
-        registry = json.loads((ROOT / "config/masterbot-65-registry.json").read_text(encoding="utf-8"))
-        policy = json.loads((ROOT / "config/division-model-45m-offline-policy.json").read_text(encoding="utf-8"))
+        registry = json.loads(
+            (ROOT / "config/masterbot-65-registry.json").read_text(encoding="utf-8")
+        )
+        policy = json.loads(
+            (ROOT / "config/division-model-45m-offline-policy.json").read_text(
+                encoding="utf-8"
+            )
+        )
         recipes = build_recipes(registry, policy)
         self.assertEqual(len(recipes), 65)
-        self.assertTrue(all(row["model_id"].startswith("dreamco/masterbot/") and row["model_id"].endswith("-45038208") for row in recipes))
+        self.assertTrue(
+            all(
+                row["model_id"].startswith("dreamco/masterbot/")
+                and row["model_id"].endswith("-45038208")
+                for row in recipes
+            )
+        )
         with tempfile.TemporaryDirectory() as temp:
             for recipe in recipes:
                 path = Path(temp) / f"{recipe['division_id']}.json"
                 path.write_text(json.dumps(recipe), encoding="utf-8")
                 with self.subTest(division_id=recipe["division_id"]):
-                    self.assertEqual(recipe["architecture"]["parameters_target"], 45_038_208)
-                    self.assertEqual(recipe["tokenizer"]["tokenizer_fit_method"], policy["tokenizer"]["fit_method"])
+                    self.assertEqual(
+                        recipe["architecture"]["parameters_target"], 45_038_208
+                    )
+                    self.assertEqual(
+                        recipe["tokenizer"]["tokenizer_fit_method"],
+                        policy["tokenizer"]["fit_method"],
+                    )
                     for allow_test_fixture in (False, True):
-                        with self.assertRaisesRegex(PermissionError, "noncanonical 45M fixture format"):
-                            weights_module.load_recipe(path, allow_test_fixture=allow_test_fixture)
+                        with self.assertRaisesRegex(
+                            PermissionError, "noncanonical 45M fixture format"
+                        ):
+                            weights_module.load_recipe(
+                                path, allow_test_fixture=allow_test_fixture
+                            )
 
     def test_rejects_noncanonical_count_and_duplicate_ids(self):
         registry = fixture_registry()
