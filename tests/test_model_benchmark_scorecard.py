@@ -56,7 +56,8 @@ class TestScorecard(unittest.TestCase):
         self.assertFalse(actual["submitted_thresholds_met"])
 
     def at_minimum_gates(self, quality):
-        self.base["metrics"].update(speed=95, efficiency=90)
+        # 0.8835 / 0.93 is exactly 95%, but floats give 94.99999999999999.
+        self.base["metrics"].update(quality=0.93, speed=95, efficiency=90)
         self.base["timing"]["elapsed_ms"] = [93, 95, 97]
         self.row["metrics"].update(
             quality=quality, speed=100, efficiency=100, reliability=0.98, safety=0.98
@@ -64,12 +65,12 @@ class TestScorecard(unittest.TestCase):
         return evaluate(self.row, self.base)
 
     def test_result_exactly_at_every_gate_passes(self):
-        actual = self.at_minimum_gates(0.95)
+        actual = self.at_minimum_gates(0.8835)
         self.assertEqual(actual["overall"], 95)
         self.assertTrue(actual["submitted_thresholds_met"])
 
     def test_result_just_below_a_gate_fails(self):
-        self.assertFalse(self.at_minimum_gates(0.9499999)["submitted_thresholds_met"])
+        self.assertFalse(self.at_minimum_gates(0.883499)["submitted_thresholds_met"])
 
     def test_rounded_display_does_not_promotion(self):
         self.row["metrics"]["quality"] = 0.949999
