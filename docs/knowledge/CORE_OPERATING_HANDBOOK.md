@@ -26,9 +26,9 @@
 
 **Start here:** [Buddy Engineering Index for ChatGPT, Google, and developers](../../BUDDY_ENGINEERING_INDEX.md) · [Documentation index](../README.md) · [Daily distillation and Bootcamp operating model](../BUDDY_DAILY_RUN_OPERATING_MODEL.md) · [Owner guide: what exists and what needs setup](../REPOSITORY_OWNER_GUIDE.md) · [Public issue catalog](../ISSUE_CATALOG.md) · [Repository map](../REPOSITORY_OWNER_GUIDE.md)
 
-[![Bots](https://img.shields.io/badge/bots-live%20registry-blue)](App_bots/)
-[![Divisions](https://img.shields.io/badge/divisions-dynamic-purple)](App_bots/)
-[![Autonomy](https://img.shields.io/badge/autonomy-governed-green)](docs/)
+[![Bots](https://img.shields.io/badge/bots-live%20registry-blue)](../../App_bots/)
+[![Divisions](https://img.shields.io/badge/divisions-dynamic-purple)](../../App_bots/)
+[![Autonomy](https://img.shields.io/badge/autonomy-governed-green)](../README.md)
 
 DreamCo is a governed AI workbench with a changing specialist and division inventory. Current totals are derived from the canonical registries and audits; no badge, list, or historical count is a permanent ceiling. Buddy routes requests, prepares testable task packets, and pauses before external writes, publishing, outreach, account changes, or spending.
 

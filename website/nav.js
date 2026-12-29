@@ -7,6 +7,7 @@
   const abs = (h) => /^(#|[a-z]+:|\/)/i.test(h) ? h : new URL(h, NAV_BASE).href;
   const links = [
     { href: 'capability-workbench.html', label: 'Build & Prove' },
+    { href: 'dreamco-institute.html', label: '🏛️ DreamCo Institute' },
     { href: 'professional-bootcamp.html', label: '🎓 Professional College' },
     { href: 'buddy-bootcamp.html', label: '🥾 Buddy Bootcamp' },
     { href: 'production-evidence.html', label: '🧾 Production Evidence' },

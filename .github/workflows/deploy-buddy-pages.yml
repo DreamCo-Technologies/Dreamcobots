@@ -141,7 +141,7 @@ jobs:
       - name: Install dependencies
         run: |
           npm ci
-          python3 -m pip install --disable-pip-version-check -q PyYAML
+          python3 -m pip install --disable-pip-version-check -q PyYAML markdown-it-py==4.4.0
       - name: Refresh Actions health and prospectus data for Pages
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -369,7 +369,11 @@ jobs:
           mkdir -p public_site
           cp -a _site/. public_site/
           rsync -a website/ public_site/
+          python3 tools/build_public_library.py --site public_site
+          python3 -m unittest tests.test_public_library tests.test_dreamco_institute_programs
           touch public_site/.nojekyll
+          test -s public_site/library/index.html
+          test -s public_site/library-sitemap.xml
           test -s public_site/index.html
           cmp website/music-studio.html public_site/music-studio.html
           cmp website/hollywood-studio.html public_site/hollywood-studio.html
