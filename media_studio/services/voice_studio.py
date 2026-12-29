@@ -1,4 +1,5 @@
 """Consent-gated voice reference enrollment and local speech synthesis."""
+
 from __future__ import annotations
 
 import hashlib
@@ -6,8 +7,9 @@ import io
 import math
 import struct
 import wave
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable, Protocol
+from typing import Protocol
 
 from media_studio.core.consent_policy import ConsentPolicyError, ConsentPolicyStore
 
@@ -50,8 +52,8 @@ def inspect_pcm_wav(
     maximum_seconds: float = 30.0,
 ) -> AudioQualityReport:
     """Validate bounded, uncompressed 16-bit PCM WAV and measure basic quality."""
-    if not isinstance(payload, bytes) or not payload:
-        raise VoiceStudioError("audio must be non-empty WAV bytes")
+    if not isinstance(payload, bytes) or not payload or len(payload) > 12_000_000:
+        raise VoiceStudioError("audio must be bounded non-empty WAV bytes")
     try:
         with wave.open(io.BytesIO(payload), "rb") as wav:
             channels = wav.getnchannels()
@@ -63,7 +65,9 @@ def inspect_pcm_wav(
             if channels not in (1, 2):
                 raise VoiceStudioError("audio must be mono or stereo")
             if not 16000 <= sample_rate <= 96000:
-                raise VoiceStudioError("audio sample rate must be between 16 kHz and 96 kHz")
+                raise VoiceStudioError(
+                    "audio sample rate must be between 16 kHz and 96 kHz"
+                )
             duration = frames / sample_rate
             if not minimum_seconds <= duration <= maximum_seconds:
                 raise VoiceStudioError("audio duration is outside the allowed range")
@@ -72,7 +76,7 @@ def inspect_pcm_wav(
         raise VoiceStudioError("audio is not a valid PCM WAV file") from exc
 
     sample_count = len(raw) // 2
-    if sample_count == 0 or len(raw) % 2:
+    if sample_count == 0 or len(raw) != frames * channels * 2:
         raise VoiceStudioError("audio frame data is incomplete")
     sum_squares = 0.0
     peak_integer = 0
@@ -90,22 +94,34 @@ def inspect_pcm_wav(
     if clipped_ratio > 0.01:
         raise VoiceStudioError("audio clipping exceeds the enrollment quality limit")
     return AudioQualityReport(
-        sample_rate=sample_rate, channels=channels, duration_seconds=duration,
-        rms=rms, peak=peak, clipped_sample_ratio=clipped_ratio,
+        sample_rate=sample_rate,
+        channels=channels,
+        duration_seconds=duration,
+        rms=rms,
+        peak=peak,
+        clipped_sample_ratio=clipped_ratio,
     )
 
 
 def inspect_generated_wav(payload: bytes) -> tuple[int, int, float]:
     """Validate generated speech output without reference-recording duration limits."""
-    if not isinstance(payload, bytes) or not payload:
-        raise VoiceStudioError("speech engine returned empty audio")
+    if not isinstance(payload, bytes) or not payload or len(payload) > 64_000_000:
+        raise VoiceStudioError("speech engine returned empty or oversized audio")
     try:
         with wave.open(io.BytesIO(payload), "rb") as wav:
             if wav.getcomptype() != "NONE" or wav.getsampwidth() != 2:
-                raise VoiceStudioError("generated speech must be uncompressed 16-bit PCM WAV")
-            channels, sample_rate, frames = wav.getnchannels(), wav.getframerate(), wav.getnframes()
+                raise VoiceStudioError(
+                    "generated speech must be uncompressed 16-bit PCM WAV"
+                )
+            channels, sample_rate, frames = (
+                wav.getnchannels(),
+                wav.getframerate(),
+                wav.getnframes(),
+            )
             if channels not in (1, 2) or not 16000 <= sample_rate <= 96000:
-                raise VoiceStudioError("generated speech has unsupported audio parameters")
+                raise VoiceStudioError(
+                    "generated speech has unsupported audio parameters"
+                )
             duration = frames / sample_rate
             if not 0.05 <= duration <= 3600:
                 raise VoiceStudioError("generated speech duration is invalid")
@@ -122,7 +138,9 @@ def inspect_generated_wav(payload: bytes) -> tuple[int, int, float]:
             if math.sqrt(sum_squares / sample_count) / 32768.0 < 0.001:
                 raise VoiceStudioError("generated speech is silent or too quiet")
             if clipped / sample_count > 0.02:
-                raise VoiceStudioError("generated speech clipping exceeds the output quality limit")
+                raise VoiceStudioError(
+                    "generated speech clipping exceeds the output quality limit"
+                )
             return sample_rate, channels, duration
     except (wave.Error, EOFError, OSError) as exc:
         raise VoiceStudioError("speech engine returned an invalid WAV file") from exc
@@ -146,16 +164,27 @@ class VoiceStudio:
         asset_name: str = "reference.wav",
     ) -> AudioQualityReport:
         consent = self.consent_store.authorize(
-            tenant_id=tenant_id, authenticated_requester_id=authenticated_owner_id,
-            asset_id=voice_asset_id, purpose=purpose, operation="enroll",
+            tenant_id=tenant_id,
+            authenticated_requester_id=authenticated_owner_id,
+            asset_id=voice_asset_id,
+            purpose=purpose,
+            operation="enroll",
         )
-        if consent["modality"] != "voice" or consent["owner_id"] != authenticated_owner_id:
-            raise ConsentPolicyError("voice enrollment requires the authorized identity owner")
+        if (
+            consent["modality"] != "voice"
+            or consent["owner_id"] != authenticated_owner_id
+        ):
+            raise ConsentPolicyError(
+                "voice enrollment requires the authorized identity owner"
+            )
         report = inspect_pcm_wav(reference_audio)
         self.consent_store.store_encrypted_asset(
-            tenant_id=tenant_id, authenticated_owner_id=authenticated_owner_id,
-            asset_id=voice_asset_id, asset_name=asset_name,
-            plaintext=reference_audio, purpose=purpose,
+            tenant_id=tenant_id,
+            authenticated_owner_id=authenticated_owner_id,
+            asset_id=voice_asset_id,
+            asset_name=asset_name,
+            plaintext=reference_audio,
+            purpose=purpose,
         )
         return report
 
@@ -174,13 +203,23 @@ class VoiceStudio:
     ) -> GeneratedSpeech:
         if not isinstance(text, str) or not text.strip() or len(text) > 12000:
             raise ValueError("text must contain 1 to 12000 characters")
-        if not isinstance(synthetic_disclosure_text, str) or len(synthetic_disclosure_text) > 2000:
-            raise ValueError("synthetic_disclosure_text must be a string of at most 2000 characters")
+        if (
+            not isinstance(synthetic_disclosure_text, str)
+            or len(synthetic_disclosure_text) > 2000
+        ):
+            raise ValueError(
+                "synthetic_disclosure_text must be a string of at most 2000 characters"
+            )
         if not isinstance(attribution_text, str) or len(attribution_text) > 2000:
-            raise ValueError("attribution_text must be a string of at most 2000 characters")
+            raise ValueError(
+                "attribution_text must be a string of at most 2000 characters"
+            )
         consent = self.consent_store.authorize(
-            tenant_id=tenant_id, authenticated_requester_id=authenticated_requester_id,
-            asset_id=voice_asset_id, purpose=purpose, operation="generate",
+            tenant_id=tenant_id,
+            authenticated_requester_id=authenticated_requester_id,
+            asset_id=voice_asset_id,
+            purpose=purpose,
+            operation="generate",
             require_commercial=require_commercial,
             synthetic_disclosure_provided=bool(synthetic_disclosure_text.strip()),
             attribution_included=bool(attribution_text.strip()),
@@ -188,8 +227,11 @@ class VoiceStudio:
         if consent["modality"] != "voice":
             raise ConsentPolicyError("selected identity asset is not a voice asset")
         reference = self.consent_store.load_encrypted_asset(
-            tenant_id=tenant_id, authenticated_requester_id=authenticated_requester_id,
-            asset_id=voice_asset_id, asset_name=asset_name, purpose=purpose,
+            tenant_id=tenant_id,
+            authenticated_requester_id=authenticated_requester_id,
+            asset_id=voice_asset_id,
+            asset_name=asset_name,
+            purpose=purpose,
             operation="generate",
             synthetic_disclosure_provided=bool(synthetic_disclosure_text.strip()),
             attribution_included=bool(attribution_text.strip()),
@@ -199,16 +241,22 @@ class VoiceStudio:
         # Re-check after inference so a revocation during generation prevents the
         # generated media from being returned or persisted by the caller.
         self.consent_store.authorize(
-            tenant_id=tenant_id, authenticated_requester_id=authenticated_requester_id,
-            asset_id=voice_asset_id, purpose=purpose, operation="generate",
+            tenant_id=tenant_id,
+            authenticated_requester_id=authenticated_requester_id,
+            asset_id=voice_asset_id,
+            purpose=purpose,
+            operation="generate",
             require_commercial=require_commercial,
             synthetic_disclosure_provided=bool(synthetic_disclosure_text.strip()),
             attribution_included=bool(attribution_text.strip()),
         )
         sample_rate, channels, duration = inspect_generated_wav(output)
         return GeneratedSpeech(
-            audio=output, sample_rate=sample_rate, channels=channels,
-            duration_seconds=duration, sha256=hashlib.sha256(output).hexdigest(),
+            audio=output,
+            sample_rate=sample_rate,
+            channels=channels,
+            duration_seconds=duration,
+            sha256=hashlib.sha256(output).hexdigest(),
             model_id=self.engine.model_id,
             synthetic_disclosure_text=synthetic_disclosure_text.strip(),
             attribution_text=attribution_text.strip(),
