@@ -21,6 +21,14 @@ class GitleaksTriageTests(unittest.TestCase):
             / "release-supply-chain-evidence.yml"
         ).read_text(encoding="utf-8")
         self.assertIn("fetch-depth: 0", workflow)
+        self.assertIn("timeout-minutes: 120", workflow)
+        for step in (
+            "Generate CycloneDX SBOM",
+            "Validate generated supply-chain artifacts",
+        ):
+            self.assertIn(
+                f"name: {step}\n        if: ${{{{ !cancelled() }}}}", workflow
+            )
         self.assertIn("python -m tools.review_gitleaks_findings", workflow)
         self.assertIn("vars.DREAMCO_GITLEAKS_OWNER_PUBLIC_KEYS", workflow)
         self.assertIn("tests.test_review_gitleaks_findings", workflow)

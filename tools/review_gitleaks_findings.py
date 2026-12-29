@@ -15,6 +15,7 @@ import os
 import re
 import subprocess
 import tempfile
+import time
 from datetime import UTC, datetime, timedelta
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -55,6 +56,8 @@ CAPABILITY_MIRRORS = {
 MASK = "REDACTED"
 MAX_BLOB_BYTES = 16 * 1024 * 1024
 MAX_REPORT_BYTES = 64 * 1024 * 1024
+CURRENT_SCAN_TIMEOUT = 600
+HISTORY_SCAN_TIMEOUT = 5400
 
 
 class ReviewError(ValueError):
@@ -709,6 +712,7 @@ def evaluate(
             and scan.get("policy") == POLICY
             and scan.get("config_sha256") == CONFIG_SHA256
             and scan.get("config_ok") is True
+            and (mode != "history" or scan.get("history_scope_verified") is True)
             and type(scan.get("exit_code")) is int
             and count is not None
             and (
@@ -722,6 +726,16 @@ def evaluate(
             "finding_count": count,
             "tool_version_verified": scan.get("tool_version") == VERSION,
             "config_verified": scan.get("config_ok") is True,
+            "elapsed_seconds": scan.get("elapsed_seconds"),
+            **(
+                {
+                    "history_scope": scan.get("history_scope"),
+                    "history_scope_verified": scan.get("history_scope_verified")
+                    is True,
+                }
+                if mode == "history"
+                else {}
+            ),
         }
         if not valid:
             blockers.append(f"{mode}_scan_missing_failed_or_inconsistent")
@@ -832,7 +846,11 @@ def scan_once(
                 env=env,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
-                timeout=600 if mode == "current_tree" else 1200,
+                timeout=(
+                    CURRENT_SCAN_TIMEOUT
+                    if mode == "current_tree"
+                    else HISTORY_SCAN_TIMEOUT
+                ),
                 check=False,
             )
             if (
@@ -868,6 +886,36 @@ def config_verified(tree: GitTree) -> bool:
         )
     except (OSError, ReviewError, TypeError, ValueError):
         return False
+
+
+def history_scope(tree: GitTree) -> dict[str, Any]:
+    """Fingerprint the complete locally fetched ref set without exposing names."""
+    head = tree.git("rev-parse", "HEAD").decode("ascii").strip()
+    require(head == tree.head, "history_head_changed")
+    require(
+        tree.git("rev-parse", "--is-shallow-repository").strip() == b"false",
+        "history_shallow",
+    )
+    refs = tree.git(
+        "for-each-ref", "--sort=refname", "--format=%(objectname)%09%(refname)"
+    )
+    count = int(tree.git("rev-list", "--all", "--count").strip())
+    require(count > 0, "history_empty")
+    return {
+        "head": head,
+        "ref_count": len(refs.splitlines()),
+        "reachable_commit_count": count,
+        "ref_snapshot_sha256": hashlib.sha256(
+            head.encode("ascii") + b"\n" + refs
+        ).hexdigest(),
+    }
+
+
+def get_history_scope(tree: GitTree) -> dict[str, Any] | None:
+    try:
+        return history_scope(tree)
+    except (OSError, ReviewError, ValueError, TypeError):
+        return None
 
 
 def run_scans(tree: GitTree, output: Path) -> dict[str, Any]:
@@ -911,6 +959,8 @@ def run_scans(tree: GitTree, output: Path) -> dict[str, Any]:
             "exit_code": None,
             "findings": None,
         }
+        before = get_history_scope(tree) if mode == "history" else None
+        started = time.monotonic()
         try:
             status, records = scan_once(tree, env, mode)
             state["ran"] = status >= 0
@@ -937,6 +987,11 @@ def run_scans(tree: GitTree, output: Path) -> dict[str, Any]:
         ):
             # Always attempt the other scan, and never emit exception payloads.
             state["findings"] = None
+        state["elapsed_seconds"] = round(time.monotonic() - started, 3)
+        if mode == "history":
+            after = get_history_scope(tree)
+            state["history_scope"] = before
+            state["history_scope_verified"] = before is not None and before == after
         scans[mode] = state
     return scans
 

@@ -12,7 +12,7 @@ permissions:
 jobs:
   supply-chain:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -38,8 +38,12 @@ jobs:
         run: |
           python -m tools.review_gitleaks_findings --repository-root . --reviews config/security/gitleaks-reviewed-findings.json --output artifacts/release
       - name: Generate CycloneDX SBOM
-        run: syft dir:. -o cyclonedx-json=artifacts/release/sbom.cdx.json
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p artifacts/release
+          syft dir:. -o cyclonedx-json=artifacts/release/sbom.cdx.json
       - name: Validate generated supply-chain artifacts
+        if: ${{ !cancelled() }}
         run: |
           python -c "import json; from tools.validate_capability_release import validate_sbom; validate_sbom(json.load(open('artifacts/release/sbom.cdx.json')))"
       - name: Upload release supply-chain evidence

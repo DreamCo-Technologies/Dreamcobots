@@ -30,6 +30,7 @@ from tools.review_gitleaks_findings import (
     digest,
     evaluate,
     finding_binding,
+    history_scope,
     run_scans,
     scan_command,
     scan_once,
@@ -69,6 +70,16 @@ class FakeTree:
         return self.blob(self.head, path)
 
     def git(self, *args):
+        if args == ("rev-parse", "HEAD"):
+            return (self.head + "\n").encode()
+        if args == (
+            "for-each-ref",
+            "--sort=refname",
+            "--format=%(objectname)%09%(refname)",
+        ):
+            return (self.head + "\trefs/heads/main\n").encode()
+        if args == ("rev-list", "--all", "--count"):
+            return b"2\n"
         if args == ("rev-parse", "--is-shallow-repository"):
             return b"false\n"
         raise ReviewError("unsupported_fixture_git")
@@ -82,6 +93,7 @@ def reports(current=(), history=()):
             "scanned_commit_sha": HEAD,
             "policy": POLICY,
             "config_ok": True,
+            "history_scope_verified": True,
             "config_sha256": CONFIG_SHA256,
             "exit_code": 2 if records else 0,
             "findings": list(records),
@@ -487,6 +499,25 @@ class ReviewGateTests(unittest.TestCase):
         self.assertEqual(gate["findings"][0]["blocker"], "scan_unverified")
         self.assertNotIn("Match", gate["findings"][0])
 
+    def test_history_scope_requires_exact_head_and_complete_checkout(self):
+        scope = history_scope(self.tree)
+        self.assertEqual(scope["reachable_commit_count"], 2)
+        self.assertEqual(scope["ref_count"], 1)
+        self.assertRegex(scope["ref_snapshot_sha256"], r"^[a-f0-9]{64}$")
+        with (
+            patch.object(self.tree, "git", return_value=b"wrong\n"),
+            self.assertRaises(ReviewError),
+        ):
+            history_scope(self.tree)
+
+    def test_history_ref_drift_never_approves_even_clean_scan(self):
+        scans = reports()
+        scans["history"]["history_scope_verified"] = False
+        gate = self.result(scans)
+        self.assertFalse(gate["pass"])
+        self.assertFalse(gate["scans"]["history"]["completed"])
+        self.assertIn("history_scan_missing_failed_or_inconsistent", gate["blockers"])
+
     def test_history_timeout_is_bounded_without_reducing_scope(self):
         observed = []
 
@@ -504,7 +535,7 @@ class ReviewGateTests(unittest.TestCase):
             temp.return_value.__enter__.return_value = "/tmp/fixture"
             self.assertEqual(scan_once(self.tree, {}, "current_tree"), (-1, None))
             self.assertEqual(scan_once(self.tree, {}, "history"), (-1, None))
-        self.assertEqual([timeout for _, timeout in observed], [600, 1200])
+        self.assertEqual([timeout for _, timeout in observed], [600, 5400])
         self.assertIn("--log-opts=--all", observed[1][0])
         self.assertNotIn("--no-git", observed[1][0])
 
