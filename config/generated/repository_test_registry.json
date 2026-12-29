@@ -23,7 +23,7 @@
     {
       "method": "GET",
       "path": "/api/stripe/subscription-status",
-      "registrations": 2
+      "registrations": 3
     },
     {
       "method": "POST",
@@ -41,6 +41,11 @@
       "registrations": 2
     },
     {
+      "method": "POST",
+      "path": "/api/stripe/checkout",
+      "registrations": 2
+    },
+    {
       "method": "PUT",
       "path": "/api/buddy/persona-studio",
       "registrations": 3
@@ -55,24 +60,24 @@
     ".html": 312,
     ".ini": 1,
     ".js": 151,
-    ".json": 1493,
+    ".json": 1495,
     ".jsonc": 1,
     ".jsonl": 20,
     ".log": 13,
-    ".md": 2026,
-    ".mjs": 88,
+    ".md": 2047,
+    ".mjs": 90,
     ".nix": 1,
     ".npz": 2,
     ".png": 7,
     ".ps1": 1,
-    ".py": 2194,
+    ".py": 2213,
     ".selfplay": 1,
     ".sh": 10,
     ".sql": 18,
     ".svg": 2,
     ".swift": 1,
     ".toml": 4,
-    ".ts": 266,
+    ".ts": 272,
     ".tsv": 2,
     ".tsx": 100,
     ".txt": 196,
@@ -80,26 +85,26 @@
     ".webmanifest": 1,
     ".xml": 1,
     ".yaml": 118,
-    ".yml": 335,
+    ".yml": 339,
     "[none]": 42
   },
   "file_kinds": {
     "bot_source": 1207,
     "client_source": 112,
-    "configuration": 632,
-    "documentation": 890,
+    "configuration": 634,
+    "documentation": 911,
     "generator_or_tool": 494,
     "platform_module": 32,
-    "policy": 26,
-    "project_file": 1999,
+    "policy": 28,
+    "project_file": 2009,
     "provider_adapter": 17,
     "reference_asset": 153,
-    "server_source": 49,
+    "server_source": 50,
     "shared_contract": 44,
-    "test": 1032,
+    "test": 1046,
     "web_asset": 194,
     "web_page": 249,
-    "workflow": 330
+    "workflow": 334
   },
   "files": [
     {
@@ -187,7 +192,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 5146,
+      "bytes": 5306,
       "kind": "project_file",
       "path": ".env.example",
       "suite_id": "repository-contracts"
@@ -301,7 +306,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 1784,
+      "bytes": 3285,
       "kind": "project_file",
       "path": ".github/dependabot.yml",
       "suite_id": "github"
@@ -1249,6 +1254,12 @@
       "suite_id": "github"
     },
     {
+      "bytes": 1934,
+      "kind": "workflow",
+      "path": ".github/workflows/dependabot-auto-merge.yml",
+      "suite_id": "github"
+    },
+    {
       "bytes": 3947,
       "kind": "workflow",
       "path": ".github/workflows/dependency-review.yml",
@@ -1513,6 +1524,12 @@
       "suite_id": "github"
     },
     {
+      "bytes": 1834,
+      "kind": "workflow",
+      "path": ".github/workflows/dreamco-pr-branch-healer.yml",
+      "suite_id": "github"
+    },
+    {
       "bytes": 2973,
       "kind": "workflow",
       "path": ".github/workflows/dreamco-pr-review-guardian.yml",
@@ -1522,6 +1539,18 @@
       "bytes": 7330,
       "kind": "workflow",
       "path": ".github/workflows/dreamco-pr-review-issue-gate.yml",
+      "suite_id": "github"
+    },
+    {
+      "bytes": 2204,
+      "kind": "workflow",
+      "path": ".github/workflows/dreamco-pr-sentinel-comment.yml",
+      "suite_id": "github"
+    },
+    {
+      "bytes": 1379,
+      "kind": "workflow",
+      "path": ".github/workflows/dreamco-pr-sentinel.yml",
       "suite_id": "github"
     },
     {
@@ -1621,7 +1650,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 16496,
+      "bytes": 17110,
       "kind": "workflow",
       "path": ".github/workflows/fleet-runtime-truth.yml",
       "suite_id": "github"
@@ -1801,7 +1830,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 1684,
+      "bytes": 1562,
       "kind": "workflow",
       "path": ".github/workflows/isolated-capability-executor.yml",
       "suite_id": "github"
@@ -2131,7 +2160,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 17678,
+      "bytes": 17810,
       "kind": "workflow",
       "path": ".github/workflows/repository-test-matrix.yml",
       "suite_id": "open-source-lab"
@@ -13765,6 +13794,54 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 239,
+      "kind": "project_file",
+      "path": "buddy/vision/__init__.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1890,
+      "kind": "project_file",
+      "path": "buddy/vision/biometrics.py",
+      "suite_id": "observability"
+    },
+    {
+      "bytes": 4099,
+      "kind": "project_file",
+      "path": "buddy/vision/cache.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3273,
+      "kind": "project_file",
+      "path": "buddy/vision/consent.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 2060,
+      "kind": "project_file",
+      "path": "buddy/vision/contracts.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 2299,
+      "kind": "project_file",
+      "path": "buddy/vision/detectors.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 7015,
+      "kind": "project_file",
+      "path": "buddy/vision/engine.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1044,
+      "kind": "project_file",
+      "path": "buddy/vision/voice_bridge.py",
+      "suite_id": "creative-media"
+    },
+    {
       "bytes": 40,
       "kind": "project_file",
       "path": "buddy/weights/__init__.py",
@@ -15451,7 +15528,7 @@
       "suite_id": "client-build"
     },
     {
-      "bytes": 41055,
+      "bytes": 40890,
       "kind": "client_source",
       "path": "client/src/pages/ChatIndexPage.tsx",
       "suite_id": "client-build"
@@ -15469,7 +15546,7 @@
       "suite_id": "connections"
     },
     {
-      "bytes": 47270,
+      "bytes": 47329,
       "kind": "client_source",
       "path": "client/src/pages/ConversationPage.tsx",
       "suite_id": "client-build"
@@ -15901,7 +15978,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 42800,
+      "bytes": 49243,
       "kind": "configuration",
       "path": "config/bots/fleet-runtime-baseline.json",
       "suite_id": "bot-fleet"
@@ -17251,7 +17328,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 137723,
+      "bytes": 139566,
       "kind": "configuration",
       "path": "config/buddy/run-with-buddy.generated.json",
       "suite_id": "repository-contracts"
@@ -17314,6 +17391,18 @@
       "bytes": 1191,
       "kind": "configuration",
       "path": "config/buddy_benchmark_evolution_loop.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 5758,
+      "kind": "configuration",
+      "path": "config/buddy_benchmark_mastery_catalog_31_60.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 6122,
+      "kind": "configuration",
+      "path": "config/buddy_benchmark_mastery_catalog_61_90.json",
       "suite_id": "repository-contracts"
     },
     {
@@ -17599,7 +17688,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 32334,
+      "bytes": 52714,
       "kind": "configuration",
       "path": "config/change-impact-test-policy.json",
       "suite_id": "repository-contracts"
@@ -18445,7 +18534,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 2653,
+      "bytes": 3924,
       "kind": "configuration",
       "path": "config/implementation-quality-allowlist.json",
       "suite_id": "repository-contracts"
@@ -18571,7 +18660,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1103531,
+      "bytes": 1116535,
       "kind": "configuration",
       "path": "config/markdown-requirements-audit.json",
       "suite_id": "repository-contracts"
@@ -20683,6 +20772,12 @@
       "suite_id": "model-routing"
     },
     {
+      "bytes": 5716,
+      "kind": "documentation",
+      "path": "docs/architecture/BUDDY_VISION_LOCAL_RUNTIME.md",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 4909,
       "kind": "documentation",
       "path": "docs/architecture/BUSINESS_KNOWLEDGE_AND_APP_FACTORY.md",
@@ -20761,7 +20856,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 9026,
+      "bytes": 9285,
       "kind": "documentation",
       "path": "docs/architecture/UNIVERSAL_VISUAL_TASK_ASSISTANT.md",
       "suite_id": "task-automation"
@@ -21113,6 +21208,12 @@
       "kind": "documentation",
       "path": "docs/buddy-vibe-game-engine.md",
       "suite_id": "games-education"
+    },
+    {
+      "bytes": 1318,
+      "kind": "documentation",
+      "path": "docs/buddy-video-mastery-release.md",
+      "suite_id": "repository-contracts"
     },
     {
       "bytes": 4349,
@@ -22285,6 +22386,96 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 1466,
+      "kind": "documentation",
+      "path": "docs/conversation-checklists/CHAT-01-daily-dreamco-repository-debug.md",
+      "suite_id": "observability"
+    },
+    {
+      "bytes": 1467,
+      "kind": "documentation",
+      "path": "docs/conversation-checklists/CHAT-02-repository-engineering-review-1.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1467,
+      "kind": "documentation",
+      "path": "docs/conversation-checklists/CHAT-03-repository-engineering-review-2.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1467,
+      "kind": "documentation",
+      "path": "docs/conversation-checklists/CHAT-04-repository-engineering-review-3.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1467,
+      "kind": "documentation",
+      "path": "docs/conversation-checklists/CHAT-05-repository-engineering-review-4.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1467,
+      "kind": "documentation",
+      "path": "docs/conversation-checklists/CHAT-06-repository-engineering-review-5.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1467,
+      "kind": "documentation",
+      "path": "docs/conversation-checklists/CHAT-07-repository-engineering-review-6.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1448,
+      "kind": "documentation",
+      "path": "docs/conversation-checklists/CHAT-08-dreamco-lite.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1463,
+      "kind": "documentation",
+      "path": "docs/conversation-checklists/CHAT-09-buddy-os-agent-architecture.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1454,
+      "kind": "documentation",
+      "path": "docs/conversation-checklists/CHAT-10-dreamco-bot-revamp.md",
+      "suite_id": "bot-fleet"
+    },
+    {
+      "bytes": 1466,
+      "kind": "documentation",
+      "path": "docs/conversation-checklists/CHAT-11-dreamco-pitch-and-monetization.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1460,
+      "kind": "documentation",
+      "path": "docs/conversation-checklists/CHAT-12-github-and-copilot-setup.md",
+      "suite_id": "github"
+    },
+    {
+      "bytes": 1454,
+      "kind": "documentation",
+      "path": "docs/conversation-checklists/CHAT-13-mommap-app-concept.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1471,
+      "kind": "documentation",
+      "path": "docs/conversation-checklists/CHAT-14-buddy-master-teacher-and-benchmarks.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 5119,
+      "kind": "documentation",
+      "path": "docs/conversation-checklists/CHAT-15-buddy-os-universal-model-routing-customization-repository-engineering.md",
+      "suite_id": "model-routing"
+    },
+    {
       "bytes": 10789,
       "kind": "documentation",
       "path": "docs/CONVERSATION_APPROVAL_REGISTER.md",
@@ -22441,6 +22632,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 15396,
+      "kind": "documentation",
+      "path": "docs/DREAMCO_CONVERSATION_CHECKLISTS.md",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 2846,
       "kind": "documentation",
       "path": "docs/DREAMCO_CREATIVE_AI_FRONTIER_GOALS.md",
@@ -22576,6 +22773,12 @@
       "bytes": 3578,
       "kind": "documentation",
       "path": "docs/DREAMCO_MASTER_PLAN.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 7766,
+      "kind": "documentation",
+      "path": "docs/DREAMCO_MASTER_REQUIREMENTS_REGISTRY.md",
       "suite_id": "repository-contracts"
     },
     {
@@ -23209,7 +23412,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 3907,
+      "bytes": 3692,
       "kind": "documentation",
       "path": "docs/ISOLATED_CAPABILITY_EXECUTION.md",
       "suite_id": "repository-contracts"
@@ -23671,6 +23874,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 2718,
+      "kind": "documentation",
+      "path": "docs/PR_SENTINEL_AND_SELF_HEALING.md",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 8294,
       "kind": "documentation",
       "path": "docs/product/DREAMCO_DATASET_STUDIO_AND_MARKETPLACE.md",
@@ -23857,6 +24066,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 24642,
+      "kind": "documentation",
+      "path": "docs/REPOSITORY_FUTURE_PLAN_AND_RECOVERY_LEDGER_2026-12-16.md",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 2569,
       "kind": "documentation",
       "path": "docs/REPOSITORY_GOVERNANCE.md",
@@ -23911,7 +24126,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1435,
+      "bytes": 1877,
       "kind": "documentation",
       "path": "docs/RUNTIME_HEALTH_AND_READINESS.md",
       "suite_id": "repository-contracts"
@@ -24133,7 +24348,7 @@
       "suite_id": "games-education"
     },
     {
-      "bytes": 12511,
+      "bytes": 12700,
       "kind": "documentation",
       "path": "docs/UNIVERSAL_BOT_RUNTIME_CONTRACT.md",
       "suite_id": "bot-fleet"
@@ -24589,7 +24804,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 25863,
+      "bytes": 33135,
       "kind": "project_file",
       "path": "eval/edu_benchmark/gen_packets.py",
       "suite_id": "repository-contracts"
@@ -26641,7 +26856,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 19474,
+      "bytes": 20016,
       "kind": "project_file",
       "path": "package.json",
       "suite_id": "repository-contracts"
@@ -26803,7 +27018,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 377,
+      "bytes": 397,
       "kind": "project_file",
       "path": "requirements-buddy-learning.txt",
       "suite_id": "repository-contracts"
@@ -27223,7 +27438,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 2215,
+      "bytes": 2414,
       "kind": "project_file",
       "path": "schemas/universal_visual_task_session.schema.json",
       "suite_id": "task-automation"
@@ -27559,6 +27774,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 6138,
+      "kind": "project_file",
+      "path": "scripts/pr_review_sentinel.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 9358,
       "kind": "project_file",
       "path": "scripts/pull_latest_gguf.py",
@@ -27568,6 +27789,12 @@
       "bytes": 3426,
       "kind": "project_file",
       "path": "scripts/re_inspect.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4055,
+      "kind": "project_file",
+      "path": "scripts/repo_auto_healer.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -27919,7 +28146,7 @@
       "suite_id": "government"
     },
     {
-      "bytes": 6532,
+      "bytes": 6176,
       "kind": "server_source",
       "path": "server/index.ts",
       "suite_id": "client-build"
@@ -28123,7 +28350,7 @@
       "suite_id": "open-source-lab"
     },
     {
-      "bytes": 298332,
+      "bytes": 300508,
       "kind": "server_source",
       "path": "server/routes.ts",
       "suite_id": "client-build"
@@ -28177,7 +28404,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 3425,
+      "bytes": 3694,
       "kind": "server_source",
       "path": "server/seed-stripe-products.ts",
       "suite_id": "payments"
@@ -28199,6 +28426,18 @@
       "kind": "server_source",
       "path": "server/storage.ts",
       "suite_id": "client-build"
+    },
+    {
+      "bytes": 615,
+      "kind": "policy",
+      "path": "server/stripe-catalog-seed-policy.ts",
+      "suite_id": "payments"
+    },
+    {
+      "bytes": 6011,
+      "kind": "policy",
+      "path": "server/stripe-checkout-policy.ts",
+      "suite_id": "payments"
     },
     {
       "bytes": 912,
@@ -28229,6 +28468,12 @@
       "kind": "policy",
       "path": "server/user-control-center-policy.ts",
       "suite_id": "client-build"
+    },
+    {
+      "bytes": 3771,
+      "kind": "server_source",
+      "path": "server/vision-image-validation.ts",
+      "suite_id": "creative-media"
     },
     {
       "bytes": 1541,
@@ -28495,7 +28740,7 @@
       "suite_id": "client-build"
     },
     {
-      "bytes": 1290,
+      "bytes": 3317,
       "kind": "shared_contract",
       "path": "shared/universal-verification-diagnostics.ts",
       "suite_id": "client-build"
@@ -33343,7 +33588,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 6893,
+      "bytes": 7018,
       "kind": "test",
       "path": "tests/buddy-success-page.test.mjs",
       "suite_id": "repository-contracts"
@@ -33463,7 +33708,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 18314,
+      "bytes": 18907,
       "kind": "test",
       "path": "tests/conversation-owner-isolation.test.mjs",
       "suite_id": "repository-contracts"
@@ -33871,6 +34116,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 3377,
+      "kind": "test",
+      "path": "tests/public-sales-safety.test.mjs",
+      "suite_id": "leads"
+    },
+    {
       "bytes": 3589,
       "kind": "test",
       "path": "tests/real-estate-buyer-registry-contract.test.mjs",
@@ -34031,6 +34282,18 @@
       "kind": "test",
       "path": "tests/sql-migration-runner-contract.test.mjs",
       "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1806,
+      "kind": "test",
+      "path": "tests/stripe-catalog-seed-policy.test.ts",
+      "suite_id": "payments"
+    },
+    {
+      "bytes": 6490,
+      "kind": "test",
+      "path": "tests/stripe-checkout-policy.test.ts",
+      "suite_id": "payments"
     },
     {
       "bytes": 10970,
@@ -34855,7 +35118,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 10610,
+      "bytes": 10756,
       "kind": "test",
       "path": "tests/test_buddy_dataset_hub_runtime.py",
       "suite_id": "repository-contracts"
@@ -35353,7 +35616,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 2630,
+      "bytes": 2981,
       "kind": "test",
       "path": "tests/test_buddy_portfolio_repair_intake.py",
       "suite_id": "repository-contracts"
@@ -35701,7 +35964,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 9176,
+      "bytes": 10057,
       "kind": "test",
       "path": "tests/test_buddy_training_job_evidence.py",
       "suite_id": "repository-contracts"
@@ -35740,6 +36003,12 @@
       "bytes": 3060,
       "kind": "test",
       "path": "tests/test_buddy_trusted_daily_distillation_workflow.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 753,
+      "kind": "test",
+      "path": "tests/test_buddy_ui_branding.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -35794,6 +36063,18 @@
       "bytes": 5883,
       "kind": "test",
       "path": "tests/test_buddy_university_daily_plan.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4355,
+      "kind": "test",
+      "path": "tests/test_buddy_vision_consent.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 15485,
+      "kind": "test",
+      "path": "tests/test_buddy_vision_runtime.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -36031,7 +36312,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 5487,
+      "bytes": 5851,
       "kind": "test",
       "path": "tests/test_change_impact_test_policy.py",
       "suite_id": "repository-contracts"
@@ -36299,6 +36580,12 @@
       "kind": "test",
       "path": "tests/test_decision_planning.py",
       "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 2280,
+      "kind": "test",
+      "path": "tests/test_dependabot_auto_merge_policy.py",
+      "suite_id": "bot-fleet"
     },
     {
       "bytes": 674,
@@ -36709,6 +36996,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 2784,
+      "kind": "test",
+      "path": "tests/test_edu_benchmark_packet_generation.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 8098,
       "kind": "test",
       "path": "tests/test_engineering_action_trace.py",
@@ -36733,7 +37026,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 3409,
+      "bytes": 4229,
       "kind": "test",
       "path": "tests/test_engineering_scan_catalog.py",
       "suite_id": "repository-contracts"
@@ -36811,13 +37104,13 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 8239,
+      "bytes": 8811,
       "kind": "test",
       "path": "tests/test_fleet_divisions.py",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 12373,
+      "bytes": 17524,
       "kind": "test",
       "path": "tests/test_fleet_runtime_audit.py",
       "suite_id": "bot-fleet"
@@ -36829,7 +37122,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 7684,
+      "bytes": 7862,
       "kind": "test",
       "path": "tests/test_fleet_runtime_dependency_contract.py",
       "suite_id": "bot-fleet"
@@ -36850,6 +37143,12 @@
       "bytes": 9731,
       "kind": "test",
       "path": "tests/test_fleet_runtime_routing.py",
+      "suite_id": "bot-fleet"
+    },
+    {
+      "bytes": 917,
+      "kind": "test",
+      "path": "tests/test_fleet_runtime_truth_workflow.py",
       "suite_id": "bot-fleet"
     },
     {
@@ -37927,7 +38226,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 3221,
+      "bytes": 4446,
       "kind": "test",
       "path": "tests/test_pages_feature_audit.py",
       "suite_id": "repository-contracts"
@@ -38020,6 +38319,18 @@
       "bytes": 2103,
       "kind": "test",
       "path": "tests/test_pr_review_issue_gate_workflow.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1195,
+      "kind": "test",
+      "path": "tests/test_pr_review_sentinel.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 2304,
+      "kind": "test",
+      "path": "tests/test_pr_sentinel_workflow_safety.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -38275,7 +38586,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 4794,
+      "bytes": 4880,
       "kind": "test",
       "path": "tests/test_repair_distiller.py",
       "suite_id": "repository-contracts"
@@ -38287,9 +38598,15 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 3182,
+      "bytes": 3172,
       "kind": "test",
       "path": "tests/test_repair_pr_guard.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 2999,
+      "kind": "test",
+      "path": "tests/test_repo_auto_healer.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -38455,7 +38772,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 4400,
+      "bytes": 6775,
       "kind": "test",
       "path": "tests/test_run_capability_sandbox.py",
       "suite_id": "repository-contracts"
@@ -38761,7 +39078,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 3362,
+      "bytes": 3463,
       "kind": "test",
       "path": "tests/test_transformers_runner.py",
       "suite_id": "repository-contracts"
@@ -38827,7 +39144,7 @@
       "suite_id": "games-education"
     },
     {
-      "bytes": 2704,
+      "bytes": 3434,
       "kind": "test",
       "path": "tests/test_universal_visual_task_contract.py",
       "suite_id": "task-automation"
@@ -39031,7 +39348,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 3135,
+      "bytes": 4821,
       "kind": "test",
       "path": "tests/universal-verification-policy.test.ts",
       "suite_id": "repository-contracts"
@@ -39059,6 +39376,18 @@
       "kind": "test",
       "path": "tests/vibe-coding.test.ts",
       "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1812,
+      "kind": "test",
+      "path": "tests/vision-image-route.test.mjs",
+      "suite_id": "creative-media"
+    },
+    {
+      "bytes": 1766,
+      "kind": "test",
+      "path": "tests/vision-image-validation.test.ts",
+      "suite_id": "creative-media"
     },
     {
       "bytes": 9860,
@@ -39247,7 +39576,7 @@
       "suite_id": "task-automation"
     },
     {
-      "bytes": 11701,
+      "bytes": 12825,
       "kind": "generator_or_tool",
       "path": "tools/audit_pages_features.py",
       "suite_id": "repository-contracts"
@@ -39973,7 +40302,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 13353,
+      "bytes": 14659,
       "kind": "generator_or_tool",
       "path": "tools/build_engineering_scan_catalog.py",
       "suite_id": "repository-contracts"
@@ -40765,7 +41094,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 46521,
+      "bytes": 53053,
       "kind": "generator_or_tool",
       "path": "tools/fleet_runtime_audit.py",
       "suite_id": "bot-fleet"
@@ -41125,7 +41454,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 10045,
+      "bytes": 10030,
       "kind": "generator_or_tool",
       "path": "tools/implementation_quality_gate.py",
       "suite_id": "repository-contracts"
@@ -41533,7 +41862,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 9683,
+      "bytes": 9746,
       "kind": "generator_or_tool",
       "path": "tools/run_capability_sandbox.py",
       "suite_id": "repository-contracts"
@@ -41605,7 +41934,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 12057,
+      "bytes": 12411,
       "kind": "generator_or_tool",
       "path": "tools/run_universal_verification.ts",
       "suite_id": "repository-contracts"
@@ -42631,7 +42960,7 @@
       "suite_id": "public-site"
     },
     {
-      "bytes": 4475,
+      "bytes": 2190,
       "kind": "web_asset",
       "path": "website/buddy-sales.js",
       "suite_id": "leads"
@@ -42667,7 +42996,7 @@
       "suite_id": "public-site"
     },
     {
-      "bytes": 39679,
+      "bytes": 39353,
       "kind": "web_page",
       "path": "website/buddy.html",
       "suite_id": "public-site"
@@ -43153,7 +43482,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 6452,
+      "bytes": 6497,
       "kind": "web_page",
       "path": "website/fleet-runtime.html",
       "suite_id": "bot-fleet"
@@ -43963,7 +44292,7 @@
       "suite_id": "public-site"
     },
     {
-      "bytes": 3567,
+      "bytes": 3850,
       "kind": "web_asset",
       "path": "website/page-truth.js",
       "suite_id": "public-site"
@@ -44203,7 +44532,7 @@
       "suite_id": "public-site"
     },
     {
-      "bytes": 200688,
+      "bytes": 206244,
       "kind": "web_page",
       "path": "website/repository-guide.html",
       "suite_id": "public-site"
@@ -44293,7 +44622,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 5178,
+      "bytes": 787,
       "kind": "web_asset",
       "path": "website/sales-ledger.js",
       "suite_id": "leads"
@@ -44864,17 +45193,17 @@
     }
   ],
   "route_classifications": {
-    "external_or_destructive_gate": 24,
+    "external_or_destructive_gate": 25,
     "plan_or_readiness": 30,
-    "read_only": 90,
+    "read_only": 91,
     "shared_contract": 22,
     "state_change": 159
   },
   "routes": [
     {
       "classification": "read_only",
-      "id": "cf30d13229b30224ffd8",
-      "line": 3612,
+      "id": "2d6091ab6fa2b3839cc3",
+      "line": 3640,
       "method": "GET",
       "path": "/api/alerts",
       "runtime": "local_contract",
@@ -44883,8 +45212,8 @@
     },
     {
       "classification": "state_change",
-      "id": "265b0f508e53f7cd6014",
-      "line": 3617,
+      "id": "41f7c31c3d8fddc6be55",
+      "line": 3645,
       "method": "POST",
       "path": "/api/alerts",
       "runtime": "local_contract",
@@ -44893,8 +45222,8 @@
     },
     {
       "classification": "state_change",
-      "id": "ddf8a8f4f564e652c20d",
-      "line": 3628,
+      "id": "8c42020b2853245b9be1",
+      "line": 3656,
       "method": "PUT",
       "path": "/api/alerts/:id/toggle",
       "runtime": "local_contract",
@@ -44903,8 +45232,8 @@
     },
     {
       "classification": "read_only",
-      "id": "cbfad3b14c528cae59e8",
-      "line": 1284,
+      "id": "19dc14b63197543971fa",
+      "line": 1286,
       "method": "GET",
       "path": "/api/approval-notifications/capabilities",
       "runtime": "adapter_optional",
@@ -44913,8 +45242,8 @@
     },
     {
       "classification": "plan_or_readiness",
-      "id": "d48dbd5dd605f248db1a",
-      "line": 1300,
+      "id": "b7ba959d2c244060abf0",
+      "line": 1302,
       "method": "POST",
       "path": "/api/approval-notifications/plan",
       "runtime": "adapter_optional",
@@ -44973,8 +45302,8 @@
     },
     {
       "classification": "state_change",
-      "id": "8ba8d5babfccd69f467e",
-      "line": 4543,
+      "id": "6c06224fb5b9a2ce41bc",
+      "line": 4586,
       "method": "POST",
       "path": "/api/batch/process",
       "runtime": "adapter_optional",
@@ -44983,8 +45312,8 @@
     },
     {
       "classification": "read_only",
-      "id": "ebab8ba62516d491b7a7",
-      "line": 6031,
+      "id": "e7d69cd0033b24100c0a",
+      "line": 6074,
       "method": "GET",
       "path": "/api/bot-activity",
       "runtime": "local_contract",
@@ -44993,8 +45322,8 @@
     },
     {
       "classification": "state_change",
-      "id": "61d50beb3b573725da38",
-      "line": 5883,
+      "id": "83af1cb21a1251964eb9",
+      "line": 5926,
       "method": "POST",
       "path": "/api/bot-builder/generate",
       "runtime": "local_contract",
@@ -45003,8 +45332,8 @@
     },
     {
       "classification": "state_change",
-      "id": "446400f64cd00d3382e4",
-      "line": 5913,
+      "id": "0a4bec5c7baca08b7df7",
+      "line": 5956,
       "method": "POST",
       "path": "/api/bot-builder/save",
       "runtime": "local_contract",
@@ -45033,8 +45362,8 @@
     },
     {
       "classification": "read_only",
-      "id": "0f4c216238df9018889f",
-      "line": 5568,
+      "id": "dd141ec0dff829093bea",
+      "line": 5611,
       "method": "GET",
       "path": "/api/bots/:botId/memory",
       "runtime": "local_contract",
@@ -45043,8 +45372,8 @@
     },
     {
       "classification": "state_change",
-      "id": "3832991d0d3d32aa782a",
-      "line": 5574,
+      "id": "ac9151f3a7222cf10a18",
+      "line": 5617,
       "method": "POST",
       "path": "/api/bots/:botId/memory",
       "runtime": "local_contract",
@@ -45053,8 +45382,8 @@
     },
     {
       "classification": "external_or_destructive_gate",
-      "id": "22eb08e135210c87c9a8",
-      "line": 5582,
+      "id": "4c303053feacbdabe8c9",
+      "line": 5625,
       "method": "DELETE",
       "path": "/api/bots/:botId/memory/:memId",
       "runtime": "credentials_and_exact_approval_required",
@@ -45083,8 +45412,8 @@
     },
     {
       "classification": "read_only",
-      "id": "0c4e9e1b1f4cb7a4a676",
-      "line": 2928,
+      "id": "5441f1862eacc42f14f6",
+      "line": 2956,
       "method": "GET",
       "path": "/api/bots/:id",
       "runtime": "local_contract",
@@ -45093,8 +45422,8 @@
     },
     {
       "classification": "state_change",
-      "id": "e343b92fd0170e8ce1db",
-      "line": 2948,
+      "id": "34e5a356c84b94454b64",
+      "line": 2976,
       "method": "PATCH",
       "path": "/api/bots/:id/controls",
       "runtime": "local_contract",
@@ -45123,8 +45452,8 @@
     },
     {
       "classification": "state_change",
-      "id": "4327051931b8a6a40162",
-      "line": 3010,
+      "id": "859d678117c828f51a7d",
+      "line": 3038,
       "method": "POST",
       "path": "/api/bots/normalize",
       "runtime": "local_contract",
@@ -45133,8 +45462,8 @@
     },
     {
       "classification": "read_only",
-      "id": "9baf61dba6d6839b8301",
-      "line": 6061,
+      "id": "5c9f2120e4d228b95ffb",
+      "line": 6104,
       "method": "GET",
       "path": "/api/bots/recommend",
       "runtime": "local_contract",
@@ -45143,8 +45472,8 @@
     },
     {
       "classification": "state_change",
-      "id": "12c1f6a0e7a796df2ca0",
-      "line": 1832,
+      "id": "f3f1894605ab26578b56",
+      "line": 1860,
       "method": "POST",
       "path": "/api/buddy/agent-run",
       "runtime": "local_contract",
@@ -45153,8 +45482,8 @@
     },
     {
       "classification": "read_only",
-      "id": "02b4555bbd1692e833b7",
-      "line": 5254,
+      "id": "d90512fae761c486adf0",
+      "line": 5297,
       "method": "GET",
       "path": "/api/buddy/ai-organizations",
       "runtime": "local_contract",
@@ -45163,8 +45492,8 @@
     },
     {
       "classification": "state_change",
-      "id": "caefe8faae510c439338",
-      "line": 5262,
+      "id": "ab66a193858f01a759ba",
+      "line": 5305,
       "method": "POST",
       "path": "/api/buddy/ai-organizations/benchmark-plan",
       "runtime": "local_contract",
@@ -45173,8 +45502,8 @@
     },
     {
       "classification": "state_change",
-      "id": "69878e366bb283ed9400",
-      "line": 1809,
+      "id": "bdf099a9d4416354f7c0",
+      "line": 1811,
       "method": "POST",
       "path": "/api/buddy/analyze-image",
       "runtime": "adapter_optional",
@@ -45183,8 +45512,8 @@
     },
     {
       "classification": "state_change",
-      "id": "e25272213c3d5ee146cc",
-      "line": 5350,
+      "id": "a8d724c48a9ac6d8034b",
+      "line": 5393,
       "method": "POST",
       "path": "/api/buddy/apps/connection-plan",
       "runtime": "adapter_optional",
@@ -45193,8 +45522,8 @@
     },
     {
       "classification": "state_change",
-      "id": "daf3f142579a782ecae0",
-      "line": 5360,
+      "id": "016ae9e90099ea3322e2",
+      "line": 5403,
       "method": "POST",
       "path": "/api/buddy/apps/group-workflow-plan",
       "runtime": "local_contract",
@@ -45203,8 +45532,8 @@
     },
     {
       "classification": "state_change",
-      "id": "df3b675adaa0cd458b97",
-      "line": 1905,
+      "id": "ddce0b35e8d06a1e3914",
+      "line": 1933,
       "method": "POST",
       "path": "/api/buddy/architect",
       "runtime": "local_contract",
@@ -45213,8 +45542,8 @@
     },
     {
       "classification": "read_only",
-      "id": "e1d870916ca5ecbc0623",
-      "line": 4757,
+      "id": "c680ddb76f26f67bea99",
+      "line": 4800,
       "method": "GET",
       "path": "/api/buddy/arena/telemetry",
       "runtime": "local_contract",
@@ -45233,8 +45562,8 @@
     },
     {
       "classification": "state_change",
-      "id": "8da57ead41da4df73368",
-      "line": 1077,
+      "id": "042b9132cc8fc6bde8e2",
+      "line": 1079,
       "method": "POST",
       "path": "/api/buddy/behavior/benchmark-plan",
       "runtime": "local_contract",
@@ -45243,8 +45572,8 @@
     },
     {
       "classification": "plan_or_readiness",
-      "id": "d017a62a944a55bde221",
-      "line": 1063,
+      "id": "757ff7028ca3653d34ca",
+      "line": 1065,
       "method": "GET",
       "path": "/api/buddy/behavior/catalog",
       "runtime": "local_contract",
@@ -45253,8 +45582,8 @@
     },
     {
       "classification": "state_change",
-      "id": "2b9837d7cf02eccf0fa9",
-      "line": 1067,
+      "id": "f77ef4d18dbce0d377e6",
+      "line": 1069,
       "method": "POST",
       "path": "/api/buddy/behavior/profile",
       "runtime": "local_contract",
@@ -45263,8 +45592,8 @@
     },
     {
       "classification": "state_change",
-      "id": "7ba33698cd0261df32c5",
-      "line": 1474,
+      "id": "43d800633a4747ade99e",
+      "line": 1476,
       "method": "POST",
       "path": "/api/buddy/build-game",
       "runtime": "local_contract",
@@ -45273,8 +45602,8 @@
     },
     {
       "classification": "read_only",
-      "id": "65d3ba69b99082e6298c",
-      "line": 2188,
+      "id": "079f9d4f33a6f1b26330",
+      "line": 2216,
       "method": "GET",
       "path": "/api/buddy/calculators",
       "runtime": "local_contract",
@@ -45283,8 +45612,8 @@
     },
     {
       "classification": "state_change",
-      "id": "72d5402b9f1097fbe028",
-      "line": 1954,
+      "id": "d45bd2569dbcaf116170",
+      "line": 1982,
       "method": "POST",
       "path": "/api/buddy/code-review",
       "runtime": "local_contract",
@@ -45293,8 +45622,8 @@
     },
     {
       "classification": "state_change",
-      "id": "87ff69550e72187a53fa",
-      "line": 4783,
+      "id": "9af30a0515024d7a5999",
+      "line": 4826,
       "method": "POST",
       "path": "/api/buddy/code/dispatch",
       "runtime": "local_contract",
@@ -45323,8 +45652,8 @@
     },
     {
       "classification": "external_or_destructive_gate",
-      "id": "126fe6992ad6580f3adb",
-      "line": 2342,
+      "id": "1215077be28d0bc26456",
+      "line": 2370,
       "method": "DELETE",
       "path": "/api/buddy/communication-twin/data",
       "runtime": "credentials_and_exact_approval_required",
@@ -45333,8 +45662,8 @@
     },
     {
       "classification": "read_only",
-      "id": "d2de716831e26a1af63b",
-      "line": 2334,
+      "id": "5e8ab5035cb901e0814b",
+      "line": 2362,
       "method": "GET",
       "path": "/api/buddy/communication-twin/export",
       "runtime": "local_contract",
@@ -45343,8 +45672,8 @@
     },
     {
       "classification": "read_only",
-      "id": "cdb7024f160159125c93",
-      "line": 2313,
+      "id": "fad84c8bc7fccc4e9aa5",
+      "line": 2341,
       "method": "GET",
       "path": "/api/buddy/communication-twin/settings",
       "runtime": "local_contract",
@@ -45353,8 +45682,8 @@
     },
     {
       "classification": "state_change",
-      "id": "62fbfe26e695b7c64b4b",
-      "line": 2320,
+      "id": "d14e126ac3cda455253c",
+      "line": 2348,
       "method": "PUT",
       "path": "/api/buddy/communication-twin/settings",
       "runtime": "local_contract",
@@ -45363,8 +45692,8 @@
     },
     {
       "classification": "read_only",
-      "id": "fced9f7c9131c665e1c6",
-      "line": 945,
+      "id": "5ba83ff5ca915545d5a2",
+      "line": 947,
       "method": "GET",
       "path": "/api/buddy/complaints",
       "runtime": "local_contract",
@@ -45373,8 +45702,8 @@
     },
     {
       "classification": "state_change",
-      "id": "44c5b23501763128fbb3",
-      "line": 905,
+      "id": "fd44f754fb59767894c6",
+      "line": 907,
       "method": "POST",
       "path": "/api/buddy/complaints",
       "runtime": "local_contract",
@@ -45383,8 +45712,8 @@
     },
     {
       "classification": "plan_or_readiness",
-      "id": "d977e1dd59401b2c24d6",
-      "line": 5341,
+      "id": "60756606eb1253282e0d",
+      "line": 5384,
       "method": "GET",
       "path": "/api/buddy/connected-life/catalog",
       "runtime": "local_contract",
@@ -45393,8 +45722,8 @@
     },
     {
       "classification": "read_only",
-      "id": "605a6b095a1e1cc6813b",
-      "line": 2164,
+      "id": "06284264d042ecd7ea7e",
+      "line": 2192,
       "method": "GET",
       "path": "/api/buddy/creative-production-group",
       "runtime": "local_contract",
@@ -45403,8 +45732,8 @@
     },
     {
       "classification": "read_only",
-      "id": "9c4814645db2a2309b88",
-      "line": 2176,
+      "id": "a3c602964f1a41ca83df",
+      "line": 2204,
       "method": "GET",
       "path": "/api/buddy/creator-showrunner",
       "runtime": "local_contract",
@@ -45413,8 +45742,8 @@
     },
     {
       "classification": "state_change",
-      "id": "34141e0a40e9a10c9952",
-      "line": 5429,
+      "id": "909b9d9e691dfb9a7691",
+      "line": 5472,
       "method": "POST",
       "path": "/api/buddy/crypto/dreamcoin-plan",
       "runtime": "local_contract",
@@ -45423,8 +45752,8 @@
     },
     {
       "classification": "state_change",
-      "id": "92f4c8dddcb6ad51af18",
-      "line": 5419,
+      "id": "94f2268153c02abe3888",
+      "line": 5462,
       "method": "POST",
       "path": "/api/buddy/crypto/mining-plan",
       "runtime": "local_contract",
@@ -45433,8 +45762,8 @@
     },
     {
       "classification": "state_change",
-      "id": "6029101fe21b37d52fa1",
-      "line": 5409,
+      "id": "08444e674234df3dbbcf",
+      "line": 5452,
       "method": "POST",
       "path": "/api/buddy/crypto/wallet-plan",
       "runtime": "local_contract",
@@ -45443,8 +45772,8 @@
     },
     {
       "classification": "state_change",
-      "id": "e8e1598aacc2abd6f46e",
-      "line": 5301,
+      "id": "0bd8f2acf5279c84b3cd",
+      "line": 5344,
       "method": "POST",
       "path": "/api/buddy/data/import-plan",
       "runtime": "local_contract",
@@ -45453,8 +45782,8 @@
     },
     {
       "classification": "state_change",
-      "id": "a0a8a0e50327d854ce1e",
-      "line": 5321,
+      "id": "15e4cbc874dda780790d",
+      "line": 5364,
       "method": "POST",
       "path": "/api/buddy/data/package-plan",
       "runtime": "local_contract",
@@ -45463,8 +45792,8 @@
     },
     {
       "classification": "state_change",
-      "id": "25205af35b840f549997",
-      "line": 5311,
+      "id": "5e481bfd723dd482262f",
+      "line": 5354,
       "method": "POST",
       "path": "/api/buddy/data/privacy-request-plan",
       "runtime": "local_contract",
@@ -45473,8 +45802,8 @@
     },
     {
       "classification": "state_change",
-      "id": "a91ad647d3e66d8d25f9",
-      "line": 2029,
+      "id": "5fa732bf2306948500e9",
+      "line": 2057,
       "method": "POST",
       "path": "/api/buddy/debug-deep",
       "runtime": "local_contract",
@@ -45483,8 +45812,8 @@
     },
     {
       "classification": "state_change",
-      "id": "0f930854a1683630a99f",
-      "line": 2004,
+      "id": "32f5046291051a0b5c77",
+      "line": 2032,
       "method": "POST",
       "path": "/api/buddy/deploy-config",
       "runtime": "adapter_optional",
@@ -45493,8 +45822,8 @@
     },
     {
       "classification": "plan_or_readiness",
-      "id": "ed3ac9fd288f7a819494",
-      "line": 4740,
+      "id": "5cac97626559008f29bf",
+      "line": 4783,
       "method": "POST",
       "path": "/api/buddy/device-actions/plan",
       "runtime": "adapter_optional",
@@ -45503,8 +45832,8 @@
     },
     {
       "classification": "read_only",
-      "id": "b1579a14ec7b197a9333",
-      "line": 2200,
+      "id": "629cb5d6cbc68ce23e6c",
+      "line": 2228,
       "method": "GET",
       "path": "/api/buddy/distribution",
       "runtime": "adapter_optional",
@@ -45513,8 +45842,8 @@
     },
     {
       "classification": "state_change",
-      "id": "4ea1cbe8bd3240e1a4f5",
-      "line": 5244,
+      "id": "2745c9b1200e7e57f6ac",
+      "line": 5287,
       "method": "POST",
       "path": "/api/buddy/divisions/capability-gap-plan",
       "runtime": "local_contract",
@@ -45523,8 +45852,8 @@
     },
     {
       "classification": "state_change",
-      "id": "39e3d46436bb62f6b8dd",
-      "line": 5234,
+      "id": "8f07095415dfab7f3145",
+      "line": 5277,
       "method": "POST",
       "path": "/api/buddy/divisions/daily-benchmark-plan",
       "runtime": "local_contract",
@@ -45533,8 +45862,8 @@
     },
     {
       "classification": "read_only",
-      "id": "a7968438f4e54c6e19bb",
-      "line": 5230,
+      "id": "c454d635c17495dfc9a3",
+      "line": 5273,
       "method": "GET",
       "path": "/api/buddy/divisions/production-registry",
       "runtime": "local_contract",
@@ -45543,8 +45872,8 @@
     },
     {
       "classification": "state_change",
-      "id": "9ddd51a0d2dbf4b15c97",
-      "line": 1754,
+      "id": "6c542a5e991d5e76a99c",
+      "line": 1756,
       "method": "POST",
       "path": "/api/buddy/execute-code",
       "runtime": "local_contract",
@@ -45553,8 +45882,8 @@
     },
     {
       "classification": "plan_or_readiness",
-      "id": "c9908f771a311410535d",
-      "line": 5004,
+      "id": "a8ba6c6999a54cca0da6",
+      "line": 5047,
       "method": "GET",
       "path": "/api/buddy/expert-mode/catalog",
       "runtime": "local_contract",
@@ -45563,8 +45892,8 @@
     },
     {
       "classification": "state_change",
-      "id": "529f0de09da25af5334e",
-      "line": 5018,
+      "id": "d938a3a8acbcdc651256",
+      "line": 5061,
       "method": "POST",
       "path": "/api/buddy/expert-mode/evaluate",
       "runtime": "local_contract",
@@ -45573,8 +45902,8 @@
     },
     {
       "classification": "state_change",
-      "id": "24715b3e4e7ae8166d40",
-      "line": 5008,
+      "id": "a4cbdeb0f9e9f519d6be",
+      "line": 5051,
       "method": "POST",
       "path": "/api/buddy/expert-mode/sprint",
       "runtime": "local_contract",
@@ -45583,8 +45912,8 @@
     },
     {
       "classification": "plan_or_readiness",
-      "id": "c9997b993b79919b2636",
-      "line": 2860,
+      "id": "929ba60569dd65ad4b29",
+      "line": 2888,
       "method": "GET",
       "path": "/api/buddy/features",
       "runtime": "local_contract",
@@ -45593,8 +45922,8 @@
     },
     {
       "classification": "state_change",
-      "id": "ec7e5073356149f04b18",
-      "line": 5380,
+      "id": "27cb4c51268cbb5a0f77",
+      "line": 5423,
       "method": "POST",
       "path": "/api/buddy/finance/workspace-plan",
       "runtime": "local_contract",
@@ -45603,8 +45932,8 @@
     },
     {
       "classification": "state_change",
-      "id": "347a300b793aa7904b78",
-      "line": 1979,
+      "id": "ffd1980a11a485a21b2c",
+      "line": 2007,
       "method": "POST",
       "path": "/api/buddy/generate-pr",
       "runtime": "local_contract",
@@ -45613,8 +45942,8 @@
     },
     {
       "classification": "plan_or_readiness",
-      "id": "fbdd88659d70e625821f",
-      "line": 5443,
+      "id": "cabc9b6671116bfd89e3",
+      "line": 5486,
       "method": "POST",
       "path": "/api/buddy/government/plan",
       "runtime": "adapter_optional",
@@ -45623,8 +45952,8 @@
     },
     {
       "classification": "plan_or_readiness",
-      "id": "b5873c24354820327d74",
-      "line": 5435,
+      "id": "00f6ff937786171a9f04",
+      "line": 5478,
       "method": "GET",
       "path": "/api/buddy/government/resources",
       "runtime": "adapter_optional",
@@ -45633,8 +45962,8 @@
     },
     {
       "classification": "state_change",
-      "id": "949b027e249222912962",
-      "line": 1101,
+      "id": "7dbf432d09273a1760e9",
+      "line": 1103,
       "method": "POST",
       "path": "/api/buddy/grounding/review",
       "runtime": "local_contract",
@@ -45643,8 +45972,8 @@
     },
     {
       "classification": "state_change",
-      "id": "91349940d7759c172657",
-      "line": 5028,
+      "id": "883b114e3c2235ea7021",
+      "line": 5071,
       "method": "POST",
       "path": "/api/buddy/inventions/project",
       "runtime": "local_contract",
@@ -45653,8 +45982,8 @@
     },
     {
       "classification": "read_only",
-      "id": "b09a73cbe462514aaaf9",
-      "line": 2274,
+      "id": "ebe126966c02b3423c4c",
+      "line": 2302,
       "method": "GET",
       "path": "/api/buddy/lead-engine/readiness",
       "runtime": "adapter_optional",
@@ -45663,8 +45992,8 @@
     },
     {
       "classification": "read_only",
-      "id": "9109a91ac09a42bf6a2f",
-      "line": 2724,
+      "id": "502b8b005761408e656d",
+      "line": 2752,
       "method": "GET",
       "path": "/api/buddy/lead-engine/records",
       "runtime": "adapter_optional",
@@ -45673,8 +46002,8 @@
     },
     {
       "classification": "state_change",
-      "id": "0c268066689235f9b4b1",
-      "line": 2736,
+      "id": "0cad9166c8518c305f94",
+      "line": 2764,
       "method": "POST",
       "path": "/api/buddy/lead-engine/records",
       "runtime": "adapter_optional",
@@ -45683,8 +46012,8 @@
     },
     {
       "classification": "read_only",
-      "id": "fdfe9f14afd3e7186887",
-      "line": 2753,
+      "id": "873dd85ce122c65c2dc3",
+      "line": 2781,
       "method": "GET",
       "path": "/api/buddy/lead-engine/records/:leadId",
       "runtime": "adapter_optional",
@@ -45693,8 +46022,8 @@
     },
     {
       "classification": "read_only",
-      "id": "b30e4e2235643ffcc3ba",
-      "line": 2784,
+      "id": "ee230843935d4e98d4c0",
+      "line": 2812,
       "method": "GET",
       "path": "/api/buddy/lead-engine/records/:leadId/activities",
       "runtime": "adapter_optional",
@@ -45703,8 +46032,8 @@
     },
     {
       "classification": "state_change",
-      "id": "3518092dd656fcab75eb",
-      "line": 2796,
+      "id": "dadd134f5d115f5a1234",
+      "line": 2824,
       "method": "POST",
       "path": "/api/buddy/lead-engine/records/:leadId/activities",
       "runtime": "adapter_optional",
@@ -45713,8 +46042,8 @@
     },
     {
       "classification": "state_change",
-      "id": "3e8cb8bc79f68dd7790a",
-      "line": 2766,
+      "id": "9e184e739962b30b9f56",
+      "line": 2794,
       "method": "POST",
       "path": "/api/buddy/lead-engine/records/:leadId/approve-conversion",
       "runtime": "adapter_optional",
@@ -45723,8 +46052,8 @@
     },
     {
       "classification": "state_change",
-      "id": "3b22a7fb5674fa373717",
-      "line": 2264,
+      "id": "f9172cb85ecb73e08a99",
+      "line": 2292,
       "method": "POST",
       "path": "/api/buddy/lead-plan",
       "runtime": "adapter_optional",
@@ -45733,8 +46062,8 @@
     },
     {
       "classification": "read_only",
-      "id": "e0eb9a22dc03671d9e33",
-      "line": 2212,
+      "id": "94e97fcbda4ab35eb23e",
+      "line": 2240,
       "method": "GET",
       "path": "/api/buddy/lead-system",
       "runtime": "adapter_optional",
@@ -45743,8 +46072,8 @@
     },
     {
       "classification": "read_only",
-      "id": "a50969edb06e49bedc5e",
-      "line": 2244,
+      "id": "24bc8aba79a7cf5670ab",
+      "line": 2272,
       "method": "GET",
       "path": "/api/buddy/lead-system/:slug",
       "runtime": "adapter_optional",
@@ -45753,8 +46082,8 @@
     },
     {
       "classification": "state_change",
-      "id": "73fea9012b66e0961f45",
-      "line": 1029,
+      "id": "647ffc316264e323b664",
+      "line": 1031,
       "method": "POST",
       "path": "/api/buddy/media/benchmark-plan",
       "runtime": "local_contract",
@@ -45763,8 +46092,8 @@
     },
     {
       "classification": "read_only",
-      "id": "4969e71b8d9aeeac3cba",
-      "line": 1015,
+      "id": "4b028d1e70ae8905513b",
+      "line": 1017,
       "method": "GET",
       "path": "/api/buddy/media/engines",
       "runtime": "local_contract",
@@ -45773,8 +46102,8 @@
     },
     {
       "classification": "state_change",
-      "id": "76e621cf9ec77d0fd233",
-      "line": 1043,
+      "id": "395797ba10128262f53a",
+      "line": 1045,
       "method": "POST",
       "path": "/api/buddy/media/quality/candidate-plan",
       "runtime": "local_contract",
@@ -45783,8 +46112,8 @@
     },
     {
       "classification": "plan_or_readiness",
-      "id": "e7eb7ef959b5e7c2b256",
-      "line": 1039,
+      "id": "31d0390ada2e32042ac3",
+      "line": 1041,
       "method": "GET",
       "path": "/api/buddy/media/quality/catalog",
       "runtime": "local_contract",
@@ -45793,8 +46122,8 @@
     },
     {
       "classification": "state_change",
-      "id": "df884a13794cc9be096d",
-      "line": 1053,
+      "id": "e76554675c4b6368050a",
+      "line": 1055,
       "method": "POST",
       "path": "/api/buddy/media/quality/evaluate",
       "runtime": "local_contract",
@@ -45803,8 +46132,8 @@
     },
     {
       "classification": "state_change",
-      "id": "6b964190bab3b6856bd8",
-      "line": 1019,
+      "id": "18d97d985787468a7da4",
+      "line": 1021,
       "method": "POST",
       "path": "/api/buddy/media/render-plan",
       "runtime": "local_contract",
@@ -45813,8 +46142,8 @@
     },
     {
       "classification": "read_only",
-      "id": "bacad1d358423134f290",
-      "line": 2090,
+      "id": "e102d2a60a15f8df4812",
+      "line": 2118,
       "method": "GET",
       "path": "/api/buddy/memory",
       "runtime": "local_contract",
@@ -45823,8 +46152,8 @@
     },
     {
       "classification": "external_or_destructive_gate",
-      "id": "5179e932166705471c0f",
-      "line": 2110,
+      "id": "cbc95894d7f883e22859",
+      "line": 2138,
       "method": "DELETE",
       "path": "/api/buddy/memory/:id",
       "runtime": "credentials_and_exact_approval_required",
@@ -45833,8 +46162,8 @@
     },
     {
       "classification": "state_change",
-      "id": "89c50f6a1bc21f99ed33",
-      "line": 5331,
+      "id": "589ec4d108f604fb8a28",
+      "line": 5374,
       "method": "POST",
       "path": "/api/buddy/memory/preferences-plan",
       "runtime": "local_contract",
@@ -45843,8 +46172,8 @@
     },
     {
       "classification": "state_change",
-      "id": "8fc4f737de3758553199",
-      "line": 2060,
+      "id": "67f781850547944cb44b",
+      "line": 2088,
       "method": "POST",
       "path": "/api/buddy/memory/save",
       "runtime": "local_contract",
@@ -45853,8 +46182,8 @@
     },
     {
       "classification": "state_change",
-      "id": "af8d0021b0a3ef716419",
-      "line": 2612,
+      "id": "1902d7da73704e58346c",
+      "line": 2640,
       "method": "POST",
       "path": "/api/buddy/mobile-bridge/:ownerId/:deviceId/webhook",
       "runtime": "local_contract",
@@ -45863,8 +46192,8 @@
     },
     {
       "classification": "read_only",
-      "id": "42016731a251f5e2d5d4",
-      "line": 2446,
+      "id": "5c303ab00ec9a6ac6038",
+      "line": 2474,
       "method": "GET",
       "path": "/api/buddy/mobile-bridge/audit",
       "runtime": "local_contract",
@@ -45873,8 +46202,8 @@
     },
     {
       "classification": "read_only",
-      "id": "8b2c133dc94c3a7d50a2",
-      "line": 2459,
+      "id": "7a8ebbd20a040da6745b",
+      "line": 2487,
       "method": "GET",
       "path": "/api/buddy/mobile-bridge/drafts",
       "runtime": "local_contract",
@@ -45883,8 +46212,8 @@
     },
     {
       "classification": "state_change",
-      "id": "1f0a3ba5c8ee66075b14",
-      "line": 2473,
+      "id": "167c3a63140b3e02abe9",
+      "line": 2501,
       "method": "PATCH",
       "path": "/api/buddy/mobile-bridge/drafts/:draftId",
       "runtime": "local_contract",
@@ -45893,8 +46222,8 @@
     },
     {
       "classification": "state_change",
-      "id": "f97301a7a88630d4d74d",
-      "line": 2489,
+      "id": "45548c6485e7caffadd2",
+      "line": 2517,
       "method": "POST",
       "path": "/api/buddy/mobile-bridge/drafts/:draftId/reject",
       "runtime": "local_contract",
@@ -45903,8 +46232,8 @@
     },
     {
       "classification": "state_change",
-      "id": "4d474125bc798d8d6c6b",
-      "line": 2498,
+      "id": "2a6f9b91575e77a7f84d",
+      "line": 2526,
       "method": "POST",
       "path": "/api/buddy/mobile-bridge/drafts/:draftId/send",
       "runtime": "local_contract",
@@ -45913,8 +46242,8 @@
     },
     {
       "classification": "read_only",
-      "id": "aa0177b1d155215d87db",
-      "line": 2429,
+      "id": "a14e66c99340a6ba70bf",
+      "line": 2457,
       "method": "GET",
       "path": "/api/buddy/mobile-bridge/readiness",
       "runtime": "local_contract",
@@ -45923,8 +46252,8 @@
     },
     {
       "classification": "read_only",
-      "id": "5277d927c3fdf38a482e",
-      "line": 2356,
+      "id": "8f3dc12b14374e92118a",
+      "line": 2384,
       "method": "GET",
       "path": "/api/buddy/mobile-bridge/registrations",
       "runtime": "local_contract",
@@ -45933,8 +46262,8 @@
     },
     {
       "classification": "state_change",
-      "id": "44e0332eea2237c2c1f4",
-      "line": 2363,
+      "id": "f1234c2768791cf9b3a4",
+      "line": 2391,
       "method": "POST",
       "path": "/api/buddy/mobile-bridge/registrations",
       "runtime": "local_contract",
@@ -45943,8 +46272,8 @@
     },
     {
       "classification": "external_or_destructive_gate",
-      "id": "6413c02229c724a3b49f",
-      "line": 2386,
+      "id": "ea96c2f404695697aabf",
+      "line": 2414,
       "method": "DELETE",
       "path": "/api/buddy/mobile-bridge/registrations/:deviceId",
       "runtime": "credentials_and_exact_approval_required",
@@ -45953,8 +46282,8 @@
     },
     {
       "classification": "state_change",
-      "id": "540970f1998542adc2a0",
-      "line": 2395,
+      "id": "d55b01897fdcc0f8bf9f",
+      "line": 2423,
       "method": "POST",
       "path": "/api/buddy/mobile-bridge/registrations/:deviceId/contact-mappings",
       "runtime": "local_contract",
@@ -45963,8 +46292,8 @@
     },
     {
       "classification": "external_or_destructive_gate",
-      "id": "e65829fc7a3b8ea88b62",
-      "line": 2418,
+      "id": "ee3f5ab74f4d4d7785a6",
+      "line": 2446,
       "method": "DELETE",
       "path": "/api/buddy/mobile-bridge/registrations/:deviceId/contact-mappings/:contactId",
       "runtime": "credentials_and_exact_approval_required",
@@ -45973,8 +46302,8 @@
     },
     {
       "classification": "plan_or_readiness",
-      "id": "f9c8695b76ac99bd198b",
-      "line": 4817,
+      "id": "9bbfd1d03949b5ea5de1",
+      "line": 4860,
       "method": "GET",
       "path": "/api/buddy/model-benchmarks/catalog-audit",
       "runtime": "adapter_optional",
@@ -45993,8 +46322,8 @@
     },
     {
       "classification": "plan_or_readiness",
-      "id": "85a1e1797586dccc9963",
-      "line": 4951,
+      "id": "4d0e3ef95cfa5e71fc23",
+      "line": 4994,
       "method": "POST",
       "path": "/api/buddy/model-benchmarks/plan",
       "runtime": "adapter_optional",
@@ -46013,8 +46342,8 @@
     },
     {
       "classification": "read_only",
-      "id": "0805e9b500b4bee0a9c6",
-      "line": 4825,
+      "id": "3aa4042dd01d64a318d3",
+      "line": 4868,
       "method": "GET",
       "path": "/api/buddy/models/connections",
       "runtime": "adapter_optional",
@@ -46023,8 +46352,8 @@
     },
     {
       "classification": "read_only",
-      "id": "6a4338dc5c08beb8d014",
-      "line": 4891,
+      "id": "9cab1b8f2d2b213b5d65",
+      "line": 4934,
       "method": "GET",
       "path": "/api/buddy/models/council",
       "runtime": "adapter_optional",
@@ -46033,8 +46362,8 @@
     },
     {
       "classification": "state_change",
-      "id": "d5a067c560bd5761eb53",
-      "line": 4909,
+      "id": "979ca82ab6a327e494a7",
+      "line": 4952,
       "method": "POST",
       "path": "/api/buddy/models/demand-match",
       "runtime": "adapter_optional",
@@ -46043,8 +46372,8 @@
     },
     {
       "classification": "read_only",
-      "id": "4e365e721c202bf71560",
-      "line": 4905,
+      "id": "b410c1d91c458d6bdd66",
+      "line": 4948,
       "method": "GET",
       "path": "/api/buddy/models/demand-ontology",
       "runtime": "adapter_optional",
@@ -46053,8 +46382,8 @@
     },
     {
       "classification": "read_only",
-      "id": "2503c576cf53d1d82fa0",
-      "line": 4821,
+      "id": "90b42343601cf94e6a6a",
+      "line": 4864,
       "method": "GET",
       "path": "/api/buddy/models/encyclopedia",
       "runtime": "adapter_optional",
@@ -46063,8 +46392,8 @@
     },
     {
       "classification": "state_change",
-      "id": "36493fc098062b7ee13c",
-      "line": 4965,
+      "id": "8c474dbe25712d2ab61b",
+      "line": 5008,
       "method": "POST",
       "path": "/api/buddy/models/improvement-plan",
       "runtime": "adapter_optional",
@@ -46073,8 +46402,8 @@
     },
     {
       "classification": "read_only",
-      "id": "644e466f981614999535",
-      "line": 4856,
+      "id": "2c9bea3a9b470d15d837",
+      "line": 4899,
       "method": "GET",
       "path": "/api/buddy/models/preferences",
       "runtime": "adapter_optional",
@@ -46083,8 +46412,8 @@
     },
     {
       "classification": "state_change",
-      "id": "d2ff696673ffdef5f6ce",
-      "line": 4871,
+      "id": "edddbc83fdfe4b064a8b",
+      "line": 4914,
       "method": "PUT",
       "path": "/api/buddy/models/preferences",
       "runtime": "adapter_optional",
@@ -46093,8 +46422,8 @@
     },
     {
       "classification": "read_only",
-      "id": "aaf09e3ebaafd50302f5",
-      "line": 4829,
+      "id": "02ab1c81be2990d7f98b",
+      "line": 4872,
       "method": "GET",
       "path": "/api/buddy/models/progress",
       "runtime": "adapter_optional",
@@ -46103,8 +46432,8 @@
     },
     {
       "classification": "read_only",
-      "id": "3c4df2181eceb33f8281",
-      "line": 4851,
+      "id": "6f34ca89a26947f24246",
+      "line": 4894,
       "method": "GET",
       "path": "/api/buddy/models/progress",
       "runtime": "adapter_optional",
@@ -46113,8 +46442,8 @@
     },
     {
       "classification": "state_change",
-      "id": "93e0287ce2167d0defc9",
-      "line": 4923,
+      "id": "7a614c7b8216564e9dcd",
+      "line": 4966,
       "method": "POST",
       "path": "/api/buddy/models/select",
       "runtime": "adapter_optional",
@@ -46133,8 +46462,8 @@
     },
     {
       "classification": "plan_or_readiness",
-      "id": "99a7eb5a6ebc92a9f74f",
-      "line": 4987,
+      "id": "d372a2f03e472f28eb46",
+      "line": 5030,
       "method": "GET",
       "path": "/api/buddy/open-core/catalog",
       "runtime": "local_contract",
@@ -46143,8 +46472,8 @@
     },
     {
       "classification": "state_change",
-      "id": "4c60d3b9dcff52710a2f",
-      "line": 5048,
+      "id": "938e11f265bacc947836",
+      "line": 5091,
       "method": "POST",
       "path": "/api/buddy/open-core/learning-evidence",
       "runtime": "local_contract",
@@ -46153,8 +46482,8 @@
     },
     {
       "classification": "read_only",
-      "id": "042d7dfdbcff5b256ba3",
-      "line": 4991,
+      "id": "a08e78ffb5ac48416d7c",
+      "line": 5034,
       "method": "GET",
       "path": "/api/buddy/open-core/learning-strategies",
       "runtime": "local_contract",
@@ -46163,8 +46492,8 @@
     },
     {
       "classification": "state_change",
-      "id": "0c0d09753e715a135587",
-      "line": 5058,
+      "id": "289dae3466303dc9e148",
+      "line": 5101,
       "method": "POST",
       "path": "/api/buddy/open-core/learning-study",
       "runtime": "local_contract",
@@ -46173,8 +46502,8 @@
     },
     {
       "classification": "state_change",
-      "id": "6636a7eb9eb1fbd4ee09",
-      "line": 5068,
+      "id": "6a013e5e9ef7d41e5cc5",
+      "line": 5111,
       "method": "POST",
       "path": "/api/buddy/open-core/learning-study/evaluate",
       "runtime": "local_contract",
@@ -46183,8 +46512,8 @@
     },
     {
       "classification": "state_change",
-      "id": "0dd5c594983f33f11eb3",
-      "line": 5038,
+      "id": "a5192627521cdb90b2a1",
+      "line": 5081,
       "method": "POST",
       "path": "/api/buddy/open-core/manifest",
       "runtime": "local_contract",
@@ -46193,8 +46522,8 @@
     },
     {
       "classification": "plan_or_readiness",
-      "id": "9f0adba13c5ea910b996",
-      "line": 4979,
+      "id": "e84122559455378c001f",
+      "line": 5022,
       "method": "GET",
       "path": "/api/buddy/open-model-lab/catalog",
       "runtime": "local_contract",
@@ -46203,8 +46532,8 @@
     },
     {
       "classification": "state_change",
-      "id": "d8168ca5bf1fcd2c2332",
-      "line": 5078,
+      "id": "b1d769104acac1afd5c5",
+      "line": 5121,
       "method": "POST",
       "path": "/api/buddy/open-model-lab/comparison-plan",
       "runtime": "local_contract",
@@ -46213,8 +46542,8 @@
     },
     {
       "classification": "state_change",
-      "id": "5b7b249b3a186e1775fa",
-      "line": 5124,
+      "id": "c783832ed7128389cdde",
+      "line": 5167,
       "method": "POST",
       "path": "/api/buddy/open-secure-ai-defense/assessment",
       "runtime": "local_contract",
@@ -46223,8 +46552,8 @@
     },
     {
       "classification": "state_change",
-      "id": "d6b542b312ab4ff22c4e",
-      "line": 5138,
+      "id": "3651d1098a61fa0e4f5d",
+      "line": 5181,
       "method": "POST",
       "path": "/api/buddy/open-secure-ai-defense/authorized-security-review",
       "runtime": "local_contract",
@@ -46233,8 +46562,8 @@
     },
     {
       "classification": "plan_or_readiness",
-      "id": "4a67781d9b490a882cf8",
-      "line": 5116,
+      "id": "02dc6d49858649c64499",
+      "line": 5159,
       "method": "GET",
       "path": "/api/buddy/open-secure-ai-defense/catalog",
       "runtime": "local_contract",
@@ -46243,8 +46572,8 @@
     },
     {
       "classification": "state_change",
-      "id": "10c6c574b9557550e111",
-      "line": 5152,
+      "id": "6161faddfbee160b8679",
+      "line": 5195,
       "method": "POST",
       "path": "/api/buddy/open-secure-ai-defense/github-profile-plan",
       "runtime": "local_contract",
@@ -46253,8 +46582,8 @@
     },
     {
       "classification": "state_change",
-      "id": "d164d11b9979cd543c34",
-      "line": 5170,
+      "id": "6078c8fdd33f17e72185",
+      "line": 5213,
       "method": "POST",
       "path": "/api/buddy/open-secure-ai-defense/model-discovery-plan",
       "runtime": "local_contract",
@@ -46263,8 +46592,8 @@
     },
     {
       "classification": "state_change",
-      "id": "1649e0f108daaff4c83b",
-      "line": 5180,
+      "id": "0e2c69a83ea6f59c10b3",
+      "line": 5223,
       "method": "POST",
       "path": "/api/buddy/open-secure-ai-defense/upgrade-plan",
       "runtime": "local_contract",
@@ -46273,8 +46602,8 @@
     },
     {
       "classification": "state_change",
-      "id": "1bd8407e49bd514f4ca2",
-      "line": 5102,
+      "id": "ad25e7faaaada758a18c",
+      "line": 5145,
       "method": "POST",
       "path": "/api/buddy/open-source/sandbox-plan",
       "runtime": "local_contract",
@@ -46283,8 +46612,8 @@
     },
     {
       "classification": "state_change",
-      "id": "1ee3fea647dd9802c4c2",
-      "line": 5092,
+      "id": "2151d9b5dd624251d047",
+      "line": 5135,
       "method": "POST",
       "path": "/api/buddy/open-source/tracking-plan",
       "runtime": "local_contract",
@@ -46293,8 +46622,8 @@
     },
     {
       "classification": "read_only",
-      "id": "3529a0c48657989a2a34",
-      "line": 519,
+      "id": "7db5e871917f8cc4c616",
+      "line": 521,
       "method": "GET",
       "path": "/api/buddy/persona-studio",
       "runtime": "local_contract",
@@ -46313,8 +46642,8 @@
     },
     {
       "classification": "state_change",
-      "id": "d1d8af1418d3b1666444",
-      "line": 530,
+      "id": "93e225e69aa8bd442ad4",
+      "line": 532,
       "method": "PUT",
       "path": "/api/buddy/persona-studio",
       "runtime": "local_contract",
@@ -46343,8 +46672,8 @@
     },
     {
       "classification": "read_only",
-      "id": "a2689e2193fc882555b9",
-      "line": 2152,
+      "id": "f0e56d81851fa6139db5",
+      "line": 2180,
       "method": "GET",
       "path": "/api/buddy/platform-expansion",
       "runtime": "local_contract",
@@ -46353,8 +46682,8 @@
     },
     {
       "classification": "plan_or_readiness",
-      "id": "983b3bd5a01bbf530e5f",
-      "line": 5390,
+      "id": "f5da35b4413aa8343380",
+      "line": 5433,
       "method": "GET",
       "path": "/api/buddy/practice/catalog",
       "runtime": "local_contract",
@@ -46363,8 +46692,8 @@
     },
     {
       "classification": "state_change",
-      "id": "690626a42f8c3bf9e409",
-      "line": 5399,
+      "id": "a4bf497a2e87b20e29e1",
+      "line": 5442,
       "method": "POST",
       "path": "/api/buddy/practice/session-plan",
       "runtime": "local_contract",
@@ -46373,8 +46702,8 @@
     },
     {
       "classification": "read_only",
-      "id": "e01eb33d799f039611c0",
-      "line": 2813,
+      "id": "b2ba49ec57baeacc2ea7",
+      "line": 2841,
       "method": "GET",
       "path": "/api/buddy/real-estate/buyers",
       "runtime": "local_contract",
@@ -46383,8 +46712,8 @@
     },
     {
       "classification": "state_change",
-      "id": "7cba7d5474ed60f02381",
-      "line": 2830,
+      "id": "9307162281dab4958664",
+      "line": 2858,
       "method": "PUT",
       "path": "/api/buddy/real-estate/buyers",
       "runtime": "local_contract",
@@ -46393,8 +46722,8 @@
     },
     {
       "classification": "state_change",
-      "id": "e8c34db320bf21b31532",
-      "line": 2847,
+      "id": "acc3162718d5c1601001",
+      "line": 2875,
       "method": "POST",
       "path": "/api/buddy/real-estate/buyers/match",
       "runtime": "local_contract",
@@ -46403,8 +46732,8 @@
     },
     {
       "classification": "state_change",
-      "id": "a9fc49f2d8e0ab2a9af5",
-      "line": 2128,
+      "id": "3028ebd57ab1fcf9e34c",
+      "line": 2156,
       "method": "POST",
       "path": "/api/buddy/refactor",
       "runtime": "local_contract",
@@ -46413,8 +46742,8 @@
     },
     {
       "classification": "state_change",
-      "id": "7f5ec8122d955ff1de3e",
-      "line": 5283,
+      "id": "2402cc7a880611f62969",
+      "line": 5326,
       "method": "POST",
       "path": "/api/buddy/repository-test-plan",
       "runtime": "local_contract",
@@ -46423,8 +46752,8 @@
     },
     {
       "classification": "read_only",
-      "id": "08ba9edbb054384ca6a3",
-      "line": 5272,
+      "id": "8d20c5bc06be00592a10",
+      "line": 5315,
       "method": "GET",
       "path": "/api/buddy/repository-test-registry",
       "runtime": "local_contract",
@@ -46433,8 +46762,8 @@
     },
     {
       "classification": "plan_or_readiness",
-      "id": "ce1fcc3980a6f550abad",
-      "line": 4833,
+      "id": "5d0ce177b272f5b15a9c",
+      "line": 4876,
       "method": "GET",
       "path": "/api/buddy/resources/onboarding-catalog",
       "runtime": "local_contract",
@@ -46443,8 +46772,8 @@
     },
     {
       "classification": "plan_or_readiness",
-      "id": "4252eb7dba924c3978bb",
-      "line": 4837,
+      "id": "f1216f9d9874ad112206",
+      "line": 4880,
       "method": "POST",
       "path": "/api/buddy/resources/onboarding-plan",
       "runtime": "local_contract",
@@ -46453,8 +46782,8 @@
     },
     {
       "classification": "state_change",
-      "id": "688292389ba6da86c935",
-      "line": 1312,
+      "id": "79bf646445fa949c907b",
+      "line": 1314,
       "method": "POST",
       "path": "/api/buddy/route-capability",
       "runtime": "local_contract",
@@ -46463,8 +46792,8 @@
     },
     {
       "classification": "state_change",
-      "id": "48f40b26eadc5feb756a",
-      "line": 1880,
+      "id": "2dd65a590f38a19d5850",
+      "line": 1908,
       "method": "POST",
       "path": "/api/buddy/security-scan",
       "runtime": "local_contract",
@@ -46473,8 +46802,8 @@
     },
     {
       "classification": "plan_or_readiness",
-      "id": "392b49e3e5c872d4c1cd",
-      "line": 1087,
+      "id": "901acdc7b47f76316354",
+      "line": 1089,
       "method": "GET",
       "path": "/api/buddy/self-improvement/catalog",
       "runtime": "local_contract",
@@ -46483,8 +46812,8 @@
     },
     {
       "classification": "plan_or_readiness",
-      "id": "4e50be7dcdaacad0884f",
-      "line": 1091,
+      "id": "f3444c93316c542fa4e9",
+      "line": 1093,
       "method": "POST",
       "path": "/api/buddy/self-improvement/plan",
       "runtime": "local_contract",
@@ -46493,8 +46822,8 @@
     },
     {
       "classification": "state_change",
-      "id": "090ab917b4b37a1a674d",
-      "line": 1497,
+      "id": "800d97088271103d9193",
+      "line": 1499,
       "method": "POST",
       "path": "/api/buddy/simulate-course",
       "runtime": "local_contract",
@@ -46503,8 +46832,8 @@
     },
     {
       "classification": "state_change",
-      "id": "82016ba788d66ea46e3e",
-      "line": 5370,
+      "id": "6dd6f72065be2948f74f",
+      "line": 5413,
       "method": "POST",
       "path": "/api/buddy/social/workspace-plan",
       "runtime": "adapter_optional",
@@ -46513,8 +46842,8 @@
     },
     {
       "classification": "state_change",
-      "id": "de8d9bc5cfdd7212ea42",
-      "line": 1429,
+      "id": "abd554e9a89d2af83d93",
+      "line": 1431,
       "method": "POST",
       "path": "/api/buddy/study-book",
       "runtime": "local_contract",
@@ -46523,8 +46852,8 @@
     },
     {
       "classification": "state_change",
-      "id": "26b0e79c8be2ce2fff39",
-      "line": 5204,
+      "id": "0d79be6c17fdcb6abbeb",
+      "line": 5247,
       "method": "POST",
       "path": "/api/buddy/success/growth-plan",
       "runtime": "local_contract",
@@ -46533,8 +46862,8 @@
     },
     {
       "classification": "state_change",
-      "id": "9f06178745fe0a3c643f",
-      "line": 5224,
+      "id": "a51499e1ff5002b3a159",
+      "line": 5267,
       "method": "POST",
       "path": "/api/buddy/success/intent",
       "runtime": "local_contract",
@@ -46543,8 +46872,8 @@
     },
     {
       "classification": "state_change",
-      "id": "b4ade70a4b75af81dbde",
-      "line": 5214,
+      "id": "c43b1a0075bff0f78767",
+      "line": 5257,
       "method": "POST",
       "path": "/api/buddy/success/ontology-plan",
       "runtime": "local_contract",
@@ -46553,8 +46882,8 @@
     },
     {
       "classification": "state_change",
-      "id": "11bd4d0f01ff858883b4",
-      "line": 5194,
+      "id": "f358b711f6605cff8726",
+      "line": 5237,
       "method": "POST",
       "path": "/api/buddy/success/profile-plan",
       "runtime": "local_contract",
@@ -46563,8 +46892,8 @@
     },
     {
       "classification": "plan_or_readiness",
-      "id": "765d3f3d6900b41e99a7",
-      "line": 5295,
+      "id": "e5b207c00a66219dccd3",
+      "line": 5338,
       "method": "POST",
       "path": "/api/buddy/task-discovery/plan",
       "runtime": "local_contract",
@@ -46573,8 +46902,8 @@
     },
     {
       "classification": "state_change",
-      "id": "9ad496b629c2615be7b6",
-      "line": 1407,
+      "id": "0fac9ae320f05699ae46",
+      "line": 1409,
       "method": "POST",
       "path": "/api/buddy/train",
       "runtime": "local_contract",
@@ -46583,8 +46912,8 @@
     },
     {
       "classification": "state_change",
-      "id": "85bc03e30fea77f6705f",
-      "line": 1930,
+      "id": "e07168d4cdc93153756f",
+      "line": 1958,
       "method": "POST",
       "path": "/api/buddy/translate-code",
       "runtime": "local_contract",
@@ -46593,8 +46922,8 @@
     },
     {
       "classification": "state_change",
-      "id": "0774ead555ecff09ba88",
-      "line": 1451,
+      "id": "727133f5f79cf5181bb0",
+      "line": 1453,
       "method": "POST",
       "path": "/api/buddy/vibe-code",
       "runtime": "local_contract",
@@ -46603,8 +46932,8 @@
     },
     {
       "classification": "read_only",
-      "id": "0b331e3b1926e18395d9",
-      "line": 1111,
+      "id": "b579ab30f296a1b17f36",
+      "line": 1113,
       "method": "GET",
       "path": "/api/buddy/workforce",
       "runtime": "local_contract",
@@ -46613,8 +46942,8 @@
     },
     {
       "classification": "state_change",
-      "id": "7cf1da5acba79a8c6f2b",
-      "line": 1175,
+      "id": "97e8e1730b6fca1c293b",
+      "line": 1177,
       "method": "POST",
       "path": "/api/buddy/workforce/autonomous-sales-plan",
       "runtime": "local_contract",
@@ -46623,8 +46952,8 @@
     },
     {
       "classification": "state_change",
-      "id": "cc80b378ab0ecbde004c",
-      "line": 1115,
+      "id": "5ae72ea894e098be8a9b",
+      "line": 1117,
       "method": "POST",
       "path": "/api/buddy/workforce/job-analysis",
       "runtime": "local_contract",
@@ -46633,8 +46962,8 @@
     },
     {
       "classification": "state_change",
-      "id": "313610cba8cc1a1747d3",
-      "line": 1135,
+      "id": "da6c0a4d42c2ed7a40c2",
+      "line": 1137,
       "method": "POST",
       "path": "/api/buddy/workforce/payment-plan",
       "runtime": "local_contract",
@@ -46643,8 +46972,8 @@
     },
     {
       "classification": "state_change",
-      "id": "72ff0353bf5e2c93e66a",
-      "line": 1145,
+      "id": "ad4cd00d8fd48b9266a6",
+      "line": 1147,
       "method": "POST",
       "path": "/api/buddy/workforce/professional-review",
       "runtime": "local_contract",
@@ -46653,8 +46982,8 @@
     },
     {
       "classification": "state_change",
-      "id": "65bac9c6c53dab3738ee",
-      "line": 1165,
+      "id": "1cceee969060934ef654",
+      "line": 1167,
       "method": "POST",
       "path": "/api/buddy/workforce/sales-academy",
       "runtime": "local_contract",
@@ -46663,8 +46992,8 @@
     },
     {
       "classification": "state_change",
-      "id": "301b6d8223d648332441",
-      "line": 1125,
+      "id": "640ddebe0e11c4e7a800",
+      "line": 1127,
       "method": "POST",
       "path": "/api/buddy/workforce/service-opportunity",
       "runtime": "local_contract",
@@ -46673,8 +47002,8 @@
     },
     {
       "classification": "state_change",
-      "id": "a385b58853932e43e2b6",
-      "line": 1155,
+      "id": "803f26e2e0205ced8244",
+      "line": 1157,
       "method": "POST",
       "path": "/api/buddy/workforce/voice-sandbox",
       "runtime": "adapter_optional",
@@ -46683,8 +47012,8 @@
     },
     {
       "classification": "state_change",
-      "id": "c0786f81dc05023e9aaf",
-      "line": 4652,
+      "id": "e42b502346545dbf4a1e",
+      "line": 4695,
       "method": "POST",
       "path": "/api/code/run",
       "runtime": "local_contract",
@@ -46693,8 +47022,8 @@
     },
     {
       "classification": "read_only",
-      "id": "f8dd0a61ebaa4c1ffafa",
-      "line": 591,
+      "id": "c444795cc5c0b1250459",
+      "line": 593,
       "method": "GET",
       "path": "/api/command-center/export",
       "runtime": "local_contract",
@@ -46703,8 +47032,8 @@
     },
     {
       "classification": "read_only",
-      "id": "ecc54f6123b7878f9282",
-      "line": 556,
+      "id": "29745d7d7e165ac6495a",
+      "line": 558,
       "method": "GET",
       "path": "/api/command-center/records",
       "runtime": "local_contract",
@@ -46713,8 +47042,8 @@
     },
     {
       "classification": "state_change",
-      "id": "dfe311ce94d9a7c7ba5e",
-      "line": 878,
+      "id": "4e9a3a9d000c0f5c5dbe",
+      "line": 880,
       "method": "POST",
       "path": "/api/command-center/records",
       "runtime": "local_contract",
@@ -46723,8 +47052,8 @@
     },
     {
       "classification": "state_change",
-      "id": "ae5ab3a9353f96d39654",
-      "line": 626,
+      "id": "31fa465923548f9733a2",
+      "line": 628,
       "method": "POST",
       "path": "/api/command-center/restore",
       "runtime": "local_contract",
@@ -46733,8 +47062,8 @@
     },
     {
       "classification": "external_or_destructive_gate",
-      "id": "4a90536007cd86b6e3c0",
-      "line": 661,
+      "id": "0f568368963848209a37",
+      "line": 663,
       "method": "POST",
       "path": "/api/command-center/sync",
       "runtime": "credentials_and_exact_approval_required",
@@ -46743,8 +47072,8 @@
     },
     {
       "classification": "state_change",
-      "id": "4b32f84e158177d1730f",
-      "line": 4738,
+      "id": "a548f693c5902d5acd40",
+      "line": 4781,
       "method": "POST",
       "path": "/api/connections",
       "runtime": "adapter_optional",
@@ -46873,8 +47202,8 @@
     },
     {
       "classification": "read_only",
-      "id": "fdc7e6873a5605c28adb",
-      "line": 5624,
+      "id": "a75cfd1c730a68d0cde2",
+      "line": 5667,
       "method": "GET",
       "path": "/api/costs",
       "runtime": "local_contract",
@@ -46883,8 +47212,8 @@
     },
     {
       "classification": "read_only",
-      "id": "b2edef095bb1c4da3003",
-      "line": 5629,
+      "id": "88c224f54850bd1ba8e1",
+      "line": 5672,
       "method": "GET",
       "path": "/api/costs/summary",
       "runtime": "local_contract",
@@ -46893,8 +47222,8 @@
     },
     {
       "classification": "read_only",
-      "id": "c9d2ae41e2f53677a612",
-      "line": 1374,
+      "id": "73f99704ef8a71918746",
+      "line": 1376,
       "method": "GET",
       "path": "/api/council/proposals",
       "runtime": "local_contract",
@@ -46903,8 +47232,8 @@
     },
     {
       "classification": "state_change",
-      "id": "6b8c2b9cf9f1da1bfc7c",
-      "line": 1396,
+      "id": "3e76178fbb2eeb914a89",
+      "line": 1398,
       "method": "PATCH",
       "path": "/api/council/proposals/:id",
       "runtime": "local_contract",
@@ -46913,8 +47242,8 @@
     },
     {
       "classification": "state_change",
-      "id": "2311f3181dfade3d96e9",
-      "line": 1378,
+      "id": "fbdcb266a38de8857fa6",
+      "line": 1380,
       "method": "POST",
       "path": "/api/council/report",
       "runtime": "local_contract",
@@ -46923,8 +47252,8 @@
     },
     {
       "classification": "read_only",
-      "id": "c26ad3f4489f2267e388",
-      "line": 1549,
+      "id": "7a0ebc06ccaa53e6213c",
+      "line": 1551,
       "method": "GET",
       "path": "/api/data-packages",
       "runtime": "local_contract",
@@ -46933,8 +47262,8 @@
     },
     {
       "classification": "read_only",
-      "id": "ad0caf3c4c7e3e071ae9",
-      "line": 3661,
+      "id": "e1fa890749f8c71df3b4",
+      "line": 3689,
       "method": "GET",
       "path": "/api/deals",
       "runtime": "credentials_required",
@@ -46943,8 +47272,8 @@
     },
     {
       "classification": "state_change",
-      "id": "17e9cc3680994906783f",
-      "line": 3679,
+      "id": "79e0f1fc9382f0698334",
+      "line": 3707,
       "method": "POST",
       "path": "/api/deals",
       "runtime": "credentials_required",
@@ -46953,8 +47282,8 @@
     },
     {
       "classification": "external_or_destructive_gate",
-      "id": "e534a7abfe73dd924971",
-      "line": 3732,
+      "id": "b8a4cb089166d33bd90b",
+      "line": 3760,
       "method": "DELETE",
       "path": "/api/deals/:id",
       "runtime": "credentials_and_exact_approval_required",
@@ -46963,8 +47292,8 @@
     },
     {
       "classification": "read_only",
-      "id": "947e62fc3b1a80a1ab8d",
-      "line": 3671,
+      "id": "3e5d42748928fbb9c8a4",
+      "line": 3699,
       "method": "GET",
       "path": "/api/deals/:id",
       "runtime": "credentials_required",
@@ -46973,8 +47302,8 @@
     },
     {
       "classification": "read_only",
-      "id": "205bc6eb0a2ca75239a4",
-      "line": 3666,
+      "id": "5b5e9f55a2d1d1bd38cb",
+      "line": 3694,
       "method": "GET",
       "path": "/api/deals/kpis",
       "runtime": "credentials_required",
@@ -46983,8 +47312,8 @@
     },
     {
       "classification": "read_only",
-      "id": "557b9ff63358929ca2c4",
-      "line": 3774,
+      "id": "965edf86b80685a109c2",
+      "line": 3802,
       "method": "GET",
       "path": "/api/debug/auto-fixes",
       "runtime": "local_contract",
@@ -46993,8 +47322,8 @@
     },
     {
       "classification": "state_change",
-      "id": "a6e904d09d6887146280",
-      "line": 3780,
+      "id": "d20632064867f706e993",
+      "line": 3808,
       "method": "POST",
       "path": "/api/debug/auto-fixes",
       "runtime": "local_contract",
@@ -47003,8 +47332,8 @@
     },
     {
       "classification": "state_change",
-      "id": "9c073796b4a6d0c182fe",
-      "line": 3795,
+      "id": "e2a850ce25576b9c56dc",
+      "line": 3823,
       "method": "PATCH",
       "path": "/api/debug/auto-fixes/:id/apply",
       "runtime": "local_contract",
@@ -47013,8 +47342,8 @@
     },
     {
       "classification": "state_change",
-      "id": "6b1e3c593a133cec9735",
-      "line": 3802,
+      "id": "b9234755cb19521d0561",
+      "line": 3830,
       "method": "PATCH",
       "path": "/api/debug/auto-fixes/:id/reject",
       "runtime": "local_contract",
@@ -47023,8 +47352,8 @@
     },
     {
       "classification": "read_only",
-      "id": "7bede00305d665811ccf",
-      "line": 3748,
+      "id": "56adabffe4f673fd5f66",
+      "line": 3776,
       "method": "GET",
       "path": "/api/debug/events",
       "runtime": "local_contract",
@@ -47033,8 +47362,8 @@
     },
     {
       "classification": "state_change",
-      "id": "c743ef4a14cb64c9e970",
-      "line": 3755,
+      "id": "8f06c037e87e6efaf6d7",
+      "line": 3783,
       "method": "POST",
       "path": "/api/debug/events",
       "runtime": "local_contract",
@@ -47043,8 +47372,8 @@
     },
     {
       "classification": "state_change",
-      "id": "dcad3a1cb1228a03cb8b",
-      "line": 3766,
+      "id": "b1f91360934a9e007077",
+      "line": 3794,
       "method": "PATCH",
       "path": "/api/debug/events/:id/resolve",
       "runtime": "local_contract",
@@ -47053,8 +47382,8 @@
     },
     {
       "classification": "read_only",
-      "id": "a8e9d27631b7caaf38b6",
-      "line": 3743,
+      "id": "1f7b3a27d3a21b206631",
+      "line": 3771,
       "method": "GET",
       "path": "/api/debug/overview",
       "runtime": "local_contract",
@@ -47063,8 +47392,8 @@
     },
     {
       "classification": "read_only",
-      "id": "14d631dd1ae34ece8d00",
-      "line": 3809,
+      "id": "619ce011aff5d9844773",
+      "line": 3837,
       "method": "GET",
       "path": "/api/debug/revenue-leaks",
       "runtime": "local_contract",
@@ -47073,8 +47402,8 @@
     },
     {
       "classification": "state_change",
-      "id": "a835b1e7e08373bc8db5",
-      "line": 3815,
+      "id": "31c0a36618c2f29c0630",
+      "line": 3843,
       "method": "POST",
       "path": "/api/debug/revenue-leaks",
       "runtime": "local_contract",
@@ -47083,8 +47412,8 @@
     },
     {
       "classification": "state_change",
-      "id": "1d1d7a146b17c8f978f0",
-      "line": 3826,
+      "id": "5602a444f19ac463abb4",
+      "line": 3854,
       "method": "PATCH",
       "path": "/api/debug/revenue-leaks/:id/resolve",
       "runtime": "local_contract",
@@ -47093,8 +47422,8 @@
     },
     {
       "classification": "read_only",
-      "id": "f41b31e1af1a0b1295e7",
-      "line": 3834,
+      "id": "58d9476e6a5fbf011174",
+      "line": 3862,
       "method": "GET",
       "path": "/api/debug/security-scans",
       "runtime": "local_contract",
@@ -47103,8 +47432,8 @@
     },
     {
       "classification": "state_change",
-      "id": "f37367e39b0d45903fe5",
-      "line": 3840,
+      "id": "5eca0d6c9c5755c091e4",
+      "line": 3868,
       "method": "POST",
       "path": "/api/debug/security-scans",
       "runtime": "local_contract",
@@ -47113,8 +47442,8 @@
     },
     {
       "classification": "state_change",
-      "id": "1b923332c1a37e86e612",
-      "line": 3851,
+      "id": "fd2ecbd5e455d9c5cdca",
+      "line": 3879,
       "method": "PATCH",
       "path": "/api/debug/security-scans/:id/remediate",
       "runtime": "local_contract",
@@ -47123,8 +47452,8 @@
     },
     {
       "classification": "state_change",
-      "id": "d5527e37c6795c31ef19",
-      "line": 3859,
+      "id": "43844ace22b8a3c6fc34",
+      "line": 3887,
       "method": "POST",
       "path": "/api/debug/seed",
       "runtime": "local_contract",
@@ -47173,8 +47502,8 @@
     },
     {
       "classification": "read_only",
-      "id": "5244da2e2afdf8265604",
-      "line": 3564,
+      "id": "35a90c4b2c63b07b8511",
+      "line": 3592,
       "method": "GET",
       "path": "/api/errors",
       "runtime": "local_contract",
@@ -47183,8 +47512,8 @@
     },
     {
       "classification": "state_change",
-      "id": "c5a10ccdea4817742f40",
-      "line": 3570,
+      "id": "1d0dc09d30a3743f618a",
+      "line": 3598,
       "method": "POST",
       "path": "/api/errors",
       "runtime": "local_contract",
@@ -47193,8 +47522,8 @@
     },
     {
       "classification": "state_change",
-      "id": "ed26af9bdc57b3519465",
-      "line": 3581,
+      "id": "258cc80e707d0e9e10f7",
+      "line": 3609,
       "method": "PUT",
       "path": "/api/errors/:id/resolve",
       "runtime": "local_contract",
@@ -47203,8 +47532,8 @@
     },
     {
       "classification": "read_only",
-      "id": "ff6960e734c3e34de3cc",
-      "line": 3595,
+      "id": "6acd38840b8aca386b25",
+      "line": 3623,
       "method": "GET",
       "path": "/api/financials",
       "runtime": "credentials_required",
@@ -47213,8 +47542,8 @@
     },
     {
       "classification": "state_change",
-      "id": "c1e888c6c49793da0c29",
-      "line": 3601,
+      "id": "480ca861f9d03ba38093",
+      "line": 3629,
       "method": "POST",
       "path": "/api/financials",
       "runtime": "credentials_required",
@@ -47223,8 +47552,8 @@
     },
     {
       "classification": "state_change",
-      "id": "d93a9c1a75eec9190c02",
-      "line": 1335,
+      "id": "8b33c96d84015abe8a25",
+      "line": 1337,
       "method": "POST",
       "path": "/api/fleet/runtime/:slug/execute",
       "runtime": "local_contract",
@@ -47233,8 +47562,8 @@
     },
     {
       "classification": "plan_or_readiness",
-      "id": "1eda4c340ee2a3f2e533",
-      "line": 1328,
+      "id": "e45cbb457226cca7d026",
+      "line": 1330,
       "method": "GET",
       "path": "/api/fleet/runtime/:slug/health",
       "runtime": "local_contract",
@@ -47243,8 +47572,8 @@
     },
     {
       "classification": "state_change",
-      "id": "db5ccf5b2821ace0cbdb",
-      "line": 1348,
+      "id": "c89b37399d3131841c7e",
+      "line": 1350,
       "method": "POST",
       "path": "/api/fleet/runtime/:slug/test-capability",
       "runtime": "local_contract",
@@ -47253,8 +47582,8 @@
     },
     {
       "classification": "plan_or_readiness",
-      "id": "700ad1157963940a5380",
-      "line": 1323,
+      "id": "4f27f4c48fa2d31768f9",
+      "line": 1325,
       "method": "GET",
       "path": "/api/fleet/runtime/health",
       "runtime": "local_contract",
@@ -47263,8 +47592,8 @@
     },
     {
       "classification": "read_only",
-      "id": "f811914688cab53c9821",
-      "line": 3963,
+      "id": "8159dbc844a3e7599dcc",
+      "line": 3991,
       "method": "GET",
       "path": "/api/formulas",
       "runtime": "local_contract",
@@ -47273,8 +47602,8 @@
     },
     {
       "classification": "state_change",
-      "id": "24299e07ea13ad4d92b6",
-      "line": 3976,
+      "id": "519ef35ce794c9a43b33",
+      "line": 4004,
       "method": "POST",
       "path": "/api/formulas",
       "runtime": "local_contract",
@@ -47283,8 +47612,8 @@
     },
     {
       "classification": "external_or_destructive_gate",
-      "id": "6ed3bba9d142f799bafa",
-      "line": 3996,
+      "id": "0d1812bfa37992fc7812",
+      "line": 4024,
       "method": "DELETE",
       "path": "/api/formulas/:id",
       "runtime": "credentials_and_exact_approval_required",
@@ -47293,8 +47622,8 @@
     },
     {
       "classification": "read_only",
-      "id": "7849b9c7f2f6653a271a",
-      "line": 3968,
+      "id": "1b2f9e95c4326c271743",
+      "line": 3996,
       "method": "GET",
       "path": "/api/formulas/:id",
       "runtime": "local_contract",
@@ -47303,8 +47632,8 @@
     },
     {
       "classification": "state_change",
-      "id": "80715fd6393f7e835e1e",
-      "line": 3987,
+      "id": "fbf4b196e9830dcac300",
+      "line": 4015,
       "method": "PATCH",
       "path": "/api/formulas/:id",
       "runtime": "local_contract",
@@ -47323,8 +47652,8 @@
     },
     {
       "classification": "state_change",
-      "id": "96c60cda83c5de16253d",
-      "line": 1269,
+      "id": "0781782d3e845d215960",
+      "line": 1271,
       "method": "POST",
       "path": "/api/github-intel/search",
       "runtime": "credentials_required",
@@ -47333,8 +47662,8 @@
     },
     {
       "classification": "read_only",
-      "id": "65bc2080bffdaa589c0a",
-      "line": 1247,
+      "id": "6f2e851b45c1d8b774c4",
+      "line": 1249,
       "method": "GET",
       "path": "/api/github-intel/trending",
       "runtime": "credentials_required",
@@ -47343,8 +47672,8 @@
     },
     {
       "classification": "read_only",
-      "id": "107bc9bccf174cfe0b86",
-      "line": 5707,
+      "id": "93e218c793abd9bbcf0b",
+      "line": 5750,
       "method": "GET",
       "path": "/api/github/auto-sync",
       "runtime": "credentials_required",
@@ -47353,8 +47682,8 @@
     },
     {
       "classification": "state_change",
-      "id": "d49a961c659506dd7883",
-      "line": 5716,
+      "id": "25b764d1a6d9502163fb",
+      "line": 5759,
       "method": "POST",
       "path": "/api/github/auto-sync",
       "runtime": "credentials_required",
@@ -47363,8 +47692,8 @@
     },
     {
       "classification": "plan_or_readiness",
-      "id": "d64299d2c2239bb4cb2b",
-      "line": 5737,
+      "id": "f402f8a320a763c74aa8",
+      "line": 5780,
       "method": "GET",
       "path": "/api/github/classify",
       "runtime": "credentials_required",
@@ -47373,8 +47702,8 @@
     },
     {
       "classification": "read_only",
-      "id": "f247ae6740a1239e9df6",
-      "line": 5726,
+      "id": "36969d2f082a68cedd6c",
+      "line": 5769,
       "method": "GET",
       "path": "/api/github/contents",
       "runtime": "credentials_required",
@@ -47383,8 +47712,8 @@
     },
     {
       "classification": "read_only",
-      "id": "d5d4449dceacad3cbaa1",
-      "line": 5767,
+      "id": "14ee09bb33fae5564897",
+      "line": 5810,
       "method": "GET",
       "path": "/api/github/last-dashboard-run",
       "runtime": "credentials_required",
@@ -47393,8 +47722,8 @@
     },
     {
       "classification": "read_only",
-      "id": "d5ab048edaf3fbf609cc",
-      "line": 5965,
+      "id": "ebe4e3ed00219aaa8bf5",
+      "line": 6008,
       "method": "GET",
       "path": "/api/github/pulls",
       "runtime": "credentials_required",
@@ -47403,8 +47732,8 @@
     },
     {
       "classification": "external_or_destructive_gate",
-      "id": "32643cf14dbcaaf0d6a8",
-      "line": 5677,
+      "id": "b015d487c7403572d536",
+      "line": 5720,
       "method": "POST",
       "path": "/api/github/push-all",
       "runtime": "credentials_and_exact_approval_required",
@@ -47413,8 +47742,8 @@
     },
     {
       "classification": "external_or_destructive_gate",
-      "id": "79e77996083545f97e2b",
-      "line": 5696,
+      "id": "79dea61ee276bd7de377",
+      "line": 5739,
       "method": "POST",
       "path": "/api/github/push-source",
       "runtime": "credentials_and_exact_approval_required",
@@ -47423,8 +47752,8 @@
     },
     {
       "classification": "read_only",
-      "id": "766d9aeb6fdd9a97749a",
-      "line": 5997,
+      "id": "c9cc421ff4fabc58f57b",
+      "line": 6040,
       "method": "GET",
       "path": "/api/github/repo-tree",
       "runtime": "credentials_required",
@@ -47433,8 +47762,8 @@
     },
     {
       "classification": "plan_or_readiness",
-      "id": "fcd4609449e44601fa72",
-      "line": 5635,
+      "id": "615a91dd19da0f0e8140",
+      "line": 5678,
       "method": "GET",
       "path": "/api/github/status",
       "runtime": "credentials_required",
@@ -47443,8 +47772,8 @@
     },
     {
       "classification": "external_or_destructive_gate",
-      "id": "b362850f0e06a71a3d60",
-      "line": 5659,
+      "id": "3f24fc08e20b69077de5",
+      "line": 5702,
       "method": "POST",
       "path": "/api/github/sync",
       "runtime": "credentials_and_exact_approval_required",
@@ -47453,8 +47782,8 @@
     },
     {
       "classification": "external_or_destructive_gate",
-      "id": "3346619c5c13190d5698",
-      "line": 5797,
+      "id": "45475e04e1dd494a4911",
+      "line": 5840,
       "method": "POST",
       "path": "/api/github/trigger-workflow",
       "runtime": "credentials_and_exact_approval_required",
@@ -47463,8 +47792,8 @@
     },
     {
       "classification": "read_only",
-      "id": "141dfc9c816d3d0353cc",
-      "line": 5746,
+      "id": "6b2782d58887b7c70857",
+      "line": 5789,
       "method": "GET",
       "path": "/api/github/workflows",
       "runtime": "credentials_required",
@@ -47523,8 +47852,8 @@
     },
     {
       "classification": "read_only",
-      "id": "c5d5151e2a7a5959a134",
-      "line": 1683,
+      "id": "90a7ef52fdecdf504230",
+      "line": 1685,
       "method": "GET",
       "path": "/api/governance/rules",
       "runtime": "local_contract",
@@ -47533,8 +47862,8 @@
     },
     {
       "classification": "state_change",
-      "id": "6128c1b75420bf7e03c8",
-      "line": 1687,
+      "id": "740b6d0dc8dca31a8aa2",
+      "line": 1689,
       "method": "POST",
       "path": "/api/governance/rules",
       "runtime": "local_contract",
@@ -47543,8 +47872,8 @@
     },
     {
       "classification": "external_or_destructive_gate",
-      "id": "cf210a667981dc781883",
-      "line": 1710,
+      "id": "fa55932e590407597d48",
+      "line": 1712,
       "method": "DELETE",
       "path": "/api/governance/rules/:id",
       "runtime": "credentials_and_exact_approval_required",
@@ -47553,8 +47882,8 @@
     },
     {
       "classification": "state_change",
-      "id": "641cefd8b9e9edb71f7c",
-      "line": 1702,
+      "id": "0429c78855ef555c079d",
+      "line": 1704,
       "method": "PATCH",
       "path": "/api/governance/rules/:id",
       "runtime": "local_contract",
@@ -47563,8 +47892,8 @@
     },
     {
       "classification": "state_change",
-      "id": "500bc087450853034e5d",
-      "line": 1717,
+      "id": "dbeebb751573b527656a",
+      "line": 1719,
       "method": "POST",
       "path": "/api/governance/test",
       "runtime": "local_contract",
@@ -47573,8 +47902,8 @@
     },
     {
       "classification": "state_change",
-      "id": "850f1293f0b178416a90",
-      "line": 1603,
+      "id": "69941b53479a838c9ea7",
+      "line": 1605,
       "method": "POST",
       "path": "/api/harness/run-suite",
       "runtime": "local_contract",
@@ -47583,8 +47912,8 @@
     },
     {
       "classification": "read_only",
-      "id": "549e21e0b2b2655e5c28",
-      "line": 1583,
+      "id": "ec64a5ce0023705531f0",
+      "line": 1585,
       "method": "GET",
       "path": "/api/harness/suites",
       "runtime": "local_contract",
@@ -47593,8 +47922,8 @@
     },
     {
       "classification": "state_change",
-      "id": "ddca743b28aa021799f5",
-      "line": 1587,
+      "id": "0bf58c9d793d22ba624c",
+      "line": 1589,
       "method": "POST",
       "path": "/api/harness/suites",
       "runtime": "local_contract",
@@ -47603,8 +47932,8 @@
     },
     {
       "classification": "external_or_destructive_gate",
-      "id": "646fb3b06ebb067c18ff",
-      "line": 1596,
+      "id": "5e602fbc46ae38485abf",
+      "line": 1598,
       "method": "DELETE",
       "path": "/api/harness/suites/:id",
       "runtime": "credentials_and_exact_approval_required",
@@ -47613,8 +47942,8 @@
     },
     {
       "classification": "plan_or_readiness",
-      "id": "d80a8fbf8e95a1fc017b",
-      "line": 40,
+      "id": "fe4dcbb93791a831e2cd",
+      "line": 18,
       "method": "GET",
       "path": "/api/health",
       "runtime": "local_contract",
@@ -47623,8 +47952,8 @@
     },
     {
       "classification": "state_change",
-      "id": "31c80e80fc45d6f81cc1",
-      "line": 1520,
+      "id": "c26f94309ef5a40e453d",
+      "line": 1522,
       "method": "POST",
       "path": "/api/intel/competitive",
       "runtime": "local_contract",
@@ -47633,8 +47962,8 @@
     },
     {
       "classification": "read_only",
-      "id": "6613f668b3ca2bfc2bc6",
-      "line": 3588,
+      "id": "d2e19cd6d11248d48b3b",
+      "line": 3616,
       "method": "GET",
       "path": "/api/interactions",
       "runtime": "local_contract",
@@ -47643,8 +47972,8 @@
     },
     {
       "classification": "external_or_destructive_gate",
-      "id": "89a92fb4ba2d407a76e9",
-      "line": 5504,
+      "id": "104cd2327cb78ec4536b",
+      "line": 5547,
       "method": "GET",
       "path": "/api/kill-switch",
       "runtime": "credentials_and_exact_approval_required",
@@ -47653,8 +47982,8 @@
     },
     {
       "classification": "external_or_destructive_gate",
-      "id": "dfa861cfa78d65cdac85",
-      "line": 5509,
+      "id": "eb17a81dc2b15c10adb6",
+      "line": 5552,
       "method": "POST",
       "path": "/api/kill-switch",
       "runtime": "credentials_and_exact_approval_required",
@@ -47663,8 +47992,8 @@
     },
     {
       "classification": "plan_or_readiness",
-      "id": "8c37e85fd99ff1066a1f",
-      "line": 969,
+      "id": "f30c7bd51b5d91feca20",
+      "line": 971,
       "method": "GET",
       "path": "/api/local-test/status",
       "runtime": "local_contract",
@@ -47673,8 +48002,8 @@
     },
     {
       "classification": "state_change",
-      "id": "118c3a7266dc5811f506",
-      "line": 3553,
+      "id": "a2188b11d5558295d982",
+      "line": 3581,
       "method": "POST",
       "path": "/api/metrics",
       "runtime": "local_contract",
@@ -47683,8 +48012,8 @@
     },
     {
       "classification": "read_only",
-      "id": "7beebe2be936f751fd88",
-      "line": 3547,
+      "id": "9deddf05012cb2cb5467",
+      "line": 3575,
       "method": "GET",
       "path": "/api/metrics/bot/:botId",
       "runtime": "local_contract",
@@ -47693,8 +48022,8 @@
     },
     {
       "classification": "plan_or_readiness",
-      "id": "f70e0a07be41ee9c61a4",
-      "line": 3542,
+      "id": "779f9a1f43404c2d1e52",
+      "line": 3570,
       "method": "GET",
       "path": "/api/metrics/health",
       "runtime": "local_contract",
@@ -47703,8 +48032,8 @@
     },
     {
       "classification": "plan_or_readiness",
-      "id": "ac5adbcb351b254c7614",
-      "line": 5823,
+      "id": "2f1942d252546d754003",
+      "line": 5866,
       "method": "GET",
       "path": "/api/modules/status",
       "runtime": "local_contract",
@@ -47713,8 +48042,8 @@
     },
     {
       "classification": "read_only",
-      "id": "8c41a462c54a9e835156",
-      "line": 4721,
+      "id": "d59ebbe94f98da523b8d",
+      "line": 4764,
       "method": "GET",
       "path": "/api/platform-connections",
       "runtime": "local_contract",
@@ -47723,8 +48052,8 @@
     },
     {
       "classification": "state_change",
-      "id": "c751383ad31e12159b1f",
-      "line": 4737,
+      "id": "e2f1a79a8869127c39b2",
+      "line": 4780,
       "method": "POST",
       "path": "/api/platform-connections",
       "runtime": "local_contract",
@@ -47733,8 +48062,8 @@
     },
     {
       "classification": "external_or_destructive_gate",
-      "id": "cbefcd20ebd013f84063",
-      "line": 5463,
+      "id": "e4376cba12ba588d35c6",
+      "line": 5506,
       "method": "DELETE",
       "path": "/api/platform-connections/:id",
       "runtime": "credentials_and_exact_approval_required",
@@ -47743,8 +48072,8 @@
     },
     {
       "classification": "state_change",
-      "id": "ba856f402a098dcf307f",
-      "line": 5453,
+      "id": "a9a21fe825fec2b10a03",
+      "line": 5496,
       "method": "PATCH",
       "path": "/api/platform-connections/:id",
       "runtime": "local_contract",
@@ -47753,8 +48082,8 @@
     },
     {
       "classification": "state_change",
-      "id": "249688c52a07bce93fff",
-      "line": 5470,
+      "id": "e2cf2614d339ba17c37c",
+      "line": 5513,
       "method": "POST",
       "path": "/api/platform-connections/disconnect-all",
       "runtime": "local_contract",
@@ -47763,8 +48092,8 @@
     },
     {
       "classification": "read_only",
-      "id": "16f015350ca7574f1503",
-      "line": 5516,
+      "id": "f8069bd11a7a9a65b027",
+      "line": 5559,
       "method": "GET",
       "path": "/api/plugins",
       "runtime": "local_contract",
@@ -47773,8 +48102,8 @@
     },
     {
       "classification": "state_change",
-      "id": "5b66c6ed0daa5e9e2076",
-      "line": 5526,
+      "id": "5f5c264fd524951f8e19",
+      "line": 5569,
       "method": "POST",
       "path": "/api/plugins",
       "runtime": "local_contract",
@@ -47783,8 +48112,8 @@
     },
     {
       "classification": "external_or_destructive_gate",
-      "id": "e99f97f1a49543aa5053",
-      "line": 5561,
+      "id": "f16913378623e09d6c9e",
+      "line": 5604,
       "method": "DELETE",
       "path": "/api/plugins/:id",
       "runtime": "credentials_and_exact_approval_required",
@@ -47793,8 +48122,8 @@
     },
     {
       "classification": "state_change",
-      "id": "d0ce00c49e069269adc7",
-      "line": 5533,
+      "id": "910a5511e80f843adc5f",
+      "line": 5576,
       "method": "PATCH",
       "path": "/api/plugins/:id",
       "runtime": "local_contract",
@@ -47803,8 +48132,8 @@
     },
     {
       "classification": "state_change",
-      "id": "4502cec708a6118feb29",
-      "line": 5540,
+      "id": "720907eb0c278ae3082b",
+      "line": 5583,
       "method": "POST",
       "path": "/api/plugins/:id/download",
       "runtime": "local_contract",
@@ -47813,8 +48142,8 @@
     },
     {
       "classification": "external_or_destructive_gate",
-      "id": "e2812e2999584e488b87",
-      "line": 5547,
+      "id": "19e9354947991f5c3d33",
+      "line": 5590,
       "method": "POST",
       "path": "/api/plugins/:id/install",
       "runtime": "credentials_and_exact_approval_required",
@@ -47823,8 +48152,8 @@
     },
     {
       "classification": "external_or_destructive_gate",
-      "id": "a03265334b4fda91a446",
-      "line": 5554,
+      "id": "4d856f4e370bc84e815c",
+      "line": 5597,
       "method": "POST",
       "path": "/api/plugins/:id/uninstall",
       "runtime": "credentials_and_exact_approval_required",
@@ -47833,8 +48162,8 @@
     },
     {
       "classification": "read_only",
-      "id": "fd21b0e88129a6e30a56",
-      "line": 111,
+      "id": "41585d30793b81d3dc5e",
+      "line": 94,
       "method": "GET",
       "path": "/api/ready",
       "runtime": "local_contract",
@@ -47843,8 +48172,8 @@
     },
     {
       "classification": "read_only",
-      "id": "83b308dbb29649e46fa7",
-      "line": 4124,
+      "id": "411c2199bd267edefd7d",
+      "line": 4152,
       "method": "GET",
       "path": "/api/sales/ledger",
       "runtime": "local_contract",
@@ -47853,8 +48182,8 @@
     },
     {
       "classification": "state_change",
-      "id": "f87a43efe5b6c5cb4073",
-      "line": 4175,
+      "id": "c28fe49a120d285eb2eb",
+      "line": 4203,
       "method": "POST",
       "path": "/api/sales/packets/:packetId/approve-and-send",
       "runtime": "local_contract",
@@ -47863,8 +48192,8 @@
     },
     {
       "classification": "state_change",
-      "id": "da9ec85e499a074fc146",
-      "line": 4145,
+      "id": "275fea68e83b2128a049",
+      "line": 4173,
       "method": "POST",
       "path": "/api/sales/packets/preview",
       "runtime": "local_contract",
@@ -47873,8 +48202,8 @@
     },
     {
       "classification": "state_change",
-      "id": "16c204311fbe937cf738",
-      "line": 1186,
+      "id": "9de6dc41a9500caa3b66",
+      "line": 1188,
       "method": "POST",
       "path": "/api/search/web",
       "runtime": "local_contract",
@@ -47883,8 +48212,8 @@
     },
     {
       "classification": "state_change",
-      "id": "7953e15d6c9167bec9a3",
-      "line": 5482,
+      "id": "11583acca79bfc4c5b02",
+      "line": 5525,
       "method": "POST",
       "path": "/api/signup-handoffs",
       "runtime": "adapter_optional",
@@ -47893,8 +48222,8 @@
     },
     {
       "classification": "read_only",
-      "id": "986afdf38e7913cdae37",
-      "line": 5589,
+      "id": "5b7191c8c9a9cfedea17",
+      "line": 5632,
       "method": "GET",
       "path": "/api/snapshots",
       "runtime": "local_contract",
@@ -47903,8 +48232,8 @@
     },
     {
       "classification": "state_change",
-      "id": "ff876b924da78f4bb9e4",
-      "line": 5594,
+      "id": "ec22e8c2e92419c3f20e",
+      "line": 5637,
       "method": "POST",
       "path": "/api/snapshots",
       "runtime": "local_contract",
@@ -47913,8 +48242,8 @@
     },
     {
       "classification": "external_or_destructive_gate",
-      "id": "82b2eec6e3f64806719a",
-      "line": 5617,
+      "id": "92fe17fd297a6ff89ab3",
+      "line": 5660,
       "method": "DELETE",
       "path": "/api/snapshots/:id",
       "runtime": "credentials_and_exact_approval_required",
@@ -47923,8 +48252,8 @@
     },
     {
       "classification": "external_or_destructive_gate",
-      "id": "4741938b6e8d595c688f",
-      "line": 4285,
+      "id": "a0f8a9baddce1b45090c",
+      "line": 4319,
       "method": "POST",
       "path": "/api/stripe/checkout",
       "runtime": "credentials_and_exact_approval_required",
@@ -47933,8 +48262,18 @@
     },
     {
       "classification": "external_or_destructive_gate",
-      "id": "306829ac9582e4c2db86",
-      "line": 4467,
+      "id": "f2d6e484aa6f17ef9fb0",
+      "line": 127,
+      "method": "POST",
+      "path": "/api/stripe/checkout",
+      "runtime": "credentials_and_exact_approval_required",
+      "source": "tests/stripe-checkout-policy.test.ts",
+      "suite_id": "payments"
+    },
+    {
+      "classification": "external_or_destructive_gate",
+      "id": "23d3b053956905da58f7",
+      "line": 4510,
       "method": "POST",
       "path": "/api/stripe/portal",
       "runtime": "credentials_and_exact_approval_required",
@@ -47943,8 +48282,8 @@
     },
     {
       "classification": "read_only",
-      "id": "ffa5f8c0c2c28902c0fe",
-      "line": 4017,
+      "id": "f2dedc7c06d39b158a15",
+      "line": 4045,
       "method": "GET",
       "path": "/api/stripe/products",
       "runtime": "credentials_required",
@@ -47953,8 +48292,8 @@
     },
     {
       "classification": "read_only",
-      "id": "de9071fbc864c6205b53",
-      "line": 4007,
+      "id": "94758c32e412231ba324",
+      "line": 4035,
       "method": "GET",
       "path": "/api/stripe/publishable-key",
       "runtime": "credentials_required",
@@ -47963,8 +48302,8 @@
     },
     {
       "classification": "state_change",
-      "id": "773fe26c99db75d21701",
-      "line": 4393,
+      "id": "350b949dc4f822882592",
+      "line": 4436,
       "method": "POST",
       "path": "/api/stripe/restore-subscription",
       "runtime": "credentials_required",
@@ -47973,8 +48312,8 @@
     },
     {
       "classification": "read_only",
-      "id": "9df14b0363df8636e416",
-      "line": 979,
+      "id": "ecb1332242b7bce962ac",
+      "line": 981,
       "method": "GET",
       "path": "/api/stripe/subscription-status",
       "runtime": "credentials_required",
@@ -47983,8 +48322,8 @@
     },
     {
       "classification": "read_only",
-      "id": "2edddf42b18d9d9c0195",
-      "line": 4310,
+      "id": "cfacb165acaf8e5c41e3",
+      "line": 4353,
       "method": "GET",
       "path": "/api/stripe/subscription-status",
       "runtime": "credentials_required",
@@ -47992,9 +48331,19 @@
       "suite_id": "payments"
     },
     {
+      "classification": "read_only",
+      "id": "7c7554cd544bb23235f3",
+      "line": 129,
+      "method": "GET",
+      "path": "/api/stripe/subscription-status",
+      "runtime": "credentials_required",
+      "source": "tests/stripe-checkout-policy.test.ts",
+      "suite_id": "payments"
+    },
+    {
       "classification": "state_change",
-      "id": "d99c984cf533982a2583",
-      "line": 68,
+      "id": "30a0c7d3235fab825271",
+      "line": 46,
       "method": "POST",
       "path": "/api/stripe/webhook",
       "runtime": "credentials_required",
@@ -48043,8 +48392,8 @@
     },
     {
       "classification": "state_change",
-      "id": "8f132d45f3cc6fb06be1",
-      "line": 5953,
+      "id": "5544670feeec72aa6b3f",
+      "line": 5996,
       "method": "POST",
       "path": "/api/tasks/:id/restart",
       "runtime": "local_contract",
@@ -48073,8 +48422,8 @@
     },
     {
       "classification": "state_change",
-      "id": "088fc7867db5b18813b1",
-      "line": 5930,
+      "id": "147dfb56d25ac73ee7a5",
+      "line": 5973,
       "method": "POST",
       "path": "/api/tasks/restart-all",
       "runtime": "local_contract",
@@ -48083,8 +48432,8 @@
     },
     {
       "classification": "state_change",
-      "id": "96ac00d3dfe3bba281e8",
-      "line": 5944,
+      "id": "a40ee3f68c201427d344",
+      "line": 5987,
       "method": "POST",
       "path": "/api/tasks/restart-failed",
       "runtime": "local_contract",
@@ -48093,8 +48442,8 @@
     },
     {
       "classification": "state_change",
-      "id": "fbf6cfa49d5b437026c5",
-      "line": 5492,
+      "id": "512866854eaab439f83f",
+      "line": 5535,
       "method": "POST",
       "path": "/api/token-transfer-plans",
       "runtime": "adapter_optional",
@@ -48103,8 +48452,8 @@
     },
     {
       "classification": "state_change",
-      "id": "6f46a6ec2d150833643f",
-      "line": 993,
+      "id": "39c95d71953ccd61376a",
+      "line": 995,
       "method": "POST",
       "path": "/api/voice/clone",
       "runtime": "adapter_optional",
@@ -48113,8 +48462,8 @@
     },
     {
       "classification": "read_only",
-      "id": "908ec58ac2a1d8936524",
-      "line": 1006,
+      "id": "70a210d6c2d15ce249c7",
+      "line": 1008,
       "method": "GET",
       "path": "/api/voice/voices",
       "runtime": "adapter_optional",
@@ -48131,7 +48480,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "f45ee3eb33c6821f087d8c0b",
+  "scan_id": "de68023a1efb2dd1f98d2a98",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -48758,20 +49107,20 @@
     }
   ],
   "summary": {
-    "api_route_registrations": 325,
+    "api_route_registrations": 327,
     "blocked_suites": 0,
     "bot_sources": 1207,
     "credential_required_suites": 2,
-    "duplicate_route_keys": 9,
-    "files_scanned": 7460,
-    "literal_api_routes": 303,
+    "duplicate_route_keys": 10,
+    "files_scanned": 7514,
+    "literal_api_routes": 305,
     "locally_testable_suites": 25,
     "platform_modules": 32,
     "provider_adapters": 17,
     "shared_route_contracts": 22,
-    "test_files": 1032,
+    "test_files": 1046,
     "test_suites": 27,
     "web_pages": 249,
-    "workflows": 330
+    "workflows": 334
   }
 }

@@ -2,8 +2,8 @@
   "actions_summary": {
     "live_operational_evidence": 0,
     "static_failed": 0,
-    "static_passed": 330,
-    "workflows": 330
+    "static_passed": 334,
+    "workflows": 334
   },
   "autonomy_rule": "Buddy may research, organize, compare, draft, simulate, and prepare handoffs. External messages, filings, purchases, payments, contracts, deployment, and sensitive-data access require the exact user's approval and a verified adapter.",
   "connection_rule": "A resource link is discoverable, not connected. Connected requires a supported adapter, current authorization, credential reference when needed, and runtime health evidence.",
@@ -198,7 +198,7 @@
   "days": [
     {
       "connection_state_counts": {
-        "connection_request_required": 115
+        "connection_request_required": 114
       },
       "day": 1,
       "evidence_required": [
@@ -235,7 +235,7 @@
         "teach the result back in plain language",
         "run a separate holdout and record cost latency and failures"
       ],
-      "resource_count": 115,
+      "resource_count": 114,
       "resource_ids": [
         "resource:academy.hackthebox.com",
         "resource:acceleration.utoronto.ca",
@@ -340,7 +340,6 @@
         "resource:www.sbert.net",
         "resource:www.schneier.com",
         "resource:www.seedai.org",
-        "resource:www.servicenow.com",
         "resource:www.smartosc.com",
         "resource:www.sony.com",
         "resource:www.spotify.com",
@@ -673,7 +672,7 @@
     },
     {
       "connection_state_counts": {
-        "connection_request_required": 196
+        "connection_request_required": 206
       },
       "day": 3,
       "evidence_required": [
@@ -709,15 +708,18 @@
         "teach the result back in plain language",
         "run a separate holdout and record cost latency and failures"
       ],
-      "resource_count": 196,
+      "resource_count": 206,
       "resource_ids": [
         "resource:adventofcode.com",
+        "resource:agentdojo.spylab.ai",
         "resource:aiforvietnam.org",
         "resource:alinia.ai",
         "resource:api-docs.deepseek.com",
         "resource:arize.com",
+        "resource:artofproblemsolving.com",
         "resource:azure.microsoft.com",
         "resource:beam.ai",
+        "resource:bird-bench.github.io",
         "resource:botpress.com",
         "resource:casmi.northwestern.edu",
         "resource:childcare.gov",
@@ -822,16 +824,19 @@
         "resource:liccium.com",
         "resource:livecodebench.github.io",
         "resource:makersrow.com",
+        "resource:mathvista.github.io",
         "resource:mcgill-nlp.github.io",
         "resource:milvus.io",
         "resource:ml-explore.github.io",
         "resource:mlcommons.org",
+        "resource:mmmu-benchmark.github.io",
         "resource:mode.com",
         "resource:monica.im",
         "resource:news.ycombinator.com",
         "resource:nicchia-code.github.io",
         "resource:numfocus.org",
         "resource:oecd.ai",
+        "resource:os-world.github.io",
         "resource:osu-nlp-group.github.io",
         "resource:pictory.ai",
         "resource:pika.art",
@@ -860,6 +865,7 @@
         "resource:supacode.io",
         "resource:teachyourselfcs.com",
         "resource:techenvoy.go.ke",
+        "resource:textvqa.org",
         "resource:theagenteconomy.si",
         "resource:tome.app",
         "resource:udayton.edu",
@@ -882,6 +888,7 @@
         "resource:www.ctc-g.co.jp",
         "resource:www.descript.com",
         "resource:www.django-rest-framework.org",
+        "resource:www.docvqa.org",
         "resource:www.duolingo.com",
         "resource:www.enkryptai.com",
         "resource:www.glyphweb.com",
@@ -898,6 +905,7 @@
         "resource:www.phind.com",
         "resource:www.rd.usda.gov",
         "resource:www.roadzen.io",
+        "resource:www.servicenow.com",
         "resource:www.sissa.it",
         "resource:www.tel.com",
         "resource:www.thewayofcode.com",
@@ -906,7 +914,8 @@
         "resource:www.typeform.com",
         "resource:www.udio.com",
         "resource:www.wits.ac.za",
-        "resource:www5.usp.br"
+        "resource:www5.usp.br",
+        "resource:yale-lily.github.io"
       ]
     },
     {
@@ -2421,6 +2430,16 @@
     },
     {
       "connection_status": "connection_request_required",
+      "host": "agentdojo.spylab.ai",
+      "id": "resource:agentdojo.spylab.ai",
+      "primary_url": "https://agentdojo.spylab.ai/",
+      "source_lists": [
+        "config/buddy_benchmark_mastery_catalog_31_60.json"
+      ],
+      "url_count": 1
+    },
+    {
+      "connection_status": "connection_request_required",
       "host": "ai-sdk.dev",
       "id": "resource:ai-sdk.dev",
       "primary_url": "https://ai-sdk.dev/docs",
@@ -2859,6 +2878,16 @@
     },
     {
       "connection_status": "connection_request_required",
+      "host": "artofproblemsolving.com",
+      "id": "resource:artofproblemsolving.com",
+      "primary_url": "https://artofproblemsolving.com/wiki/index.php/AIME_Problems_and_Solutions",
+      "source_lists": [
+        "config/buddy_benchmark_mastery_catalog_61_90.json"
+      ],
+      "url_count": 1
+    },
+    {
+      "connection_status": "connection_request_required",
       "host": "arxiv.org",
       "id": "resource:arxiv.org",
       "primary_url": "https://arxiv.org/",
@@ -2995,6 +3024,16 @@
         "config/buddy-study-resources-201-300.json",
         "config/generated/buddy_expert_mode.json",
         "website/data/buddy-bootcamp-resource-catalog.json"
+      ],
+      "url_count": 1
+    },
+    {
+      "connection_status": "connection_request_required",
+      "host": "bird-bench.github.io",
+      "id": "resource:bird-bench.github.io",
+      "primary_url": "https://bird-bench.github.io/",
+      "source_lists": [
+        "config/buddy_benchmark_mastery_catalog_61_90.json"
       ],
       "url_count": 1
     },
@@ -4209,6 +4248,7 @@
       "source_lists": [
         "config/buddy-study-resources-001-100.json",
         "config/buddy/technology-discovery-policy.json",
+        "config/buddy_benchmark_mastery_catalog_31_60.json",
         "config/generated/ai_organization_intelligence.json",
         "config/generated/buddy-technology-radar.json",
         "config/generated/buddy_expert_mode.json",
@@ -4217,7 +4257,7 @@
         "website/data/buddy-bootcamp-resource-catalog.json",
         "website/data/technology-discovery-policy.json"
       ],
-      "url_count": 104
+      "url_count": 105
     },
     {
       "connection_status": "connection_request_required",
@@ -6519,6 +6559,8 @@
         "config/buddy-universal-library-curriculum.json",
         "config/buddy-world-lens-gps.json",
         "config/buddy/resource-registry.json",
+        "config/buddy_benchmark_mastery_catalog_31_60.json",
+        "config/buddy_benchmark_mastery_catalog_61_90.json",
         "config/ci_failure_catalog_2026-12-15.json",
         "config/dreamco-institute-reference-library-100.json",
         "config/freecodecamp-complete-learning-path.json",
@@ -6559,7 +6601,7 @@
         "website/data/specialist-repository-registry.json",
         "website/data/step-board.json"
       ],
-      "url_count": 2565
+      "url_count": 2602
     },
     {
       "connection_status": "connection_request_required",
@@ -6875,6 +6917,7 @@
         "config/buddy-web-source-registry.json",
         "config/buddy/resource-registry.json",
         "config/buddy/technology-discovery-policy.json",
+        "config/buddy_benchmark_mastery_catalog_31_60.json",
         "config/dreamco-institute-reference-library-100.json",
         "config/generated/ai_organization_intelligence.json",
         "config/generated/buddy-technology-radar.json",
@@ -7594,10 +7637,11 @@
       "primary_url": "https://livecodebench.github.io",
       "source_lists": [
         "config/buddy-study-resources-1001-1100-must-have.json",
+        "config/buddy_benchmark_mastery_catalog_61_90.json",
         "config/generated/buddy_expert_mode.json",
         "website/data/buddy-bootcamp-resource-catalog.json"
       ],
-      "url_count": 1
+      "url_count": 2
     },
     {
       "connection_status": "connection_request_required",
@@ -7762,6 +7806,16 @@
     },
     {
       "connection_status": "connection_request_required",
+      "host": "mathvista.github.io",
+      "id": "resource:mathvista.github.io",
+      "primary_url": "https://mathvista.github.io/",
+      "source_lists": [
+        "config/buddy_benchmark_mastery_catalog_61_90.json"
+      ],
+      "url_count": 1
+    },
+    {
+      "connection_status": "connection_request_required",
       "host": "matplotlib.org",
       "id": "resource:matplotlib.org",
       "primary_url": "https://matplotlib.org/stable/",
@@ -7792,6 +7846,7 @@
       "primary_url": "https://mcgill-nlp.github.io/weblinx/",
       "source_lists": [
         "config/buddy-study-resources-501-600.json",
+        "config/buddy_benchmark_mastery_catalog_61_90.json",
         "config/generated/buddy_expert_mode.json",
         "website/data/buddy-bootcamp-resource-catalog.json"
       ],
@@ -7870,6 +7925,16 @@
         "config/generated/ai_organization_intelligence.json",
         "config/generated/buddy_expert_mode.json",
         "website/data/buddy-bootcamp-resource-catalog.json"
+      ],
+      "url_count": 1
+    },
+    {
+      "connection_status": "connection_request_required",
+      "host": "mmmu-benchmark.github.io",
+      "id": "resource:mmmu-benchmark.github.io",
+      "primary_url": "https://mmmu-benchmark.github.io/",
+      "source_lists": [
+        "config/buddy_benchmark_mastery_catalog_61_90.json"
       ],
       "url_count": 1
     },
@@ -8401,6 +8466,8 @@
         "config/buddy-open-model-coding-lab.json",
         "config/buddy-study-resources-1001-1100-must-have.json",
         "config/buddy/technology-discovery-policy.json",
+        "config/buddy_benchmark_mastery_catalog_31_60.json",
+        "config/buddy_benchmark_mastery_catalog_61_90.json",
         "config/generated/buddy-technology-radar.json",
         "config/generated/buddy_demand_ontology.json",
         "config/generated/buddy_expert_mode.json",
@@ -8411,7 +8478,7 @@
         "website/data/model-lab.json",
         "website/data/technology-discovery-policy.json"
       ],
-      "url_count": 1430
+      "url_count": 1432
     },
     {
       "connection_status": "connection_request_required",
@@ -8657,11 +8724,22 @@
     },
     {
       "connection_status": "connection_request_required",
+      "host": "os-world.github.io",
+      "id": "resource:os-world.github.io",
+      "primary_url": "https://os-world.github.io/",
+      "source_lists": [
+        "config/buddy_benchmark_mastery_catalog_61_90.json"
+      ],
+      "url_count": 1
+    },
+    {
+      "connection_status": "connection_request_required",
       "host": "osu-nlp-group.github.io",
       "id": "resource:osu-nlp-group.github.io",
       "primary_url": "https://osu-nlp-group.github.io/Mind2Web/",
       "source_lists": [
         "config/buddy-study-resources-501-600.json",
+        "config/buddy_benchmark_mastery_catalog_61_90.json",
         "config/generated/buddy_expert_mode.json",
         "website/data/buddy-bootcamp-resource-catalog.json"
       ],
@@ -10320,6 +10398,16 @@
     },
     {
       "connection_status": "connection_request_required",
+      "host": "textvqa.org",
+      "id": "resource:textvqa.org",
+      "primary_url": "https://textvqa.org/",
+      "source_lists": [
+        "config/buddy_benchmark_mastery_catalog_61_90.json"
+      ],
+      "url_count": 1
+    },
+    {
+      "connection_status": "connection_request_required",
       "host": "tfl.gov.uk",
       "id": "resource:tfl.gov.uk",
       "primary_url": "https://tfl.gov.uk/info-for/open-data-users/",
@@ -11897,6 +11985,16 @@
         "config/dreamco-institute-reference-library-100.json",
         "config/generated/buddy_expert_mode.json",
         "website/data/buddy-bootcamp-resource-catalog.json"
+      ],
+      "url_count": 1
+    },
+    {
+      "connection_status": "connection_request_required",
+      "host": "www.docvqa.org",
+      "id": "resource:www.docvqa.org",
+      "primary_url": "https://www.docvqa.org/",
+      "source_lists": [
+        "config/buddy_benchmark_mastery_catalog_61_90.json"
       ],
       "url_count": 1
     },
@@ -14289,11 +14387,12 @@
       "id": "resource:www.servicenow.com",
       "primary_url": "https://www.servicenow.com/",
       "source_lists": [
+        "config/buddy_benchmark_mastery_catalog_31_60.json",
         "config/generated/ai_organization_intelligence.json",
         "config/generated/buddy_expert_mode.json",
         "website/data/buddy-bootcamp-resource-catalog.json"
       ],
-      "url_count": 1
+      "url_count": 2
     },
     {
       "connection_status": "connection_request_required",
@@ -15327,6 +15426,16 @@
         "website/data/buddy-bootcamp-resource-catalog.json"
       ],
       "url_count": 2
+    },
+    {
+      "connection_status": "connection_request_required",
+      "host": "yale-lily.github.io",
+      "id": "resource:yale-lily.github.io",
+      "primary_url": "https://yale-lily.github.io/spider",
+      "source_lists": [
+        "config/buddy_benchmark_mastery_catalog_61_90.json"
+      ],
+      "url_count": 1
     },
     {
       "connection_status": "connection_request_required",
@@ -16737,6 +16846,37 @@
         "resource:www.theverge.com"
       ],
       "source": "config/buddy/technology-discovery-policy.json"
+    },
+    {
+      "resource_count": 6,
+      "resource_ids": [
+        "resource:agentdojo.spylab.ai",
+        "resource:deepmind.google",
+        "resource:github.com",
+        "resource:huggingface.co",
+        "resource:openai.com",
+        "resource:www.servicenow.com"
+      ],
+      "source": "config/buddy_benchmark_mastery_catalog_31_60.json"
+    },
+    {
+      "resource_count": 13,
+      "resource_ids": [
+        "resource:artofproblemsolving.com",
+        "resource:bird-bench.github.io",
+        "resource:github.com",
+        "resource:livecodebench.github.io",
+        "resource:mathvista.github.io",
+        "resource:mcgill-nlp.github.io",
+        "resource:mmmu-benchmark.github.io",
+        "resource:openai.com",
+        "resource:os-world.github.io",
+        "resource:osu-nlp-group.github.io",
+        "resource:textvqa.org",
+        "resource:www.docvqa.org",
+        "resource:yale-lily.github.io"
+      ],
+      "source": "config/buddy_benchmark_mastery_catalog_61_90.json"
     },
     {
       "resource_count": 1,
@@ -20286,7 +20426,7 @@
     "cost latency and failure measurement"
   ],
   "summary": {
-    "actions_workflows": 330,
+    "actions_workflows": 334,
     "connection_methods": 9,
     "days": 7,
     "invention_resources": 43,
@@ -20294,8 +20434,8 @@
     "learning_graph_nodes": 2855,
     "learning_source_adapters": 11,
     "learning_techniques": 72,
-    "repository_resources": 1003,
-    "resource_sections": 144,
+    "repository_resources": 1012,
+    "resource_sections": 146,
     "runtime_verified_external_connections": 0
   },
   "truth": {
