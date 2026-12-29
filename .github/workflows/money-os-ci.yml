@@ -15,6 +15,10 @@ on:
       - 'server/money-os-proxy.ts'
       - 'server/route-param.ts'
       - 'tests/money-os-proxy.test.ts'
+      - 'tests/money-os-server.test.mjs'
+      - 'tests/oauth-verified-email.test.ts'
+      - 'tests/webhook-payment-reconciliation.test.ts'
+      - 'server/oauth-login.ts'
       - 'server/webhookHandlers.ts'
       - 'tests/sales-processing-policy.test.ts'
       - 'migrations/20261130_sales_processing.sql'
@@ -33,6 +37,10 @@ on:
       - 'server/money-os-proxy.ts'
       - 'server/route-param.ts'
       - 'tests/money-os-proxy.test.ts'
+      - 'tests/money-os-server.test.mjs'
+      - 'tests/oauth-verified-email.test.ts'
+      - 'tests/webhook-payment-reconciliation.test.ts'
+      - 'server/oauth-login.ts'
       - 'server/webhookHandlers.ts'
       - 'tests/sales-processing-policy.test.ts'
       - 'migrations/20261130_sales_processing.sql'
@@ -85,5 +93,5 @@ jobs:
           cache-dependency-path: package-lock.json
       - run: npm ci --ignore-scripts
       - run: npm run check
-      - run: node --import tsx --test tests/money-os-proxy.test.ts
+      - run: node --import tsx --test tests/money-os-proxy.test.ts tests/money-os-server.test.mjs tests/oauth-verified-email.test.ts tests/webhook-payment-reconciliation.test.ts
       - run: npm run test:sales-processing

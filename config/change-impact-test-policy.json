@@ -1508,7 +1508,8 @@
         "tests/lead-engine-storage-contract.test.mjs",
         "tests/stripe-checkout-policy.test.ts",
         "tests/stripe-catalog-seed-policy.test.ts",
-        "tests/public-sales-safety.test.mjs"
+        "tests/public-sales-safety.test.mjs",
+        "tests/money-os-proxy.test.ts"
       ]
     },
     {
@@ -1538,7 +1539,8 @@
         "tests/lead-engine-storage-contract.test.mjs",
         "tests/stripe-checkout-policy.test.ts",
         "tests/stripe-catalog-seed-policy.test.ts",
-        "tests/public-sales-safety.test.mjs"
+        "tests/public-sales-safety.test.mjs",
+        "tests/oauth-verified-email.test.ts"
       ]
     },
     {
@@ -1750,6 +1752,30 @@
         "tests/markdown-requirement-sidecars-page.test.mjs"
       ],
       "reason": "Exact Git-source sidecar coverage, fail-closed audit/retrieval provenance, privacy-safe Pages projection, rendered links and deployment artifact validation."
+    },
+    {
+      "sources": [
+        "server/money-os-proxy.ts"
+      ],
+      "tests": [
+        "tests/money-os-proxy.test.ts"
+      ]
+    },
+    {
+      "sources": [
+        "server/webhookHandlers.ts"
+      ],
+      "tests": [
+        "tests/webhook-payment-reconciliation.test.ts"
+      ]
+    },
+    {
+      "sources": [
+        "money_os/backend/src/server.js"
+      ],
+      "tests": [
+        "tests/money-os-server.test.mjs"
+      ]
     }
   ],
   "evidence_rules": {

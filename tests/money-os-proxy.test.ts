@@ -6,7 +6,6 @@ import test from "node:test";
 import express from "express";
 
 import { registerMoneyOsProxyRoutes } from "../server/money-os-proxy";
-import { verifiedClaimEmail } from "../server/oauth-login";
 import { encodeSingleRouteParam } from "../server/route-param";
 
 test("Money OS route parameters are encoded as one path segment", () => {
@@ -23,13 +22,6 @@ test("ambiguous multi-value route parameters are rejected", () => {
     () => encodeSingleRouteParam([]),
     /Route parameter must be singular/,
   );
-});
-
-test("only provider-verified email addresses can enter a session", () => {
-  const email = "owner@example.com";
-  assert.equal(verifiedClaimEmail({ email, email_verified: true }), email);
-  assert.equal(verifiedClaimEmail({ email, email_verified: "true" }), email);
-  for (const email_verified of [undefined, false, "false"]) assert.equal(verifiedClaimEmail({ email, email_verified }), undefined);
 });
 
 test("only the allowlisted owner on the same origin reaches Money OS", async (t) => {
