@@ -47,7 +47,7 @@ def write_student_exam(
         os.chmod(output.parent, 0o700)
         os.chmod(output, 0o600)
     return {
-        "exam_id": exam.exam_id,
+        "exam_id": exam.cycle_id,
         "cycle_id": exam.cycle_id,
         "candidate_id": candidate_id,
         "question_count": len(exam.questions),

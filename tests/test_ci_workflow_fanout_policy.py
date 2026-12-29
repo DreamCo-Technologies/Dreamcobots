@@ -31,8 +31,10 @@ class CIWorkflowFanoutPolicyTests(unittest.TestCase):
     def test_run_everything_is_not_a_default_push_fanout(self):
         block = trigger_block("run-everything-now.yml")
         self.assertNotIn("\n  push:", block)
-        self.assertIn('default: "standard"', block)
-        self.assertIn('cron: "11 5 * * *"', block)
+        self.assertNotIn("\n  pull_request:", block)
+        # Owner-dispatched only; tests/test_run_everything_now_workflow_security.py pins the same contract.
+        self.assertNotIn("schedule:", block)
+        self.assertIn('default: "maximum"', block)
 
     def test_superbot_inventory_uses_domain_specific_paths(self):
         block = trigger_block("superbot-inventory.yml")

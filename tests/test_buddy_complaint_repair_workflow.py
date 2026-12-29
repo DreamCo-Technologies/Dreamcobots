@@ -12,11 +12,16 @@ class BuddyComplaintRepairWorkflowTests(unittest.TestCase):
         source = WORKFLOW.read_text(encoding="utf-8")
         self.assertIn("workflow_dispatch:", source)
         self.assertIn("inputs.complaint_issue_number", source)
-        self.assertNotIn("\n  issues:", source)
-        self.assertNotIn("\n  issue_comment:", source)
+        # Issue activity must never trigger a repair; "issues: read" is only a permission.
+        triggers = source.split("\non:\n", 1)[1].split("\npermissions:", 1)[0]
+        self.assertNotIn("\n  issues:", "\n" + triggers)
+        self.assertNotIn("\n  issue_comment:", "\n" + triggers)
         self.assertIn("environment:", source)
         self.assertIn("buddy-complaint-repair-approval", source)
-        self.assertIn("name: buddy-complaint-repair-approval", source)
+        self.assertIn(
+            "inputs.complaint_issue_number != '' && 'buddy-complaint-repair-approval'",
+            source,
+        )
         self.assertIn("vars.BUDDY_COMPLAINT_REPAIR_ENABLED == 'true'", source)
         self.assertIn("buddy-safe-repair-approved", source)
         self.assertIn("buddy-repair:generated-index", source)
@@ -26,7 +31,9 @@ class BuddyComplaintRepairWorkflowTests(unittest.TestCase):
         self.assertIn("python -m tools.buddy_safe_repair", source)
         self.assertIn("tests.test_buddy_safe_repair", source)
         self.assertIn("git switch -c", source)
-        self.assertIn("git push", source)
+        self.assertIn('"HEAD:refs/heads/$REPAIR_BRANCH"', source)
+        self.assertNotIn("HEAD:refs/heads/main", source)
+        self.assertNotIn("--force", source)
         self.assertNotIn("gh pr merge", source)
         self.assertNotIn("gh issue close", source)
         self.assertNotIn("pull_request:", source)

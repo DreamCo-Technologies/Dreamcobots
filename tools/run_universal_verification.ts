@@ -3,7 +3,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { VerificationExpectation, UniversalVerificationReport } from "../shared/universal-verification-contract.js";
 import { isVerificationRunSuccessful } from "../shared/universal-verification-policy.js";
-import { persistVerificationLog } from "../shared/universal-verification-diagnostics.js";
+import { failingTestDetails, persistVerificationLog } from "../shared/universal-verification-diagnostics.js";
 
 const args = new Set(process.argv.slice(2));
 const mode = args.has("--production") ? "production" : args.has("--full") ? "full" : args.has("--quick") ? "quick" : "ci";
@@ -56,7 +56,9 @@ function run(item: VerificationExpectation) {
   persistVerificationLog(resolve("tmp", "dreamco-verification"), item.id, output);
   const timedOut = result.error && (result.error as NodeJS.ErrnoException).code === "ETIMEDOUT";
   const state = result.status === 0 ? "passed" as const : "failed" as const;
-  return { expectationId: item.id, state, exitCode: result.status, durationMs: Date.now() - started, summary: timedOut ? `Timed out after ${item.timeoutSeconds}s` : output.slice(-(item.id === "governed-tests" ? 30000 : 4000)) || (state === "passed" ? "Passed" : "Failed without output") };
+  const failures = state === "failed" ? failingTestDetails(output) : "";
+  const failurePrefix = failures ? `Failing tests:\n${failures}\n--- end of failing tests ---\n` : "";
+  return { expectationId: item.id, state, exitCode: result.status, durationMs: Date.now() - started, summary: timedOut ? `Timed out after ${item.timeoutSeconds}s` : failurePrefix + output.slice(-(item.id === "governed-tests" ? 30000 : 4000)) || (state === "passed" ? "Passed" : "Failed without output") };
 }
 
 const startedAt = new Date().toISOString();

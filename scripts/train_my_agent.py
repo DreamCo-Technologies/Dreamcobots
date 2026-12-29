@@ -38,14 +38,15 @@ def _approved_dataset(entry, repository_root: Path):
         return False, "rights_status is not APPROVED or VERIFIED"
     if entry.get("content_rights_verified") is not True:
         return False, "content rights are not explicitly verified"
+    # Report every missing admission record at once so the owner can fix them together.
+    missing = []
     if entry.get("privacy_review") != "PASSED":
-        return False, "privacy_review is not PASSED"
-    if not str(entry.get("retention_policy") or "").strip():
-        return False, "retention_policy is missing"
-    if not str(entry.get("retention_evidence") or "").strip():
-        return False, "retention_evidence is missing"
-    if not str(entry.get("rights_evidence_reference") or "").strip():
-        return False, "rights_evidence_reference is missing"
+        missing.append("privacy_review is not PASSED")
+    for field in ("retention_policy", "retention_evidence", "rights_evidence_reference"):
+        if not str(entry.get(field) or "").strip():
+            missing.append(f"{field} is missing")
+    if missing:
+        return False, "; ".join(missing)
 
     expected_hash = str(entry.get("sha256") or "").strip()
     if not SHA256_PATTERN.fullmatch(expected_hash):

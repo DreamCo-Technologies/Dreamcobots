@@ -2,7 +2,8 @@
 from __future__ import annotations
 from typing import Any
 LAYERS=("cognitive_analytical","physical_precision","judgment_empathy","joint_workflow")
-EXECUTORS={"ai_buddy","robots","humans","triad_team"}
+# Each layer has exactly one accountable executor; robots or AI may never own human judgment.
+LAYER_EXECUTORS={"cognitive_analytical":"ai_buddy","physical_precision":"robots","judgment_empathy":"humans","joint_workflow":"triad_team"}
 def default_capability_matrix()->dict[str,Any]:
     return {"schema":"dreamco.capability_collaboration_matrix.v1","layers":[
       {"task_layer":"cognitive_analytical","primary_executor":"ai_buddy","core_strengths_responsibilities":["research synthesis","structured analysis","planning","uncertainty reporting"],"handoff_protocol":"Buddy provides evidence, confidence, limitations, and a structured human-review brief for consequential decisions."},
@@ -23,7 +24,7 @@ def validate_capability_matrix(value:Any)->list[str]:
         key=layer.get("task_layer")
         if key not in LAYERS or key in seen: errors.append(f"invalid:{p}.task_layer")
         seen.add(key)
-        if layer.get("primary_executor") not in EXECUTORS: errors.append(f"invalid:{p}.primary_executor")
+        if key not in LAYERS or layer.get("primary_executor")!=LAYER_EXECUTORS[key]: errors.append(f"invalid:{p}.primary_executor")
         items=layer.get("core_strengths_responsibilities")
         if not isinstance(items,list) or not items or any(not isinstance(x,str) or not x.strip() for x in items): errors.append(f"invalid:{p}.core_strengths_responsibilities")
         if not isinstance(layer.get("handoff_protocol"),str) or not layer["handoff_protocol"].strip(): errors.append(f"invalid:{p}.handoff_protocol")

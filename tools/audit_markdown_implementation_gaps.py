@@ -214,7 +214,9 @@ def render_report(data: dict[str, Any]) -> str:
     ]
     for row in data["documents"]:
         for claim in row.get("numeric_inventory_claims", []):
-            lines.append(f"- {row['path']}:{claim['line']} — {claim['excerpt']}")
+            # Quoted links are relative to their source document, so keep them literal here.
+            excerpt = claim["excerpt"].replace("](", "]\\(")
+            lines.append(f"- {row['path']}:{claim['line']} — {excerpt}")
     lines.extend([
         "",
         "These are candidate count claims, not automatically incorrect values. Convert live inventory counts to generated values or label historical snapshots with their source and review date.",

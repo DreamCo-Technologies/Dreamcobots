@@ -30,7 +30,7 @@ test('frontier selection cannot silently use the local model or a paid fallback'
 });
 
 test('assistant responses render safe Markdown and fenced code without HTML injection', () => {
-  const start = script.indexOf('function renderSafeMarkdown');
+  const start = script.indexOf('function appendInlineMarkdown');
   const end = script.indexOf('function addAssistantMarkdownMessage', start);
   assert.ok(start >= 0 && end > start);
   const renderer = script.slice(start, end);

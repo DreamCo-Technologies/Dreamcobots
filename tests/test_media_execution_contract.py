@@ -7,7 +7,9 @@ import unittest
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "stages" / "08_media_studio" / "worker"))
+# Appended, not prepended: the worker folder has a server.py that would shadow the
+# repository's own ``server`` package for every later test in this process.
+sys.path.append(str(Path(__file__).resolve().parents[1] / "stages" / "08_media_studio" / "worker"))
 from execution_contract import (
     Artifact, ExecutionContractError, ExecutionRequest, ResourceRequest, WorkerSpec,
     transition_job_state, validate_execution_request, validate_worker_spec, verify_artifacts,

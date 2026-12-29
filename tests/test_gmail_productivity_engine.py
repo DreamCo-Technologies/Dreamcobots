@@ -19,8 +19,10 @@ class FakeGmail:
  def create_draft(self,*,thread_id,to_addr,subject,body,in_reply_to):
   self.drafts.append((thread_id,to_addr,subject,body,in_reply_to)); return "draft-"+str(len(self.drafts))
 class FakeAnalyzer:
+ def __init__(self): self.personas=[]
  def analyze(self,*,subject,sender,thread_text,persona):
-  assert "proposal by Friday" in thread_text and persona=="business-persona"
+  assert "proposal by Friday" in thread_text
+  self.personas.append(persona)
   return {"intent":"Action-Required","executive_summary":"Client requests a proposal by Friday.",
    "action_items":[{"summary":"Prepare proposal","due_date":"2026-12-18"}],
    "suggested_reply":"Thanks. I will review the request and follow up.","confidence":0.95}
@@ -47,11 +49,13 @@ class GmailTests(unittest.TestCase):
   return e,g,s
  def test_draft_only_and_owner_approval(self):
   e,g,s=self.setup_engine(); r=e.process_thread("t-1",context="business")
+  self.assertEqual(e.analyzer.personas,["business-persona"])
   self.assertEqual(r.intent,GmailIntent.ACTION_REQUIRED); self.assertEqual(r.draft_id,"draft-1")
   self.assertEqual(g.drafts[0][1],"client@example.test"); self.assertEqual(g.drafts[0][4],"<m-1@example.test>")
   self.assertTrue(r.requires_owner_approval); self.assertEqual(len(s.rows),1); self.assertFalse(hasattr(g,"send"))
  def test_default_does_not_label_or_archive(self):
   e,g,_=self.setup_engine(); r=e.process_thread("t-1")
+  self.assertEqual(e.analyzer.personas,["personal-persona"])
   self.assertEqual(g.labels,[]); self.assertEqual(g.modifications,[]); self.assertFalse(r.archive_proposed)
  def test_labels_are_opt_in(self):
   e,g,_=self.setup_engine(auto_label=True); r=e.process_thread("t-1")

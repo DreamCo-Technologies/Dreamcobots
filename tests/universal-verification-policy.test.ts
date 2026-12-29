@@ -3,7 +3,7 @@ import test from "node:test";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { persistVerificationLog } from "../shared/universal-verification-diagnostics.js";
+import { failingTestDetails, persistVerificationLog } from "../shared/universal-verification-diagnostics.js";
 import { isVerificationRunSuccessful } from "../shared/universal-verification-policy.js";
 
 test("quick mode passes completed selected checks without claiming merge readiness", () => {
@@ -79,3 +79,11 @@ test("repository inventory audit runs before governed tests can create workspace
   assert.ok(audit < governed);
 });
 
+test("failing test entries survive when the end of the log is all passes", () => {
+  const passes = Array.from({ length: 5000 }, (_, index) => `ok ${index + 2} - later pass`).join("\n");
+  const details = failingTestDetails(`not ok 1 - early failure\n  error: 'boom'\n${passes}`);
+  assert.match(details, /early failure/);
+  assert.match(details, /boom/);
+  assert.doesNotMatch(details, /later pass/);
+  assert.equal(failingTestDetails(passes), "");
+});

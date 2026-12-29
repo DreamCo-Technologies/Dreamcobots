@@ -63,8 +63,9 @@ def test_sanitizer_redacts_unterminated_private_key_to_end_of_input():
 
 
 
-def test_ci_report_paths_reject_arbitrary_external_reads_and_writes(tmp_path):
+def test_ci_report_paths_reject_arbitrary_external_reads_and_writes(tmp_path, monkeypatch):
     from tools.ci_failure_report import safe_log_path, safe_output_path
+    monkeypatch.setenv("RUNNER_TEMP", str(tmp_path / "runner"))
     with pytest.raises(ValueError):
         safe_log_path(str(tmp_path / "outside.log"))
     with pytest.raises(ValueError):

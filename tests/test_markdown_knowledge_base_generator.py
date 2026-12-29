@@ -101,6 +101,17 @@ class MarkdownKnowledgeBaseGeneratorTests(unittest.TestCase):
         self.assertEqual(new["evidence_status"], "not_assessed")
         self.assertEqual(catalog["categories"][2]["count"], 1)
 
+    def test_new_documents_carry_every_required_field(self):
+        existing = base_catalog()
+        entries = {item["path"]: {"sha": "a" * 40, "size_bytes": 1} for item in existing["documents"]}
+        entries["docs/brand-new-guide.md"] = {"sha": "b" * 40, "size_bytes": 7}
+        catalog = build_catalog(existing, entries, "c" * 40, "d" * 40, "2026-12-17")
+        document = next(d for d in catalog["documents"] if d["path"] == "docs/brand-new-guide.md")
+        self.assertEqual(document["source_blob_sha"], "b" * 40)
+        self.assertEqual(document["evidence_status"], "not_assessed")
+        for field in ("category", "artifact_type", "documentation_lifecycle_intent", "classification_method"):
+            self.assertTrue(document[field], field)
+
     def test_catalog_refuses_to_drop_existing_source_paths(self):
         with self.assertRaisesRegex(ValueError, "source documents disappeared"):
             build_catalog(base_catalog(), {}, "c" * 40, "d" * 40, "2026-12-17")

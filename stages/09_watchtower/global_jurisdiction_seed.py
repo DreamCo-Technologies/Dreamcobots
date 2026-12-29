@@ -40,6 +40,9 @@ def normalize_m49_rows(
     """Convert extracted English M49 table rows into stable statistical seed records."""
     if isinstance(rows, (str, bytes, dict)):
         raise ValueError("rows must be an iterable of M49 row objects")
+    rows = list(rows)
+    if not rows:
+        raise ValueError("M49 rows cannot be empty")
     checked_on = (source_checked_on or date.today()).isoformat()
     normalized: list[dict[str, Any]] = []
     seen_m49: set[str] = set()

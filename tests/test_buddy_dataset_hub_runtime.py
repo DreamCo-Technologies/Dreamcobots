@@ -4,6 +4,7 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 from buddy.datasets.hub import DatasetHub, DatasetPolicyError
 from buddy.datasets.sources import discover, SourceAccessError
 from buddy.datasets.unknown_router import route_problem
@@ -136,7 +137,8 @@ class DatasetHubRuntimeTests(unittest.TestCase):
             manifest = json.loads(Path(job["manifest_path"]).read_text())
             self.assertEqual(manifest["division_model"]["target_parameter_count"], 45_038_208)
             self.assertEqual(manifest["training_config"]["target_parameter_count"], 45_038_208)
-            object_path, checked_rows = validate_job(manifest,"budget-approval-fixture")
+            with patch.dict(os.environ, {"GITHUB_SHA": "a" * 40}):
+                object_path, checked_rows = validate_job(manifest,"budget-approval-fixture")
             self.assertEqual(object_path.name,Path(card["object_path"]).name)
             self.assertEqual(len(checked_rows),2)
             self.assertEqual(job["independent_evaluation"]["dataset_id"],holdout_card["dataset_id"])

@@ -17,7 +17,7 @@ class BuilderIssueReconcilerPolicyTests(unittest.TestCase):
     def test_reconciliation_verification_is_required_before_human_ready_status(self):
         source = (ROOT / "tools" / "reconcile_builder_issues.mjs").read_text(encoding="utf-8")
         self.assertIn("&& verify)", source)
-        self.assertIn("verificationPassed = true", source)
+        self.assertIn("verificationPassed = result.status === 0", source)
         self.assertIn("run_universal_verification", source)
 
 

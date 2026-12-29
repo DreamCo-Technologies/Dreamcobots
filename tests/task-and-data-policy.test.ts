@@ -134,8 +134,6 @@ test("personality learning is selective and private training needs separate cons
   }), /separate explicit opt-in/);
 });
 
-import assert from "node:assert/strict";
-import test from "node:test";
 import {
   companyDataConsentRequestSchema,
   createCompanyDataConsentPlan,

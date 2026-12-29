@@ -111,7 +111,7 @@ def main() -> int:
         drills = result["drills"]
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(
-            "".join(json.dumps(row, sort_keys=True, ensure_ascii=False) + "\\n" for row in drills),
+            "".join(json.dumps(row, sort_keys=True, ensure_ascii=False) + "\n" for row in drills),
             encoding="utf-8",
         )
         status = f"GENERATED_{len(drills)}_JSONL_DRILLS"

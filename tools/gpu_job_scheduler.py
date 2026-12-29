@@ -68,6 +68,6 @@ def plan_queue(jobs: list[dict[str,Any]], *, provider: str, budget_usd: float,
 def main():
     p=argparse.ArgumentParser(); p.add_argument("--jobs",type=Path,required=True); p.add_argument("--provider",choices=PROVIDERS,required=True); p.add_argument("--budget-usd",type=float,required=True); p.add_argument("--max-parallel",type=int,default=1); p.add_argument("--out",type=Path,required=True)
     a=p.parse_args(); result=plan_queue(json.loads(a.jobs.read_text()),provider=a.provider,budget_usd=a.budget_usd,max_parallel=a.max_parallel)
-    a.out.parent.mkdir(parents=True,exist_ok=True); a.out.write_text(json.dumps(result,indent=2)+"\\n")
+    a.out.parent.mkdir(parents=True,exist_ok=True); a.out.write_text(json.dumps(result,indent=2)+"\n")
     print(json.dumps({"status":result["status"],"selected":len(result["selected"]),"blocked":len(result["blocked"]),"estimate_usd":result["reserved_estimate_usd"]}))
 if __name__=="__main__": main()
