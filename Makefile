@@ -15,7 +15,7 @@ test-media-foundry:
 	$(PYTHON) -m pytest -q tests/test_media_foundry.py
 
 test-reverse-engineer:
-	$(PYTHON) -m pytest -q tests/test_reverse_engineer.py tests/test_reverse_engineer_api_parsers.py tests/test_reverse_engineer_intake_router.py
+	$(PYTHON) -m pytest -q tests/test_reverse_engineer.py tests/test_reverse_engineer_api_parsers.py tests/test_reverse_engineer_intake_router.py tests/test_reverse_engineer_generator_code_data.py tests/test_reverse_engineer_treesitter_policy_gate_service_builder.py
 compile:
 	$(PYTHON) -m compileall -q stages reverse_engineer
 build-sandbox:

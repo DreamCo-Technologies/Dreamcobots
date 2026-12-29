@@ -19,7 +19,9 @@ def test_reverse_engineering_inspects_without_executing_source(tmp_path: Path) -
     )
     (root / "sample.py").write_text(fixture, encoding="utf-8")
     external = tmp_path / "outside.py"
-    external.write_text('raise RuntimeError("must not be inspected")\n', encoding="utf-8")
+    external.write_text(
+        'raise RuntimeError("must not be inspected")\n', encoding="utf-8"
+    )
     (root / "external.py").symlink_to(external)
 
     script = Path(__file__).resolve().parents[1] / "scripts" / "re_inspect.py"
@@ -35,6 +37,21 @@ def test_reverse_engineering_inspects_without_executing_source(tmp_path: Path) -
     assert (output / "ast.txt").stat().st_size > 0
     assert (output / "bytecode.txt").stat().st_size > 0
     manifest = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
-    assert manifest["file_count"] == 1, "symlinks escaping the source root must be excluded"
+    assert (
+        manifest["file_count"] == 1
+    ), "symlinks escaping the source root must be excluded"
     assert manifest["files"][0]["path"] == "sample.py"
     assert len(manifest["files"][0]["sha256"]) == 64
+
+
+def test_inspect_discovery_ignores_symlink_to_outside_root(tmp_path: Path) -> None:
+    from scripts.re_inspect import discover_sources
+
+    root = tmp_path / "selected"
+    root.mkdir()
+    actual = root / "actual.py"
+    actual.write_text("x = 1\n")
+    outside = tmp_path / "outside.py"
+    outside.write_text("x = 2\n")
+    (root / "link.py").symlink_to(outside)
+    assert discover_sources(root) == [actual]
