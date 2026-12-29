@@ -60,17 +60,17 @@
     ".html": 313,
     ".ini": 1,
     ".js": 162,
-    ".json": 1505,
+    ".json": 1506,
     ".jsonc": 1,
     ".jsonl": 20,
     ".log": 13,
-    ".md": 2055,
+    ".md": 2057,
     ".mjs": 92,
     ".nix": 1,
     ".npz": 2,
     ".png": 7,
     ".ps1": 1,
-    ".py": 2235,
+    ".py": 2237,
     ".selfplay": 1,
     ".sh": 10,
     ".sql": 19,
@@ -85,26 +85,26 @@
     ".webmanifest": 1,
     ".xml": 1,
     ".yaml": 118,
-    ".yml": 339,
+    ".yml": 340,
     "[none]": 42
   },
   "file_kinds": {
     "bot_source": 1207,
     "client_source": 113,
-    "configuration": 634,
-    "documentation": 919,
+    "configuration": 635,
+    "documentation": 921,
     "generator_or_tool": 497,
     "platform_module": 32,
     "policy": 28,
-    "project_file": 2036,
+    "project_file": 2037,
     "provider_adapter": 17,
     "reference_asset": 153,
     "server_source": 52,
     "shared_contract": 45,
-    "test": 1066,
+    "test": 1067,
     "web_asset": 195,
     "web_page": 249,
-    "workflow": 334
+    "workflow": 335
   },
   "files": [
     {
@@ -2320,6 +2320,12 @@
       "kind": "workflow",
       "path": ".github/workflows/unified-pr-inventory.yml",
       "suite_id": "github"
+    },
+    {
+      "bytes": 1386,
+      "kind": "workflow",
+      "path": ".github/workflows/universal-model-router.yml",
+      "suite_id": "model-routing"
     },
     {
       "bytes": 536,
@@ -18684,7 +18690,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1130851,
+      "bytes": 1131951,
       "kind": "configuration",
       "path": "config/markdown-requirements-audit.json",
       "suite_id": "repository-contracts"
@@ -19408,6 +19414,12 @@
       "kind": "configuration",
       "path": "config/universal-human-computer-ai-benchmark.json",
       "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 5512,
+      "kind": "configuration",
+      "path": "config/universal-model-family-registry.json",
+      "suite_id": "model-routing"
     },
     {
       "bytes": 15505,
@@ -21528,6 +21540,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 6797,
+      "kind": "documentation",
+      "path": "docs/BUDDY_COMPETITIVE_ENGINEERING_AND_REPLIT_RECOVERY.md",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 6513,
       "kind": "documentation",
       "path": "docs/BUDDY_COMPLAINT_SELF_HEALING.md",
@@ -23484,7 +23502,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1055146,
+      "bytes": 1056178,
       "kind": "documentation",
       "path": "docs/knowledge-base/catalog.json",
       "suite_id": "repository-contracts"
@@ -23550,7 +23568,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 13949,
+      "bytes": 14281,
       "kind": "documentation",
       "path": "docs/knowledge-base/categories/other-review.md",
       "suite_id": "repository-contracts"
@@ -24418,6 +24436,12 @@
       "kind": "documentation",
       "path": "docs/UNIVERSAL_HUMAN_PRODUCTIVITY_AND_MONEY_ADVISOR.md",
       "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 5326,
+      "kind": "documentation",
+      "path": "docs/UNIVERSAL_MODEL_FOUNDRY.md",
+      "suite_id": "model-routing"
     },
     {
       "bytes": 9358,
@@ -28056,6 +28080,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 4876,
+      "kind": "project_file",
+      "path": "scripts/universal_model_router.py",
+      "suite_id": "model-routing"
+    },
+    {
       "bytes": 2315,
       "kind": "project_file",
       "path": "scripts/validate_120_division_education_contract.py",
@@ -31284,7 +31314,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 168,
+      "bytes": 171,
       "kind": "project_file",
       "path": "study_packs/career_pathways/requirements.txt",
       "suite_id": "repository-contracts"
@@ -39484,6 +39514,12 @@
       "kind": "test",
       "path": "tests/test_universal_human_ai_task_sandbox.py",
       "suite_id": "task-automation"
+    },
+    {
+      "bytes": 1799,
+      "kind": "test",
+      "path": "tests/test_universal_model_router.py",
+      "suite_id": "model-routing"
     },
     {
       "bytes": 2281,
@@ -48878,7 +48914,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "14bf9fbfb5d35e0eebc122ee",
+  "scan_id": "0b9fb5a0b2347039105b94f2",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -49510,15 +49546,15 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 10,
-    "files_scanned": 7577,
+    "files_scanned": 7583,
     "literal_api_routes": 307,
     "locally_testable_suites": 25,
     "platform_modules": 32,
     "provider_adapters": 17,
     "shared_route_contracts": 22,
-    "test_files": 1066,
+    "test_files": 1067,
     "test_suites": 27,
     "web_pages": 249,
-    "workflows": 334
+    "workflows": 335
   }
 }

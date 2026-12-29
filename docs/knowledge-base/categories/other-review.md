@@ -2,7 +2,7 @@
 
 Documents whose path and title do not provide enough signal for a confident primary-domain assignment.
 
-**Documents:** 82  
+**Documents:** 84  
 **Classification:** deterministic path/title heuristic; review the catalog before treating this assignment as authoritative.
 
 ## Documents
@@ -32,6 +32,7 @@ Documents whose path and title do not provide enough signal for a confident prim
 - [`docs/AI_HELPER_PACKAGES.md`](../../AI_HELPER_PACKAGES.md) — `reference-document`; lifecycle intent: `reference`; 6410 bytes
 - [`docs/BUDDY_100_INTERFACE_STUDIO.md`](../../BUDDY_100_INTERFACE_STUDIO.md) — `reference-document`; lifecycle intent: `reference`; 3655 bytes
 - [`docs/BUDDY_AUTONOMOUS_PR_HEALER.md`](../../BUDDY_AUTONOMOUS_PR_HEALER.md) — `reference-document`; lifecycle intent: `reference`; 6340 bytes
+- [`docs/BUDDY_COMPETITIVE_ENGINEERING_AND_REPLIT_RECOVERY.md`](../../BUDDY_COMPETITIVE_ENGINEERING_AND_REPLIT_RECOVERY.md) — `reference-document`; lifecycle intent: `reference`; 6797 bytes
 - [`docs/BUDDY_EVIDENCE_PRIORITY_LEARNING_QUEUE.md`](../../BUDDY_EVIDENCE_PRIORITY_LEARNING_QUEUE.md) — `reference-document`; lifecycle intent: `reference`; 3124 bytes
 - [`docs/BUDDY_GITHUB_PAGES_CHAT_RUNTIME_BOUNDARY.md`](../../BUDDY_GITHUB_PAGES_CHAT_RUNTIME_BOUNDARY.md) — `reference-document`; lifecycle intent: `reference`; 5811 bytes
 - [`docs/BUDDY_GLOBAL_MODEL_COST_AND_TOKEN_OPTIMIZATION.md`](../../BUDDY_GLOBAL_MODEL_COST_AND_TOKEN_OPTIMIZATION.md) — `reference-document`; lifecycle intent: `reference`; 3151 bytes
@@ -51,6 +52,7 @@ Documents whose path and title do not provide enough signal for a confident prim
 - [`docs/PR_SENTINEL_AND_SELF_HEALING.md`](../../PR_SENTINEL_AND_SELF_HEALING.md) — `reference-document`; lifecycle intent: `reference`; 2718 bytes
 - [`docs/PUBLIC_TELEMETRY_AND_RADAR_CONTRACT.md`](../../PUBLIC_TELEMETRY_AND_RADAR_CONTRACT.md) — `reference-document`; lifecycle intent: `reference`; 4079 bytes
 - [`docs/REPOSITORY_FUTURE_PLAN_AND_RECOVERY_LEDGER_2026-12-16.md`](../../REPOSITORY_FUTURE_PLAN_AND_RECOVERY_LEDGER_2026-12-16.md) — `reference-document`; lifecycle intent: `reference`; 24642 bytes
+- [`docs/UNIVERSAL_MODEL_FOUNDRY.md`](../../UNIVERSAL_MODEL_FOUNDRY.md) — `reference-document`; lifecycle intent: `reference`; 5326 bytes
 - [`docs/VOICE_AND_IMAGE_STATUS.md`](../../VOICE_AND_IMAGE_STATUS.md) — `reference-document`; lifecycle intent: `reference`; 4186 bytes
 - [`docs/architecture/BUDDY_INTERFACE_ECOSYSTEM.md`](../../architecture/BUDDY_INTERFACE_ECOSYSTEM.md) — `reference-document`; lifecycle intent: `reference`; 9040 bytes
 - [`docs/architecture/BUDDY_INTERFACE_ECOSYSTEM_INTEGRATION_AUDIT.md`](../../architecture/BUDDY_INTERFACE_ECOSYSTEM_INTEGRATION_AUDIT.md) — `reference-document`; lifecycle intent: `reference`; 10162 bytes
