@@ -57,3 +57,10 @@ def test_founder_and_investor_pages():
         assert meta["publisher"]["founder"]["name"] == "Irean Jordan"
         for source in ("music-studio", "hollywood-studio"):
             assert f'href="{name}.html"' in (web / (source + ".html")).read_text()
+
+
+def test_showcase_pages_load_shared_controls():
+    web = Path(__file__).resolve().parents[1] / "website"
+    for name in ("hollywood-studio", "music-studio", "irean-jordan", "investors"):
+        page = (web / f"{name}.html").read_text()
+        assert page.count('<script src="repository-actions.js" defer></script>') == 1
