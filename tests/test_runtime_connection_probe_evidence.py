@@ -2,11 +2,13 @@ from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
-from tools.audit_runtime_connections import build_readiness
+from tools.audit_runtime_connections import build_readiness, write_local_sandbox_receipt
 
 
 class RuntimeConnectionProbeEvidenceTests(unittest.TestCase):
@@ -14,11 +16,17 @@ class RuntimeConnectionProbeEvidenceTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
         self.catalog = {
-            "platform_profiles": [{
-                "id": "github", "label": "GitHub", "contract": "developer",
-                "auth_method": "browser_session_handoff"
-            }],
-            "auth_methods": [{"id": "browser_session_handoff", "status": "user_handoff"}],
+            "platform_profiles": [
+                {
+                    "id": "github",
+                    "label": "GitHub",
+                    "contract": "developer",
+                    "auth_method": "browser_session_handoff",
+                }
+            ],
+            "auth_methods": [
+                {"id": "browser_session_handoff", "status": "user_handoff"}
+            ],
         }
         self.evidence_doc = {"evidence": [], "truth_rule": "probe receipts required"}
 
@@ -43,22 +51,31 @@ class RuntimeConnectionProbeEvidenceTests(unittest.TestCase):
         raw = json.dumps(receipt, sort_keys=True).encode()
         path.write_bytes(raw)
         return {
-            "connection_id": "github", "status": status, "tested_at": tested_at,
+            "connection_id": "github",
+            "status": status,
+            "tested_at": tested_at,
             "probe_type": "authenticated_read_only_health",
             "evidence_reference": "artifacts/telemetry/runtime-probes/github.json",
-            "evidence_sha256": hashlib.sha256(raw).hexdigest(), "commit_sha": commit,
+            "evidence_sha256": hashlib.sha256(raw).hexdigest(),
+            "commit_sha": commit,
         }
 
     def test_status_alone_cannot_claim_runtime_verified(self):
-        self.evidence_doc["evidence"] = [{
-            "connection_id": "github", "status": "runtime_verified",
-            "tested_at": "2026-12-13T02:00:00Z", "probe_type": "health",
-            "evidence_reference": "missing.json",
-        }]
+        self.evidence_doc["evidence"] = [
+            {
+                "connection_id": "github",
+                "status": "runtime_verified",
+                "tested_at": "2026-12-13T02:00:00Z",
+                "probe_type": "health",
+                "evidence_reference": "missing.json",
+            }
+        ]
         result = build_readiness(self.catalog, self.evidence_doc, self.root)
         self.assertEqual(result["runtime_verified_count"], 0)
         self.assertEqual(result["connections"][0]["state"], "blocked")
-        self.assertEqual(result["evidence_validation_errors"][0]["reason"], "missing_evidence_fields")
+        self.assertEqual(
+            result["evidence_validation_errors"][0]["reason"], "missing_evidence_fields"
+        )
 
     def test_hash_pinned_production_probe_can_verify_connection(self):
         self.evidence_doc["evidence"] = [self.record()]
@@ -69,11 +86,16 @@ class RuntimeConnectionProbeEvidenceTests(unittest.TestCase):
 
     def test_tampered_probe_receipt_is_blocked(self):
         record = self.record()
-        (self.root / record["evidence_reference"]).write_text('{"result":"success"}', encoding="utf-8")
+        (self.root / record["evidence_reference"]).write_text(
+            '{"result":"success"}', encoding="utf-8"
+        )
         self.evidence_doc["evidence"] = [record]
         result = build_readiness(self.catalog, self.evidence_doc, self.root)
         self.assertEqual(result["runtime_verified_count"], 0)
-        self.assertEqual(result["evidence_validation_errors"][0]["reason"], "probe_receipt_hash_mismatch")
+        self.assertEqual(
+            result["evidence_validation_errors"][0]["reason"],
+            "probe_receipt_hash_mismatch",
+        )
 
     def test_sandbox_probe_never_counts_as_runtime_verified(self):
         self.evidence_doc["evidence"] = [self.record("sandbox_verified")]
@@ -81,6 +103,115 @@ class RuntimeConnectionProbeEvidenceTests(unittest.TestCase):
         self.assertEqual(result["runtime_verified_count"], 0)
         self.assertEqual(result["connections"][0]["state"], "sandbox_verified")
         self.assertFalse(result["all_declared_runtime_connections_verified"])
+
+
+class LocalSandboxReceiptProducerTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.catalog = {
+            "platform_profiles": [
+                {
+                    "id": "local_device",
+                    "label": "Local device",
+                    "contract": "device",
+                    "auth_method": "browser_session_handoff",
+                },
+                {
+                    "id": "github",
+                    "label": "GitHub",
+                    "contract": "developer",
+                    "auth_method": "browser_session_handoff",
+                },
+            ],
+            "auth_methods": [
+                {"id": "browser_session_handoff", "status": "user_handoff"}
+            ],
+        }
+        catalog_path = self.root / "website/data/buddy-connection-catalog.json"
+        catalog_path.parent.mkdir(parents=True)
+        catalog_path.write_text(json.dumps(self.catalog), encoding="utf-8")
+        self.ledger = self.root / "config/runtime-connection-evidence.json"
+        self.ledger.parent.mkdir()
+        self.evidence = {"evidence": [], "truth_rule": "probe receipts required"}
+        self.ledger.write_text(json.dumps(self.evidence), encoding="utf-8")
+        self.git("init", "-q")
+        self.git("add", ".")
+        self.git(
+            "-c",
+            "user.name=Sandbox test",
+            "-c",
+            "user.email=test@example.invalid",
+            "commit",
+            "-qm",
+            "fixture",
+        )
+        self.commit = self.git("rev-parse", "HEAD").strip()
+
+    def git(self, *args):
+        return subprocess.run(
+            ["git", *args], cwd=self.root, text=True, capture_output=True, check=True
+        ).stdout
+
+    def test_real_loopback_receipt_remains_sandbox_only(self):
+        ledger_before = self.ledger.read_bytes()
+        row = write_local_sandbox_receipt(self.root)
+        raw = (self.root / row["evidence_reference"]).read_bytes()
+        receipt = json.loads(raw)
+        self.assertEqual(receipt["http_status"], 200)
+        self.assertEqual(receipt["unauthenticated_http_status"], 401)
+        self.assertEqual(receipt["environment"], "sandbox")
+        self.assertEqual(receipt["commit_sha"], self.commit)
+        self.assertEqual(row["evidence_sha256"], hashlib.sha256(raw).hexdigest())
+        self.assertNotIn("Bearer", raw.decode())
+        self.assertEqual(self.ledger.read_bytes(), ledger_before)
+        evidence = {**self.evidence, "evidence": [row]}
+        checked = build_readiness(self.catalog, evidence, self.root)
+        self.assertEqual(checked["connections"][0]["state"], "sandbox_verified")
+        self.assertEqual(checked["connections"][1]["state"], "credentials_required")
+        self.assertEqual(checked["runtime_verified_count"], 0)
+        self.assertFalse(checked["all_declared_runtime_connections_verified"])
+        promoted = build_readiness(
+            self.catalog,
+            {**evidence, "evidence": [{**row, "status": "runtime_verified"}]},
+            self.root,
+        )
+        self.assertEqual(promoted["connections"][0]["state"], "blocked")
+        self.assertEqual(
+            promoted["evidence_validation_errors"][0]["reason"],
+            "probe_environment_mismatch",
+        )
+
+    def test_dirty_source_rejected_before_any_probe(self):
+        self.ledger.write_text("{}", encoding="utf-8")
+        with patch(
+            "tools.audit_runtime_connections._probe_local_bridge_health"
+        ) as probe:
+            with self.assertRaisesRegex(
+                RuntimeError, "clean committed source checkout"
+            ):
+                write_local_sandbox_receipt(self.root)
+            probe.assert_not_called()
+        self.assertFalse((self.root / "artifacts").exists())
+
+    def test_failed_authentication_probe_cannot_write_success_receipt(self):
+        with (
+            patch(
+                "tools.audit_runtime_connections._probe_local_bridge_health",
+                return_value=(200, 200),
+            ),
+            self.assertRaisesRegex(RuntimeError, "authentication contract failed"),
+        ):
+            write_local_sandbox_receipt(self.root)
+        self.assertFalse((self.root / "artifacts").exists())
+
+    def test_symlink_output_is_rejected_without_writing_outside_root(self):
+        with tempfile.TemporaryDirectory() as elsewhere:
+            (self.root / "artifacts").symlink_to(elsewhere, target_is_directory=True)
+            with self.assertRaisesRegex(RuntimeError, "must not traverse a symlink"):
+                write_local_sandbox_receipt(self.root)
+            self.assertEqual(list(Path(elsewhere).iterdir()), [])
 
 
 if __name__ == "__main__":
