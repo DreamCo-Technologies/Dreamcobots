@@ -21,23 +21,13 @@ class PRSentinelWorkflowSafetyTests(unittest.TestCase):
         self.assertIn("persist-credentials: false", workflow)
         self.assertIn("dreamco-pr-sentinel-report", workflow)
 
-    def test_automatic_failure_healer_is_same_repo_scoped_and_never_pushes_main(self):
-        workflow = (ROOT / ".github/workflows/dreamco-auto-heal-failures.yml").read_text(encoding="utf-8")
-        self.assertIn("workflow_run:", workflow)
-        self.assertIn("conclusion == 'failure'", workflow)
-        self.assertIn("event == 'pull_request'", workflow)
-        self.assertIn("head_repository.full_name == github.repository", workflow)
-        self.assertIn("head_branch != 'main'", workflow)
-        self.assertIn("actions: write", workflow)
-        self.assertIn("gh pr create", workflow)
-        self.assertIn("gh workflow run repository-test-matrix.yml", workflow)
-        self.assertIn("gh workflow run fleet-runtime-truth.yml", workflow)
-        self.assertNotIn("git push origin main", workflow)
-        self.assertIn("head_branch == 'main'", workflow)
-        self.assertIn("EXPECTED_SHA", workflow)
-        self.assertIn("PR branch advanced since the failed run", workflow)
-        self.assertIn("ruff check --fix", workflow)
-        self.assertIn("persist-credentials: true", workflow)
+    def test_no_workflow_repairs_branches_automatically(self):
+        for workflow in (ROOT / ".github/workflows").glob("*.yml"):
+            text = workflow.read_text(encoding="utf-8")
+            if "repo_auto_healer.py" in text:
+                self.assertEqual(workflow.name, "dreamco-pr-branch-healer.yml")
+                self.assertNotIn("workflow_run:", text)
+                self.assertNotIn("schedule:", text)
 
     def test_healer_is_manual_non_main_and_never_executes_project_tests_with_write_token(self):
         workflow = (ROOT / ".github/workflows/dreamco-pr-branch-healer.yml").read_text(encoding="utf-8")

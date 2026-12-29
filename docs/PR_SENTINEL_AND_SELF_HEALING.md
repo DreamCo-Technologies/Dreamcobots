@@ -36,11 +36,4 @@ The Sentinel is a policy gate, not a complete secret scanner or static-analysis 
 
 ## Automatic failure recovery
 
-The automatic failure workflow listens only to completed failures from the named DreamCo PR/repository validation workflows.
-
-- Same-repository PR failures may receive a conflict-free main merge and Ruff-only changes on the exact PR branch SHA.
-- If the PR branch has advanced since the failed run, the healer skips the stale repair.
-- After a safe branch update, it dispatches the Repository Test Matrix and Fleet runtime truth workflows on that branch.
-- A failure on main may produce a separate Ruff-only repair PR for Python files changed by the failing commit. The workflow never pushes to main.
-- The automatic worker does not execute project tests while holding write credentials. Non-mechanical test failures, missing dependencies, rights failures, semantic conflicts and ambiguous repairs remain human-reviewed.
-- The manual workflow_dispatch healer remains available for an owner-selected PR branch.
+Not enabled. Repairs start only when a person dispatches the branch healer workflow. An automatic version would push to pull request branches and open new pull requests on its own, so it needs the owner's explicit approval first.
