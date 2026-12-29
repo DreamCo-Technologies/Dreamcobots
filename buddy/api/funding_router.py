@@ -6,7 +6,8 @@ accepted from request payloads and no anonymous singleton router is exported.
 
 from __future__ import annotations
 
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
@@ -107,7 +108,8 @@ def create_funding_router(
 ) -> APIRouter:
     """Create funding routes protected by the host's trusted principal dependency."""
     if not callable(principal_dependency):
-        raise ValueError("trusted principal dependency is required")
+        # ValueError is the documented contract; routes map it to 422.
+        raise ValueError("trusted principal dependency is required")  # noqa: TRY004
     if global_hub_dependency is not None and not callable(global_hub_dependency):
         raise ValueError("global hub dependency must be callable when supplied")
 
@@ -239,6 +241,7 @@ def create_funding_router(
             raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     if global_hub_dependency is not None:
+
         @router.post("/resources/funding-discovery")
         def funding_discovery(
             request: FundingDiscoveryRequest,

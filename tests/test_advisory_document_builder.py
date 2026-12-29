@@ -1,6 +1,6 @@
-import xml.etree.ElementTree as ElementTree
-from zipfile import ZipFile
 from io import BytesIO
+from xml.etree import ElementTree
+from zipfile import ZipFile
 
 from buddy.advisory.document_builder import (
     BuddyDocumentBuilder,
@@ -56,7 +56,6 @@ def test_docx_renderer_removes_invalid_xml_control_characters():
     ElementTree.fromstring(document)
     assert b"invalid control" in document
     assert b"\x00" not in document
-
 
 
 def test_mutual_nda_is_distinct_from_unilateral_nda():

@@ -21,7 +21,6 @@ from buddy.advisory.multi_domain_advisory_engine import (
 )
 from buddy.finance.capital_funding_engine import BuddyCapitalFundingEngine
 
-
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUTPUT = (
     ROOT
@@ -48,8 +47,8 @@ def _record(
     source_ref: str,
     source_hash: str,
 ) -> dict[str, Any]:
-    content_hash = _sha256(f"{question}\n{answer}".encode("utf-8"))
-    record_id = _sha256(f"{domain}:{source_ref}:{content_hash}".encode("utf-8"))[:20]
+    content_hash = _sha256(f"{question}\n{answer}".encode())
+    record_id = _sha256(f"{domain}:{source_ref}:{content_hash}".encode())[:20]
     return {
         "record_id": f"candidate-{record_id}",
         "domain": domain,

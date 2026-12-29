@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from io import BytesIO
-from typing import Any, Callable
+from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
@@ -44,7 +45,8 @@ class DocumentBuildRequest(BaseModel):
 def create_advisory_router(*, principal_dependency: Callable) -> APIRouter:
     """Create advisory routes protected by the host's trusted identity."""
     if not callable(principal_dependency):
-        raise ValueError("trusted principal dependency is required")
+        # ValueError is the documented contract; routes map it to 422.
+        raise ValueError("trusted principal dependency is required")  # noqa: TRY004
 
     router = APIRouter(
         prefix="/api/buddy/advisory",

@@ -8,9 +8,8 @@ from __future__ import annotations
 
 import hashlib
 import json
-from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from typing import Any
-
 
 REQUIRED_FIELDS = {
     "grant": (
@@ -95,12 +94,13 @@ def _present(value: Any) -> bool:
 
 def _money(value: Any, field: str) -> Decimal:
     if isinstance(value, bool):
-        raise ValueError(f"{field} must be a non-negative amount")
+        # ValueError is the documented contract; routes map it to 422.
+        raise ValueError(f"{field} must be a non-negative amount")  # noqa: TRY004
     try:
         amount = Decimal(str(value))
     except (InvalidOperation, TypeError, ValueError) as exc:
         raise ValueError(f"{field} must be a valid amount") from exc
-    if not amount.is_finite() or amount < 0 or amount > Decimal("1000000000000"):
+    if not amount.is_finite() or amount < 0 or amount > Decimal(1000000000000):
         raise ValueError(
             f"{field} must be finite, non-negative and at most 1 trillion USD"
         )
@@ -114,12 +114,13 @@ def _money(value: Any, field: str) -> Decimal:
 
 def _signed_money(value: Any, field: str) -> Decimal:
     if isinstance(value, bool):
-        raise ValueError(f"{field} must be a finite monetary amount")
+        # ValueError is the documented contract; routes map it to 422.
+        raise ValueError(f"{field} must be a finite monetary amount")  # noqa: TRY004
     try:
         amount = Decimal(str(value))
     except (InvalidOperation, TypeError, ValueError) as exc:
         raise ValueError(f"{field} must be a valid amount") from exc
-    if not amount.is_finite() or abs(amount) > Decimal("1000000000000"):
+    if not amount.is_finite() or abs(amount) > Decimal(1000000000000):
         raise ValueError(f"{field} must be finite and within +/- 1 trillion USD")
     try:
         return amount.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
@@ -159,7 +160,8 @@ def _budget_items(items: Any, requested: Decimal) -> list[dict[str, Any]]:
     total = Decimal("0.00")
     for index, item in enumerate(items):
         if not isinstance(item, dict):
-            raise ValueError(f"budget_items[{index}] must be an object")
+            # ValueError is the documented contract; routes map it to 422.
+            raise ValueError(f"budget_items[{index}] must be an object")  # noqa: TRY004
         for key in ("line_item", "amount_usd", "justification"):
             if not _present(item.get(key)):
                 raise ValueError(f"budget_items[{index}].{key} is required")
@@ -184,7 +186,8 @@ def _milestones(items: Any, price: Decimal) -> list[dict[str, Any]]:
     total = Decimal("0.00")
     for index, item in enumerate(items):
         if not isinstance(item, dict):
-            raise ValueError(f"payment_milestones[{index}] must be an object")
+            # ValueError is the documented contract; routes map it to 422.
+            raise ValueError(f"payment_milestones[{index}] must be an object")  # noqa: TRY004
         for key in ("name", "due_condition", "amount_usd"):
             if not _present(item.get(key)):
                 raise ValueError(f"payment_milestones[{index}].{key} is required")
@@ -213,7 +216,8 @@ class BuddyProposalGenerator:
                 f"valid types: {', '.join(REQUIRED_FIELDS)}"
             )
         if not isinstance(facts, dict):
-            raise ValueError("facts must be an object")
+            # ValueError is the documented contract; routes map it to 422.
+            raise ValueError("facts must be an object")  # noqa: TRY004
         missing = [
             field for field in REQUIRED_FIELDS[kind] if not _present(facts.get(field))
         ]
@@ -243,18 +247,20 @@ class BuddyProposalGenerator:
                 raise ValueError("requested_amount_usd must be greater than zero")
             budget = _budget_items(facts["budget_items"], amount)
             normalized["requested_amount_usd"] = float(amount)
-            budget_table = "\n".join([
-                "| Line item | Amount | Justification |",
-                "|---|---:|---|",
-                *[
-                    (
-                    f"| {row['line_item']} | {_currency(row['amount_usd'])} | "
-                    f"{row['justification']} |"
-                )
-                    for row in budget
-                ],
-                f"| **Total requested** | **{_currency(amount)}** | Reconciles to requested amount |",
-            ])
+            budget_table = "\n".join(
+                [
+                    "| Line item | Amount | Justification |",
+                    "|---|---:|---|",
+                    *[
+                        (
+                            f"| {row['line_item']} | {_currency(row['amount_usd'])} | "
+                            f"{row['justification']} |"
+                        )
+                        for row in budget
+                    ],
+                    f"| **Total requested** | **{_currency(amount)}** | Reconciles to requested amount |",
+                ]
+            )
             sections = [
                 (
                     "Applicant and program",

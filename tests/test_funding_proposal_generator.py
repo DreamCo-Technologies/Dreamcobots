@@ -160,7 +160,6 @@ def test_govcon_sow_includes_solicitation_and_contract_vehicle():
     assert "Contract vehicle supplied by buyer" in result["markdown"]
 
 
-
 def test_proposal_amounts_are_bounded_and_decimal_overflow_is_rejected():
     facts = {
         "organization_name": "Example Org",
@@ -194,9 +193,16 @@ def test_grant_budget_table_lists_every_line_and_the_total():
     facts = {
         field: f"Applicant-supplied {field}"
         for field in (
-            "organization_name", "applicant_type", "jurisdiction", "program_name",
-            "project_title", "problem_statement", "target_population",
-            "evaluation_method", "timeline", "sustainability",
+            "organization_name",
+            "applicant_type",
+            "jurisdiction",
+            "program_name",
+            "project_title",
+            "problem_statement",
+            "target_population",
+            "evaluation_method",
+            "timeline",
+            "sustainability",
         )
     }
     facts.update(

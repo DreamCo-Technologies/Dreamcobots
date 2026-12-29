@@ -12,7 +12,6 @@ from uuid import uuid4
 from xml.sax.saxutils import escape
 from zipfile import ZIP_DEFLATED, ZipFile
 
-
 DOCUMENT_FIELDS = {
     "nda": (
         "disclosing_party",
@@ -27,9 +26,16 @@ DOCUMENT_FIELDS = {
         "governing_law",
     ),
     "mutual_nda": (
-        "party_a", "party_b", "effective_date", "purpose",
-        "confidential_information", "term", "exclusions",
-        "permitted_disclosures", "return_or_destroy", "governing_law",
+        "party_a",
+        "party_b",
+        "effective_date",
+        "purpose",
+        "confidential_information",
+        "term",
+        "exclusions",
+        "permitted_disclosures",
+        "return_or_destroy",
+        "governing_law",
     ),
     "msa": (
         "parties",
@@ -162,7 +168,8 @@ class BuddyDocumentBuilder:
                 f"valid types: {', '.join(self.DOCUMENT_FIELDS)}"
             )
         if not isinstance(facts, dict):
-            raise ValueError("facts must be an object")
+            # ValueError is the documented contract; routes map it to 422.
+            raise ValueError("facts must be an object")  # noqa: TRY004
         missing = [
             field
             for field in self.DOCUMENT_FIELDS[kind]
@@ -206,27 +213,25 @@ class BuddyDocumentBuilder:
             label = field.replace("_", " ").title()
             markdown.extend([f"## {label}", "", _format(facts[field]), ""])
 
-        markdown.extend([
-            "## Review and authorization",
-            "",
-            "- Verify every factual statement and attachment.",
-            "- Confirm all commercial, legal, privacy and regulatory terms.",
-            "- Obtain required professional and authorized-party review.",
-            "- No document has been signed, filed, sent or accepted.",
-        ])
+        markdown.extend(
+            [
+                "## Review and authorization",
+                "",
+                "- Verify every factual statement and attachment.",
+                "- Confirm all commercial, legal, privacy and regulatory terms.",
+                "- Obtain required professional and authorized-party review.",
+                "- No document has been signed, filed, sent or accepted.",
+            ]
+        )
         if kind in {"nda", "mutual_nda", "msa", "sow"}:
             markdown.append(
-                (
-                    "- This draft does not create an attorney-client "
-                    "relationship or legal representation."
-                )
+                "- This draft does not create an attorney-client "
+                "relationship or legal representation."
             )
         if kind == "deal_teaser":
             markdown.append(
-                (
-                    "- No offer, solicitation, valuation opinion, brokerage "
-                    "service or securities recommendation is made."
-                )
+                "- No offer, solicitation, valuation opinion, brokerage "
+                "service or securities recommendation is made."
             )
 
         document_id = uuid4().hex
@@ -252,9 +257,7 @@ def _xml_escape(value: str) -> str:
             or 0x10000 <= codepoint <= 0x10FFFF
         )
 
-    safe = "".join(
-        character for character in value if is_xml_10_character(character)
-    )
+    safe = "".join(character for character in value if is_xml_10_character(character))
     return escape(safe)
 
 

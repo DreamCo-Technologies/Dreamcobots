@@ -58,6 +58,7 @@ def _client_for(principal, global_hub=None):
             principal_dependency=principal_dependency,
         )
     else:
+
         def global_hub_dependency():
             return global_hub
 
@@ -128,9 +129,7 @@ def test_authenticated_funding_and_advisory_routes_execute_end_to_end():
         json={"proposal_type": "grant", "facts": {}},
     )
     assert missing_proposal.status_code == 200
-    assert missing_proposal.json()["status"] == (
-        "blocked_missing_required_facts"
-    )
+    assert missing_proposal.json()["status"] == ("blocked_missing_required_facts")
     assert missing_proposal.json()["submission_performed"] is False
 
     domains = client.get("/api/buddy/advisory/domains")
@@ -160,9 +159,7 @@ def test_authenticated_funding_and_advisory_routes_execute_end_to_end():
         json={"document_type": "nda", "facts": {}},
     )
     assert missing_document.status_code == 200
-    assert missing_document.json()["status"] == (
-        "blocked_missing_required_facts"
-    )
+    assert missing_document.json()["status"] == ("blocked_missing_required_facts")
 
     nda_facts = {
         "disclosing_party": "Company A",
@@ -193,7 +190,6 @@ def test_authenticated_funding_and_advisory_routes_execute_end_to_end():
         "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
     )
     assert docx.content.startswith(b"PK")
-
 
 
 def test_global_funding_discovery_combines_local_and_global_official_directories(
@@ -251,7 +247,6 @@ def test_global_funding_discovery_route_is_not_registered_without_hub_dependency
     assert response.status_code == 404
 
 
-
 def test_authenticated_resource_search_accepts_country_scope_without_us_leakage():
     principal = AuthenticatedPrincipal(
         tenant_id="tenant-test",
@@ -276,10 +271,7 @@ def test_authenticated_resource_search_accepts_country_scope_without_us_leakage(
         or "MULTI" in row.get("jurisdiction_ids", [])
         for row in payload["matched_sources"]
     )
-    assert "sba-funding" not in {
-        row["source_id"] for row in payload["matched_sources"]
-    }
-
+    assert "sba-funding" not in {row["source_id"] for row in payload["matched_sources"]}
 
 
 def test_combined_funding_discovery_marks_non_us_search_as_unverified(tmp_path):
@@ -304,12 +296,14 @@ def test_combined_funding_discovery_marks_non_us_search_as_unverified(tmp_path):
     assert payload["local_official_resource_discovery"]["country_code"] == "CA"
     assert payload["local_official_resource_discovery"]["matched_sources"]
     assert payload["global_funding_directories"]["funding_verified"] is False
-    assert payload["global_funding_directories"]["categories"][
-        "official_discovery"
-    ][0]["kind"] == "discovery_search_not_verified"
+    assert (
+        payload["global_funding_directories"]["categories"]["official_discovery"][0][
+            "kind"
+        ]
+        == "discovery_search_not_verified"
+    )
     assert payload["eligibility_determined"] is False
     assert payload["application_submitted"] is False
-
 
 
 def test_resource_discovery_endpoints_require_authenticated_principal(tmp_path):
@@ -343,7 +337,8 @@ def test_advisory_and_funding_routes_report_bad_input_as_client_errors():
     unsupported = {"document_type": "unknown", "facts": {}}
     for route in ("build", "docx"):
         response = client.post(
-            f"/api/buddy/advisory/documents/{route}", json=unsupported,
+            f"/api/buddy/advisory/documents/{route}",
+            json=unsupported,
         )
         assert response.status_code == 422
         assert "Unsupported document type" in response.json()["detail"]

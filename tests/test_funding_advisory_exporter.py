@@ -30,7 +30,6 @@ def test_exporter_writes_deterministic_jsonl(tmp_path):
     assert first["status"] == "CANDIDATE_ONLY_NOT_APPROVED_NOT_TRAINED"
 
 
-
 def test_candidate_export_is_rejected_by_approved_dataset_compiler(tmp_path):
     candidate_path = tmp_path / "funding-advisory.candidate.jsonl"
     export = write_candidate_jsonl(candidate_path)
@@ -56,4 +55,6 @@ def test_exported_records_carry_verifiable_hashes():
         content = f"{row['question']}\n{row['answer']}".encode()
         source = root / row["source_ref"].split("#")[0]
         assert row["content_sha256"] == hashlib.sha256(content).hexdigest()
-        assert row["source_file_sha256"] == hashlib.sha256(source.read_bytes()).hexdigest()
+        assert (
+            row["source_file_sha256"] == hashlib.sha256(source.read_bytes()).hexdigest()
+        )

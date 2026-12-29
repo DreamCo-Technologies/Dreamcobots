@@ -20,7 +20,9 @@ class BuddyOsEvidenceGateTests(unittest.TestCase):
         report = audit()
         self.assertGreaterEqual(len(report["divisions"]), 1)
         self.assertFalse(report["production_ready"])
-        self.assertEqual(report["required"], ["code", "config", "tests", "docs", "health"])
+        self.assertEqual(
+            report["required"], ["code", "config", "tests", "docs", "health"]
+        )
         for row in report["divisions"]:
             self.assertTrue(row["present"])
             self.assertEqual(row["health"], "not measured")
@@ -28,7 +30,11 @@ class BuddyOsEvidenceGateTests(unittest.TestCase):
 
     def test_division_gaps_keep_every_division_not_working(self) -> None:
         report = check()
-        crosswalk = json.loads((ROOT / "config/generated/masterbot-55-domain-crosswalk.json").read_text(encoding="utf-8"))
+        crosswalk = json.loads(
+            (ROOT / "config/generated/masterbot-55-domain-crosswalk.json").read_text(
+                encoding="utf-8"
+            )
+        )
         expected = {row["domain_name"] for row in crosswalk["domains"]}
         actual = {row["division"] for row in report["divisions"]}
         self.assertEqual(actual, expected)
@@ -36,7 +42,9 @@ class BuddyOsEvidenceGateTests(unittest.TestCase):
         self.assertEqual(report["working"], 0)
         self.assertFalse(report["production_ready"])
         self.assertTrue(all(row["working"] is False for row in report["divisions"]))
-        self.assertTrue(all(row["production_ready"] is False for row in report["divisions"]))
+        self.assertTrue(
+            all(row["production_ready"] is False for row in report["divisions"])
+        )
 
     def test_division_resources_do_not_invent_market_data(self) -> None:
         report = resources()
@@ -55,11 +63,22 @@ class BuddyOsEvidenceGateTests(unittest.TestCase):
 
     def test_promotion_gate_requires_two_saved_runs_and_better_quality(self) -> None:
         self.assertFalse(promote(None, None)["promoted"])
-        self.assertFalse(promote({"quality": 1, "failure_rate": 0}, {"runs": 1, "quality": 2, "failure_rate": 0})["promoted"])
         self.assertFalse(
-            promote({"quality": 2, "failure_rate": 0.1}, {"runs": 2, "quality": 1, "failure_rate": 0.1})["promoted"]
+            promote(
+                {"quality": 1, "failure_rate": 0},
+                {"runs": 1, "quality": 2, "failure_rate": 0},
+            )["promoted"]
         )
-        decision = promote({"quality": 1, "failure_rate": 0.2}, {"runs": 2, "quality": 2, "failure_rate": 0.1})
+        self.assertFalse(
+            promote(
+                {"quality": 2, "failure_rate": 0.1},
+                {"runs": 2, "quality": 1, "failure_rate": 0.1},
+            )["promoted"]
+        )
+        decision = promote(
+            {"quality": 1, "failure_rate": 0.2},
+            {"runs": 2, "quality": 2, "failure_rate": 0.1},
+        )
         self.assertTrue(decision["promoted"])
         self.assertEqual(decision["rollback"], "restore previous champion")
 
