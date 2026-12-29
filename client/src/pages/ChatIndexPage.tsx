@@ -383,12 +383,7 @@ function BuyBotsModal({ open, onClose }: { open: boolean; onClose: () => void })
 
   const checkoutMutation = useMutation({
     mutationFn: async (priceId: string) => {
-      const baseUrl = window.location.origin;
-      const res = await apiRequest("POST", "/api/stripe/checkout", {
-        priceId,
-        successUrl: `${baseUrl}/?checkout=success`,
-        cancelUrl: `${baseUrl}/?checkout=canceled`,
-      });
+      const res = await apiRequest("POST", "/api/stripe/checkout", { priceId });
       return res.json();
     },
     onSuccess: (data) => {

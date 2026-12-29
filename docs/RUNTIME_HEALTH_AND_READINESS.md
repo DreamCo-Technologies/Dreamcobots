@@ -7,3 +7,5 @@
 - OpenAI configuration is reported as a capability check but is not required for core route readiness.
 
 - Full System Certification distinguishes **core runtime smoke** from **external billing readiness**. A 503 from `/api/ready` is acceptable for the core smoke only when route registration and the live database probe both pass and the smoke receipt explicitly shows Stripe or Stripe-webhook configuration is missing. An unexplained 503, missing external-configuration evidence, route failure, or database failure remains blocked. This distinction never marks Stripe/OpenAI or another provider runtime-verified and does not by itself make the system production-ready.
+
+- Subscription checkout requires an authenticated owner, canonical same-origin HTTPS `PUBLIC_APP_URL`, and exact comma-separated `BUDDY_STRIPE_CHECKOUT_PRICE_IDS`. Only active, paid monthly/yearly prices for approved DreamCo tiers are eligible. The server constructs redirects and rate-limits requests; a hosted session does not prove payment or entitlement. Real provider and owner-isolation verification are separate release requirements.

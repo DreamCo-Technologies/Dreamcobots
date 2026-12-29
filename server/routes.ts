@@ -34,6 +34,7 @@ import { registerImageRoutes } from "./provider_integrations/image";
 import { getAuthenticatedOAuthIdentity, isSameOriginRequest, registerOAuthLoginRoutes } from "./oauth-login";
 import { registerGmailOAuthRoutes } from "./gmail-oauth";
 import { validateVisionImageBase64 } from "./vision-image-validation";
+import { authorizeCheckoutRequest, createAuthorizedCheckout } from "./stripe-checkout-policy";
 import { getPersonaStudioProfile, getPersonaStudioSystemPrompt, savePersonaStudioProfile } from "./persona-studio";
 import {
   connectionPlanRequestSchema,
@@ -4309,28 +4310,43 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/stripe/checkout", async (req, res) => {
-    try {
-      const { priceId, successUrl, cancelUrl } = req.body;
-      if (!priceId) {
-        return res.status(400).json({ error: "priceId is required" });
-      }
-
-      const stripe = await getUncachableStripeClient();
-      const baseUrl = `${req.protocol}://${req.get("host")}`;
-
-      const session = await stripe.checkout.sessions.create({
-        payment_method_types: ["card"],
-        line_items: [{ price: priceId, quantity: 1 }],
-        mode: "subscription",
-        success_url: successUrl ?? `${baseUrl}/pricing?success=true&session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: cancelUrl ?? `${baseUrl}/pricing?canceled=true`,
+  const stripeCheckoutRateLimit = rateLimit({
+    windowMs: 60_000,
+    limit: 5,
+    standardHeaders: true,
+    legacyHeaders: false,
+  });
+  app.post("/api/stripe/checkout", stripeCheckoutRateLimit, async (req, res) => {
+    const identity = getAuthenticatedOAuthIdentity(req);
+    const decision = authorizeCheckoutRequest({
+      body: req.body,
+      ownerId: identity?.ownerId,
+      sameOrigin: isSameOriginRequest(req),
+      requestOrigin: req.get("origin"),
+      configuredPublicUrl: process.env.PUBLIC_APP_URL,
+      nodeEnv: process.env.NODE_ENV,
+      developmentFallbackOrigin: `${req.protocol}://${req.get("host")}`,
+      configuredPriceIds: process.env.BUDDY_STRIPE_CHECKOUT_PRICE_IDS,
+    });
+    if (!decision.ok) {
+      return res.status(decision.status).json({
+        error: decision.status === 401 ? "Sign in before starting checkout."
+          : decision.status === 503 ? "Checkout is not configured."
+          : "Checkout request rejected.",
+        code: decision.code,
       });
-
-      res.json({ url: session.url });
-    } catch (error: any) {
-      console.error("Checkout error:", error.message);
-      res.status(500).json({ error: "Failed to create checkout session" });
+    }
+    try {
+      const stripe = await getUncachableStripeClient();
+      const result = await createAuthorizedCheckout(decision, {
+        retrievePrice: (priceId) => stripe.prices.retrieve(priceId, { expand: ["product"] }),
+        retrieveProduct: (productId) => stripe.products.retrieve(productId),
+        createSession: (input) => stripe.checkout.sessions.create(input),
+      });
+      if (!result) return res.status(400).json({ error: "The selected price is not an active published DreamCo subscription tier." });
+      return res.json(result);
+    } catch {
+      return res.status(502).json({ error: "Checkout could not be prepared." });
     }
   });
 

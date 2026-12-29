@@ -722,6 +722,32 @@
     },
     {
       "sources": [
+        "server/seed-stripe-products.ts",
+        "server/stripe-catalog-seed-policy.ts",
+        "website/buddy-sales.js",
+        "website/buddy.html",
+        "website/sales-ledger.js",
+        "website/payments.html",
+        "website/revenue.html"
+      ],
+      "tests": [
+        "tests/stripe-catalog-seed-policy.test.ts",
+        "tests/public-sales-safety.test.mjs"
+      ],
+      "reason": "No startup billing writes or public service credentials; local quote calculation and honest private-ledger boundary."
+    },
+    {
+      "sources": [
+        "server/stripe-checkout-policy.ts",
+        "client/src/pages/ChatIndexPage.tsx"
+      ],
+      "tests": [
+        "tests/stripe-checkout-policy.test.ts"
+      ],
+      "reason": "Exact checkout price allowlist, canonical origin, owner-bound session and client request contract."
+    },
+    {
+      "sources": [
         "server/routes.ts",
         "server/storage.ts",
         "server/oauth-login.ts",
@@ -743,7 +769,10 @@
         "tests/buddy-expert-mode-page.test.mjs",
         "tests/conversation-owner-isolation.integration.test.ts",
         "tests/conversation-owner-isolation.test.mjs",
-        "tests/lead-engine-storage-contract.test.mjs"
+        "tests/lead-engine-storage-contract.test.mjs",
+        "tests/stripe-checkout-policy.test.ts",
+        "tests/stripe-catalog-seed-policy.test.ts",
+        "tests/public-sales-safety.test.mjs"
       ]
     },
     {
