@@ -143,6 +143,13 @@ def build_catalog(
             if category not in category_by_key:
                 category = "other-review"
             document = {
+                "path": path,
+                "category": category,
+                "artifact_type": artifact_type,
+                "documentation_lifecycle_intent": lifecycle,
+                "evidence_status": "not_assessed",
+                "classification_method": CLASSIFICATION_METHOD,
+                "source_blob_sha": metadata["sha"],
                 "size_bytes": metadata["size_bytes"],
                 "tags": tags,
             }
