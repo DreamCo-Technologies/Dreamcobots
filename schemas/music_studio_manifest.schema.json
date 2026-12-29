@@ -1,0 +1,496 @@
+{
+  "type": "object",
+  "properties": {
+    "release_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{6,80}$",
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "track_title": {
+      "type": "string",
+      "pattern": "^[^\\x00-\\x1f]{1,180}$",
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "primary_artist": {
+      "type": "string",
+      "pattern": "^[^\\x00-\\x1f]{1,180}$",
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "division": {
+      "enum": [
+        "vocal_rights_and_label_governance",
+        "songwriting_and_topline_composition",
+        "beatmaking_and_multi_genre_production",
+        "approved_vocal_synthesis_and_choirs",
+        "mixing_mastering_and_spatial_audio",
+        "film_tv_and_gaming_sync_scoring",
+        "live_touring_dj_and_concert_production",
+        "ddex_distribution_and_pro_publishing",
+        "music_videos_and_visual_albums",
+        "artist_branding_and_fan_monetization"
+      ]
+    },
+    "capability_id": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200
+    },
+    "producer_account_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{4,80}$",
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "territory": {
+      "type": "string",
+      "pattern": "^[^\\x00-\\x1f]{1,180}$",
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "language": {
+      "type": "string",
+      "pattern": "^[^\\x00-\\x1f]{1,180}$",
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "purpose": {
+      "enum": [
+        "master",
+        "remix",
+        "stems",
+        "sync",
+        "touring",
+        "publishing",
+        "video",
+        "promotion",
+        "distribution",
+        "review"
+      ]
+    },
+    "vocal_and_instrument_grants": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "properties": {
+          "grant_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{4,80}$",
+            "not": {
+              "pattern": "[\\r\\n]"
+            }
+          },
+          "talent_account_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{4,80}$",
+            "not": {
+              "pattern": "[\\r\\n]"
+            }
+          },
+          "producer_account_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{4,80}$",
+            "not": {
+              "pattern": "[\\r\\n]"
+            }
+          },
+          "asset_type": {
+            "enum": [
+              "singing_voice",
+              "rap_voice",
+              "adlib_pack",
+              "instrument_timbre",
+              "synthetic_voice",
+              "synthetic_instrument",
+              "sample",
+              "stem",
+              "stereo_master"
+            ]
+          },
+          "asset_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "not": {
+              "pattern": "[\\r\\n]"
+            }
+          },
+          "clearance_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "not": {
+              "pattern": "[\\r\\n]"
+            }
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expires_at_iso": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "grant_id",
+          "talent_account_id",
+          "producer_account_id",
+          "asset_type",
+          "asset_sha256",
+          "clearance_sha256",
+          "starts_at",
+          "expires_at_iso"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "split_sheet": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "properties": {
+          "party_name": {
+            "type": "string",
+            "pattern": "^[^\\x00-\\x1f]{1,180}$",
+            "not": {
+              "pattern": "[\\r\\n]"
+            }
+          },
+          "buddy_account_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{4,80}$",
+            "not": {
+              "pattern": "[\\r\\n]"
+            }
+          },
+          "role": {
+            "enum": [
+              "vocalist",
+              "producer",
+              "songwriter",
+              "feature_artist",
+              "label",
+              "engineer",
+              "publisher",
+              "musician",
+              "composer"
+            ]
+          },
+          "master_bps": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "publishing_bps": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "pro_affiliation": {
+            "type": "string",
+            "pattern": "^[^\\x00-\\x1f]{1,180}$",
+            "not": {
+              "pattern": "[\\r\\n]"
+            }
+          },
+          "ipi_number": {
+            "type": "string",
+            "pattern": "^[0-9]{9,11}$",
+            "not": {
+              "pattern": "[\\r\\n]"
+            }
+          }
+        },
+        "required": [
+          "party_name",
+          "buddy_account_id",
+          "role",
+          "master_bps",
+          "publishing_bps"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "master_spec": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "enum": [
+            "JSON",
+            "PCM_REPORT",
+            "WAV_STEREO_MASTER",
+            "WAV_MULTI_TRACK_STEMS",
+            "DOLBY_ATMOS_ADM_BWF",
+            "APPLE_DIGITAL_MASTER",
+            "DDEX_ERN_43_PACKAGE",
+            "MUSICXML_AND_MIDI"
+          ]
+        },
+        "sample_rate_hz": {
+          "type": "integer",
+          "enum": [
+            44100,
+            48000,
+            96000,
+            192000
+          ]
+        },
+        "bit_depth": {
+          "type": "integer",
+          "enum": [
+            16,
+            24,
+            32
+          ]
+        },
+        "target_lufs": {
+          "type": "number",
+          "minimum": -24,
+          "maximum": -6
+        },
+        "royalty_free_sample_certified": {
+          "type": "boolean",
+          "const": true
+        }
+      },
+      "required": [
+        "format",
+        "sample_rate_hz",
+        "bit_depth",
+        "target_lufs",
+        "royalty_free_sample_certified"
+      ],
+      "additionalProperties": false
+    },
+    "master_cents": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "publishing_cents": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "isrc": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}-[A-Z0-9]{3}-[0-9]{2}-[0-9]{5}$",
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "iswc": {
+      "type": "string",
+      "pattern": "^T-[0-9]{3}\\.[0-9]{3}\\.[0-9]{3}-[0-9]$",
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "ern_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "model_analysis": {
+      "type": "object",
+      "properties": {
+        "modality": {
+          "enum": [
+            "voice",
+            "audio",
+            "image",
+            "video"
+          ]
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "maxLength": 64
+        },
+        "model_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "maxLength": 64
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "modality",
+        "source_sha256",
+        "model_sha256"
+      ]
+    }
+  },
+  "required": [
+    "release_id",
+    "track_title",
+    "primary_artist",
+    "division",
+    "capability_id",
+    "producer_account_id",
+    "territory",
+    "language",
+    "purpose",
+    "vocal_and_instrument_grants",
+    "split_sheet",
+    "master_spec",
+    "master_cents",
+    "publishing_cents"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dreamco:music-studio:manifest:1",
+  "title": "Buddy Music Studio signed release and split sheet",
+  "oneOf": [
+    {
+      "properties": {
+        "division": {
+          "const": "vocal_rights_and_label_governance"
+        },
+        "capability_id": {
+          "minimum": 1,
+          "maximum": 20
+        }
+      }
+    },
+    {
+      "properties": {
+        "division": {
+          "const": "songwriting_and_topline_composition"
+        },
+        "capability_id": {
+          "minimum": 21,
+          "maximum": 40
+        }
+      }
+    },
+    {
+      "properties": {
+        "division": {
+          "const": "beatmaking_and_multi_genre_production"
+        },
+        "capability_id": {
+          "minimum": 41,
+          "maximum": 60
+        }
+      }
+    },
+    {
+      "properties": {
+        "division": {
+          "const": "approved_vocal_synthesis_and_choirs"
+        },
+        "capability_id": {
+          "minimum": 61,
+          "maximum": 80
+        }
+      }
+    },
+    {
+      "properties": {
+        "division": {
+          "const": "mixing_mastering_and_spatial_audio"
+        },
+        "capability_id": {
+          "minimum": 81,
+          "maximum": 100
+        }
+      }
+    },
+    {
+      "properties": {
+        "division": {
+          "const": "film_tv_and_gaming_sync_scoring"
+        },
+        "capability_id": {
+          "minimum": 101,
+          "maximum": 120
+        }
+      }
+    },
+    {
+      "properties": {
+        "division": {
+          "const": "live_touring_dj_and_concert_production"
+        },
+        "capability_id": {
+          "minimum": 121,
+          "maximum": 140
+        }
+      }
+    },
+    {
+      "properties": {
+        "division": {
+          "const": "ddex_distribution_and_pro_publishing"
+        },
+        "capability_id": {
+          "minimum": 141,
+          "maximum": 160
+        }
+      }
+    },
+    {
+      "properties": {
+        "division": {
+          "const": "music_videos_and_visual_albums"
+        },
+        "capability_id": {
+          "minimum": 161,
+          "maximum": 180
+        }
+      }
+    },
+    {
+      "properties": {
+        "division": {
+          "const": "artist_branding_and_fan_monetization"
+        },
+        "capability_id": {
+          "minimum": 181,
+          "maximum": 200
+        }
+      }
+    }
+  ],
+  "if": {
+    "properties": {
+      "capability_id": {
+        "const": 142
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "isrc",
+      "ern_sha256"
+    ],
+    "properties": {
+      "purpose": {
+        "const": "distribution"
+      }
+    }
+  },
+  "else": {
+    "not": {
+      "required": [
+        "ern_sha256"
+      ]
+    }
+  }
+}

@@ -26,6 +26,9 @@ PYTHON_REQUIREMENT_FILES = (
     "requirements-vibe-studio.txt",
     "huggingface/dreamco-router/requirements.txt",
     "study_packs/career_pathways/requirements.txt",
+    "divisions/media_studio/requirements.txt",
+    "divisions/media_studio/requirements-local.txt",
+    "divisions/media_studio/requirements-ci.txt",
 )
 IMPORT_ALIASES = {"pillow": {"pil"}, "chatterbox_tts": {"chatterbox"}, "pyyaml": {"yaml"}}
 

@@ -42,6 +42,36 @@ class GoldenDivisionRuntimeTests(unittest.TestCase):
             self.assertEqual(failed["status"], "NOT_IMPLEMENTED")
             self.assertFalse(failed["output_summary"]["domain_capabilities_verified"])
 
+    def test_registered_handler_runs_but_cannot_verify_itself(self):
+        with tempfile.TemporaryDirectory() as temp:
+            division = self.build_one(Path(temp))
+
+            def handler(payload):
+                payload["task_prompt"] = "changed by the handler"
+                return {"status": "PRODUCTION_READY", "domain_capabilities_verified": True, "artifacts": ["a"]}
+
+            engine = GoldenDivisionEngine(division, {"execute_domain_task": handler})
+            payload = {"action": "execute_domain_task", "task_prompt": "synthetic"}
+            receipt = engine.run(payload)
+            self.assertEqual(receipt["status"], "UNVERIFIED")
+            self.assertFalse(receipt["output_summary"]["domain_capabilities_verified"])
+            self.assertTrue(verify_receipt(receipt))
+            self.assertEqual(payload["task_prompt"], "synthetic")
+            self.assertEqual(engine.run(payload, dry_run=False)["status"], "BLOCKED")
+
+    def test_handler_registration_rejects_unsafe_entries(self):
+        with tempfile.TemporaryDirectory() as temp:
+            engine = GoldenDivisionEngine(self.build_one(Path(temp)))
+            engine.register_handler("plan", lambda payload: {})
+            for action, handler, error in (
+                ("plan", lambda payload: {}, ValueError),
+                ("health_check", lambda payload: {}, ValueError),
+                (" ", lambda payload: {}, ValueError),
+                ("other", "not callable", TypeError),
+            ):
+                with self.subTest(action=action), self.assertRaises(error):
+                    engine.register_handler(action, handler)
+
     def test_receipt_hmac_signing_and_idempotency(self):
         with tempfile.TemporaryDirectory() as temp:
             division = self.build_one(Path(temp))

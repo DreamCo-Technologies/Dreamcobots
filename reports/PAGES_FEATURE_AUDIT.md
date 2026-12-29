@@ -6,11 +6,11 @@ Static check: scripts, styles and data a page uses exist; controls are wired to 
 
 | Verdict | Pages |
 |---|---:|
-| working | 234 |
+| working | 238 |
 | partial | 3 |
 | stub | 8 |
 | broken | 0 |
-| **Total** | **245** |
+| **Total** | **249** |
 
 Pages that load `nav.js` show these findings on the page itself (`page-truth.js` labels dead controls and server-only features as **stub**).
 

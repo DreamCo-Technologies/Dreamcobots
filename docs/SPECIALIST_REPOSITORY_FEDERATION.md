@@ -68,3 +68,32 @@ The generator validates every output against `schemas/specialist-capability-mani
 ## Media Studio dispatch status
 
 The Media Studio manifest is catalogued only. No cross-repository receiver or dispatch secret is active. The receiver is intentionally withheld until the standalone repository exists and concrete, trained render adapters, consent/rights validation, and end-to-end artifact verification are implemented. See `media_studio/docs/CROSS_REPO_DISPATCH_READINESS.md`.
+
+## Task-specific repository recommendation
+
+`CrossRepoMCPDispatcher.recommend_repository` evaluates structured
+`TaskRequirements` against an authenticated caller's authorized repository set
+and trusted current revision inventory. It considers Python Dreamcobots and the
+native C, C++, Rust and Swift repositories when their language is permitted,
+and the canonical specialist for an exact registered capability. Candidate
+status does not establish implementation or build success.
+
+An independent host evidence verifier must attest exact repository/revision,
+task capability, required retained native features, platform and toolchain,
+hardware cohort, workload and protocol digests, build/runtime/correctness/security,
+independent holdout and measured p95 latency (at least five repetitions).
+No verifier or mismatched evidence means abstention, not a guessed winner.
+Incomplete comparable evidence may identify a verified candidate, but cannot
+label it the best. Ties are explicit. This is a read-only recommendation:
+existing registry promotion, user authorization and dispatch controls remain
+separate, and the selector never sends a mission. Unit test receipts are
+synthetic fixtures; actual native benchmark results must come from the
+independently verified host.
+
+When measurements are missing, the ownership hint remains useful but is not a
+verified selection: embedded control (C), inference (C++), memory-safe systems
+(Rust), Apple UI (Swift), and orchestration (Python Dreamcobots). The aliases
+are explicit `dreamco.embedded_control`, `dreamco.inference`,
+`dreamco.memory_safe_systems`, `dreamco.apple_ui`, and
+`dreamco.orchestration`. The hint is omitted if the repository is unauthorized
+or its native language is outside the requested language set.

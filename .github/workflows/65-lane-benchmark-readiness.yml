@@ -3,6 +3,8 @@ name: 65-Lane Benchmark Readiness Plan
 on:
   pull_request:
     paths:
+      - "config/model-architecture-decision.json"
+      - "config/division-model-training-policy.json"
       - "config/masterbot-65-registry.json"
       - "config/benchmark-adapter-map.json"
       - "config/verified-model-inventory.json"
@@ -15,6 +17,8 @@ on:
   push:
     branches: [main]
     paths:
+      - "config/model-architecture-decision.json"
+      - "config/division-model-training-policy.json"
       - "config/masterbot-65-registry.json"
       - "config/benchmark-adapter-map.json"
       - "config/verified-model-inventory.json"

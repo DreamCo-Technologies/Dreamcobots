@@ -1380,6 +1380,18 @@
    "notes": "Generated from .github/workflows/buddy-provider-learning-libraries.yml."
   },
   {
+   "id": "wf_buddy_radar",
+   "family": "workflow",
+   "title": "Buddy release and repository radar",
+   "workflow": "buddy-radar.yml",
+   "risk_tier": "read_only",
+   "requires_owner_approval": false,
+   "triggerable": true,
+   "inputs": {},
+   "generated": true,
+   "notes": "Generated from .github/workflows/buddy-radar.yml."
+  },
+  {
    "id": "wf_buddy_resumable_test_continuation",
    "family": "workflow",
    "title": "Buddy Resumable Test Continuation",
@@ -3169,6 +3181,19 @@
    "covered_by_curated_job": "hf_study_packs"
   },
   {
+   "id": "wf_hollywood_studio_ci",
+   "family": "workflow",
+   "title": "Hollywood Studio",
+   "workflow": "hollywood-studio-ci.yml",
+   "risk_tier": "read_only",
+   "requires_owner_approval": false,
+   "triggerable": false,
+   "inputs": {},
+   "generated": true,
+   "notes": "no workflow_dispatch trigger; add one to run it from Buddy",
+   "blocked_reason": "no workflow_dispatch trigger; add one to run it from Buddy"
+  },
+  {
    "id": "wf_huggingface_bootcamp_coverage",
    "family": "workflow",
    "title": "Hugging Face Bootcamp Coverage",
@@ -3425,6 +3450,18 @@
    "inputs": {},
    "generated": true,
    "notes": "Generated from .github/workflows/media-foundry-ci.yml."
+  },
+  {
+   "id": "wf_media_studio_and_seo",
+   "family": "workflow",
+   "title": "Media Studio and SEO",
+   "workflow": "media-studio-and-seo.yml",
+   "risk_tier": "read_only",
+   "requires_owner_approval": false,
+   "triggerable": true,
+   "inputs": {},
+   "generated": true,
+   "notes": "Generated from .github/workflows/media-studio-and-seo.yml."
   },
   {
    "id": "wf_media_studio_stage3_ci",
@@ -3789,6 +3826,18 @@
    "generated": true,
    "notes": "required free-text input(s) head_branch need an anchored pattern in the registry",
    "blocked_reason": "required free-text input(s) head_branch need an anchored pattern in the registry"
+  },
+  {
+   "id": "wf_public_radar",
+   "family": "workflow",
+   "title": "Public Radar Sanitized Telemetry Preview",
+   "workflow": "public-radar.yml",
+   "risk_tier": "read_only",
+   "requires_owner_approval": false,
+   "triggerable": true,
+   "inputs": {},
+   "generated": true,
+   "notes": "Generated from .github/workflows/public-radar.yml."
   },
   {
    "id": "wf_python_vibe_re",

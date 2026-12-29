@@ -1270,6 +1270,18 @@
     },
     {
       "evidence_refs": [
+        ".github/workflows/buddy-radar.yml"
+      ],
+      "execution_status": "not_checked_by_offline_generator",
+      "id": "buddy-radar",
+      "name": "Buddy release and repository radar",
+      "source_refs": [
+        ".github/workflows/buddy-radar.yml"
+      ],
+      "status": "implemented"
+    },
+    {
+      "evidence_refs": [
         ".github/workflows/buddy-resumable-test-continuation.yml"
       ],
       "execution_status": "not_checked_by_offline_generator",
@@ -2854,6 +2866,18 @@
     },
     {
       "evidence_refs": [
+        ".github/workflows/hollywood-studio-ci.yml"
+      ],
+      "execution_status": "not_checked_by_offline_generator",
+      "id": "hollywood-studio-ci",
+      "name": "Hollywood Studio",
+      "source_refs": [
+        ".github/workflows/hollywood-studio-ci.yml"
+      ],
+      "status": "implemented"
+    },
+    {
+      "evidence_refs": [
         ".github/workflows/huggingface-bootcamp-coverage.yml"
       ],
       "execution_status": "not_checked_by_offline_generator",
@@ -3089,6 +3113,18 @@
       "name": "DreamCo Media Foundry CI",
       "source_refs": [
         ".github/workflows/media-foundry-ci.yml"
+      ],
+      "status": "implemented"
+    },
+    {
+      "evidence_refs": [
+        ".github/workflows/media-studio-and-seo.yml"
+      ],
+      "execution_status": "not_checked_by_offline_generator",
+      "id": "media-studio-and-seo",
+      "name": "Media Studio and SEO",
+      "source_refs": [
+        ".github/workflows/media-studio-and-seo.yml"
       ],
       "status": "implemented"
     },
@@ -3437,6 +3473,18 @@
       "name": "Promote Validated Repair Branch",
       "source_refs": [
         ".github/workflows/promote-safe-repair-pr.yml"
+      ],
+      "status": "implemented"
+    },
+    {
+      "evidence_refs": [
+        ".github/workflows/public-radar.yml"
+      ],
+      "execution_status": "not_checked_by_offline_generator",
+      "id": "public-radar",
+      "name": "Public Radar Sanitized Telemetry Preview",
+      "source_refs": [
+        ".github/workflows/public-radar.yml"
       ],
       "status": "implemented"
     },
@@ -3922,9 +3970,9 @@
     }
   ],
   "schema": "dreamco.command_center.workflows.v1",
-  "source_sha256": "aece99b5bb1e532b40fdd055b919a2969596e74af7f410f355c719be9b9cbc70",
+  "source_sha256": "fe9b6f9ed54e44e5a2ce8a7d3ab1c7d90ec2fce2215e1d1894a3209d370f73d7",
   "summary": {
     "live_runs_checked": 0,
-    "workflow_definitions": 326
+    "workflow_definitions": 330
   }
 }
