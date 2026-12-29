@@ -520,7 +520,7 @@ def run_existing_trainer_tests(root: Path) -> dict[str, Any]:
         "status": "passed" if all(row["status"] == "passed" for row in results) else "failed",
         "tests_run": sum(counts),
         "suites": results,
-        "output_tail": "\\n".join(combined_output)[-5000:],
+        "output_tail": "\n".join(combined_output)[-5000:],
     }
 
 def run_tokenizer_cli(root: Path, output_dir: Path, vocab_size: int) -> tuple[dict[str, Any], dict[str, Any]]:

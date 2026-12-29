@@ -89,7 +89,7 @@ def build(events:list[dict],masterbot_registry:Path=REGISTRY)->dict:
   if not criteria or not evidence:
    rejected.append({"event_id":eid,"reason":"acceptance criteria and verified test evidence are required"}); continue
   # Validate structured provenance separately; scan only human-authored text.
-  source_text="\\n".join(_redact_run_reference(value) for value in [task,lesson,*criteria,*evidence])
+  source_text="\n".join(_redact_run_reference(value) for value in [task,lesson,*criteria,*evidence])
   if any(pattern.search(source_text) for pattern in PII.values()):
    rejected.append({"event_id":eid,"reason":"basic PII pattern detected in training text"}); continue
   accepted.append({"event_id":eid,"source_url":source,"source_commit":_text(event.get("source_commit")),

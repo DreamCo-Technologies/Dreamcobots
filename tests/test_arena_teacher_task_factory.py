@@ -44,11 +44,17 @@ class ArenaTeacherTaskFactoryTests(unittest.TestCase):
         self.assertIn("standard library", system.lower())
 
     def test_adversarial_prompt_does_not_include_reference_code_or_hidden_tests(self):
-        task = {"prompt": "parse a header", "examples": [{"stdin": "00", "expected_stdout": "bad"}]}
+        task = {
+            "prompt": "parse a header",
+            "examples": [{"stdin": "00", "expected_stdout": "bad"}],
+            "reference_solutions": {"python": "REFERENCE-SENTINEL"},
+            "hidden_test_cases": [{"stdin": "HIDDEN-SENTINEL", "expected_stdout": "x"}],
+        }
         system, user = build_adversarial_test_prompt(task)
         self.assertIn("Public examples", user)
         self.assertNotIn("reference_solutions", user)
-        self.assertNotIn("hidden_test_cases", user)
+        self.assertNotIn("REFERENCE-SENTINEL", system + user)
+        self.assertNotIn("HIDDEN-SENTINEL", system + user)
 
     def test_reference_solutions_must_cover_all_four_languages(self):
         payload = {

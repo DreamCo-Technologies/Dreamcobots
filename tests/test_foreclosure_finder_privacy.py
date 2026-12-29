@@ -30,7 +30,7 @@ class ForeclosureFinderPrivacyTests(unittest.TestCase):
         for phrase in ("divorce", "death", "probate", "illness", "financial hardship"):
             self.assertIn(phrase, profile)
         self.assertIn("no owner-contact enrichment", profile)
-        self.assertIn("no outreach automation", profile)
+        self.assertIn("no owner-contact enrichment, skip tracing, or outreach automation", profile)
 
 
 if __name__ == "__main__":

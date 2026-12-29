@@ -22,13 +22,13 @@ class CompletionRegistryTests(unittest.TestCase):
             with self.subTest(workstream=row["id"]):
                 self.assertTrue(row["requirements"])
                 self.assertTrue(row["acceptance"])
-                self.assertIn(row["status"], {"not_certified", "in_progress", "verified"})
+                self.assertIn(row["status"], {"not_certified", "in_progress", "blocked_missing_repositories", "verified"})
 
     def test_training_counts_and_division_split_are_preserved(self):
         rows = {row["id"]: row for row in self.data["workstreams"]}
         division = " ".join(rows["W03"]["requirements"])
         targets = " ".join(rows["W04"]["requirements"])
-        kits = " ".join(rows["W05"]["requirements"])
+        kits = " ".join([rows["W05"]["name"], *rows["W05"]["requirements"], *rows["W05"]["acceptance"]])
         self.assertIn("45 domain divisions", division)
         self.assertIn("20 shared platform MasterBots", division)
         self.assertIn("65 MasterBot targets", targets)

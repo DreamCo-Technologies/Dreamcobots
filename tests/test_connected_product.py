@@ -52,7 +52,7 @@ class ConnectedProductTest(unittest.TestCase):
         self.assertIn('uses: ./.github/workflows/deploy-buddy-pages.yml',wrapper)
         for command in ['npm ci','build_buddy_public_site.py --check','test:actions-page','test:buddy-open-core','test:expert-mode','actions/jekyll-build-pages@','rsync -a website/ public_site/','path: public_site']:
             self.assertIn(command,primary)
-        self.assertIn("if: github.ref == 'refs/heads/main'",primary)
+        self.assertIn("if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'",primary)
         self.assertIn('group: dreamco-github-pages-${{ github.ref }}',primary)
 
 if __name__=='__main__':unittest.main()

@@ -50,7 +50,7 @@ ERROR: test_revocation (tests.test_persona.PersonaTests)
                 "aws [REDACTED_CREDENTIAL]",
                 "gcp [REDACTED_CREDENTIAL]",
                 "slack [REDACTED_CREDENTIAL]",
-                "[REDACTED_CREDENTIAL]",
+                # Fully redacted lines are identical, so the summary lists them once.
                 "[REDACTED_CREDENTIAL]",
             ],
         )

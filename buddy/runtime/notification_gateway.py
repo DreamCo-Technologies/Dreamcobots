@@ -60,14 +60,17 @@ class NotificationGateway:
         if approval_record is None:
             return {"status": "awaiting_approval", "sent": False, "channel": channel}
         inputs_hash = _sha256_json({"objective": "notification_send", "inputs": inputs})
-        self.approval_gate.verify_and_consume(
-            approval_record,
-            principal_id=self.principal_id,
-            capability_id="dreamco.notification_send",
-            inputs_hash=inputs_hash,
-            commit_sha=self.commit_sha,
-            required_scope="external:notification_send",
-        )
+        try:
+            self.approval_gate.verify_and_consume(
+                approval_record,
+                principal_id=self.principal_id,
+                capability_id="dreamco.notification_send",
+                inputs_hash=inputs_hash,
+                commit_sha=self.commit_sha,
+                required_scope="external:notification_send",
+            )
+        except PermissionError as exc:
+            raise NotificationBlocked("notification_approval_rejected") from exc
         result = adapter.send(recipient, message, safe_metadata)
         if not isinstance(result, Mapping) or result.get("accepted") is not True:
             raise NotificationBlocked("notification_delivery_not_confirmed")

@@ -11,7 +11,7 @@ class ExpertCycleTest(unittest.TestCase):
         self.assertFalse(report["deleted"])
         daily = cycle()
         self.assertFalse(daily["green"])
-        self.assertEqual(daily["train"]["status"], "planned")
+        self.assertEqual(daily["train"]["status"], "blocked_requires_explicit_zero_cost_authorization")
         self.assertGreater(daily["bootcamp"]["courses"], 50)
 
 

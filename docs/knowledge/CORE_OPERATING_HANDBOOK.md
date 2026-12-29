@@ -24,7 +24,7 @@
 
 # DreamCo Empire OS - Bot Registry
 
-**Start here:** [Buddy Engineering Index for ChatGPT, Google, and developers](BUDDY_ENGINEERING_INDEX.md) · [Documentation index](docs/README.md) · [Daily distillation and Bootcamp operating model](docs/BUDDY_DAILY_RUN_OPERATING_MODEL.md) · [Owner guide: what exists and what needs setup](docs/REPOSITORY_OWNER_GUIDE.md) · [Public issue catalog](docs/ISSUE_CATALOG.md) · [Repository map](docs/REPOSITORY_OWNER_GUIDE.md)
+**Start here:** [Buddy Engineering Index for ChatGPT, Google, and developers](../../BUDDY_ENGINEERING_INDEX.md) · [Documentation index](../README.md) · [Daily distillation and Bootcamp operating model](../BUDDY_DAILY_RUN_OPERATING_MODEL.md) · [Owner guide: what exists and what needs setup](../REPOSITORY_OWNER_GUIDE.md) · [Public issue catalog](../ISSUE_CATALOG.md) · [Repository map](../REPOSITORY_OWNER_GUIDE.md)
 
 [![Bots](https://img.shields.io/badge/bots-live%20registry-blue)](App_bots/)
 [![Divisions](https://img.shields.io/badge/divisions-dynamic-purple)](App_bots/)
@@ -34,45 +34,45 @@ DreamCo is a governed AI workbench with a changing specialist and division inven
 
 ## Documentation Library — all files by category
 
-- [Open the searchable Documentation Library](website/documentation-library.html) — every tracked Markdown file, grouped by repository category, with direct links to the original files.
-- [Complete Markdown Category Index](docs/MARKDOWN_CATEGORY_INDEX.md) — repository-side index of all document paths.
-- [Documentation index](docs/README.md) — canonical start-here guide, governance rules, and documentation tooling.
+- [Open the searchable Documentation Library](../../website/documentation-library.html) — every tracked Markdown file, grouped by repository category, with direct links to the original files.
+- [Complete Markdown Category Index](../MARKDOWN_CATEGORY_INDEX.md) — repository-side index of all document paths.
+- [Documentation index](../README.md) — canonical start-here guide, governance rules, and documentation tooling.
 
 ## Capability Workbench and verified boundaries
 
-- [Capability workbench](website/capability-workbench.html) — browse repository evidence, bot routes, guided build tools, and permission-gated capabilities. This is a static public interface, not proof of universal live execution.
-- [Model benchmark lab](website/models.html) — model comparisons require reproducible benchmark evidence; provider catalogs do not establish trained model weights.
-- [App connections](website/connections.html) — signup and documentation links are not authenticated live adapters; external writes require scoped authorization and exact-action approval.
-- [Bot prospectus](website/bots.html) — profile and sandbox contracts are distinct from production integrations.
-- [Buddy training](website/professional-bootcamp.html) — curriculum and generated evidence are distinct from actual weight-training jobs.
+- [Capability workbench](../../website/capability-workbench.html) — browse repository evidence, bot routes, guided build tools, and permission-gated capabilities. This is a static public interface, not proof of universal live execution.
+- [Model benchmark lab](../../website/models.html) — model comparisons require reproducible benchmark evidence; provider catalogs do not establish trained model weights.
+- [App connections](../../website/connections.html) — signup and documentation links are not authenticated live adapters; external writes require scoped authorization and exact-action approval.
+- [Bot prospectus](../../website/bots.html) — profile and sandbox contracts are distinct from production integrations.
+- [Buddy training](../../website/professional-bootcamp.html) — curriculum and generated evidence are distinct from actual weight-training jobs.
 
 ## Capability Workbench and Evidence Status
 
-[Capability workbench](website/capability-workbench.html) shows repository-backed navigation and capability controls. GitHub Pages is a static interface; a visible control or bot profile is not evidence of external execution. Check runtime adapters, explicit permissions, benchmark evidence, and backend availability before describing an action as live. Training and personal fine-tuning require consent, reviewed datasets, provider credentials, cost limits, and independent evaluation. Unsupported tasks must use a guided handoff rather than silently executing.\n\n## Buddy on GitHub Pages
+[Capability workbench](../../website/capability-workbench.html) shows repository-backed navigation and capability controls. GitHub Pages is a static interface; a visible control or bot profile is not evidence of external execution. Check runtime adapters, explicit permissions, benchmark evidence, and backend availability before describing an action as live. Training and personal fine-tuning require consent, reviewed datasets, provider credentials, cost limits, and independent evaluation. Unsupported tasks must use a guided handoff rather than silently executing.\n\n## Buddy on GitHub Pages
 
 Original Buddy chrome plus the desks from the latest Grok chat. Static HTML. No API keys. Hugging Face public cards work. Grok teacher stays on the hosted app.
 
-- [Original Buddy chat](website/buddy.html)
-- [Buddy Bootcamp](website/own-bootcamp.html) — our curriculum; [FreeCodeCamp complete learning path, owner setup steps and video-summary standard](docs/FREECODECAMP_COMPLETE_BUDDY_LEARNING_PATH.md); [HF packages](website/hf-bootcamp.html), [step wrappers](website/bootcamp-wrappers.html); [DreamCo Model Foundry roadmap](buddy/bootcamp/sources/DREAMCO_MODEL_FOUNDRY_ROADMAP.md); [first-party training data license template](licenses/DREAMCO-FIRST-PARTY-TRAINING-DATA-LICENSE-TEMPLATE.md)
-- [Model picker](website/models.html) — plus [Open Model Lab](website/open-model-lab.html) and [Pretrained Model Store](website/pretrained-model-store.html) — catalog foundation, hardware estimator, and rights/evaluation gates
-- [Living AI & Technology Radar](website/technology-radar.html) — current discoveries across AI models, vibe coding, coding agents, remote work, and home-business tools
-- [Markdown → Code Gap Audit](website/markdown-gap-audit.html) — maps all tracked Markdown requirements to code, tests, workflows, and missing paths
-- [Category Systems](website/category-systems.html) — source-derived taxonomy systems and evidence states
-- [Packages](website/hf-bootcamp.html) — plus [Marketplace](website/marketplace.html)
-- [Bot fleet](website/bots.html) — plus [Divisions](website/divisions.html)
-- [Gates](website/autonomy.html) — plus [Test Center](website/test-center.html)
-- [This chat → Pages](website/chat-sync.html)
-- [Hub OS](website/hub.html) — study datasets, license first
-- [7-day Hugging Face week](website/learn-hf.html)
-- [Learn methods](website/learn.html)
-- [Tasks](website/work.html) — watch or screen-off; a closed laptop is not a worker
-- [Buddy OS](website/os.html)
-- [Complete a goal](website/goals.html)
-- [Sources](website/sources.html)
-- [Devices](website/devices.html) — pairing only
-- [Recovery](website/recover.html)
-- [Build readiness](website/build.html)
-- [Actions health](website/actions.html)
+- [Original Buddy chat](../../website/buddy.html)
+- [Buddy Bootcamp](../../website/own-bootcamp.html) — our curriculum; [FreeCodeCamp complete learning path, owner setup steps and video-summary standard](../FREECODECAMP_COMPLETE_BUDDY_LEARNING_PATH.md); [HF packages](../../website/hf-bootcamp.html), [step wrappers](../../website/bootcamp-wrappers.html); [DreamCo Model Foundry roadmap](../../buddy/bootcamp/sources/DREAMCO_MODEL_FOUNDRY_ROADMAP.md); [first-party training data license template](../../licenses/DREAMCO-FIRST-PARTY-TRAINING-DATA-LICENSE-TEMPLATE.md)
+- [Model picker](../../website/models.html) — plus [Open Model Lab](../../website/open-model-lab.html) and [Pretrained Model Store](../../website/pretrained-model-store.html) — catalog foundation, hardware estimator, and rights/evaluation gates
+- [Living AI & Technology Radar](../../website/technology-radar.html) — current discoveries across AI models, vibe coding, coding agents, remote work, and home-business tools
+- [Markdown → Code Gap Audit](../../website/markdown-gap-audit.html) — maps all tracked Markdown requirements to code, tests, workflows, and missing paths
+- [Category Systems](../../website/category-systems.html) — source-derived taxonomy systems and evidence states
+- [Packages](../../website/hf-bootcamp.html) — plus [Marketplace](../../website/marketplace.html)
+- [Bot fleet](../../website/bots.html) — plus [Divisions](../../website/divisions.html)
+- [Gates](../../website/autonomy.html) — plus [Test Center](../../website/test-center.html)
+- [This chat → Pages](../../website/chat-sync.html)
+- [Hub OS](../../website/hub.html) — study datasets, license first
+- [7-day Hugging Face week](../../website/learn-hf.html)
+- [Learn methods](../../website/learn.html)
+- [Tasks](../../website/work.html) — watch or screen-off; a closed laptop is not a worker
+- [Buddy OS](../../website/os.html)
+- [Complete a goal](../../website/goals.html)
+- [Sources](../../website/sources.html)
+- [Devices](../../website/devices.html) — pairing only
+- [Recovery](../../website/recover.html)
+- [Build readiness](../../website/build.html)
+- [Actions health](../../website/actions.html)
 
 
 ## 🗂️ Directory Structure
@@ -121,7 +121,7 @@ Dreamcobots/
 
 ## 🧠 Buddy Bot - Governed Task Router
 
-Buddy Bot ([profile](bots/buddy-bot.md)) provides one interface for the repository fleet:
+Buddy Bot ([profile](../../bots/buddy-bot.md)) provides one interface for the repository fleet:
 - Routes requests across all currently cataloged specialist profiles
 - Shows repository-controlled capability certification evidence
 - Defaults to free local planning and supports optional approved provider routing
@@ -192,7 +192,7 @@ All bots are accessible via the Empire OS REST API:
 
 # Start here
 
-[What the repository has and what needs setup](docs/REPOSITORY_OWNER_GUIDE.md) · [All website pages](https://dreamco-technologies.github.io/Dreamcobots/repository-guide.html)
+[What the repository has and what needs setup](../REPOSITORY_OWNER_GUIDE.md) · [All website pages](https://dreamco-technologies.github.io/Dreamcobots/repository-guide.html)
 
 **Buddy is the easy way to use this GitHub project.**
 
@@ -200,10 +200,10 @@ You can talk in normal words. Buddy translates.
 
 ## Go next
 
-1. [Easy words](buddy/easy_github/WORDS.md) — issue, pull request, CI → ticket, change request, robot check
-2. [Say this](buddy/easy_github/SAY_THIS.md) — copy-paste sentences
-3. [Map](buddy/easy_github/MAP.md) — rooms of the house
-4. [Easy GitHub tool](buddy/easy_github/buddy_easy_github.py)
+1. [Easy words](../../buddy/easy_github/WORDS.md) — issue, pull request, CI → ticket, change request, robot check
+2. [Say this](../../buddy/easy_github/SAY_THIS.md) — copy-paste sentences
+3. [Map](../../buddy/easy_github/MAP.md) — rooms of the house
+4. [Easy GitHub tool](../../buddy/easy_github/buddy_easy_github.py)
 
 ```bash
 python3 buddy/easy_github/buddy_easy_github.py say "what's broken"
@@ -221,7 +221,7 @@ DreamCo is a large helper-bot project. There is a long official list of speciali
 - Reasoning techniques + learning strategies catalogs
 - This Easy GitHub layer
 
-Details: [reports/GROK_CHAT_SESSION_SNAPSHOT.md](reports/GROK_CHAT_SESSION_SNAPSHOT.md)
+Details: [reports/GROK_CHAT_SESSION_SNAPSHOT.md](../../reports/GROK_CHAT_SESSION_SNAPSHOT.md)
 
 ---
 
@@ -363,7 +363,7 @@ For CI/debugging tasks, use the repository custom agent `.github/agents/buddy-de
 
 ## Read these first
 
-- Repository status, testing and sandbox lifecycle: [docs/REPOSITORY_STATUS_AND_TESTING_GUIDE.md](docs/REPOSITORY_STATUS_AND_TESTING_GUIDE.md)
+- Repository status, testing and sandbox lifecycle: [docs/REPOSITORY_STATUS_AND_TESTING_GUIDE.md](../REPOSITORY_STATUS_AND_TESTING_GUIDE.md)
 
 1. Next-chat handoff and exact continuation order: BUDDY_NEXT_CHAT_HANDOFF.md
 2. This engineering index: BUDDY_ENGINEERING_INDEX.md

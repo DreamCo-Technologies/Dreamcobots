@@ -28,7 +28,7 @@ class UniversalBotLearningFoundryTests(unittest.TestCase):
   self.assertTrue(all(len(x["resources"])==100 for x in division_manifests))
   self.assertEqual({x["source_kind"] for x in manifests},{"canonical_fleet","legacy_original_bot_or_system","commercial_business_microbot"})
   business=[x for x in manifests if x["source_kind"]=="commercial_business_microbot"]
-  legacy_systems=[x for x in manifests if x["source_kind"]=="legacy_original_bot_or_system" and x["bot_id"].startswith("legacy-original-bots-systems-")]
+  legacy_systems=[x for x in manifests if x["source_kind"]=="legacy_original_bot_or_system" and x["bot_id"].startswith("LEGACY_original-bots-systems-")]
   self.assertTrue(all(x["model"]["target_parameters"]==18500000 for x in business))
   self.assertEqual(len(legacy_systems),12)
   self.assertTrue(all(x["model"]["target_parameters"]==45000000 for x in legacy_systems))
