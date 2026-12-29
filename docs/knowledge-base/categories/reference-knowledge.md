@@ -164,7 +164,7 @@ Reference material, source notes, historical context, and general knowledge docu
 - [`docs/dreamco-lite/DREAMCO_LITE_MVP.md`](../../dreamco-lite/DREAMCO_LITE_MVP.md) — `reference-document`; lifecycle intent: `reference`; 3814 bytes
 - [`docs/dreamco-lite/PROOF_MODE.md`](../../dreamco-lite/PROOF_MODE.md) — `reference-document`; lifecycle intent: `reference`; 2939 bytes
 - [`docs/dreamco-lite/UPGRADE_LADDER.md`](../../dreamco-lite/UPGRADE_LADDER.md) — `reference-document`; lifecycle intent: `reference`; 5015 bytes
-- [`docs/hf/HF_PIN_MATRIX.md`](../../hf/HF_PIN_MATRIX.md) — `reference-document`; lifecycle intent: `reference`; 2433 bytes
+- [`docs/hf/HF_PIN_MATRIX.md`](../../hf/HF_PIN_MATRIX.md) — `reference-document`; lifecycle intent: `reference`; 2420 bytes
 - [`docs/index.md`](../../index.md) — `reference-document`; lifecycle intent: `reference`; 3766 bytes
 - [`docs/institute/BUDDY_RESOURCE_INTAKE.md`](../../institute/BUDDY_RESOURCE_INTAKE.md) — `research-note`; lifecycle intent: `reference`; 3681 bytes
 - [`docs/knowledge/CORE_OPERATING_HANDBOOK.md`](../../knowledge/CORE_OPERATING_HANDBOOK.md) — `guide`; lifecycle intent: `reference`; 45134 bytes
