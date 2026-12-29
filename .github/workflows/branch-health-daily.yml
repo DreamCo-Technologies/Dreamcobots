@@ -61,6 +61,7 @@ jobs:
           path: |
             reports/branch-health-daily.json
             reports/branch-health-daily.md
+            reports/pr-work-preservation-audit.json
             website/data/branch-health.json
           if-no-files-found: warn
           retention-days: 30
