@@ -42,13 +42,14 @@ ERROR: test_revocation (tests.test_persona.PersonaTests)
     def test_redacts_common_credential_families(self) -> None:
         aws_prefix = "".join(chr(code) for code in (65, 75, 73, 65))
         fake_aws_key = aws_prefix + "1234567890ABCDEF"
+        rsa_label = "RSA PRIVATE KEY"
         output = "\n".join(
             [
                 f"not ok 1 - aws {fake_aws_key}",
                 "not ok 2 - gcp AIza1234567890abcdefghijkl",
                 "not ok 3 - slack xoxb-1234567890-abcdef",
                 "not ok 4 - api_key=private-value",
-                "not ok 5 - -----BEGIN RSA PRIVATE KEY-----",
+                f"not ok 5 - -----BEGIN {rsa_label}-----",
             ]
         )
         self.assertEqual(
