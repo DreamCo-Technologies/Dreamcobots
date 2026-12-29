@@ -79,7 +79,7 @@ def fixture(root, cap=1, types=None):
         path = root / f"silent-{idx}.wav"
         with wave.open(str(path), "wb") as w:
             w.setparams((2 if idx == 0 else 1, 3, 48000, 0, "NONE", "NONE"))
-            w.writeframes(bytes(w.getnchannels() * 3 * 4800))
+            w.writeframes(bytes(w.getnchannels() * 3 * (48000 if cap == 84 else 4800)))
         sha = digest(path.read_bytes())
         rights = {
             "asset_id": f"fixture{idx}",

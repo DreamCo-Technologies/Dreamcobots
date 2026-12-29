@@ -305,6 +305,35 @@
       "not": {
         "pattern": "[\\r\\n]"
       }
+    },
+    "model_analysis": {
+      "type": "object",
+      "properties": {
+        "modality": {
+          "enum": [
+            "voice",
+            "audio",
+            "image",
+            "video"
+          ]
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "maxLength": 64
+        },
+        "model_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "maxLength": 64
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "modality",
+        "source_sha256",
+        "model_sha256"
+      ]
     }
   },
   "required": [

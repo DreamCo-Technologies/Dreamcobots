@@ -272,6 +272,11 @@ def package(job, proofs, vault, report):
         raise ValueError("aligned stems required")
     if i in (81, 142) and stats[0]["channels"] != 2:
         raise ValueError("one reviewed stereo master required")
+    if i in (84, 85, 86, 87):
+        from .music_quality import measure
+
+        for stat, blob in zip(stats, files.values(), strict=True):
+            stat.update(measure(blob, i, job["master_spec"]["target_lufs"]))
     report["data"] = stats
     if OUTPUTS[i] == "PCM_REPORT":
         return encode(report), "json"
@@ -323,5 +328,8 @@ class BuddyMusicEngine:
             con.execute(
                 "INSERT INTO jobs VALUES(?,?,?)",
                 ("music:" + rid, encode(receipt).decode(), output),
+            )
+            self.vault.ledger.save_sheet(
+                con, job, split_sheet(job), receipt["chain_of_title_receipt_sha256"]
             )
         return receipt, output

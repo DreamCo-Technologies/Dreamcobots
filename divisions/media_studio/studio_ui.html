@@ -41,6 +41,14 @@ button{cursor:pointer;background:#99edcf;color:#112a25;border:none;font-weight:6
 <label>Action signature in hex<input id="signature" autocomplete="off" placeholder="Not needed for export"></label>
 <button id="submit">Submit signed offer</button></section>
 <section><h2>04 &nbsp; Result &amp; receipt</h2><div id="downloads"></div><pre id="result" aria-live="polite">Ready for review.</pre></section>
+<section><h2>05 &nbsp; Royalty simulation</h2>
+<p>Practice with the saved split sheet. No money moves. The producer starts a hold, every payee approves, then the producer releases simulated credits.</p>
+<label>Release ID<input id="release" placeholder="demo01"></label>
+<label>Ledger action<select id="ledgerAction"><option value="status">View statement</option><option value="hold">Start simulated hold</option><option value="approve">Approve my share</option><option value="dispute">Dispute and freeze</option><option value="release">Release simulated credits</option><option value="cancel">Cancel hold</option></select></label>
+<button class="alt" id="simulate">Run simulation step</button></section>
+<section><h2>06 &nbsp; Local model analysis</h2>
+<p>Requires a signed analysis scope. A dry run checks source access without loading weights. Results appear in section 04.</p>
+<div class="row"><button class="alt" id="dry">Dry run</button><button id="infer">Analyze locally</button></div></section>
 </div></div></main>
 <script>
 const $=id=>document.getElementById(id), val=id=>$(id).value
@@ -79,7 +87,7 @@ async function send(url,data,file=false){
  const token=val('token')
  const r=await fetch(url,{method:'POST',headers:{'Content-Type':file?'application/octet-stream':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:file?data:JSON.stringify(data)})
  const result=await r.json()
- if(result.receipt){
+ if(result.receipt && !result.analysis){
  const receipt=result.receipt,id=receipt.release_id||receipt.job_id
  const bytes=result.zip_base64?Uint8Array.from(atob(result.zip_base64),c=>c.charCodeAt(0)):result.output
  const hash=await crypto.subtle.digest('SHA-256',typeof bytes==='string'?new TextEncoder().encode(bytes):bytes)
@@ -111,6 +119,16 @@ $('submit').onclick=task(async()=>{
  }
  await send('/api/v1/consent/grants'+(action==='revoke'?'/'+encodeURIComponent(grant_id)+'/revoke':''),{job,grant_id,action,signature:val('signature')})
  $('signature').value=''
+})
+$('simulate').onclick=task(async()=>{
+ const rid=val('release').trim()
+ if(!/^[a-zA-Z0-9_-]{6,80}$/.test(rid))throw Error('Enter a valid release ID.')
+ await send('/api/v1/music/escrow/'+rid+'/'+val('ledgerAction'),{})
+ $('result').scrollIntoView({block:'center'})
+})
+for(const [id,operation] of [['dry','dry-run'],['infer','analyze']])$(id).onclick=task(async()=>{
+ await send('/api/v1/models/'+operation,manifest())
+ $('result').scrollIntoView({block:'center'})
 })
 load('music').catch(e=>$('result').textContent=e.message)
 </script></body></html>

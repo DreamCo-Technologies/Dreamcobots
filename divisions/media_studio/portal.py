@@ -18,11 +18,12 @@ from jsonschema import ValidationError
 from .capability_registry import build_capability_catalog
 from .consent_vault import BuddyConsentVault, challenge, digest, grants_for, validate
 from .hollywood_engine import FORMATS, BuddyHollywoodEngine
+from .ledger_store import LedgerConflict, LedgerStore
 from .music_capability_registry import OUTPUTS, build_music_capability_catalog
 from .music_engine import BuddyMusicEngine, split_sheet, validate_music
 
 
-def create_app(home=None):
+def create_app(home=None, *, dsn=None):
     root = Path(home or os.environ["BUDDY_STUDIO_HOME"])
     if not root.is_absolute() or root.stat().st_mode & 0o077:
         raise ValueError("use absolute private directory with mode 0700")
@@ -30,6 +31,10 @@ def create_app(home=None):
     app.add_middleware(
         TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"]
     )
+    ledger = LedgerStore(root / "studio.db", dsn)
+    app.state.ledger = ledger
+    account_file = root / "verified.json"
+    file_mode = account_file.is_file()
     hollywood = build_capability_catalog()
     music = build_music_capability_catalog()
     bearer = HTTPBearer()
@@ -37,9 +42,11 @@ def create_app(home=None):
     token_dependency = Depends(bearer)
 
     def auth(token=token_dependency):
-        if not (root / "verified.json").is_file():
+        if file_mode != account_file.is_file():
             raise HTTPException(403)
-        accounts = json.loads((root / "verified.json").read_text())
+        accounts = (
+            json.loads(account_file.read_text()) if file_mode else ledger.accounts()
+        )
         keys = {k: bytes.fromhex(v["public_key"]) for k, v in accounts.items()}
         matches = [
             k
@@ -89,23 +96,54 @@ def create_app(home=None):
             raise HTTPException(409) from err
         return {"pending_review": sha}
 
+    def open_vault(keys, review):
+        reviewed = {}
+        if review:
+            reviewed = json.loads((root / "reviewed.json").read_text())
+        return BuddyConsentVault(
+            root / "studio.db", keys, reviewed, root / "consent.json", ledger=ledger
+        )
+
+    @app.post("/api/v1/music/escrow/{rid}/{action}")
+    def simulate(rid: str, action: str, user=user_dependency):
+        actor, keys = user
+        try:
+            vault = open_vault(keys, action in ("hold", "approve", "release"))
+            return ledger.simulate(vault, rid, actor, action)
+        except (PermissionError, FileNotFoundError) as exc:
+            raise HTTPException(403, "Release unavailable or rights blocked") from exc
+        except (LedgerConflict, sqlite3.IntegrityError) as exc:
+            raise HTTPException(
+                409, "Invalid simulation transition or missing approvals"
+            ) from exc
+
+    @app.post("/api/v1/models/{operation}")
+    def models(operation: str, body: dict, user=user_dependency):
+        from .model_adapters import analyze
+
+        if operation not in ("analyze", "dry-run"):
+            raise HTTPException(404)
+        actor, keys = user
+        try:
+            return analyze(
+                open_vault(keys, True), body, actor, dry_run=operation == "dry-run"
+            )
+        except PermissionError as exc:
+            raise HTTPException(403, "Unapproved analysis or missing consent") from exc
+        except (FileNotFoundError, ImportError) as exc:
+            raise HTTPException(
+                503, "Local model, review or dependency unavailable"
+            ) from exc
+        except (ValidationError, ValueError, KeyError, TypeError, OSError) as exc:
+            raise HTTPException(422, "Invalid analysis input or model") from exc
+
     @app.post("/studio/{action}")
     def run(action: str, body: dict, user=user_dependency):
         actor, keys = user
         try:
             job = body["job"]
             validate(job)
-            if not (root / "reviewed.json").exists() and action == "execute":
-                raise HTTPException(403)
-            reviewed = {}
-            if action == "execute":
-                reviewed = json.loads((root / "reviewed.json").read_text())
-            vault = BuddyConsentVault(
-                root / "studio.db",
-                keys,
-                reviewed,
-                root / "consent.json",
-            )
+            vault = open_vault(keys, action == "execute")
             if action == "execute":
                 if "release_id" in job:
                     receipt, data = BuddyMusicEngine(vault).produce_master_release(
@@ -134,11 +172,11 @@ def create_app(home=None):
             }
         except FileNotFoundError as err:
             raise HTTPException(422, "Reviewed input or schema missing") from err
-        except NotImplementedError as err:
+        except (NotImplementedError, ImportError) as err:
             raise HTTPException(501, "Export unavailable") from err
         except PermissionError as err:
             raise HTTPException(403, "Approval or file rights blocked") from err
-        except sqlite3.IntegrityError as err:
+        except (sqlite3.IntegrityError, LedgerConflict) as err:
             raise HTTPException(409, "Duplicate job") from err
         except (ValidationError, ValueError, TypeError, KeyError, StopIteration) as err:
             raise HTTPException(422, "Invalid job or approval") from err
@@ -181,11 +219,7 @@ def create_app(home=None):
             or not re.fullmatch("[0-9a-f]{64}", key)
         ):
             raise HTTPException(422)
-        with sqlite3.connect(root / "enrollment.db") as con:
-            con.execute(
-                "CREATE TABLE IF NOT EXISTS pending(account TEXT,key TEXT,PRIMARY KEY(account,key))"
-            )
-            con.execute("INSERT OR IGNORE INTO pending VALUES(?,?)", (account, key))
+        ledger.request_account(account, key)
         return {"account_id": account, "status": "pending_identity_review"}
 
     @app.post("/api/v1/consent/grants")

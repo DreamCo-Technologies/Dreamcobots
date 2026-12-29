@@ -189,13 +189,13 @@ The catalog describes 200 goals for artists, producers, publishers, labels, sync
 
 83. **Stem sample alignment report** — _Private export · PCM REPORT_
 
-84. **Integrated loudness measurement** — _Planned_
+84. **Integrated loudness measurement** — _Private export · PCM REPORT_
 
-85. **True peak detection** — _Planned_
+85. **True peak detection** — _Private export · PCM REPORT_
 
-86. **Phase correlation meter** — _Planned_
+86. **Phase correlation meter** — _Private export · PCM REPORT_
 
-87. **Mono compatibility check** — _Planned_
+87. **Mono compatibility check** — _Private export · PCM REPORT_
 
 88. **Bus routing templates** — _Planned_
 

@@ -227,3 +227,25 @@ def test_cannot_omit_declared_source_from_signed_review(tmp_path):
     approve(j, k, v)
     with pytest.raises(PermissionError, match="clearance"):
         BuddyMusicEngine(v).produce_master_release(j, producer="label")
+
+
+def test_music_quality_measurements():
+    import wave
+
+    import numpy as np
+
+    from divisions.media_studio.music_quality import measure
+
+    stream = io.BytesIO()
+    # Fixed-seed broadband test noise with opposite channel polarity.
+    left = np.random.default_rng(34).integers(-5000, 5000, size=48000, dtype=np.int16)
+    with wave.open(stream, "wb") as w:
+        w.setparams((2, 2, 48000, 0, "NONE", "NONE"))
+        w.writeframes(np.column_stack((left, -left)).astype("<i2").tobytes())
+    data = stream.getvalue()
+    loud = measure(data, 84, -16)
+    assert -20 < loud["integrated_lufs"] < -10
+    assert loud["difference_lu"] == pytest.approx(loud["integrated_lufs"] + 16)
+    assert -18 < measure(data, 85, -16)["estimated_peak_dbtp"] < -2
+    assert measure(data, 86, -16)["correlation"] == pytest.approx(-1)
+    assert measure(data, 87, -16)["total_cancellation"]

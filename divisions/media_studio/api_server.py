@@ -12,7 +12,7 @@ def create_media_studio_app(evidence_root=None):
         or os.environ.get("BUDDY_STUDIO_HOME", Path.home() / ".buddy-studio")
     ).absolute()
     root.mkdir(mode=0o700, parents=True, exist_ok=True)
-    return create_app(root)
+    return create_app(root, dsn=os.environ.get("BUDDY_STUDIO_DSN"))
 
 
 app = create_media_studio_app()

@@ -2,8 +2,6 @@
 
 import hashlib
 import json
-import sqlite3
-from contextlib import closing, contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -13,6 +11,8 @@ from jsonschema import Draft202012Validator, FormatChecker
 
 from buddy.media.consent import ConsentRegistry, sha256_file
 from buddy.media.sellability_gate import decide
+
+from .ledger_store import LedgerStore
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA = json.loads(
@@ -86,25 +86,15 @@ def challenge(job, grant_id, action):
 class BuddyConsentVault:
     """Supply current verified account keys and reviewed asset metadata outside the job."""
 
-    def __init__(self, db, accounts, assets, registry):
+    def __init__(self, db, accounts, assets, registry, *, ledger=None):
         self.db = db
         self.accounts = accounts
         self.assets = assets
         self.registry = ConsentRegistry(registry)
-        with self.transaction() as con:
-            ddl = """
-            CREATE TABLE IF NOT EXISTS events(
-              grant_id TEXT, action TEXT, contract TEXT, signature TEXT, recorded TEXT,
-              PRIMARY KEY(grant_id,action));
-            CREATE TABLE IF NOT EXISTS jobs(job_id TEXT PRIMARY KEY, receipt TEXT, artifact BLOB);
-            """
-            con.executescript(ddl)
+        self.ledger = ledger or LedgerStore(db)
 
-    @contextmanager
     def transaction(self):
-        with closing(sqlite3.connect(self.db)) as con, con:
-            con.execute("BEGIN IMMEDIATE")
-            yield con
+        return self.ledger.transaction()
 
     def _verify(self, job, g, action, sig):
         talent = g["talent_account_id"]

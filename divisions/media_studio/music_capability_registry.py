@@ -236,6 +236,7 @@ OUTPUTS = {
     81: "WAV_STEREO_MASTER",
     82: "PCM_REPORT",
     83: "PCM_REPORT",
+    **{i: "PCM_REPORT" for i in (84, 85, 86, 87)},
     102: "PCM_REPORT",
     122: "PCM_REPORT",
     142: "DDEX_ERN_43_PACKAGE",

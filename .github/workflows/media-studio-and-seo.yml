@@ -23,6 +23,18 @@ jobs:
   verify-media-studio:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: studio
+          POSTGRES_PASSWORD: ci-${{ github.run_id }}
+          POSTGRES_DB: studio
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U studio"
+          --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v6
         with:
@@ -32,7 +44,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: git rev-parse HEAD
-      - run: python -m pip install -r divisions/media_studio/requirements.txt
+      - run: python -m pip install -r divisions/media_studio/requirements-ci.txt
       - run: python -m compileall -q divisions/media_studio scripts/build_seo_site.py
       - name: Verify both studios and the shared API
         run: >-
@@ -42,6 +54,12 @@ jobs:
           tests/test_hollywood_seo_nav.py
           tests/test_music_studio.py
           tests/test_media_studio_api.py
+          tests/test_studio_ledger_escrow.py
+          tests/test_studio_model_adapters.py
+      - name: Verify persistence on an isolated PostgreSQL database
+        env:
+          STUDIO_TEST_DSN: postgresql://studio:ci-${{ github.run_id }}@127.0.0.1:${{ job.services.postgres.ports[5432] }}/studio
+        run: python -m pytest -q tests/test_studio_ledger_escrow.py::test_persistent_studio_ledger
       - name: Verify the public catalog and sitemap match the source
         run: |
           python scripts/build_seo_site.py --check
