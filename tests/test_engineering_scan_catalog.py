@@ -1,13 +1,18 @@
 from __future__ import annotations
 
+import json
 import tempfile
 import unittest
 from pathlib import Path
+
 from tools.build_engineering_scan_catalog import (
+    OUTPUT_PATH,
+    PUBLIC_OUTPUT_PATH,
     ROOT,
     build_snapshot,
     extract_run_steps,
     safe_source,
+    write_outputs,
 )
 
 
@@ -59,6 +64,15 @@ class EngineeringScanCatalogTests(unittest.TestCase):
                     safe_source(root, "linked.txt")
             finally:
                 outside.unlink(missing_ok=True)
+
+    def test_write_outputs_publishes_pages_catalog_mirror(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            result = build_snapshot(ROOT, generated_at="2026-12-17T00:00:00+00:00")
+            write_outputs(root, result)
+            canonical = json.loads((root / OUTPUT_PATH).read_text(encoding="utf-8"))
+            public = json.loads((root / PUBLIC_OUTPUT_PATH).read_text(encoding="utf-8"))
+            self.assertEqual(public, canonical)
 
     def test_run_step_extraction_reads_only_literal_names(self):
         with tempfile.TemporaryDirectory() as tmp:

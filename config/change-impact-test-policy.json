@@ -1785,6 +1785,24 @@
         "tests/buddy-expert-mode-page.test.mjs",
         "tests/lead-engine-storage-contract.test.mjs"
       ]
+    },
+    {
+      "sources": [
+        ".github/workflows/dependabot-auto-merge.yml"
+      ],
+      "tests": [
+        "tests/test_dependabot_auto_merge_policy.py"
+      ]
+    },
+    {
+      "sources": [
+        "shared/universal-verification-diagnostics.ts",
+        "tools/run_universal_verification.ts"
+      ],
+      "tests": [
+        "tests/universal-verification-policy.test.ts"
+      ],
+      "reason": "Keep CI failure diagnostics visible while redacting credentials from logs and artifacts."
     }
   ],
   "evidence_rules": {
