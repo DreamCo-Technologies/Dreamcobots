@@ -1,18 +1,18 @@
 from __future__ import annotations
 
 import json
-from datetime import date
 import tempfile
 import unittest
+from datetime import date
 from pathlib import Path
 
+from buddy.learning.course_track_registry import _rows, load_course_lessons
 from buddy.learning.universal_library_registry import (
     library_coverage_report,
     record_library_knowledge_gap,
     search_internal_library_knowledge,
     validate_library_guide_document,
 )
-from buddy.learning.course_track_registry import _rows, load_course_lessons
 
 
 class UniversalLibraryRegistryTests(unittest.TestCase):
@@ -154,6 +154,8 @@ class UniversalLibraryRegistryTests(unittest.TestCase):
         self.assertEqual(len(candidates), 531)
         self.assertTrue(all(row["rights_mode"] == "metadata_discovery_only_no_download_no_execution" for row in candidates))
         self.assertTrue(all("Candidate discovery alone is not mastery" in row["assessment"] for row in candidates))
+        self.assertTrue(all(row["content_status"] == "metadata_only" for row in candidates))
+        self.assertTrue(all(row["training_eligibility"] == "not_authorized" for row in candidates))
 
     def test_seed_candidate_match_is_not_misrepresented_as_a_study_guide(self):
         root = Path(__file__).resolve().parents[1]

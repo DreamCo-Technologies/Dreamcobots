@@ -9,12 +9,18 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from functools import lru_cache
+from collections.abc import Iterable
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
-from typing import Iterable, Any
+from typing import Any
 
-from buddy.learning.study_resource_scheduler import Capability, Resource, choose_next, study_plan
+from buddy.learning.study_resource_scheduler import (
+    Capability,
+    Resource,
+    choose_next,
+    study_plan,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 REGISTRY_PATH = ROOT / "config/buddy-course-track-registry.json"
@@ -62,7 +68,7 @@ def _read(path: Path) -> dict:
 
 
 def _stable_id(track_id: str, lesson_id: str) -> int:
-    digest = hashlib.sha256(f"{track_id}:{lesson_id}".encode("utf-8")).digest()
+    digest = hashlib.sha256(f"{track_id}:{lesson_id}".encode()).digest()
     return (int.from_bytes(digest[:8], "big") & 0x7FFFFFFFFFFFFFFF) or 1
 
 
@@ -246,6 +252,9 @@ def _rows(track: dict, data: dict, root: Path = ROOT, *, include_blueprint: bool
                     "source_url": "",  # Internal DreamCo lesson; provenance stays in the seed catalog.
                     "learner_visible": True,
                     "rights_mode": "metadata_discovery_only_no_download_no_execution",
+                    "content_status": "metadata_only",
+                    "review_status": "review_required",
+                    "training_eligibility": "not_authorized",
                 })
         return rows
     if parser == "benchmark_guides":

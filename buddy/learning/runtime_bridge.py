@@ -6,21 +6,30 @@ data must live outside public Pages and the repository.
 """
 from __future__ import annotations
 
-from dataclasses import asdict
-from functools import lru_cache
 import json
 import os
 import re
 import sqlite3
+from dataclasses import asdict
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
+from buddy.learning.course_track_registry import (
+    CourseLesson,
+    load_course_lessons,
+    resources_for_division,
+    resources_for_masterbot,
+)
+from buddy.learning.evidence_acquisition import (
+    Capability,
+    CapabilityRegistry,
+    LearningEvent,
+    LearningLedger,
+    benchmark_gate,
+)
 from buddy.learning.library_knowledge_router import route_library_question
 from buddy.learning.universal_library_registry import library_coverage_report
-from buddy.learning.course_track_registry import load_course_lessons, resources_for_division, resources_for_masterbot
-from buddy.learning.evidence_acquisition import (
-    Capability, CapabilityRegistry, LearningEvent, LearningLedger, benchmark_gate,
-)
 from dreamco_platform.automation.task_runner import BuddyTaskRunner
 
 
@@ -29,6 +38,7 @@ def _course_is_study_ready(lesson: CourseLesson) -> bool:
     return (
         lesson.content_status == "authored"
         and lesson.review_status == "approved"
+        and lesson.rights_mode != "metadata_discovery_only_no_download_no_execution"
         and lesson.training_eligibility in {"internal_sandbox_practice_only", "approved_for_training"}
         and lesson.learner_visible
         and not lesson.source_url
@@ -274,7 +284,7 @@ class BuddyLearningBridge:
         if not isinstance(limit, int) or isinstance(limit, bool) or limit < 1 or limit > 100:
             raise ValueError("limit must be an integer between 1 and 100")
         if not isinstance(query, str):
-            raise ValueError("query must be a string")
+            raise TypeError("query must be a string")
         if division:
             resources_for_division(division)
             owner = {"division": division}
@@ -477,7 +487,7 @@ class BuddyLearningBridge:
                            candidates: list[dict[str, Any]]) -> dict[str, Any]:
         """Evidence-only ranking; no provider calls and no invented measurements."""
         if not isinstance(candidates, list):
-            raise ValueError("candidate list required")
+            raise TypeError("candidate list required")
         eligible = []
         for item in candidates:
             if not all(k in item for k in ("model", "baseline", "candidate", "holdout")):
