@@ -130,6 +130,8 @@ def scan_file(root: Path, relative: str, allowlist: list[dict[str, str]]) -> lis
         # HTML's standard lowercase placeholder="..." input attribute is UI
         # hint text, not an unfinished-code marker.
         scan_line = re.sub(r"\bplaceholder\s*=", "input_hint=", line)
+        # Likewise the Tailwind variant that styles such hints, e.g. "placeholder:text-muted".
+        scan_line = re.sub(r"\bplaceholder:(?=[a-z]+-)", "input_hint:", scan_line)
         for pattern, code, severity in HIGH_PATTERNS:
             # Python string templates are data, not executable raises. Real
             # NotImplementedError raises are detected structurally via the AST.
