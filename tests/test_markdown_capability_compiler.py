@@ -62,12 +62,14 @@ class CompilerTests(unittest.TestCase):
             registry = {"canonical_count": 65, "divisions": [{"id":i, "name":f"Lane{i}"} for i in range(1,66)]}
             (root / "config/masterbot-65-registry.json").write_text(json.dumps(registry), encoding="utf-8")
             (root / "docs/spec.md").write_text("```dreamco-capability-json\n" + json.dumps(sample(ownerDivision="Lane1")) + "\n```", encoding="utf-8")
+            (root / "docs/example.md").write_text("```dreamco-capability-json\n" + json.dumps({"example": True, "capabilityId": "example.not.compiled"}) + "\n```", encoding="utf-8")
             import subprocess
             subprocess.run(["git", "init", "-q"], cwd=root, check=True)
             subprocess.run(["git", "add", "."], cwd=root, check=True)
             result = compile_repository(root)
             self.assertEqual(result["valid_specifications"], 1)
             self.assertEqual(result["candidate_ready"], 1)
+            self.assertEqual(result["example_blocks_ignored"], 1)
             self.assertFalse(result["execution_performed"])
 
 if __name__ == "__main__":
