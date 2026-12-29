@@ -204,7 +204,7 @@ class TestScorecard(unittest.TestCase):
         self.assertEqual(report["mastered_count"], 0)
         self.assertIn(
             'href="data/model-benchmark-scorecard.json"',
-            (root / "website/benchmark-tracker.html").read_text(),
+            (root / "website/buddy-capability-evidence.html").read_text(),
         )
         workflow = (root / ".github/workflows/benchmark-tracker.yml").read_text()
         self.assertIn(

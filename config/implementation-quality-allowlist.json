@@ -4,6 +4,16 @@
   "purpose": "Reviewed, path-scoped exceptions for static placeholder signals. Every exception requires a human-readable reason.",
   "entries": [
     {
+      "pattern": "website/nav.js",
+      "line": "211",
+      "reason": "nav-placeholder is the id of the page element that the finished navigation replaces, not unfinished code."
+    },
+    {
+      "pattern": "website/nav.js",
+      "line": "212",
+      "reason": "The variable holds the page element that the finished navigation replaces, not unfinished code."
+    },
+    {
       "pattern": "tools/implementation_quality_gate.py",
       "reason": "Literal NotImplementedError signature in the scanner's detection table; it is a pattern, not an unfinished implementation."
     },

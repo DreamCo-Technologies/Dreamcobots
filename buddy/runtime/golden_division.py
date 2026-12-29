@@ -8,6 +8,7 @@ import json
 import os
 import threading
 import uuid
+from collections.abc import Callable, Mapping
 from copy import deepcopy
 from datetime import UTC, datetime
 from pathlib import Path
@@ -103,10 +104,24 @@ def verify_receipt(
     return receipt.get("signature_status") == "UNSIGNED" and signature is None
 
 
-class GoldenDivisionEngine:
-    """Baseline runtime: health checks work; domain work remains explicitly unimplemented."""
+DomainHandler = Callable[[dict[str, Any]], dict[str, Any]]
 
-    def __init__(self, division_dir: Path):
+
+class DomainHandlerNotRegistered(LookupError):
+    """No domain handler is registered for the requested action."""
+
+
+class GoldenDivisionEngine:
+    """Runs health checks and dispatches domain actions to registered handlers."""
+
+    def __init__(
+        self,
+        division_dir: Path,
+        handlers: Mapping[str, DomainHandler] | None = None,
+    ):
+        self._handlers: dict[str, DomainHandler] = {}
+        for action, handler in (handlers or {}).items():
+            self.register_handler(action, handler)
         self.division_dir = Path(division_dir).resolve()
         self.manifest = self._load_json(
             self.division_dir / ".dreamco" / "capability.json"
@@ -148,9 +163,26 @@ class GoldenDivisionEngine:
         return str(self.manifest["division_id"])
 
     def execute_domain_logic(self, payload: dict[str, Any]) -> dict[str, Any]:
-        raise NotImplementedError(
-            "Domain implementation has not been registered for this division"
-        )
+        action = payload.get("action")
+        handler = self._handlers.get(action) if isinstance(action, str) else None
+        if handler is None:
+            raise DomainHandlerNotRegistered(
+                f"no domain handler is registered for action {action!r}"
+            )
+        # A handler gets its own copy, so it cannot alter the receipted input.
+        return handler(deepcopy(payload))
+
+    def register_handler(self, action: str, handler: DomainHandler) -> None:
+        """Register the implementation of one domain action, exactly once."""
+        if not isinstance(action, str) or not action.strip():
+            raise ValueError("action must be a non-empty string")
+        if action == "health_check":
+            raise ValueError("health_check is reserved for the shared runtime")
+        if not callable(handler):
+            raise TypeError("handler must be callable")
+        if action in self._handlers:
+            raise ValueError(f"a handler is already registered for {action!r}")
+        self._handlers[action] = handler
 
     def run(
         self,
@@ -216,7 +248,7 @@ class GoldenDivisionEngine:
                 output["domain_capabilities_verified"] = False
                 output["evidence_scope"] = "domain_execution_not_verified"
                 canonical_json(output)
-            except NotImplementedError:
+            except (DomainHandlerNotRegistered, NotImplementedError):
                 status = "NOT_IMPLEMENTED"
                 error_code = "DOMAIN_HANDLER_NOT_REGISTERED"
                 output = {
