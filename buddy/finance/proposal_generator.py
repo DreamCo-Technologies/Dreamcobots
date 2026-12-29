@@ -187,7 +187,8 @@ def _milestones(items: Any, price: Decimal) -> list[dict[str, Any]]:
     for index, item in enumerate(items):
         if not isinstance(item, dict):
             # ValueError is the documented contract; routes map it to 422.
-            raise ValueError(f"payment_milestones[{index}] must be an object")  # noqa: TRY004
+            message = f"payment_milestones[{index}] must be an object"
+            raise ValueError(message)  # noqa: TRY004
         for key in ("name", "due_condition", "amount_usd"):
             if not _present(item.get(key)):
                 raise ValueError(f"payment_milestones[{index}].{key} is required")
