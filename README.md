@@ -12,6 +12,14 @@ See [Buddy Global Intelligence Hub](docs/BUDDY_GLOBAL_INTELLIGENCE_HUB.md) for t
 
 DreamCo is a governed AI workbench with a changing specialist and division inventory. Current totals are derived from the canonical registries and audits; no badge, list, or historical count is a permanent ceiling. Buddy routes requests, prepares testable task packets, and pauses before external writes, publishing, outreach, account changes, or spending.
 
+## Repository traceability on GitHub Pages
+
+- [Goals, milestones, latest available audit findings, and pull-request status](website/goals-build-status.html)
+- [Machine-readable audit report and run history](https://github.com/DreamCo-Technologies/Dreamcobots/tree/repository-health-results/reports)
+- [Goal and milestone registry](config/repository-goals.json)
+
+The scheduled repository health audit publishes timestamped, revision-linked reports when the workflow completes. Missing or stale reports are unavailable, not evidence of readiness. Static inventory does not prove runtime behavior or model learning; those require service-specific evidence.
+
 ## Seven-volume Knowledge Library
 
 - [Seven-volume documentation hub](docs/volumes/README.md) — architecture, Buddy/runtime, training, data science, governance, product/revenue, and historical evidence. Each volume contains source mapping, duplicate/conflict handling, and provenance. Original records remain in place.
