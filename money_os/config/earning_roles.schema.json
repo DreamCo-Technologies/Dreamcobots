@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DreamCo Earning Role Catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "catalog_version",
+    "purpose",
+    "roles",
+    "global_rules"
+  ],
+  "properties": {
+    "catalog_version": {
+      "type": "string"
+    },
+    "purpose": {
+      "type": "string"
+    },
+    "roles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "role_id",
+          "title",
+          "category",
+          "earning_model",
+          "autonomy_class",
+          "requires_human_approval",
+          "rights_or_consent_sensitive",
+          "capability_refs",
+          "live_opportunity_required",
+          "availability_status",
+          "revenue_status"
+        ],
+        "properties": {
+          "role_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "category": {
+            "enum": [
+              "services",
+              "gigs",
+              "digital_products",
+              "commerce",
+              "creator_economy",
+              "asset_business",
+              "non_dilutive_funding",
+              "employment",
+              "capital_research"
+            ]
+          },
+          "earning_model": {
+            "type": "string",
+            "minLength": 1
+          },
+          "autonomy_class": {
+            "enum": [
+              "apply_support_only",
+              "supervised_service_delivery",
+              "user_approved_publishing",
+              "research_only"
+            ]
+          },
+          "requires_human_approval": {
+            "type": "boolean"
+          },
+          "rights_or_consent_sensitive": {
+            "type": "boolean"
+          },
+          "capability_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "live_opportunity_required": {
+            "const": true
+          },
+          "availability_status": {
+            "const": "catalogued_not_a_live_opening"
+          },
+          "revenue_status": {
+            "const": "not_realized"
+          }
+        }
+      }
+    },
+    "global_rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "no_guaranteed_income",
+        "live_job_requires_current_employer_source",
+        "commission_requires_verified_settled_payment",
+        "affiliate_disclosure_required",
+        "human_approval_required_for_outreach_publishing_spending_contracts_and_payouts",
+        "regulated_or_high_risk_roles_require_jurisdiction_review",
+        "creator_rights_and_likeness_consent_required"
+      ],
+      "properties": {
+        "no_guaranteed_income": {
+          "const": true
+        },
+        "live_job_requires_current_employer_source": {
+          "const": true
+        },
+        "commission_requires_verified_settled_payment": {
+          "const": true
+        },
+        "affiliate_disclosure_required": {
+          "const": true
+        },
+        "human_approval_required_for_outreach_publishing_spending_contracts_and_payouts": {
+          "const": true
+        },
+        "regulated_or_high_risk_roles_require_jurisdiction_review": {
+          "const": true
+        },
+        "creator_rights_and_likeness_consent_required": {
+          "const": true
+        }
+      }
+    }
+  }
+}

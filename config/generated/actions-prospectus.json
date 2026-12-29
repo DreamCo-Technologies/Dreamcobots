@@ -13,7 +13,7 @@
     "runtime_unknown_workflows": 334,
     "possible_duplicate_groups": 5,
     "possible_duplicate_workflows": 14,
-    "workflows_with_benchmark_commands": 82,
+    "workflows_with_benchmark_commands": 83,
     "goal_counts": {
       "Buddy automation": 82,
       "benchmarks": 27,
@@ -37,7 +37,7 @@
       "security",
       "verification"
     ],
-    "benchmarked_workflows": 82
+    "benchmarked_workflows": 83
   },
   "controls": [
     {
@@ -8207,6 +8207,7 @@
       "goal": "evidence data",
       "purpose": "Keep generated registries and dashboards current",
       "what_happens": [
+        "Validate per-source machine-readable requirements and retrieval",
         "Regenerate Markdown knowledge-base catalog and indexes",
         "Upload regenerated Markdown knowledge-base snapshot for review",
         "Validate governed Markdown knowledge base",
@@ -8217,7 +8218,9 @@
         "Verify registered successful Actions evidence",
         "Regenerate both Markdown status snapshots",
         "Verify all tracked Markdown files are catalogued",
-        "Validate generated catalog JSON"
+        "Validate generated catalog JSON",
+        "Regenerate and preserve Markdown audit history",
+        "Commit refreshed review-branch snapshots and dispatch verification"
       ],
       "outputs": [
         "GitHub Actions run log",
@@ -8238,12 +8241,12 @@
       "runtime_status": "unknown_until_run_evidence_loaded",
       "errors": [],
       "warnings": [],
-      "runner_jobs": 1,
+      "runner_jobs": 2,
       "controls": {
         "permissions_declared": true,
         "concurrency_declared": true,
-        "job_timeouts_declared": 1,
-        "runner_jobs": 1,
+        "job_timeouts_declared": 2,
+        "runner_jobs": 2,
         "artifacts_declared": true
       },
       "upgrades": [
@@ -9505,7 +9508,8 @@
       "purpose": "Operate DreamCo Institute as a bounded DreamCo repository workflow",
       "what_happens": [
         "Validate registrar and academic credit rules",
-        "Validate static catalog synchronization"
+        "Validate static catalog synchronization",
+        "Validate personalized program synchronization"
       ],
       "outputs": [
         "GitHub Actions run log"
@@ -10749,6 +10753,7 @@
       "benchmark_commands": [],
       "triggers": [
         "manual",
+        "pull request",
         "schedule"
       ],
       "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/evidence-gate.yml",
@@ -13525,13 +13530,21 @@
       "goal": "verification",
       "purpose": "Catch regressions before release",
       "what_happens": [
-        "Runs deterministic checks or tests and fails when required evidence does not pass."
+        "Test evidence-gated opportunity engine",
+        "Test zero-trap free-resource verification",
+        "Test travel quote and package gates",
+        "Test paid-role and hustle taxonomy",
+        "Test integrated Python bridge trust boundaries"
       ],
       "outputs": [
         "GitHub Actions run log"
       ],
-      "benchmark_commands": [],
+      "benchmark_commands": [
+        "npm run check",
+        "npm run test:sales-processing"
+      ],
       "triggers": [
+        "manual",
         "push",
         "pull request"
       ],
@@ -13540,18 +13553,19 @@
       "runtime_status": "unknown_until_run_evidence_loaded",
       "errors": [],
       "warnings": [],
-      "runner_jobs": 1,
+      "runner_jobs": 2,
       "controls": {
         "permissions_declared": false,
         "concurrency_declared": false,
         "job_timeouts_declared": 0,
-        "runner_jobs": 1,
+        "runner_jobs": 2,
         "artifacts_declared": false
       },
       "upgrades": [
         "Publish machine-readable evidence for every run.",
         "Keep external writes behind explicit authorization and bounded policy.",
-        "Preserve failures and regressions instead of converting unknown states into passes."
+        "Preserve failures and regressions instead of converting unknown states into passes.",
+        "upgrade recommendation: actions/setup-python@v6 -> v7"
       ],
       "possible_duplicate": false,
       "duplicate_candidate_group": null,

@@ -1,6 +1,6 @@
-import xml.etree.ElementTree as ElementTree
-from zipfile import ZipFile
 from io import BytesIO
+from xml.etree import ElementTree
+from zipfile import ZipFile
 
 from buddy.advisory.document_builder import (
     BuddyDocumentBuilder,
@@ -58,7 +58,6 @@ def test_docx_renderer_removes_invalid_xml_control_characters():
     assert b"\x00" not in document
 
 
-
 def test_mutual_nda_is_distinct_from_unilateral_nda():
     facts = {
         "party_a": "Company A",
@@ -87,3 +86,18 @@ def test_docx_renderer_removes_xml_10_forbidden_noncharacters():
     assert b"Valid text" in document
     assert b"\xef\xbf\xbe" not in document
     assert b"\xef\xbf\xbf" not in document
+
+
+def test_every_document_type_builds_a_complete_unsigned_draft():
+    builder = BuddyDocumentBuilder()
+    for kind, fields in BuddyDocumentBuilder.DOCUMENT_FIELDS.items():
+        facts = {field: f"value for {field}" for field in fields}
+        result = builder.build(kind, facts)
+        assert result["status"] == "draft_ready_for_human_review", kind
+        assert all(value in result["markdown"] for value in facts.values()), kind
+        assert "No document has been signed" in result["markdown"], kind
+        assert result["external_action_performed"] is False, kind
+        for field in fields:
+            blocked = builder.build(kind, {**facts, field: " "})
+            assert blocked["missing_fields"] == [field], kind
+            assert blocked["markdown"] is None, kind

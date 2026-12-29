@@ -114,12 +114,12 @@ Reference material, source notes, historical context, and general knowledge docu
 - [`docs/ISOLATED_CAPABILITY_EXECUTION.md`](../../ISOLATED_CAPABILITY_EXECUTION.md) — `reference-document`; lifecycle intent: `reference`; 3692 bytes
 - [`docs/ISSUE_CATALOG.md`](../../ISSUE_CATALOG.md) — `reference-document`; lifecycle intent: `reference`; 2914 bytes
 - [`docs/ISSUE_ROOT_CAUSE_AUDIT_2026-12.md`](../../ISSUE_ROOT_CAUSE_AUDIT_2026-12.md) — `report-or-audit`; lifecycle intent: `reference`; 11126 bytes
-- [`docs/KNOWLEDGE_DISCOVERY_STANDARD.md`](../../KNOWLEDGE_DISCOVERY_STANDARD.md) — `specification`; lifecycle intent: `govern`; 3978 bytes
+- [`docs/KNOWLEDGE_DISCOVERY_STANDARD.md`](../../KNOWLEDGE_DISCOVERY_STANDARD.md) — `specification`; lifecycle intent: `govern`; 6424 bytes
 - [`docs/LANGUAGE_ARENA_REFERENCE_KERNELS.md`](../../LANGUAGE_ARENA_REFERENCE_KERNELS.md) — `reference-document`; lifecycle intent: `reference`; 2503 bytes
 - [`docs/LOCAL_BACKEND.md`](../../LOCAL_BACKEND.md) — `reference-document`; lifecycle intent: `reference`; 593 bytes
 - [`docs/MARKDOWN_CATEGORY_INDEX.md`](../../MARKDOWN_CATEGORY_INDEX.md) — `reference-document`; lifecycle intent: `reference`; 238405 bytes
 - [`docs/MARKDOWN_DOCUMENTATION_CATALOG.md`](../../MARKDOWN_DOCUMENTATION_CATALOG.md) — `reference-document`; lifecycle intent: `reference`; 244944 bytes
-- [`docs/MARKDOWN_TO_CAPABILITY_COMPILER.md`](../../MARKDOWN_TO_CAPABILITY_COMPILER.md) — `reference-document`; lifecycle intent: `reference`; 3255 bytes
+- [`docs/MARKDOWN_TO_CAPABILITY_COMPILER.md`](../../MARKDOWN_TO_CAPABILITY_COMPILER.md) — `reference-document`; lifecycle intent: `reference`; 3479 bytes
 - [`docs/MARKDOWN_TO_CODE_TRACEABILITY_INVENTORY.md`](../../MARKDOWN_TO_CODE_TRACEABILITY_INVENTORY.md) — `reference-document`; lifecycle intent: `reference`; 20263 bytes
 - [`docs/MASTERBOT_45_DOMAIN_CROSSWALK.md`](../../MASTERBOT_45_DOMAIN_CROSSWALK.md) — `reference-document`; lifecycle intent: `reference`; 2637 bytes
 - [`docs/MASTERBOT_DIVISION_BRIDGE.md`](../../MASTERBOT_DIVISION_BRIDGE.md) — `reference-document`; lifecycle intent: `reference`; 3087 bytes
@@ -164,10 +164,10 @@ Reference material, source notes, historical context, and general knowledge docu
 - [`docs/dreamco-lite/DREAMCO_LITE_MVP.md`](../../dreamco-lite/DREAMCO_LITE_MVP.md) — `reference-document`; lifecycle intent: `reference`; 3814 bytes
 - [`docs/dreamco-lite/PROOF_MODE.md`](../../dreamco-lite/PROOF_MODE.md) — `reference-document`; lifecycle intent: `reference`; 2939 bytes
 - [`docs/dreamco-lite/UPGRADE_LADDER.md`](../../dreamco-lite/UPGRADE_LADDER.md) — `reference-document`; lifecycle intent: `reference`; 5015 bytes
-- [`docs/hf/HF_PIN_MATRIX.md`](../../hf/HF_PIN_MATRIX.md) — `reference-document`; lifecycle intent: `reference`; 2433 bytes
+- [`docs/hf/HF_PIN_MATRIX.md`](../../hf/HF_PIN_MATRIX.md) — `reference-document`; lifecycle intent: `reference`; 2420 bytes
 - [`docs/index.md`](../../index.md) — `reference-document`; lifecycle intent: `reference`; 3766 bytes
 - [`docs/institute/BUDDY_RESOURCE_INTAKE.md`](../../institute/BUDDY_RESOURCE_INTAKE.md) — `research-note`; lifecycle intent: `reference`; 3681 bytes
-- [`docs/knowledge/CORE_OPERATING_HANDBOOK.md`](../../knowledge/CORE_OPERATING_HANDBOOK.md) — `guide`; lifecycle intent: `reference`; 45134 bytes
+- [`docs/knowledge/CORE_OPERATING_HANDBOOK.md`](../../knowledge/CORE_OPERATING_HANDBOOK.md) — `guide`; lifecycle intent: `reference`; 45153 bytes
 - [`docs/knowledge/README.md`](../../knowledge/README.md) — `readme`; lifecycle intent: `reference`; 3126 bytes
 - [`docs/learning/BUDDY_ADAPTIVE_SPACED_REPETITION.md`](../../learning/BUDDY_ADAPTIVE_SPACED_REPETITION.md) — `reference-document`; lifecycle intent: `reference`; 4256 bytes
 - [`docs/local-command-center.md`](../../local-command-center.md) — `reference-document`; lifecycle intent: `reference`; 1014 bytes

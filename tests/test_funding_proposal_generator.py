@@ -160,7 +160,6 @@ def test_govcon_sow_includes_solicitation_and_contract_vehicle():
     assert "Contract vehicle supplied by buyer" in result["markdown"]
 
 
-
 def test_proposal_amounts_are_bounded_and_decimal_overflow_is_rejected():
     facts = {
         "organization_name": "Example Org",
@@ -187,3 +186,36 @@ def test_proposal_amounts_are_bounded_and_decimal_overflow_is_rejected():
     }
     with pytest.raises(ValueError, match="at most 1 trillion USD"):
         BuddyProposalGenerator().generate("grant", facts)
+
+
+def test_grant_budget_table_lists_every_line_and_the_total():
+    items = [("Training", 9000), ("Materials", 1000)]
+    facts = {
+        field: f"Applicant-supplied {field}"
+        for field in (
+            "organization_name",
+            "applicant_type",
+            "jurisdiction",
+            "program_name",
+            "project_title",
+            "problem_statement",
+            "target_population",
+            "evaluation_method",
+            "timeline",
+            "sustainability",
+        )
+    }
+    facts.update(
+        activities=["Deliver workshops"],
+        outcomes=["Train learners"],
+        evidence_refs=["file:approved-project-budget"],
+        requested_amount_usd=10000,
+        budget_items=[
+            {"line_item": name, "amount_usd": amount, "justification": f"{name} quote"}
+            for name, amount in items
+        ],
+    )
+    markdown = BuddyProposalGenerator().generate("grant", facts)["markdown"]
+    assert "| Training | USD 9,000.00 | Training quote |" in markdown
+    assert "| Materials | USD 1,000.00 | Materials quote |" in markdown
+    assert "| **Total requested** | **USD 10,000.00** |" in markdown

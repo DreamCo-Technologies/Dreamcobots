@@ -23,7 +23,7 @@ Business operations, revenue, pricing, finance, payments, contracts, and marketp
 - [`docs/product/DREAMCO_MODEL_STUDIO_AND_MARKETPLACE.md`](../../product/DREAMCO_MODEL_STUDIO_AND_MARKETPLACE.md) — `reference-document`; lifecycle intent: `build`; 21768 bytes
 - [`docs/volumes/06-PRODUCT-REVENUE.md`](../../volumes/06-PRODUCT-REVENUE.md) — `guide`; lifecycle intent: `build`; 9278 bytes
 - [`money/BUDDY_HUSTLE_ENGINE.md`](../../../money/BUDDY_HUSTLE_ENGINE.md) — `reference-document`; lifecycle intent: `build`; 3406 bytes
-- [`money_os/README.md`](../../../money_os/README.md) — `readme`; lifecycle intent: `build`; 1644 bytes
+- [`money_os/README.md`](../../../money_os/README.md) — `readme`; lifecycle intent: `build`; 6699 bytes
 - [`money_os/docs/bot-definition-of-done.md`](../../../money_os/docs/bot-definition-of-done.md) — `reference-document`; lifecycle intent: `build`; 1097 bytes
 - [`money_os/docs/conversation-requirements.md`](../../../money_os/docs/conversation-requirements.md) — `reference-document`; lifecycle intent: `build`; 1562 bytes
 - [`money_os/docs/launch.md`](../../../money_os/docs/launch.md) — `reference-document`; lifecycle intent: `build`; 1889 bytes

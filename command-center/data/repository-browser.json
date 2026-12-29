@@ -254,6 +254,10 @@
     },
     {
       "description": "Supporting repository files",
+      "id": "services"
+    },
+    {
+      "description": "Supporting repository files",
       "id": "settings"
     },
     {
@@ -2946,6 +2950,12 @@
       "area": "(root)",
       "kind": "supporting",
       "path": "BUDDY_NEXT_CHAT_HANDOFF.md",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "CLAUDE.md",
       "protected": false
     },
     {
@@ -12395,6 +12405,12 @@
     {
       "area": "buddy",
       "kind": "orchestration",
+      "path": "buddy/easy_github/skills_04.json",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
       "path": "buddy/easy_github/skills_part1.json",
       "protected": false
     },
@@ -12822,6 +12838,12 @@
       "area": "buddy",
       "kind": "orchestration",
       "path": "buddy/knowledge/capability_library.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/knowledge/markdown_requirements.py",
       "protected": false
     },
     {
@@ -19505,6 +19527,12 @@
     {
       "area": "config",
       "kind": "configuration",
+      "path": "config/generated/file-prospectus/services.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
       "path": "config/generated/file-prospectus/settings.json",
       "protected": false
     },
@@ -20448,12 +20476,6 @@
       "area": "config",
       "kind": "configuration",
       "path": "config/schemas/masterbot-package-manifest.schema.json",
-      "protected": false
-    },
-    {
-      "area": "config",
-      "kind": "configuration",
-      "path": "config/security/gitleaks-reviewed-findings.json",
       "protected": false
     },
     {
@@ -21917,6 +21939,12 @@
     {
       "area": "docs",
       "kind": "documentation",
+      "path": "docs/AI_HELPER_PACKAGES.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
       "path": "docs/AI_RESEARCH_OBSERVATORY.md",
       "protected": false
     },
@@ -22859,6 +22887,12 @@
     {
       "area": "docs",
       "kind": "documentation",
+      "path": "docs/BUDDY_REPOSITORY_CARE_PLAYBOOK.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
       "path": "docs/BUDDY_REPOSITORY_REPAIR_DATASETS_BENCHMARKS_AND_DISTILLATION.md",
       "protected": false
     },
@@ -23160,6 +23194,12 @@
       "area": "docs",
       "kind": "documentation",
       "path": "docs/COMMUNITY_DATA_SHARING_AND_DEVICE_UPDATES.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/COMPETITOR_COMPARISON.md",
       "protected": false
     },
     {
@@ -24125,6 +24165,12 @@
     {
       "area": "docs",
       "kind": "documentation",
+      "path": "docs/PROJECT_FINISH_PLAN.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
       "path": "docs/PROPOSED_65_LANE_CURRICULUM_GENERATOR.md",
       "protected": false
     },
@@ -24468,6 +24514,12 @@
       "area": "docs",
       "kind": "documentation",
       "path": "docs/VIBE_CODING_ENGINE.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/VOICE_AND_IMAGE_STATUS.md",
       "protected": false
     },
     {
@@ -25176,12 +25228,6 @@
       "area": "docs",
       "kind": "documentation",
       "path": "docs/engineering/FALSE_READINESS_AUDIT.md",
-      "protected": false
-    },
-    {
-      "area": "docs",
-      "kind": "documentation",
-      "path": "docs/engineering/GITLEAKS_REVIEW_GATE.md",
       "protected": false
     },
     {
@@ -26577,6 +26623,12 @@
       "protected": false
     },
     {
+      "area": "huggingface",
+      "kind": "supporting",
+      "path": "huggingface/dreamco-router/skills_04.json",
+      "protected": false
+    },
+    {
       "area": "(root)",
       "kind": "supporting",
       "path": "index.html",
@@ -27725,6 +27777,12 @@
     {
       "area": "migrations",
       "kind": "supporting",
+      "path": "migrations/20261217_sales_action_reconciliation_exceptions.sql",
+      "protected": false
+    },
+    {
+      "area": "migrations",
+      "kind": "supporting",
       "path": "migrations/20261226_buddy_semantic_cache_pgvector.sql",
       "protected": false
     },
@@ -27791,6 +27849,24 @@
     {
       "area": "money_os",
       "kind": "domain_runtime",
+      "path": "money_os/backend/src/opportunity-bridge.js",
+      "protected": false
+    },
+    {
+      "area": "money_os",
+      "kind": "domain_runtime",
+      "path": "money_os/backend/src/opportunity-economics.js",
+      "protected": false
+    },
+    {
+      "area": "money_os",
+      "kind": "domain_runtime",
+      "path": "money_os/backend/src/opportunity-engine.js",
+      "protected": false
+    },
+    {
+      "area": "money_os",
+      "kind": "domain_runtime",
       "path": "money_os/backend/src/payment-reconciliation.js",
       "protected": false
     },
@@ -27809,13 +27885,79 @@
     {
       "area": "money_os",
       "kind": "domain_runtime",
+      "path": "money_os/backend/src/travel-duffel.js",
+      "protected": false
+    },
+    {
+      "area": "money_os",
+      "kind": "domain_runtime",
+      "path": "money_os/backend/test/opportunity-bridge.test.js",
+      "protected": false
+    },
+    {
+      "area": "money_os",
+      "kind": "domain_runtime",
+      "path": "money_os/backend/test/opportunity-economics.test.js",
+      "protected": false
+    },
+    {
+      "area": "money_os",
+      "kind": "domain_runtime",
+      "path": "money_os/backend/test/opportunity-engine.test.js",
+      "protected": false
+    },
+    {
+      "area": "money_os",
+      "kind": "domain_runtime",
+      "path": "money_os/backend/test/payment-reconciliation.test.js",
+      "protected": false
+    },
+    {
+      "area": "money_os",
+      "kind": "domain_runtime",
+      "path": "money_os/backend/test/runner.test.js",
+      "protected": false
+    },
+    {
+      "area": "money_os",
+      "kind": "domain_runtime",
+      "path": "money_os/backend/test/travel-duffel.test.js",
+      "protected": false
+    },
+    {
+      "area": "money_os",
+      "kind": "domain_runtime",
       "path": "money_os/config/bot_registry.json",
       "protected": false
     },
     {
       "area": "money_os",
       "kind": "domain_runtime",
+      "path": "money_os/config/earning_roles.catalog.json",
+      "protected": false
+    },
+    {
+      "area": "money_os",
+      "kind": "domain_runtime",
+      "path": "money_os/config/earning_roles.schema.json",
+      "protected": false
+    },
+    {
+      "area": "money_os",
+      "kind": "domain_runtime",
+      "path": "money_os/config/free_resources.reviewed.json",
+      "protected": false
+    },
+    {
+      "area": "money_os",
+      "kind": "domain_runtime",
       "path": "money_os/config/monetization_matrix.json",
+      "protected": false
+    },
+    {
+      "area": "money_os",
+      "kind": "domain_runtime",
+      "path": "money_os/config/opportunity_sources.runtime.json",
       "protected": false
     },
     {
@@ -27833,7 +27975,25 @@
     {
       "area": "money_os",
       "kind": "domain_runtime",
+      "path": "money_os/dashboard.html",
+      "protected": false
+    },
+    {
+      "area": "money_os",
+      "kind": "domain_runtime",
       "path": "money_os/data/opportunity_sources.json",
+      "protected": false
+    },
+    {
+      "area": "money_os",
+      "kind": "domain_runtime",
+      "path": "money_os/deployment.env.example",
+      "protected": false
+    },
+    {
+      "area": "money_os",
+      "kind": "domain_runtime",
+      "path": "money_os/docs/REVENUE_CAPABILITY_RESEARCH.md",
       "protected": false
     },
     {
@@ -30125,6 +30285,12 @@
     {
       "area": "server",
       "kind": "runtime",
+      "path": "server/money-os-proxy.ts",
+      "protected": false
+    },
+    {
+      "area": "server",
+      "kind": "runtime",
       "path": "server/oauth-login.ts",
       "protected": false
     },
@@ -30258,6 +30424,12 @@
       "area": "server",
       "kind": "runtime",
       "path": "server/repository-test-policy.ts",
+      "protected": false
+    },
+    {
+      "area": "server",
+      "kind": "runtime",
+      "path": "server/route-param.ts",
       "protected": false
     },
     {
@@ -30402,6 +30574,84 @@
       "area": "server",
       "kind": "runtime",
       "path": "server/workforce-engine.ts",
+      "protected": false
+    },
+    {
+      "area": "services",
+      "kind": "supporting",
+      "path": "services/opportunity_engine/README.md",
+      "protected": false
+    },
+    {
+      "area": "services",
+      "kind": "supporting",
+      "path": "services/opportunity_engine/__init__.py",
+      "protected": false
+    },
+    {
+      "area": "services",
+      "kind": "supporting",
+      "path": "services/opportunity_engine/bridge.py",
+      "protected": false
+    },
+    {
+      "area": "services",
+      "kind": "supporting",
+      "path": "services/opportunity_engine/free_resource_scout.py",
+      "protected": false
+    },
+    {
+      "area": "services",
+      "kind": "supporting",
+      "path": "services/opportunity_engine/refresh_free_resources.py",
+      "protected": false
+    },
+    {
+      "area": "services",
+      "kind": "supporting",
+      "path": "services/opportunity_engine/role_matcher.py",
+      "protected": false
+    },
+    {
+      "area": "services",
+      "kind": "supporting",
+      "path": "services/opportunity_engine/schemas/free_resource.schema.json",
+      "protected": false
+    },
+    {
+      "area": "services",
+      "kind": "supporting",
+      "path": "services/opportunity_engine/schemas/opportunity_card.schema.json",
+      "protected": false
+    },
+    {
+      "area": "services",
+      "kind": "supporting",
+      "path": "services/opportunity_engine/schemas/travel_package.schema.json",
+      "protected": false
+    },
+    {
+      "area": "services",
+      "kind": "supporting",
+      "path": "services/opportunity_engine/schemas/travel_quote.schema.json",
+      "protected": false
+    },
+    {
+      "area": "services",
+      "kind": "supporting",
+      "path": "services/opportunity_engine/scorer.py",
+      "protected": false
+    },
+    {
+      "area": "services",
+      "kind": "supporting",
+      "path": "services/opportunity_engine/scout.py",
+      "protected": false
+    },
+    {
+      "area": "services",
+      "kind": "supporting",
+      "path": "services/opportunity_engine/travel.py",
       "protected": false
     },
     {
@@ -35825,6 +36075,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/markdown-requirement-sidecars-page.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/master-directive-nav-buddy-public-site.test.mjs",
       "protected": false
     },
@@ -35891,6 +36147,18 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/money-os-proxy.test.ts",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/money-os-server.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/my-buddy-page.test.mjs",
       "protected": false
     },
@@ -35904,6 +36172,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/oauth-login-policy.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/oauth-verified-email.test.ts",
       "protected": false
     },
     {
@@ -38771,6 +39045,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_dreamco_institute_programs.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_dreamco_institute_registrar.py",
       "protected": false
     },
@@ -38892,6 +39172,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_dreamco_verified_goals_2027.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_earning_roles.py",
       "protected": false
     },
     {
@@ -39120,6 +39406,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_four_domain_evidence_gate.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_free_resource_scout.py",
       "protected": false
     },
     {
@@ -39743,6 +40035,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_markdown_requirement_sidecars.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_markdown_requirements_audit.py",
       "protected": false
     },
@@ -40103,6 +40401,18 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_opportunity_bridge.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_opportunity_engine.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_opportunity_watchtower.py",
       "protected": false
     },
@@ -40320,6 +40630,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_public_fiscal_data_refresh.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_public_library.py",
       "protected": false
     },
     {
@@ -40637,12 +40953,6 @@
     {
       "area": "tests",
       "kind": "verification",
-      "path": "tests/test_review_gitleaks_findings.py",
-      "protected": false
-    },
-    {
-      "area": "tests",
-      "kind": "verification",
       "path": "tests/test_revolutionary_division_runtime.py",
       "protected": false
     },
@@ -40794,6 +41104,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_server_api.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_site_nav.py",
       "protected": false
     },
     {
@@ -40992,6 +41308,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_transformers_runner.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_travel_savings.py",
       "protected": false
     },
     {
@@ -41310,6 +41632,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/voice-command-center.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/webhook-payment-reconciliation.test.ts",
       "protected": false
     },
     {
@@ -42173,6 +42501,12 @@
     {
       "area": "tools",
       "kind": "tooling",
+      "path": "tools/build_dreamco_institute_programs.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
       "path": "tools/build_dreamco_institute_resource_plan.py",
       "protected": false
     },
@@ -42395,6 +42729,12 @@
     {
       "area": "tools",
       "kind": "tooling",
+      "path": "tools/build_markdown_requirement_sidecars.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
       "path": "tools/build_masterbot_division_crosswalk.py",
       "protected": false
     },
@@ -42462,6 +42802,12 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/build_production_readiness_evidence_manifest.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/build_public_library.py",
       "protected": false
     },
     {
@@ -43674,12 +44020,6 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/resumable_test_matrix.py",
-      "protected": false
-    },
-    {
-      "area": "tools",
-      "kind": "tooling",
-      "path": "tools/review_gitleaks_findings.py",
       "protected": false
     },
     {
@@ -46361,6 +46701,12 @@
     {
       "area": "website",
       "kind": "public_ui",
+      "path": "website/data/dreamco-institute-programs.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
       "path": "website/data/dreamco-investigation-profiles.json",
       "protected": false
     },
@@ -47436,6 +47782,12 @@
       "area": "website",
       "kind": "public_ui",
       "path": "website/markdown-gap-audit.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/markdown-requirement-sidecars.js",
       "protected": false
     },
     {
@@ -48905,7 +49257,7 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 8058,
+    "files": 8116,
     "pages": 249,
     "protected_paths": 4
   }

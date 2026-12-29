@@ -1,30 +1,62 @@
 """Tests for the dynamic Markdown-to-implementation gap audit."""
+
 import json
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
-from tools.audit_markdown_implementation_gaps import analyze_document, candidate_external_paths, candidate_paths, candidate_path_templates, render_report, tracked_markdown
+from tools.audit_markdown_implementation_gaps import (
+    analyze_document,
+    build,
+    candidate_external_paths,
+    candidate_path_templates,
+    candidate_paths,
+    render_report,
+    tracked_markdown,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
-POLICY = json.loads((ROOT / "config/buddy/markdown-implementation-gap-policy.json").read_text(encoding="utf-8"))
+POLICY = json.loads(
+    (ROOT / "config/buddy/markdown-implementation-gap-policy.json").read_text(
+        encoding="utf-8"
+    )
+)
+
 
 class MarkdownImplementationGapTests(unittest.TestCase):
     def test_extracts_inline_and_markdown_link_paths(self):
         tick = chr(96)
-        text = "See " + tick + "tools/run.py" + tick + " and [the test](tests/test_run.py)."
+        text = (
+            "See "
+            + tick
+            + "tools/run.py"
+            + tick
+            + " and [the test](tests/test_run.py)."
+        )
         self.assertEqual(candidate_paths(text), {"tools/run.py", "tests/test_run.py"})
 
     def test_ignores_empty_inline_code_and_empty_link_targets(self):
         tick = chr(96)
-        self.assertEqual(candidate_paths("Empty " + tick + tick + " and [blank]()."), set())
+        self.assertEqual(
+            candidate_paths("Empty " + tick + tick + " and [blank]()."), set()
+        )
 
     def test_detects_missing_implementation_references(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             tick = chr(96)
-            row = analyze_document("docs/plan.md", "Buddy must implement this. See " + tick + "server/missing.ts" + tick + ".", POLICY, root)
+            row = analyze_document(
+                "docs/plan.md",
+                "Buddy must implement this. See "
+                + tick
+                + "server/missing.ts"
+                + tick
+                + ".",
+                POLICY,
+                root,
+            )
             self.assertEqual(row["gap_status"], "broken_path_references")
             self.assertEqual(row["missing_paths"], ["server/missing.ts"])
 
@@ -36,18 +68,34 @@ class MarkdownImplementationGapTests(unittest.TestCase):
             (root / "server/app.ts").write_text("export const app = true")
             (root / "tests/app.test.ts").write_text("test('app', () => {})")
             tick = chr(96)
-            text = "Build " + tick + "server/app.ts" + tick + " and verify " + tick + "tests/app.test.ts" + tick + "."
+            text = (
+                "Build "
+                + tick
+                + "server/app.ts"
+                + tick
+                + " and verify "
+                + tick
+                + "tests/app.test.ts"
+                + tick
+                + "."
+            )
             row = analyze_document("docs/plan.md", text, POLICY, root)
-            self.assertEqual(row["gap_status"], "implementation_and_test_paths_referenced_not_verified")
+            self.assertEqual(
+                row["gap_status"],
+                "implementation_and_test_paths_referenced_not_verified",
+            )
             self.assertFalse(row["execution_verified"])
 
     def test_flags_inventory_counts_for_review(self):
-        row = analyze_document("README.md", "We have 1,051 bots across 45 divisions.", POLICY, ROOT)
+        row = analyze_document(
+            "README.md", "We have 1,051 bots across 45 divisions.", POLICY, ROOT
+        )
         self.assertTrue(row["count_claim_review_required"])
         self.assertGreaterEqual(len(row["numeric_inventory_claims"]), 2)
 
-
-    def test_path_templates_and_machine_local_paths_are_not_broken_repo_references(self):
+    def test_path_templates_and_machine_local_paths_are_not_broken_repo_references(
+        self,
+    ):
         text = (
             "See `data/evidence/<asset_id>/<run>.json`, "
             "`benchmarks/america_gov/{sandbox.py,test_sandbox.py,catalog.json}`, "
@@ -56,7 +104,10 @@ class MarkdownImplementationGapTests(unittest.TestCase):
         templates = candidate_path_templates(text)
         external = candidate_external_paths(text)
         self.assertIn("data/evidence/<asset_id>/<run>.json", templates)
-        self.assertIn("benchmarks/america_gov/{sandbox.py,test_sandbox.py,catalog.json}", templates)
+        self.assertIn(
+            "benchmarks/america_gov/{sandbox.py,test_sandbox.py,catalog.json}",
+            templates,
+        )
         self.assertEqual(external, {"/home/box/roadmap/_crons.json"})
         self.assertEqual(candidate_paths(text), set())
         with tempfile.TemporaryDirectory() as temp:
@@ -64,7 +115,6 @@ class MarkdownImplementationGapTests(unittest.TestCase):
             self.assertEqual(row["missing_paths"], [])
             self.assertEqual(set(row["path_templates"]), templates)
             self.assertEqual(set(row["external_paths"]), external)
-
 
     def test_dot_prefixed_github_workflow_paths_remain_repository_paths(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -88,17 +138,21 @@ class MarkdownImplementationGapTests(unittest.TestCase):
             "documents_without_test_references": 0,
             "documents_with_count_claims": 1,
             "numeric_inventory_claim_count": 1,
-            "documents": [{
-                "numeric_inventory_claims": [{"line": 1, "excerpt": "copied excerpt  "}],
-                "path": "docs/example.md",
-                "gap_status": "reference_only",
-                "actionable_claim_lines": 1,
-                "implementation_paths": [],
-                "test_paths": [],
-                "missing_paths": [],
-                "next_action": "Review evidence."
-            }],
-            "truth_boundary": "Reference mapping only."
+            "documents": [
+                {
+                    "numeric_inventory_claims": [
+                        {"line": 1, "excerpt": "copied excerpt  "}
+                    ],
+                    "path": "docs/example.md",
+                    "gap_status": "reference_only",
+                    "actionable_claim_lines": 1,
+                    "implementation_paths": [],
+                    "test_paths": [],
+                    "missing_paths": [],
+                    "next_action": "Review evidence.",
+                }
+            ],
+            "truth_boundary": "Reference mapping only.",
         }
         report = render_report(data)
         self.assertTrue(report.endswith("\n"))
@@ -110,25 +164,87 @@ class MarkdownImplementationGapTests(unittest.TestCase):
             root = Path(temp)
             (root / "config/buddy").mkdir(parents=True)
             (root / "config/buddy/markdown-implementation-gap-policy.json").write_text(
-                json.dumps({
-                    "excluded_path_segments": ["node_modules"],
-                    "excluded_paths": ["docs/excluded.md"],
-                }),
+                json.dumps(
+                    {
+                        "excluded_path_segments": ["node_modules"],
+                        "excluded_paths": ["docs/excluded.md"],
+                    }
+                ),
                 encoding="utf-8",
             )
-            for relative in ("README.md", "docs/page.mdx", "docs/excluded.md", "docs/notes.txt", "node_modules/ignored.mdx"):
+            for relative in (
+                "README.md",
+                "docs/page.mdx",
+                "docs/excluded.md",
+                "docs/notes.txt",
+                "node_modules/ignored.mdx",
+            ):
                 path = root / relative
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text("fixture", encoding="utf-8")
             subprocess.run(["git", "init", "-q"], cwd=root, check=True)
             subprocess.run(["git", "add", "."], cwd=root, check=True)
-            found = {path.relative_to(root).as_posix() for path in tracked_markdown(root)}
+            found = {
+                path.relative_to(root).as_posix() for path in tracked_markdown(root)
+            }
             self.assertEqual(found, {"README.md", "docs/page.mdx"})
+
+    def test_build_embeds_structured_capability_compilation_summary(self):
+        compiler = {
+            "schema": "dreamco.markdown_capability_compilation.v1",
+            "canonical_lane_count": 65,
+            "markdown_documents_scanned": 12,
+            "specifications_found": 3,
+            "valid_specifications": 2,
+            "candidate_ready": 1,
+            "specification_only": 1,
+            "example_blocks_ignored": 1,
+            "errors": [{"source": "docs/bad.md", "error": "invalid JSON"}],
+        }
+        with (
+            patch(
+                "tools.audit_markdown_implementation_gaps.tracked_markdown",
+                return_value=[],
+            ),
+            patch(
+                "tools.audit_markdown_implementation_gaps.compile_repository",
+                return_value=compiler,
+            ),
+        ):
+            data = build(ROOT)
+        summary = data["structured_capability_compilation"]
+        self.assertEqual(summary["canonical_lane_count"], 65)
+        self.assertEqual(summary["valid_specifications"], 2)
+        self.assertEqual(summary["example_blocks_ignored"], 1)
+        self.assertEqual(len(summary["errors"]), 1)
+        self.assertFalse(summary["execution_performed"])
+        self.assertFalse(summary["mastery_claimed"])
+
+    def test_generator_factory_registers_the_shared_markdown_compiler(self):
+        factory = json.loads(
+            (ROOT / "config/dreamco-generator-factory.json").read_text(encoding="utf-8")
+        )
+        entries = [
+            row
+            for row in factory["generator_types"]
+            if row["id"] == "markdown_capability_compiler"
+        ]
+        self.assertEqual(len(entries), 1)
+        self.assertTrue(
+            (ROOT / "buddy/builder/markdown_capability_compiler.py").is_file()
+        )
+        self.assertTrue(
+            any(
+                "explicit dreamco-capability-json" in rule
+                for rule in factory["shared_rules"]
+            )
+        )
 
     def test_no_fixed_document_or_reference_ceiling(self):
         self.assertIsNone(POLICY["fixed_document_ceiling"])
         self.assertIsNone(POLICY["fixed_claim_ceiling"])
         self.assertIsNone(POLICY["fixed_reference_ceiling"])
+
 
 if __name__ == "__main__":
     unittest.main()

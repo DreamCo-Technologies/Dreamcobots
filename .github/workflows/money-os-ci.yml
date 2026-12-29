@@ -1,13 +1,50 @@
 name: Money OS CI
 
 on:
+  workflow_dispatch:
   push:
     paths:
       - 'money_os/**'
+      - 'services/opportunity_engine/**'
+      - 'tests/test_*opportunity*.py'
+      - 'tests/test_free_resource_scout.py'
+      - 'tests/test_travel_savings.py'
+      - 'tests/test_earning_roles.py'
+      - 'tests/test_opportunity_bridge.py'
+      - 'server/sales-processing-policy.ts'
+      - 'server/money-os-proxy.ts'
+      - 'server/route-param.ts'
+      - 'tests/money-os-proxy.test.ts'
+      - 'tests/money-os-server.test.mjs'
+      - 'tests/oauth-verified-email.test.ts'
+      - 'tests/webhook-payment-reconciliation.test.ts'
+      - 'server/oauth-login.ts'
+      - 'server/webhookHandlers.ts'
+      - 'tests/sales-processing-policy.test.ts'
+      - 'migrations/20261130_sales_processing.sql'
+      - 'migrations/20261217_sales_action_reconciliation_exceptions.sql'
       - '.github/workflows/money-os-ci.yml'
   pull_request:
     paths:
       - 'money_os/**'
+      - 'services/opportunity_engine/**'
+      - 'tests/test_*opportunity*.py'
+      - 'tests/test_free_resource_scout.py'
+      - 'tests/test_travel_savings.py'
+      - 'tests/test_earning_roles.py'
+      - 'tests/test_opportunity_bridge.py'
+      - 'server/sales-processing-policy.ts'
+      - 'server/money-os-proxy.ts'
+      - 'server/route-param.ts'
+      - 'tests/money-os-proxy.test.ts'
+      - 'tests/money-os-server.test.mjs'
+      - 'tests/oauth-verified-email.test.ts'
+      - 'tests/webhook-payment-reconciliation.test.ts'
+      - 'server/oauth-login.ts'
+      - 'server/webhookHandlers.ts'
+      - 'tests/sales-processing-policy.test.ts'
+      - 'migrations/20261130_sales_processing.sql'
+      - 'migrations/20261217_sales_action_reconciliation_exceptions.sql'
       - '.github/workflows/money-os-ci.yml'
 
 jobs:
@@ -18,12 +55,43 @@ jobs:
         working-directory: money_os/backend
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
       - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
           cache-dependency-path: money_os/backend/package.json
       - run: npm install --ignore-scripts
       - run: node --check src/server.js
+      - run: node --check src/opportunity-engine.js
+      - run: node --check src/opportunity-economics.js
       - run: node --check src/runner.js
+      - run: node --check src/opportunity-bridge.js
+      - run: node --check src/payment-reconciliation.js
       - run: npm test
+      - name: Test evidence-gated opportunity engine
+        run: PYTHONPATH=../.. python -m unittest discover -s ../../tests -p 'test_opportunity_engine.py' -v
+      - name: Test zero-trap free-resource verification
+        run: PYTHONPATH=../.. python -m unittest discover -s ../../tests -p 'test_free_resource_scout.py' -v
+      - name: Test travel quote and package gates
+        run: PYTHONPATH=../.. python -m unittest discover -s ../../tests -p 'test_travel_savings.py' -v
+      - name: Test paid-role and hustle taxonomy
+        run: PYTHONPATH=../.. python -m unittest discover -s ../../tests -p 'test_earning_roles.py' -v
+      - name: Test integrated Python bridge trust boundaries
+        run: PYTHONPATH=../.. python -m unittest discover -s ../../tests -p 'test_opportunity_bridge.py' -v
+
+  dreampayments-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm run check
+      - run: node --import tsx --test tests/money-os-proxy.test.ts tests/money-os-server.test.mjs tests/oauth-verified-email.test.ts tests/webhook-payment-reconciliation.test.ts
+      - run: npm run test:sales-processing

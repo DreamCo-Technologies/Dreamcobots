@@ -1,0 +1,73 @@
+# DreamCo project map
+
+Read this first, whichever AI helper you are. It records what earlier sessions had to look up, so you don't rescan 8,000 files. Checked 2026-12-29. If the code disagrees with this page, trust the code and fix the page.
+
+[AGENTS.md](AGENTS.md) has the rules. [The finish plan](docs/PROJECT_FINISH_PLAN.md) has the order of work. [The packages](docs/AI_HELPER_PACKAGES.md) say what each helper does next.
+
+## What this is
+
+Buddy is the assistant people talk to. Behind Buddy are 65 MasterBots (trainers) and 55 divisions (specialists), which makes 120 study paths. The bootcamp is a college for people, AI models, and robots. The owner has a $0 budget, so every plan must work on free tiers.
+
+## Where things live
+
+| Need | Look here |
+|---|---|
+| Buddy's code | `buddy/`, `buddy_os/` |
+| Bots and divisions | `bots/`, `App_bots/`, `masterbots/`, `config/masterbot-65-registry.json` |
+| What each MasterBot is for | `config/masterbot-65-mission-contracts.json` |
+| Study paths (120) | `website/data/dreamco-institute-programs.json`, built by `tools/build_dreamco_institute_programs.py` |
+| Division lessons (55 divisions, 6 each) | `data/dreamco_training/division_curricula/` |
+| Bootcamp code and the money course | `buddy/bootcamp/` |
+| Lesson template | `buddy/bootcamp/templates/original-lesson.md` |
+| Voice, image, and video | `media_studio/`, `capabilities/media_cloning/`, `buddy/media/`, `buddy/speech/` |
+| Website | `website/`, published by `.github/workflows/deploy-buddy-pages.yml` |
+| App server and screens | `server/`, `client/` |
+| Money OS | `money_os/` |
+| Document search | `docs/KNOWLEDGE_CATALOG.json`, `docs/MARKDOWN_CATEGORY_INDEX.md` |
+| Which documents lack code or tests | `config/generated/markdown-implementation-gap-audit.json` |
+
+## What is real today
+
+- **Models:** all 120 are specified and none is trained. No trained model weights were found in the repository.
+- **Model size:** the owner chose the 54M design (54,342,144 parameters). `AGENTS.md` and the configuration still say 45,038,208. Do not change either without the owner.
+- **Training rights:** `data/training/source_registry.json` lists no approved sources, so training is blocked by design.
+- **Lessons:** the 330 division lessons are outlines built from one pattern. DreamLegal and DreamFood lessons were about 80% the same text in a sampled comparison. They need real teaching, examples, and answers.
+- **Voice and image:** see [the status page](docs/VOICE_AND_IMAGE_STATUS.md).
+- **Website:** GitHub still publishes the repository's top folder. The full site needs the owner to set Pages to "GitHub Actions".
+- **Checkout:** switched off until both payment settings are configured and checked.
+
+## Failures already explained
+
+Do not investigate these again unless the message changes.
+
+| Check | Cause | Who can fix it |
+|---|---|---|
+| Workers Builds: dreamcobots | Cloudflare fails, but the same build works locally | Owner: send the dashboard error |
+| supply-chain | 52 secret-scan findings; none look real | Owner: review the exceptions in #21091 |
+| certify | Needs live services | Owner: connect the accounts |
+| CPU contract and integrity audit | Truthfully reports untrained models | Nobody should force it green |
+| Seven native scratch trainer tests | Fixed in #21091 | Merge #21091 |
+| CodeQL or triage says "API rate limit exceeded" | One pull request starts too many workflows | ChatGPT: Actions job in the packages |
+
+## Traps
+
+- Generated files go stale after most changes. Run the generator; never edit the output by hand.
+- `config/implementation-quality-allowlist.json` stores line numbers, so moving code can break it.
+- Merge with a merge commit. Squashing breaks the documentation check.
+- `media_studio` tests need `cd media_studio` with `PYTHONPATH=.` and PyTorch, torchvision, torchaudio, and PyAV.
+- Never push in the same command as a secret scan. Read the scan first.
+- GitHub refuses pull request diffs over 20,000 lines. Fetch `refs/pull/N/merge` and compare locally.
+- Of 334 workflows, 231 can start on a pull request.
+
+## Commands
+
+```bash
+npx tsx tools/run_universal_verification.ts --quick   # fast check
+python -m pytest -q tests/test_NAME.py                 # one Python test file
+node --test tests/*.test.mjs                           # JavaScript tests
+python tools/implementation_quality_gate.py --changed-only --base-ref origin/main --fail-on-high
+```
+
+## When you learn something
+
+If you had to look something up and the next helper would too, add one line here in the same pull request. Replace old lines instead of adding a second version.

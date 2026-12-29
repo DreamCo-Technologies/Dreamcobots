@@ -26,14 +26,14 @@
     "truth": "Statuses describe only evidence committed in this repository. Catalogued is not implemented; implemented is not runtime, benchmark, regression, or production verification."
   },
   "repository_audit": {
-    "files_scanned": 8053,
-    "python_files": 2214,
-    "javascript_files": 274,
-    "typescript_files": 374,
-    "html_files": 312,
-    "markdown_files": 2121,
+    "files_scanned": 8115,
+    "python_files": 2235,
+    "javascript_files": 287,
+    "typescript_files": 379,
+    "html_files": 313,
+    "markdown_files": 2129,
     "workflow_files": 334,
-    "test_files": 1045,
+    "test_files": 1059,
     "public_pages": 249,
     "top_level_directories": [
       "App_bots",
@@ -93,6 +93,7 @@
       "script",
       "scripts",
       "server",
+      "services",
       "settings",
       "shared",
       "stages",
@@ -108,8 +109,8 @@
     ]
   },
   "unified_plan": {
-    "source_count": 2047,
-    "goal_signal_count": 14205,
+    "source_count": 2055,
+    "goal_signal_count": 14253,
     "lanes": [
       {
         "id": "governance",
@@ -120,7 +121,7 @@
       },
       {
         "id": "runtime",
-        "source_count": 1964,
+        "source_count": 1972,
         "depends_on": [
           "governance"
         ],
@@ -439,8 +440,8 @@
         "path": "AGENTS.md",
         "title": "DreamCo Agent Instructions",
         "lane": "runtime",
-        "heading_count": 11,
-        "goal_signal_count": 5,
+        "heading_count": 12,
+        "goal_signal_count": 6,
         "status": "indexed"
       },
       {
@@ -473,6 +474,14 @@
         "lane": "runtime",
         "heading_count": 26,
         "goal_signal_count": 30,
+        "status": "indexed"
+      },
+      {
+        "path": "CLAUDE.md",
+        "title": "DreamCo project map",
+        "lane": "runtime",
+        "heading_count": 8,
+        "goal_signal_count": 7,
         "status": "indexed"
       },
       {
@@ -552,7 +561,7 @@
         "title": "Start here",
         "lane": "runtime",
         "heading_count": 4,
-        "goal_signal_count": 1,
+        "goal_signal_count": 3,
         "status": "indexed"
       },
       {
@@ -10228,6 +10237,14 @@
         "status": "indexed"
       },
       {
+        "path": "docs/AI_HELPER_PACKAGES.md",
+        "title": "Packages for ChatGPT, Grok, and Google",
+        "lane": "runtime",
+        "heading_count": 13,
+        "goal_signal_count": 8,
+        "status": "indexed"
+      },
+      {
         "path": "docs/AI_RESEARCH_OBSERVATORY.md",
         "title": "Global AI Research Observatory",
         "lane": "runtime",
@@ -11484,6 +11501,14 @@
         "status": "indexed"
       },
       {
+        "path": "docs/BUDDY_REPOSITORY_CARE_PLAYBOOK.md",
+        "title": "How Buddy finishes and cares for this project",
+        "lane": "runtime",
+        "heading_count": 5,
+        "goal_signal_count": 2,
+        "status": "indexed"
+      },
+      {
         "path": "docs/BUDDY_REPOSITORY_REPAIR_DATASETS_BENCHMARKS_AND_DISTILLATION.md",
         "title": "Buddy Repository Repair, Data Foundations, Benchmarks and Distillation",
         "lane": "quality",
@@ -11889,6 +11914,14 @@
         "lane": "runtime",
         "heading_count": 8,
         "goal_signal_count": 6,
+        "status": "indexed"
+      },
+      {
+        "path": "docs/COMPETITOR_COMPARISON.md",
+        "title": "DreamCo and ten competitors",
+        "lane": "runtime",
+        "heading_count": 5,
+        "goal_signal_count": 2,
         "status": "indexed"
       },
       {
@@ -12791,7 +12824,7 @@
         "path": "docs/KNOWLEDGE_DISCOVERY_STANDARD.md",
         "title": "DreamCo Knowledge Discovery Standard",
         "lane": "runtime",
-        "heading_count": 7,
+        "heading_count": 8,
         "goal_signal_count": 2,
         "status": "indexed"
       },
@@ -12880,7 +12913,7 @@
         "title": "Markdown-to-Capability Compiler",
         "lane": "runtime",
         "heading_count": 7,
-        "goal_signal_count": 1,
+        "goal_signal_count": 2,
         "status": "indexed"
       },
       {
@@ -13145,6 +13178,14 @@
         "lane": "runtime",
         "heading_count": 11,
         "goal_signal_count": 8,
+        "status": "indexed"
+      },
+      {
+        "path": "docs/PROJECT_FINISH_PLAN.md",
+        "title": "DreamCo finish plan",
+        "lane": "runtime",
+        "heading_count": 8,
+        "goal_signal_count": 5,
         "status": "indexed"
       },
       {
@@ -13609,6 +13650,14 @@
         "lane": "runtime",
         "heading_count": 6,
         "goal_signal_count": 3,
+        "status": "indexed"
+      },
+      {
+        "path": "docs/VOICE_AND_IMAGE_STATUS.md",
+        "title": "Voice and image cloning: what is real",
+        "lane": "runtime",
+        "heading_count": 7,
+        "goal_signal_count": 1,
         "status": "indexed"
       },
       {
@@ -15591,8 +15640,16 @@
         "path": "money_os/README.md",
         "title": "DreamCo Money OS",
         "lane": "runtime",
-        "heading_count": 5,
-        "goal_signal_count": 1,
+        "heading_count": 9,
+        "goal_signal_count": 4,
+        "status": "indexed"
+      },
+      {
+        "path": "money_os/docs/REVENUE_CAPABILITY_RESEARCH.md",
+        "title": "Revenue capability research and acceptance inventory",
+        "lane": "runtime",
+        "heading_count": 6,
+        "goal_signal_count": 7,
         "status": "indexed"
       },
       {
@@ -15857,6 +15914,14 @@
         "lane": "runtime",
         "heading_count": 4,
         "goal_signal_count": 1,
+        "status": "indexed"
+      },
+      {
+        "path": "services/opportunity_engine/README.md",
+        "title": "Opportunity Engine",
+        "lane": "runtime",
+        "heading_count": 10,
+        "goal_signal_count": 9,
         "status": "indexed"
       },
       {

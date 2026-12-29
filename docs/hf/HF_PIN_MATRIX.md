@@ -4,20 +4,20 @@ Source of truth for `requirements-hf-learning.txt`. This stack is **opt-in**: de
 
 | Package | Pin | Why | License (from package metadata) |
 |---|---|---|---|
-| torch | 2.14.0+cpu | Tensor runtime; CPU wheel keeps opt-in installs light. Matches the existing Accelerate venv. | BSD-3-Clause family (Apache-2.0/BSD/MIT components) |
-| transformers | 5.17.0 | Model loading, tokenization, training loops | Apache-2.0 |
-| tokenizers | 0.23.2 | Fast tokenizers required by transformers 5.17 | Apache-2.0 |
+| torch | 2.13.0 | Tensor runtime; CPU wheel keeps opt-in installs light. Matches the existing Accelerate venv. | BSD-3-Clause family (Apache-2.0/BSD/MIT components) |
+| transformers | 5.25.0 | Model loading, tokenization, training loops | Apache-2.0 |
+| tokenizers | 0.23.3 | Fast tokenizers required by transformers 5.25 | Apache-2.0 |
 | safetensors | 0.8.0 | Safe weight format (no pickle) | Apache-2.0 |
-| huggingface_hub | 1.33.0 | Hub download/upload, model cards. Pinned to 1.x because transformers 5.17 resolves against it (a 2.0.0 exists in `/workspace/hf-venv` but is not used here). | Apache-2.0 |
+| huggingface_hub | 2.8.0 | Hub download/upload, model cards. transformers 5.25 requires 2.4 or later. | Apache-2.0 |
 | accelerate | 1.15.0 | Device maps, CPU offload, multi-GPU | Apache-2.0 |
-| datasets | 5.0.1 | Dataset loading/streaming for study packs | Apache-2.0 |
+| datasets | 5.2.0 | Dataset loading/streaming for study packs | Apache-2.0 |
 | evaluate | 0.4.6 | Metrics for Buddy F0 / edu benches | Apache-2.0 |
 | peft | 0.21.0 | LoRA / adapter training for Buddy student adapters | Apache-2.0 |
 
 ## Tested
 
-- Python: 3.13.5 (Linux x86_64)
-- Date: 2026-09-28
+- Python: 3.13.18 (Linux x86_64)
+- Date: 2026-12-29 (torch from PyPI; the `+cpu` wheel index was not reachable for this run)
 
 ## Verification
 
