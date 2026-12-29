@@ -92,9 +92,15 @@ test("token-shaped values and credential-bearing URLs are rejected", () => {
     authMethod: "api_key",
     requestedScopes: [],
     secretProvider: "managed_vault",
-    secretReference: "A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6",
+    // Encode fixed test-only prose, never a real credential.
+    secretReference: "fixture" + Buffer.from("opaque reference test").toString("hex"),
   });
   assert.equal(opaqueToken.success, false);
+  if (!opaqueToken.success) {
+    assert.ok(opaqueToken.error.issues.some(
+      (issue) => issue.message === "High-entropy values are not valid secret references",
+    ));
+  }
 
   const embedded = connectionPlanRequestSchema.safeParse({
     platform: "custom-api",

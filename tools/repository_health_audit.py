@@ -13,7 +13,6 @@ import re
 import subprocess
 import sys
 import urllib.error
-import urllib.parse
 import urllib.request
 from datetime import UTC, datetime
 from pathlib import Path
@@ -70,14 +69,17 @@ def is_dedicated_generated_json(rel: str) -> bool:
 
 
 def github_open_prs() -> dict:
-    if not TOKEN or not REPO or "/" not in REPO:
+    if not TOKEN or not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", REPO):
         return {
             "available": False,
             "reason": "GitHub token/repository context unavailable",
+            "coverage": "unavailable",
         }
-    next_url = (
+    # GitHub may return Link URLs under /repositories/<numeric ID>/pulls.
+    # Follow only the pagination signal, never a response-supplied URL.
+    endpoint = (
         f"https://api.github.com/repos/{REPO}/pulls?"
-        "state=open&per_page=100&sort=updated&direction=desc"
+        "state=open&per_page=100&sort=created&direction=asc"
     )
     headers = {
         "Accept": "application/vnd.github+json",
@@ -86,72 +88,99 @@ def github_open_prs() -> dict:
         "User-Agent": "DreamCo-Repository-Health-Audit",
     }
     items_by_number: dict[int, dict] = {}
-    seen_urls: set[str] = set()
     pages_fetched = 0
     max_pages = 20
-    try:
-        while next_url and pages_fetched < max_pages:
-            if next_url in seen_urls:
-                raise ValueError("GitHub PR pagination returned a repeated page URL")
-            seen_urls.add(next_url)
-            request = urllib.request.Request(next_url, headers=headers)
+    more = True
+    incomplete_reason = ""
+    for page in range(1, max_pages + 1):
+        try:
+            request = urllib.request.Request(f"{endpoint}&page={page}", headers=headers)
             with urllib.request.urlopen(request, timeout=20) as response:
                 page_items = json.loads(response.read().decode("utf-8"))
                 link_header = response.headers.get("Link", "")
-            if not isinstance(page_items, list):
-                raise TypeError("GitHub PR inventory response was not a list")
+            if not isinstance(page_items, list) or len(page_items) > 100:
+                raise ValueError("invalid PR inventory page")
+            checked: dict[int, dict] = {}
             for item in page_items:
+                if not isinstance(item, dict):
+                    raise TypeError("invalid PR inventory row")
                 number = item.get("number")
-                if isinstance(number, int):
-                    items_by_number[number] = item
-            pages_fetched += 1
-            next_match = re.search(r'<([^>]+)>;\s*rel="next"', link_header)
-            candidate = next_match.group(1) if next_match else None
-            if candidate:
-                parsed = urllib.parse.urlparse(candidate)
                 if (
-                    parsed.scheme != "https"
-                    or parsed.netloc != "api.github.com"
-                    or parsed.path != f"/repos/{REPO}/pulls"
+                    not isinstance(number, int)
+                    or isinstance(number, bool)
+                    or number <= 0
+                    or not isinstance(item.get("title"), str)
+                    or not isinstance(item.get("html_url"), str)
+                    or not isinstance(item.get("draft"), bool)
                 ):
+                    raise ValueError("invalid PR inventory row")
+                if number in checked or number in items_by_number:
                     raise ValueError(
-                        "GitHub PR pagination returned an untrusted next-page host"
+                        "duplicate PR across pages; inventory changed during scan"
                     )
-            next_url = candidate
-        items = list(items_by_number.values())
-        return {
-            "available": True,
-            "count": len(items),
-            "draft_count": sum(bool(item.get("draft")) for item in items),
-            "ready_count": sum(not bool(item.get("draft")) for item in items),
-            "items": [
-                {
-                    "number": item["number"],
-                    "title": item["title"],
-                    "draft": item.get("draft", False),
-                    "url": item["html_url"],
-                    "updated_at": item.get("updated_at"),
-                    "head_sha": (item.get("head") or {}).get("sha"),
-                    "mergeable": item.get("mergeable"),
-                    "mergeable_state": item.get("mergeable_state"),
-                }
-                for item in items
-            ],
-            "pages_fetched": pages_fetched,
-            "truncated": bool(next_url),
-        }
-    except (
-        urllib.error.URLError,
-        TimeoutError,
-        ValueError,
-        TypeError,
-        KeyError,
-    ) as exc:
+                checked[number] = item
+            items_by_number.update(checked)
+            pages_fetched += 1
+            # Even if a full page lacks a Link header, read one extra page
+            # rather than claiming completeness at the 100-item boundary.
+            more = (
+                bool(re.search(r';\s*rel="next"', link_header))
+                or len(page_items) == 100
+            )
+            if not more:
+                break
+            if not page_items:
+                raise ValueError("empty PR page advertised a next page")
+        except (
+            urllib.error.URLError,
+            TimeoutError,
+            ValueError,
+            TypeError,
+            KeyError,
+        ) as exc:
+            # Do not put untrusted HTTP response bodies or credentials into reports.
+            incomplete_reason = f"PR inventory stopped: {type(exc).__name__}"
+            if isinstance(exc, urllib.error.HTTPError):
+                incomplete_reason += f" HTTP {exc.code}"
+            more = True
+            break
+    if more and not incomplete_reason:
+        incomplete_reason = "PR inventory page budget exhausted"
+    items = list(items_by_number.values())
+    if not pages_fetched:
         return {
             "available": False,
-            "reason": str(exc),
-            "pages_fetched": pages_fetched,
+            "reason": incomplete_reason,
+            "coverage": "unavailable",
+            "pages_fetched": 0,
         }
+    return {
+        "available": True,
+        "coverage": "partial" if more else "complete",
+        "count": len(items),
+        "draft_count": sum(item["draft"] for item in items),
+        "ready_count": sum(not item["draft"] for item in items),
+        "items": [
+            {
+                "number": item["number"],
+                "title": item["title"],
+                "draft": item["draft"],
+                "url": item["html_url"],
+                "updated_at": item.get("updated_at"),
+                "head_sha": (
+                    (item.get("head") or {}).get("sha")
+                    if isinstance(item.get("head"), dict)
+                    else None
+                ),
+                "mergeable": item.get("mergeable"),
+                "mergeable_state": item.get("mergeable_state"),
+            }
+            for item in items
+        ],
+        "pages_fetched": pages_fetched,
+        "truncated": more,
+        "reason": incomplete_reason or None,
+    }
 
 
 def main() -> int:
@@ -266,7 +295,8 @@ def main() -> int:
             "warning",
             "pr_inventory_truncated",
             "GitHub API",
-            "PR inventory reached the 2,000-item pagination limit; the report is explicitly incomplete.",
+            "PR inventory is incomplete; counts are observed minimums. "
+            + str(prs.get("reason") or ""),
         )
 
     critical = sum(x["severity"] == "critical" for x in findings)
@@ -297,7 +327,7 @@ def main() -> int:
         "## DreamCo repository health audit",
         f"- Revision: `{SHA or 'unknown'}`",
         f"- Tracked files: **{counts['tracked_files']}** ({counts['json_files']} JSON, {counts['python_files']} Python, {counts['html_files']} HTML, {counts['workflow_files']} workflows)",
-        f"- Open pull requests: **{prs.get('count', 'unavailable')}**; drafts: {prs.get('draft_count', 'n/a')}",
+        f"- Open pull requests: **{prs.get('count', 'unavailable')}**; drafts: {prs.get('draft_count', 'n/a')} (coverage: {prs.get('coverage', 'unavailable')})",
         f"- Findings: **{critical} critical**, **{warnings} warnings**",
         "",
         "### Findings",
