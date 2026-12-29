@@ -55,6 +55,22 @@ class TestScorecard(unittest.TestCase):
         self.assertEqual(actual["scores"]["speed"], 50)
         self.assertFalse(actual["submitted_thresholds_met"])
 
+    def at_minimum_gates(self, quality):
+        self.base["metrics"].update(speed=95, efficiency=90)
+        self.base["timing"]["elapsed_ms"] = [93, 95, 97]
+        self.row["metrics"].update(
+            quality=quality, speed=100, efficiency=100, reliability=0.98, safety=0.98
+        )
+        return evaluate(self.row, self.base)
+
+    def test_result_exactly_at_every_gate_passes(self):
+        actual = self.at_minimum_gates(0.95)
+        self.assertEqual(actual["overall"], 95)
+        self.assertTrue(actual["submitted_thresholds_met"])
+
+    def test_result_just_below_a_gate_fails(self):
+        self.assertFalse(self.at_minimum_gates(0.9499999)["submitted_thresholds_met"])
+
     def test_rounded_display_does_not_promotion(self):
         self.row["metrics"]["quality"] = 0.949999
         actual = evaluate(self.row, self.base)
@@ -170,8 +186,12 @@ class TestScorecard(unittest.TestCase):
             build(json.dumps(source).encode())
 
     def test_duplicate_json_is_rejected(self):
-        with self.assertRaises(ValueError):
-            build(b'{"schema_version":"a","schema_version":"b"}')
+        raw = (
+            b'{"schema_version":"dreamco.model_benchmark_results.v1",'
+            b'"schema_version":"dreamco.model_benchmark_results.v1"}'
+        )
+        with self.assertRaisesRegex(ValueError, "duplicate JSON key"):
+            build(raw)
 
     def test_public_projection_and_existing_workflow(self):
         root = Path(__file__).resolve().parents[1]

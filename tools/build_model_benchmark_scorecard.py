@@ -102,6 +102,11 @@ def timing_summary(row: dict) -> dict:
     }
 
 
+def reaches(score: float, gate: float) -> bool:
+    """Compare with a gate, allowing only for floating-point error."""
+    return score >= gate or math.isclose(score, gate, rel_tol=0, abs_tol=1e-9)
+
+
 def evaluate(row: dict, baseline: dict) -> dict:
     if not isinstance(row, dict) or not isinstance(baseline, dict):
         raise TypeError("benchmark submissions must be objects")
@@ -149,8 +154,8 @@ def evaluate(row: dict, baseline: dict) -> dict:
         ratio = reference / candidate if key in LOWER else candidate / reference
         scores[key] = min(100, ratio * 100)
     overall = sum(scores[key] * WEIGHTS[key] for key in WEIGHTS)
-    target_met = (
-        all(scores[key] >= GATES[key] for key in scores) and overall >= GATES["overall"]
+    target_met = all(reaches(scores[key], GATES[key]) for key in scores) and reaches(
+        overall, GATES["overall"]
     )
     return {
         "model_id": row["model_id"],

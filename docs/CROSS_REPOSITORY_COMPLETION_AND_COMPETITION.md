@@ -15,7 +15,7 @@ The C competition evaluator and Swift application live in separate repositories;
 
 ## Completion before either native candidate is promoted
 
-1. Inventory both repositories, all relevant branches, open and merged PRs, workflows, app capabilities, submodules, and unique features. Produce a source-to-destination traceability ledger; no PR or feature is discarded because it is old.
+1. Inventory the Python, separate C, and Swift repositories, all relevant branches, open and merged PRs, workflows, app capabilities, submodules, and unique features. Produce a source-to-destination traceability ledger; no PR or feature is discarded because it is old.
 2. Reconcile existing Python PR work. Inspect divergence and conflicts before updating branches. Preserve distinct changes; do not merge merely because a PR is open or reports mergeable.
 3. Resolve owner-review items and mappings; document unknowns instead of guessing.
 4. Connect real PostgreSQL identities, object storage, durable queue/task runners, and monitoring. Verify actual grants, isolation, encryption, backup, and restore. A mock test is not a live connection.
