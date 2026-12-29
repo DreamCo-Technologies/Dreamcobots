@@ -1719,6 +1719,38 @@
         "tests/stripe-catalog-seed-policy.test.ts",
         "tests/public-sales-safety.test.mjs"
       ]
+    },
+    {
+      "sources": [
+        "tools/refresh_markdown_requirements_audit.py"
+      ],
+      "tests": [
+        "tests/test_markdown_requirements_audit_refresh.py"
+      ],
+      "reason": "The Markdown audit refresh preserves unchanged evidence, invalidates evidence after blob changes, handles case-only path renames, and refuses to drop removed paths."
+    },
+    {
+      "sources": [
+        "scripts/build_markdown_knowledge_base.py"
+      ],
+      "tests": [
+        "tests/test_markdown_knowledge_base.py"
+      ],
+      "reason": "Markdown catalog/audit generator changes require focused regression coverage for evidence integrity."
+    },
+    {
+      "sources": [
+        "tools/build_markdown_requirement_sidecars.py",
+        "buddy/knowledge/markdown_requirements.py",
+        ".github/workflows/documentation-catalog.yml",
+        ".github/workflows/deploy-buddy-pages.yml",
+        "website/markdown-requirement-sidecars.js"
+      ],
+      "tests": [
+        "tests/test_markdown_requirement_sidecars.py",
+        "tests/markdown-requirement-sidecars-page.test.mjs"
+      ],
+      "reason": "Exact Git-source sidecar coverage, fail-closed audit/retrieval provenance, privacy-safe Pages projection, rendered links and deployment artifact validation."
     }
   ],
   "evidence_rules": {
