@@ -1,6 +1,15 @@
+import json
+import os
+import tempfile
 import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
+from services.opportunity_engine import bridge
 from services.opportunity_engine.bridge import handle
+
+# Resource checks expire after seven days, so fixtures must be dated relative to today.
+RECENT = (datetime.now(timezone.utc) - timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 class OpportunityBridgeTests(unittest.TestCase):
@@ -30,9 +39,8 @@ class OpportunityBridgeTests(unittest.TestCase):
         self.assertEqual(result["result"]["autonomy_level"], "supervised")
 
     def test_noncommercial_free_tier_is_hidden_from_commercial_resource_feed(self):
-        from datetime import datetime, timezone
-        prior = __import__("os").environ.get("MONEY_OS_COMMERCIAL_USE_REQUIRED")
-        __import__("os").environ["MONEY_OS_COMMERCIAL_USE_REQUIRED"] = "true"
+        prior = os.environ.get("MONEY_OS_COMMERCIAL_USE_REQUIRED")
+        os.environ["MONEY_OS_COMMERCIAL_USE_REQUIRED"] = "true"
         try:
             record = {
                 "resource_id": "open_meteo", "title": "Open-Meteo", "category": "free_api",
@@ -42,10 +50,10 @@ class OpportunityBridgeTests(unittest.TestCase):
                 "requires_account": False, "shipping_cost_usd": 0, "auto_renews_paid": False,
                 "commercial_use_allowed": False, "terms_source_url": "https://open-meteo.com/en/terms",
                 "terms_resolved_url": "https://open-meteo.com/en/terms", "terms_http_status": 200,
-                "terms_checked_at": "2026-12-17T00:00:00Z", "terms_reviewed_at": "2026-12-17T00:00:00Z",
+                "terms_checked_at": RECENT, "terms_reviewed_at": RECENT,
                 "terms_summary": "Non-commercial only.", "required_disclosures": ["No paid client use."],
                 "eligibility": ["individual", "non_commercial_use"], "deadline": "rolling", "status": "rolling",
-                "last_checked_at": "2026-12-17T00:00:00Z", "use_case_tags": ["weather"]
+                "last_checked_at": RECENT, "use_case_tags": ["weather"]
             }
             result = handle({"operation": "evaluate_resources", "resources": [record], "user_eligibility_tags": ["individual", "non_commercial_use"]})
             self.assertTrue(result["ok"])
@@ -53,8 +61,8 @@ class OpportunityBridgeTests(unittest.TestCase):
             self.assertFalse(result["resources"][0]["visible"])
             self.assertTrue(result["resources"][0]["is_truly_free"])
         finally:
-            if prior is None: __import__("os").environ.pop("MONEY_OS_COMMERCIAL_USE_REQUIRED", None)
-            else: __import__("os").environ["MONEY_OS_COMMERCIAL_USE_REQUIRED"] = prior
+            if prior is None: os.environ.pop("MONEY_OS_COMMERCIAL_USE_REQUIRED", None)
+            else: os.environ["MONEY_OS_COMMERCIAL_USE_REQUIRED"] = prior
 
 
     def test_opportunity_evaluation_uses_persisted_verified_free_stack_before_paid_stack(self):
@@ -73,11 +81,11 @@ class OpportunityBridgeTests(unittest.TestCase):
                 "requires_account": False, "shipping_cost_usd": 0, "auto_renews_paid": False,
                 "commercial_use_allowed": True, "terms_source_url": "https://www.weather.gov/documentation/services-web-api",
                 "terms_resolved_url": "https://www.weather.gov/documentation/services-web-api", "terms_http_status": 200,
-                "terms_checked_at": "2026-12-17T00:00:00Z", "terms_reviewed_at": "2026-12-17T00:00:00Z",
+                "terms_checked_at": RECENT, "terms_reviewed_at": RECENT,
                 "terms_summary": "Free public weather API; use an identifying User-Agent and observe rate limits.",
                 "required_disclosures": ["Identify the client in the User-Agent.", "Observe published rate limits."],
                 "eligibility": ["individual"], "deadline": "rolling", "status": "rolling",
-                "last_checked_at": "2026-12-17T00:00:00Z", "use_case_tags": ["weather", "logistics", "ai_agents"]
+                "last_checked_at": RECENT, "use_case_tags": ["weather", "logistics", "ai_agents"]
             }
             (bridge.DATA_DIR / "free_resources.json").write_text(json.dumps({"resources": [record], "quarantined": []}), encoding="utf-8")
             card = {

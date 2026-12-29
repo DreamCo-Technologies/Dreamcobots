@@ -58,6 +58,7 @@ jobs:
       - run: npm install --ignore-scripts
       - run: node --check src/server.js
       - run: node --check src/opportunity-engine.js
+      - run: node --check src/opportunity-economics.js
       - run: node --check src/runner.js
       - run: node --check src/opportunity-bridge.js
       - run: node --check src/payment-reconciliation.js

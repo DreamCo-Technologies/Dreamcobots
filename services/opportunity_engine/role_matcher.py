@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CATALOG = ROOT / "money_os/config/earning_roles.catalog.json"
 STOP = {"a", "an", "and", "or", "the", "to", "for", "with", "of", "in", "on", "by", "from", "at", "is", "are", "my", "your", "business", "work", "service"}
 SYNONYMS = {
+    "build": {"builder"}, "builder": {"build"},
     "llm": {"ai", "agent", "automation"}, "chatbot": {"ai", "agent", "automation"},
     "chatbots": {"ai", "agent", "automation"}, "workflow": {"automation", "operations"},
     "workflows": {"automation", "operations"}, "itinerary": {"travel", "trip", "guide"},

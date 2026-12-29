@@ -53,3 +53,12 @@ See `services/opportunity_engine/README.md` for API routes, environment variable
 ## Buddy dashboard and secure service proxy
 
 The user-facing Money OS page is served at `/money-os` by the main Buddy application. It uses the existing verified Google/Apple OAuth session and a server-side owner-email allowlist (`MONEY_OS_OWNER_EMAILS`). Browser requests go to same-origin `/api/money-os/*` proxy routes; the internal Money OS bearer token is never sent to the browser. Configure `MONEY_OS_INTERNAL_BASE_URL` and `MONEY_OS_INTERNAL_API_TOKEN` on the main Buddy app, and set `MONEY_OS_BUDDY_PROXY_CONFIGURED=true` on the Money OS service only after verifying the proxy in deployment. The dashboard displays readiness blockers, source-backed opportunities, the verified free-resource feed, the paid-role catalog, and Duffel fare-only flight offers.
+
+## Ranking supplied opportunities
+`POST /api/opportunities/rank` takes `{"opportunities": [...]}` (1 to 100 items) with the same API token as the other endpoints. It returns the valid items ranked by score, each with its estimated economics and the registry bot that should handle it, plus the rejected items and the reasons. It stores nothing, contacts nobody and spends nothing.
+
+- Each item needs `id`, `source`, `title` and `category`, and either price details (`price`, `coupon`, `cashback`, `fees`, `shipping`, `resale`) or an expected `netProfit`.
+- `confidence` and `freshness` run from 0 to 1, and `effort` from 0 to 10.
+- Return on investment counts fees and shipping as money spent. It is `null` when nothing is spent.
+- Legal items are rejected unless `eligibilityVerified` is `true`. Losing deals and duplicate ids are rejected.
+- Every figure is an estimate based on the caller's numbers, never confirmed revenue.

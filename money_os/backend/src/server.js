@@ -6,6 +6,7 @@ import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { listOpportunities, runDiscovery } from './opportunity-engine.js';
 import { runOpportunityBridge } from './opportunity-bridge.js';
+import { MAX_BATCH, rankOpportunities } from './opportunity-economics.js';
 import { searchDuffelFlights, refreshDuffelFlightOffer, duffelConfigurationReady } from './travel-duffel.js';
 
 const app = express();
@@ -300,6 +301,14 @@ app.post('/api/roles/match', requireApiAuth, rateLimit, async (req, res, next) =
 
 app.get('/api/roles', requireApiAuth, rateLimit, async (_req, res, next) => {
   try { res.json(await runOpportunityBridge({ operation: 'list_roles' })); } catch (error) { next(error); }
+});
+
+app.post('/api/opportunities/rank', requireApiAuth, rateLimit, (req, res) => {
+  const opportunities = req.body?.opportunities;
+  if (!Array.isArray(opportunities) || opportunities.length < 1 || opportunities.length > MAX_BATCH) {
+    return res.status(400).json({ error: `1 to ${MAX_BATCH} opportunities are required.` });
+  }
+  return res.json({ estimates_only: true, ...rankOpportunities(opportunities) });
 });
 
 app.post('/api/opportunities/evaluate', requireApiAuth, rateLimit, async (req, res, next) => {

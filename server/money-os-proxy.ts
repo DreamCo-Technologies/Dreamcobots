@@ -156,6 +156,7 @@ export function registerMoneyOsProxyRoutes(app: Express): void {
 
   post("/api/money-os/run", "/api/run", moneyOsScanRateLimit, 90_000);
   post("/api/money-os/opportunities/evaluate", "/api/opportunities/evaluate");
+  post("/api/money-os/opportunities/rank", "/api/opportunities/rank");
   post("/api/money-os/opportunities/:ideaId/sales-preview", request => "/api/opportunities/" + encodeSingleRouteParam(request.params.ideaId) + "/sales-preview");
   post("/api/money-os/roles/match", "/api/roles/match");
   post("/api/money-os/travel/flights/search", "/api/travel/flights/search", moneyOsTravelRateLimit);

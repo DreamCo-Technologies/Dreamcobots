@@ -20,7 +20,8 @@
     "buddy/bootcamp/live_learning_bridge_test.py",
     "tests/test_canonical_120_division_catalog.py",
     "tests/test_native_local_scratch_trainer.py",
-    "tests/test_120_target_training_recipes.py"
+    "tests/test_120_target_training_recipes.py",
+    "money_os/backend/test/"
   ],
   "high_risk_path_keywords": [
     "stripe",
@@ -453,7 +454,7 @@
     },
     {
       "sources": [
-        "server/route-params.ts"
+        "server/route-param.ts"
       ],
       "tests": [
         "tests/bot-seed-registry.test.ts",
@@ -463,7 +464,7 @@
         "tests/fleet-runtime.test.ts",
         "tests/lead-engine-storage-contract.test.mjs",
         "tests/oauth-login-policy.test.mjs",
-        "tests/route-params.test.ts",
+        "tests/money-os-proxy.test.ts",
         "tests/supplemental-fleet.test.ts"
       ],
       "reason": "Lead Engine CRM routes, OAuth owner identity, same-origin writes, and Buddy readiness discovery."
@@ -1726,8 +1727,7 @@
       ],
       "tests": [
         "tests/test_markdown_requirements_audit_refresh.py"
-      ],
-      "reason": "The Markdown audit refresh preserves unchanged evidence, invalidates evidence after blob changes, handles case-only path renames, and refuses to drop removed paths."
+      ]
     },
     {
       "sources": [
@@ -1735,8 +1735,7 @@
       ],
       "tests": [
         "tests/test_markdown_knowledge_base.py"
-      ],
-      "reason": "Markdown catalog/audit generator changes require focused regression coverage for evidence integrity."
+      ]
     },
     {
       "sources": [
@@ -1751,24 +1750,6 @@
         "tests/markdown-requirement-sidecars-page.test.mjs"
       ],
       "reason": "Exact Git-source sidecar coverage, fail-closed audit/retrieval provenance, privacy-safe Pages projection, rendered links and deployment artifact validation."
-    },
-    {
-      "sources": [
-        "scripts/build_markdown_knowledge_base.py"
-      ],
-      "tests": [
-        "tests/test_markdown_knowledge_base.py"
-      ],
-      "reason": "New Markdown documents receive conservative category, lifecycle, provenance, tags, and fail-closed evidence metadata."
-    },
-    {
-      "sources": [
-        "tools/refresh_markdown_requirements_audit.py"
-      ],
-      "tests": [
-        "tests/test_markdown_requirements_audit_refresh.py"
-      ],
-      "reason": "Markdown catalog/audit generator changes require focused regression coverage for evidence integrity."
     }
   ],
   "evidence_rules": {
