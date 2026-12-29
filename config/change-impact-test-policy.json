@@ -1751,6 +1751,24 @@
         "tests/markdown-requirement-sidecars-page.test.mjs"
       ],
       "reason": "Exact Git-source sidecar coverage, fail-closed audit/retrieval provenance, privacy-safe Pages projection, rendered links and deployment artifact validation."
+    },
+    {
+      "sources": [
+        "scripts/build_markdown_knowledge_base.py"
+      ],
+      "tests": [
+        "tests/test_markdown_knowledge_base.py"
+      ],
+      "reason": "New Markdown documents receive conservative category, lifecycle, provenance, tags, and fail-closed evidence metadata."
+    },
+    {
+      "sources": [
+        "tools/refresh_markdown_requirements_audit.py"
+      ],
+      "tests": [
+        "tests/test_markdown_requirements_audit_refresh.py"
+      ],
+      "reason": "Markdown catalog/audit generator changes require focused regression coverage for evidence integrity."
     }
   ],
   "evidence_rules": {

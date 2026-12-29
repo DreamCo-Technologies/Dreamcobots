@@ -66,6 +66,7 @@ class ChangeImpactTestPolicyTests(unittest.TestCase):
         for source in ("website/nav.js", "website/desk-chrome.js"):
             self.assertIn("tests/shared-repository-controls.test.mjs", by_source[source])
         self.assertIn("tests/test_buddy_ui_branding.py", by_source["website/data/buddy-ui-interface-manifest.json"])
+        self.assertIn("tests/test_markdown_knowledge_base.py", by_source["scripts/build_markdown_knowledge_base.py"])
 
     def test_colocated_learning_tests_are_explicitly_recognized(self):
         expected = {
