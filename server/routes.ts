@@ -34,7 +34,7 @@ import { registerImageRoutes } from "./provider_integrations/image";
 import { getAuthenticatedOAuthIdentity, isSameOriginRequest, registerOAuthLoginRoutes } from "./oauth-login";
 import { registerGmailOAuthRoutes } from "./gmail-oauth";
 import { validateVisionImageBase64 } from "./vision-image-validation";
-import { authorizeCheckoutRequest, createAuthorizedCheckout } from "./stripe-checkout-policy";
+import { authorizeCheckoutRequest, createAuthorizedCheckout, resolveCheckoutAvailability } from "./stripe-checkout-policy";
 import { getPersonaStudioProfile, getPersonaStudioSystemPrompt, savePersonaStudioProfile } from "./persona-studio";
 import {
   connectionPlanRequestSchema,
@@ -4308,6 +4308,21 @@ export async function registerRoutes(
       if (error instanceof z.ZodError) return res.status(400).json(zodValidationError(error));
       return res.status(400).json({ error: error instanceof Error ? error.message : "Sales approval failed." });
     }
+  });
+
+  // Cached so that this public status route cannot be used to flood the Stripe API.
+  let checkoutAvailability: { expiresAt: number; value: ReturnType<typeof resolveCheckoutAvailability> } | null = null;
+  app.get("/api/stripe/checkout-availability", async (req, res) => {
+    if (!checkoutAvailability || checkoutAvailability.expiresAt <= Date.now()) {
+      const value = resolveCheckoutAvailability({
+        configuredPublicUrl: process.env.PUBLIC_APP_URL,
+        nodeEnv: process.env.NODE_ENV,
+        developmentFallbackOrigin: `${req.protocol}://${req.get("host")}`,
+        configuredPriceIds: process.env.BUDDY_STRIPE_CHECKOUT_PRICE_IDS,
+      }, async (priceId) => (await getUncachableStripeClient()).prices.retrieve(priceId, { expand: ["product"] }));
+      checkoutAvailability = { expiresAt: Date.now() + 5 * 60_000, value };
+    }
+    res.set("Cache-Control", "no-store").json(await checkoutAvailability.value);
   });
 
   const stripeCheckoutRateLimit = rateLimit({

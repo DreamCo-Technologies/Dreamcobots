@@ -6,7 +6,9 @@ import {
   buildCheckoutReturnUrls,
   createAuthorizedCheckout,
   publishedPriceIds,
+  resolveCheckoutAvailability,
 } from "../server/stripe-checkout-policy.ts";
+import { canPurchase, findPackagePriceId } from "../shared/checkout-availability.ts";
 
 const ownerId = "oauth_" + "a".repeat(48);
 const priceId = "price_SyntheticApproved";
@@ -138,4 +140,40 @@ test("canonical Express route gates provider access and clients cannot supply re
   const client = readFileSync("client/src/pages/ChatIndexPage.tsx", "utf8");
   assert.match(client, /apiRequest\("POST", "\/api\/stripe\/checkout", \{ priceId \}\)/);
   assert.doesNotMatch(client, /successUrl:.*checkout=success|cancelUrl:.*checkout=canceled/);
+});
+
+test("checkout availability needs both settings and a price Stripe confirms", async () => {
+  const config = { configuredPublicUrl: origin, nodeEnv: "production", configuredPriceIds: `${priceId},price_Inactive,price_Missing` };
+  const retrieve = async (id: string) => {
+    if (id === "price_Missing") throw new Error("no such price");
+    return { ...goodPrice, id, active: id !== "price_Inactive" };
+  };
+  assert.deepEqual(await resolveCheckoutAvailability(config, retrieve), { available: true, priceIds: [priceId] });
+  const never = async () => { throw new Error("provider must not be called"); };
+  for (const missing of [{ configuredPublicUrl: undefined }, { configuredPriceIds: undefined }, { configuredPriceIds: "" }]) {
+    assert.deepEqual(await resolveCheckoutAvailability({ ...config, ...missing }, never), { available: false, priceIds: [] });
+  }
+  assert.deepEqual(await resolveCheckoutAvailability(config, never), { available: false, priceIds: [] });
+});
+
+test("purchase buttons need an exact confirmed price and packages never fall back to another product", () => {
+  const ready = { available: true, priceIds: ["price_Growth"] };
+  assert.equal(canPurchase(ready, "price_Growth"), true);
+  for (const [state, id] of [[undefined, "price_Growth"], [{ ...ready, available: false }, "price_Growth"], [ready, "price_Other"], [ready, undefined]] as const) {
+    assert.equal(canPurchase(state, id), false);
+  }
+  const product = (name: string, unit_amount: number) => ({ name, prices: [{ id: "price_Growth", unit_amount, recurring: { interval: "month" } }] });
+  const growth = { id: "growth", price: "$149/mo" };
+  assert.equal(findPackagePriceId([product("Growth Pack", 14900)], growth, ready), "price_Growth");
+  assert.equal(findPackagePriceId([product("Growth Pack", 9900)], growth, ready), null);
+  assert.equal(findPackagePriceId([product("Pro Plan", 14900)], growth, ready), null);
+  assert.equal(findPackagePriceId([product("Growth Pack", 14900)], growth, undefined), null);
+});
+
+test("every page that starts checkout hides its purchase button until the price is confirmed", () => {
+  for (const [page, gate, buttons] of [["PricingPage", "canPurchase(checkoutAvailability", 1], ["ChatIndexPage", "canPurchase(checkoutAvailability", 2], ["AIModelsPage", "findPackagePriceId(productsData", 1]] as const) {
+    const source = readFileSync(`client/src/pages/${page}.tsx`, "utf8");
+    assert.equal(source.split(gate).length - 1, buttons, page);
+    assert.equal(source.split("Not available to buy yet").length - 1, buttons, page);
+  }
 });
