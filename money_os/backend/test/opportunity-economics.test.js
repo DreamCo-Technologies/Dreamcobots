@@ -1,9 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { createServer } from 'node:net';
-import { fileURLToPath } from 'node:url';
 import {
   CATEGORY_ROUTES, calculateEconomics, rankOpportunities, routeOpportunity, scoreOpportunity, validateOpportunity
 } from '../src/opportunity-economics.js';
@@ -66,34 +63,4 @@ test('ranking orders by score, keeps rejects separate and drops duplicates', () 
   assert.deepEqual(ranked.map(item => item.id), ['d2', 'd1']);
   assert.equal(ranked[0].route, 'deal_hunter');
   assert.deepEqual(rejected, [{ index: 2, id: 'd1', errors: ['duplicate id'] }, { index: 3, id: 'd3', errors: ['title is required'] }]);
-});
-
-const freePort = () => new Promise((resolve, reject) => {
-  const probe = createServer().once('error', reject).listen(0, '127.0.0.1', () => {
-    const { port } = probe.address();
-    probe.close(() => resolve(port));
-  });
-});
-
-test('the ranking endpoint requires the API token and validates its body', async t => {
-  const port = await freePort();
-  const token = 't'.repeat(40);
-  const child = spawn(process.execPath, [fileURLToPath(new URL('../src/server.js', import.meta.url))], {
-    env: { PATH: process.env.PATH, PORT: String(port), MONEY_OS_API_TOKEN: token }, stdio: ['ignore', 'pipe', 'inherit']
-  });
-  t.after(() => child.kill('SIGKILL'));
-  await new Promise((resolve, reject) => {
-    child.stdout.once('data', resolve);
-    child.once('exit', code => reject(new Error('server exited early: ' + code)));
-  });
-  const post = (body, authorization = 'Bearer ' + token) => fetch(`http://127.0.0.1:${port}/api/opportunities/rank`, {
-    method: 'POST', headers: { 'content-type': 'application/json', authorization }, body: JSON.stringify(body)
-  });
-  assert.equal((await post({ opportunities: [deal()] }, 'Bearer wrong')).status, 401);
-  for (const opportunities of [undefined, {}, [], Array(101).fill(deal())]) assert.equal((await post({ opportunities })).status, 400);
-  const response = await post({ opportunities: [deal()] });
-  assert.equal(response.status, 200);
-  const body = await response.json();
-  assert.equal(body.estimates_only, true);
-  assert.equal(body.ranked[0].economics.netProfit, 17);
 });

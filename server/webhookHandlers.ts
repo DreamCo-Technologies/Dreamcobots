@@ -4,6 +4,7 @@ import { storage } from './storage';
 import { db } from './db';
 import { sql } from 'drizzle-orm';
 import { getUncachableStripeClient } from './stripeClient';
+import { reconcilePaymentEvent, reconcileRefundEvent } from './sales-processing-policy';
 
 export class WebhookHandlers {
   static async processWebhook(payload: Buffer, signature: string): Promise<Stripe.Event> {
@@ -48,14 +49,7 @@ export class WebhookHandlers {
       `);
       const sale = selected.rows[0] as { id: string; total_amount_minor: number | string; currency: string; packet?: Record<string, unknown> } | undefined;
       if (sale) {
-        const amountMatches = Number(sale.total_amount_minor) === amount
-          && String(sale.currency).trim().toUpperCase() === currency;
-        const matches = paid && amountMatches;
-        const eventStatus = matches
-          ? 'verified_payment'
-          : !paid && amountMatches
-            ? 'awaiting_payment'
-            : 'reconciliation_exception';
+        const eventStatus = reconcilePaymentEvent(sale, { amountMinor: amount, currency, paid });
         await db.execute(sql`
           INSERT INTO sales_action_events (
             packet_id, provider, provider_event_id, event_type, event_status,
@@ -82,7 +76,7 @@ export class WebhookHandlers {
             ON CONFLICT (provider_event_id) DO NOTHING
           `);
         }
-        if (matches) {
+        if (eventStatus === 'verified_payment') {
           await db.execute(sql`
             UPDATE sales_action_packets
             SET payment_status = 'settled', approval_status = 'settled',
@@ -140,8 +134,8 @@ export class WebhookHandlers {
         } | undefined;
         if (refundPacket) {
           const amountValid = Number.isSafeInteger(refundedMinor) && refundedMinor > 0;
-          const currencyMatches = Boolean(refundCurrency) && refundPacket.currency.toUpperCase() === refundCurrency;
-          const refundMatchesSale = amountValid && currencyMatches && refundedMinor <= Number(refundPacket.total_amount_minor);
+          const refundStatus = reconcileRefundEvent(refundPacket, { refundedMinor, currency: refundCurrency });
+          const refundMatchesSale = refundStatus !== 'reconciliation_exception';
           const opportunityId = typeof refundPacket.packet?.opportunityId === 'string' ? refundPacket.packet.opportunityId : null;
           await db.execute(sql`
             INSERT INTO sales_action_events (
@@ -175,10 +169,9 @@ export class WebhookHandlers {
               ON CONFLICT (provider_event_id) DO NOTHING
             `);
           } else {
-            const fullRefund = refundedMinor >= Number(refundPacket.total_amount_minor);
             await db.execute(sql`
               UPDATE sales_action_packets
-              SET payment_status = ${fullRefund ? 'refunded' : 'partially_refunded'},
+              SET payment_status = ${refundStatus},
                   updated_at = NOW()
               WHERE id = ${refundPacket.id}::uuid
                 AND payment_status IN ('pending', 'settled', 'partially_refunded', 'refunded')

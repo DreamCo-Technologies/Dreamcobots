@@ -123,3 +123,33 @@ export function assertSalesPacketApproval(packet: SalesActionPacket, suppliedDig
     throw new Error("A disclosed processor fee estimate and its basis are required before approval.");
   }
 }
+
+interface ApprovedSaleTotal {
+  total_amount_minor: number | string;
+  currency: string;
+}
+
+function currencyMatches(sale: ApprovedSaleTotal, currency: string): boolean {
+  return Boolean(currency) && String(sale.currency).trim().toUpperCase() === currency.trim().toUpperCase();
+}
+
+/** Only a paid event for the exact approved amount and currency counts as revenue. */
+export function reconcilePaymentEvent(
+  sale: ApprovedSaleTotal,
+  event: { amountMinor: number; currency: string; paid: boolean },
+): "verified_payment" | "awaiting_payment" | "reconciliation_exception" {
+  if (Number(sale.total_amount_minor) !== event.amountMinor || !currencyMatches(sale, event.currency)) return "reconciliation_exception";
+  return event.paid ? "verified_payment" : "awaiting_payment";
+}
+
+/** Stripe reports the cumulative amount refunded, so it can never exceed the approved total. */
+export function reconcileRefundEvent(
+  sale: ApprovedSaleTotal,
+  event: { refundedMinor: number; currency: string },
+): "partially_refunded" | "refunded" | "reconciliation_exception" {
+  const total = Number(sale.total_amount_minor);
+  if (!Number.isSafeInteger(event.refundedMinor) || event.refundedMinor <= 0 || event.refundedMinor > total || !currencyMatches(sale, event.currency)) {
+    return "reconciliation_exception";
+  }
+  return event.refundedMinor === total ? "refunded" : "partially_refunded";
+}

@@ -3,7 +3,7 @@ import { rateLimit } from "express-rate-limit";
 import { createHash, createHmac, randomBytes, timingSafeEqual, verify } from "node:crypto";
 
 type Provider = "google" | "apple";
-type Claims = { sub: string; email?: string; name?: string; nonce?: string; iss?: string; aud?: string | string[]; exp?: number };
+type Claims = { sub: string; email?: string; email_verified?: boolean | string; name?: string; nonce?: string; iss?: string; aud?: string | string[]; exp?: number };
 type Jwk = JsonWebKey & { kid?: string };
 
 const COOKIE_STATE = "buddy_oauth_state";
@@ -60,6 +60,11 @@ const unseal = <T>(value?: string): T | undefined => {
   try { return parseJson<T>(body); } catch { return undefined; }
 };
 const cookies = (request: Request) => Object.fromEntries((request.headers.cookie || "").split(";").map((part) => part.trim().split(/=(.*)/s)).filter(([name]) => name));
+
+/** Email addresses grant access elsewhere, so only provider-verified ones enter the session. Apple may send "true" as text. */
+export function verifiedClaimEmail(claims: { email?: string; email_verified?: boolean | string }): string | undefined {
+  return claims.email_verified === true || claims.email_verified === "true" ? claims.email : undefined;
+}
 
 export type AuthenticatedOAuthIdentity = {
   provider: Provider;
@@ -176,7 +181,7 @@ export function registerOAuthLoginRoutes(app: Express) {
       const tokens = await tokenResponse.json() as { id_token?: string };
       if (!tokenResponse.ok || !tokens.id_token) throw new Error("Provider did not return an identity token.");
       const claims = await verifyIdToken(provider, tokens.id_token, state.nonce);
-      setCookie(response, COOKIE_SESSION, seal({ provider, sub: claims.sub, email: claims.email, name: claims.name, exp: Math.floor(Date.now() / 1000) + maxSessionSeconds }), maxSessionSeconds);
+      setCookie(response, COOKIE_SESSION, seal({ provider, sub: claims.sub, email: verifiedClaimEmail(claims), name: claims.name, exp: Math.floor(Date.now() / 1000) + maxSessionSeconds }), maxSessionSeconds);
       response.redirect(`${state.next && ["/sign-in.html", "/hf-unlock.html", "/frontier-shop.html"].includes(state.next) ? state.next : "/sign-in.html"}?status=success`);
     } catch { response.redirect(`${state.next && ["/sign-in.html", "/hf-unlock.html", "/frontier-shop.html"].includes(state.next) ? state.next : "/sign-in.html"}?status=failed`); }
   });
