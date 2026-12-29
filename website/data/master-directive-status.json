@@ -26,14 +26,14 @@
     "truth": "Statuses describe only evidence committed in this repository. Catalogued is not implemented; implemented is not runtime, benchmark, regression, or production verification."
   },
   "repository_audit": {
-    "files_scanned": 7997,
-    "python_files": 2195,
-    "javascript_files": 272,
-    "typescript_files": 366,
+    "files_scanned": 8051,
+    "python_files": 2214,
+    "javascript_files": 274,
+    "typescript_files": 372,
     "html_files": 312,
-    "markdown_files": 2100,
-    "workflow_files": 330,
-    "test_files": 1031,
+    "markdown_files": 2121,
+    "workflow_files": 334,
+    "test_files": 1045,
     "public_pages": 249,
     "top_level_directories": [
       "App_bots",
@@ -108,8 +108,8 @@
     ]
   },
   "unified_plan": {
-    "source_count": 2026,
-    "goal_signal_count": 14155,
+    "source_count": 2047,
+    "goal_signal_count": 14205,
     "lanes": [
       {
         "id": "governance",
@@ -120,7 +120,7 @@
       },
       {
         "id": "runtime",
-        "source_count": 1943,
+        "source_count": 1964,
         "depends_on": [
           "governance"
         ],
@@ -12076,6 +12076,14 @@
         "status": "indexed"
       },
       {
+        "path": "docs/DREAMCO_CONVERSATION_CHECKLISTS.md",
+        "title": "DreamCo \u2014 Per-Conversation Master Checklists",
+        "lane": "runtime",
+        "heading_count": 17,
+        "goal_signal_count": 4,
+        "status": "indexed"
+      },
+      {
         "path": "docs/DREAMCO_CREATIVE_AI_FRONTIER_GOALS.md",
         "title": "DreamCo Creative AI Frontier Goals",
         "lane": "runtime",
@@ -12265,6 +12273,14 @@
         "lane": "runtime",
         "heading_count": 9,
         "goal_signal_count": 10,
+        "status": "indexed"
+      },
+      {
+        "path": "docs/DREAMCO_MASTER_REQUIREMENTS_REGISTRY.md",
+        "title": "DreamCo Master Requirements Registry",
+        "lane": "runtime",
+        "heading_count": 12,
+        "goal_signal_count": 2,
         "status": "indexed"
       },
       {
@@ -12752,7 +12768,7 @@
         "title": "Isolated Capability Candidate Execution",
         "lane": "runtime",
         "heading_count": 2,
-        "goal_signal_count": 1,
+        "goal_signal_count": 0,
         "status": "indexed"
       },
       {
@@ -13180,6 +13196,14 @@
         "status": "indexed"
       },
       {
+        "path": "docs/PR_SENTINEL_AND_SELF_HEALING.md",
+        "title": "DreamCo PR Sentinel and Controlled Self-Healing",
+        "lane": "runtime",
+        "heading_count": 6,
+        "goal_signal_count": 5,
+        "status": "indexed"
+      },
+      {
         "path": "docs/PUBLIC_DISCOVERY_AND_INDEXING.md",
         "title": "DreamCo Public Discovery and Search Indexing",
         "lane": "runtime",
@@ -13265,6 +13289,14 @@
         "lane": "runtime",
         "heading_count": 3,
         "goal_signal_count": 2,
+        "status": "indexed"
+      },
+      {
+        "path": "docs/REPOSITORY_FUTURE_PLAN_AND_RECOVERY_LEDGER_2026-12-16.md",
+        "title": "DreamCo Repository Future Plan and Recovery Ledger",
+        "lane": "runtime",
+        "heading_count": 18,
+        "goal_signal_count": 19,
         "status": "indexed"
       },
       {
@@ -13708,6 +13740,14 @@
         "status": "indexed"
       },
       {
+        "path": "docs/architecture/BUDDY_VISION_LOCAL_RUNTIME.md",
+        "title": "Buddy Vision: local-first runtime slice",
+        "lane": "runtime",
+        "heading_count": 8,
+        "goal_signal_count": 4,
+        "status": "indexed"
+      },
+      {
         "path": "docs/architecture/BUSINESS_KNOWLEDGE_AND_APP_FACTORY.md",
         "title": "Business Knowledge & Task-to-App Factory",
         "lane": "runtime",
@@ -14148,6 +14188,14 @@
         "status": "indexed"
       },
       {
+        "path": "docs/buddy-video-mastery-release.md",
+        "title": "Buddy Video Mastery Release",
+        "lane": "runtime",
+        "heading_count": 5,
+        "goal_signal_count": 1,
+        "status": "indexed"
+      },
+      {
         "path": "docs/capabilities/BATCH_13_2401_2600.md",
         "title": "Buddy Capability Batch 13 \u2014 2401\u20132600",
         "lane": "runtime",
@@ -14177,6 +14225,126 @@
         "lane": "runtime",
         "heading_count": 7,
         "goal_signal_count": 3,
+        "status": "indexed"
+      },
+      {
+        "path": "docs/conversation-checklists/CHAT-01-daily-dreamco-repository-debug.md",
+        "title": "CHAT-01 \u2014 Daily DreamCo Repository Debug",
+        "lane": "runtime",
+        "heading_count": 4,
+        "goal_signal_count": 1,
+        "status": "indexed"
+      },
+      {
+        "path": "docs/conversation-checklists/CHAT-02-repository-engineering-review-1.md",
+        "title": "CHAT-02 \u2014 Repository Engineering Review 1",
+        "lane": "runtime",
+        "heading_count": 4,
+        "goal_signal_count": 1,
+        "status": "indexed"
+      },
+      {
+        "path": "docs/conversation-checklists/CHAT-03-repository-engineering-review-2.md",
+        "title": "CHAT-03 \u2014 Repository Engineering Review 2",
+        "lane": "runtime",
+        "heading_count": 4,
+        "goal_signal_count": 1,
+        "status": "indexed"
+      },
+      {
+        "path": "docs/conversation-checklists/CHAT-04-repository-engineering-review-3.md",
+        "title": "CHAT-04 \u2014 Repository Engineering Review 3",
+        "lane": "runtime",
+        "heading_count": 4,
+        "goal_signal_count": 1,
+        "status": "indexed"
+      },
+      {
+        "path": "docs/conversation-checklists/CHAT-05-repository-engineering-review-4.md",
+        "title": "CHAT-05 \u2014 Repository Engineering Review 4",
+        "lane": "runtime",
+        "heading_count": 4,
+        "goal_signal_count": 1,
+        "status": "indexed"
+      },
+      {
+        "path": "docs/conversation-checklists/CHAT-06-repository-engineering-review-5.md",
+        "title": "CHAT-06 \u2014 Repository Engineering Review 5",
+        "lane": "runtime",
+        "heading_count": 4,
+        "goal_signal_count": 1,
+        "status": "indexed"
+      },
+      {
+        "path": "docs/conversation-checklists/CHAT-07-repository-engineering-review-6.md",
+        "title": "CHAT-07 \u2014 Repository Engineering Review 6",
+        "lane": "runtime",
+        "heading_count": 4,
+        "goal_signal_count": 1,
+        "status": "indexed"
+      },
+      {
+        "path": "docs/conversation-checklists/CHAT-08-dreamco-lite.md",
+        "title": "CHAT-08 \u2014 DreamCo Lite",
+        "lane": "runtime",
+        "heading_count": 4,
+        "goal_signal_count": 1,
+        "status": "indexed"
+      },
+      {
+        "path": "docs/conversation-checklists/CHAT-09-buddy-os-agent-architecture.md",
+        "title": "CHAT-09 \u2014 Buddy OS Agent Architecture",
+        "lane": "runtime",
+        "heading_count": 4,
+        "goal_signal_count": 1,
+        "status": "indexed"
+      },
+      {
+        "path": "docs/conversation-checklists/CHAT-10-dreamco-bot-revamp.md",
+        "title": "CHAT-10 \u2014 DreamCo Bot Revamp",
+        "lane": "runtime",
+        "heading_count": 4,
+        "goal_signal_count": 1,
+        "status": "indexed"
+      },
+      {
+        "path": "docs/conversation-checklists/CHAT-11-dreamco-pitch-and-monetization.md",
+        "title": "CHAT-11 \u2014 DreamCo Pitch and Monetization",
+        "lane": "runtime",
+        "heading_count": 4,
+        "goal_signal_count": 1,
+        "status": "indexed"
+      },
+      {
+        "path": "docs/conversation-checklists/CHAT-12-github-and-copilot-setup.md",
+        "title": "CHAT-12 \u2014 GitHub and Copilot Setup",
+        "lane": "runtime",
+        "heading_count": 4,
+        "goal_signal_count": 1,
+        "status": "indexed"
+      },
+      {
+        "path": "docs/conversation-checklists/CHAT-13-mommap-app-concept.md",
+        "title": "CHAT-13 \u2014 MomMap App Concept",
+        "lane": "runtime",
+        "heading_count": 4,
+        "goal_signal_count": 1,
+        "status": "indexed"
+      },
+      {
+        "path": "docs/conversation-checklists/CHAT-14-buddy-master-teacher-and-benchmarks.md",
+        "title": "CHAT-14 \u2014 Buddy Master Teacher and Benchmarks",
+        "lane": "runtime",
+        "heading_count": 4,
+        "goal_signal_count": 1,
+        "status": "indexed"
+      },
+      {
+        "path": "docs/conversation-checklists/CHAT-15-buddy-os-universal-model-routing-customization-repository-engineering.md",
+        "title": "CHAT-15 \u2014 Buddy OS \u2014 Universal AI Model Routing, Customization & Repository Engineering",
+        "lane": "runtime",
+        "heading_count": 8,
+        "goal_signal_count": 2,
         "status": "indexed"
       },
       {
