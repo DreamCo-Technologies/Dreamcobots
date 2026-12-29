@@ -128,7 +128,7 @@ def scan_file(root: Path, relative: str, allowlist: list[dict[str, str]]) -> lis
                         findings.append({"path": relative, "line": line, "code": "pass_only_function", "severity": "high" if not test_file else "info", "excerpt": f"def {node.name}(...) contains only pass"})
     for line_no, line in enumerate(text.splitlines(), 1):
         # HTML's standard lowercase placeholder="..." input attribute is UI
-        # hint text, not a source-code implementation placeholder.
+        # hint text, not a unfinished-code marker.
         scan_line = re.sub(r"\bplaceholder\s*=", "input_hint=", line)
         for pattern, code, severity in HIGH_PATTERNS:
             # Python string templates are data, not executable raises. Real
