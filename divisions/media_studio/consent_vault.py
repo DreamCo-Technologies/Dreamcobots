@@ -7,11 +7,12 @@ from pathlib import Path
 
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
-from jsonschema import Draft202012Validator, FormatChecker
+from jsonschema import Draft202012Validator
 
 from buddy.media.consent import ConsentRegistry, sha256_file
 from buddy.media.sellability_gate import decide
 
+from .formats import format_checker
 from .ledger_store import LedgerStore
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -19,7 +20,7 @@ SCHEMA = json.loads(
     (ROOT / "schemas/hollywood_studio_manifest.schema.json").read_text()
 )
 Draft202012Validator.check_schema(SCHEMA)
-VALIDATE = Draft202012Validator(SCHEMA, format_checker=FormatChecker())
+VALIDATE = Draft202012Validator(SCHEMA, format_checker=format_checker())
 
 
 class ConsentViolationError(PermissionError):

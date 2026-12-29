@@ -16,6 +16,7 @@ from divisions.media_studio.consent_vault import (
     digest,
     validate,
 )
+from divisions.media_studio.formats import format_checker
 from divisions.media_studio.hollywood_engine import FORMATS, BuddyHollywoodEngine
 from divisions.media_studio.portal import create_app
 
@@ -287,6 +288,21 @@ def test_missing_timezone(sample):
     j["consent_grants"][0]["expires_at_iso"] = "2030-01-01T00:00:00"
     with pytest.raises(ValidationError):
         validate(j)
+
+
+@pytest.mark.parametrize(
+    ("value", "valid"),
+    [
+        ("2030-01-01T00:00:00Z", True),
+        ("2030-01-01T00:00:00.5+02:00", True),
+        ("2030-01-01T00:00:00", False),
+        ("2030-13-01T00:00:00Z", False),
+        ("2030-01-01", False),
+        ("tomorrow", False),
+    ],
+)
+def test_date_time_format_needs_no_optional_package(value, valid):
+    assert format_checker().conforms(value, "date-time") is valid
 
 
 def test_second_grant_required(sample):

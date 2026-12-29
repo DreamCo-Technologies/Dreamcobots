@@ -8,15 +8,16 @@ from datetime import UTC, datetime
 from fractions import Fraction
 from pathlib import Path
 
-from jsonschema import Draft202012Validator, FormatChecker
+from jsonschema import Draft202012Validator
 
 from . import ExportUnavailable
 from .consent_vault import ROOT, digest, encode, grants_for, require
+from .formats import format_checker
 from .music_capability_registry import OUTPUTS, build_music_capability_catalog
 
 SCHEMA = json.loads((ROOT / "schemas/music_studio_manifest.schema.json").read_text())
 Draft202012Validator.check_schema(SCHEMA)
-VALIDATOR = Draft202012Validator(SCHEMA, format_checker=FormatChecker())
+VALIDATOR = Draft202012Validator(SCHEMA, format_checker=format_checker())
 CAT = build_music_capability_catalog()
 
 
