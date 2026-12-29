@@ -96,3 +96,25 @@ The bootstrapper never overwrites existing regular files, rejects symlinked path
 The Golden Division audit validates the 65-entry canonical registry, existing Division Superbot configurations, and any provisioned divisions/ folders. Use --require-layout when the complete folder rollout is ready to be enforced. Until that rollout is merged, CI validates registry integrity and reports folder rollout as pending rather than falsely claiming that all folders exist.
 
 Specialist repositories require their own CI attestations and explicit cross-repository evidence. This repository's workflow cannot certify those repositories by proxy.
+
+## Plan-to-runtime evidence audit
+
+Use `python -m tools.audit_division_plan_runtime --run-smoke` from the
+trusted repository checkout. It reconciles 45 configured programs, 10
+supplemental domains, 55 domain identities, 65 MasterBot lanes and 57 runtime
+division labels (including the adjacent/shared groups). It does not conflate
+these rosters. Every planned capability is checked against the expanded
+source bot profile. A linked declaration establishes metadata linkage, not
+feature execution. Use `--division DreamCodeLab --feature-offset 200` for a
+bounded page of feature linkage reasons. A missing or mismatched declaration
+must be reviewed by its owner and cannot be marked verified.
+
+The optional run executes only fixed synthetic generic offline smoke tasks
+for allowed known-engine entries. Blocked/unmapped entries remain blocked;
+the report does not bypass the runtime permission policy. The 20 shared
+platform MasterBots require separately reviewed independent runtime evidence.
+A Golden baseline handler cannot mark itself production-ready or domain
+verified. Receipts include exact revision and source digests; review a clean
+checkout (the report marks tracked worktree changes). Actual task-specific
+benchmarks, training receipts, permissions, deployment evidence and independent
+validation still gate production.

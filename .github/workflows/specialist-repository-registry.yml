@@ -6,6 +6,10 @@ on:
       - "config/specialist-repository-registry.json"
       - "schemas/specialist-capability-manifest.schema.json"
       - "buddy_os/assets/**"
+      - "buddy/integration/cross_repo_dispatcher.py"
+      - "buddy/integration/repository_task_selector.py"
+      - "tests/test_repository_task_selector.py"
+      - "tests/test_revolutionary_division_runtime.py"
       - "tools/generate_specialist_manifests.py"
       - "tests/test_specialist_repository_registry.py"
       - "tests/test_specialist_repository_promotion.py"
@@ -18,6 +22,10 @@ on:
       - "config/specialist-repository-registry.json"
       - "schemas/specialist-capability-manifest.schema.json"
       - "buddy_os/assets/**"
+      - "buddy/integration/cross_repo_dispatcher.py"
+      - "buddy/integration/repository_task_selector.py"
+      - "tests/test_repository_task_selector.py"
+      - "tests/test_revolutionary_division_runtime.py"
       - "tools/generate_specialist_manifests.py"
       - "tests/test_specialist_repository_registry.py"
       - "tests/test_specialist_repository_promotion.py"
@@ -43,6 +51,7 @@ jobs:
           PYTHONPATH: .
         run: |
           python -m unittest discover -s tests -p "test_specialist_*.py" -v
+          python -m unittest tests.test_repository_task_selector tests.test_revolutionary_division_runtime -v
       - name: Validate Media Studio manifest against shared schema
         run: |
           python - <<'PY'

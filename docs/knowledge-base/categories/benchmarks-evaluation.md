@@ -14,7 +14,7 @@ Benchmark suites, evaluations, scoring, model comparisons, and reproducibility.
 - [`benchmarks/source_adapter_contract.md`](../../../benchmarks/source_adapter_contract.md) — `specification`; lifecycle intent: `validate`; 2133 bytes
 - [`benchmarks/source_discovery_policy.md`](../../../benchmarks/source_discovery_policy.md) — `policy`; lifecycle intent: `validate`; 2409 bytes
 - [`buddy/frontier/evaluation_matrix.md`](../../../buddy/frontier/evaluation_matrix.md) — `benchmark-or-evaluation`; lifecycle intent: `validate`; 5685 bytes
-- [`docs/65_LANE_BENCHMARK_HOLDOUT_AND_FRONTIER_PLAN.md`](../../65_LANE_BENCHMARK_HOLDOUT_AND_FRONTIER_PLAN.md) — `benchmark-or-evaluation`; lifecycle intent: `validate`; 5094 bytes
+- [`docs/65_LANE_BENCHMARK_HOLDOUT_AND_FRONTIER_PLAN.md`](../../65_LANE_BENCHMARK_HOLDOUT_AND_FRONTIER_PLAN.md) — `benchmark-or-evaluation`; lifecycle intent: `validate`; 5282 bytes
 - [`docs/ACTIONS_RECOVERY_AND_BENCHMARK_DASHBOARD.md`](../../ACTIONS_RECOVERY_AND_BENCHMARK_DASHBOARD.md) — `benchmark-or-evaluation`; lifecycle intent: `validate`; 3824 bytes
 - [`docs/ADVANCED_BENCHMARKING.md`](../../ADVANCED_BENCHMARKING.md) — `benchmark-or-evaluation`; lifecycle intent: `validate`; 1194 bytes
 - [`docs/BENCHMARK_DRIVEN_CAPABILITY_ENGINE.md`](../../BENCHMARK_DRIVEN_CAPABILITY_ENGINE.md) — `benchmark-or-evaluation`; lifecycle intent: `validate`; 2201 bytes

@@ -21,23 +21,31 @@ import zipfile
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse, StreamingResponse
+from pydantic import BaseModel, Field
 from starlette.middleware.wsgi import WSGIMiddleware
 
-from buddy.api.platform_routes import router as buddy_platform_router
 from buddy.api.ai_law_router import router as buddy_ai_law_router
 from buddy.api.model_hub_app import create_model_hub_wsgi_app
-from pydantic import BaseModel, Field
-
+from buddy.api.platform_routes import router as buddy_platform_router
 from buddy.fleet_runtime.executor import FleetExecutor
 from buddy.fleet_runtime.semantic_router import route_candidates
-
 from buddy_os.builders.vibe_engine import BuddyVibeEngine, DOMAINS, VibeBuildRequest
-from server.routes.vibe_studio_factory import router as business_factory_router
-from server.routes.github_branch_publisher import router as business_publisher_router
+from buddy_os.server.civic_navigator_api import router as civic_navigator_router
 from buddy_os.server.division_registry_api import division_router
 from buddy_os.server.duplex_gateway import duplex_router
-from buddy_os.server.civic_navigator_api import router as civic_navigator_router
 from buddy_os.server.governed_receipts_api import governed_receipts_router
+from buddy_cache_backends import RedisPgVectorCacheAdapter, is_actor_scoped_policy
+from buddy_cache_embeddings import LocalONNXEmbedder, LocalSentenceTransformerEmbedder
+from buddy_cache_fastapi import (
+    BuddyCacheIdentityMiddleware,
+    CacheSavingsLedger,
+    build_cache_scope,
+    create_cache_savings_router,
+    run_cached_inference,
+)
+from buddy_semantic_cache import IntelligentTokenCache
+from server.routes.github_branch_publisher import router as business_publisher_router
+from server.routes.vibe_studio_factory import router as business_factory_router
 
 app = FastAPI(
     title="DreamCo Buddy OS — Local Vibe Coding Studio",
@@ -52,6 +60,164 @@ app.include_router(civic_navigator_router)
 app.include_router(governed_receipts_router)
 app.include_router(buddy_platform_router)
 app.include_router(buddy_ai_law_router)
+
+# The local SQLite cache is the zero-cost default. An optional embedder is loaded
+# only from an already-present local model directory; no model download is attempted.
+_CACHE_MODEL_DIR = os.getenv("BUDDY_CACHE_EMBEDDING_MODEL_DIR")
+_cache_embedder = None
+if _CACHE_MODEL_DIR:
+    _backend = os.getenv("BUDDY_CACHE_EMBEDDER_BACKEND", "onnx").lower()
+    if _backend == "onnx":
+        _cache_embedder = LocalONNXEmbedder(_CACHE_MODEL_DIR)
+    elif _backend == "sentence-transformers":
+        _cache_embedder = LocalSentenceTransformerEmbedder(_CACHE_MODEL_DIR, backend="onnx")
+    else:
+        raise RuntimeError("BUDDY_CACHE_EMBEDDER_BACKEND must be onnx or sentence-transformers")
+
+token_cache = IntelligentTokenCache(
+    db_path=os.getenv("BUDDY_CACHE_SQLITE_PATH", "artifacts/cache/buddy_semantic_cache.sqlite3"),
+    embed_fn=_cache_embedder,
+)
+savings_redis = None
+if os.getenv("BUDDY_CACHE_REDIS_URL"):
+    try:
+        from redis.asyncio import Redis
+        savings_redis = Redis.from_url(
+            os.environ["BUDDY_CACHE_REDIS_URL"], decode_responses=False,
+            socket_connect_timeout=2, socket_timeout=2,
+        )
+    except ImportError as exc:
+        raise RuntimeError("Install requirements-cache-optional.txt for shared Redis savings telemetry") from exc
+cache_savings_ledger = CacheSavingsLedger(
+    db_path=os.getenv("BUDDY_CACHE_SAVINGS_DB", "artifacts/telemetry/buddy_cache_savings.sqlite3"),
+    redis_client=savings_redis,
+)
+app.state.buddy_token_cache = token_cache
+app.state.buddy_cache_backend = "sqlite"
+app.state.buddy_cache_embedder = _cache_embedder
+app.state.buddy_cache_savings_ledger = cache_savings_ledger
+app.state.buddy_cache_scope_factory = build_cache_scope
+app.state.buddy_run_cached_inference = run_cached_inference
+app.add_middleware(BuddyCacheIdentityMiddleware)
+app.include_router(create_cache_savings_router(cache_savings_ledger))
+
+@app.on_event("startup")
+async def configure_distributed_cache_backend():
+    """Opt into Redis/pgvector only when every required setting is explicit."""
+    redis_url = os.getenv("BUDDY_CACHE_REDIS_URL")
+    postgres_dsn = os.getenv("BUDDY_CACHE_POSTGRES_DSN")
+    if not postgres_dsn:
+        return
+    if not redis_url:
+        raise RuntimeError("BUDDY_CACHE_REDIS_URL is required when distributed PostgreSQL cache is enabled")
+    if _cache_embedder is None:
+        raise RuntimeError("Distributed semantic cache requires a preinstalled local embedding model")
+    try:
+        dimensions = int(os.environ["BUDDY_CACHE_EMBEDDING_DIMENSIONS"])
+        pool_max = int(os.getenv("BUDDY_CACHE_POSTGRES_POOL_MAX", "10"))
+        import asyncpg
+    except (ImportError, KeyError, ValueError) as exc:
+        raise RuntimeError("Install optional cache dependencies and configure embedding dimensions") from exc
+    if not 1 <= pool_max <= 100:
+        raise RuntimeError("BUDDY_CACHE_POSTGRES_POOL_MAX must be between 1 and 100")
+    redis_async = savings_redis
+    if redis_async is None:
+        from redis.asyncio import Redis
+        redis_async = Redis.from_url(redis_url, decode_responses=False,
+                                     socket_connect_timeout=2, socket_timeout=2)
+    postgres_pool = None
+    distributed = None
+    try:
+        postgres_pool = await asyncpg.create_pool(postgres_dsn, min_size=1, max_size=pool_max)
+        distributed = RedisPgVectorCacheAdapter(
+            redis_async, postgres_pool, embed_fn=_cache_embedder,
+            vector_dimensions=dimensions, close_clients=True,
+        )
+        async with postgres_pool.acquire() as connection:
+            schema_state = await connection.fetchrow("""SELECT
+                EXISTS(SELECT 1 FROM pg_extension WHERE extname='vector') AS vector_extension,
+                relation.relrowsecurity AS rls_enabled,
+                relation.relforcerowsecurity AS rls_forced,
+                (SELECT qual FROM pg_policies WHERE schemaname=current_schema()
+                    AND tablename='buddy_semantic_cache'
+                    AND policyname='buddy_semantic_cache_actor_scope') AS actor_policy_qual,
+                (SELECT with_check FROM pg_policies WHERE schemaname=current_schema()
+                    AND tablename='buddy_semantic_cache'
+                    AND policyname='buddy_semantic_cache_actor_scope') AS actor_policy_check,
+                (SELECT permissive FROM pg_policies WHERE schemaname=current_schema()
+                    AND tablename='buddy_semantic_cache'
+                    AND policyname='buddy_semantic_cache_actor_scope') AS actor_policy_permissive,
+                (SELECT cmd FROM pg_policies WHERE schemaname=current_schema()
+                    AND tablename='buddy_semantic_cache'
+                    AND policyname='buddy_semantic_cache_actor_scope') AS actor_policy_command,
+                (SELECT roles FROM pg_policies WHERE schemaname=current_schema()
+                    AND tablename='buddy_semantic_cache'
+                    AND policyname='buddy_semantic_cache_actor_scope') AS actor_policy_roles,
+                (SELECT COUNT(*) FROM pg_policies WHERE schemaname=current_schema()
+                    AND tablename='buddy_semantic_cache') AS policy_count,
+                has_schema_privilege(current_user,current_schema(),'USAGE') AS can_use_schema,
+                has_table_privilege(current_user,'buddy_semantic_cache','SELECT') AS can_select,
+                has_table_privilege(current_user,'buddy_semantic_cache','INSERT') AS can_insert,
+                has_table_privilege(current_user,'buddy_semantic_cache','UPDATE') AS can_update,
+                has_table_privilege(current_user,'buddy_semantic_cache','DELETE') AS can_delete,
+                has_sequence_privilege(current_user,
+                    pg_get_serial_sequence('buddy_semantic_cache','id'),'USAGE') AS can_use_id_sequence,
+                (SELECT COUNT(*) FROM information_schema.columns
+                    WHERE table_schema=current_schema() AND table_name='buddy_semantic_cache'
+                      AND column_name IN ('id','scope_hash','exact_hash','tenant_id','principal_id',
+                        'division_id','freshness_key','response_payload','input_tokens','output_tokens',
+                        'embedding','expires_at')) AS required_column_count,
+                (SELECT format_type(attribute.atttypid, attribute.atttypmod)
+                    FROM pg_attribute AS attribute
+                    WHERE attribute.attrelid=to_regclass('buddy_semantic_cache')
+                      AND attribute.attname='embedding' AND NOT attribute.attisdropped) AS embedding_type,
+                EXISTS(SELECT 1 FROM pg_indexes WHERE schemaname=current_schema()
+                    AND tablename='buddy_semantic_cache' AND indexname='idx_buddy_semantic_vector'
+                    AND indexdef ILIKE '%USING hnsw%') AS vector_index_ready
+                FROM pg_class AS relation
+                WHERE relation.oid=to_regclass('buddy_semantic_cache')""")
+        if (not schema_state or not schema_state["vector_extension"]
+                or not schema_state["rls_enabled"] or not schema_state["rls_forced"]
+                or not is_actor_scoped_policy(schema_state["actor_policy_qual"])
+                or not is_actor_scoped_policy(schema_state["actor_policy_check"])
+                or schema_state["actor_policy_permissive"] != "PERMISSIVE"
+                or schema_state["actor_policy_command"] != "ALL"
+                or "public" not in schema_state["actor_policy_roles"]
+                or schema_state["policy_count"] != 1
+                or not schema_state["can_use_schema"]
+                or not schema_state["can_select"] or not schema_state["can_insert"]
+                or not schema_state["can_update"] or not schema_state["can_delete"]
+                or not schema_state["can_use_id_sequence"]
+                or schema_state["required_column_count"] != 12
+                or schema_state["embedding_type"] != f"vector({dimensions})"
+                or not schema_state["vector_index_ready"]):
+            raise RuntimeError(
+                "Apply migrations/20261226_buddy_semantic_cache_pgvector.sql and verify pgvector RLS before enabling distributed cache"
+            )
+        # Schema creation is intentionally not automatic; reject privileged runtime roles.
+        await distributed.verify_runtime_role()
+    except Exception:
+        if distributed is not None:
+            await distributed.close()
+        else:
+            if postgres_pool is not None:
+                await postgres_pool.close()
+            await redis_async.aclose()
+        raise
+    app.state.buddy_token_cache = distributed
+    app.state.buddy_cache_backend = "redis-pgvector"
+    app.state.buddy_cache_redis_async = redis_async
+    app.state.buddy_cache_postgres_pool = postgres_pool
+
+
+@app.on_event("shutdown")
+async def close_distributed_cache_backend():
+    backend = getattr(app.state, "buddy_token_cache", None)
+    if isinstance(backend, RedisPgVectorCacheAdapter):
+        await backend.close()
+    if savings_redis is not None and not isinstance(backend, RedisPgVectorCacheAdapter):
+        await savings_redis.aclose()
+
 app.mount("/model-hub", WSGIMiddleware(create_model_hub_wsgi_app()))
 
 BUILDS_ROOT = Path(os.getenv("DREAMCO_VIBE_BUILDS_ROOT", "workspace/builds"))

@@ -40,6 +40,22 @@ async function main() {
         continue;
       }
 
+      const requiredExtension = contents.match(
+        /^--\s*dreamco:requires-extension\s+([a-z0-9_]+)\s*$/im,
+      )?.[1];
+      if (requiredExtension) {
+        const availability = await client.query(
+          "SELECT EXISTS (SELECT 1 FROM pg_available_extensions WHERE name = $1) AS available",
+          [requiredExtension],
+        );
+        if (!availability.rows[0]?.available) {
+          console.log(
+            `Skipped optional SQL migration (requires unavailable extension "${requiredExtension}"): ${name}`,
+          );
+          continue;
+        }
+      }
+
       await client.query("BEGIN");
       try {
         await client.query(contents);

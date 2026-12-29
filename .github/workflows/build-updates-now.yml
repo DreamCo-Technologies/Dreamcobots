@@ -7,6 +7,10 @@ on:
   push:
     paths:
       - "tools/build_updates_now.py"
+      - "tools/build_grok_bot_twins.py"
+      - "tools/route_grok_twins.py"
+      - "tests/test_route_grok_twins.py"
+      - "tests/test_build_updates_now.py"
       - "tools/scan_bot_fleet.py"
       - "tools/compile_md_bots.py"
       - "tools/build_dream_systems.py"
@@ -31,7 +35,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - run: python3 -m unittest tests.test_build_updates_now tests.test_build_dream_systems tests.test_prove_buddy_learning
+      - run: python3 -m unittest tests.test_build_updates_now tests.test_build_dream_systems tests.test_prove_buddy_learning tests.test_route_grok_twins tests.test_build_grok_bot_twins
       - run: python3 tools/build_updates_now.py
       - if: always()
         run: |
@@ -47,6 +51,7 @@ jobs:
             reports/BOT_FLEET_SCAN.md
             reports/ORIGINAL_BOT_PLACEMENT.md
             reports/GROK_TEAM.md
+            reports/GROK_BOT_TWINS.md
             reports/BUDDY_LEARNING_PROOF.md
             config/generated/*.json
             runtime/compiled_bots/registry.json

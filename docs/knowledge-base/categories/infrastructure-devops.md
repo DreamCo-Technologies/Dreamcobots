@@ -39,4 +39,4 @@ CI/CD, workflows, deployment, build systems, runtime, hosting, and developer ope
 - [`docs/THREE_RUNTIME_TRACEABILITY_LEDGER.md`](../../THREE_RUNTIME_TRACEABILITY_LEDGER.md) — `reference-document`; lifecycle intent: `operate`; 18809 bytes
 - [`docs/UNIVERSAL_BOT_RUNTIME_CONTRACT.md`](../../UNIVERSAL_BOT_RUNTIME_CONTRACT.md) — `specification`; lifecycle intent: `operate`; 12511 bytes
 - [`docs/architecture/BUDDY_FAULT_TOLERANT_DIVISION_RUNTIME.md`](../../architecture/BUDDY_FAULT_TOLERANT_DIVISION_RUNTIME.md) — `reference-document`; lifecycle intent: `operate`; 2672 bytes
-- [`docs/engineering/BUDDY_CHAT_RUNTIME_P0_FINDINGS.md`](../../engineering/BUDDY_CHAT_RUNTIME_P0_FINDINGS.md) — `reference-document`; lifecycle intent: `operate`; 8296 bytes
+- [`docs/engineering/BUDDY_CHAT_RUNTIME_P0_FINDINGS.md`](../../engineering/BUDDY_CHAT_RUNTIME_P0_FINDINGS.md) — `reference-document`; lifecycle intent: `operate`; 7499 bytes

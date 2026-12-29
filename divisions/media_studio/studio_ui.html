@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DreamCo Buddy Hollywood &amp; Music Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0e1519;color:#f2f5f5;font:16px/1.55 system-ui}main{max-width:1180px;margin:auto;padding:clamp(14px,4vw,48px)}header{display:flex;justify-content:space-between;border-bottom:1px solid #405157;padding-bottom:14px;color:#8ce4cb;font-size:13px;letter-spacing:.08em}
+h1{font-size:clamp(36px,6vw,72px);font-family:Georgia;font-weight:400;line-height:1.05;margin:.5em 0}
+h2{font-size:19px;margin:0 0 14px}section,details{background:#182328;padding:20px;border-radius:14px;border:1px solid #304046;margin:14px 0;min-width:0}
+summary{cursor:pointer}label{display:block;margin:10px 0;color:#b6c5cb}input,select,textarea,button{font:inherit;border-radius:7px;width:100%;padding:10px;min-width:0;border:1px solid #4c6068;background:#101a1f;color:white;margin-top:5px}
+button{cursor:pointer;background:#99edcf;color:#112a25;border:none;font-weight:650}button:disabled{opacity:.5;cursor:default}button.alt{color:#dcf5ff;background:#304550}button.warn{background:#ffcab8}button[aria-pressed=true]{background:#99edcf;color:#112a25}
+.cols,.row{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:16px}.row{grid-template-columns:1fr 1fr;gap:8px}p,small{color:#bbcbd1}pre,textarea{font:14px/1.6 monospace;white-space:pre-wrap;overflow-wrap:anywhere}pre{max-height:340px;overflow:auto}a,#state{color:#99edcf}
+@media(max-width:740px){.cols{display:block}section,details{padding:14px}.row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head><body><main>
+<header><b>DREAMCO / BUDDY</b><span>PRIVATE STUDIO</span></header>
+<h1>Hollywood &amp; Music Studio</h1>
+<p>Explore 400 production goals. Only entries marked “Private export” can run here.</p>
+<div class="cols"><div>
+<section><h2>01 &nbsp; Choose a workflow</h2>
+<div class="row"><button class="alt" id="music">Music</button><button id="hollywood" class="alt">Hollywood</button></div>
+<label>Search by name, group or number<input type="search" id="query" placeholder="Try split sheet"></label>
+<label>Availability<select id="availability"><option value="">All entries</option><option value="ready">Private exports</option></select></label>
+<small id="count" aria-live="polite"></small>
+<label>Catalog<select id="capSelect" size="6"></select></label><div id="state"></div>
+<button id="apply" class="alt">Apply to loaded manifest</button>
+</section>
+<section><h2>02 &nbsp; Account &amp; sources</h2>
+<label>Private access token<input type="password" autocomplete="off" id="token"></label>
+<details><summary>Request account verification</summary>
+<label>Buddy account ID<input id="account"></label><label>Ed25519 public key in hex<input id="key"></label>
+<small>Only the studio operator can verify identity and issue access.</small>
+<button id="register">Submit for review</button></details>
+<label>Source file · 16 MiB maximum<input type="file" id="asset"></label>
+<button class="alt" id="upload">Upload for private review</button>
+</section></div><div>
+<section><h2>03 &nbsp; Review and sign</h2>
+<label>Open a local manifest<input type="file" id="file" accept=".json"></label>
+<label>Job or release JSON<textarea spellcheck="false" id="job" rows="10" placeholder="Paste the full agreed manifest here"></textarea></label>
+<div class="row"><button id="save" class="alt">Save manifest</button><button class="alt" id="preview">Preview splits</button></div>
+<p>Sign the saved file offline. A new edit requires fresh signatures. Never paste a private key.</p>
+<label>Grant ID<input id="gid"></label>
+<label>Action<select id="action"><option value="offer">Talent · offer</option><option value="accept">Producer · accept</option><option value="revoke">Talent · revoke</option><option value="execute">Producer · export</option></select></label>
+<label>Action signature in hex<input id="signature" autocomplete="off" placeholder="Not needed for export"></label>
+<button id="submit">Submit signed offer</button></section>
+<section><h2>04 &nbsp; Result &amp; receipt</h2><div id="downloads"></div><pre id="result" aria-live="polite">Ready for review.</pre></section>
+<section><h2>05 &nbsp; Royalty simulation</h2>
+<p>Practice with the saved split sheet. No money moves. The producer starts a hold, every payee approves, then the producer releases simulated credits.</p>
+<label>Release ID<input id="release" placeholder="demo01"></label>
+<label>Ledger action<select id="ledgerAction"><option value="status">View statement</option><option value="hold">Start simulated hold</option><option value="approve">Approve my share</option><option value="dispute">Dispute and freeze</option><option value="release">Release simulated credits</option><option value="cancel">Cancel hold</option></select></label>
+<button class="alt" id="simulate">Run simulation step</button></section>
+<section><h2>06 &nbsp; Local model analysis</h2>
+<p>Requires a signed analysis scope. A dry run checks source access without loading weights. Results appear in section 04.</p>
+<div class="row"><button class="alt" id="dry">Dry run</button><button id="infer">Analyze locally</button></div></section>
+</div></div></main>
+<script>
+const $=id=>document.getElementById(id), val=id=>$(id).value
+let mode='music', catalog=[], urls=[]
+const current=()=>catalog.find(c=>c.capability_id===Number(val('capSelect')))
+function show(){
+ const c=current()
+ $('state').textContent=c?c.name+' · '+c.division.replaceAll('_',' ')+' · '+(c.formats.length?'Private export · '+c.formats.join(' / '):'Planned'):'No match'
+ $('apply').disabled=!c?.formats.length
+}
+function filter(){
+ const rows=catalog.filter(c=>(!val('availability')||c.formats.length)&&[c.capability_id,c.name,c.division.replaceAll('_',' ')].join(' ').toLowerCase().includes(val('query').toLowerCase().trim()))
+ $('capSelect').replaceChildren(...rows.map(c=>new Option(c.capability_id+' · '+c.name,c.capability_id)))
+ $('count').textContent=rows.length+' of '+catalog.length+' entries'
+ $('capSelect').selectedIndex=rows.length?0:-1
+ show()
+}
+async function load(name){
+ mode=name;catalog=[];$('query').value='';filter()
+ for(const k of ['music','hollywood'])$(k).setAttribute('aria-pressed',String(k===mode))
+ $('preview').disabled=mode!=='music'
+ const response=await fetch('/api/v1/capabilities/'+name)
+ if(!response.ok)throw Error('Catalog unavailable')
+ const data=await response.json()
+ if(mode===name){catalog=data.capabilities;filter()}
+}
+function reset(){
+ urls.forEach(u=>URL.revokeObjectURL(u));urls=[];$('downloads').replaceChildren()
+}
+function link(name,data){
+ const a=document.createElement('a');a.download=name;a.textContent='Download '+name
+ a.href=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'}));urls.push(a.href);$('downloads').append(a,document.createElement('br'))
+}
+function task(fn){return async()=>{try{reset();$('result').textContent='Working…';await fn()}catch(e){$('result').textContent=e.message}}}
+async function send(url,data,file=false){
+ const token=val('token')
+ const r=await fetch(url,{method:'POST',headers:{'Content-Type':file?'application/octet-stream':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:file?data:JSON.stringify(data)})
+ const result=await r.json()
+ if(result.receipt && !result.analysis){
+ const receipt=result.receipt,id=receipt.release_id||receipt.job_id
+ const bytes=result.zip_base64?Uint8Array.from(atob(result.zip_base64),c=>c.charCodeAt(0)):result.output
+ const hash=await crypto.subtle.digest('SHA-256',typeof bytes==='string'?new TextEncoder().encode(bytes):bytes)
+ if(Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('')!==receipt.output_sha256)throw Error('Output digest mismatch')
+ link(id+'.'+receipt.format.toLowerCase(),bytes);link(id+'.receipt.json',JSON.stringify(receipt,null,2))
+ delete result.zip_base64;delete result.output
+ }
+ $('result').textContent=r.status+' '+JSON.stringify(result,null,2)
+}
+function manifest(){
+ const j=JSON.parse(val('job'))
+ if(('release_id' in j)!==(mode==='music'))throw Error('Select the matching studio first.')
+ return j
+}
+$('query').oninput=$('availability').onchange=filter;$('capSelect').onchange=show
+for(const k of ['music','hollywood'])$(k).onclick=task(async()=>{await load(k);$('result').textContent='Catalog ready.'})
+$('file').onchange=task(async()=>{$('job').value=await $('file').files[0].text();const j=manifest();$('capSelect').value=j.capability_id;show();$('result').textContent='Review the manifest before signing.'})
+$('apply').onclick=task(()=>{const c=current(),j=manifest();j.capability_id=c.capability_id;j.division=c.division;const s=j.master_spec||j.output_spec;if(!c.formats.includes(s.format))s.format=c.formats[0];$('job').value=JSON.stringify(j,null,2);$('signature').value='';$('result').textContent='Recheck file clearances and sign the changed manifest.'})
+$('save').onclick=task(()=>{link('manifest.json',JSON.stringify(manifest(),null,2));$('result').textContent='Ready to save.'})
+$('register').onclick=task(()=>send('/api/v1/accounts/register',{account_id:val('account'),public_key:val('key')}))
+$('upload').onclick=task(()=>{if(!$('asset').files.length)throw Error('Select a file');return send('/upload',$('asset').files[0],true)})
+$('preview').onclick=task(()=>send('/api/v1/music/preview',manifest()))
+$('action').onchange=()=>{const a=val('action');$('submit').className=a==='revoke'?'warn':'';$('submit').textContent={offer:'Submit signed offer',accept:'Accept signed terms',revoke:'Revoke signed grant',execute:'Run private export'}[a];$('signature').value=''}
+$('submit').onclick=task(async()=>{
+ const job=manifest(),action=val('action'),grant_id=val('gid')
+ if(action==='execute'){
+ if(job.capability_id!==current()?.capability_id||!current().formats.length)throw Error('Choose the matching available export.')
+ return send('/api/v1/'+(mode==='music'?'music/produce':'hollywood/execute'),job)
+ }
+ await send('/api/v1/consent/grants'+(action==='revoke'?'/'+encodeURIComponent(grant_id)+'/revoke':''),{job,grant_id,action,signature:val('signature')})
+ $('signature').value=''
+})
+$('simulate').onclick=task(async()=>{
+ const rid=val('release').trim()
+ if(!/^[a-zA-Z0-9_-]{6,80}$/.test(rid))throw Error('Enter a valid release ID.')
+ await send('/api/v1/music/escrow/'+rid+'/'+val('ledgerAction'),{})
+ $('result').scrollIntoView({block:'center'})
+})
+for(const [id,operation] of [['dry','dry-run'],['infer','analyze']])$(id).onclick=task(async()=>{
+ await send('/api/v1/models/'+operation,manifest())
+ $('result').scrollIntoView({block:'center'})
+})
+load('music').catch(e=>$('result').textContent=e.message)
+</script></body></html>

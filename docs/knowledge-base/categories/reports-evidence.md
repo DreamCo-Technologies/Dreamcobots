@@ -30,7 +30,7 @@ Generated reports, audit findings, evidence records, status summaries, and decis
 - [`reports/BUDDY_OS_SHELL.md`](../../../reports/BUDDY_OS_SHELL.md) — `reference-document`; lifecycle intent: `report`; 814 bytes
 - [`reports/BUDDY_PLATFORM_EXPANSION.md`](../../../reports/BUDDY_PLATFORM_EXPANSION.md) — `reference-document`; lifecycle intent: `report`; 2666 bytes
 - [`reports/BUDDY_RESOURCE_LIST.md`](../../../reports/BUDDY_RESOURCE_LIST.md) — `research-note`; lifecycle intent: `report`; 1556 bytes
-- [`reports/BUDDY_SUCCESS_PROGRAM.md`](../../../reports/BUDDY_SUCCESS_PROGRAM.md) — `reference-document`; lifecycle intent: `report`; 936 bytes
+- [`reports/BUDDY_SUCCESS_PROGRAM.md`](../../../reports/BUDDY_SUCCESS_PROGRAM.md) — `reference-document`; lifecycle intent: `report`; 941 bytes
 - [`reports/BUDDY_USER_TESTING_CATALOG.md`](../../../reports/BUDDY_USER_TESTING_CATALOG.md) — `reference-document`; lifecycle intent: `report`; 4655 bytes
 - [`reports/BUDDY_WEBSITE_BUILD_SYNC.md`](../../../reports/BUDDY_WEBSITE_BUILD_SYNC.md) — `reference-document`; lifecycle intent: `report`; 537 bytes
 - [`reports/BUILD_LIST.md`](../../../reports/BUILD_LIST.md) — `reference-document`; lifecycle intent: `report`; 1263 bytes

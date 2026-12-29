@@ -1,0 +1,36 @@
+name: Buddy release and repository radar
+on:
+  schedule:
+    - cron: '27 3 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - tools/buddy_radar.py
+      - tools/test_buddy_radar.py
+      - .github/workflows/buddy-radar.yml
+permissions:
+  contents: read
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tools -p test_buddy_radar.py -v
+      - uses: actions/cache@v4
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          path: ~/.buddy/radar
+          key: buddy-radar-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: buddy-radar-v1-
+      - name: Collect public metadata
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: python3 tools/buddy_radar.py --refresh > /dev/null
+      - uses: actions/upload-artifact@v4
+        if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          name: buddy-radar-${{ github.run_id }}
+          path: ~/.buddy/radar/*.json
+          if-no-files-found: error

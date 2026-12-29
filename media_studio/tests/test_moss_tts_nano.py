@@ -9,7 +9,6 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 import pytest
-
 from engines.moss_tts_nano import ModelArtifactError, verify_model_manifest
 
 
@@ -34,11 +33,21 @@ def _model_manifest(root):
             "commercial_use": True,
         },
         "artifacts": [
-            {"kind": "tts", "path": "tts.onnx", "sha256": hashlib.sha256(tts.read_bytes()).hexdigest()},
-            {"kind": "audio_tokenizer", "path": "tokenizer.onnx", "sha256": hashlib.sha256(tokenizer.read_bytes()).hexdigest()},
+            {
+                "kind": "tts",
+                "path": "tts.onnx",
+                "sha256": hashlib.sha256(tts.read_bytes()).hexdigest(),
+            },
+            {
+                "kind": "audio_tokenizer",
+                "path": "tokenizer.onnx",
+                "sha256": hashlib.sha256(tokenizer.read_bytes()).hexdigest(),
+            },
         ],
     }
-    (root / "dreamco-model-manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    (root / "dreamco-model-manifest.json").write_text(
+        json.dumps(manifest), encoding="utf-8"
+    )
 
 
 def test_manifest_verifies_exact_local_artifact_hashes(tmp_path):
@@ -55,3 +64,40 @@ def test_manifest_rejects_symlink_model_root(tmp_path):
     link.symlink_to(target, target_is_directory=True)
     with pytest.raises(ModelArtifactError, match="root cannot be a symlink"):
         verify_model_manifest(link, license_verifier=lambda _: True)
+
+
+def test_moss_runtime_guard_precedes_subprocess(tmp_path, monkeypatch):
+    from engines import moss_tts_nano
+
+    _model_manifest(tmp_path)
+    monkeypatch.setattr(moss_tts_nano.shutil, "which", lambda _: "/usr/bin/true")
+    engine = moss_tts_nano.MossTTSNanoEngine(
+        models_root=tmp_path,
+        license_verifier=lambda _: True,
+        runner=lambda *_a, **_k: pytest.fail("unexpected runtime execution"),
+    )
+
+    def denied():
+        raise moss_tts_nano.VoiceEngineError("no verified local isolation")
+
+    monkeypatch.setattr(moss_tts_nano, "require_offline_namespace", denied)
+    with pytest.raises(moss_tts_nano.VoiceEngineError, match="isolation"):
+        engine.synthesize(text="Approved synthetic fixture", reference_audio=b"fixture")
+
+
+def test_moss_runtime_rechecks_exact_model_bytes(tmp_path, monkeypatch):
+    from engines import moss_tts_nano
+
+    _model_manifest(tmp_path)
+    monkeypatch.setattr(moss_tts_nano.shutil, "which", lambda _: "/usr/bin/true")
+    engine = moss_tts_nano.MossTTSNanoEngine(
+        models_root=tmp_path,
+        license_verifier=lambda _: True,
+        runner=lambda *_a, **_k: pytest.fail("unexpected runtime execution"),
+    )
+    monkeypatch.setattr(
+        moss_tts_nano, "require_offline_namespace", lambda: None
+    )  # contract mock only
+    (tmp_path / "tts.onnx").write_bytes(b"modified")
+    with pytest.raises(moss_tts_nano.ModelArtifactError, match="digest mismatch"):
+        engine.synthesize(text="Approved synthetic fixture", reference_audio=b"fixture")

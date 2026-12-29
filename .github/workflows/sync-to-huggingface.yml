@@ -38,7 +38,7 @@ jobs:
           fi
 
       - name: Sync the beginner router folder
-        uses: huggingface/hub-sync@v0.3.0
+        uses: huggingface/hub-sync@v0.4.0
         with:
           github_repo_id: ${{ github.repository }}
           huggingface_repo_id: ${{ inputs.huggingface_repo_id }}

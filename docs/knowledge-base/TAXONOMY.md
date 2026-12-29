@@ -25,7 +25,7 @@ This taxonomy organizes the repository's Markdown corpus as a governed knowledge
 | `strategy-planning` | Strategy, Roadmaps & Delivery | Strategic plans, roadmaps, proposals, milestones, initiatives, and delivery sequencing. | 24 |
 | `reports-evidence` | Reports, Audits & Evidence | Generated reports, audit findings, evidence records, status summaries, and decision support. | 76 |
 | `reference-knowledge` | Reference & Knowledge Library | Reference material, source notes, historical context, and general knowledge documents. | 172 |
-| `other-review` | Needs Classification Review | Documents whose path and title do not provide enough signal for a confident primary-domain assignment. | 38 |
+| `other-review` | Needs Classification Review | Documents whose path and title do not provide enough signal for a confident primary-domain assignment. | 54 |
 
 ## Metadata dimensions
 

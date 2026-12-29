@@ -32,15 +32,19 @@
     },
     {
       "id": "apple-c",
-      "repository": "ireanjordan24/dreamcobots",
+      "repository": "ireanjordan24/Dreamcobots-Grok-Revolutionary",
       "language": "c",
-      "role": "portable_native_runtime_and_competing_execution_backend",
+      "role": "independent_c_benchmark_evaluator_only",
+      "runtime_parity_verified": false,
+      "training_authorized": false,
+      "dispatch_authorized": false,
+      "specialist_repository": "DreamCo-Technologies/dreamco-c-embedded",
       "required": true,
       "tracked_paths": [
-        "core-c/CMakeLists.txt",
-        "core-c/include/dreamco_runtime.h",
-        "core-c/src/dreamco_runtime.c",
-        "core-c/tests/"
+        "runtime-c/CMakeLists.txt",
+        "runtime-c/include/dreamco_competition.h",
+        "runtime-c/src/competition.c",
+        "runtime-c/tests/"
       ]
     },
     {
@@ -105,7 +109,7 @@
       "same_dataset_and_benchmark_versions",
       "same_quality_and_safety_gates",
       "hardware_and_environment_recorded_and_comparable",
-      "the same versioned conformance suite is executed for Python, C and Swift in the eventual unified Apple-repository CI view; execution remains gated until Python-first completion"
+      "the same versioned conformance suite is executed for Python, C and Swift in the eventual unified three-repository CI view; execution remains gated until Python-first completion"
     ],
     "fallback_required": true,
     "benchmark_suite_version_required": true,
@@ -163,7 +167,29 @@
         "Publish all eligible, failed, timed-out and cancelled attempts; do not omit unfavorable runs.",
         "Capture runner image, CPU/GPU model, RAM, compiler/runtime versions, power/thermal state when available, utilization, peak memory, throughput, latency percentiles, energy where measurable, cost and logs."
       ],
-      "selection": "No candidate wins by language, repository, hardware brand, or parameter count. Hard gates first, then multi-objective score with uncertainty and reproducible evidence."
+      "selection": "No candidate wins by language, repository, hardware brand, or parameter count. Hard gates first, then multi-objective score with uncertainty and reproducible evidence.",
+      "measurement_protocol": {
+        "warmup_excluded": true,
+        "minimum_measured_repetitions": 3,
+        "report_all_repetitions": true,
+        "separate_wall_and_cpu_time": true,
+        "matched_cohort_only": true,
+        "missing_measurement_status": "unavailable",
+        "required_run_fields": [
+          "benchmark_suite_version",
+          "candidate_commit_sha",
+          "workload_sha256",
+          "hardware_cohort_id",
+          "runtime_version",
+          "compiler_version_or_not_applicable",
+          "warmup_count",
+          "measured_repetitions",
+          "cold_or_warm_cache",
+          "wall_time_seconds",
+          "cpu_time_seconds",
+          "outcome"
+        ]
+      }
     }
   },
   "training": {
@@ -251,14 +277,14 @@
   },
   "integration": {
     "sync_direction": "main_repository_contract_to_all_three_implementations",
-    "apple_repository_role": "preserve_existing_swift_app_and_c_runtime_as_separate_candidates; do_not_treat_stale_branch_age_as_permission_to_delete_or_overwrite",
+    "apple_repository_role": "preserve_existing_swift_app_and_legacy_core_c_without_treating_legacy_core_c_as_separate_competition_candidate; do_not_treat_stale_branch_age_as_permission_to_delete_or_overwrite",
     "mac_repository_must_not_become_an_independent_source_of_truth": true,
     "chat_context": "only_explicitly_approved_exported_decisions_and_requirements_are_committed",
     "no_credentials_or_private_chat_transcripts_in_git": true,
     "submodule_policy": "pin_reviewed_main_repository_commit_and_test_compatibility",
     "no_history_rewrite_or_blind_bulk_merge": true,
     "apple_repository_ci": {
-      "role": "The private Apple repository may host the eventual unified three-candidate CI/conformance dashboard and safe, read-only monitoring of canonical Python repository runs. It must not become the source of truth or silently re-execute privileged Python training.",
+      "role": "The private Apple repository may host the eventual unified three-candidate CI/conformance dashboard and safe, read-only monitoring of canonical Python repository runs. The separate C benchmark evaluator is reviewed from ireanjordan24/Dreamcobots-Grok-Revolutionary at a pinned revision; it is not a verified execution runtime or an authorized training or dispatch target. It must not become the source of truth or silently re-execute privileged Python training.",
       "candidates": [
         "python-reference",
         "apple-c",
@@ -266,7 +292,7 @@
       ],
       "phase_gate": "Do not activate three-candidate parity campaigns, clone implementations, or comparative scoring until the canonical Python repository completion gate is satisfied and approved.",
       "before_gate": "Only safe, explicitly allowlisted status/contract-validation jobs may be mirrored or monitored from the Apple repository. Canonical Python CI and training remain owned by the main repository. No duplicate training, deployment, secret exposure, or runner privilege escalation.",
-      "after_gate": "Run conformance/build/test jobs for Python, C and Swift from a version-pinned contract and fixtures. Preserve per-candidate build/test results and hardware-cohort evidence. Python's training artifacts remain canonical and shared as approved immutable artifacts.",
+      "after_gate": "Run conformance/build/test jobs for Python, the separate C candidate, and Swift from a version-pinned contract and fixtures, subject to each candidate implementing the relevant contract. Preserve per-candidate build/test results and hardware-cohort evidence. Python's training artifacts remain canonical and shared as approved immutable artifacts.",
       "safety": "Least-privilege GitHub App/token, read-only cross-repository status where possible, pinned actions, untrusted-PR isolation, no secrets to fork PRs, bounded concurrency and budgets, audit logs."
     }
   },

@@ -19,3 +19,18 @@ The executor validates the candidate manifest, source/test counts, file types an
 Execution evidence hashes the candidate and captured output. If BUDDY_SANDBOX_EVIDENCE_HMAC_KEY is configured, the receipt also receives an HMAC signature. Otherwise it is explicitly unsigned.
 
 A passing isolated test run is not independent evaluation, mastery, production readiness or release authorization. Docker is a container boundary, not a substitute for a dedicated hardened VM when evaluating actively hostile code. The host kernel and Docker daemon remain part of the trust boundary.
+
+
+## Audit another repository locally (no code execution)
+
+After obtaining an authorized standalone clone yourself, inspect its committed tree with:
+
+~~~bash
+python tools/community_repository_audit.py /path/to/authorized-clone --authorized --query workflow > audit.json
+~~~
+
+Choose any local clone and repeat the command with another path to search different projects. The optional query matches relative component name, category or status; every item is still present in the receipt. This tool does not search or clone GitHub automatically, download dependencies, run hooks, invoke project scripts, execute tests, or modify the repository. It inspects exact local commit/tree objects, rejects linked/partial clones and external object stores, and stops on bounded metadata, file, byte and time limits. JSON/TOML/Python syntax and safe YAML structure are checked offline; missing PyYAML or unsupported YAML constructs are blocked. Other files are discovered but untested. The parser does not establish full workflow validity, security, or runtime function.
+
+The receipt's SHA-256 binds the sorted compact JSON envelope (without the digest field). It is not a signature or independent proof. Worktree status reports observed staged or missing tracked-file changes, otherwise unknown; committed-tree results never imply an uncommitted checkout is clean. Review the local report before sharing it: relative names may be private. No source snippets or raw diagnostics are exported. Use a trusted Git/Python installation and do not modify the clone concurrently. Exit 1 indicates a static failure, 2 indicates no complete receipt; exit 0 does not imply all components ran or production readiness.
+
+For real runtime checks, inspect the project's code and licenses first, obtain explicit permission and use a separately configured offline sandbox with no credentials, network, or repository write access. The existing constrained capability executor accepts compiler-generated candidates and is not a blanket arbitrary-project runner. This audit never authorizes repair, release, benchmark claims or training. Third-party source and reports require separate rights/consent before training or publishing.

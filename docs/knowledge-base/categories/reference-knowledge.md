@@ -74,7 +74,7 @@ Reference material, source notes, historical context, and general knowledge docu
 - [`docs/CODERABBIT_PARITY_MATRIX.md`](../../CODERABBIT_PARITY_MATRIX.md) — `reference-document`; lifecycle intent: `reference`; 4398 bytes
 - [`docs/CONTINUOUS_INNOVATION_AND_LIBRARY_SPECIALISTS.md`](../../CONTINUOUS_INNOVATION_AND_LIBRARY_SPECIALISTS.md) — `specification`; lifecycle intent: `design`; 3683 bytes
 - [`docs/CONVERSATION_APPROVAL_REGISTER.md`](../../CONVERSATION_APPROVAL_REGISTER.md) — `reference-document`; lifecycle intent: `reference`; 10789 bytes
-- [`docs/CROSS_REPOSITORY_COMPLETION_AND_COMPETITION.md`](../../CROSS_REPOSITORY_COMPLETION_AND_COMPETITION.md) — `reference-document`; lifecycle intent: `reference`; 15177 bytes
+- [`docs/CROSS_REPOSITORY_COMPLETION_AND_COMPETITION.md`](../../CROSS_REPOSITORY_COMPLETION_AND_COMPETITION.md) — `reference-document`; lifecycle intent: `reference`; 16460 bytes
 - [`docs/DEFINITION_OF_DONE.md`](../../DEFINITION_OF_DONE.md) — `reference-document`; lifecycle intent: `reference`; 907 bytes
 - [`docs/DEFINITION_OF_READY.md`](../../DEFINITION_OF_READY.md) — `reference-document`; lifecycle intent: `reference`; 640 bytes
 - [`docs/DEVELOPER_ONRAMP.md`](../../DEVELOPER_ONRAMP.md) — `reference-document`; lifecycle intent: `reference`; 2674 bytes
@@ -107,11 +107,11 @@ Reference material, source notes, historical context, and general knowledge docu
 - [`docs/GITHUB_SAFE_REPAIR_FOUNDATION.md`](../../GITHUB_SAFE_REPAIR_FOUNDATION.md) — `reference-document`; lifecycle intent: `reference`; 7105 bytes
 - [`docs/GLOBAL_AI_SOURCES_FLOW_SPEC.md`](../../GLOBAL_AI_SOURCES_FLOW_SPEC.md) — `specification`; lifecycle intent: `design`; 2686 bytes
 - [`docs/GLOBAL_GOVERNMENT_IMPROVEMENT_PROGRAM.md`](../../GLOBAL_GOVERNMENT_IMPROVEMENT_PROGRAM.md) — `reference-document`; lifecycle intent: `reference`; 4038 bytes
-- [`docs/GOLDEN_DIVISION_BLUEPRINT.md`](../../GOLDEN_DIVISION_BLUEPRINT.md) — `reference-document`; lifecycle intent: `reference`; 7763 bytes
+- [`docs/GOLDEN_DIVISION_BLUEPRINT.md`](../../GOLDEN_DIVISION_BLUEPRINT.md) — `reference-document`; lifecycle intent: `reference`; 9095 bytes
 - [`docs/GROK_CAPABILITIES_FOR_DREAMCO.md`](../../GROK_CAPABILITIES_FOR_DREAMCO.md) — `reference-document`; lifecycle intent: `reference`; 6185 bytes
 - [`docs/IMPLEMENTATION_ENVIRONMENT_MATRIX.md`](../../IMPLEMENTATION_ENVIRONMENT_MATRIX.md) — `reference-document`; lifecycle intent: `reference`; 8649 bytes
 - [`docs/IP_AUDIT_AND_GIT_HOOKS.md`](../../IP_AUDIT_AND_GIT_HOOKS.md) — `report-or-audit`; lifecycle intent: `reference`; 3538 bytes
-- [`docs/ISOLATED_CAPABILITY_EXECUTION.md`](../../ISOLATED_CAPABILITY_EXECUTION.md) — `reference-document`; lifecycle intent: `reference`; 1710 bytes
+- [`docs/ISOLATED_CAPABILITY_EXECUTION.md`](../../ISOLATED_CAPABILITY_EXECUTION.md) — `reference-document`; lifecycle intent: `reference`; 3907 bytes
 - [`docs/ISSUE_CATALOG.md`](../../ISSUE_CATALOG.md) — `reference-document`; lifecycle intent: `reference`; 2914 bytes
 - [`docs/ISSUE_ROOT_CAUSE_AUDIT_2026-12.md`](../../ISSUE_ROOT_CAUSE_AUDIT_2026-12.md) — `report-or-audit`; lifecycle intent: `reference`; 11126 bytes
 - [`docs/KNOWLEDGE_DISCOVERY_STANDARD.md`](../../KNOWLEDGE_DISCOVERY_STANDARD.md) — `specification`; lifecycle intent: `govern`; 3978 bytes
@@ -138,7 +138,7 @@ Reference material, source notes, historical context, and general knowledge docu
 - [`docs/REPO_SENTINEL.md`](../../REPO_SENTINEL.md) — `reference-document`; lifecycle intent: `reference`; 2338 bytes
 - [`docs/SCIENCE_MEDICINE_COLLEGE_ROBOTICS_INGESTION.md`](../../SCIENCE_MEDICINE_COLLEGE_ROBOTICS_INGESTION.md) — `reference-document`; lifecycle intent: `reference`; 2878 bytes
 - [`docs/SPECIALIST_REPOSITORY_ACCESS.md`](../../SPECIALIST_REPOSITORY_ACCESS.md) — `specification`; lifecycle intent: `design`; 1589 bytes
-- [`docs/SPECIALIST_REPOSITORY_FEDERATION.md`](../../SPECIALIST_REPOSITORY_FEDERATION.md) — `specification`; lifecycle intent: `design`; 6039 bytes
+- [`docs/SPECIALIST_REPOSITORY_FEDERATION.md`](../../SPECIALIST_REPOSITORY_FEDERATION.md) — `specification`; lifecycle intent: `design`; 7803 bytes
 - [`docs/STARTUP_FACTORY.md`](../../STARTUP_FACTORY.md) — `reference-document`; lifecycle intent: `reference`; 3064 bytes
 - [`docs/SUPERBOT_META_ORCHESTRATOR.md`](../../SUPERBOT_META_ORCHESTRATOR.md) — `reference-document`; lifecycle intent: `reference`; 1963 bytes
 - [`docs/SUPERBOT_MIGRATION_CHECKLIST.md`](../../SUPERBOT_MIGRATION_CHECKLIST.md) — `reference-document`; lifecycle intent: `reference`; 2047 bytes

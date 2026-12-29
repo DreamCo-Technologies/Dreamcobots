@@ -1037,6 +1037,27 @@
         "tests/test_120_target_training_recipes.py"
       ],
       "reason": "Native scratch execution must accept only the validated full-weight 45M recipe contract and division-owned tokenizer without shared trainable weights."
+    },
+    {
+      "sources": [
+        "tools/repository_health_audit.py"
+      ],
+      "tests": [
+        "tests/test_repository_health_audit.py"
+      ],
+      "reason": "Preserve fail-closed Pages control checks, redirect handling, and generated-file validation boundaries in the read-only repository health audit."
+    },
+    {
+      "sources": [
+        "buddy/integration/cross_repo_dispatcher.py",
+        "buddy/integration/repository_task_selector.py"
+      ],
+      "tests": [
+        "tests/test_revolutionary_division_runtime.py",
+        "tests/test_repository_task_selector.py",
+        "tests/test_specialist_repository_registry.py"
+      ],
+      "reason": "Canonical specialist capability routing, bounded mission payloads, registry-backed production authorization, immutable target commit pinning, and explicit NOT_EXECUTED truth boundary."
     }
   ],
   "evidence_rules": {
