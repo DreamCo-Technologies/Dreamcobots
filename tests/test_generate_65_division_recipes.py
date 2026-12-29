@@ -112,7 +112,7 @@ class DivisionRecipeTests(unittest.TestCase):
             self.assertEqual(len(recipe["tokenizer"]["special_tokens"]), 12)
             self.assertEqual(recipe["offline_runtime"]["backend"], "native_pytorch")
 
-    def test_all_65_canonical_recipes_pass_native_execution_gate(self):
+    def test_all_65_legacy_recipes_are_blocked_from_native_execution(self):
         registry = json.loads((ROOT / "config/masterbot-65-registry.json").read_text(encoding="utf-8"))
         policy = json.loads((ROOT / "config/division-model-45m-offline-policy.json").read_text(encoding="utf-8"))
         recipes = build_recipes(registry, policy)
@@ -122,13 +122,12 @@ class DivisionRecipeTests(unittest.TestCase):
             for recipe in recipes:
                 path = Path(temp) / f"{recipe['division_id']}.json"
                 path.write_text(json.dumps(recipe), encoding="utf-8")
-                loaded = weights_module.load_recipe(path)
-                self.assertEqual(loaded["division_id"], recipe["division_id"])
-                self.assertEqual(loaded["architecture"]["parameters_target"], 45_038_208)
-                self.assertEqual(
-                    loaded["tokenizer"]["tokenizer_fit_method"],
-                    policy["tokenizer"]["fit_method"],
-                )
+                with self.subTest(division_id=recipe["division_id"]):
+                    self.assertEqual(recipe["architecture"]["parameters_target"], 45_038_208)
+                    self.assertEqual(recipe["tokenizer"]["tokenizer_fit_method"], policy["tokenizer"]["fit_method"])
+                    for allow_test_fixture in (False, True):
+                        with self.assertRaisesRegex(PermissionError, "noncanonical 45M fixture format"):
+                            weights_module.load_recipe(path, allow_test_fixture=allow_test_fixture)
 
     def test_rejects_noncanonical_count_and_duplicate_ids(self):
         registry = fixture_registry()
