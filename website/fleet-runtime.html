@@ -18,7 +18,7 @@
     <div>
       <div class="hero-badge fleet-truth-pill"><span></span> Computed, not declared</div>
       <h1>Fleet runtime truth</h1>
-      <p>Every bot is a manifest run by shared engines (<code>buddy/fleet_runtime</code>). States come from <code>tools/fleet_runtime_audit.py</code>: offline smoke runs, bot-specific fixtures and committed evidence. IMPLEMENTED and TESTED prove offline wiring only — not model quality, live integrations or production readiness.</p>
+      <p>Every bot is a manifest run by shared engines (<code>buddy/fleet_runtime</code>). States come from <code>tools/fleet_runtime_audit.py</code>: offline smoke runs, bot-specific fixtures and committed evidence. IMPLEMENTED and TESTED prove offline wiring only — not model quality, live integrations or production readiness. Generated fixtures never promote a bot to TESTED.</p>
     </div>
     <a class="btn btn-primary" href="bots.html">Open fleet prospectus</a>
   </header>
@@ -32,7 +32,7 @@
     <dl class="fr-legend" id="fr-legend">
       <div><dt>SPEC_ONLY</dt><dd>Profile text only; no shared engine could be mapped honestly.</dd></div>
       <div><dt>IMPLEMENTED</dt><dd>Manifest valid, engine mapped, generic offline smoke runs through the shared runtime.</dd></div>
-      <div><dt>TESTED</dt><dd>A bot-specific fixture also passes (hand-written, or generated from the bot's own capabilities: flag <code>fixture_generated</code>) and engine unit tests pass.</dd></div>
+      <div><dt>TESTED</dt><dd>A reviewed bot-specific hand-written fixture passes and engine unit tests pass. Generated fixtures validate adapter wiring only and do not count as TESTED.</dd></div>
       <div><dt>CONNECTED</dt><dd>Committed evidence shows required connections (e.g. live model) checked OK.</dd></div>
       <div><dt>VERIFIED</dt><dd>Evidence carries test, security, build and runtime results plus a measured benchmark.</dd></div>
       <div><dt>PRODUCTION</dt><dd>Approval, deployment, health and observability evidence recorded.</dd></div>

@@ -10,16 +10,23 @@ from datetime import datetime
 from jsonschema import FormatChecker
 
 RFC3339 = re.compile(
-    r"\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[+-]\d{2}:\d{2})"
+    r"\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[+-]([01]\d|2[0-3]):[0-5]\d)",
+    re.ASCII,
 )
+
+
+def parse_datetime(value):
+    """Read a zoned RFC 3339 date-time, including the lowercase "t" and "z" it allows."""
+    if not RFC3339.fullmatch(value):
+        raise ValueError("not an RFC 3339 date-time with a time zone")
+    return datetime.fromisoformat(value.upper())
 
 
 def is_zoned_datetime(value):
     if not isinstance(value, str):
         return True  # The schema's "type" keyword reports wrong types.
-    if not RFC3339.fullmatch(value):
-        return False
-    return datetime.fromisoformat(value.upper()).utcoffset() is not None
+    parse_datetime(value)
+    return True
 
 
 def format_checker():

@@ -767,6 +767,11 @@
     },
     {
       "from": "buddy:learning-os",
+      "to": "repo:2fe48d1021006468",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
       "to": "repo:7cdd3ccec44c8ba1",
       "type": "routes_to"
     },
@@ -987,12 +992,27 @@
     },
     {
       "from": "buddy:learning-os",
+      "to": "repo:4840fe6e74f9f75a",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
       "to": "repo:c6d395b1099f9b56",
       "type": "routes_to"
     },
     {
       "from": "buddy:learning-os",
       "to": "repo:daa7d96c4f03d0de",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
+      "to": "repo:597214991d2a703e",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
+      "to": "repo:3aa169570b358523",
       "type": "routes_to"
     },
     {
@@ -3002,6 +3022,11 @@
     },
     {
       "from": "buddy:learning-os",
+      "to": "repo:bba73f30904d25a3",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
       "to": "repo:ab7d74c61862b5f3",
       "type": "routes_to"
     },
@@ -3643,6 +3668,11 @@
     {
       "from": "buddy:learning-os",
       "to": "repo:6574709c34c4b692",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
+      "to": "repo:21f81d6e712a50b1",
       "type": "routes_to"
     },
     {
@@ -4453,6 +4483,16 @@
     {
       "from": "buddy:learning-os",
       "to": "repo:f09d7e954e21dbae",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
+      "to": "repo:8a70b3e2d8349fec",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
+      "to": "repo:0ee553a561aa1b4e",
       "type": "routes_to"
     },
     {
@@ -7822,6 +7862,11 @@
     },
     {
       "from": "buddy:learning-os",
+      "to": "repo:5eb465525eed6e34",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
       "to": "repo:c2a51d4d02ec76ad",
       "type": "routes_to"
     },
@@ -8037,6 +8082,11 @@
     },
     {
       "from": "buddy:learning-os",
+      "to": "repo:54f98ea87f499d60",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
       "to": "repo:ff95fc9edb4f7dc4",
       "type": "routes_to"
     },
@@ -8063,6 +8113,11 @@
     {
       "from": "buddy:learning-os",
       "to": "repo:1badb52925ae1b63",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
+      "to": "repo:7dedf66f5eca7d35",
       "type": "routes_to"
     },
     {
@@ -16469,6 +16524,20 @@
         "runtime_workflows"
       ],
       "evidence": [
+        ".github/workflows/dependabot-auto-merge.yml"
+      ],
+      "id": "repo:2fe48d1021006468",
+      "kind": "repository_component",
+      "name": "dependabot-auto-merge.yml",
+      "readiness": "source_verified",
+      "source_path": ".github/workflows/dependabot-auto-merge.yml",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "runtime_workflows"
+      ],
+      "evidence": [
         ".github/workflows/dependency-review.yml"
       ],
       "id": "repo:7cdd3ccec44c8ba1",
@@ -17096,6 +17165,20 @@
         "runtime_workflows"
       ],
       "evidence": [
+        ".github/workflows/dreamco-pr-branch-healer.yml"
+      ],
+      "id": "repo:4840fe6e74f9f75a",
+      "kind": "repository_component",
+      "name": "dreamco-pr-branch-healer.yml",
+      "readiness": "source_verified",
+      "source_path": ".github/workflows/dreamco-pr-branch-healer.yml",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "runtime_workflows"
+      ],
+      "evidence": [
         ".github/workflows/dreamco-pr-review-guardian.yml"
       ],
       "id": "repo:c6d395b1099f9b56",
@@ -17117,6 +17200,34 @@
       "name": "dreamco-pr-review-issue-gate.yml",
       "readiness": "source_verified",
       "source_path": ".github/workflows/dreamco-pr-review-issue-gate.yml",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "runtime_workflows"
+      ],
+      "evidence": [
+        ".github/workflows/dreamco-pr-sentinel-comment.yml"
+      ],
+      "id": "repo:597214991d2a703e",
+      "kind": "repository_component",
+      "name": "dreamco-pr-sentinel-comment.yml",
+      "readiness": "source_verified",
+      "source_path": ".github/workflows/dreamco-pr-sentinel-comment.yml",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "runtime_workflows"
+      ],
+      "evidence": [
+        ".github/workflows/dreamco-pr-sentinel.yml"
+      ],
+      "id": "repo:3aa169570b358523",
+      "kind": "repository_component",
+      "name": "dreamco-pr-sentinel.yml",
+      "readiness": "source_verified",
+      "source_path": ".github/workflows/dreamco-pr-sentinel.yml",
       "status": "connected"
     },
     {
@@ -22813,6 +22924,20 @@
     },
     {
       "categories": [
+        "wrappers_adapters"
+      ],
+      "evidence": [
+        "buddy/vision/voice_bridge.py"
+      ],
+      "id": "repo:bba73f30904d25a3",
+      "kind": "repository_component",
+      "name": "voice_bridge.py",
+      "readiness": "source_verified",
+      "source_path": "buddy/vision/voice_bridge.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
         "models"
       ],
       "evidence": [
@@ -24621,6 +24746,20 @@
       "name": "use-bots.ts",
       "readiness": "source_verified",
       "source_path": "client/src/hooks/use-bots.ts",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "interfaces"
+      ],
+      "evidence": [
+        "client/src/hooks/use-checkout-availability.ts"
+      ],
+      "id": "repo:21f81d6e712a50b1",
+      "kind": "repository_component",
+      "name": "use-checkout-availability.ts",
+      "readiness": "source_verified",
+      "source_path": "client/src/hooks/use-checkout-availability.ts",
       "status": "connected"
     },
     {
@@ -26899,6 +27038,34 @@
       "name": "buddy_benchmark_evolution_loop.json",
       "readiness": "source_verified",
       "source_path": "config/buddy_benchmark_evolution_loop.json",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "benchmarks"
+      ],
+      "evidence": [
+        "config/buddy_benchmark_mastery_catalog_31_60.json"
+      ],
+      "id": "repo:8a70b3e2d8349fec",
+      "kind": "repository_component",
+      "name": "buddy_benchmark_mastery_catalog_31_60.json",
+      "readiness": "source_verified",
+      "source_path": "config/buddy_benchmark_mastery_catalog_31_60.json",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "benchmarks"
+      ],
+      "evidence": [
+        "config/buddy_benchmark_mastery_catalog_61_90.json"
+      ],
+      "id": "repo:0ee553a561aa1b4e",
+      "kind": "repository_component",
+      "name": "buddy_benchmark_mastery_catalog_61_90.json",
+      "readiness": "source_verified",
+      "source_path": "config/buddy_benchmark_mastery_catalog_61_90.json",
       "status": "connected"
     },
     {
@@ -36372,6 +36539,20 @@
     },
     {
       "categories": [
+        "runtime_workflows"
+      ],
+      "evidence": [
+        "tests/test_buddy_vision_runtime.py"
+      ],
+      "id": "repo:5eb465525eed6e34",
+      "kind": "repository_component",
+      "name": "test_buddy_vision_runtime.py",
+      "readiness": "source_verified",
+      "source_path": "tests/test_buddy_vision_runtime.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
         "tools"
       ],
       "evidence": [
@@ -36976,6 +37157,20 @@
     },
     {
       "categories": [
+        "benchmarks"
+      ],
+      "evidence": [
+        "tests/test_edu_benchmark_packet_generation.py"
+      ],
+      "id": "repo:54f98ea87f499d60",
+      "kind": "repository_component",
+      "name": "test_edu_benchmark_packet_generation.py",
+      "readiness": "source_verified",
+      "source_path": "tests/test_edu_benchmark_packet_generation.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
         "runtime_workflows"
       ],
       "evidence": [
@@ -37056,6 +37251,20 @@
       "name": "test_fleet_runtime_routing.py",
       "readiness": "source_verified",
       "source_path": "tests/test_fleet_runtime_routing.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "runtime_workflows"
+      ],
+      "evidence": [
+        "tests/test_fleet_runtime_truth_workflow.py"
+      ],
+      "id": "repo:7dedf66f5eca7d35",
+      "kind": "repository_component",
+      "name": "test_fleet_runtime_truth_workflow.py",
+      "readiness": "source_verified",
+      "source_path": "tests/test_fleet_runtime_truth_workflow.py",
       "status": "connected"
     },
     {
@@ -54719,13 +54928,13 @@
         "learning",
         "benchmarks"
       ],
-      "competitor_or_baseline_count": 2093,
+      "competitor_or_baseline_count": 2148,
       "evidence": [],
       "id": "referenced-source-index",
       "kind": "referenced_source_index",
       "name": "Repository study and benchmark source index",
       "readiness": "terms_and_authorization_required",
-      "reference_count": 10854,
+      "reference_count": 10923,
       "resolution": "Rebuild the graph to resolve each individual tracked URL from repository source before use.",
       "source_path": "tools/build_buddy_learning_os_connection_graph.py",
       "status": "partial"
@@ -54736,31 +54945,31 @@
   "summary": {
     "category_counts": {
       "agents": 24,
-      "benchmarks": 284,
-      "interfaces": 781,
+      "benchmarks": 287,
+      "interfaces": 782,
       "learning": 256,
       "memory": 273,
       "models": 302,
       "ontology": 15,
       "resources": 201,
-      "runtime_workflows": 469,
+      "runtime_workflows": 475,
       "tools": 649,
-      "wrappers_adapters": 94
+      "wrappers_adapters": 95
     },
-    "competitor_or_baseline_reference_count": 2093,
-    "edge_count": 2854,
-    "external_reference_count": 10854,
-    "node_count": 2855,
+    "competitor_or_baseline_reference_count": 2148,
+    "edge_count": 2865,
+    "external_reference_count": 10923,
+    "node_count": 2866,
     "readiness_counts": {
       "adapter_ready": 10,
       "credentials_required": 3,
       "owner_export_required": 1,
       "repository_verified": 1,
-      "source_verified": 2839,
+      "source_verified": 2850,
       "terms_and_authorization_required": 1
     },
     "status_counts": {
-      "connected": 2840,
+      "connected": 2851,
       "partial": 15
     },
     "unlinked_node_count": 0

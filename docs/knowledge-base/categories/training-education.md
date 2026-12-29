@@ -2,7 +2,7 @@
 
 Bootcamp materials, courses, study packs, curricula, learning paths, and knowledge transfer.
 
-**Documents:** 190  
+**Documents:** 191  
 **Classification:** deterministic path/title heuristic; review the catalog before treating this assignment as authoritative.
 
 ## Documents
@@ -99,6 +99,7 @@ Bootcamp materials, courses, study packs, curricula, learning paths, and knowled
 - [`docs/bootcamp/TOKENIZER_TOLKIEN_CURRICULUM_READINESS.md`](../../bootcamp/TOKENIZER_TOLKIEN_CURRICULUM_READINESS.md) — `curriculum`; lifecycle intent: `learn`; 1037 bytes
 - [`docs/bootcamp/VISUAL_LEARNING_COLLECTION_GOVERNANCE.md`](../../bootcamp/VISUAL_LEARNING_COLLECTION_GOVERNANCE.md) — `policy`; lifecycle intent: `learn`; 3146 bytes
 - [`docs/buddy-bootcamp-resource-foundry.md`](../../buddy-bootcamp-resource-foundry.md) — `curriculum`; lifecycle intent: `learn`; 5139 bytes
+- [`docs/conversation-checklists/CHAT-11-dreamco-pitch-and-monetization.md`](../../conversation-checklists/CHAT-11-dreamco-pitch-and-monetization.md) — `implementation-guide`; lifecycle intent: `learn`; 1466 bytes
 - [`docs/engineering/DREAMCO_DAILY_PORTFOLIO_SCAN_AND_BOOTCAMP.md`](../../engineering/DREAMCO_DAILY_PORTFOLIO_SCAN_AND_BOOTCAMP.md) — `curriculum`; lifecycle intent: `learn`; 13857 bytes
 - [`docs/k12/K12_CURRICULUM_MAP_README.md`](../../k12/K12_CURRICULUM_MAP_README.md) — `curriculum`; lifecycle intent: `learn`; 917 bytes
 - [`docs/security/MODEL_TRAINING_AUTHORIZATION.md`](../../security/MODEL_TRAINING_AUTHORIZATION.md) — `curriculum`; lifecycle intent: `learn`; 2034 bytes

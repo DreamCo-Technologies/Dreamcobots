@@ -1451,6 +1451,12 @@
     {
       "area": ".github",
       "kind": "delivery",
+      "path": ".github/workflows/dependabot-auto-merge.yml",
+      "protected": false
+    },
+    {
+      "area": ".github",
+      "kind": "delivery",
       "path": ".github/workflows/dependency-review.yml",
       "protected": false
     },
@@ -1715,6 +1721,12 @@
     {
       "area": ".github",
       "kind": "delivery",
+      "path": ".github/workflows/dreamco-pr-branch-healer.yml",
+      "protected": false
+    },
+    {
+      "area": ".github",
+      "kind": "delivery",
       "path": ".github/workflows/dreamco-pr-review-guardian.yml",
       "protected": false
     },
@@ -1722,6 +1734,18 @@
       "area": ".github",
       "kind": "delivery",
       "path": ".github/workflows/dreamco-pr-review-issue-gate.yml",
+      "protected": false
+    },
+    {
+      "area": ".github",
+      "kind": "delivery",
+      "path": ".github/workflows/dreamco-pr-sentinel-comment.yml",
+      "protected": false
+    },
+    {
+      "area": ".github",
+      "kind": "delivery",
+      "path": ".github/workflows/dreamco-pr-sentinel.yml",
       "protected": false
     },
     {
@@ -14117,6 +14141,54 @@
     {
       "area": "buddy",
       "kind": "orchestration",
+      "path": "buddy/vision/__init__.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/vision/biometrics.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/vision/cache.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/vision/consent.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/vision/contracts.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/vision/detectors.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/vision/engine.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/vision/voice_bridge.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
       "path": "buddy/weights/__init__.py",
       "protected": false
     },
@@ -15648,6 +15720,12 @@
       "area": "client",
       "kind": "product_ui",
       "path": "client/src/hooks/use-bots.ts",
+      "protected": false
+    },
+    {
+      "area": "client",
+      "kind": "product_ui",
+      "path": "client/src/hooks/use-checkout-availability.ts",
       "protected": false
     },
     {
@@ -17736,6 +17814,18 @@
       "area": "config",
       "kind": "configuration",
       "path": "config/buddy_benchmark_evolution_loop.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/buddy_benchmark_mastery_catalog_31_60.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/buddy_benchmark_mastery_catalog_61_90.json",
       "protected": false
     },
     {
@@ -23207,6 +23297,12 @@
     {
       "area": "docs",
       "kind": "documentation",
+      "path": "docs/DREAMCO_CONVERSATION_CHECKLISTS.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
       "path": "docs/DREAMCO_CREATIVE_AI_FRONTIER_GOALS.md",
       "protected": false
     },
@@ -23346,6 +23442,12 @@
       "area": "docs",
       "kind": "documentation",
       "path": "docs/DREAMCO_MASTER_PLAN.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/DREAMCO_MASTER_REQUIREMENTS_REGISTRY.md",
       "protected": false
     },
     {
@@ -24053,6 +24155,12 @@
     {
       "area": "docs",
       "kind": "documentation",
+      "path": "docs/PR_SENTINEL_AND_SELF_HEALING.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
       "path": "docs/PUBLIC_DISCOVERY_AND_INDEXING.md",
       "protected": false
     },
@@ -24114,6 +24222,12 @@
       "area": "docs",
       "kind": "documentation",
       "path": "docs/REPOSITORY_DOCUMENTATION_STATUS_STANDARD.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/REPOSITORY_FUTURE_PLAN_AND_RECOVERY_LEDGER_2026-12-16.md",
       "protected": false
     },
     {
@@ -24449,6 +24563,12 @@
     {
       "area": "docs",
       "kind": "documentation",
+      "path": "docs/architecture/BUDDY_VISION_LOCAL_RUNTIME.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
       "path": "docs/architecture/BUSINESS_KNOWLEDGE_AND_APP_FACTORY.md",
       "protected": false
     },
@@ -24779,6 +24899,12 @@
     {
       "area": "docs",
       "kind": "documentation",
+      "path": "docs/buddy-video-mastery-release.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
       "path": "docs/capabilities/BATCH_13_2401_2600.md",
       "protected": false
     },
@@ -24798,6 +24924,96 @@
       "area": "docs",
       "kind": "documentation",
       "path": "docs/capability-package-marketplace.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/conversation-checklists/CHAT-01-daily-dreamco-repository-debug.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/conversation-checklists/CHAT-02-repository-engineering-review-1.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/conversation-checklists/CHAT-03-repository-engineering-review-2.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/conversation-checklists/CHAT-04-repository-engineering-review-3.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/conversation-checklists/CHAT-05-repository-engineering-review-4.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/conversation-checklists/CHAT-06-repository-engineering-review-5.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/conversation-checklists/CHAT-07-repository-engineering-review-6.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/conversation-checklists/CHAT-08-dreamco-lite.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/conversation-checklists/CHAT-09-buddy-os-agent-architecture.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/conversation-checklists/CHAT-10-dreamco-bot-revamp.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/conversation-checklists/CHAT-11-dreamco-pitch-and-monetization.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/conversation-checklists/CHAT-12-github-and-copilot-setup.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/conversation-checklists/CHAT-13-mommap-app-concept.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/conversation-checklists/CHAT-14-buddy-master-teacher-and-benchmarks.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/conversation-checklists/CHAT-15-buddy-os-universal-model-routing-customization-repository-engineering.md",
       "protected": false
     },
     {
@@ -29465,6 +29681,12 @@
     {
       "area": "scripts",
       "kind": "supporting",
+      "path": "scripts/pr_review_sentinel.py",
+      "protected": false
+    },
+    {
+      "area": "scripts",
+      "kind": "supporting",
       "path": "scripts/pull_latest_gguf.py",
       "protected": false
     },
@@ -29472,6 +29694,12 @@
       "area": "scripts",
       "kind": "supporting",
       "path": "scripts/re_inspect.py",
+      "protected": false
+    },
+    {
+      "area": "scripts",
+      "kind": "supporting",
+      "path": "scripts/repo_auto_healer.py",
       "protected": false
     },
     {
@@ -30101,6 +30329,18 @@
     {
       "area": "server",
       "kind": "runtime",
+      "path": "server/stripe-catalog-seed-policy.ts",
+      "protected": false
+    },
+    {
+      "area": "server",
+      "kind": "runtime",
+      "path": "server/stripe-checkout-policy.ts",
+      "protected": false
+    },
+    {
+      "area": "server",
+      "kind": "runtime",
       "path": "server/stripeClient.ts",
       "protected": false
     },
@@ -30126,6 +30366,12 @@
       "area": "server",
       "kind": "runtime",
       "path": "server/user-control-center-policy.ts",
+      "protected": false
+    },
+    {
+      "area": "server",
+      "kind": "runtime",
+      "path": "server/vision-image-validation.ts",
       "protected": false
     },
     {
@@ -30240,6 +30486,12 @@
       "area": "shared",
       "kind": "contracts",
       "path": "shared/canonical-system-dedup-contract.ts",
+      "protected": false
+    },
+    {
+      "area": "shared",
+      "kind": "contracts",
+      "path": "shared/checkout-availability.ts",
       "protected": false
     },
     {
@@ -35759,6 +36011,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/public-sales-safety.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/real-estate-buyer-registry-contract.test.mjs",
       "protected": false
     },
@@ -35916,6 +36174,18 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/sql-migration-runner-contract.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/stripe-catalog-seed-policy.test.ts",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/stripe-checkout-policy.test.ts",
       "protected": false
     },
     {
@@ -37631,6 +37901,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_buddy_ui_branding.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_buddy_unified_autonomy_runtime.py",
       "protected": false
     },
@@ -37680,6 +37956,18 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_buddy_university_daily_plan.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_buddy_vision_consent.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_buddy_vision_runtime.py",
       "protected": false
     },
     {
@@ -38189,6 +38477,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_dependabot_auto_merge_policy.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_dependency_reduction_score.py",
       "protected": false
     },
@@ -38597,6 +38891,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_edu_benchmark_packet_generation.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_engineering_action_trace.py",
       "protected": false
     },
@@ -38736,6 +39036,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_fleet_runtime_routing.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_fleet_runtime_truth_workflow.py",
       "protected": false
     },
     {
@@ -39911,6 +40217,18 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_pr_review_sentinel.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_pr_sentinel_workflow_safety.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_pretrained_model_catalog.py",
       "protected": false
     },
@@ -40176,6 +40494,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_repair_pr_guard.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_repo_auto_healer.py",
       "protected": false
     },
     {
@@ -40944,6 +41268,18 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/vibe-coding.test.ts",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/vision-image-route.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/vision-image-validation.test.ts",
       "protected": false
     },
     {
@@ -48545,7 +48881,7 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 7998,
+    "files": 8054,
     "pages": 249,
     "protected_paths": 4
   }

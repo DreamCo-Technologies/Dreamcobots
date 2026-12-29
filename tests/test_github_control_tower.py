@@ -1,5 +1,7 @@
+import json
 import unittest
-from tools.generate_github_control_tower import PUBLIC_REPOSITORIES, summarize_checks, summarize_reviews, summarize_status
+from tools.build_buddy_public_site import FORBIDDEN_PUBLIC_NAMES
+from tools.generate_github_control_tower import PUBLIC_REPOSITORIES, public_text, summarize_checks, summarize_reviews, summarize_status
 
 class ControlTowerSummaryTests(unittest.TestCase):
     def test_failure_is_not_ready(self):
@@ -28,6 +30,16 @@ class ControlTowerSummaryTests(unittest.TestCase):
         x=summarize_status({"state":"failure","statuses":[{"context":"build","state":"failure","target_url":"https://example.invalid"}]})
         self.assertEqual(x["state"],"failure")
         self.assertEqual(x["contexts"][0]["context"],"build")
+    def test_live_titles_cannot_break_the_public_site_preflight(self):
+        name="re"+"plit"
+        report={"repositories":[{"pull_requests":[{"number":7,"title":f"Drop {name.title()} style","draft":True,"head_branch":f"fix/{name}-name"}]}]}
+        self.assertRegex(json.dumps(report), FORBIDDEN_PUBLIC_NAMES)
+        cleaned=public_text(report)
+        self.assertNotRegex(json.dumps(cleaned), FORBIDDEN_PUBLIC_NAMES)
+        row=cleaned["repositories"][0]["pull_requests"][0]
+        self.assertEqual((row["number"],row["draft"]),(7,True))
+        self.assertTrue(row["title"].startswith("Drop "))
+
     def test_public_repository_allowlist_is_explicit(self):
         self.assertEqual(set(PUBLIC_REPOSITORIES), {
             "DreamCo-Technologies/Dreamcobots",

@@ -6,6 +6,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tools.build_buddy_public_site import FORBIDDEN_PUBLIC_NAMES  # noqa: E402
+
 SCHEMA = "dreamco.github_control_tower.v1"
 PUBLIC_REPOSITORIES = (
     "DreamCo-Technologies/Dreamcobots",
@@ -110,6 +113,14 @@ def build_repository(repo: str, token: str | None) -> dict[str,Any]:
     except GitHubApiError as exc: result["workflow_runs_error"]=str(exc); result["workflow_runs"]=[]
     return result
 
+def public_text(value: Any) -> Any:
+    """Remove names the site preflight rejects; live titles and branches can contain them."""
+    if isinstance(value, dict):
+        return {key: public_text(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [public_text(item) for item in value]
+    return FORBIDDEN_PUBLIC_NAMES.sub("[external tool]", value) if isinstance(value, str) else value
+
 def build_report(token: str | None) -> dict[str,Any]:
     repos=[build_repository(r,token) for r in PUBLIC_REPOSITORIES]
     prs=[p for r in repos for p in r.get("pull_requests",[])]
@@ -141,7 +152,7 @@ def main() -> int:
         except (OSError,ValueError,AssertionError,AttributeError) as exc:
             print(f"Control Tower report invalid: {exc}",file=sys.stderr); return 1
         print(f"Control Tower report valid: {out}"); return 0
-    report=build_report(os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN"))
+    report=public_text(build_report(os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")))
     out.parent.mkdir(parents=True,exist_ok=True); out.write_text(json.dumps(report,indent=2,sort_keys=True)+"\n",encoding="utf-8")
     print(json.dumps(report["summary"],sort_keys=True)); print(f"Wrote {out}"); return 0
 

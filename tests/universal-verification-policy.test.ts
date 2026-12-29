@@ -3,7 +3,7 @@ import test from "node:test";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { failingTestDetails, persistVerificationLog } from "../shared/universal-verification-diagnostics.js";
+import { failingTestDetails, persistVerificationLog, summarizeVerificationOutput } from "../shared/universal-verification-diagnostics.js";
 import { isVerificationRunSuccessful } from "../shared/universal-verification-policy.js";
 
 test("quick mode passes completed selected checks without claiming merge readiness", () => {
@@ -53,7 +53,7 @@ test("ci and full modes retain their stronger readiness gates", () => {
 test("verification diagnostics preserve complete failure output in an artifact-ready log", () => {
   const root = mkdtempSync(join(tmpdir(), "dreamco-verification-"));
   try {
-    const output = "first line\\nnot ok 7 - a representative regression\\nfull stack details";
+    const output = "first line\nnot ok 7 - a representative regression\nfull stack details";
     const path = persistVerificationLog(root, "governed-tests", output);
     assert.equal(readFileSync(path, "utf8"), output);
   } finally {
@@ -86,4 +86,48 @@ test("failing test entries survive when the end of the log is all passes", () =>
   assert.match(details, /boom/);
   assert.doesNotMatch(details, /later pass/);
   assert.equal(failingTestDetails(passes), "");
+});
+
+
+test("verification summary preserves failure blocks before the tail", () => {
+  const noise = Array.from({ length: 4000 }, (_, index) => "noise " + index).join("\n");
+  const output = [
+    "header",
+    noise,
+    "not ok 7 - a representative regression",
+    "  error: AssertionError",
+    "  stack: useful failure details",
+    "# fail 13",
+    "final summary",
+  ].join("\n");
+  const summary = summarizeVerificationOutput(output, 4000);
+  assert.match(summary, /not ok 7 - a representative regression/);
+  assert.match(summary, /AssertionError/);
+  assert.match(summary, /# fail 13/);
+  assert.match(summary, /final summary/);
+});
+
+test("verification diagnostics redact credentials before persisting", () => {
+  const root = mkdtempSync(join(tmpdir(), "dreamco-verification-"));
+  try {
+    const output = [
+      "ghp" + "_ABCDEFGHIJKLMNOPQRSTUVWXYZ123456",
+      "Authorization: Bearer abcdefghijklmnopqrstuvwxyz012345",
+      "password=example-secret-value",
+    ].join("\n");
+    const path = persistVerificationLog(root, "governed-tests", output);
+    const saved = readFileSync(path, "utf8");
+    assert.doesNotMatch(saved, /ghp_/);
+    assert.doesNotMatch(saved, /abcdefghijklmnopqrstuvwxyz012345/);
+    assert.doesNotMatch(saved, /example-secret-value/);
+    assert.match(saved, /REDACTED/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("failing test details are redacted before they are printed", () => {
+  const details = failingTestDetails("not ok 1 - early failure\n  error: password=example-secret-value");
+  assert.match(details, /early failure/);
+  assert.doesNotMatch(details, /example-secret-value/);
 });

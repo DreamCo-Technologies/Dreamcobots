@@ -15,48 +15,63 @@
     },
     {
       "pattern": "tools/implementation_quality_gate.py",
-      "reason": "Literal NotImplementedError signature in the scanner's detection table; it is a pattern, not an unfinished implementation."
-    },
-    {
-      "pattern": "tools/implementation_quality_gate.py",
+      "line": 13,
       "reason": "Literal placeholder signature in the scanner's detection table; it is a pattern, not an unfinished implementation."
     },
     {
       "pattern": "tools/implementation_quality_gate.py",
-      "reason": "Literal implementation-TODO signature in the scanner's detection table; it is a pattern, not an unfinished implementation."
-    },
-    {
-      "pattern": "tools/implementation_quality_gate.py",
+      "line": 15,
       "reason": "Literal unfinished-implementation signature in the scanner's detection table; it is a pattern, not an unfinished implementation."
     },
     {
       "pattern": "tools/implementation_quality_gate.py",
+      "line": 17,
       "reason": "Literal generic TODO/FIXME signature in the scanner's detection table; it is a pattern, not an unfinished implementation."
     },
     {
       "pattern": "tools/fleet_runtime_audit.py",
-      "line": "268",
-      "reason": "The word is a metric key in Fleet audit output, not an unfinished implementation."
+      "line": "388",
+      "reason": "Counts bot profiles that the audit flags as placeholders; it is audit logic, not an unfinished implementation."
     },
     {
-      "pattern": "tools/fleet_runtime_audit.py",
-      "line": "299",
-      "reason": "The value labels an intentionally incomplete bot profile as placeholder; it is audit classification logic."
+      "pattern": "eval/edu_benchmark/gen_packets.py",
+      "line": "186",
+      "reason": "Labels example data and private stores that are not provisioned, so a packet cannot be mistaken for real evidence."
     },
     {
-      "pattern": "tools/fleet_runtime_audit.py",
-      "line": "503",
-      "reason": "The return value classifies missing code as placeholder; it is Fleet audit behavior, not a stub."
+      "pattern": "eval/edu_benchmark/gen_packets.py",
+      "line": "436",
+      "reason": "Labels example data and private stores that are not provisioned, so a packet cannot be mistaken for real evidence."
     },
     {
-      "pattern": "tools/fleet_runtime_audit.py",
-      "line": "563",
-      "reason": "The verdict is emitted when a source folder is absent; it is explicit fail-closed audit logic."
+      "pattern": "eval/edu_benchmark/gen_packets.py",
+      "line": "505",
+      "reason": "Labels example data and private stores that are not provisioned, so a packet cannot be mistaken for real evidence."
     },
     {
-      "pattern": "tools/fleet_runtime_audit.py",
-      "line": "755",
-      "reason": "The label describes a spec-only capability in the Fleet report; it is not an implementation placeholder."
+      "pattern": "eval/edu_benchmark/gen_packets.py",
+      "line": "515",
+      "reason": "Labels example data and private stores that are not provisioned, so a packet cannot be mistaken for real evidence."
+    },
+    {
+      "pattern": "eval/edu_benchmark/gen_packets.py",
+      "line": "516",
+      "reason": "Labels example data and private stores that are not provisioned, so a packet cannot be mistaken for real evidence."
+    },
+    {
+      "pattern": "eval/edu_benchmark/gen_packets.py",
+      "line": "523",
+      "reason": "Labels example data and private stores that are not provisioned, so a packet cannot be mistaken for real evidence."
+    },
+    {
+      "pattern": "eval/edu_benchmark/gen_packets.py",
+      "line": "524",
+      "reason": "Labels example data and private stores that are not provisioned, so a packet cannot be mistaken for real evidence."
+    },
+    {
+      "pattern": "eval/edu_benchmark/gen_packets.py",
+      "line": "651",
+      "reason": "Labels example data and private stores that are not provisioned, so a packet cannot be mistaken for real evidence."
     }
   ]
 }

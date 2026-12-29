@@ -97,10 +97,19 @@
         "properties": {
           "status": {
             "const": "active"
+          },
+          "modalities": {
+            "contains": {
+              "enum": [
+                "live_camera",
+                "screen"
+              ]
+            }
           }
         },
         "required": [
-          "status"
+          "status",
+          "modalities"
         ]
       },
       "then": {
