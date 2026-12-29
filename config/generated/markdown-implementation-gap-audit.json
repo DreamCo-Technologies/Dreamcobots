@@ -1,25 +1,25 @@
 {
   "schema": "dreamco.buddy.markdown_implementation_gap_audit.v1",
-  "generated_at": "2026-12-29T05:50:49Z",
+  "generated_at": "2026-12-29T17:36:53Z",
   "inventory_mode": "all_tracked_markdown_files",
-  "document_count": 2083,
-  "actionable_claim_lines": 16763,
-  "documents_with_count_claims": 201,
-  "numeric_inventory_claim_count": 581,
+  "document_count": 2099,
+  "actionable_claim_lines": 17171,
+  "documents_with_count_claims": 208,
+  "numeric_inventory_claim_count": 633,
   "gap_status_counts": {
-    "broken_path_references": 121,
-    "implementation_and_test_paths_referenced_not_verified": 25,
-    "implementation_reference_missing": 1704,
-    "reference_only": 96,
+    "broken_path_references": 124,
+    "implementation_and_test_paths_referenced_not_verified": 26,
+    "implementation_reference_missing": 1715,
+    "reference_only": 97,
     "test_reference_missing": 137
   },
-  "documents_with_missing_paths": 121,
+  "documents_with_missing_paths": 124,
   "documents_with_path_templates": 28,
   "path_template_reference_count": 48,
   "documents_with_external_paths": 7,
   "external_path_reference_count": 111,
-  "documents_without_implementation_references": 1889,
-  "documents_without_test_references": 157,
+  "documents_without_implementation_references": 1900,
+  "documents_without_test_references": 159,
   "documents": [
     {
       "path": ".agents/memory/MEMORY.md",
@@ -1074,17 +1074,17 @@
     {
       "path": "README.md",
       "title": "DreamCo / Buddy Global Intelligence Hub",
-      "sha256": "805cd179763b4d458ad75e925bffeebed7bef458d377a55596e21347347977c7",
-      "actionable_claim_lines": 10,
+      "sha256": "7637780cb08fc3b680f453aa94d52a979561eebfb22b4c26895b6cb884ab1d20",
+      "actionable_claim_lines": 11,
       "numeric_inventory_claims": [
         {
-          "line": 138,
+          "line": 146,
           "match": "12 capability",
           "excerpt": "The Model Benchmark Lab audits 200 targets across 12 capability suites: 100 curated catalog records plus 100 task-specific discovery lanes that refresh exact model IDs from official provider catalogs. Catalog checks run locally. Live quality, latency, and cost scores remain empty",
           "review_required": true
         },
         {
-          "line": 138,
+          "line": 146,
           "match": "100 task",
           "excerpt": "The Model Benchmark Lab audits 200 targets across 12 capability suites: 100 curated catalog records plus 100 task-specific discovery lanes that refresh exact model IDs from official provider catalogs. Catalog checks run locally. Live quality, latency, and cost scores remain empty",
           "review_required": true
@@ -1092,6 +1092,7 @@
       ],
       "count_claim_review_required": true,
       "referenced_paths": [
+        "config/repository-goals.json",
         "website/actions.html",
         "website/autonomy.html",
         "website/bootcamp-wrappers.html",
@@ -1105,6 +1106,7 @@
         "website/devices.html",
         "website/divisions.html",
         "website/documentation-library.html",
+        "website/goals-build-status.html",
         "website/goals.html",
         "website/hf-bootcamp.html",
         "website/hub.html",
@@ -1141,6 +1143,7 @@
         "website/devices.html",
         "website/divisions.html",
         "website/documentation-library.html",
+        "website/goals-build-status.html",
         "website/goals.html",
         "website/hf-bootcamp.html",
         "website/hub.html",
@@ -1162,7 +1165,9 @@
       ],
       "test_paths": [],
       "workflow_paths": [],
-      "configuration_paths": [],
+      "configuration_paths": [
+        "config/repository-goals.json"
+      ],
       "documentation_paths": [],
       "gap_status": "test_reference_missing",
       "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
@@ -25979,8 +25984,8 @@
     {
       "path": "docs/65_LANE_BENCHMARK_HOLDOUT_AND_FRONTIER_PLAN.md",
       "title": "65-MasterBot Benchmark, Holdout and Frontier Readiness",
-      "sha256": "5bc4a4e4426da453f2f7ff5b2d76754c577b999c01344ef82baf05e507a64d9d",
-      "actionable_claim_lines": 6,
+      "sha256": "41414c844820e621e8c3bc912ced4ffd747c460db3dc70b6abb53bf5a4bd730a",
+      "actionable_claim_lines": 7,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
       "referenced_paths": [],
@@ -31720,14 +31725,12 @@
     {
       "path": "docs/CROSS_REPOSITORY_COMPLETION_AND_COMPETITION.md",
       "title": "DreamCo three-runtime completion and competition",
-      "sha256": "f42e745bac90c80bd5e929c104212f69606532385eec345f90b4e7d49b96cc86",
-      "actionable_claim_lines": 17,
+      "sha256": "7a39eabf7431d3d413d566ed714eb5c9205869e99ec4be911d32d9f781c987cf",
+      "actionable_claim_lines": 18,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
       "referenced_paths": [],
-      "missing_paths": [
-        ".github/workflows/dreamco-c-runtime.yml"
-      ],
+      "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
       "implementation_paths": [],
@@ -31735,8 +31738,8 @@
       "workflow_paths": [],
       "configuration_paths": [],
       "documentation_paths": [],
-      "gap_status": "broken_path_references",
-      "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
       "execution_verified": false
     },
     {
@@ -34389,8 +34392,8 @@
     {
       "path": "docs/GOLDEN_DIVISION_BLUEPRINT.md",
       "title": "Golden Division Blueprint",
-      "sha256": "cff9de7664dcc7c74bd7fdb4681498b07ec856e30a3b8645d6ef6b7202941c7e",
-      "actionable_claim_lines": 9,
+      "sha256": "867f2e406f9d0e49497e7c1cb31888d658ef1c9cadc7ed733ab4008bfe579fde",
+      "actionable_claim_lines": 10,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
       "referenced_paths": [],
@@ -34517,6 +34520,26 @@
       "execution_verified": false
     },
     {
+      "path": "docs/HOLLYWOOD_AND_MUSIC_STUDIO_SETUP.md",
+      "title": "Buddy Hollywood & Music Studio",
+      "sha256": "959eeafa3dbc788d330e6002069f272c0616b24305a3c9052c29fbbf768554bf",
+      "actionable_claim_lines": 15,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
+      "execution_verified": false
+    },
+    {
       "path": "docs/HUGGINGFACE_MASTERY_PLAN.md",
       "title": "Realistic Hugging Face Mastery Plan",
       "sha256": "c8b93772cb2ecd06357c158f528e2bd9c698e0e7ab884fafe5167334ba4d0f76",
@@ -34617,7 +34640,7 @@
     {
       "path": "docs/ISOLATED_CAPABILITY_EXECUTION.md",
       "title": "Isolated Capability Candidate Execution",
-      "sha256": "17126db611bd6e50bebdb2f1fc66f43fc9adb9765187f6f004b14c99a148a936",
+      "sha256": "e7ae5dc9ceb79a398d9456ebe1af824dae924a1d472143c7419c4011c343f742",
       "actionable_claim_lines": 3,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -35199,6 +35222,26 @@
       "title": "Media, Digital Actor & Game Capability Roadmap",
       "sha256": "abf3924809a66de0a0a206281b92de2bb4c837a5166f3464b6a82bef45686cd9",
       "actionable_claim_lines": 11,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/MODEL_BENCHMARK_SCORECARD.md",
+      "title": "Model benchmark scorecard",
+      "sha256": "b8209fdcf4b3e9c8e35902191537f1dbe6c4dea56c1cd52a2439decd58173061",
+      "actionable_claim_lines": 2,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
       "referenced_paths": [],
@@ -36022,6 +36065,45 @@
       "execution_verified": false
     },
     {
+      "path": "docs/PUBLIC_TELEMETRY_AND_RADAR_CONTRACT.md",
+      "title": "Public Telemetry & Radar — Glass Box Contract",
+      "sha256": "9122ce481ce65a23664f8535c7d799f5b7a35ea9ff74e834d3a9713d84f776e6",
+      "actionable_claim_lines": 1,
+      "numeric_inventory_claims": [
+        {
+          "line": 32,
+          "match": "23 model",
+          "excerpt": "The current exporter publishes only aggregate model benchmark evidence when the dedicated allowlisted JSONL exists, including per-suite pass-rate/score summaries and p50/p95/p99 latency. It also projects the reviewed external model catalog, 23 model artifact sources, 23 inference",
+          "review_required": true
+        },
+        {
+          "line": 32,
+          "match": "29 capability",
+          "excerpt": "The current exporter publishes only aggregate model benchmark evidence when the dedicated allowlisted JSONL exists, including per-suite pass-rate/score summaries and p50/p95/p99 latency. It also projects the reviewed external model catalog, 23 model artifact sources, 23 inference",
+          "review_required": true
+        },
+        {
+          "line": 36,
+          "match": "120 model",
+          "excerpt": "The initial data-factory feed is `NOT_REPORTED` until reviewed aggregate counters are supplied. Do not publish source rows, n-gram samples, curriculum lesson text, private skill mappings, or source URLs that have not passed license review. The capability feed exposes the 14 speci",
+          "review_required": true
+        }
+      ],
+      "count_claim_review_required": true,
+      "referenced_paths": [],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
+      "execution_verified": false
+    },
+    {
       "path": "docs/QUALITY/DREAMCO_LEARNING_PR_CICD_STANDARD.md",
       "title": "DreamCo Learning, Pull Request, and CI/CD Quality Standard",
       "sha256": "8d9c63ab18ff90bd1c7648f74b38497ffa36b7665965a2eb9ec4be5f071db4e0",
@@ -36642,8 +36724,8 @@
     {
       "path": "docs/SPECIALIST_REPOSITORY_FEDERATION.md",
       "title": "Specialist repository federation",
-      "sha256": "ac874f3e648819e3def602567aeb97eb57d5d158e58eb81599d121b88d97d691",
-      "actionable_claim_lines": 4,
+      "sha256": "2a910fe317bb5c20be300e63fdd25656edc53f3de707d8b35f9f6ed6a321186f",
+      "actionable_claim_lines": 10,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
       "referenced_paths": [
@@ -37670,6 +37752,28 @@
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
       "referenced_paths": [],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/architecture/BUDDY_TENANT_ISOLATED_SEMANTIC_CACHE.md",
+      "title": "Buddy Tenant-Isolated Semantic and Exact Cache",
+      "sha256": "3a78bfb8e00157e48e0ce47797a6df319b5c7d67f0400cf829bbd687bb329224",
+      "actionable_claim_lines": 6,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "migrations/20261226_buddy_semantic_cache_pgvector.sql"
+      ],
       "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
@@ -39375,6 +39479,45 @@
       "execution_verified": false
     },
     {
+      "path": "docs/engineering/100_CHAT_RECOVERY_CROSSWALK.md",
+      "title": "100-Chat DreamCo/Buddy Recovery Crosswalk",
+      "sha256": "5d93d3c245fddade2935d2a44aebc56c15b683af47aeaa5725310396d103f7f2",
+      "actionable_claim_lines": 45,
+      "numeric_inventory_claims": [
+        {
+          "line": 126,
+          "match": "20780 workflow",
+          "excerpt": "| 4 | Gmail workflow used invalid `setup-python` boolean `cache: false`; no dependency cache should be configured. | #20780 workflow diff / historical contract failure | #20780 removes the invalid input and adds a workflow-definition regression test. |",
+          "review_required": true
+        }
+      ],
+      "count_claim_review_required": true,
+      "referenced_paths": [
+        "reverse_engineer/parsers/api.py",
+        "tests/actions-page.test.mjs",
+        "tests/test_buddy_semantic_cache.py",
+        "tests/test_reverse_engineer.py",
+        "website/actions.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/actions.html"
+      ],
+      "test_paths": [
+        "tests/actions-page.test.mjs",
+        "tests/test_buddy_semantic_cache.py",
+        "tests/test_reverse_engineer.py"
+      ],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "implementation_and_test_paths_referenced_not_verified",
+      "next_action": "Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.",
+      "execution_verified": false
+    },
+    {
       "path": "docs/engineering/12_WORKSTREAM_FILE_OWNERSHIP.md",
       "title": "Twelve Parallel Engineering Workstreams — File Ownership Contract",
       "sha256": "3436bac2d2aaa7819f936bdf6cafaccd3ba72e9cd155a62b5918bc3773a1889c",
@@ -39414,6 +39557,45 @@
       "documentation_paths": [],
       "gap_status": "broken_path_references",
       "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/engineering/30_CHAT_RECOVERY_PLAN.md",
+      "title": "DreamCo / Buddy — 30-chat recovery plan",
+      "sha256": "85e7442a9f68e64acffe0cbf41c88b1c58e3ae9767bdcd1440cbaa92abbc76f4",
+      "actionable_claim_lines": 27,
+      "numeric_inventory_claims": [
+        {
+          "line": 69,
+          "match": "57 workflow",
+          "excerpt": "- PR #20125 has 57 workflow runs in `action_required` and no jobs created. A repository owner/maintainer must approve the pending workflows in GitHub; these are not source failures or passes. Frontier Trust PRs #15/#14/#13 have the same approval gate.",
+          "review_required": true
+        },
+        {
+          "line": 73,
+          "match": "3 workflow",
+          "excerpt": "- PR #20132 current head `4ba64f85a0dc2dbfdee108f3373cec7cdece177e`: 3 workflow runs queued and 39 cancelled after successive head updates; current check set is not green.",
+          "review_required": true
+        },
+        {
+          "line": 74,
+          "match": "30 workflow",
+          "excerpt": "- PR #20138 current head `405cb659b572f9d44c66dc17f9cb9a19101c6162`: 30 workflow runs queued, 4 pending, 3 cancelled; overlapping changes are represented in #20142.",
+          "review_required": true
+        }
+      ],
+      "count_claim_review_required": true,
+      "referenced_paths": [],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
       "execution_verified": false
     },
     {
@@ -39470,32 +39652,20 @@
     },
     {
       "path": "docs/engineering/BUDDY_CHAT_RUNTIME_P0_FINDINGS.md",
-      "title": "Buddy conversation runtime: verified security and reliability findings",
-      "sha256": "61d080cd7cc6b31bad7770e8d4aaf8103b768ea1a2e1cb21674552a0eabb1110",
-      "actionable_claim_lines": 22,
+      "title": "Buddy conversation runtime: current-state audit and remaining release gates",
+      "sha256": "3d4928ba796930d4653719689b0dba995ed8b8a939b78d537a8a886a1488bb6e",
+      "actionable_claim_lines": 15,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
       "referenced_paths": [
-        "server/oauth-login.ts",
-        "server/provider_integrations/audio/routes.ts",
-        "server/provider_integrations/chat/routes.ts",
-        "server/provider_integrations/chat/storage.ts",
         "server/routes.ts",
-        "server/storage.ts",
-        "shared/schema.ts",
         "tests/voice-chat.test.ts"
       ],
       "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
       "implementation_paths": [
-        "server/oauth-login.ts",
-        "server/provider_integrations/audio/routes.ts",
-        "server/provider_integrations/chat/routes.ts",
-        "server/provider_integrations/chat/storage.ts",
-        "server/routes.ts",
-        "server/storage.ts",
-        "shared/schema.ts"
+        "server/routes.ts"
       ],
       "test_paths": [
         "tests/voice-chat.test.ts"
@@ -39636,6 +39806,188 @@
       "documentation_paths": [],
       "gap_status": "implementation_reference_missing",
       "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/engineering/DAILY_SCAN_HISTORY.md",
+      "title": "Daily Engineering Scan History",
+      "sha256": "5ab386ea7a3344ef99448eaa4f1b5ab15d03ede3108ff8e7d9d3bea726fc34f5",
+      "actionable_claim_lines": 68,
+      "numeric_inventory_claims": [
+        {
+          "line": 13,
+          "match": "245 pages",
+          "excerpt": "| 2026-12-22 | PR #20133 | `51009537802` Fleet Runtime Truth | `a58492849ccac75e55a8cce14c7bf6d358c49e27` | One internal Pages link regression. Page classification snapshot separately reported 245 pages: 234 working, 3 partial, 8 stubs, 0 broken classifications. | BLOCKED |",
+          "review_required": true
+        },
+        {
+          "line": 43,
+          "match": "## 2026-12",
+          "excerpt": "## 2026-12-26 — exact-head follow-up",
+          "review_required": true
+        },
+        {
+          "line": 62,
+          "match": "56 workflow",
+          "excerpt": "- #20125 `0db57f747411be066483b64134c4ebdeee7a564f`: 56 workflow runs; 47 pending, 9 queued.",
+          "review_required": true
+        },
+        {
+          "line": 63,
+          "match": "67 workflow",
+          "excerpt": "- #20134 `b6bd4256c2387afc410fc8f152fef0c80ffe3e2b`: 67 workflow runs; 14 pending, 49 queued, 4 cancelled.",
+          "review_required": true
+        },
+        {
+          "line": 64,
+          "match": "41 workflow",
+          "excerpt": "- #20132 `0796652f906bfe9a828f66df5e7790d2f3ebb67b`: 41 workflow runs; 3 pending, 38 queued.",
+          "review_required": true
+        },
+        {
+          "line": 85,
+          "match": "## 2026-12",
+          "excerpt": "## 2026-12-26 — PR #20142 failure set and repair commits",
+          "review_required": true
+        },
+        {
+          "line": 101,
+          "match": "## 2026-12",
+          "excerpt": "## 2026-12-26 — live repository recovery snapshot (20:35 UTC)",
+          "review_required": true
+        },
+        {
+          "line": 134,
+          "match": "20138 source",
+          "excerpt": "- **Fixed:** only the two #20138 source/test changes are recorded as committed; neither is marked verified until required exact-head checks pass.",
+          "review_required": true
+        },
+        {
+          "line": 138,
+          "match": "## 2026-12",
+          "excerpt": "## 2026-12-26 — Swift Platform exact-head repair (20:37 UTC)",
+          "review_required": true
+        },
+        {
+          "line": 150,
+          "match": "## 2026-12",
+          "excerpt": "## 2026-12-26 — scan-catalog fixture and Ruff import repair",
+          "review_required": true
+        },
+        {
+          "line": 162,
+          "match": "## 2026-12",
+          "excerpt": "## 2026-12-26 — focused PR consolidation and full inventory (20:55 UTC)",
+          "review_required": true
+        },
+        {
+          "line": 176,
+          "match": "## 2026-12",
+          "excerpt": "## 2026-12-26 — migration PR CI root-cause repair batch",
+          "review_required": true
+        },
+        {
+          "line": 188,
+          "match": "## 2026-12",
+          "excerpt": "## 2026-12-26 — full open-PR inventory reconciliation",
+          "review_required": true
+        },
+        {
+          "line": 197,
+          "match": "## 2026-12",
+          "excerpt": "## 2026-12-26 — PR #20142 follow-up test repairs",
+          "review_required": true
+        },
+        {
+          "line": 205,
+          "match": "## 2026-12",
+          "excerpt": "## 2026-12-26 — Buddy Control Center scan-catalog link repair",
+          "review_required": true
+        },
+        {
+          "line": 213,
+          "match": "## 2026-12",
+          "excerpt": "## 2026-12-26 — PR #20768 shared baseline failure disambiguation",
+          "review_required": true
+        },
+        {
+          "line": 218,
+          "match": "## 2026-12",
+          "excerpt": "## 2026-12-26 — Dependabot auto-merge safety repair",
+          "review_required": true
+        },
+        {
+          "line": 227,
+          "match": "## 2026-12",
+          "excerpt": "## 2026-12-26 — GitHub API/CodeQL retry limitation",
+          "review_required": true
+        },
+        {
+          "line": 236,
+          "match": "## 2026-12",
+          "excerpt": "## 2026-12-26 — PR audit API retry and diagnostics repair",
+          "review_required": true
+        },
+        {
+          "line": 245,
+          "match": "## 2026-12",
+          "excerpt": "## 2026-12-26 — branch dependency map and workflow approval gate",
+          "review_required": true
+        },
+        {
+          "line": 262,
+          "match": "57 workflow",
+          "excerpt": "- Dreamcobots PR #20125: 57 workflow runs report `action_required`; no jobs were created.",
+          "review_required": true
+        },
+        {
+          "line": 267,
+          "match": "## 2026-12",
+          "excerpt": "## 2026-12-27 — 10-PR recovery batch follow-up",
+          "review_required": true
+        }
+      ],
+      "count_claim_review_required": true,
+      "referenced_paths": [
+        ".github/workflows/dreamco-pr-review-issue-gate.yml",
+        "config/engineering-scan-catalog.json",
+        "reverse_engineer/clean_room_gen/generator.py",
+        "reverse_engineer/parsers/api.py",
+        "tests/conversation-owner-isolation.test.mjs",
+        "tests/test_engineering_scan_catalog.py",
+        "tests/test_repository_test_matrix_rls.py",
+        "tests/test_reverse_engineer.py",
+        "tools/build_engineering_scan_catalog.py",
+        "website/buddy-control.html",
+        "website/data/engineering-scan-catalog.json"
+      ],
+      "missing_paths": [
+        "data/engineering-scan-catalog.json",
+        "scripts/github_api_retry.py",
+        "tests/test_dependabot_auto_merge_policy.py"
+      ],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "tools/build_engineering_scan_catalog.py",
+        "website/buddy-control.html",
+        "website/data/engineering-scan-catalog.json"
+      ],
+      "test_paths": [
+        "tests/conversation-owner-isolation.test.mjs",
+        "tests/test_engineering_scan_catalog.py",
+        "tests/test_repository_test_matrix_rls.py",
+        "tests/test_reverse_engineer.py"
+      ],
+      "workflow_paths": [
+        ".github/workflows/dreamco-pr-review-issue-gate.yml"
+      ],
+      "configuration_paths": [
+        "config/engineering-scan-catalog.json"
+      ],
+      "documentation_paths": [],
+      "gap_status": "broken_path_references",
+      "next_action": "Repair or explicitly supersede the missing repository path references.",
       "execution_verified": false
     },
     {
@@ -39936,6 +40288,26 @@
       "execution_verified": false
     },
     {
+      "path": "docs/engineering/FALSE_READINESS_AUDIT.md",
+      "title": "False Readiness Audit",
+      "sha256": "dd9b3bbbb0977f1734c3d6dec8a9440f97f52257aaab6094a13f580fa6792e8e",
+      "actionable_claim_lines": 10,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
+      "execution_verified": false
+    },
+    {
       "path": "docs/engineering/MARKDOWN_AND_AGENT_INSTRUCTION_STANDARDS.md",
       "title": "DreamCo Markdown and Agent Instruction Standards",
       "sha256": "15799aeb1b17f5910dea5f913545ec3d1d98f3abd52ca1006d4a5b2078a63fe3",
@@ -39960,6 +40332,55 @@
       "documentation_paths": [],
       "gap_status": "implementation_reference_missing",
       "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/engineering/MASTER_SCAN_CATALOG.md",
+      "title": "Master Engineering Scan Catalog",
+      "sha256": "d282b1eb45079c55cb274d9882738e0763bc7fc303e8a423fcf71f5788cc992e",
+      "actionable_claim_lines": 3,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        ".github/workflows/branch-health-daily.yml",
+        ".github/workflows/buddy-hourly-fleet-reconciliation.yml",
+        ".github/workflows/buddy-trusted-daily-distillation.yml",
+        ".github/workflows/continuous-learning-runner.yml",
+        ".github/workflows/repository-scan-update.yml",
+        "config/engineering-recovery-findings.json",
+        "config/engineering-scan-catalog.json",
+        "config/run-everything-now.json",
+        "tools/build_engineering_scan_catalog.py",
+        "tools/run_everything_now.py",
+        "website/buddy-control.html"
+      ],
+      "missing_paths": [
+        "config/generated/daily-engineering-scan-latest.json",
+        "config/generated/engineering-scan-catalog-latest.json"
+      ],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "tools/build_engineering_scan_catalog.py",
+        "tools/run_everything_now.py",
+        "website/buddy-control.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [
+        ".github/workflows/branch-health-daily.yml",
+        ".github/workflows/buddy-hourly-fleet-reconciliation.yml",
+        ".github/workflows/buddy-trusted-daily-distillation.yml",
+        ".github/workflows/continuous-learning-runner.yml",
+        ".github/workflows/repository-scan-update.yml"
+      ],
+      "configuration_paths": [
+        "config/engineering-recovery-findings.json",
+        "config/engineering-scan-catalog.json",
+        "config/run-everything-now.json"
+      ],
+      "documentation_paths": [],
+      "gap_status": "broken_path_references",
+      "next_action": "Repair or explicitly supersede the missing repository path references.",
       "execution_verified": false
     },
     {
@@ -40148,6 +40569,337 @@
       "test_paths": [],
       "workflow_paths": [],
       "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "broken_path_references",
+      "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/engineering/ROOT_CAUSE_RECOVERY_REGISTER.md",
+      "title": "Root-Cause-First Repository Recovery Register",
+      "sha256": "af35e58c50f4743c21f679a0bd288355623c7efb9827aec5a9e83e7b029706ae",
+      "actionable_claim_lines": 195,
+      "numeric_inventory_claims": [
+        {
+          "line": 65,
+          "match": "45 page",
+          "excerpt": "- Current-main check: `reports/CAPABILITY_WORKBENCH_VALIDATION.md` records pandas, snowballstemmer and cryptography declared in the optional tools environment manifest, with 36 supervised-suite tests and 45 page/prospectus/runtime regression tests passing. The older failures are ",
+          "review_required": true
+        },
+        {
+          "line": 96,
+          "match": "205 pages",
+          "excerpt": "- Evidence: PRs #13176 and #13195 reported `website/data/pages-feature-audit.json` at 205 pages while the checked-out source tree contained 223 HTML pages; the feature-audit regression tests failed.",
+          "review_required": true
+        },
+        {
+          "line": 128,
+          "match": "223 Pages",
+          "excerpt": "- Evidence: PR #13278's Repository Test Matrix failed because `website/buddy-live-demos.html` lacked the shared repository controls. PRs #13176/#13195 and #14849 showed historical 205-vs-223 Pages audit drift; PR #8925 later showed 226-vs-227 drift in the same audit family.",
+          "review_required": true
+        },
+        {
+          "line": 218,
+          "match": "224 Pages",
+          "excerpt": "- Current-main report `reports/CAPABILITY_WORKBENCH_VALIDATION.md` records: 224 Pages, 216 wired, one partial, seven server-dependent stubs, zero broken; all HTML pages have shared controls; pandas, snowballstemmer and cryptography are declared in the optional tools manifest; 36 ",
+          "review_required": true
+        },
+        {
+          "line": 259,
+          "match": "245 pages",
+          "excerpt": "| Fleet Pages-link regression | Fleet Runtime Truth reported one broken internal Pages link; the same run's page inventory separately reported 245 pages, 234 working, 3 partial, 8 stubs, 0 broken page classifications. | Identify the exact link and compare with baseline before cha",
+          "review_required": true
+        },
+        {
+          "line": 480,
+          "match": "## 2026-12",
+          "excerpt": "## 2026-12-23 repair batch — committed, exact-head verification pending",
+          "review_required": true
+        },
+        {
+          "line": 549,
+          "match": "## 2026-12",
+          "excerpt": "## 2026-12-26 exact-head follow-up — repairs committed, verification pending",
+          "review_required": true
+        },
+        {
+          "line": 621,
+          "match": "## 2026-12",
+          "excerpt": "## 2026-12-26 PR #20142 CI triage and follow-up repairs",
+          "review_required": true
+        },
+        {
+          "line": 642,
+          "match": "44 workflow",
+          "excerpt": "At head `9de8bb07197ddc18c562174982c40ad1ffb693e3`, GitHub reported 44 workflow runs: 23 pending and 21 queued. No completed exact-head check set was available. All new repairs remain `REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI`; no merge is authorized by this evidence.",
+          "review_required": true
+        },
+        {
+          "line": 645,
+          "match": "## 2026-12",
+          "excerpt": "## 2026-12-26 exact-head follow-up — 20:35 UTC",
+          "review_required": true
+        },
+        {
+          "line": 687,
+          "match": "## 2026-12",
+          "excerpt": "## 2026-12-26 — scan catalog formatter follow-up",
+          "review_required": true
+        },
+        {
+          "line": 694,
+          "match": "## 2026-12",
+          "excerpt": "## 2026-12-26 — focused repair consolidation",
+          "review_required": true
+        },
+        {
+          "line": 698,
+          "match": "13 workflow",
+          "excerpt": "Full open-PR inventory: Dreamcobots 107, Frontier Trust 5, Swift Platform 1. Frontier Trust #15/#14/#13 workflow runs are `action_required` and produced no jobs, so they are not code failures or passes. Swift #25 has 2 successful checks and 1 queued; full verification remains pen",
+          "review_required": true
+        },
+        {
+          "line": 701,
+          "match": "## 2026-12",
+          "excerpt": "## 2026-12-26 — migration PR CI repair batch",
+          "review_required": true
+        },
+        {
+          "line": 714,
+          "match": "## 2026-12",
+          "excerpt": "## 2026-12-26 — full open-PR inventory",
+          "review_required": true
+        },
+        {
+          "line": 719,
+          "match": "## 2026-12",
+          "excerpt": "## 2026-12-26 — PR #20142 follow-up test repairs",
+          "review_required": true
+        },
+        {
+          "line": 726,
+          "match": "## 2026-12",
+          "excerpt": "## 2026-12-26 — Buddy Control Center scan-catalog link",
+          "review_required": true
+        },
+        {
+          "line": 772,
+          "match": "## 2026-12",
+          "excerpt": "## 2026-12-27 — prior-chat requirement routing and live repair batch",
+          "review_required": true
+        }
+      ],
+      "count_claim_review_required": true,
+      "referenced_paths": [
+        ".github/workflows/buddy-command-router.yml",
+        ".github/workflows/repository-test-matrix.yml",
+        "buddy/capabilities/task_store.py",
+        "config/buddy/control-plane.json",
+        "config/engineering-recovery-findings.json",
+        "config/engineering-scan-catalog.json",
+        "config/model-architecture-decision.json",
+        "config/run-everything-now.json",
+        "registry/google_bootcamp_track.json",
+        "reverse_engineer/clean_room_gen/generator.py",
+        "reverse_engineer/parsers/api.py",
+        "scripts/re_inspect.py",
+        "server/buddy-local-chat-adapter.ts",
+        "server/routes.ts",
+        "server/seed-codelabs.ts",
+        "study_packs/career_pathways/evidence/GENERATED_MANIFEST.json",
+        "tests/connection-policy.test.ts",
+        "tests/conversation-owner-isolation.test.mjs",
+        "tests/test_buddy_portfolio_repair_intake.py",
+        "tests/test_buddy_pr_triage.py",
+        "tests/test_buddy_task_store.py",
+        "tests/test_change_impact_test_policy.py",
+        "tests/test_engineering_scan_catalog.py",
+        "tests/test_fleet_runtime_audit.py",
+        "tests/test_postgres_training_queue.py",
+        "tests/test_repository_test_matrix_rls.py",
+        "tests/test_reverse_engineer.py",
+        "tests/test_system_speed_accuracy_benchmarks.py",
+        "tools/build_engineering_scan_catalog.py",
+        "tools/fleet_runtime_audit.py",
+        "tools/generate_65_division_recipes.py",
+        "tools/run_everything_now.py",
+        "website/buddy-control.html",
+        "website/buddy-live-demos.html",
+        "website/data/bot-fleet/DreamCodeLab.json",
+        "website/data/dreamco-search-index.js",
+        "website/data/engineering-scan-catalog.json",
+        "website/data/pages-feature-audit.json",
+        "website/data/run-prospectus-bots.json"
+      ],
+      "missing_paths": [
+        "config/division-model-54m-offline-policy.json",
+        "config/generated/sandbox-24h-tick.json",
+        "config/masterbot-65-offline-policy.json",
+        "data/engineering-scan-catalog.json",
+        "scripts/github_api_retry.py"
+      ],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "buddy/capabilities/task_store.py",
+        "server/buddy-local-chat-adapter.ts",
+        "server/routes.ts",
+        "server/seed-codelabs.ts",
+        "tools/build_engineering_scan_catalog.py",
+        "tools/fleet_runtime_audit.py",
+        "tools/generate_65_division_recipes.py",
+        "tools/run_everything_now.py",
+        "website/buddy-control.html",
+        "website/buddy-live-demos.html",
+        "website/data/bot-fleet/DreamCodeLab.json",
+        "website/data/dreamco-search-index.js",
+        "website/data/engineering-scan-catalog.json",
+        "website/data/pages-feature-audit.json",
+        "website/data/run-prospectus-bots.json"
+      ],
+      "test_paths": [
+        "tests/connection-policy.test.ts",
+        "tests/conversation-owner-isolation.test.mjs",
+        "tests/test_buddy_portfolio_repair_intake.py",
+        "tests/test_buddy_pr_triage.py",
+        "tests/test_buddy_task_store.py",
+        "tests/test_change_impact_test_policy.py",
+        "tests/test_engineering_scan_catalog.py",
+        "tests/test_fleet_runtime_audit.py",
+        "tests/test_postgres_training_queue.py",
+        "tests/test_repository_test_matrix_rls.py",
+        "tests/test_reverse_engineer.py",
+        "tests/test_system_speed_accuracy_benchmarks.py"
+      ],
+      "workflow_paths": [
+        ".github/workflows/buddy-command-router.yml",
+        ".github/workflows/repository-test-matrix.yml"
+      ],
+      "configuration_paths": [
+        "config/buddy/control-plane.json",
+        "config/engineering-recovery-findings.json",
+        "config/engineering-scan-catalog.json",
+        "config/model-architecture-decision.json",
+        "config/run-everything-now.json"
+      ],
+      "documentation_paths": [],
+      "gap_status": "broken_path_references",
+      "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/engineering/SCAN_COVERAGE_MATRIX.md",
+      "title": "Scan Coverage Matrix",
+      "sha256": "4ab5b225bb7f3aa9a8fd5848b8ccb92db2dc02527d5f5aa219421d0015f25593",
+      "actionable_claim_lines": 7,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "config/engineering-scan-catalog.json",
+        "config/run-everything-now.json"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [
+        "config/engineering-scan-catalog.json",
+        "config/run-everything-now.json"
+      ],
+      "documentation_paths": [],
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/engineering/SCAN_REGRESSION_TRACKER.md",
+      "title": "Scan Regression Tracker",
+      "sha256": "21ca2a3392711b761cfb5214099465ddddb5df5283bf443ee5d44db3f8139195",
+      "actionable_claim_lines": 16,
+      "numeric_inventory_claims": [
+        {
+          "line": 8,
+          "match": "20114 source",
+          "excerpt": "| Secret scan | P1 | 51 redacted current-tree detections / 47 groups / 18 paths on scanned merge SHA `620840140b71dfbc88a63a86709718d311763785`; all manual review. | #20144 fixture cleanup; #20141 safe benchmark diagnostics; #20114 source PR | BLOCKED until occurrence-level revie",
+          "review_required": true
+        },
+        {
+          "line": 30,
+          "match": "## 2026-12",
+          "excerpt": "## 2026-12-26 follow-up",
+          "review_required": true
+        },
+        {
+          "line": 41,
+          "match": "20132 Pages",
+          "excerpt": "| Public scan catalog link target missing | #20132 Pages link check | #20132 current head `0796652f906bfe9a828f66df5e7790d2f3ebb67b` | Generated public JSON added; link check pending. |",
+          "review_required": true
+        },
+        {
+          "line": 60,
+          "match": "## 2026-12",
+          "excerpt": "## 2026-12-26 PR #20142 regressions",
+          "review_required": true
+        }
+      ],
+      "count_claim_review_required": true,
+      "referenced_paths": [],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/engineering/SCAN_SOURCE_REGISTER.md",
+      "title": "Scan Source Register",
+      "sha256": "e55f3fdf3cd718ba00534975c49142f6aee4e3b80c1266840758e6cf94a58ce0",
+      "actionable_claim_lines": 2,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        ".github/workflows/buddy-command-router.yml",
+        ".github/workflows/run-everything-now.yml",
+        "config/buddy/control-plane.json",
+        "config/engineering-recovery-findings.json",
+        "config/engineering-scan-catalog.json",
+        "config/run-everything-now.json",
+        "tools/build_engineering_scan_catalog.py",
+        "tools/run_everything_now.py",
+        "website/buddy-control.html",
+        "website/buddy-control.js"
+      ],
+      "missing_paths": [
+        "config/generated/daily-engineering-scan-latest.json",
+        "config/generated/engineering-scan-catalog-latest.json"
+      ],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "tools/build_engineering_scan_catalog.py",
+        "tools/run_everything_now.py",
+        "website/buddy-control.html",
+        "website/buddy-control.js"
+      ],
+      "test_paths": [],
+      "workflow_paths": [
+        ".github/workflows/buddy-command-router.yml",
+        ".github/workflows/run-everything-now.yml"
+      ],
+      "configuration_paths": [
+        "config/buddy/control-plane.json",
+        "config/engineering-recovery-findings.json",
+        "config/engineering-scan-catalog.json",
+        "config/run-everything-now.json"
+      ],
       "documentation_paths": [],
       "gap_status": "broken_path_references",
       "next_action": "Repair or explicitly supersede the missing repository path references.",
@@ -40482,7 +41234,7 @@
     {
       "path": "docs/knowledge-base/QUALITY_REPORT.md",
       "title": "Markdown Knowledge-Base Quality Report",
-      "sha256": "13074ef2e9dc862c5825d97f7db213938049c810c178ca7e88d14cb3a8342287",
+      "sha256": "accde243ed7fb4c323026edabf971609fdd3c75531d16fdc9f90e29f810d3487",
       "actionable_claim_lines": 2,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -40502,7 +41254,7 @@
     {
       "path": "docs/knowledge-base/README.md",
       "title": "DreamCo Markdown Knowledge Base",
-      "sha256": "f5049a7e164fde51d11b2cc6f1d4f4c66b01c75705678bc92180d18da0e46527",
+      "sha256": "009abebaf51eff9a6198e802af4923a90b0c2d95155b24035ffdefe6c0a4d0c3",
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -40522,7 +41274,7 @@
     {
       "path": "docs/knowledge-base/TAXONOMY.md",
       "title": "Markdown Knowledge Taxonomy",
-      "sha256": "329b1c0bc6dab1c929a5693ae46855f0a8496c8f49085c9f7037389140b8046e",
+      "sha256": "830d167804b9aa0ca59883153f457f019c5d188fb998f3e86b1bc616e9e4e060",
       "actionable_claim_lines": 9,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -40562,7 +41314,7 @@
     {
       "path": "docs/knowledge-base/categories/architecture-governance.md",
       "title": "Architecture & Governance",
-      "sha256": "36259b3f39476d24075043e00cdb44d9de34116ba21e2de72b29a1ed9d20b2ba",
+      "sha256": "b18339bfcc3257bafa6e2a83f022e82452625c6f37fe10de3fda530a74c64e84",
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -40582,7 +41334,7 @@
     {
       "path": "docs/knowledge-base/categories/benchmarks-evaluation.md",
       "title": "Benchmarks & Evaluation",
-      "sha256": "8babb32fbc50641a7a2f2ea6b999cae03212243b87b14cc5f02e426f110e31f5",
+      "sha256": "aa6691f17d11e40d5fdbc9e2cee09ad55a1a1ebf2e3f14e36efacbd02d199ff4",
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -40642,7 +41394,7 @@
     {
       "path": "docs/knowledge-base/categories/infrastructure-devops.md",
       "title": "Infrastructure & DevOps",
-      "sha256": "7a1f5d67639a5670439074710ffb67f0c2c6496710d98a0c1c3c9d60a24c69bd",
+      "sha256": "74d6fa37818578a5e922241a2d7e8d5560e62c5ab8a078d6783423c87047b4d0",
       "actionable_claim_lines": 1,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -40682,7 +41434,7 @@
     {
       "path": "docs/knowledge-base/categories/media-creative.md",
       "title": "Media & Creative Systems",
-      "sha256": "b1cd51a9b5cbc4f5aba22f8f898a59e21c6eb9244e41fd925b70f91781356179",
+      "sha256": "7e6df99b6c9f5655a82ef5515637f62fb45a26d83d716778ceafded8ebc6c3c6",
       "actionable_claim_lines": 19,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -40742,7 +41494,7 @@
     {
       "path": "docs/knowledge-base/categories/other-review.md",
       "title": "Needs Classification Review",
-      "sha256": "3dc300302901c4c8aee692b04fc7eb0d04608e12ccc2b33fdb4103669b21eded",
+      "sha256": "c5f6120f499de51bacb5e2fd2104c362c11e301dfbc8d595cc838f0a4ebd1144",
       "actionable_claim_lines": 1,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -40802,7 +41554,7 @@
     {
       "path": "docs/knowledge-base/categories/reference-knowledge.md",
       "title": "Reference & Knowledge Library",
-      "sha256": "130737c5c5f12557fb2a1f5b1b949d7498742abdf316221ea6d08f272af924c8",
+      "sha256": "12706b121d0296fed357defbf34f0bd4a9229e734e99834ac55edca42e0fa040",
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -40822,7 +41574,7 @@
     {
       "path": "docs/knowledge-base/categories/reports-evidence.md",
       "title": "Reports, Audits & Evidence",
-      "sha256": "463a818764fe45d963f80e7197e19ec9837f4f78848d7ae9bd623b38f716cc8e",
+      "sha256": "64aa88a04dafe7f4a487c4718bdf10a3b90d327e2ddc8646ea1037d3af5dc835",
       "actionable_claim_lines": 1,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -43046,8 +43798,8 @@
     {
       "path": "media_studio/docs/VOICE_STUDIO.md",
       "title": "DreamCo Voice Studio — Phase 2",
-      "sha256": "3ffe2831669a55e7e3a08a4864989411edbf6213ea0d26f962274ce108b7554a",
-      "actionable_claim_lines": 9,
+      "sha256": "9dd5527a818b840c1aa29ad55354ce037611a1cfa13d46481cdd0aa19c53e704",
+      "actionable_claim_lines": 12,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
       "referenced_paths": [],
@@ -43744,6 +44496,73 @@
       "documentation_paths": [],
       "gap_status": "broken_path_references",
       "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "execution_verified": false
+    },
+    {
+      "path": "public_docs/hollywood-studio.md",
+      "title": "Buddy Hollywood Studio",
+      "sha256": "ce85338e75725be4a547e3410d102e3a01b6c4fdd6a35d1453d96870e27ffc68",
+      "actionable_claim_lines": 4,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
+      "execution_verified": false
+    },
+    {
+      "path": "public_docs/music-studio.md",
+      "title": "Buddy Music Studio",
+      "sha256": "0ae14b575c7071d0099d860f8bf2c11739ede558c879b61a6a639b7cf8bb0ba0",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "reference_only",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
+      "execution_verified": false
+    },
+    {
+      "path": "public_radar/README.md",
+      "title": "DreamCo Public Radar",
+      "sha256": "30b4bbf4d99398a66e3eab62008ea86cc0b573cc8debb1fe93016c276863c78d",
+      "actionable_claim_lines": 1,
+      "numeric_inventory_claims": [
+        {
+          "line": 10,
+          "match": "120 model",
+          "excerpt": "- `capability_catalog.json`: sanitized specialist repository metadata, all 1,051 canonical bot profile IDs/divisions/categories, and all 120 model-target IDs/statuses. Bot lifecycle is limited to `CATALOGUED`; dependencies remain null where no authoritative dependency data exists",
+          "review_required": true
+        }
+      ],
+      "count_claim_review_required": true,
+      "referenced_paths": [],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
       "execution_verified": false
     },
     {
@@ -44708,7 +45527,7 @@
     {
       "path": "reports/BUDDY_SUCCESS_PROGRAM.md",
       "title": "Buddy Success Program",
-      "sha256": "834172a6265bbd5e39e930fcd0ccdca5a738c8982f909462899018a6a37ca213",
+      "sha256": "134296a50457d55acd82c912a6620665f58b712476e2b082a1d6a213ad388c59",
       "actionable_claim_lines": 2,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -45691,7 +46510,7 @@
     {
       "path": "reports/FLEET_RUNTIME_AUDIT.md",
       "title": "Fleet Runtime Truth Audit",
-      "sha256": "cf21d9e0f21f3f25c3d2d75804fa8ff07dae965d4c4463359c221af8b54e2ed1",
+      "sha256": "8dec1fd6994ff37c846492ef0f819a9dfe05d857355c9377d46b9b1417174ed4",
       "actionable_claim_lines": 4,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -45989,6 +46808,7 @@
         "study_packs/index.json",
         "study_packs/multimodal/evidence/run_20260928T225019.json",
         "study_packs/multimodal/evidence/run_20260928T225217.json",
+        "study_packs/nlp-tasks/classification/evidence/run_nlp-cls-sst2-20261013-r1.json",
         "study_packs/nlp-tasks/classification/sources.json",
         "study_packs/nlp-tasks/evidence/harness-selftest-2026-09-28.json",
         "study_packs/nlp-tasks/evidence/harness_selftest_run1.json",
@@ -46000,7 +46820,6 @@
       "missing_paths": [
         "drills/drill_03_gated_probe.py",
         "nlp-tasks-build/gen.py",
-        "study_packs/nlp-tasks/classification/evidence/run_nlp-cls-sst2-20261013-r1.json",
         "tools/download_hf_package.sh"
       ],
       "path_templates": [
@@ -46270,7 +47089,7 @@
     {
       "path": "reports/PAGES_FEATURE_AUDIT.md",
       "title": "Pages Feature Audit",
-      "sha256": "68e9e86067ebf5b5f4b083f226960a5441c52699f4b12ddb4c797d76dad7f5b6",
+      "sha256": "9895e095c1e262f9acf70a83f53df297be2d2772f962f0a92048d8804ea45620",
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
