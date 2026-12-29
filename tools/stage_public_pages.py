@@ -6,6 +6,11 @@ import re
 import shutil
 from pathlib import Path
 
+if __package__:
+    from .build_public_showcase import stage_showcase
+else:
+    from build_public_showcase import stage_showcase
+
 BASE = "https://dreamco-technologies.github.io/Dreamcobots"
 PUBLIC_MARKDOWN = "README.md"
 EXTENSIONS = {
@@ -347,6 +352,7 @@ def stage(source, target):
         approved_assets.add("website/" + relative.as_posix())
     validate_public_scan_catalog(target)
     project_documentation(target, approved_assets)
+    stage_showcase(target)
     # Rotate the deployed service-worker caches so old full indexes are not reused.
     worker = target / "service-worker.js"
     worker_source, cache_count = re.subn(

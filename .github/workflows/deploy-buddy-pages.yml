@@ -11,6 +11,9 @@ on:
       - "docs/**"
       - "ui_interface_manifest.schema.json"
       - "tools/stage_public_pages.py"
+      - "tools/build_public_showcase.py"
+      - "public_docs/**"
+      - "tests/test_public_showcase.py"
       - "tests/test_stage_public_pages.py"
       - "package.json"
       - "package-lock.json"
@@ -45,6 +48,9 @@ on:
       - "governance/production-readiness-area-evidence.json"
       - "tools/build_buddy_public_site.py"
       - "tools/stage_public_pages.py"
+      - "tools/build_public_showcase.py"
+      - "public_docs/**"
+      - "tests/test_public_showcase.py"
       - "tools/generate_github_control_tower.py"
       - "tools/buddy_control_plane.py"
       - "tools/build_engineering_scan_catalog.py"
@@ -330,11 +336,14 @@ jobs:
         uses: actions/configure-pages@v6
       - name: Stage public website (no private documentation copy)
         run: |
-          python3 -m unittest tests.test_stage_public_pages
+          python3 -m unittest tests.test_stage_public_pages tests.test_public_showcase
           python3 tools/stage_public_pages.py --target public_site
           test -f public_site/.nojekyll
           test -s public_site/public-documentation.html
           test -s public_site/data/public-documentation-discovery.json
+          test -s public_site/public-showcase-catalog.html
+          test -s public_site/irean-jordan.html
+          test -s public_site/investors.html
           test -s public_site/sitemap.xml
           test -s public_site/robots.txt
           test -s public_site/index.html
