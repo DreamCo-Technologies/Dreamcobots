@@ -52,6 +52,12 @@ class PublicLibraryTests(unittest.TestCase):
         robots = (ROOT / "website" / "robots.txt").read_text(encoding="utf-8")
         self.assertIn(f"Sitemap: {library.BASE}/library-sitemap.xml", robots)
 
+    def test_shared_menu_opens_the_library_and_institute(self):
+        menu = (ROOT / "website" / "nav.js").read_text(encoding="utf-8")
+        for page in ("documentation-library.html", "dreamco-institute.html"):
+            self.assertIn(f"href: '{page}'", menu)
+            self.assertTrue((ROOT / "website" / page).is_file())
+
     def test_every_home_page_link_opens_a_real_file(self):
         home = (ROOT / "index.html").read_text(encoding="utf-8")
         links = [urlsplit(link) for link in re.findall(r'href="([^"#]+)"', home)]
