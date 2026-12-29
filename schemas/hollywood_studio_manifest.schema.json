@@ -1,0 +1,394 @@
+{
+  "type": "object",
+  "properties": {
+    "job_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_-]{4,80}$",
+      "maxLength": 80,
+      "minLength": 6
+    },
+    "project_title": {
+      "type": "string",
+      "pattern": "^[^\\x00-\\x1f]+$",
+      "maxLength": 150,
+      "minLength": 1
+    },
+    "division": {
+      "enum": [
+        "rights_and_chain_of_title",
+        "pre_production_and_storyboarding",
+        "cinema_video_and_film",
+        "cartoons_and_animation",
+        "photoshopping_and_key_art",
+        "music_and_audio_post",
+        "podcasts_and_talk_shows",
+        "live_streaming_and_events",
+        "social_media_and_marketing",
+        "hollywood_pipeline_and_enterprise"
+      ]
+    },
+    "capability_id": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200
+    },
+    "producer_account_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_-]{4,80}$",
+      "maxLength": 80
+    },
+    "territory": {
+      "type": "string",
+      "pattern": "^[^\\x00-\\x1f]+$",
+      "maxLength": 150,
+      "minLength": 1
+    },
+    "platform": {
+      "type": "string",
+      "pattern": "^[^\\x00-\\x1f]+$",
+      "maxLength": 150,
+      "minLength": 1
+    },
+    "genre": {
+      "type": "string",
+      "pattern": "^[^\\x00-\\x1f]+$",
+      "maxLength": 150,
+      "minLength": 1
+    },
+    "rating": {
+      "enum": [
+        "G",
+        "PG",
+        "PG-13",
+        "R",
+        "TV-Y",
+        "TV-PG",
+        "TV-14",
+        "TV-MA",
+        "COMMERCIAL"
+      ]
+    },
+    "language": {
+      "type": "string",
+      "pattern": "^[^\\x00-\\x1f]+$",
+      "maxLength": 150,
+      "minLength": 1
+    },
+    "purpose": {
+      "type": "string",
+      "pattern": "^[^\\x00-\\x1f]+$",
+      "maxLength": 150,
+      "minLength": 1
+    },
+    "consent_grants": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "properties": {
+          "grant_id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]{4,80}$",
+            "maxLength": 80
+          },
+          "talent_account_id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]{4,80}$",
+            "maxLength": 80
+          },
+          "asset_type": {
+            "enum": [
+              "voice",
+              "likeness_image",
+              "full_performance_avatar",
+              "synthetic_original"
+            ]
+          },
+          "asset_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "maxLength": 64
+          },
+          "royalty_bps": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expires_at_iso": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "grant_id",
+          "talent_account_id",
+          "asset_type",
+          "asset_sha256",
+          "royalty_bps",
+          "starts_at",
+          "expires_at_iso"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "output_spec": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "enum": [
+            "PRORES_4444_4K",
+            "OPENEXR_ACESCG",
+            "DCP_SMPTE",
+            "MP4_H265_4K",
+            "PSD_16BIT_CMYK",
+            "PNG_ALPHA_8K",
+            "WAV_24BIT_96KHZ_STEMS",
+            "DOLBY_ATMOS_ADM",
+            "FDX_SCRIPT",
+            "USD_SCENE",
+            "JSON",
+            "SRT",
+            "VTT",
+            "SVG",
+            "CSV"
+          ]
+        },
+        "frame_rate": {
+          "enum": [
+            23.976,
+            24,
+            25,
+            29.97,
+            30,
+            48,
+            60
+          ]
+        },
+        "embed_c2pa": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "format",
+        "frame_rate",
+        "embed_c2pa"
+      ],
+      "additionalProperties": false
+    },
+    "cues": {
+      "type": "array",
+      "maxItems": 5000,
+      "items": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "end": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "speaker": {
+            "type": "string",
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "maxLength": 150,
+            "minLength": 1
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "pattern": "^[^\\x00-\\x1f]+$"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "speaker",
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "gross_cents": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100000000
+    }
+  },
+  "required": [
+    "job_id",
+    "project_title",
+    "division",
+    "capability_id",
+    "producer_account_id",
+    "territory",
+    "platform",
+    "genre",
+    "rating",
+    "language",
+    "purpose",
+    "consent_grants",
+    "output_spec",
+    "cues",
+    "gross_cents"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dreamco-technologies.github.io/Dreamcobots/schemas/hollywood_studio_manifest.schema.json",
+  "title": "Buddy Hollywood Studio job",
+  "oneOf": [
+    {
+      "properties": {
+        "division": {
+          "const": "rights_and_chain_of_title"
+        },
+        "capability_id": {
+          "minimum": 1,
+          "maximum": 20
+        }
+      }
+    },
+    {
+      "properties": {
+        "division": {
+          "const": "pre_production_and_storyboarding"
+        },
+        "capability_id": {
+          "minimum": 21,
+          "maximum": 40
+        }
+      }
+    },
+    {
+      "properties": {
+        "division": {
+          "const": "cinema_video_and_film"
+        },
+        "capability_id": {
+          "minimum": 41,
+          "maximum": 60
+        }
+      }
+    },
+    {
+      "properties": {
+        "division": {
+          "const": "cartoons_and_animation"
+        },
+        "capability_id": {
+          "minimum": 61,
+          "maximum": 80
+        }
+      }
+    },
+    {
+      "properties": {
+        "division": {
+          "const": "photoshopping_and_key_art"
+        },
+        "capability_id": {
+          "minimum": 81,
+          "maximum": 100
+        }
+      }
+    },
+    {
+      "properties": {
+        "division": {
+          "const": "music_and_audio_post"
+        },
+        "capability_id": {
+          "minimum": 101,
+          "maximum": 125
+        }
+      }
+    },
+    {
+      "properties": {
+        "division": {
+          "const": "podcasts_and_talk_shows"
+        },
+        "capability_id": {
+          "minimum": 126,
+          "maximum": 145
+        }
+      }
+    },
+    {
+      "properties": {
+        "division": {
+          "const": "live_streaming_and_events"
+        },
+        "capability_id": {
+          "minimum": 146,
+          "maximum": 165
+        }
+      }
+    },
+    {
+      "properties": {
+        "division": {
+          "const": "social_media_and_marketing"
+        },
+        "capability_id": {
+          "minimum": 166,
+          "maximum": 185
+        }
+      }
+    },
+    {
+      "properties": {
+        "division": {
+          "const": "hollywood_pipeline_and_enterprise"
+        },
+        "capability_id": {
+          "minimum": 186,
+          "maximum": 200
+        }
+      }
+    }
+  ],
+  "if": {
+    "properties": {
+      "output_spec": {
+        "properties": {
+          "format": {
+            "enum": [
+              "PRORES_4444_4K",
+              "OPENEXR_ACESCG",
+              "DCP_SMPTE",
+              "MP4_H265_4K",
+              "PSD_16BIT_CMYK",
+              "PNG_ALPHA_8K",
+              "WAV_24BIT_96KHZ_STEMS",
+              "DOLBY_ATMOS_ADM",
+              "FDX_SCRIPT",
+              "USD_SCENE"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "output_spec": {
+        "properties": {
+          "embed_c2pa": {
+            "const": true
+          }
+        }
+      }
+    }
+  }
+}
