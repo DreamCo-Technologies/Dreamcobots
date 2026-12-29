@@ -74,7 +74,7 @@ const SKIP_DIRS = new Set([
   "tmp",
   "out",
 ]);
-const SKIP_FILES = new Set(["package-lock.json", "build_all_65_courses.py", "test_build_all_65_courses.py", "build_ai_college_task_routing.py", "test_build_ai_college_task_routing.py", "AI_COLLEGE_FOUR_TIER_EXECUTION.md", "ai-college-course-manifest.schema.json", "ai-college-task-routing-policy.json", "proposed-65-lane-curriculum.json", "PROPOSED_65_LANE_CURRICULUM_GENERATOR.md", "BIOMED_45M_DIVISION_ID_MIGRATION.md"]);
+const SKIP_FILES = new Set(["package-lock.json", "build_all_65_courses.py", "test_build_all_65_courses.py", "build_ai_college_task_routing.py", "test_build_ai_college_task_routing.py", "AI_COLLEGE_FOUR_TIER_EXECUTION.md", "ai-college-course-manifest.schema.json", "ai-college-task-routing-policy.json", "proposed-65-lane-curriculum.json", "PROPOSED_65_LANE_CURRICULUM_GENERATOR.md", "BIOMED_45M_DIVISION_ID_MIGRATION.md", "generate_buddy_success_program.test.ts"]);
 
 export function isResourceInventoryDirectory(entry: string) {
   return !SKIP_DIRS.has(entry) && !entry.startsWith(".");
@@ -429,7 +429,7 @@ function report(program: ReturnType<typeof buildBuddySuccessProgram>) {
     "",
     `- Questionnaire questions: ${program.summary.questionnaire_questions}`,
     `- Routed bot profiles: ${program.summary.profiles_routed}`,
-    `- Divisions tested: ${program.summary.divisions}`,
+    `- Divisions represented: ${program.summary.divisions}`,
     `- Must-have division records: ${program.summary.division_must_have_updates}`,
     `- Division upgrade records: ${program.summary.division_upgrades}`,
     `- Division capability records: ${program.summary.division_capabilities}`,
