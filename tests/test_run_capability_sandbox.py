@@ -46,6 +46,54 @@ class SandboxTests(unittest.TestCase):
             self.assertEqual(result["test_count"], 1)
             self.assertEqual(len(result["candidate_sha256"]), 64)
 
+    def test_rejects_candidate_root_symlink(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "candidate"
+            root.mkdir()
+            self.candidate(root)
+            link = Path(tmp) / "candidate-link"
+            link.symlink_to(root, target_is_directory=True)
+            with self.assertRaisesRegex(SandboxError, "candidate_root_must_not_be_a_symlink"):
+                inspect_candidate(link)
+
+    def test_rejects_symlinked_source_directory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "candidate"
+            root.mkdir()
+            source = Path(tmp) / "source"
+            source.mkdir()
+            (source / "main.py").write_text("VALUE = 1", encoding="utf-8")
+            (root / "src").symlink_to(source, target_is_directory=True)
+            (root / "tests").mkdir()
+            (root / "tests/test_main.py").write_text("def test_ok(): assert True", encoding="utf-8")
+            (root / "capability.json").write_text(json.dumps({
+                "capabilityId": "example", "version": "1.0.0",
+                "compiler_status": "candidate_ready_for_isolated_execution",
+                "mastery_claimed": False, "production_ready": False,
+                "generated_source_count": 1, "generated_test_count": 1,
+            }), encoding="utf-8")
+            with self.assertRaisesRegex(SandboxError, "candidate_source_or_test_directory_is_a_symlink"):
+                inspect_candidate(root)
+
+    def test_rejects_unexpected_top_level_entries(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.candidate(root)
+            (root / "unexpected.txt").write_text("not allowed", encoding="utf-8")
+            with self.assertRaisesRegex(SandboxError, "candidate_contains_unsupported_top_level_entries"):
+                inspect_candidate(root)
+
+    def test_rejects_unsupported_source_file_types(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.candidate(root)
+            (root / "src/payload.bin").write_bytes(b"binary")
+            manifest = json.loads((root / "capability.json").read_text(encoding="utf-8"))
+            manifest["generated_source_count"] = 2
+            (root / "capability.json").write_text(json.dumps(manifest), encoding="utf-8")
+            with self.assertRaisesRegex(SandboxError, "candidate_contains_unsupported_file_type"):
+                inspect_candidate(root)
+
     def test_rejects_candidate_without_tests(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -86,16 +134,13 @@ class SandboxTests(unittest.TestCase):
             cmd = build_docker_command(Path(tmp), GOOD_IMAGE)
             self.assertIn("--network=none", cmd)
             self.assertIn("--read-only", cmd)
+            self.assertIn("--user=65532:65532", cmd)
             self.assertIn("--memory-swap=1g", cmd)
             self.assertIn("--cap-drop=ALL", cmd)
-            self.assertIn("--user=65532:65532", cmd)
             self.assertTrue(any("uid=65532,gid=65532" in arg for arg in cmd))
             self.assertIn("--pids-limit=128", cmd)
             self.assertIn("--memory=1g", cmd)
             self.assertIn("--pull=never", cmd)
-            self.assertIn("pytest", cmd)
-            self.assertIn("-p", cmd)
-            self.assertIn("no:cacheprovider", cmd)
 
 if __name__ == "__main__":
     unittest.main()

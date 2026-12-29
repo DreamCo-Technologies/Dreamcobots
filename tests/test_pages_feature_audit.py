@@ -17,7 +17,8 @@ def test_verdicts_on_a_synthetic_site(tmp_path, monkeypatch):
     pages = {
         "ok.html": '<button id="go">Go</button><script src="ok.js"></script>',
         "dead.html": '<button id="nothing">Nothing</button>',
-        "api.html": "<script>fetch('/api/x')</script>",
+        "api.html": "<script>fetch('/api/unimplemented')</script>",
+        "api_backend.html": "<script>fetch('/api/x')</script>",
         "missing.html": "<script>fetch('data/none.json')</script>",
         "form.html": '<form id="f"><button id="s" type="submit">Send</button></form>'
                      '<script>document.getElementById("f").addEventListener("submit",()=>0)</script>',
@@ -25,12 +26,16 @@ def test_verdicts_on_a_synthetic_site(tmp_path, monkeypatch):
     }
     for name, html in pages.items():
         (site / name).write_text("<!doctype html><html><body>" + html + "</body></html>")
+    server = tmp_path / "server"
+    server.mkdir()
+    (server / "routes.ts").write_text('app.get("/api/x", async (req, res) => res.json({ ok: true }));')
+    monkeypatch.setattr(apf, "SERVER_ROOT", server)
     (site / "ok.js").write_text("document.getElementById('go').addEventListener('click',()=>fetch('data/a.json'))")
     (site / "data/a.json").write_text("{}")
     monkeypatch.setattr(apf, "SITE", site)
     rows = {r["page"]: r for r in apf.build()["rows"]}
     got = {name: rows[name]["verdict"] for name in rows}
-    assert got == {"ok.html": "working", "dead.html": "stub", "api.html": "stub", "missing.html": "broken",
+    assert got == {"ok.html": "working", "dead.html": "stub", "api.html": "stub", "api_backend.html": "partial", "missing.html": "broken",
                    "form.html": "working", "soon.html": "stub"}, got
 
 
@@ -43,24 +48,31 @@ def test_page_truth_marks_stubs_from_the_audit_on_every_nav_page():
     truth = (ROOT / "website/page-truth.js").read_text()
     assert "page-truth.js" in nav
     assert "data/pages-feature-audit.json" in truth and "stub" in truth
+    assert "backend_route" in truth and "deployment, database migrations, secrets" in truth
     audit = json.loads((ROOT / "website/data/pages-feature-audit.json").read_text())
     assert audit["pages"] == len([p for p in (ROOT / "website").rglob("*.html") if "node_modules" not in p.parts])
     assert {r["verdict"] for r in audit["rows"]} <= set(apf.VERDICT_RANK)
 
 
-def test_static_sales_pages_do_not_claim_server_only_ledger_is_working():
-    payload = apf.build()
-    rows = {row["page"]: row for row in payload["rows"]}
-    baseline = json.loads((ROOT / "config/bots/pages-feature-baseline.json").read_text())
-    for page in ("payments.html", "revenue.html"):
-        assert rows[page]["verdict"] == "stub"
-        assert baseline["pages"][page] == "stub"
-        assert any(
-            issue["kind"] == "api" and issue["target"] == "/api/sales/ledger"
-            and issue["status"] == "server-only"
-            for issue in rows[page]["issues"]
-        )
-
+def test_sales_ledger_is_server_backed_but_not_production_certified():
+    assert apf.backend_route_exists("/api/sales/ledger")
+    assert not apf.backend_route_exists("/api/no-such-route")
+    routes = (ROOT / "server/routes.ts").read_text(encoding="utf-8")
+    start = routes.index('app.get("/api/sales/ledger"')
+    route = routes[start:start + 2200]
+    assert "billingOwnerAuthorized(req)" in route
+    assert 'return res.status(401)' in route
+    assert "FROM sales_action_packets" in route
+    migrations = list((ROOT / "migrations").glob("*sales_processing*.sql"))
+    assert migrations, "sales ledger route requires a committed sales-processing migration"
+    assert any("CREATE TABLE IF NOT EXISTS sales_action_packets" in p.read_text(encoding="utf-8") for p in migrations)
+    baseline = json.loads((ROOT / "config/bots/pages-feature-baseline.json").read_text(encoding="utf-8"))
+    for page in ("buddy.html", "connections.html", "models.html", "payments.html", "revenue.html"):
+        assert baseline["pages"][page] == "partial"
+        row = next(item for item in json.loads((ROOT / "website/data/pages-feature-audit.json").read_text(encoding="utf-8"))["rows"] if item["page"] == page)
+        assert row["verdict"] == "partial"
+        assert any(issue.get("backend_route") == "implemented" for issue in row["issues"])
+    assert "not proven" in baseline["known_server_backed_pages"]["payments.html"]
 
 def test_every_non_working_page_labels_itself():
     audit = json.loads((ROOT / "website/data/pages-feature-audit.json").read_text())
