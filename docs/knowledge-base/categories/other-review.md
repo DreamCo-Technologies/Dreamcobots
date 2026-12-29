@@ -28,7 +28,6 @@ Documents whose path and title do not provide enough signal for a confident prim
 - [`capabilities/BUDDY_CAPABILITY_CATALOG.md`](../../../capabilities/BUDDY_CAPABILITY_CATALOG.md) — `reference-document`; lifecycle intent: `reference`; 5613 bytes
 - [`config/repository_scan_update_pr_scope.md`](../../../config/repository_scan_update_pr_scope.md) — `reference-document`; lifecycle intent: `reference`; 905 bytes
 - [`config/repository_scan_update_pr_scope_final.md`](../../../config/repository_scan_update_pr_scope_final.md) — `reference-document`; lifecycle intent: `reference`; 145 bytes
-- [`divisions/media_studio/README.md`](../../../divisions/media_studio/README.md) — `reference-document`; lifecycle intent: `reference`; 15274 bytes
 - [`docs/BUDDY_100_INTERFACE_STUDIO.md`](../../BUDDY_100_INTERFACE_STUDIO.md) — `reference-document`; lifecycle intent: `reference`; 3655 bytes
 - [`docs/BUDDY_AUTONOMOUS_PR_HEALER.md`](../../BUDDY_AUTONOMOUS_PR_HEALER.md) — `reference-document`; lifecycle intent: `reference`; 6340 bytes
 - [`docs/BUDDY_EVIDENCE_PRIORITY_LEARNING_QUEUE.md`](../../BUDDY_EVIDENCE_PRIORITY_LEARNING_QUEUE.md) — `reference-document`; lifecycle intent: `reference`; 3124 bytes
@@ -40,6 +39,7 @@ Documents whose path and title do not provide enough signal for a confident prim
 - [`docs/BUDDY_PRODUCTION_MODEL_ROUTING.md`](../../BUDDY_PRODUCTION_MODEL_ROUTING.md) — `reference-document`; lifecycle intent: `reference`; 6880 bytes
 - [`docs/BUDDY_USER_CONTROLLED_MODEL_ROUTING.md`](../../BUDDY_USER_CONTROLLED_MODEL_ROUTING.md) — `reference-document`; lifecycle intent: `reference`; 2852 bytes
 - [`docs/DREAMCO-RSN-201.md`](../../DREAMCO-RSN-201.md) — `reference-document`; lifecycle intent: `reference`; 11815 bytes
+- [`docs/HOLLYWOOD_AND_MUSIC_STUDIO_SETUP.md`](../../HOLLYWOOD_AND_MUSIC_STUDIO_SETUP.md) — `reference-document`; lifecycle intent: `reference`; 15274 bytes
 - [`docs/MODEL_BENCHMARK_SCORECARD.md`](../../MODEL_BENCHMARK_SCORECARD.md) — `reference-document`; lifecycle intent: `reference`; 4020 bytes
 - [`docs/PUBLIC_TELEMETRY_AND_RADAR_CONTRACT.md`](../../PUBLIC_TELEMETRY_AND_RADAR_CONTRACT.md) — `reference-document`; lifecycle intent: `reference`; 4079 bytes
 - [`docs/architecture/BUDDY_INTERFACE_ECOSYSTEM.md`](../../architecture/BUDDY_INTERFACE_ECOSYSTEM.md) — `reference-document`; lifecycle intent: `reference`; 9040 bytes
