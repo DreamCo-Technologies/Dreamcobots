@@ -2,6 +2,14 @@ name: Benchmark Tracker
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - 'tools/build_model_benchmark_scorecard.py'
+      - 'tests/test_model_benchmark_scorecard.py'
+      - 'config/model-benchmark-results.json'
+      - 'website/data/model-benchmark-scorecard.json'
+      - 'website/benchmark-tracker.html'
+      - '.github/workflows/benchmark-tracker.yml'
   schedule:
     - cron: '17 5 * * *'
 
@@ -12,9 +20,12 @@ jobs:
   benchmark-tracker:
     name: Build Benchmark Dashboard Data
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@v7
@@ -30,10 +41,16 @@ jobs:
       - name: Run executable reality benchmark protocol smoke test
         run: python tools/reality_benchmark_smoke.py
 
+      - name: Validate submitted model scorecard and regressions
+        run: |
+          python -m unittest discover -s tests -p test_model_benchmark_scorecard.py
+          python tools/build_model_benchmark_scorecard.py --check
+
       - name: Collect benchmark metadata
         shell: bash
         run: |
           mkdir -p artifacts/benchmark-dashboard
+          cp website/data/model-benchmark-scorecard.json artifacts/benchmark-dashboard/
           cp -f config/generated/buddy_benchmark_index.json artifacts/benchmark-dashboard/ 2>/dev/null || true
           cp -f reports/BUDDY_BENCHMARK_INDEX.md artifacts/benchmark-dashboard/ 2>/dev/null || true
           cp -f config/reality_benchmark_suite.json artifacts/benchmark-dashboard/ 2>/dev/null || true
