@@ -234,6 +234,12 @@
     },
     {
       "basis": "conservative_path_rule",
+      "path": "CLAUDE.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
       "path": "CONSOLIDATION.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
@@ -7548,6 +7554,12 @@
     },
     {
       "basis": "conservative_path_rule",
+      "path": "docs/AI_HELPER_PACKAGES.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
       "path": "docs/AI_RESEARCH_OBSERVATORY.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
@@ -8797,6 +8809,12 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/COMMUNITY_DATA_SHARING_AND_DEVICE_UPDATES.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/COMPETITOR_COMPARISON.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
     },
@@ -10093,6 +10111,12 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/VIBE_CODING_ENGINE.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/VOICE_AND_IMAGE_STATUS.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
     },
@@ -12773,7 +12797,7 @@
   },
   "repository_areas": [
     {
-      "file_count": 124,
+      "file_count": 125,
       "path": "(root)"
     },
     {
@@ -12893,7 +12917,7 @@
       "path": "docker"
     },
     {
-      "file_count": 650,
+      "file_count": 653,
       "path": "docs"
     },
     {
@@ -13081,12 +13105,12 @@
   "scope": "All Git-tracked Markdown files; full repository path inventory remains in repository-browser.json.",
   "summary": {
     "classification_coverage_percent_tenths": 1000,
-    "classified_markdown_count": 2125,
-    "markdown_file_count": 2125,
-    "repository_file_count": 8112,
+    "classified_markdown_count": 2129,
+    "markdown_file_count": 2129,
+    "repository_file_count": 8116,
     "status_counts": {
       "needs_testing": {
-        "count": 2051,
+        "count": 2055,
         "percent_tenths": 965
       },
       "needs_work": {
@@ -13105,5 +13129,5 @@
     "top_level_areas": 76,
     "verified_tested_documents": 0
   },
-  "tree_paths_sha256": "6e5f3a5d0a880e2390b7319cd4b67eab466ac3f7ee630790d0a721e5abada95d"
+  "tree_paths_sha256": "25d77f083b8792eabe294e87f7649368b1b7679dbc9387ee7ff6923496f91d50"
 }
