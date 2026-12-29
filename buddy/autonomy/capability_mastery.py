@@ -49,14 +49,15 @@ class CapabilityMastery:
         state.evidence_count += 1
         if evidence.source != "buddy-native":
             state.external_dependencies.add(evidence.source)
-        elif evidence.success:
-            state.native_scores.append(evidence.quality)
+        else:
+            # A failed attempt scores zero, so the threshold covers every attempt.
+            state.native_scores.append(evidence.quality if evidence.success else 0.0)
 
-        if (
+        # Recomputed each time, so readiness is lost when recent attempts fail.
+        state.native_ready = (
             len(state.native_scores) >= self.minimum_trials
             and mean(state.native_scores[-self.minimum_trials :]) >= self.quality_threshold
-        ):
-            state.native_ready = True
+        )
 
     def dependency_report(self) -> dict[str, dict[str, object]]:
         return {
