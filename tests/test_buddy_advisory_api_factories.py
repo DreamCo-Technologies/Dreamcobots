@@ -332,3 +332,23 @@ def test_resource_discovery_endpoints_require_authenticated_principal(tmp_path):
 
     assert local.status_code == 401
     assert global_result.status_code == 401
+
+
+def test_advisory_and_funding_routes_report_bad_input_as_client_errors():
+    client = _client_for(
+        AuthenticatedPrincipal(tenant_id="tenant-test", user_id="user-test"),
+    )
+
+    assert client.get("/api/buddy/advisory/domains/unknown").status_code == 404
+    unsupported = {"document_type": "unknown", "facts": {}}
+    for route in ("build", "docx"):
+        response = client.post(
+            f"/api/buddy/advisory/documents/{route}", json=unsupported,
+        )
+        assert response.status_code == 422
+        assert "Unsupported document type" in response.json()["detail"]
+    proposal = client.post(
+        "/api/buddy/funding/proposals/draft",
+        json={"proposal_type": "unknown", "facts": {}},
+    )
+    assert proposal.status_code == 422

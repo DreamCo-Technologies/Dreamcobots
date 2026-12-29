@@ -45,3 +45,15 @@ def test_candidate_export_is_rejected_by_approved_dataset_compiler(tmp_path):
     assert receipt["rejected_records"] == export["record_count"]
     assert receipt["training_status"] == "NOT_AUTHORIZED_BY_COMPILATION"
     assert receipt["rejection_reasons"]
+
+
+def test_exported_records_carry_verifiable_hashes():
+    import hashlib
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    for row in build_candidate_records():
+        content = f"{row['question']}\n{row['answer']}".encode()
+        source = root / row["source_ref"].split("#")[0]
+        assert row["content_sha256"] == hashlib.sha256(content).hexdigest()
+        assert row["source_file_sha256"] == hashlib.sha256(source.read_bytes()).hexdigest()
