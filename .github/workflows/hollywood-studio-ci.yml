@@ -19,6 +19,6 @@ jobs:
       - run: python -m pip install -r divisions/media_studio/requirements.txt
       - run: git rev-parse HEAD
       - run: python -m compileall -q divisions/media_studio scripts/build_seo_site.py
-      - run: python -m pytest -q tests/test_hollywood_studio.py
+      - run: python -m pytest -q tests/test_hollywood_studio.py tests/test_hollywood_consent_vault.py tests/test_hollywood_seo_nav.py
       - run: python scripts/build_seo_site.py --check
       - run: node --check website/nav.js
