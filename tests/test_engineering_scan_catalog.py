@@ -6,8 +6,9 @@ import unittest
 from pathlib import Path
 
 from tools.build_engineering_scan_catalog import (
+    CATALOG_PATH,
     OUTPUT_PATH,
-    PUBLIC_OUTPUT_PATH,
+    PUBLIC_CATALOG_PATH,
     ROOT,
     build_snapshot,
     extract_run_steps,
@@ -68,11 +69,15 @@ class EngineeringScanCatalogTests(unittest.TestCase):
     def test_write_outputs_publishes_pages_catalog_mirror(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
+            catalog = (ROOT / CATALOG_PATH).read_text(encoding="utf-8")
+            (root / CATALOG_PATH).parent.mkdir(parents=True)
+            (root / CATALOG_PATH).write_text(catalog, encoding="utf-8")
             result = build_snapshot(ROOT, generated_at="2026-12-17T00:00:00+00:00")
             write_outputs(root, result)
-            canonical = json.loads((root / OUTPUT_PATH).read_text(encoding="utf-8"))
-            public = json.loads((root / PUBLIC_OUTPUT_PATH).read_text(encoding="utf-8"))
-            self.assertEqual(public, canonical)
+            written = json.loads((root / OUTPUT_PATH).read_text(encoding="utf-8"))
+            self.assertEqual(written, result)
+            public = (root / PUBLIC_CATALOG_PATH).read_text(encoding="utf-8")
+            self.assertEqual(public, catalog)
 
     def test_run_step_extraction_reads_only_literal_names(self):
         with tempfile.TemporaryDirectory() as tmp:
