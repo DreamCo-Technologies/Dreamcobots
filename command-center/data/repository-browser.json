@@ -39683,7 +39683,19 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_reverse_engineer_generator_code_data.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_reverse_engineer_intake_router.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_reverse_engineer_treesitter_policy_gate_service_builder.py",
       "protected": false
     },
     {
@@ -47882,7 +47894,7 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 7890,
+    "files": 7892,
     "pages": 246,
     "protected_paths": 4
   }
