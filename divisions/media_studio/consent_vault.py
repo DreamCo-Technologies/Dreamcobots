@@ -82,12 +82,13 @@ class BuddyConsentVault:
         self.assets = assets
         self.registry = ConsentRegistry(registry)
         with self.transaction() as con:
-            con.executescript("""
+            ddl = """
             CREATE TABLE IF NOT EXISTS events(
               grant_id TEXT, action TEXT, contract TEXT, signature TEXT, recorded TEXT,
               PRIMARY KEY(grant_id,action));
             CREATE TABLE IF NOT EXISTS jobs(job_id TEXT PRIMARY KEY, receipt TEXT, artifact BLOB);
-            """)
+            """
+            con.executescript(ddl)
 
     @contextmanager
     def transaction(self):
