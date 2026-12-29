@@ -12399,6 +12399,12 @@
     {
       "area": "buddy",
       "kind": "orchestration",
+      "path": "buddy/easy_github/skills_04.json",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
       "path": "buddy/easy_github/skills_part1.json",
       "protected": false
     },
@@ -22869,6 +22875,12 @@
     {
       "area": "docs",
       "kind": "documentation",
+      "path": "docs/BUDDY_REPOSITORY_CARE_PLAYBOOK.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
       "path": "docs/BUDDY_REPOSITORY_REPAIR_DATASETS_BENCHMARKS_AND_DISTILLATION.md",
       "protected": false
     },
@@ -24130,6 +24142,12 @@
       "area": "docs",
       "kind": "documentation",
       "path": "docs/PRODUCT_ENGINEERING_STANDARD.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/PROJECT_FINISH_PLAN.md",
       "protected": false
     },
     {
@@ -26578,6 +26596,12 @@
       "area": "huggingface",
       "kind": "supporting",
       "path": "huggingface/dreamco-router/skills_03.json",
+      "protected": false
+    },
+    {
+      "area": "huggingface",
+      "kind": "supporting",
+      "path": "huggingface/dreamco-router/skills_04.json",
       "protected": false
     },
     {
@@ -38997,6 +39021,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_dreamco_institute_programs.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_dreamco_institute_registrar.py",
       "protected": false
     },
@@ -40576,6 +40606,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_public_fiscal_data_refresh.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_public_library.py",
       "protected": false
     },
     {
@@ -42435,6 +42471,12 @@
     {
       "area": "tools",
       "kind": "tooling",
+      "path": "tools/build_dreamco_institute_programs.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
       "path": "tools/build_dreamco_institute_resource_plan.py",
       "protected": false
     },
@@ -42730,6 +42772,12 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/build_production_readiness_evidence_manifest.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/build_public_library.py",
       "protected": false
     },
     {
@@ -46623,6 +46671,12 @@
     {
       "area": "website",
       "kind": "public_ui",
+      "path": "website/data/dreamco-institute-programs.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
       "path": "website/data/dreamco-investigation-profiles.json",
       "protected": false
     },
@@ -49173,7 +49227,7 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 8102,
+    "files": 8111,
     "pages": 249,
     "protected_paths": 4
   }

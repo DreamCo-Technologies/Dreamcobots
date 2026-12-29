@@ -60,17 +60,17 @@
     ".html": 313,
     ".ini": 1,
     ".js": 162,
-    ".json": 1503,
+    ".json": 1505,
     ".jsonc": 1,
     ".jsonl": 20,
     ".log": 13,
-    ".md": 2049,
+    ".md": 2051,
     ".mjs": 92,
     ".nix": 1,
     ".npz": 2,
     ".png": 7,
     ".ps1": 1,
-    ".py": 2230,
+    ".py": 2234,
     ".selfplay": 1,
     ".sh": 10,
     ".sql": 19,
@@ -92,16 +92,16 @@
     "bot_source": 1207,
     "client_source": 113,
     "configuration": 634,
-    "documentation": 913,
-    "generator_or_tool": 495,
+    "documentation": 915,
+    "generator_or_tool": 497,
     "platform_module": 32,
     "policy": 28,
-    "project_file": 2034,
+    "project_file": 2036,
     "provider_adapter": 17,
     "reference_asset": 153,
     "server_source": 52,
     "shared_contract": 45,
-    "test": 1063,
+    "test": 1065,
     "web_asset": 195,
     "web_page": 249,
     "workflow": 334
@@ -1266,7 +1266,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 18852,
+      "bytes": 19134,
       "kind": "workflow",
       "path": ".github/workflows/deploy-buddy-pages.yml",
       "suite_id": "github"
@@ -1464,7 +1464,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 2667,
+      "bytes": 3241,
       "kind": "workflow",
       "path": ".github/workflows/dreamco-institute.yml",
       "suite_id": "github"
@@ -2388,7 +2388,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 6829,
+      "bytes": 7102,
       "kind": "documentation",
       "path": "AGENTS.md",
       "suite_id": "repository-contracts"
@@ -11952,7 +11952,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 1380,
+      "bytes": 1431,
       "kind": "project_file",
       "path": "buddy/easy_github/beginner_buddy_test.py",
       "suite_id": "github"
@@ -12033,6 +12033,12 @@
       "bytes": 21400,
       "kind": "project_file",
       "path": "buddy/easy_github/skills_03.json",
+      "suite_id": "github"
+    },
+    {
+      "bytes": 4176,
+      "kind": "project_file",
+      "path": "buddy/easy_github/skills_04.json",
       "suite_id": "github"
     },
     {
@@ -18672,7 +18678,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1123834,
+      "bytes": 1125582,
       "kind": "configuration",
       "path": "config/markdown-requirements-audit.json",
       "suite_id": "repository-contracts"
@@ -22068,6 +22074,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 2773,
+      "kind": "documentation",
+      "path": "docs/BUDDY_REPOSITORY_CARE_PLAYBOOK.md",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 8184,
       "kind": "documentation",
       "path": "docs/BUDDY_REPOSITORY_REPAIR_DATASETS_BENCHMARKS_AND_DISTILLATION.md",
@@ -23586,7 +23598,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 45134,
+      "bytes": 45153,
       "kind": "documentation",
       "path": "docs/knowledge/CORE_OPERATING_HANDBOOK.md",
       "suite_id": "repository-contracts"
@@ -23961,6 +23973,12 @@
       "bytes": 11471,
       "kind": "documentation",
       "path": "docs/PRODUCTION_READY_DEFINITION_AND_CONTRIBUTOR_CONTRACT.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4520,
+      "kind": "documentation",
+      "path": "docs/PROJECT_FINISH_PLAN.md",
       "suite_id": "repository-contracts"
     },
     {
@@ -25410,7 +25428,13 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 986,
+      "bytes": 4176,
+      "kind": "project_file",
+      "path": "huggingface/dreamco-router/skills_04.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1149,
       "kind": "project_file",
       "path": "index.html",
       "suite_id": "repository-contracts"
@@ -26982,7 +27006,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 20016,
+      "bytes": 20054,
       "kind": "project_file",
       "path": "package.json",
       "suite_id": "repository-contracts"
@@ -27162,7 +27186,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 230,
+      "bytes": 252,
       "kind": "project_file",
       "path": "requirements-ci-tools.txt",
       "suite_id": "repository-contracts"
@@ -29688,7 +29712,7 @@
       "suite_id": "model-routing"
     },
     {
-      "bytes": 1296,
+      "bytes": 1490,
       "kind": "documentation",
       "path": "START_HERE.md",
       "suite_id": "repository-contracts"
@@ -37110,6 +37134,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 1565,
+      "kind": "test",
+      "path": "tests/test_dreamco_institute_programs.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 4374,
       "kind": "test",
       "path": "tests/test_dreamco_institute_registrar.py",
@@ -38691,6 +38721,12 @@
       "bytes": 2747,
       "kind": "test",
       "path": "tests/test_public_fiscal_data_refresh.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 2657,
+      "kind": "test",
+      "path": "tests/test_public_library.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -40554,6 +40590,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 9320,
+      "kind": "generator_or_tool",
+      "path": "tools/build_dreamco_institute_programs.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 6140,
       "kind": "generator_or_tool",
       "path": "tools/build_dreamco_institute_resource_plan.py",
@@ -40854,6 +40896,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 14735,
+      "kind": "generator_or_tool",
+      "path": "tools/build_public_library.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 3669,
       "kind": "generator_or_tool",
       "path": "tools/build_public_money_transparency.py",
@@ -41082,7 +41130,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 8760,
+      "bytes": 9294,
       "kind": "generator_or_tool",
       "path": "tools/check_repository_dependencies.py",
       "suite_id": "repository-contracts"
@@ -43686,19 +43734,19 @@
       "suite_id": "public-site"
     },
     {
-      "bytes": 6604,
+      "bytes": 7895,
       "kind": "web_asset",
       "path": "website/dreamco-institute.css",
       "suite_id": "public-site"
     },
     {
-      "bytes": 4295,
+      "bytes": 5577,
       "kind": "web_page",
       "path": "website/dreamco-institute.html",
       "suite_id": "public-site"
     },
     {
-      "bytes": 5270,
+      "bytes": 10816,
       "kind": "web_asset",
       "path": "website/dreamco-institute.js",
       "suite_id": "public-site"
@@ -44466,7 +44514,7 @@
       "suite_id": "public-site"
     },
     {
-      "bytes": 16906,
+      "bytes": 16982,
       "kind": "web_asset",
       "path": "website/nav.js",
       "suite_id": "public-site"
@@ -44832,7 +44880,7 @@
       "suite_id": "public-site"
     },
     {
-      "bytes": 206380,
+      "bytes": 206765,
       "kind": "web_page",
       "path": "website/repository-guide.html",
       "suite_id": "public-site"
@@ -44916,7 +44964,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 96,
+      "bytes": 176,
       "kind": "web_asset",
       "path": "website/robots.txt",
       "suite_id": "bot-fleet"
@@ -48800,7 +48848,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "84d26b07d037a2786ec7140d",
+  "scan_id": "7eaf94a06da01e7767be063d",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -49432,13 +49480,13 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 10,
-    "files_scanned": 7564,
+    "files_scanned": 7572,
     "literal_api_routes": 307,
     "locally_testable_suites": 25,
     "platform_modules": 32,
     "provider_adapters": 17,
     "shared_route_contracts": 22,
-    "test_files": 1063,
+    "test_files": 1065,
     "test_suites": 27,
     "web_pages": 249,
     "workflows": 334

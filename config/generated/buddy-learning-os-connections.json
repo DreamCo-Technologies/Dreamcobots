@@ -9257,6 +9257,11 @@
     },
     {
       "from": "buddy:learning-os",
+      "to": "repo:bb46ef43660b1769",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
       "to": "repo:cd21a0fa1be648aa",
       "type": "routes_to"
     },
@@ -9503,6 +9508,11 @@
     {
       "from": "buddy:learning-os",
       "to": "repo:0e8a94a675ebad3a",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
+      "to": "repo:cf5b2e2af558e411",
       "type": "routes_to"
     },
     {
@@ -12543,6 +12553,11 @@
     {
       "from": "buddy:learning-os",
       "to": "repo:02b785a2f5b10c7f",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
+      "to": "repo:16a331bbe19ffc77",
       "type": "routes_to"
     },
     {
@@ -40568,6 +40583,20 @@
     },
     {
       "categories": [
+        "tools"
+      ],
+      "evidence": [
+        "tools/build_dreamco_institute_programs.py"
+      ],
+      "id": "repo:bb46ef43660b1769",
+      "kind": "repository_component",
+      "name": "build_dreamco_institute_programs.py",
+      "readiness": "source_verified",
+      "source_path": "tools/build_dreamco_institute_programs.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
         "resources",
         "tools"
       ],
@@ -41275,6 +41304,20 @@
       "name": "build_production_readiness_evidence_manifest.py",
       "readiness": "source_verified",
       "source_path": "tools/build_production_readiness_evidence_manifest.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "tools"
+      ],
+      "evidence": [
+        "tools/build_public_library.py"
+      ],
+      "id": "repo:cf5b2e2af558e411",
+      "kind": "repository_component",
+      "name": "build_public_library.py",
+      "readiness": "source_verified",
+      "source_path": "tools/build_public_library.py",
       "status": "connected"
     },
     {
@@ -49961,6 +50004,20 @@
         "interfaces"
       ],
       "evidence": [
+        "website/data/dreamco-institute-programs.json"
+      ],
+      "id": "repo:16a331bbe19ffc77",
+      "kind": "repository_component",
+      "name": "dreamco-institute-programs.json",
+      "readiness": "source_verified",
+      "source_path": "website/data/dreamco-institute-programs.json",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "interfaces"
+      ],
+      "evidence": [
         "website/data/dreamco-investigation-profiles.json"
       ],
       "id": "repo:c1e240ef72d73906",
@@ -55181,7 +55238,7 @@
       "kind": "referenced_source_index",
       "name": "Repository study and benchmark source index",
       "readiness": "terms_and_authorization_required",
-      "reference_count": 10974,
+      "reference_count": 10979,
       "resolution": "Rebuild the graph to resolve each individual tracked URL from repository source before use.",
       "source_path": "tools/build_buddy_learning_os_connection_graph.py",
       "status": "partial"
@@ -55193,30 +55250,30 @@
     "category_counts": {
       "agents": 24,
       "benchmarks": 287,
-      "interfaces": 783,
+      "interfaces": 784,
       "learning": 256,
       "memory": 274,
       "models": 302,
       "ontology": 15,
       "resources": 206,
       "runtime_workflows": 476,
-      "tools": 650,
+      "tools": 652,
       "wrappers_adapters": 99
     },
     "competitor_or_baseline_reference_count": 2148,
-    "edge_count": 2878,
-    "external_reference_count": 10974,
-    "node_count": 2879,
+    "edge_count": 2881,
+    "external_reference_count": 10979,
+    "node_count": 2882,
     "readiness_counts": {
       "adapter_ready": 10,
       "credentials_required": 3,
       "owner_export_required": 1,
       "repository_verified": 1,
-      "source_verified": 2863,
+      "source_verified": 2866,
       "terms_and_authorization_required": 1
     },
     "status_counts": {
-      "connected": 2864,
+      "connected": 2867,
       "partial": 15
     },
     "unlinked_node_count": 0
