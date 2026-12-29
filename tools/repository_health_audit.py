@@ -101,6 +101,7 @@ def github_open_prs() -> dict:
             if not isinstance(page_items, list) or len(page_items) > 100:
                 raise ValueError("invalid PR inventory page")
             checked: dict[int, dict] = {}
+            duplicate = False
             for item in page_items:
                 if not isinstance(item, dict):
                     raise TypeError("invalid PR inventory row")
@@ -115,12 +116,17 @@ def github_open_prs() -> dict:
                 ):
                     raise ValueError("invalid PR inventory row")
                 if number in checked or number in items_by_number:
-                    raise ValueError(
-                        "duplicate PR across pages; inventory changed during scan"
-                    )
+                    duplicate = True
+                    continue
                 checked[number] = item
             items_by_number.update(checked)
             pages_fetched += 1
+            if duplicate:
+                # Valid distinct rows are still observed evidence. Keep the first
+                # observation, but stop rather than claim a complete moving snapshot.
+                more = True
+                incomplete_reason = "duplicate PR rows; inventory changed during scan"
+                break
             # Even if a full page lacks a Link header, read one extra page
             # rather than claiming completeness at the 100-item boundary.
             more = (

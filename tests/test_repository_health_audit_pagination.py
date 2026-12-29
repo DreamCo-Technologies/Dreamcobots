@@ -74,7 +74,11 @@ def test_github_open_prs_deduplicates_items_returned_on_adjacent_pages():
 
     assert result["available"] is True
     assert result["count"] == 101
-    assert result["truncated"] is False
+    assert result["coverage"] == "partial"
+    assert result["pages_fetched"] == 2
+    assert result["truncated"] is True
+    assert [item["number"] for item in result["items"]] == list(range(1, 102))
+    assert "duplicate PR rows" in result["reason"]
 
 
 def test_github_open_prs_stops_at_the_safe_page_limit_and_marks_incomplete():

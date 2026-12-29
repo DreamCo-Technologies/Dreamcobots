@@ -153,7 +153,22 @@ class PaginationTests(unittest.TestCase):
     def test_duplicate_pages_are_not_claimed_complete(self):
         result, _ = self._run([_Page(_rows(1, 101)), _Page(_rows(100, 120))])
         self.assertEqual(result["coverage"], "partial")
-        self.assertEqual(result["count"], 100)
+        self.assertEqual(result["count"], 119)
+        self.assertEqual(result["pages_fetched"], 2)
+        self.assertEqual(
+            [row["number"] for row in result["items"]], list(range(1, 120))
+        )
+        self.assertTrue(result["truncated"])
+        self.assertIn("duplicate PR rows", result["reason"])
+
+    def test_duplicate_within_first_page_is_partial_and_keeps_first_observation(self):
+        rows = _rows(1, 3)
+        duplicate = dict(rows[0], title="Later conflicting observation")
+        result, urls = self._run([_Page([rows[0], duplicate, rows[1]])])
+        self.assertEqual(result["coverage"], "partial")
+        self.assertEqual(result["count"], 2)
+        self.assertEqual(result["items"][0]["title"], rows[0]["title"])
+        self.assertEqual(len(urls), 1)
         self.assertTrue(result["truncated"])
 
     def test_initial_failure_unavailable(self):
