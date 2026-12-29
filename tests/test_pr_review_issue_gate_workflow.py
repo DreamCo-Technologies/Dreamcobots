@@ -1,6 +1,5 @@
-from pathlib import Path
 import re
-
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github" / "workflows" / "dreamco-pr-review-issue-gate.yml"
@@ -23,7 +22,10 @@ def test_pr_review_job_uses_trusted_default_branch_and_never_checks_out_pr_head(
     )[0]
     assert "ref: ${{ github.event.repository.default_branch }}" in job
     assert "persist-credentials: false" in job
-    assert "gh pr diff" in job
+    # The PR is fetched as a git object and compared as data; its files never reach the workspace.
+    assert "refs/pull/${PR_NUMBER}/merge" in job
+    assert "git diff --no-ext-diff --no-textconv" in job
+    assert not re.search(r"git (checkout|switch|merge|reset|worktree|restore)", job)
     assert "github.event.pull_request.head.sha" not in job
 
 
@@ -34,8 +36,7 @@ def test_write_operations_are_limited_to_same_repository_prs():
     )[1]
     step = step.split("      - name: Enforce fail-closed result", 1)[0]
     assert (
-        "if: github.event.pull_request.head.repo.full_name == github.repository"
-        in step
+        "if: github.event.pull_request.head.repo.full_name == github.repository" in step
     )
 
 

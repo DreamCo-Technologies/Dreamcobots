@@ -229,11 +229,20 @@ def build() -> dict[str, Any]:
     }
 
 
+def render(payload: dict[str, Any]) -> str:
+    """One program per line, so a changed program is a one-line difference."""
+    head = {key: value for key, value in payload.items() if key != "programs"}
+    rows = ",\n".join(
+        json.dumps(row, ensure_ascii=False) for row in payload["programs"]
+    )
+    return json.dumps(head, ensure_ascii=False)[:-1] + f', "programs": [\n{rows}\n]}}\n'
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    rendered = json.dumps(build(), indent=1, ensure_ascii=False) + "\n"
+    rendered = render(build())
     if args.check:
         if not OUTPUT.exists() or OUTPUT.read_text(encoding="utf-8") != rendered:
             raise SystemExit(f"stale generated programs: {OUTPUT.relative_to(ROOT)}")
