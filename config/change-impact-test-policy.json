@@ -350,7 +350,8 @@
       "tests": [
         "tests/system-map-organization-page.test.mjs",
         "tests/test_command_center_data.py",
-        "tests/test_repository_browser.py"
+        "tests/test_repository_browser.py",
+        "tests/command-center-bootcamp.test.mjs"
       ]
     },
     {
@@ -1049,7 +1050,6 @@
     },
     {
       "sources": [
-        "tools/generate_command_center_data.py",
         "website/command-center/app.js"
       ],
       "tests": [
@@ -1057,6 +1057,16 @@
         "tests/command-center-bootcamp.test.mjs"
       ],
       "reason": "Bootcamp projections must preserve candidate versus trusted evidence distinctions and render unavailable counts without fabricating readiness."
+    },
+    {
+      "sources": [
+        "buddy/learning/bootcamp_candidate_hydrator.py"
+      ],
+      "tests": [
+        "tests/test_bootcamp_candidate_hydrator.py",
+        "tests/test_first_bootcamp_pass.py"
+      ],
+      "reason": "Review-only original candidate generation must preserve the first-pass readiness and rights boundary."
     }
   ],
   "evidence_rules": {
