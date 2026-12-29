@@ -45,7 +45,17 @@ def instant(value):
     return datetime.fromisoformat(value)
 
 
+def grants_for(job):
+    if "release_id" in job:
+        return job["vocal_and_instrument_grants"]
+    return job["consent_grants"]
+
+
 def validate(job):
+    if "release_id" in job:
+        from .music_engine import validate_music
+
+        return validate_music(job)
     VALIDATE.validate(job)
     grants = job["consent_grants"]
     require(len({g["grant_id"] for g in grants}) == len(grants), "duplicate grant")
@@ -118,7 +128,7 @@ class BuddyConsentVault:
         job = json.loads(encode(job))
         validate(job)
         require(action in ("offer", "accept", "revoke"), "invalid action")
-        g = next((g for g in job["consent_grants"] if g["grant_id"] == grant_id), None)
+        g = next((g for g in grants_for(job) if g["grant_id"] == grant_id), None)
         require(g, "unknown grant")
         with self.transaction() as con:
             self._verify(job, g, action, signature)
@@ -148,7 +158,7 @@ class BuddyConsentVault:
     def proofs(self, con, job):
         validate(job)
         proofs = []
-        for g in job["consent_grants"]:
+        for g in grants_for(job):
             gid = g["grant_id"]
             events = {
                 a: (c, s, t)
@@ -181,9 +191,23 @@ class BuddyConsentVault:
             )
             path = Path(rec["file"])
             require(path.is_file() and sha256_file(path) == sha, "file mismatch")
-            if g["asset_type"] != "synthetic_original":
+            if "release_id" in job:
+                from .music_engine import check_clearance
+
+                check_clearance(job, g, rec, path)
+            if g["asset_type"] in {
+                "voice",
+                "likeness_image",
+                "full_performance_avatar",
+                "singing_voice",
+                "rap_voice",
+                "adlib_pack",
+            }:
                 kinds = {
                     "voice": ["voice"],
+                    "singing_voice": ["voice"],
+                    "rap_voice": ["voice"],
+                    "adlib_pack": ["voice"],
                     "likeness_image": ["image"],
                     "full_performance_avatar": ["voice", "image"],
                 }

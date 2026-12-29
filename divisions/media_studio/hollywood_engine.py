@@ -163,6 +163,7 @@ class BuddyHollywoodEngine:
 
     def execute_studio_job(self, manifest, *, producer):
         job = json.loads(encode(manifest))
+        require("release_id" not in job, "expected Hollywood job")
         validate(job)
         require(job["producer_account_id"] == producer, "wrong producer")
         with self.vault.transaction() as con:

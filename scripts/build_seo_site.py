@@ -10,6 +10,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from divisions.media_studio.capability_registry import build_capability_catalog
 from divisions.media_studio.hollywood_engine import FORMATS
+from divisions.media_studio.music_capability_registry import (
+    OUTPUTS,
+    build_music_capability_catalog,
+)
 
 URL = "https://dreamco-technologies.github.io/Dreamcobots/hollywood-studio.html"
 REPO = "https://github.com/DreamCo-Technologies/Dreamcobots"
@@ -20,6 +24,31 @@ LIMIT = "The 200 entries below describe development goals. A private export cove
 
 
 def build(check=False):
+    for music in (False, True):
+        render(music, check)
+
+
+def render(music, check):
+    name = "Buddy Music Studio" if music else "Buddy Hollywood Studio"
+    slug = "music-studio" if music else "hollywood-studio"
+    url = URL.replace("hollywood-studio", slug)
+    title = TITLE.replace("Buddy Hollywood Studio", name)
+    desc = (
+        "Explore 200 music production goals by Irean Jordan at DreamCo Technologies. Review consent, royalty splits, PCM files and release metadata offline."
+        if music
+        else DESC
+    )
+    intro = (
+        "A label can approve a recording and still disagree about the composition. Buddy calculates the two sets of shares independently and records the exact terms a performer and producer signed."
+        if music
+        else INTRO
+    )
+    limits = (
+        "The catalog describes 200 goals for artists, producers, publishers, labels, sync houses and touring teams. Private exports use supplied material and reviewed records. They do not certify originality, transfer funds, generate vocals or distribute releases."
+        if music
+        else LIMIT
+    )
+    catalog = build_music_capability_catalog() if music else build_capability_catalog()
     web = ROOT / "website"
     nav = web / "nav.js"
     sitemap = web / "sitemap.xml"
@@ -30,38 +59,45 @@ def build(check=False):
         if anchor not in source:
             raise ValueError("Shared navigation anchor missing")
         source = source.replace(anchor, anchor + "\n" + line, 1)
+    music_line = "    { href: 'music-studio.html', label: 'Music Studio' },"
+    if music_line not in source:
+        source = source.replace(line, line + "\n" + music_line, 1)
     xml = sitemap.read_text()
-    if URL not in xml:
-        xml = xml.replace("</urlset>", f"  <url><loc>{URL}</loc></url>\n</urlset>")
-    if [e.text for e in ET.fromstring(xml).findall(".//{*}loc")].count(URL) != 1:
+    if url not in xml:
+        xml = xml.replace("</urlset>", f"  <url><loc>{url}</loc></url>\n</urlset>")
+    if [e.text for e in ET.fromstring(xml).findall(".//{*}loc")].count(url) != 1:
         raise ValueError("Invalid sitemap")
     md = [
         "---",
-        f'title: "{TITLE}"',
-        f'description: "{DESC}"',
+        f'title: "{title}"',
+        f'description: "{desc}"',
         "---",
         "",
-        "# Buddy Hollywood Studio",
+        f"# {name}",
         "",
         "Irean Jordan · DreamCo Technologies",
         "",
-        INTRO,
+        intro,
         "",
-        LIMIT,
+        limits,
         "",
         f"[Dreamcobots on GitHub]({REPO})",
         "",
     ]
     sections = []
     toc = []
-    for i, c in build_capability_catalog().items():
-        if not sections or c.section != sections[-1][0]:
-            sections.append((c.section, []))
-            toc.append(f'<a href="#d{i}">{escape(c.section)}</a>')
-            md.extend(["## " + c.section, ""])
-            sections[-1][1].append(f'<h2 id="d{i}">{escape(c.section)}</h2>')
+    for i, c in catalog.items():
+        section = c.division.replace("_", " ").title() if music else c.section
+        goal = "" if music else c.goal
+        if not sections or section != sections[-1][0]:
+            sections.append((section, []))
+            toc.append(f'<a href="#d{i}">{escape(section)}</a>')
+            md.extend(["## " + section, ""])
+            sections[-1][1].append(f'<h2 id="d{i}">{escape(section)}</h2>')
         status = "Planned"
-        if i in FORMATS:
+        if music and i in OUTPUTS:
+            status = "Private export · " + OUTPUTS[i].replace("_", " ")
+        elif not music and i in FORMATS:
             status = (
                 "Private export · "
                 + {
@@ -81,19 +117,19 @@ def build(check=False):
                     "200": "manifest and proofs",
                 }[str(i)]
             )
-        md.extend([f"{i}. **{c.name}** — {c.goal} _{status}_", ""])
+        md.extend([f"{i}. **{c.name}** — {goal} _{status}_".replace("—  ", "— "), ""])
         sections[-1][1].append(
-            f'<article id="cap-{i}"><span>{i:03}</span><div><h3>{escape(c.name)}</h3>{escape(c.goal)}</div><small>{status}</small></article>'
+            f'<article id="cap-{i}"><span>{i:03}</span><div><h3>{escape(c.name)}</h3>{escape(goal)}</div><small>{status}</small></article>'
         )
     graph = {
         "@context": "https://schema.org",
         "@type": "WebPage",
-        "name": TITLE,
-        "url": URL,
-        "description": DESC,
+        "name": title,
+        "url": url,
+        "description": desc,
         "about": {
             "@type": "SoftwareApplication",
-            "name": "Buddy Hollywood Studio",
+            "name": name,
             "applicationCategory": "MultimediaApplication",
         },
         "publisher": {
@@ -104,10 +140,10 @@ def build(check=False):
         },
     }
     html = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>{TITLE}</title>
-<link rel="canonical" href="{URL}"><meta name="description" content="{DESC}">
-<meta name="author" content="Irean Jordan"><meta property="og:title" content="{TITLE}">
-<meta property="og:description" content="{DESC}"><meta property="og:url" content="{URL}">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title>
+<link rel="canonical" href="{url}"><meta name="description" content="{desc}">
+<meta name="author" content="Irean Jordan"><meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}"><meta property="og:url" content="{url}">
 <script type="application/ld+json">{json.dumps(graph)}</script>
 <style>
 body{{background:#101619;color:#f9f5ec;font:17px/1.6 system-ui;margin:0}}
@@ -117,9 +153,9 @@ h2{{font:normal 32px Georgia;margin:56px 0 18px}}p{{max-width:72ch}}h3{{margin:0
 article{{border-top:1px solid #415458;padding:18px 0;display:grid;grid-template-columns:48px 1fr 175px;color:#c6d0d3;gap:12px}}
 input,select{{font:inherit;max-width:100%;padding:10px;margin:10px 0;border-radius:5px}}
 [hidden]{{display:none}}@media(max-width:650px){{article{{grid-template-columns:36px 1fr}}small{{grid-column:2}}}}
-</style></head><body><main><nav><a href="index.html">Overview</a><a href="buddy.html">Buddy OS</a><a href="hollywood-studio.html">Hollywood Studio</a><a href="#investors">Investors</a><a href="#founder">Irean Jordan</a><a href="{REPO}">GitHub</a></nav>
-<h1>Buddy Hollywood Studio</h1><span id="founder">DreamCo Technologies · Founded by Irean Jordan</span>
-<p>{INTRO}</p><p id="investors">{LIMIT}</p>
+</style></head><body><main><nav><a href="index.html">Overview</a><a href="buddy.html">Buddy OS</a><a href="hollywood-studio.html">Hollywood Studio</a><a href="music-studio.html">Music Studio</a><a href="#investors">Investors</a><a href="#founder">Irean Jordan</a><a href="{REPO}">GitHub</a></nav>
+<h1>{name}</h1><span id="founder">DreamCo Technologies · Founded by Irean Jordan</span>
+<p>{intro}</p><p id="investors">{limits}</p>
 <h2>Explore 10 production groups</h2><aside>{"".join(toc)}</aside>
 <p><input type="search" id="query" aria-label="Search capabilities" placeholder="Search by name or number">
 <select id="mode" aria-label="Filter by availability"><option value="">All goals</option><option>Private export</option><option>Planned</option></select> <output id="total">200 results</output></p>
@@ -145,8 +181,8 @@ document.querySelectorAll('aside a').forEach(a=>a.onclick=()=>{{q.value=m.value=
     files = {
         nav: source,
         sitemap: xml,
-        web / "hollywood-studio.html": html,
-        ROOT / "public_docs/hollywood-studio.md": "\n".join(md),
+        web / f"{slug}.html": html,
+        ROOT / f"public_docs/{slug}.md": "\n".join(md),
     }
     for path, data in files.items():
         if check:

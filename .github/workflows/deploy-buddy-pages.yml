@@ -8,6 +8,12 @@ on:
       - main
     paths:
       - "website/**"
+      - "public_docs/*studio.md"
+      - "divisions/media_studio/**"
+      - "schemas/*studio*"
+      - "tests/test_*studio*.py"
+      - "scripts/build_seo_site.py"
+      - ".github/workflows/media-studio-and-seo.yml"
       - "docs/**"
       - "ui_interface_manifest.schema.json"
       - "package.json"
@@ -20,6 +26,12 @@ on:
       - codex/master-capability-pages
     paths:
       - "website/**"
+      - "public_docs/*studio.md"
+      - "divisions/media_studio/**"
+      - "schemas/*studio*"
+      - "tests/test_*studio*.py"
+      - "scripts/build_seo_site.py"
+      - ".github/workflows/media-studio-and-seo.yml"
       - "command-center/**"
       - "App_bots/**"
       - "bots/**"
@@ -89,7 +101,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  verify-studios:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/media-studio-and-seo.yml
   build:
+    needs: verify-studios
     runs-on: ubuntu-latest
     timeout-minutes: 55
     steps:
@@ -336,6 +353,9 @@ jobs:
           rsync -a website/ public_site/
           touch public_site/.nojekyll
           test -s public_site/index.html
+          cmp website/music-studio.html public_site/music-studio.html
+          cmp website/hollywood-studio.html public_site/hollywood-studio.html
+          cmp website/sitemap.xml public_site/sitemap.xml
           test -s public_site/repositories.html
           test -s public_site/project-conversations.html
           test -s public_site/buddy-model-lab.html

@@ -1,0 +1,48 @@
+name: Media Studio and SEO
+on:
+  workflow_call:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+  push:
+    paths:
+      - "divisions/media_studio/**"
+      - "buddy/media/**"
+      - "schemas/*studio*"
+      - "tests/test_*studio*.py"
+      - "tests/test_hollywood*.py"
+      - "public_docs/**"
+      - "website/*studio.html"
+      - "website/nav.js"
+      - "website/sitemap.xml"
+      - "scripts/build_seo_site.py"
+      - ".github/workflows/media-studio-and-seo.yml"
+permissions:
+  contents: read
+jobs:
+  verify-media-studio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: git rev-parse HEAD
+      - run: python -m pip install -r divisions/media_studio/requirements.txt
+      - run: python -m compileall -q divisions/media_studio scripts/build_seo_site.py
+      - name: Verify both studios and the shared API
+        run: >-
+          python -m pytest -q
+          tests/test_hollywood_studio.py
+          tests/test_hollywood_consent_vault.py
+          tests/test_hollywood_seo_nav.py
+          tests/test_music_studio.py
+          tests/test_media_studio_api.py
+      - name: Verify the public catalog and sitemap match the source
+        run: |
+          python scripts/build_seo_site.py --check
+          node --check website/nav.js

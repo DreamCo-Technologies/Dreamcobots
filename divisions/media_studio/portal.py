@@ -1,9 +1,12 @@
 """Local-only review portal. Operator provisions keys and reviews quarantined files."""
 
+import base64
 import json
 import os
+import re
 import secrets
 import sqlite3
+from dataclasses import asdict
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException, Request
@@ -12,8 +15,11 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.security import HTTPBearer
 from jsonschema import ValidationError
 
-from .consent_vault import BuddyConsentVault, challenge, digest, validate
-from .hollywood_engine import BuddyHollywoodEngine
+from .capability_registry import build_capability_catalog
+from .consent_vault import BuddyConsentVault, challenge, digest, grants_for, validate
+from .hollywood_engine import FORMATS, BuddyHollywoodEngine
+from .music_capability_registry import OUTPUTS, build_music_capability_catalog
+from .music_engine import BuddyMusicEngine, split_sheet, validate_music
 
 
 def create_app(home=None):
@@ -24,11 +30,15 @@ def create_app(home=None):
     app.add_middleware(
         TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"]
     )
+    hollywood = build_capability_catalog()
+    music = build_music_capability_catalog()
     bearer = HTTPBearer()
 
     token_dependency = Depends(bearer)
 
     def auth(token=token_dependency):
+        if not (root / "verified.json").is_file():
+            raise HTTPException(403)
         accounts = json.loads((root / "verified.json").read_text())
         keys = {k: bytes.fromhex(v["public_key"]) for k, v in accounts.items()}
         matches = [
@@ -60,7 +70,7 @@ def create_app(home=None):
 
     @app.get("/", response_class=HTMLResponse)
     def index():
-        return Path(__file__).with_name("portal.html").read_text()
+        return Path(__file__).with_name("studio_ui.html").read_text()
 
     user_dependency = Depends(auth)
 
@@ -85,19 +95,34 @@ def create_app(home=None):
         try:
             job = body["job"]
             validate(job)
+            if not (root / "reviewed.json").exists() and action == "execute":
+                raise HTTPException(403)
+            reviewed = {}
+            if action == "execute":
+                reviewed = json.loads((root / "reviewed.json").read_text())
             vault = BuddyConsentVault(
                 root / "studio.db",
                 keys,
-                json.loads((root / "reviewed.json").read_text()),
+                reviewed,
                 root / "consent.json",
             )
             if action == "execute":
+                if "release_id" in job:
+                    receipt, data = BuddyMusicEngine(vault).produce_master_release(
+                        job, producer=actor
+                    )
+                    if receipt["format"] == "zip":
+                        return {
+                            "receipt": receipt,
+                            "zip_base64": base64.b64encode(data).decode(),
+                        }
+                    return {"receipt": receipt, "output": data.decode()}
                 receipt, data = BuddyHollywoodEngine(vault).execute_studio_job(
                     job, producer=actor
                 )
                 return {"receipt": receipt, "output": data.decode()}
             gid = body["grant_id"]
-            g = next(g for g in job["consent_grants"] if g["grant_id"] == gid)
+            g = next(g for g in grants_for(job) if g["grant_id"] == gid)
             if action not in ("offer", "accept", "revoke") or actor != (
                 job["producer_account_id"]
                 if action == "accept"
@@ -107,6 +132,8 @@ def create_app(home=None):
             return {
                 "contract_sha256": vault.record(job, gid, action, body["signature"])
             }
+        except FileNotFoundError as err:
+            raise HTTPException(422, "Reviewed input or schema missing") from err
         except NotImplementedError as err:
             raise HTTPException(501, "Export unavailable") from err
         except PermissionError as err:
@@ -115,6 +142,84 @@ def create_app(home=None):
             raise HTTPException(409, "Duplicate job") from err
         except (ValidationError, ValueError, TypeError, KeyError, StopIteration) as err:
             raise HTTPException(422, "Invalid job or approval") from err
+
+    @app.get("/health")
+    def health():
+        return {
+            "status": "ok",
+            "hollywood_capabilities": len(hollywood),
+            "music_capabilities": len(music),
+            "total_capabilities": len(hollywood) + len(music),
+            "catalog_only_count": 400 - len(FORMATS) - len(OUTPUTS),
+        }
+
+    @app.get("/api/v1/capabilities/{studio}")
+    def capabilities(studio: str, division: str | None = None):
+        if studio not in ("hollywood", "music"):
+            raise HTTPException(404)
+        catalog = music if studio == "music" else hollywood
+        formats = {k: [v] for k, v in OUTPUTS.items()} if studio == "music" else FORMATS
+        rows = [
+            {
+                **asdict(c),
+                "formats": formats.get(i, []),
+            }
+            for i, c in catalog.items()
+            if division is None or division == c.division
+        ]
+        return {"studio": studio, "count": len(rows), "capabilities": rows}
+
+    @app.post("/api/v1/accounts/register", status_code=202)
+    def register(body: dict):
+        account = body.get("account_id")
+        key = body.get("public_key")
+        if (
+            set(body) != {"account_id", "public_key"}
+            or not isinstance(account, str)
+            or not isinstance(key, str)
+            or not re.fullmatch("[A-Za-z0-9_-]{4,80}", account)
+            or not re.fullmatch("[0-9a-f]{64}", key)
+        ):
+            raise HTTPException(422)
+        with sqlite3.connect(root / "enrollment.db") as con:
+            con.execute(
+                "CREATE TABLE IF NOT EXISTS pending(account TEXT,key TEXT,PRIMARY KEY(account,key))"
+            )
+            con.execute("INSERT OR IGNORE INTO pending VALUES(?,?)", (account, key))
+        return {"account_id": account, "status": "pending_identity_review"}
+
+    @app.post("/api/v1/consent/grants")
+    def approval(body: dict, user=user_dependency):
+        if body.get("action") not in ("offer", "accept"):
+            raise HTTPException(422)
+        return run(body["action"], body, user)
+
+    @app.post("/api/v1/consent/grants/{gid}/revoke")
+    def revoke(gid: str, body: dict, user=user_dependency):
+        return run("revoke", {**body, "grant_id": gid}, user)
+
+    @app.post("/api/v1/hollywood/execute")
+    def film(body: dict, user=user_dependency):
+        if "release_id" in body:
+            raise HTTPException(422)
+        return run("execute", {"job": body}, user)
+
+    @app.post("/api/v1/music/produce")
+    def produce(body: dict, user=user_dependency):
+        if "release_id" not in body:
+            raise HTTPException(422)
+        return run("execute", {"job": body}, user)
+
+    @app.post("/api/v1/music/preview")
+    def preview(body: dict, user=user_dependency):
+        validate_actor = user[0]
+        if validate_actor != body.get("producer_account_id"):
+            raise HTTPException(403)
+        try:
+            validate_music(body)
+            return {"status": "unsigned_estimate", "splits": split_sheet(body)}
+        except (ValidationError, ValueError, PermissionError) as exc:
+            raise HTTPException(422, "Invalid release or splits") from exc
 
     return app
 
