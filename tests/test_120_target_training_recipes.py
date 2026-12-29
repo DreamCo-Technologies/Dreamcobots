@@ -52,8 +52,14 @@ class Independent120TargetRecipeTests(unittest.TestCase):
                 self.assertEqual(recipe["dataset"]["holdout_used_for_training"], False)
                 tokenizer = recipe["tokenizer"]
                 self.assertEqual(tokenizer["algorithm"], "DreamCo native byte-level BPE tokenizer with full UTF-8 byte fallback")
-                self.assertEqual(tokenizer["vocab_size"], 512)
-                self.assertEqual(tokenizer["learned_merges"], 244)
+                self.assertEqual(tokenizer["vocab_size"], 32_000)
+                self.assertEqual(tokenizer["learned_merges"], 31_732)
+                self.assertEqual(tokenizer["vocab_size"], recipe["architecture"]["vocab_size"])
+                self.assertEqual(tokenizer["learned_merges"], tokenizer["vocab_size"] - 256 - len(tokenizer["special_tokens"]))
+                # The current specification conflict must still block actual training.
+                self.assertFalse(recipe["architecture"]["training_execution_allowed"])
+                self.assertFalse(recipe["independent_model_contract"]["training_execution_allowed"])
+                self.assertEqual(recipe["architecture"]["architecture_resolution_status"], "OWNER_DECISION_REQUIRED")
                 self.assertTrue(tokenizer["requires_corpus_learned_tokenizer"])
                 self.assertEqual(tokenizer["tokenizer_fit_method"], "deterministic_byte_level_bpe_train_split_only")
                 self.assertEqual(tokenizer["fit_split"], "train")
