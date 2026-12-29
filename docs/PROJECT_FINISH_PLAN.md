@@ -11,7 +11,7 @@ The working method is in [the care playbook](BUDDY_REPOSITORY_CARE_PLAYBOOK.md).
 | 1 | Fix failures and merge old pull requests | In progress. 23 old pull requests are merged, 6 more are in #21106, and about 75 are left. |
 | 2 | Finish placeholders and drafts | Next. The audit below is the starting list. |
 | 3 | Make every document visible on Google | Built and tested. It needs one owner setting to go live. |
-| 4 | Finish the bootcamp as a college | Started. All 120 study paths exist; most lessons still need to be written. |
+| 4 | Finish the bootcamp as a college | Started. All 120 study paths exist; most lessons are still outlines. |
 | 5 | Connect bots, divisions, and documents | Started. Library pages link to related documents and study paths. |
 
 ## What the document audit found
@@ -35,38 +35,31 @@ Start with the 121 broken references, because they can be checked quickly. A doc
 
 ## Who does what
 
-One helper owns each job, so two helpers never edit the same files. Every helper starts from the newest `main`, uses its own branch, opens a draft pull request, and follows the playbook.
+One helper owns each job, so two helpers never edit the same files. Every helper starts from the newest `main` and uses its own branch and a draft pull request.
 
-### ChatGPT
+The [helper packages](AI_HELPER_PACKAGES.md) hold the copy-and-paste jobs for ChatGPT, Grok, and Google. Claude plans, checks the results, and merges.
 
-1. Merge `main` into #21091, resolve the conflicts by keeping both sides, and rerun its checks.
-2. Keep owning GitHub Actions and test failures.
-3. Write original lessons for the 55 division paths, one division per pull request. Follow the [lesson template](../buddy/bootcamp/templates/original-lesson.md).
+## How long it should take
 
-Copy this to start:
+These are estimates, not promises. They assume the owner sends two or three jobs a day.
 
-> Work in DreamCo-Technologies/Dreamcobots. Read AGENTS.md, docs/PROJECT_FINISH_PLAN.md and docs/BUDDY_REPOSITORY_CARE_PLAYBOOK.md. Do the first unfinished ChatGPT job. Use your own branch and a draft pull request. Do not merge. Do not weaken tests. Finish by listing what passed, what failed, and what you did not test.
+| Milestone | Estimate | What it depends on |
+|---|---|---|
+| One path works for people and AI students | 1 to 2 weeks | ChatGPT job 3 |
+| Real lessons for all 55 divisions | 3 to 4 more weeks | One division per job |
+| Real lessons for all 65 MasterBots | 3 to 5 weeks, at the same time | Google job 3 and checking |
+| First small training trial on a free GPU | 1 to 2 weeks | Approved data and Google job 1 |
+| All 120 models trained once | About 40 weeks | 120 runs of 10 hours at about 30 free hours a week |
 
-### Grok
+The training row is arithmetic, not a measurement. The first trial will replace it. More free or donated GPU time shortens it.
 
-1. Check the facts and links in the 65 trainer paths, and list a reliable public source for each focus area.
-2. Draft lesson outlines for the 20 shared MasterBots, one per pull request.
-3. Look at the 121 broken document references and suggest the right file for each.
+An AI model can study lessons and take tests before any new model is trained. That is the first goal.
 
-Copy this to start:
+## Status pages
 
-> Work in DreamCo-Technologies/Dreamcobots. Read AGENTS.md, docs/PROJECT_FINISH_PLAN.md and docs/BUDDY_REPOSITORY_CARE_PLAYBOOK.md. Do the first unfinished Grok job. Use your own branch and a draft pull request. Cite a source for every fact, and do not copy text from other courses. Do not merge. Finish by listing what you checked and what you could not confirm.
-
-### Claude
-
-1. Merge the old pull requests in small tested groups.
-2. Finish placeholders and drafts, starting with the 121 broken references.
-3. Maintain the public library and the Institute pages.
-
-### Gemini
-
-1. After the site is published, open pages from both sitemaps and report any that fail to load.
-2. Review Institute pages on a phone, with a screen reader, and by keyboard only.
+- [Voice and image cloning: what is real](VOICE_AND_IMAGE_STATUS.md)
+- [DreamCo and ten competitors](COMPETITOR_COMPARISON.md)
+- [Project map](../CLAUDE.md)
 
 ## The college today
 

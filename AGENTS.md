@@ -22,6 +22,7 @@ Before any implementation or readiness claim, read `docs/PRODUCTION_READY_DEFINI
 
 ## Finish plan and care playbook
 
+- Read `CLAUDE.md` first. It maps the repository and lists failures that are already explained.
 - Read `docs/PROJECT_FINISH_PLAN.md` for the order of work and which helper owns each job. Keep it current when a job changes state.
 - Follow `docs/BUDDY_REPOSITORY_CARE_PLAYBOOK.md` when fixing failures, merging old work, or publishing.
 
