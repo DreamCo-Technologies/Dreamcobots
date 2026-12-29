@@ -56,6 +56,7 @@ test("Gmail integration exposes no send route and returns no access or refresh t
 test("Gmail OAuth routes are registered in the canonical Express server", async () => {
   const routes = await read("../server/routes.ts");
   assert.match(routes, /registerGmailOAuthRoutes\(app\)/);
+  assert.equal((routes.match(/registerGmailOAuthRoutes\(app\)/g) ?? []).length, 1);
   assert.match(routes, /from "\.\/gmail-oauth"/);
 });
 

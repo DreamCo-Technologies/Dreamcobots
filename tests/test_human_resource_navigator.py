@@ -11,7 +11,6 @@ from buddy.resources.human_resource_navigator import (
     load_source_catalog,
 )
 
-
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -47,8 +46,7 @@ def test_wisconsin_workforce_search_is_scoped_and_not_live_claim():
     )
     assert result["matched_sources"]
     assert all(
-        row.get("state_code") in (None, "WI")
-        for row in result["matched_sources"]
+        row.get("state_code") in (None, "WI") for row in result["matched_sources"]
     )
     assert result["no_application_submitted"] is True
     assert result["coverage_claim"].startswith("curated leads only")
@@ -70,7 +68,8 @@ def test_natural_language_rent_request_routes_to_housing_sources():
     )
     assert result["matched_sources"]
     assert all(
-        row["lane"] in {
+        row["lane"]
+        in {
             "public_benefits",
             "community_support",
             "grants_and_funding",
@@ -117,7 +116,6 @@ def test_janesville_jurisdiction_includes_city_and_parent_county_sources():
     assert "wi-rock-dhs-resources" in source_ids
 
 
-
 def test_every_need_route_uses_real_unique_catalog_lanes():
     actual_lanes = {
         row["lane"]
@@ -141,18 +139,13 @@ def test_education_and_housing_finance_find_real_official_sources():
         state_code="WI",
     )
 
-    education_ids = {
-        row["source_id"] for row in education["matched_sources"]
-    }
-    housing_ids = {
-        row["source_id"] for row in housing["matched_sources"]
-    }
+    education_ids = {row["source_id"] for row in education["matched_sources"]}
+    housing_ids = {row["source_id"] for row in housing["matched_sources"]}
 
     assert "studentaid" in education_ids
     assert "wi-wioa" in education_ids
     assert "hud-housing-counseling" in housing_ids
     assert "usda-rural-housing" in housing_ids
-
 
 
 def test_current_wisconsin_funding_and_human_assistance_directories_are_indexed():
@@ -166,18 +159,13 @@ def test_current_wisconsin_funding_and_human_assistance_directories_are_indexed(
         jurisdiction_id="US-WI-ROCK-JANESVILLE",
     )
 
-    business_ids = {
-        row["source_id"] for row in business["matched_sources"]
-    }
-    housing_ids = {
-        row["source_id"] for row in housing["matched_sources"]
-    }
+    business_ids = {row["source_id"] for row in business["matched_sources"]}
+    housing_ids = {row["source_id"] for row in housing["matched_sources"]}
 
     assert "wedc-programs-directory" in business_ids
     assert "wedc-small-business" in business_ids
     assert "wi-dehcr-assistance" in housing_ids
     assert "wi-rock-2026-community-resource-directory" in housing_ids
-
 
 
 def test_legal_aid_routes_to_national_and_wisconsin_official_directories():
@@ -191,7 +179,6 @@ def test_legal_aid_routes_to_national_and_wisconsin_official_directories():
     assert "lsc-legal-aid-directory" in source_ids
     assert "wi-courts-self-help-center" in source_ids
     assert "wi-law-library-legal-assistance" in source_ids
-
 
 
 def test_non_us_discovery_only_returns_multicountry_sources():
@@ -218,23 +205,18 @@ def test_non_us_discovery_only_returns_multicountry_sources():
     assert "wedc-small-business" not in source_ids
 
 
-
 def test_every_supported_need_returns_at_least_one_curated_source():
     for need in DOMAIN_LANES:
         result = discover_resources(need=need)
         assert result["matched_sources"], need
 
 
-
 def test_every_domain_adapter_is_present_in_the_211_adapter_registry():
-    registered = {
-        row["id"] for row in load_211_adapters()
-    }
+    registered = {row["id"] for row in load_211_adapters()}
     referenced = set(COMMON_ADAPTERS)
     for adapter_ids in DOMAIN_ADAPTERS.values():
         referenced.update(adapter_ids)
     assert referenced <= registered
-
 
 
 def test_investor_and_crowdfunding_paths_include_official_safety_sources():
@@ -244,18 +226,13 @@ def test_investor_and_crowdfunding_paths_include_official_safety_sources():
     )
     credit = discover_resources(need="credit")
 
-    business_ids = {
-        row["source_id"] for row in business["matched_sources"]
-    }
-    credit_ids = {
-        row["source_id"] for row in credit["matched_sources"]
-    }
+    business_ids = {row["source_id"] for row in business["matched_sources"]}
+    credit_ids = {row["source_id"] for row in credit["matched_sources"]}
 
     assert "sec-regulation-crowdfunding" in business_ids
     assert "investor-gov-professional-check" in credit_ids
     assert "finra-brokercheck" in credit_ids
     assert "sec-adviser-iapd" in credit_ids
-
 
 
 def test_healthcare_and_crisis_needs_surface_official_support():
@@ -265,13 +242,22 @@ def test_healthcare_and_crisis_needs_surface_official_support():
     )
     emergency = discover_resources(need="emergency")
 
-    healthcare_ids = {
-        row["source_id"] for row in healthcare["matched_sources"]
-    }
-    emergency_ids = {
-        row["source_id"] for row in emergency["matched_sources"]
-    }
+    healthcare_ids = {row["source_id"] for row in healthcare["matched_sources"]}
+    emergency_ids = {row["source_id"] for row in emergency["matched_sources"]}
 
     assert "healthcare-gov-marketplace" in healthcare_ids
     assert "wi-badgercare-plus" in healthcare_ids
     assert "samhsa-mental-health-helplines" in emergency_ids
+
+
+def test_scoped_relevant_sources_rank_before_alphabetical_prefix():
+    result = discover_resources(need="small business funding", state_code="WI", limit=5)
+    ids = [row["source_id"] for row in result["matched_sources"]]
+    assert len(ids) == 5
+    assert "wedc-small-business" in ids
+    assert all(
+        row["verification_required"] and not row["eligibility_determined"]
+        for row in result["matched_sources"]
+    )
+    elsewhere = discover_resources(need="education", state_code="IL", limit=100)
+    assert "wi-wioa" not in {row["source_id"] for row in elsewhere["matched_sources"]}
