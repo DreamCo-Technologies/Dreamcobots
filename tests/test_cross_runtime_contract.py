@@ -20,8 +20,28 @@ class CrossRuntimeContractTests(unittest.TestCase):
 
     def test_candidate_paths_are_explicit_and_complete(self):
         data = json.loads(json.dumps(self.data))
-        data["implementations"][1]["tracked_paths"].remove("core-c/CMakeLists.txt")
+        data["implementations"][1]["tracked_paths"].remove("runtime-c/CMakeLists.txt")
         self.assertTrue(any("apple-c is missing required tracked paths" in error for error in validate(data)))
+
+    def test_separate_c_candidate_is_benchmark_only(self):
+        candidate = next(row for row in self.data["implementations"] if row["id"] == "apple-c")
+        self.assertEqual(candidate["repository"], "ireanjordan24/Dreamcobots-Grok-Revolutionary")
+        self.assertEqual(candidate["role"], "independent_c_benchmark_evaluator_only")
+        self.assertFalse(candidate["runtime_parity_verified"])
+        self.assertFalse(candidate["training_authorized"])
+        self.assertFalse(candidate["dispatch_authorized"])
+        self.assertEqual(candidate["specialist_repository"], "DreamCo-Technologies/dreamco-c-embedded")
+        self.assertEqual(
+            candidate["tracked_paths"],
+            ["runtime-c/CMakeLists.txt", "runtime-c/include/dreamco_competition.h", "runtime-c/src/competition.c", "runtime-c/tests/"],
+        )
+
+    def test_c_candidate_cannot_be_promoted_by_metadata(self):
+        for key in ("runtime_parity_verified", "training_authorized", "dispatch_authorized"):
+            with self.subTest(key=key):
+                data = json.loads(json.dumps(self.data))
+                data["implementations"][1][key] = True
+                self.assertTrue(any("benchmark-only" in error for error in validate(data)))
 
     def test_competition_includes_all_three_candidates(self):
         data = json.loads(json.dumps(self.data))
@@ -84,6 +104,22 @@ class CrossRuntimeContractTests(unittest.TestCase):
         data = json.loads(json.dumps(self.data))
         del data["competition"]["compute_fairness"]
         self.assertTrue(any("equal-compute fairness contract" in error for error in validate(data)))
+
+    def test_benchmark_measurement_protocol_cannot_be_weakened(self):
+        for key, value in (
+            ("warmup_excluded", False),
+            ("report_all_repetitions", False),
+            ("separate_wall_and_cpu_time", False),
+            ("matched_cohort_only", False),
+            ("minimum_measured_repetitions", 1),
+            ("minimum_measured_repetitions", True),
+            ("missing_measurement_status", "passed"),
+            ("required_run_fields", ["wall_time_seconds"]),
+        ):
+            with self.subTest(key=key, value=value):
+                data = json.loads(json.dumps(self.data))
+                data["competition"]["compute_fairness"]["measurement_protocol"][key] = value
+                self.assertTrue(any("benchmark measurement" in error for error in validate(data)))
 
     def test_resource_catalog_covers_multiple_governed_ecosystems(self):
         families = {x["family"] for x in self.data["training"]["resource_catalog"]["source_families"]}
