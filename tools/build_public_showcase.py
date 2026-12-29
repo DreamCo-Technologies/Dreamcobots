@@ -158,7 +158,7 @@ def render(page, title, description, body, nav):
 <meta property="og:description" content="{esc(description)}"><meta property="og:url" content="{canonical}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="DreamCo Technologies">
 <link rel="stylesheet" href="styles.css"><script type="application/ld+json">{schema}</script></head>
-<body><main class="container"><header><nav aria-label="Public showcase">{links}</nav></header>
+<body><script src="repository-actions.js" data-repository-actions="true" defer></script><main class="container"><header><nav aria-label="Public showcase">{links}</nav></header>
 <article class="card card-lg">{body}</article>
 <footer><p>Official project references: <a href="{ORG}">DreamCo Technologies</a> · <a href="{REPO}">Dreamcobots repository</a>.</p></footer>
 </main></body></html>

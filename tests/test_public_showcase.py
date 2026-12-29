@@ -38,6 +38,7 @@ class ShowcaseTests(unittest.TestCase):
                 self.assertEqual(schema["@context"], "https://schema.org")
                 self.assertNotIn("sameAs", schema["@graph"][0])
                 self.assertIn('href="buddy-command-center.html"', content)
+                self.assertIn('src="repository-actions.js"', content)
                 self.assertNotIn("public_docs/", content)
             self.assertIn(CATALOG, (target / "public-documentation.html").read_text())
             self.assertIn(CATALOG, (target / "buddy.html").read_text())

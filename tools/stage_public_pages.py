@@ -48,7 +48,7 @@ def restricted_page(title, relative, detail):
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title} | DreamCo</title><link rel="canonical" href="{BASE}/{relative}"><link rel="stylesheet" href="styles.css"></head>
-<body><div id="nav-placeholder"></div><script src="nav.js"></script><main><h1>{title}</h1>
+<body><header><nav aria-label="Public documentation"><a href="index.html">Home</a> · <a href="buddy.html">Open Buddy</a> · <a href="public-documentation.html">Documentation</a></nav></header><script src="repository-actions.js" data-repository-actions="true" defer></script><main><h1>{title}</h1>
 <p>{SCOPE} Full document paths, source excerpts, checklists and per-file evidence are not included in this public artifact.
 Use the authorized checkout for the full audit.</p>{detail}<p><a href="public-documentation.html">Browse public documentation</a></p>
 <p><a href="data/public-documentation-discovery.json">Public machine-readable catalog</a></p></main></body></html>

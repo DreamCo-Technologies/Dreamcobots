@@ -38,6 +38,8 @@ class PublicPagesStagingTests(unittest.TestCase):
                 content = (target / name).read_text()
                 self.assertIn("authorized checkout", content)
                 self.assertNotIn("data-doc=", content)
+                self.assertIn('src="repository-actions.js"', content)
+                self.assertIn('href="public-documentation.html"', content)
             data = json.loads(
                 (target / "data/markdown-requirements-audit.json").read_text()
             )
