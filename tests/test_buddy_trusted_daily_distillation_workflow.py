@@ -1,5 +1,5 @@
-from pathlib import Path
 import unittest
+from pathlib import Path
 
 
 class BuddyTrustedDailyDistillationWorkflowTests(unittest.TestCase):
@@ -51,6 +51,9 @@ class BuddyTrustedDailyDistillationWorkflowTests(unittest.TestCase):
         )[0]
         self.assertIn("steps.training_plan.outcome == 'success'", readiness)
         self.assertIn("steps.distillation_rollup.outcome == 'success'", readiness)
+
+    def test_portfolio_scan_budget_covers_observed_2000_open_issue_records(self):
+        self.assertIn("--max-pages 50 --workflow-days 30", self.workflow)
 
     def test_distillation_signing_key_remains_required_without_fallback(self):
         self.assertIn("BUDDY_DISTILLATION_EVIDENCE_HMAC_KEY", self.workflow)
