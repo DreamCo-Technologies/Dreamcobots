@@ -60,12 +60,12 @@
     ".jsonl": 20,
     ".log": 13,
     ".md": 2026,
-    ".mjs": 87,
+    ".mjs": 88,
     ".nix": 1,
     ".npz": 2,
     ".png": 7,
     ".ps1": 1,
-    ".py": 2193,
+    ".py": 2194,
     ".selfplay": 1,
     ".sh": 10,
     ".sql": 18,
@@ -96,7 +96,7 @@
     "reference_asset": 153,
     "server_source": 49,
     "shared_contract": 44,
-    "test": 1030,
+    "test": 1032,
     "web_asset": 194,
     "web_page": 249,
     "workflow": 330
@@ -33133,6 +33133,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 1103,
+      "kind": "test",
+      "path": "tests/apply-sql-migrations.test.mjs",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 5274,
       "kind": "test",
       "path": "tests/approval-notifications.test.ts",
@@ -38482,6 +38488,12 @@
       "bytes": 7312,
       "kind": "test",
       "path": "tests/test_run_prospectus.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 2267,
+      "kind": "test",
+      "path": "tests/test_run_sst2_pin.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -48119,7 +48131,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "8375b226c4070396ab925dec",
+  "scan_id": "beee166ba7a1614b1a292980",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -48751,13 +48763,13 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 9,
-    "files_scanned": 7458,
+    "files_scanned": 7460,
     "literal_api_routes": 303,
     "locally_testable_suites": 25,
     "platform_modules": 32,
     "provider_adapters": 17,
     "shared_route_contracts": 22,
-    "test_files": 1030,
+    "test_files": 1032,
     "test_suites": 27,
     "web_pages": 249,
     "workflows": 330

@@ -35015,6 +35015,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/apply-sql-migrations.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/approval-notifications.test.ts",
       "protected": false
     },
@@ -40362,6 +40368,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_run_prospectus.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_run_sst2_pin.py",
       "protected": false
     },
     {
@@ -48527,7 +48539,7 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 7995,
+    "files": 7997,
     "pages": 249,
     "protected_paths": 4
   }
