@@ -1,4 +1,4 @@
-import type { Express, Request, Response } from "express";
+import express, { type Express, type Request, type Response } from "express";
 import type { Server } from "http";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -33,6 +33,8 @@ import { registerAudioRoutes } from "./provider_integrations/audio";
 import { registerImageRoutes } from "./provider_integrations/image";
 import { getAuthenticatedOAuthIdentity, isSameOriginRequest, registerOAuthLoginRoutes } from "./oauth-login";
 import { registerGmailOAuthRoutes } from "./gmail-oauth";
+import { validateVisionImageBase64 } from "./vision-image-validation";
+import { authorizeCheckoutRequest, createAuthorizedCheckout, resolveCheckoutAvailability } from "./stripe-checkout-policy";
 import { getPersonaStudioProfile, getPersonaStudioSystemPrompt, savePersonaStudioProfile } from "./persona-studio";
 import {
   connectionPlanRequestSchema,
@@ -1805,26 +1807,52 @@ export async function registerRoutes(
     }
   });
 
-  // ===== REVOLUTIONARY: IMAGE / VISION ANALYSIS =====
-  app.post("/api/buddy/analyze-image", async (req, res) => {
-    const { imageUrl, base64Image, mimeType = "image/jpeg", prompt = "Analyze this image in complete detail." } = req.body ?? {};
-    if (!imageUrl && !base64Image) return res.status(400).json({ error: "imageUrl or base64Image required" });
-    try {
-      const imageSource = base64Image
-        ? { type: "image_url" as const, image_url: { url: `data:${mimeType};base64,${base64Image}` } }
-        : { type: "image_url" as const, image_url: { url: imageUrl as string } };
+  // ===== AUTHENTICATED, BOUNDED IMAGE / VISION ANALYSIS =====
+  app.post("/api/buddy/analyze-image", rateLimit({
+    windowMs: 60_000,
+    limit: 8,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: { error: "Too many image-analysis requests. Wait before trying again." },
+  }), (req, res, next) => {
+    if (!isSameOriginRequest(req)) return res.status(403).json({ error: "Same-origin request required." });
+    if (!getAuthenticatedOAuthIdentity(req)) return res.status(401).json({ error: "Authentication required." });
+    next();
+  }, express.json({ limit: "9mb" }), async (req, res) => {
+    const body = req.body && typeof req.body === "object" ? req.body : {};
+    if ("imageUrl" in body) return res.status(400).json({ error: "Remote image URLs are not accepted. Upload image bytes as Base64 instead." });
+    const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "Describe the supplied image.";
+    if (!prompt || prompt.length > 1200) return res.status(400).json({ error: "Prompt must contain 1–1200 characters." });
 
+    let image: ReturnType<typeof validateVisionImageBase64>;
+    try {
+      image = validateVisionImageBase64(body.base64Image, body.mimeType ?? "image/jpeg");
+    } catch (error) {
+      return res.status(400).json({ error: error instanceof Error ? error.message : "Invalid image upload." });
+    }
+
+    try {
+      const imageSource = {
+        type: "image_url" as const,
+        image_url: { url: `data:${image.mimeType};base64,${image.bytes.toString("base64")}` },
+      };
       const result = await openai.chat.completions.create({
-        model: CHEAP_MODEL, // gpt-4o-mini supports vision — 33× cheaper than gpt-4o
+        model: CHEAP_MODEL,
         messages: [
-          { role: "system", content: "You are Buddy Bot's vision engine. For UI screenshots: generate pixel-accurate React+Tailwind code. For ERDs/diagrams: generate Drizzle schema or TypeScript types. For code screenshots: extract code, find bugs, rewrite with fixes. For whiteboards: produce full system design docs. Be concise and production-ready." },
-          { role: "user", content: [{ type: "text", text: prompt as string }, imageSource] },
+          { role: "system", content: "You are Buddy Bot's vision engine. Describe only what is visible, distinguish observations from hypotheses, and state uncertainty. For UI screenshots: suggest implementation code. For ERDs/diagrams: explain structure and possible schema. For code screenshots: extract visible code and flag uncertain characters. Never claim measurements or safety conditions are verified when they are not." },
+          { role: "user", content: [{ type: "text", text: prompt }, imageSource] },
         ],
         max_tokens: 1500,
       });
-      res.json({ analysis: result.choices[0]?.message?.content ?? "", analyzedAt: new Date().toISOString() });
-    } catch (e: any) {
-      res.status(500).json({ error: e.message });
+      res.json({
+        analysis: result.choices[0]?.message?.content ?? "",
+        analyzedAt: new Date().toISOString(),
+        sourceSha256: createHash("sha256").update(image.bytes).digest("hex"),
+        image: { mimeType: image.mimeType, width: image.width, height: image.height },
+        retention: "not_stored_by_image_analysis_route",
+      });
+    } catch {
+      res.status(502).json({ error: "Image analysis provider is temporarily unavailable." });
     }
   });
 
@@ -4282,28 +4310,58 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/stripe/checkout", async (req, res) => {
-    try {
-      const { priceId, successUrl, cancelUrl } = req.body;
-      if (!priceId) {
-        return res.status(400).json({ error: "priceId is required" });
-      }
+  // Cached so that this public status route cannot be used to flood the Stripe API.
+  let checkoutAvailability: { expiresAt: number; value: ReturnType<typeof resolveCheckoutAvailability> } | null = null;
+  app.get("/api/stripe/checkout-availability", async (req, res) => {
+    if (!checkoutAvailability || checkoutAvailability.expiresAt <= Date.now()) {
+      const value = resolveCheckoutAvailability({
+        configuredPublicUrl: process.env.PUBLIC_APP_URL,
+        nodeEnv: process.env.NODE_ENV,
+        developmentFallbackOrigin: `${req.protocol}://${req.get("host")}`,
+        configuredPriceIds: process.env.BUDDY_STRIPE_CHECKOUT_PRICE_IDS,
+      }, async (priceId) => (await getUncachableStripeClient()).prices.retrieve(priceId, { expand: ["product"] }));
+      checkoutAvailability = { expiresAt: Date.now() + 5 * 60_000, value };
+    }
+    res.set("Cache-Control", "no-store").json(await checkoutAvailability.value);
+  });
 
-      const stripe = await getUncachableStripeClient();
-      const baseUrl = `${req.protocol}://${req.get("host")}`;
-
-      const session = await stripe.checkout.sessions.create({
-        payment_method_types: ["card"],
-        line_items: [{ price: priceId, quantity: 1 }],
-        mode: "subscription",
-        success_url: successUrl ?? `${baseUrl}/pricing?success=true&session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: cancelUrl ?? `${baseUrl}/pricing?canceled=true`,
+  const stripeCheckoutRateLimit = rateLimit({
+    windowMs: 60_000,
+    limit: 5,
+    standardHeaders: true,
+    legacyHeaders: false,
+  });
+  app.post("/api/stripe/checkout", stripeCheckoutRateLimit, async (req, res) => {
+    const identity = getAuthenticatedOAuthIdentity(req);
+    const decision = authorizeCheckoutRequest({
+      body: req.body,
+      ownerId: identity?.ownerId,
+      sameOrigin: isSameOriginRequest(req),
+      requestOrigin: req.get("origin"),
+      configuredPublicUrl: process.env.PUBLIC_APP_URL,
+      nodeEnv: process.env.NODE_ENV,
+      developmentFallbackOrigin: `${req.protocol}://${req.get("host")}`,
+      configuredPriceIds: process.env.BUDDY_STRIPE_CHECKOUT_PRICE_IDS,
+    });
+    if (!decision.ok) {
+      return res.status(decision.status).json({
+        error: decision.status === 401 ? "Sign in before starting checkout."
+          : decision.status === 503 ? "Checkout is not configured."
+          : "Checkout request rejected.",
+        code: decision.code,
       });
-
-      res.json({ url: session.url });
-    } catch (error: any) {
-      console.error("Checkout error:", error.message);
-      res.status(500).json({ error: "Failed to create checkout session" });
+    }
+    try {
+      const stripe = await getUncachableStripeClient();
+      const result = await createAuthorizedCheckout(decision, {
+        retrievePrice: (priceId) => stripe.prices.retrieve(priceId, { expand: ["product"] }),
+        retrieveProduct: (productId) => stripe.products.retrieve(productId),
+        createSession: (input) => stripe.checkout.sessions.create(input),
+      });
+      if (!result) return res.status(400).json({ error: "The selected price is not an active published DreamCo subscription tier." });
+      return res.json(result);
+    } catch {
+      return res.status(502).json({ error: "Checkout could not be prepared." });
     }
   });
 

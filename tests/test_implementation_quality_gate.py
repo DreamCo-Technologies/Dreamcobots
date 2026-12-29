@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from tools.implementation_quality_gate import run, scan_file, changed_files, is_generated, QualityGateError
+from tools.implementation_quality_gate import run, scan_file, changed_files, is_generated, load_allowlist
 
 class QualityGateTests(unittest.TestCase):
     def test_finds_explicit_placeholder_and_not_implemented(self):
@@ -125,6 +125,13 @@ class QualityGateTests(unittest.TestCase):
             source.write_text("import abc\nclass Adapter:\n    @abc.abstractmethod\n    def execute(self):\n        pass\n", encoding="utf-8")
             findings = scan_file(root, "buddy/adapter.py", [])
             self.assertFalse(any(item["code"] == "pass_only_function" for item in findings))
+
+    def test_reviewed_exceptions_match_a_real_finding(self):
+        root = Path(__file__).resolve().parents[1]
+        for entry in load_allowlist(root):
+            with self.subTest(entry=entry["pattern"], line=entry.get("line")):
+                lines = {item["line"] for item in scan_file(root, entry["pattern"], [])}
+                self.assertIn(int(entry["line"]), lines)
 
     def test_high_findings_fail_gate(self):
         with tempfile.TemporaryDirectory() as tmp:

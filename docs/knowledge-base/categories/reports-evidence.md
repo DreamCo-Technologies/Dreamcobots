@@ -67,7 +67,7 @@ Generated reports, audit findings, evidence records, status summaries, and decis
 - [`reports/MASTER_ROADMAP_CROSSWALK.md`](../../../reports/MASTER_ROADMAP_CROSSWALK.md) — `plan-or-roadmap`; lifecycle intent: `report`; 15430 bytes
 - [`reports/OS_OBSERVABILITY.md`](../../../reports/OS_OBSERVABILITY.md) — `reference-document`; lifecycle intent: `report`; 1212 bytes
 - [`reports/P0_PLAN_GAP_QUEUE.md`](../../../reports/P0_PLAN_GAP_QUEUE.md) — `plan-or-roadmap`; lifecycle intent: `report`; 19763 bytes
-- [`reports/PAGES_FEATURE_AUDIT.md`](../../../reports/PAGES_FEATURE_AUDIT.md) — `report-or-audit`; lifecycle intent: `report`; 2585 bytes
+- [`reports/PAGES_FEATURE_AUDIT.md`](../../../reports/PAGES_FEATURE_AUDIT.md) — `report-or-audit`; lifecycle intent: `report`; 2612 bytes
 - [`reports/PLAN_SHELF.md`](../../../reports/PLAN_SHELF.md) — `plan-or-roadmap`; lifecycle intent: `report`; 1072 bytes
 - [`reports/PRODUCTION_CERT_GATE.md`](../../../reports/PRODUCTION_CERT_GATE.md) — `reference-document`; lifecycle intent: `report`; 4438 bytes
 - [`reports/PRODUCTION_EVIDENCE_LEDGER.md`](../../../reports/PRODUCTION_EVIDENCE_LEDGER.md) — `report-or-audit`; lifecycle intent: `report`; 4502 bytes

@@ -1,7 +1,6 @@
 /* Page truth labels. Loaded by nav.js on every page. Reads data/pages-feature-audit.json
- * (tools/audit_pages_features.py) and marks this page's non-working features as "stub"
- * instead of implying they work: dead controls get a stub chip, server-only (/api) features
- * and missing data are listed in a small notice. Never blocks or changes page behaviour. */
+ * (tools/audit_pages_features.py). Dead controls are marked as stubs; server-backed API
+ * routes are described as server-dependent, not as verified deployments. Never blocks or changes page behaviour. */
 (function () {
   'use strict';
   try {
@@ -31,7 +30,10 @@
             }
             notes.push('Control “' + (i.label || i.target) + '” is a stub (not wired to code).');
           } else if (i.status === 'server-only') {
-            notes.push('Feature using ' + i.target + ' needs the DreamCo server; it cannot work on static GitHub Pages (stub here).');
+            const backendImplemented = i.backend_route === 'implemented';
+            notes.push(backendImplemented
+              ? 'Feature using ' + i.target + ' has a matching server route in repository source; deployment, database migrations, secrets, and provider configuration are not verified. Static GitHub Pages alone cannot serve it.'
+              : 'Feature using ' + i.target + ' has no matching server route in repository source and is unavailable on static GitHub Pages.');
           } else if (i.status === 'missing') {
             notes.push(i.kind + ' ' + i.target + ' is missing, so the feature that uses it does not work.');
           } else if (i.status === 'stub-text') {
@@ -41,7 +43,7 @@
         const box = document.createElement('aside');
         box.className = 'pt-notice';
         box.setAttribute('role', 'note');
-        box.innerHTML = '<strong>Page truth: ' + row.verdict + '.</strong> Some features on this page are stubs:<ul>' +
+        box.innerHTML = '<strong>Page truth: ' + row.verdict + '.</strong> Server-dependent or stub features:<ul>' +
           Array.from(new Set(notes)).slice(0, 8).map((n) => '<li>' + n.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])) + '</li>').join('') +
           '</ul><a href="' + new URL('files.html#f=' + encodeURIComponent('website/' + page), base).href + '">file prospectus</a> · source: data/pages-feature-audit.json';
         const main = document.querySelector('main') || document.body;

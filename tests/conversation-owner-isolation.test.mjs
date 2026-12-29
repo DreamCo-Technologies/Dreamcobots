@@ -99,8 +99,17 @@ test("public conversation API responses omit internal owner identifiers", () => 
 });
 
 test("global JSON parsing is bypassed for voice uploads until route-level OAuth", () => {
-  assert.match(serverIndex, /if \(\/\^\\\/api\\\/conversations\\\/\\d\+\\\/voice\$\/\.test\(req\.path\)\) return next\(\)/);
+  assert.match(serverIndex, /if \(\/\^\\\/api\\\/conversations\\\/\\d\+\\\/voice\$\/\.test\(req\.path\) \|\| req\.path === "\/api\/buddy\/analyze-image"\) return next\(\);\s+return standardJsonBodyParser/);
   assert.match(audioRoutes, /app\.post\("\/api\/conversations\/:id\/voice", voiceRateLimit, requireConversationOwner, audioBodyParser/);
+});
+
+test("the image route checks origin and OAuth before its own bounded parser", () => {
+  const start = routes.indexOf('app.post("/api/buddy/analyze-image"');
+  const parser = routes.indexOf('express.json({ limit: "9mb" })', start);
+  assert.ok(start >= 0 && parser > start);
+  const guards = routes.slice(start, parser);
+  assert.match(guards, /if \(!isSameOriginRequest\(req\)\) return res\.status\(403\)/);
+  assert.match(guards, /if \(!getAuthenticatedOAuthIdentity\(req\)\) return res\.status\(401\)/);
 });
 
 test("cookie-authenticated conversation mutations enforce same-origin requests", () => {

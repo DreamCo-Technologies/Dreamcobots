@@ -15,28 +15,6 @@ declare module "http" {
   }
 }
 
-async function initStripe() {
-  if (!process.env.STRIPE_SECRET_KEY && !process.env.STRIPE_LIVE_SECRET_KEY) {
-    console.warn('Stripe secrets are not configured; billing routes will remain unavailable.');
-    return;
-  }
-
-  try {
-    const [{ getUncachableStripeClient }, { seedStripeProducts }] = await Promise.all([
-      import('./stripeClient'),
-      import('./seed-stripe-products'),
-    ]);
-    await getUncachableStripeClient();
-    console.log('Stripe client configured.');
-
-    seedStripeProducts()
-      .then(() => console.log('Stripe products ready'))
-      .catch((err: any) => console.warn('Stripe product seeding skipped:', err.message));
-  } catch (error) {
-    console.error('Failed to initialize Stripe:', error);
-  }
-}
-
 app.get('/api/health', (_req, res) => {
   const stripeConfigured = Boolean(process.env.STRIPE_SECRET_KEY || process.env.STRIPE_LIVE_SECRET_KEY);
   const stripeWebhookConfigured = Boolean(process.env.STRIPE_WEBHOOK_SECRET);
@@ -100,11 +78,16 @@ const standardJsonBodyParser = express.json({
 // The voice endpoint owns its parser and authentication middleware. Skip the
 // global 100 KB JSON parser so OAuth is checked before its bounded 50 MB parser.
 app.use((req, res, next) => {
-  if (/^\/api\/conversations\/\d+\/voice$/.test(req.path)) return next();
+  // These routes install bounded parsers only after their own auth middleware.
+  if (/^\/api\/conversations\/\d+\/voice$/.test(req.path) || req.path === "/api/buddy/analyze-image") return next();
   return standardJsonBodyParser(req, res, next);
 });
 
-app.use(express.urlencoded({ extended: false }));
+const standardUrlEncodedBodyParser = express.urlencoded({ extended: false });
+app.use((req, res, next) => {
+  if (req.path === "/api/buddy/analyze-image") return next();
+  return standardUrlEncodedBodyParser(req, res, next);
+});
 app.use(observeRequests());
 app.use(attachRequestIdToErrors());
 
@@ -135,7 +118,7 @@ export function log(message: string, source = "express") {
 }
 
 (async () => {
-  await initStripe();
+  // Billing clients are initialized by authorized routes on demand. Startup never provisions products.
 
   try {
     const { registerRoutes } = await import("./routes");

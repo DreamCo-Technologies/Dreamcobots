@@ -135,6 +135,22 @@ class TrainingJobEvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(TrainingExecutionError, "not ready for explicit run"):
             validate_job(job, "compute-1")
 
+    def test_training_data_object_cannot_contain_test_rows(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            objects = root / "objects"
+            objects.mkdir()
+            training_rows = [
+                {"masterbot_id": 1, "split": "train", "text": "training example"},
+                {"masterbot_id": 1, "split": "validation", "text": "validation example"},
+                {"masterbot_id": 1, "split": "test", "text": "must not be in training object"},
+            ]
+            source = objects / "dataset.jsonl"
+            source.write_text("".join(json.dumps(row) + "\n" for row in training_rows), encoding="utf-8")
+            with self.assertRaisesRegex(TrainingExecutionError, "train/validation only"):
+                from buddy.datasets.transformers_runner import _load_rows
+                _load_rows(source)
+
 
 if __name__=="__main__":
     unittest.main()

@@ -16,9 +16,40 @@ from divisions.media_studio.consent_vault import (
     digest,
     validate,
 )
-from divisions.media_studio.formats import format_checker
+from divisions.media_studio.formats import format_checker, parse_datetime
 from divisions.media_studio.hollywood_engine import FORMATS, BuddyHollywoodEngine
 from divisions.media_studio.portal import create_app
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "2026-01-01T00:00:00Z",
+        "2026-01-01t00:00:00z",
+        "2026-01-01T00:00:00.5+05:30",
+        "2026-01-01T00:00:00-23:59",
+    ],
+)
+def test_consent_dates_that_validate_can_also_be_read(value):
+    assert format_checker().conforms(value, "date-time")
+    assert parse_datetime(value).utcoffset() is not None
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "2026-01-01T00:00:00",
+        "2026-01-01",
+        "2026-01-01T00:00:00+05:99",
+        "2026-01-01T00:00:00+24:00",
+        "2026-02-30T00:00:00Z",
+        "\u0662\u0660\u0662\u0666-01-01T00:00:00Z",
+    ],
+)
+def test_ambiguous_or_impossible_consent_dates_are_rejected(value):
+    assert not format_checker().conforms(value, "date-time")
+    with pytest.raises(ValueError):
+        parse_datetime(value)
 
 
 def test_catalog():

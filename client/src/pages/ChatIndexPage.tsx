@@ -22,6 +22,8 @@ import {
   CreditCard, Crown, Rocket, Loader2, Unlock,
 } from "lucide-react";
 import { useSubscriptionTier, isBotUnlocked } from "@/hooks/use-subscription";
+import { canPurchase } from "@shared/checkout-availability";
+import { useCheckoutAvailability } from "@/hooks/use-checkout-availability";
 
 type ChatMode = "plan" | "build" | "execute" | "teach";
 
@@ -204,6 +206,8 @@ function PricingPlansTab() {
     },
   });
 
+  const { data: checkoutAvailability } = useCheckoutAvailability();
+
   const checkoutMutation = useMutation({
     mutationFn: async (priceId: string) => {
       const res = await apiRequest("POST", "/api/stripe/checkout", { priceId });
@@ -330,7 +334,11 @@ function PricingPlansTab() {
                 ))}
               </ul>
 
-              <Button
+              {!isFree && !canPurchase(checkoutAvailability, activePrice?.id) ? (
+                <p className="text-center text-sm text-muted-foreground" data-testid={`text-unavailable-${tierKey}`}>
+                  Not available to buy yet
+                </p>
+              ) : <Button
                 className={cn("w-full rounded-xl font-semibold", meta.highlight ? "bg-gradient-to-r from-primary to-accent text-primary-foreground" : "")}
                 variant={meta.highlight ? "default" : "outline"}
                 disabled={isFree || checkoutMutation.isPending}
@@ -353,7 +361,7 @@ function PricingPlansTab() {
                 ) : (
                   <><CreditCard className="h-4 w-4 mr-2" />Subscribe</>
                 )}
-              </Button>
+              </Button>}
             </div>
           );
         })}
@@ -381,14 +389,11 @@ function BuyBotsModal({ open, onClose }: { open: boolean; onClose: () => void })
     },
   });
 
+  const { data: checkoutAvailability } = useCheckoutAvailability();
+
   const checkoutMutation = useMutation({
     mutationFn: async (priceId: string) => {
-      const baseUrl = window.location.origin;
-      const res = await apiRequest("POST", "/api/stripe/checkout", {
-        priceId,
-        successUrl: `${baseUrl}/?checkout=success`,
-        cancelUrl: `${baseUrl}/?checkout=canceled`,
-      });
+      const res = await apiRequest("POST", "/api/stripe/checkout", { priceId });
       return res.json();
     },
     onSuccess: (data) => {
@@ -567,7 +572,11 @@ function BuyBotsModal({ open, onClose }: { open: boolean; onClose: () => void })
                           )}
                           <div className="flex items-center justify-between">
                             <span className="text-sm font-bold text-primary capitalize">{isFree ? "Free" : tierKey + " tier"}</span>
-                            <Button
+                            {!unlocked && !productsLoading && !canPurchase(checkoutAvailability, priceId) ? (
+                              <span className="text-xs text-muted-foreground" data-testid={`text-unavailable-bot-${bot.id}`}>
+                                Not available to buy yet
+                              </span>
+                            ) : <Button
                               size="sm"
                               variant={unlocked ? "outline" : "default"}
                               className={cn(
@@ -600,7 +609,7 @@ function BuyBotsModal({ open, onClose }: { open: boolean; onClose: () => void })
                               ) : (
                                 <><CreditCard className="h-3 w-3 mr-1" />Subscribe</>
                               )}
-                            </Button>
+                            </Button>}
                           </div>
                         </div>
                       );

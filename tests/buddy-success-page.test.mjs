@@ -18,6 +18,7 @@ test('published resource inventory matches canonical evidence without promoting 
   assert.equal(program.summary.referenced_resource_hosts, resources.length);
   assert.equal(program.summary.referenced_resource_hosts, canonical.summary.referenced_resource_hosts);
   assert.equal(program.summary.source_files_scanned_for_resources, canonical.summary.source_files_scanned_for_resources);
+  assert.ok(program.summary.source_files_scanned_for_resources > 0, "the generated source-scan evidence must not be empty");
   assert.equal(program.summary.verified_live_resource_hosts, 0);
   assert.equal(new Set(resources.map(resource => resource.host)).size, resources.length);
   assert.ok(resources.length > 0);

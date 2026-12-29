@@ -1965,6 +1965,19 @@
    "blocked_reason": "no workflow_dispatch trigger; add one to run it from Buddy"
   },
   {
+   "id": "wf_dependabot_auto_merge",
+   "family": "workflow",
+   "title": "Dependabot review eligibility (manual merge only)",
+   "workflow": "dependabot-auto-merge.yml",
+   "risk_tier": "read_only",
+   "requires_owner_approval": false,
+   "triggerable": false,
+   "inputs": {},
+   "generated": true,
+   "notes": "no workflow_dispatch trigger; add one to run it from Buddy",
+   "blocked_reason": "no workflow_dispatch trigger; add one to run it from Buddy"
+  },
+  {
    "id": "wf_dependency_review",
    "family": "workflow",
    "title": "Dependency Review",
@@ -2672,6 +2685,19 @@
    "notes": "Generated from .github/workflows/dreamco-postgres-probe.yml."
   },
   {
+   "id": "wf_dreamco_pr_branch_healer",
+   "family": "workflow",
+   "title": "DreamCo PR Branch Healer",
+   "workflow": "dreamco-pr-branch-healer.yml",
+   "risk_tier": "writes_reports",
+   "requires_owner_approval": true,
+   "triggerable": false,
+   "inputs": {},
+   "generated": true,
+   "notes": "required free-text input(s) branch need an anchored pattern in the registry",
+   "blocked_reason": "required free-text input(s) branch need an anchored pattern in the registry"
+  },
+  {
    "id": "wf_dreamco_pr_review_guardian",
    "family": "workflow",
    "title": "DreamCo PR Review Guardian",
@@ -2694,6 +2720,32 @@
    "inputs": {},
    "generated": true,
    "notes": "Generated from .github/workflows/dreamco-pr-review-issue-gate.yml."
+  },
+  {
+   "id": "wf_dreamco_pr_sentinel_comment",
+   "family": "workflow",
+   "title": "DreamCo PR Sentinel Comment",
+   "workflow": "dreamco-pr-sentinel-comment.yml",
+   "risk_tier": "writes_reports",
+   "requires_owner_approval": true,
+   "triggerable": false,
+   "inputs": {},
+   "generated": true,
+   "notes": "no workflow_dispatch trigger; add one to run it from Buddy",
+   "blocked_reason": "no workflow_dispatch trigger; add one to run it from Buddy"
+  },
+  {
+   "id": "wf_dreamco_pr_sentinel",
+   "family": "workflow",
+   "title": "DreamCo PR Sentinel",
+   "workflow": "dreamco-pr-sentinel.yml",
+   "risk_tier": "read_only",
+   "requires_owner_approval": false,
+   "triggerable": false,
+   "inputs": {},
+   "generated": true,
+   "notes": "no workflow_dispatch trigger; add one to run it from Buddy",
+   "blocked_reason": "no workflow_dispatch trigger; add one to run it from Buddy"
   },
   {
    "id": "wf_dreamco_private_holdout_benchmark",

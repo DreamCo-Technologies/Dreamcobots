@@ -35,8 +35,8 @@ CI/CD, workflows, deployment, build systems, runtime, hosting, and developer ope
 - [`docs/GITHUB_ACTIONS_CONCURRENCY_POLICY.md`](../../GITHUB_ACTIONS_CONCURRENCY_POLICY.md) — `policy`; lifecycle intent: `govern`; 1992 bytes
 - [`docs/GITHUB_ACTIONS_CONSOLIDATION.md`](../../GITHUB_ACTIONS_CONSOLIDATION.md) — `reference-document`; lifecycle intent: `operate`; 3484 bytes
 - [`docs/OFFLINE_FIRST_LOCAL_RUNTIME.md`](../../OFFLINE_FIRST_LOCAL_RUNTIME.md) — `reference-document`; lifecycle intent: `operate`; 2004 bytes
-- [`docs/RUNTIME_HEALTH_AND_READINESS.md`](../../RUNTIME_HEALTH_AND_READINESS.md) — `reference-document`; lifecycle intent: `operate`; 1435 bytes
+- [`docs/RUNTIME_HEALTH_AND_READINESS.md`](../../RUNTIME_HEALTH_AND_READINESS.md) — `reference-document`; lifecycle intent: `operate`; 2154 bytes
 - [`docs/THREE_RUNTIME_TRACEABILITY_LEDGER.md`](../../THREE_RUNTIME_TRACEABILITY_LEDGER.md) — `reference-document`; lifecycle intent: `operate`; 18809 bytes
-- [`docs/UNIVERSAL_BOT_RUNTIME_CONTRACT.md`](../../UNIVERSAL_BOT_RUNTIME_CONTRACT.md) — `specification`; lifecycle intent: `operate`; 12511 bytes
+- [`docs/UNIVERSAL_BOT_RUNTIME_CONTRACT.md`](../../UNIVERSAL_BOT_RUNTIME_CONTRACT.md) — `specification`; lifecycle intent: `operate`; 12700 bytes
 - [`docs/architecture/BUDDY_FAULT_TOLERANT_DIVISION_RUNTIME.md`](../../architecture/BUDDY_FAULT_TOLERANT_DIVISION_RUNTIME.md) — `reference-document`; lifecycle intent: `operate`; 2672 bytes
 - [`docs/engineering/BUDDY_CHAT_RUNTIME_P0_FINDINGS.md`](../../engineering/BUDDY_CHAT_RUNTIME_P0_FINDINGS.md) — `reference-document`; lifecycle intent: `operate`; 7499 bytes

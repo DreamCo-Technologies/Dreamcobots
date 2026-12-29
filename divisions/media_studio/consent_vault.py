@@ -12,7 +12,7 @@ from jsonschema import Draft202012Validator
 from buddy.media.consent import ConsentRegistry, sha256_file
 from buddy.media.sellability_gate import decide
 
-from .formats import format_checker
+from .formats import format_checker, parse_datetime
 from .ledger_store import LedgerStore
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -43,7 +43,7 @@ def digest(data):
 
 
 def instant(value):
-    return datetime.fromisoformat(value)
+    return parse_datetime(value)
 
 
 def grants_for(job):

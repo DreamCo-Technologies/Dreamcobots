@@ -10,6 +10,8 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { TIER_PRICING, TIER_AUTONOMY_LIMITS, DIVISION_API_REGISTRIES, getTotalApiCount } from "@shared/api-registry";
 import { useToast } from "@/hooks/use-toast";
+import { canPurchase } from "@shared/checkout-availability";
+import { useCheckoutAvailability } from "@/hooks/use-checkout-availability";
 import {
   Check,
   ChevronDown,
@@ -94,6 +96,8 @@ export default function PricingPage() {
   const { data: productsData } = useQuery<{ products: StripeProduct[] }>({
     queryKey: ["/api/stripe/products"],
   });
+
+  const { data: checkoutAvailability } = useCheckoutAvailability();
 
   const checkoutMutation = useMutation({
     mutationFn: async (priceId: string) => {
@@ -204,14 +208,17 @@ export default function PricingPage() {
     return stripeProducts.find(p => getTierFromProduct(p) === tier);
   };
 
-  const handleSubscribe = (tier: string) => {
+  const getPurchasablePriceId = (tier: string): string | null => {
     const product = getProductForTier(tier);
-    if (!product) return;
+    if (!product) return null;
 
     const price = annual ? getYearlyPrice(product) : getMonthlyPrice(product);
-    if (!price || price.amount === 0) return;
+    return price && price.amount > 0 && canPurchase(checkoutAvailability, price.id) ? price.id : null;
+  };
 
-    checkoutMutation.mutate(price.id);
+  const handleSubscribe = (tier: string) => {
+    const priceId = getPurchasablePriceId(tier);
+    if (priceId) checkoutMutation.mutate(priceId);
   };
 
   return (
@@ -472,6 +479,10 @@ export default function PricingPage() {
                         )}
                         Manage Plan
                       </Button>
+                    ) : !isFree && !getPurchasablePriceId(tier) ? (
+                      <p className="text-center text-sm text-muted-foreground" data-testid={`text-unavailable-${tier}`}>
+                        Not available to buy yet
+                      </p>
                     ) : (
                       <Button
                         className={cn(
