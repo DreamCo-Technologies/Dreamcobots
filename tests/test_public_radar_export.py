@@ -333,7 +333,7 @@ class PublicRadarExportTests(unittest.TestCase):
         self,
     ):
         with self.assertRaisesRegex(ValueError, "Sensitive value pattern"):
-            check_no_sensitive_values({"public_name": "key sk-12345678901234567890"})
+            check_no_sensitive_values({"public_name": "key sk-" + "1234567890" * 2})
         with self.assertRaisesRegex(ValueError, "Sensitive value pattern"):
             check_no_sensitive_values({"contact": "person@example.com"})
         check_no_sensitive_values({"repository": "dreamco-task-automation-engine"})

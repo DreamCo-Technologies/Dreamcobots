@@ -43,6 +43,11 @@ class RepositoryDependencyAuditTest(unittest.TestCase):
         self.assertIn("requirements-buddy-os.txt", manifests)
         self.assertTrue({"fastapi", "pydantic", "uvicorn", "httpx"}.issubset(roots))
 
+    def test_media_studio_dependencies_are_declared(self) -> None:
+        roots, manifests = declared_python_roots()
+        self.assertIn("divisions/media_studio/requirements-local.txt", manifests)
+        self.assertTrue({"lxml", "onnx", "onnxruntime", "psycopg"}.issubset(roots))
+
 
 if __name__ == "__main__":
     unittest.main()
