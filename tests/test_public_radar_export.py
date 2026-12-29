@@ -380,9 +380,6 @@ class PublicRadarExportTests(unittest.TestCase):
         self.assertNotIn("pages: write", workflow)
         self.assertNotIn("contents: write", workflow)
 
-    @unittest.skipUnless(
-        shutil.which("bash") and shutil.which("jq"), "requires Linux CI shell tools"
-    )
     def test_live_workflow_fetch_is_atomic_and_failure_remains_failure(self):
         output = self.root / "runner/public-radar-workflow-runs.json"
         result = self._run_live_fetch(
@@ -408,9 +405,6 @@ class PublicRadarExportTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(json.loads(output.read_text()), {"workflow_runs": []})
 
-    @unittest.skipUnless(
-        shutil.which("bash") and shutil.which("jq"), "requires Linux CI shell tools"
-    )
     def test_live_issue_fetch_never_exports_partial_counts(self):
         output = self.root / "runner/public-radar-issue-counts.json"
         result = self._run_live_fetch(
@@ -438,6 +432,12 @@ class PublicRadarExportTests(unittest.TestCase):
         self.assertEqual(issue_summary(output)["open_production_readiness_issues"], 2)
 
     def _run_live_fetch(self, name, synthetic_gh, output):
+        self.assertIsNotNone(
+            shutil.which("bash"), "CI requires bash for the actual shell test"
+        )
+        self.assertIsNotNone(
+            shutil.which("jq"), "CI requires jq for the actual shell test"
+        )
         # Simulate only the external command outcomes; run the exact workflow shell.
         # These are local test fixtures, never live telemetry.
         path = (
