@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import subprocess
 import tempfile
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
@@ -156,7 +158,13 @@ class LocalSandboxReceiptProducerTests(unittest.TestCase):
 
     def test_real_loopback_receipt_remains_sandbox_only(self):
         ledger_before = self.ledger.read_bytes()
-        row = write_local_sandbox_receipt(self.root)
+        # Exercise all six real requests, including an ephemeral session token.
+        # No request paths, host, credentials, or response data may be logged.
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with redirect_stdout(stdout), redirect_stderr(stderr):
+            row = write_local_sandbox_receipt(self.root)
+        self.assertEqual(stdout.getvalue(), "")
+        self.assertEqual(stderr.getvalue(), "")
         raw = (self.root / row["evidence_reference"]).read_bytes()
         receipt = json.loads(raw)
         self.assertEqual(receipt["http_status"], 200)

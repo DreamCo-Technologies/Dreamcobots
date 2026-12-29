@@ -91,8 +91,9 @@ class TaskStoreTests(unittest.TestCase):
             _SYNTHETIC_PEM_MARKER,
         ]
         for index, secret in enumerate(secrets):
-            with self.subTest(index=index), self.assertRaisesRegex(
-                ValueError, "credential-like value"
+            with (
+                self.subTest(index=index),
+                self.assertRaisesRegex(ValueError, "credential-like value"),
             ):
                 self.store.put(
                     "subject-alice",

@@ -200,6 +200,8 @@ def _probe_local_bridge_health() -> tuple[int, int]:
     else:
         from buddy_local_bridge import BridgeState, BuddyLocalHandler
 
+    suppressed_request_logs = 0
+
     class SandboxHealthHandler(BuddyLocalHandler):
         # The normal bridge also serves static files and approved action routes.
         # This ephemeral probe exposes ONLY its genuine read-only health handler.
@@ -216,8 +218,10 @@ def _probe_local_bridge_health() -> tuple[int, int]:
             self._json(HTTPStatus.METHOD_NOT_ALLOWED, {"ok": False})
 
         def log_message(self, _format: str, *_args: object) -> None:
-            # Never write request headers, bodies or session data to evidence/logs.
-            pass
+            # Count suppressed messages without retaining or formatting request data.
+            # The cap prevents even a burst of local traffic growing diagnostic state.
+            nonlocal suppressed_request_logs
+            suppressed_request_logs = min(suppressed_request_logs + 1, 255)
 
     session_token = secrets.token_urlsafe(32)
     with ThreadingHTTPServer(("127.0.0.1", 0), SandboxHealthHandler) as server:
@@ -262,7 +266,8 @@ def _probe_local_bridge_health() -> tuple[int, int]:
                 {"Authorization": f"Bearer {session_token}"}
             )
             if (
-                get_other != HTTPStatus.NOT_FOUND
+                suppressed_request_logs < 6
+                or get_other != HTTPStatus.NOT_FOUND
                 or head_other != HTTPStatus.METHOD_NOT_ALLOWED
                 or post_other != HTTPStatus.METHOD_NOT_ALLOWED
                 or unauthorized != HTTPStatus.UNAUTHORIZED
