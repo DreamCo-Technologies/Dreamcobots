@@ -155,4 +155,4 @@ class LocalSentenceTransformerEmbedder:
             [text], convert_to_numpy=True, normalize_embeddings=True,
             show_progress_bar=False,
         )[0]
-        return vector.tolist()
+        return [float(value) for value in vector]

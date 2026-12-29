@@ -41,7 +41,7 @@ async function main() {
       }
 
       const requiredExtension = contents.match(
-        /^--\\s*dreamco:requires-extension\\s+([a-z0-9_]+)\\s*$/im,
+        /^--\s*dreamco:requires-extension\s+([a-z0-9_]+)\s*$/im,
       )?.[1];
       if (requiredExtension) {
         const availability = await client.query(

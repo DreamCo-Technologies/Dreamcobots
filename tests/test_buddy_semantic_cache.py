@@ -166,10 +166,15 @@ class SemanticCacheTests(unittest.TestCase):
 
     def test_semantic_reuse_requires_embedding_revision(self):
         s=make_scope(embedding_model_id="none",embedding_model_revision="none")
-        self.assertFalse(self.cache.store(s,"reset account password help steps","answer",2,2,
-                                          semantic_allowed=True,data_classification="public"))
-        result=self.cache.lookup(s,"reset account password help steps",semantic_allowed=True,
+        # Exact repeats never depend on embeddings, so they may still be cached.
+        self.assertTrue(self.cache.store(s,"reset account password help steps","answer",2,2,
+                                         semantic_allowed=True,data_classification="public"))
+        exact=self.cache.lookup(s,"reset account password help steps",semantic_allowed=True,
+                                data_classification="public")
+        self.assertEqual(exact.layer,"L1_EXACT")
+        result=self.cache.lookup(s,"how do I reset my account password",semantic_allowed=True,
                                  data_classification="public")
+        self.assertFalse(result.hit)
         self.assertEqual(result.layer,"BYPASS_EMBEDDING_VERSION_UNKNOWN")
 
     def test_semantic_embedder_must_match_declared_revision(self):

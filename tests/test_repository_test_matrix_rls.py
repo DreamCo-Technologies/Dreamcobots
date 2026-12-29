@@ -1,5 +1,6 @@
 """Repository Test Matrix provisions the non-bypass role before PostgreSQL RLS tests."""
 from pathlib import Path
+import re
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,7 +28,7 @@ class RepositoryTestMatrixRlsTests(unittest.TestCase):
 
     def test_owner_isolation_migrations_use_pgvector_capable_postgres(self):
         text = WORKFLOW.read_text(encoding="utf-8")
-        job = text.split("  conversation-owner-isolation:\\n", 1)[1]
+        job = text.split("  conversation-owner-isolation:\n", 1)[1]
         self.assertIn("image: pgvector/pgvector:pg16", job)
         self.assertTrue((ROOT / "migrations/20261226_buddy_semantic_cache_pgvector.sql").is_file())
 
@@ -36,6 +37,10 @@ class RepositoryTestMatrixRlsTests(unittest.TestCase):
         migration = (ROOT / "migrations/20261226_buddy_semantic_cache_pgvector.sql").read_text(encoding="utf-8")
         self.assertIn("-- dreamco:requires-extension vector", migration)
         self.assertIn("pg_available_extensions", runner)
+        # The marker pattern must really match, or the migration is never skipped.
+        pattern = re.search(r"/(\^--.*)/im", runner).group(1)
+        marker = re.search(pattern, migration, re.IGNORECASE | re.MULTILINE)
+        self.assertEqual(marker.group(1), "vector")
         self.assertIn("Skipped optional SQL migration", runner)
         self.assertIn("VECTOR(384) NOT NULL", migration)
 

@@ -16,9 +16,10 @@ def is_actor_scoped_policy(expression) -> bool:
     if not isinstance(expression,str):
         return False
     normalized=re.sub(r"[\s()]+","",expression.lower()).replace("::text","")
-    expected=("tenant_id=current_setting('buddy.tenant_id',true)"
-              "andprincipal_id=current_setting('buddy.principal_id',true)"
-              "anddivision_id=current_setting('buddy.division_id',true)")
+    # Parentheses are stripped from the policy text, so the expected form has none either.
+    expected=("tenant_id=current_setting'buddy.tenant_id',true"
+              "andprincipal_id=current_setting'buddy.principal_id',true"
+              "anddivision_id=current_setting'buddy.division_id',true")
     return normalized==expected
 
 
