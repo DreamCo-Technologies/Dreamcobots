@@ -5,7 +5,7 @@
     "canonical_divisions": 45,
     "supplemental_divisions": 10,
     "real_divisions": 55,
-    "catalog_profiles": 1101,
+    "catalog_profiles": 1120,
     "production_ready_divisions": 0,
     "trained_weight_artifacts": 0,
     "gesture_hardware_verified": false,
@@ -32,25 +32,25 @@
     {
       "source": "config/generated/bot-production-readiness.json",
       "scope": "real divisions plus exclusion bucket",
-      "records": 56
+      "records": 57
     },
     {
       "source": "website/data/command-center/divisions.json",
       "scope": "canonical",
-      "divisions": 45
+      "divisions": 56
     }
   ],
   "non_division_buckets": [
+    {
+      "name": "Dream3D",
+      "reason": "routing or exclusion bucket; not counted as a business division"
+    },
     {
       "name": "GrokTeammates",
       "reason": "routing or exclusion bucket; not counted as a business division"
     },
     {
       "name": "MasterbotProfilesExcluded",
-      "reason": "routing or exclusion bucket; not counted as a business division"
-    },
-    {
-      "name": "UNASSIGNED",
       "reason": "routing or exclusion bucket; not counted as a business division"
     }
   ],
