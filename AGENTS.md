@@ -20,6 +20,12 @@ Before any implementation or readiness claim, read `docs/PRODUCTION_READY_DEFINI
 - Use `docs/KNOWLEDGE_CATALOG.json` and the generated `config/generated/markdown_documentation_search.json` for path/title/category lookup; open the original Markdown before acting.
 - Keep documentation, plans, generated reports, implementation evidence, and production readiness as separate states. A search result is not proof that a capability exists or works.
 
+## Finish plan and care playbook
+
+- Read `CLAUDE.md` first. It maps the repository and lists failures that are already explained.
+- Read `docs/PROJECT_FINISH_PLAN.md` for the order of work and which helper owns each job. Keep it current when a job changes state.
+- Follow `docs/BUDDY_REPOSITORY_CARE_PLAYBOOK.md` when fixing failures, merging old work, or publishing.
+
 ## Evidence-first debugging
 
 1. When a GitHub Actions check is failing, inspect the Actions run/job logs and available artifacts before changing code.

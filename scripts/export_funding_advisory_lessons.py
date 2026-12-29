@@ -5,6 +5,7 @@ Output is deliberately marked NOT APPROVED and NOT TRAINING-ELIGIBLE. This
 script does not establish source rights, privacy approval, division mapping,
 human review, model training or mastery.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -19,7 +20,6 @@ from buddy.advisory.multi_domain_advisory_engine import (
     BuddyMultiDomainAdvisoryEngine,
 )
 from buddy.finance.capital_funding_engine import BuddyCapitalFundingEngine
-
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUTPUT = (
@@ -47,12 +47,8 @@ def _record(
     source_ref: str,
     source_hash: str,
 ) -> dict[str, Any]:
-    content_hash = _sha256(
-        f"{question}\n{answer}".encode("utf-8")
-    )
-    record_id = _sha256(
-        f"{domain}:{source_ref}:{content_hash}".encode("utf-8")
-    )[:20]
+    content_hash = _sha256(f"{question}\n{answer}".encode())
+    record_id = _sha256(f"{domain}:{source_ref}:{content_hash}".encode())[:20]
     return {
         "record_id": f"candidate-{record_id}",
         "domain": domain,
@@ -113,9 +109,7 @@ def build_candidate_records() -> list[dict[str, Any]]:
                     "and what must Buddy verify before suggesting it?"
                 ),
                 answer=answer,
-                source_ref=(
-                    f"{SOURCE_FILES['funding']}#instrument:{instrument['id']}"
-                ),
+                source_ref=(f"{SOURCE_FILES['funding']}#instrument:{instrument['id']}"),
                 source_hash=source_hashes["funding"],
             )
         )
@@ -125,17 +119,14 @@ def build_candidate_records() -> list[dict[str, Any]]:
             _record(
                 domain="funding_safety",
                 question=(
-                    f"What red flags should Buddy recognize in "
-                    f"{guardrail['name']}?"
+                    f"What red flags should Buddy recognize in {guardrail['name']}?"
                 ),
                 answer=(
                     f"Risk: {guardrail['risk']} "
                     f"Buddy handling: {guardrail['buddy_handling']} "
                     "Do not treat this pattern as a recommended funding product."
                 ),
-                source_ref=(
-                    f"{SOURCE_FILES['funding']}#risk:{guardrail['id']}"
-                ),
+                source_ref=(f"{SOURCE_FILES['funding']}#risk:{guardrail['id']}"),
                 source_hash=source_hashes["funding"],
             )
         )
@@ -162,9 +153,7 @@ def build_candidate_records() -> list[dict[str, Any]]:
                     "what must it not do, and what review is required?"
                 ),
                 answer=answer,
-                source_ref=(
-                    f"{SOURCE_FILES['advisory']}#domain:{domain['domain']}"
-                ),
+                source_ref=(f"{SOURCE_FILES['advisory']}#domain:{domain['domain']}"),
                 source_hash=source_hashes["advisory"],
             )
         )
@@ -178,8 +167,7 @@ def write_candidate_jsonl(output_path: str | Path) -> dict[str, Any]:
     path = Path(output_path)
     records = build_candidate_records()
     payload = "".join(
-        json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n"
-        for row in records
+        json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n" for row in records
     ).encode("utf-8")
     path.parent.mkdir(parents=True, exist_ok=True)
     file_descriptor, temporary = tempfile.mkstemp(

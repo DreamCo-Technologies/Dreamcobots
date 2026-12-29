@@ -10,14 +10,22 @@ import sysconfig
 from pathlib import Path
 from typing import Any
 
-
 ROOT = Path(__file__).resolve().parents[1]
-SKIPPED_ROOTS = {".git", ".vercel", "__pycache__", "dist", "logs", "node_modules", "reports"}
+SKIPPED_ROOTS = {
+    ".git",
+    ".vercel",
+    "__pycache__",
+    "dist",
+    "logs",
+    "node_modules",
+    "reports",
+}
 DEPENDENCY_SECTIONS = ("dependencies", "devDependencies", "optionalDependencies")
 PYTHON_REQUIREMENT_FILES = (
     "requirements.txt",
     "requirements-dev.txt",
     "requirements-tools.txt",
+    "requirements-ci-tools.txt",
     "requirements-buddy-learning.txt",
     "requirements-buddy-os.txt",
     "requirements-media.txt",
@@ -30,7 +38,12 @@ PYTHON_REQUIREMENT_FILES = (
     "divisions/media_studio/requirements-local.txt",
     "divisions/media_studio/requirements-ci.txt",
 )
-IMPORT_ALIASES = {"pillow": {"pil"}, "chatterbox_tts": {"chatterbox"}, "pyyaml": {"yaml"}}
+IMPORT_ALIASES = {
+    "pillow": {"pil"},
+    "chatterbox_tts": {"chatterbox"},
+    "pyyaml": {"yaml"},
+    "markdown_it_py": {"markdown_it"},
+}
 
 
 def read_object(path: Path) -> dict[str, Any]:
@@ -50,7 +63,11 @@ def python_files() -> list[Path]:
 
 def local_python_roots() -> set[str]:
     roots = {path.stem for path in ROOT.glob("*.py")}
-    roots.update(path.name for path in ROOT.iterdir() if path.is_dir() and not path.name.startswith("."))
+    roots.update(
+        path.name
+        for path in ROOT.iterdir()
+        if path.is_dir() and not path.name.startswith(".")
+    )
     roots.update(path.stem for path in python_files())
     for marker in ROOT.rglob("__init__.py"):
         relative = marker.parent.relative_to(ROOT)
@@ -79,7 +96,8 @@ def scan_python_imports(files: list[Path]) -> tuple[set[str], list[str]]:
                         handler.type is None
                         or (
                             isinstance(handler.type, ast.Name)
-                            and handler.type.id in {"ImportError", "ModuleNotFoundError"}
+                            and handler.type.id
+                            in {"ImportError", "ModuleNotFoundError"}
                         )
                         or (
                             isinstance(handler.type, ast.Tuple)
@@ -95,8 +113,14 @@ def scan_python_imports(files: list[Path]) -> tuple[set[str], list[str]]:
                 if handles_optional_import:
                     for body_node in ast.walk(node):
                         if isinstance(body_node, ast.Import):
-                            optional_imports.update(alias.name.split(".")[0] for alias in body_node.names)
-                        elif isinstance(body_node, ast.ImportFrom) and body_node.level == 0 and body_node.module:
+                            optional_imports.update(
+                                alias.name.split(".")[0] for alias in body_node.names
+                            )
+                        elif (
+                            isinstance(body_node, ast.ImportFrom)
+                            and body_node.level == 0
+                            and body_node.module
+                        ):
                             optional_imports.add(body_node.module.split(".")[0])
             if isinstance(node, ast.Import):
                 file_imports.update(alias.name.split(".")[0] for alias in node.names)
@@ -161,12 +185,20 @@ def audit_dependencies() -> dict[str, Any]:
         if declared != locked:
             missing = sorted(set(declared) - set(locked))
             extra = sorted(set(locked) - set(declared))
-            mismatched = sorted(name for name in set(declared) & set(locked) if declared[name] != locked[name])
-            errors.append(f"{section} differs from package-lock.json: missing={missing}, extra={extra}, versions={mismatched}")
+            mismatched = sorted(
+                name
+                for name in set(declared) & set(locked)
+                if declared[name] != locked[name]
+            )
+            errors.append(
+                f"{section} differs from package-lock.json: missing={missing}, extra={extra}, versions={mismatched}"
+            )
         direct_node_dependencies += len(declared)
         for name in declared:
             if f"node_modules/{name}" not in lock.get("packages", {}):
-                errors.append(f"Direct Node dependency has no lockfile package entry: {name}")
+                errors.append(
+                    f"Direct Node dependency has no lockfile package entry: {name}"
+                )
 
     files = python_files()
     imports, syntax_errors = scan_python_imports(files)
@@ -175,7 +207,8 @@ def audit_dependencies() -> dict[str, Any]:
     stdlib = standard_library_roots()
     declared_python, python_manifests = declared_python_roots()
     undeclared_python = sorted(
-        name for name in imports - stdlib - local_roots
+        name
+        for name in imports - stdlib - local_roots
         if name.replace("-", "_").lower() not in declared_python
     )
     if undeclared_python:
@@ -184,7 +217,13 @@ def audit_dependencies() -> dict[str, Any]:
             + ", ".join(undeclared_python)
         )
 
-    required_scripts = {"check", "build", "test:governed", "test:repository", "buddy:fleet-quality"}
+    required_scripts = {
+        "check",
+        "build",
+        "test:governed",
+        "test:repository",
+        "buddy:fleet-quality",
+    }
     missing_scripts = sorted(required_scripts - set(package.get("scripts", {})))
     if missing_scripts:
         errors.append("Missing required package scripts: " + ", ".join(missing_scripts))

@@ -1,9 +1,9 @@
-import unittest
 import tempfile
+import unittest
 from pathlib import Path
 from unittest.mock import patch
-from tools import check_repository_dependencies as checker
 
+from tools import check_repository_dependencies as checker
 from tools.check_repository_dependencies import (
     audit_dependencies,
     declared_python_roots,
@@ -18,7 +18,9 @@ class RepositoryDependencyAuditTest(unittest.TestCase):
             required = root / "a_required.py"
             optional = root / "z_optional.py"
             required.write_text("import missing_dependency\n")
-            optional.write_text("try:\n import missing_dependency\nexcept ImportError:\n pass\n")
+            optional.write_text(
+                "try:\n import missing_dependency\nexcept ImportError:\n pass\n"
+            )
             with patch.object(checker, "ROOT", root):
                 imports, errors = checker.scan_python_imports([required, optional])
             self.assertIn("missing_dependency", imports)
@@ -37,6 +39,11 @@ class RepositoryDependencyAuditTest(unittest.TestCase):
         roots, manifests = declared_python_roots()
         self.assertIn("requirements-tools.txt", manifests)
         self.assertIn("openpyxl", roots)
+
+    def test_public_library_dependency_is_declared(self) -> None:
+        roots, manifests = declared_python_roots()
+        self.assertIn("requirements-ci-tools.txt", manifests)
+        self.assertIn("markdown_it", roots)
 
     def test_buddy_os_runtime_dependencies_are_declared(self) -> None:
         roots, manifests = declared_python_roots()

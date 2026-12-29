@@ -39,14 +39,15 @@ jobs:
 
       - name: Fetch PR patch without checking out PR code
         env:
-          GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-          REPOSITORY: ${{ github.repository }}
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p artifacts/pr-audit
-          gh pr diff "$PR_NUMBER" --repo "$REPOSITORY" --allow-escape-sequences > artifacts/pr-audit/pr.patch
+          # The API refuses diffs over 20,000 lines, so compare the merge commit with its base locally.
+          # The PR's files are read as data and never checked out.
+          git fetch --quiet --no-tags --depth=2 origin "refs/pull/${PR_NUMBER}/merge"
+          git diff --no-ext-diff --no-textconv --no-color 'FETCH_HEAD^1' FETCH_HEAD > artifacts/pr-audit/pr.patch
 
       - name: Run trusted patch auditor
         id: audit

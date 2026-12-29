@@ -1,8 +1,10 @@
 """Authenticated FastAPI routes for Buddy multi-domain advisory preparation."""
+
 from __future__ import annotations
 
+from collections.abc import Callable
 from io import BytesIO
-from typing import Any, Callable
+from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
@@ -43,7 +45,8 @@ class DocumentBuildRequest(BaseModel):
 def create_advisory_router(*, principal_dependency: Callable) -> APIRouter:
     """Create advisory routes protected by the host's trusted identity."""
     if not callable(principal_dependency):
-        raise ValueError("trusted principal dependency is required")
+        # ValueError is the documented contract; routes map it to 422.
+        raise ValueError("trusted principal dependency is required")  # noqa: TRY004
 
     router = APIRouter(
         prefix="/api/buddy/advisory",
@@ -114,8 +117,7 @@ def create_advisory_router(*, principal_dependency: Callable) -> APIRouter:
                 )
             document_bytes = render_docx_bytes(result["markdown"])
             filename = (
-                f"buddy-{request.document_type.lower()}-"
-                f"{result['document_id']}.docx"
+                f"buddy-{request.document_type.lower()}-{result['document_id']}.docx"
             )
             return StreamingResponse(
                 BytesIO(document_bytes),
@@ -123,9 +125,7 @@ def create_advisory_router(*, principal_dependency: Callable) -> APIRouter:
                     "application/vnd.openxmlformats-officedocument."
                     "wordprocessingml.document"
                 ),
-                headers={
-                    "Content-Disposition": f'attachment; filename="{filename}"'
-                },
+                headers={"Content-Disposition": f'attachment; filename="{filename}"'},
             )
         except (TypeError, ValueError) as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc

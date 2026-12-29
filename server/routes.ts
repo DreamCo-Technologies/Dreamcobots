@@ -35,6 +35,7 @@ import { getAuthenticatedOAuthIdentity, isSameOriginRequest, registerOAuthLoginR
 import { registerGmailOAuthRoutes } from "./gmail-oauth";
 import { validateVisionImageBase64 } from "./vision-image-validation";
 import { authorizeCheckoutRequest, createAuthorizedCheckout, resolveCheckoutAvailability } from "./stripe-checkout-policy";
+import { registerMoneyOsProxyRoutes } from "./money-os-proxy";
 import { getPersonaStudioProfile, getPersonaStudioSystemPrompt, savePersonaStudioProfile } from "./persona-studio";
 import {
   connectionPlanRequestSchema,
@@ -6143,6 +6144,9 @@ Return ONLY valid JSON with this exact shape:
       .map(b => ({ id: b.id, slug: b.slug, displayName: b.displayName, division: b.division, category: b.category, description: b.description, tier: b.tier }));
     res.json({ context, matchedCategory: bestCategory, recommendations: recommended });
   });
+
+  // Money OS is exposed only through the authenticated same-origin owner proxy.
+  registerMoneyOsProxyRoutes(app);
 
   // Register media provider routes after core policies are installed.
   registerOAuthLoginRoutes(app);
