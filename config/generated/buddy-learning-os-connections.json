@@ -3672,6 +3672,11 @@
     },
     {
       "from": "buddy:learning-os",
+      "to": "repo:21f81d6e712a50b1",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
       "to": "repo:1a5821c2ff2faf34",
       "type": "routes_to"
     },
@@ -24741,6 +24746,20 @@
       "name": "use-bots.ts",
       "readiness": "source_verified",
       "source_path": "client/src/hooks/use-bots.ts",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "interfaces"
+      ],
+      "evidence": [
+        "client/src/hooks/use-checkout-availability.ts"
+      ],
+      "id": "repo:21f81d6e712a50b1",
+      "kind": "repository_component",
+      "name": "use-checkout-availability.ts",
+      "readiness": "source_verified",
+      "source_path": "client/src/hooks/use-checkout-availability.ts",
       "status": "connected"
     },
     {
@@ -54927,7 +54946,7 @@
     "category_counts": {
       "agents": 24,
       "benchmarks": 287,
-      "interfaces": 781,
+      "interfaces": 782,
       "learning": 256,
       "memory": 273,
       "models": 302,
@@ -54938,19 +54957,19 @@
       "wrappers_adapters": 95
     },
     "competitor_or_baseline_reference_count": 2148,
-    "edge_count": 2864,
+    "edge_count": 2865,
     "external_reference_count": 10923,
-    "node_count": 2865,
+    "node_count": 2866,
     "readiness_counts": {
       "adapter_ready": 10,
       "credentials_required": 3,
       "owner_export_required": 1,
       "repository_verified": 1,
-      "source_verified": 2849,
+      "source_verified": 2850,
       "terms_and_authorization_required": 1
     },
     "status_counts": {
-      "connected": 2850,
+      "connected": 2851,
       "partial": 15
     },
     "unlinked_node_count": 0
