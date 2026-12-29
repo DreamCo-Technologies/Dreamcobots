@@ -10,6 +10,7 @@ const lineItemSchema = z.object({
 
 export const salesActionRequestSchema = z.object({
   merchantId: z.string().trim().min(2).max(128),
+  opportunityId: z.string().trim().min(1).max(128).regex(/^[a-zA-Z0-9._:-]+$/).optional(),
   actionType: z.enum(["create_quote", "generate_payment_link", "create_invoice", "record_sale", "refund_request"]),
   customer: z.object({
     customerId: z.string().trim().min(1).max(128).optional(),
@@ -44,6 +45,7 @@ export interface SalesActionPacket {
   schema: "dreamco.sales_action_packet.v1";
   packetId: string;
   merchantId: string;
+  opportunityId?: string;
   actionType: SalesActionRequest["actionType"];
   customer: SalesActionRequest["customer"];
   lineItems: SalesActionRequest["lineItems"];
@@ -73,6 +75,7 @@ export function createSalesActionPacket(input: unknown, now = new Date()): Sales
     schema: "dreamco.sales_action_packet.v1" as const,
     packetId: randomUUID(),
     merchantId: request.merchantId,
+    ...(request.opportunityId ? { opportunityId: request.opportunityId } : {}),
     actionType: request.actionType,
     customer: request.customer,
     lineItems: request.lineItems,
