@@ -37,9 +37,7 @@ def test_reverse_engineering_inspects_without_executing_source(tmp_path: Path) -
     assert (output / "ast.txt").stat().st_size > 0
     assert (output / "bytecode.txt").stat().st_size > 0
     manifest = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
-    assert (
-        manifest["file_count"] == 1
-    ), "symlinks escaping the source root must be excluded"
+    assert manifest["file_count"] == 1, "outside symlinks must be excluded"
     assert manifest["files"][0]["path"] == "sample.py"
     assert len(manifest["files"][0]["sha256"]) == 64
 
