@@ -100,6 +100,15 @@ def test_image_flow(media, ref_image):
     assert v["watermark_found"] and v["manifest_present"]
 
 
+def test_noisy_images_always_carry_a_detectable_mark():
+    # With a fixed strength some keys left a mark below the detection threshold.
+    img = (np.random.RandomState(3).rand(128, 128, 3) * 200 + 20).astype(np.uint8)
+    for number in range(400):
+        marked = prov.watermark_image(img, f"key-{number}")
+        assert prov.detect_image_watermark(marked, f"key-{number}")[0], number
+        assert np.abs(marked.astype(int) - img.astype(int)).max() <= 8
+
+
 def test_no_false_positive_on_unmarked():
     x = np.random.RandomState(0).randn(100000).astype(np.float32) * 0.1
     assert not prov.detect_audio_watermark(x, "k")[0]
