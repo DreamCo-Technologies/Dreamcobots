@@ -390,14 +390,15 @@ export function selectBuddyModelsForTask(
       ? "official_catalog_discovery_required"
       : !allowlisted
         ? "allowlist_evidence_required"
-      : paidBudgetBlocked
-        ? "paid_budget_not_configured"
-      : request.minimumQuality > 0
-        ? "signed_benchmark_evidence_required"
+      // Spending gates come first so the user is asked for approval; the quality gate still applies below.
       : paidApprovalRequired
         ? "paid_approval_required"
+      : paidBudgetBlocked
+        ? "paid_budget_not_configured"
       : costEvidenceRequired
         ? "exact_price_evidence_required"
+      : request.minimumQuality > 0
+        ? "signed_benchmark_evidence_required"
         : !connector
           ? "adapter_required"
           : !connectorConfigured
