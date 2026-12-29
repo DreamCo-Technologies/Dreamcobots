@@ -130,9 +130,11 @@ def audit(lessons=None, bindings=None, verify_approval=None):
         "attempt_count": None,
         "mastery_rate": None,
         "attempt_evidence_loaded": False,
-        "status": "blocked_no_executable_lessons"
-        if not ready
-        else "content_ready_requires_learner",
+        "status": (
+            "blocked_no_executable_lessons"
+            if not ready
+            else "content_ready_requires_learner"
+        ),
         "training_started": False,
     }
 

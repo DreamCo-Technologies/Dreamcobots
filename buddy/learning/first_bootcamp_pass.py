@@ -76,9 +76,9 @@ class FirstPassReceipts:
             "failed": counts["attempt_failed"],
             "pending": counts["pending_evaluation"],
             "attempt_coverage_rate": attempts / len(current) if current else None,
-            "first_attempt_pass_rate": counts["attempt_passed"] / attempts
-            if attempts
-            else None,
+            "first_attempt_pass_rate": (
+                counts["attempt_passed"] / attempts if attempts else None
+            ),
             "mastery_rate": None,
         }
 

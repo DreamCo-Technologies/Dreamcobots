@@ -1067,6 +1067,32 @@
         "tests/test_first_bootcamp_pass.py"
       ],
       "reason": "Review-only original candidate generation must preserve the first-pass readiness and rights boundary."
+    },
+    {
+      "sources": [
+        "reverse_engineer/parsers/api.py",
+        "reverse_engineer/intake/router.py",
+        "reverse_engineer/clean_room_gen/generator.py",
+        "reverse_engineer/parsers/code.py",
+        "reverse_engineer/parsers/data.py",
+        "reverse_engineer/parsers/treesitter.py",
+        "reverse_engineer/policy_gate.py",
+        "reverse_engineer/service.py",
+        "reverse_engineer/spec_builder/builder.py"
+      ],
+      "tests": [
+        "tests/test_reverse_engineer.py"
+      ],
+      "reason": "Parser, intake, redaction, and independent design evidence require direct reverse-engineering contract regressions."
+    },
+    {
+      "sources": [
+        "scripts/re_inspect.py"
+      ],
+      "tests": [
+        "tests/test_re_inspect.py"
+      ],
+      "reason": "Inspection must not execute source and exact source fingerprint must match."
     }
   ],
   "evidence_rules": {
