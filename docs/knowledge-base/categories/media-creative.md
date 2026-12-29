@@ -25,5 +25,5 @@ Audio, video, image, creator tools, media pipelines, and creative production.
 - [`media_studio/docs/CREATOR_PIPELINE.md`](../../../media_studio/docs/CREATOR_PIPELINE.md) — `reference-document`; lifecycle intent: `build`; 4829 bytes
 - [`media_studio/docs/CROSS_REPO_DISPATCH_READINESS.md`](../../../media_studio/docs/CROSS_REPO_DISPATCH_READINESS.md) — `reference-document`; lifecycle intent: `build`; 3818 bytes
 - [`media_studio/docs/STORYBOARD_PLANNER.md`](../../../media_studio/docs/STORYBOARD_PLANNER.md) — `plan-or-roadmap`; lifecycle intent: `build`; 3168 bytes
-- [`media_studio/docs/VOICE_STUDIO.md`](../../../media_studio/docs/VOICE_STUDIO.md) — `reference-document`; lifecycle intent: `build`; 7527 bytes
+- [`media_studio/docs/VOICE_STUDIO.md`](../../../media_studio/docs/VOICE_STUDIO.md) — `reference-document`; lifecycle intent: `build`; 10182 bytes
 - [`plans/plan-media-game-mastery.md`](../../../plans/plan-media-game-mastery.md) — `plan-or-roadmap`; lifecycle intent: `build`; 7350 bytes

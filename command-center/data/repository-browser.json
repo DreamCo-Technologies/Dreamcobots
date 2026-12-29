@@ -19343,6 +19343,18 @@
     {
       "area": "config",
       "kind": "configuration",
+      "path": "config/generated/file-prospectus/public_docs.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/generated/file-prospectus/public_radar.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
       "path": "config/generated/file-prospectus/registry.json",
       "protected": false
     },
@@ -48515,7 +48527,7 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 7993,
+    "files": 7995,
     "pages": 249,
     "protected_paths": 4
   }
