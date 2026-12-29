@@ -4,45 +4,29 @@ on:
   pull_request:
     types: [opened, synchronize, reopened]
   workflow_run:
+    # Only PR-branch failures trigger targeted triage. Main-branch failures are
+    # handled by the incident workflow; scheduled inventory still covers main.
+    branches-ignore: [main]
     workflows:
       - Repository Test Matrix
-      - CodeQL Security Scan
       - Code Trust Gate
       - Master Preflight and Root Cause Gate
       - DreamCo Core Health
-      - Validate Buddy Master Bootcamp Dataset
-      - Buddy Authorized Repository Index
-      - DreamCo Mainline Health Watch
-      - Repository Documentation Catalog
       - Release Supply Chain Evidence
-      - DreamCo PR Quality Gate
       - Fleet runtime truth
-      - DreamCo PR Review and MR Issue Gate
-      - Full System Certification
-      - DreamCo Production Closure Audit
-      - Buddy Unified Autonomy Runtime
-      - Buddy Continuous Learning Runner and Four-Stream Evidence Check
-      - DreamCo 55-Division Curriculum
-      - Autonomous Revenue Bootcamp Offline Contract
-      - Buddy Bootcamp Curriculum
-      - DREAM-AI-401 Course Validation
-      - Google and freeCodeCamp Bootcamp Readiness
-      - DreamCo Auto-Ingest PR Validation
-      - DreamCo Fast Track Knowledge Index
-      - Buddy Continuous Study Policy
     types: [completed]
   schedule:
     - cron: "17 */4 * * *"
   workflow_dispatch:
     inputs:
       max_prs:
-        description: "Maximum open PRs to inspect (1-100)"
+        description: "Maximum open PRs to inspect (1-25)"
         required: false
         default: "10"
         type: string
 
 concurrency:
-  group: buddy-pr-read-only-triage-${{ github.event.pull_request.number || github.event.workflow_run.id || github.run_id }}-${{ github.event_name }}
+  group: buddy-pr-read-only-triage-${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number || 'inventory' }}-${{ github.event.workflow_run.conclusion || github.event_name }}
   cancel-in-progress: true
 
 permissions:
@@ -60,35 +44,134 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - name: Skip successful or self-triggered workflow completion
-        if: github.event_name == 'workflow_run' && (github.event.workflow_run.conclusion != 'failure' || github.event.workflow_run.name == 'Buddy Read-Only Pull Request Triage')
-        run: echo "No PR triage required for this upstream completion."
+      - name: Skip successful, self-triggered, or unassociated workflow completion
+        if: github.event_name == 'workflow_run' && (github.event.workflow_run.conclusion != 'failure' || github.event.workflow_run.name == 'Buddy Read-Only Pull Request Triage' || !github.event.workflow_run.pull_requests || !github.event.workflow_run.pull_requests[0].number)
+        run: echo "No associated PR failure requires targeted triage."
 
       - name: Check out trusted main
-        if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.name != 'Buddy Read-Only Pull Request Triage')
+        if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.name != 'Buddy Read-Only Pull Request Triage' && github.event.workflow_run.pull_requests[0].number != null)
         uses: actions/checkout@v4
         with:
           ref: main
           persist-credentials: false
 
       - name: Set up Python
-        if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.name != 'Buddy Read-Only Pull Request Triage')
+        if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.name != 'Buddy Read-Only Pull Request Triage' && github.event.workflow_run.pull_requests[0].number != null)
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-      - name: Inspect open PR heads without executing their code
-        if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.name != 'Buddy Read-Only Pull Request Triage')
+      - name: Inspect only the event-associated PR or scheduled inventory
+        if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.name != 'Buddy Read-Only Pull Request Triage' && github.event.workflow_run.pull_requests[0].number != null)
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
+          LIMIT: ${{ inputs.max_prs || '10' }}
+          PR_NUMBER: ${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number || '' }}
         run: |
           set -euo pipefail
-          LIMIT="${{ inputs.max_prs || (github.event_name == 'schedule' && '50' || '10') }}"
-          python tools/buddy_pr_triage.py --limit "$LIMIT" --output-dir artifacts
+          if [[ -z "$PR_NUMBER" && "$EVENT_NAME" == "workflow_run" ]]; then
+            echo "Workflow-run event has no associated PR; skipping inventory to avoid rate-limit amplification."
+            exit 0
+          fi
+          if [[ -z "$PR_NUMBER" && ! "$LIMIT" =~ ^([1-9]|1[0-9]|2[0-5])$ ]]; then
+            echo "Inventory limit must be 1–25." >&2
+            exit 2
+          fi
+          if python tools/buddy_pr_triage.py --help | grep -q -- '--pr-number'; then
+            if [[ -n "$PR_NUMBER" ]]; then
+              python tools/buddy_pr_triage.py --pr-number "$PR_NUMBER" --output-dir artifacts
+            else
+              python tools/buddy_pr_triage.py --limit "$LIMIT" --output-dir artifacts
+            fi
+          else
+            # Compatibility adapter for the deployed trusted-main implementation.
+            python - "$PR_NUMBER" "$LIMIT" <<'PY'
+          import json
+          import os
+          import re
+          import sys
+          from pathlib import Path
+
+          from tools import buddy_pr_triage as trusted
+
+          repository = os.environ["GITHUB_REPOSITORY"]
+          token = os.environ["GH_TOKEN"]
+          expected = int(sys.argv[1]) if sys.argv[1] else None
+          limit = 1 if expected else int(sys.argv[2])
+          if (expected is not None and expected <= 0) or not 1 <= limit <= 25:
+              raise SystemExit("Invalid triage scope.")
+          selected, records = [], []
+          main_sha = None
+          stop_reason = None
+          original_get = trusted.api_get
+
+          def pinned_get(repo, path, token):
+              # Older trusted-main inspector compares a moving branch name.
+              # Bind it to the main revision already read by this invocation.
+              if path.startswith("/compare/main..."):
+                  path = path.replace("/compare/main...", f"/compare/{main_sha}...", 1)
+              return original_get(repo, path, token)
+
+          try:
+              main = original_get(repository, "/branches/main", token)
+              main_sha = main.get("commit", {}).get("sha")
+              if not isinstance(main_sha, str) or not re.fullmatch(r"[a-f0-9]{40}", main_sha):
+                  raise ValueError("invalid main SHA")
+              if expected:
+                  pull_request = original_get(repository, f"/pulls/{expected}", token)
+                  if pull_request.get("number") != expected:
+                      raise ValueError("unexpected PR metadata")
+                  selected = [pull_request]
+              else:
+                  selected = original_get(repository, f"/pulls?state=open&per_page={limit}&sort=updated&direction=desc", token)
+                  if not isinstance(selected, list) or len(selected) > limit or any(
+                      not isinstance(row, dict) or not isinstance(row.get("number"), int)
+                      for row in selected
+                  ):
+                      selected = []
+                      raise ValueError("invalid bounded inventory")
+              trusted.api_get = pinned_get
+              for row in selected:
+                  record = trusted.inspect_pull_request(row, repository, token, main_sha, "main")
+                  records.append(record)
+                  # The old API cannot expose rate-reset details; do not continue
+                  # spending shared quota once any observation is incomplete.
+                  if record.get("status") == "INSPECTION_INCOMPLETE":
+                      stop_reason = "INSPECTION_INCOMPLETE"
+                      break
+          except (trusted.GitHubApiError, ValueError, OSError, AttributeError, TypeError):
+              stop_reason = "TRUSTED_API_LOOKUP_INCOMPLETE"
+          finally:
+              trusted.api_get = original_get
+          report = trusted.build_report(
+              selected, records, repository=repository, main_sha=main_sha, main_branch="main",
+          )
+          report.update(inspection_complete=stop_reason is None,
+                        inspection_stop_reason=stop_reason,
+                        inspection_scope="event_associated_pr_only" if expected else "bounded_open_pr_sample",
+                        requested_pr_number=expected,
+                        sample_limit=limit,
+                        uninspected_or_incomplete_pr_numbers=[
+                            row["number"] for row in selected
+                            if row["number"] not in {
+                                record.get("number") for record in records
+                                if record.get("status") != "INSPECTION_INCOMPLETE"
+                            }
+                        ],
+                        repository_wide_complete=False)
+          trusted.write_report(report, Path("artifacts"))
+          if stop_reason or len(records) != len(selected) or (expected and (
+              len(records) != 1 or records[0].get("number") != expected
+          )):
+              raise SystemExit("Selected PR inspection did not complete; review retained evidence.")
+          print(json.dumps({"requested_pr": expected, "read_only": True, "inspected": len(records)}))
+          PY
+          fi
 
       - name: Upload read-only triage report
-        if: always() && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.name != 'Buddy Read-Only Pull Request Triage'))
+        if: always() && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.name != 'Buddy Read-Only Pull Request Triage' && github.event.workflow_run.pull_requests[0].number != null))
         uses: actions/upload-artifact@v4
         with:
           name: buddy-read-only-pr-triage-${{ github.run_id }}
