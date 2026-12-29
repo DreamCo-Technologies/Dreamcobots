@@ -2,7 +2,7 @@
 
 Documents whose path and title do not provide enough signal for a confident primary-domain assignment.
 
-**Documents:** 76  
+**Documents:** 78  
 **Classification:** deterministic path/title heuristic; review the catalog before treating this assignment as authoritative.
 
 ## Documents
@@ -37,12 +37,14 @@ Documents whose path and title do not provide enough signal for a confident prim
 - [`docs/BUDDY_LOCAL_CHAT_SETUP.md`](../../BUDDY_LOCAL_CHAT_SETUP.md) — `reference-document`; lifecycle intent: `reference`; 4634 bytes
 - [`docs/BUDDY_ONE_SHOT_GOVERNED_MISSION_DAG.md`](../../BUDDY_ONE_SHOT_GOVERNED_MISSION_DAG.md) — `reference-document`; lifecycle intent: `reference`; 3273 bytes
 - [`docs/BUDDY_PRODUCTION_MODEL_ROUTING.md`](../../BUDDY_PRODUCTION_MODEL_ROUTING.md) — `reference-document`; lifecycle intent: `reference`; 6880 bytes
+- [`docs/BUDDY_REPOSITORY_CARE_PLAYBOOK.md`](../../BUDDY_REPOSITORY_CARE_PLAYBOOK.md) — `reference-document`; lifecycle intent: `reference`; 2773 bytes
 - [`docs/BUDDY_USER_CONTROLLED_MODEL_ROUTING.md`](../../BUDDY_USER_CONTROLLED_MODEL_ROUTING.md) — `reference-document`; lifecycle intent: `reference`; 2852 bytes
 - [`docs/DREAMCO-RSN-201.md`](../../DREAMCO-RSN-201.md) — `reference-document`; lifecycle intent: `reference`; 11815 bytes
 - [`docs/DREAMCO_CONVERSATION_CHECKLISTS.md`](../../DREAMCO_CONVERSATION_CHECKLISTS.md) — `reference-document`; lifecycle intent: `reference`; 15396 bytes
 - [`docs/DREAMCO_MASTER_REQUIREMENTS_REGISTRY.md`](../../DREAMCO_MASTER_REQUIREMENTS_REGISTRY.md) — `reference-document`; lifecycle intent: `reference`; 7766 bytes
 - [`docs/HOLLYWOOD_AND_MUSIC_STUDIO_SETUP.md`](../../HOLLYWOOD_AND_MUSIC_STUDIO_SETUP.md) — `reference-document`; lifecycle intent: `reference`; 15274 bytes
 - [`docs/MODEL_BENCHMARK_SCORECARD.md`](../../MODEL_BENCHMARK_SCORECARD.md) — `reference-document`; lifecycle intent: `reference`; 4020 bytes
+- [`docs/PROJECT_FINISH_PLAN.md`](../../PROJECT_FINISH_PLAN.md) — `reference-document`; lifecycle intent: `reference`; 4520 bytes
 - [`docs/PR_SENTINEL_AND_SELF_HEALING.md`](../../PR_SENTINEL_AND_SELF_HEALING.md) — `reference-document`; lifecycle intent: `reference`; 2718 bytes
 - [`docs/PUBLIC_TELEMETRY_AND_RADAR_CONTRACT.md`](../../PUBLIC_TELEMETRY_AND_RADAR_CONTRACT.md) — `reference-document`; lifecycle intent: `reference`; 4079 bytes
 - [`docs/REPOSITORY_FUTURE_PLAN_AND_RECOVERY_LEDGER_2026-12-16.md`](../../REPOSITORY_FUTURE_PLAN_AND_RECOVERY_LEDGER_2026-12-16.md) — `reference-document`; lifecycle intent: `reference`; 24642 bytes

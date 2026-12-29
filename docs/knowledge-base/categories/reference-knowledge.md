@@ -167,7 +167,7 @@ Reference material, source notes, historical context, and general knowledge docu
 - [`docs/hf/HF_PIN_MATRIX.md`](../../hf/HF_PIN_MATRIX.md) — `reference-document`; lifecycle intent: `reference`; 2420 bytes
 - [`docs/index.md`](../../index.md) — `reference-document`; lifecycle intent: `reference`; 3766 bytes
 - [`docs/institute/BUDDY_RESOURCE_INTAKE.md`](../../institute/BUDDY_RESOURCE_INTAKE.md) — `research-note`; lifecycle intent: `reference`; 3681 bytes
-- [`docs/knowledge/CORE_OPERATING_HANDBOOK.md`](../../knowledge/CORE_OPERATING_HANDBOOK.md) — `guide`; lifecycle intent: `reference`; 45134 bytes
+- [`docs/knowledge/CORE_OPERATING_HANDBOOK.md`](../../knowledge/CORE_OPERATING_HANDBOOK.md) — `guide`; lifecycle intent: `reference`; 45153 bytes
 - [`docs/knowledge/README.md`](../../knowledge/README.md) — `readme`; lifecycle intent: `reference`; 3126 bytes
 - [`docs/learning/BUDDY_ADAPTIVE_SPACED_REPETITION.md`](../../learning/BUDDY_ADAPTIVE_SPACED_REPETITION.md) — `reference-document`; lifecycle intent: `reference`; 4256 bytes
 - [`docs/local-command-center.md`](../../local-command-center.md) — `reference-document`; lifecycle intent: `reference`; 1014 bytes
