@@ -6,6 +6,25 @@ The `.github/workflows/full-system-certification.yml` workflow is a commit-scope
 
 A green workflow means those steps completed successfully for the exact workflow commit and its CI environment. A fully certified receipt additionally requires an HTTP 200 readiness probe with `application_ready=true` (a healthy liveness endpoint alone is insufficient), zero release blockers, and valid hash-pinned probe receipts for every declared runtime connection. The PR gate rejects `core_certified_external_connection_gaps` even when all repository-controlled tests pass. It does not, by itself, prove that every external provider is connected in production, that every service is deployed, that every model has been trained, or that every division has passed a real private holdout evaluation. The receipt's status, release blockers, runtime-connection evidence and environment-specific truth boundary remain authoritative.
 
+
+## Runtime connection evidence collection
+
+Run this repository-owned, dependency-free **sandbox** probe from a clean committed checkout:
+
+```sh
+python3 tools/audit_runtime_connections.py --probe-local-sandbox
+```
+
+It opens a fresh ephemeral loopback-only HTTP server, invokes the genuine local bridge health handler, requires HTTP 401 without or with a wrong session and HTTP 200 for the newly generated in-memory session, checks the health schema, empty audit and denial of non-health GET/HEAD/POST routes, then shuts the bridge down. No app launch, device handoff, credential storage, or external request is involved. The returned candidate points to an actual SHA-256-bound `sandbox` JSON receipt under `artifacts/telemetry/runtime-probes/`. Review and admit the candidate separately; the command never writes `config/runtime-connection-evidence.json`, never emits a production receipt, and cannot clear the production connection gate. A nonzero exit means evidence was not admitted. Do not treat a successful sandbox probe as proof of a user-owned device connection.
+
+The three declared production connections need distinct authorized live evidence:
+
+- **GitHub:** the repository owner's selected-repository GitHub App installation/session and a read-only authenticated production probe. The public fallback in `GET /api/github/status` is not proof of an authenticated installation.
+- **Local device:** an owner-authorized bridge on the actual target computer, with a live ephemeral session and authenticated read-only health probe. The isolated sandbox probe above is not this authorization.
+- **Custom app/API:** the owner must select a real documented endpoint and restricted service identity/vault reference. The catalog's `example.com` URL is only a placeholder; a plan or generic HTTP response does not establish a connected app.
+
+Missing prerequisites remain blocked; no token, session secret, private response body, or invented connection evidence belongs in any committed receipt. Existing Full System Certification gates remain unchanged.
+
 ## Holdout validation layers
 
 DreamCo has separate, deliberately isolated validation layers:
