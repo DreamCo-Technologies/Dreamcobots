@@ -10788,6 +10788,12 @@
     },
     {
       "basis": "conservative_path_rule",
+      "path": "docs/engineering/GITLEAKS_REVIEW_GATE.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
       "path": "docs/engineering/MARKDOWN_AND_AGENT_INSTRUCTION_STANDARDS.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
@@ -12837,7 +12843,7 @@
       "path": "command-center"
     },
     {
-      "file_count": 769,
+      "file_count": 770,
       "path": "config"
     },
     {
@@ -12869,7 +12875,7 @@
       "path": "docker"
     },
     {
-      "file_count": 648,
+      "file_count": 649,
       "path": "docs"
     },
     {
@@ -13029,11 +13035,11 @@
       "path": "team"
     },
     {
-      "file_count": 1011,
+      "file_count": 1012,
       "path": "tests"
     },
     {
-      "file_count": 496,
+      "file_count": 497,
       "path": "tools"
     },
     {
@@ -13053,12 +13059,12 @@
   "scope": "All Git-tracked Markdown files; full repository path inventory remains in repository-browser.json.",
   "summary": {
     "classification_coverage_percent_tenths": 1000,
-    "classified_markdown_count": 2121,
-    "markdown_file_count": 2121,
-    "repository_file_count": 8054,
+    "classified_markdown_count": 2122,
+    "markdown_file_count": 2122,
+    "repository_file_count": 8058,
     "status_counts": {
       "needs_testing": {
-        "count": 2048,
+        "count": 2049,
         "percent_tenths": 966
       },
       "needs_work": {
@@ -13077,5 +13083,5 @@
     "top_level_areas": 75,
     "verified_tested_documents": 0
   },
-  "tree_paths_sha256": "7e0619ad0d3d7633a73aff42d3158546f12dac2b6f974c02f4282542562067b1"
+  "tree_paths_sha256": "28a53e85addf48372d3ed14095705d03060c177641a9f6afe6d3a16d3d43d559"
 }

@@ -2,7 +2,7 @@
 
 Documents whose path and title do not provide enough signal for a confident primary-domain assignment.
 
-**Documents:** 74  
+**Documents:** 75  
 **Classification:** deterministic path/title heuristic; review the catalog before treating this assignment as authoritative.
 
 ## Documents
@@ -73,6 +73,7 @@ Documents whose path and title do not provide enough signal for a confident prim
 - [`docs/engineering/DAILY_ENGINEERING_SCAN_CATALOG.md`](../../engineering/DAILY_ENGINEERING_SCAN_CATALOG.md) — `reference-document`; lifecycle intent: `reference`; 5443 bytes
 - [`docs/engineering/DAILY_SCAN_HISTORY.md`](../../engineering/DAILY_SCAN_HISTORY.md) — `reference-document`; lifecycle intent: `reference`; 35056 bytes
 - [`docs/engineering/FALSE_READINESS_AUDIT.md`](../../engineering/FALSE_READINESS_AUDIT.md) — `reference-document`; lifecycle intent: `reference`; 4190 bytes
+- [`docs/engineering/GITLEAKS_REVIEW_GATE.md`](../../engineering/GITLEAKS_REVIEW_GATE.md) — `reference-document`; lifecycle intent: `reference`; 6821 bytes
 - [`docs/engineering/MASTER_SCAN_CATALOG.md`](../../engineering/MASTER_SCAN_CATALOG.md) — `reference-document`; lifecycle intent: `reference`; 5094 bytes
 - [`docs/engineering/ROOT_CAUSE_RECOVERY_REGISTER.md`](../../engineering/ROOT_CAUSE_RECOVERY_REGISTER.md) — `reference-document`; lifecycle intent: `reference`; 109889 bytes
 - [`docs/engineering/SCAN_COVERAGE_MATRIX.md`](../../engineering/SCAN_COVERAGE_MATRIX.md) — `reference-document`; lifecycle intent: `reference`; 3543 bytes

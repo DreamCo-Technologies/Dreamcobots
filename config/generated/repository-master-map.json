@@ -92,7 +92,7 @@
       "suite": "repository"
     },
     {
-      "bytes": 5146,
+      "bytes": 5306,
       "kind": "repository_file",
       "path": ".env.example",
       "suite": "repository"
@@ -224,7 +224,7 @@
       "suite": "documentation"
     },
     {
-      "bytes": 1784,
+      "bytes": 3285,
       "kind": "repository_file",
       "path": ".github/dependabot.yml",
       "suite": "repository"
@@ -1154,6 +1154,12 @@
       "suite": "actions"
     },
     {
+      "bytes": 1934,
+      "kind": "action",
+      "path": ".github/workflows/dependabot-auto-merge.yml",
+      "suite": "actions"
+    },
+    {
       "bytes": 3947,
       "kind": "action",
       "path": ".github/workflows/dependency-review.yml",
@@ -1418,6 +1424,12 @@
       "suite": "actions"
     },
     {
+      "bytes": 1834,
+      "kind": "action",
+      "path": ".github/workflows/dreamco-pr-branch-healer.yml",
+      "suite": "actions"
+    },
+    {
       "bytes": 2973,
       "kind": "action",
       "path": ".github/workflows/dreamco-pr-review-guardian.yml",
@@ -1427,6 +1439,18 @@
       "bytes": 7330,
       "kind": "action",
       "path": ".github/workflows/dreamco-pr-review-issue-gate.yml",
+      "suite": "actions"
+    },
+    {
+      "bytes": 2204,
+      "kind": "action",
+      "path": ".github/workflows/dreamco-pr-sentinel-comment.yml",
+      "suite": "actions"
+    },
+    {
+      "bytes": 1436,
+      "kind": "action",
+      "path": ".github/workflows/dreamco-pr-sentinel.yml",
       "suite": "actions"
     },
     {
@@ -1526,7 +1550,7 @@
       "suite": "actions"
     },
     {
-      "bytes": 16496,
+      "bytes": 17110,
       "kind": "action",
       "path": ".github/workflows/fleet-runtime-truth.yml",
       "suite": "actions"
@@ -1706,7 +1730,7 @@
       "suite": "actions"
     },
     {
-      "bytes": 1684,
+      "bytes": 1562,
       "kind": "action",
       "path": ".github/workflows/isolated-capability-executor.yml",
       "suite": "actions"
@@ -2036,7 +2060,7 @@
       "suite": "actions"
     },
     {
-      "bytes": 17678,
+      "bytes": 17810,
       "kind": "action",
       "path": ".github/workflows/repository-test-matrix.yml",
       "suite": "actions"
@@ -13250,7 +13274,7 @@
       "suite": "repository"
     },
     {
-      "bytes": 2893,
+      "bytes": 3188,
       "kind": "repository_file",
       "path": "buddy/media/provenance.py",
       "suite": "repository"
@@ -13805,6 +13829,54 @@
       "bytes": 4679,
       "kind": "repository_file",
       "path": "buddy/universal_assistance.py",
+      "suite": "repository"
+    },
+    {
+      "bytes": 239,
+      "kind": "repository_file",
+      "path": "buddy/vision/__init__.py",
+      "suite": "repository"
+    },
+    {
+      "bytes": 1890,
+      "kind": "repository_file",
+      "path": "buddy/vision/biometrics.py",
+      "suite": "repository"
+    },
+    {
+      "bytes": 4099,
+      "kind": "repository_file",
+      "path": "buddy/vision/cache.py",
+      "suite": "repository"
+    },
+    {
+      "bytes": 3273,
+      "kind": "repository_file",
+      "path": "buddy/vision/consent.py",
+      "suite": "repository"
+    },
+    {
+      "bytes": 2060,
+      "kind": "repository_file",
+      "path": "buddy/vision/contracts.py",
+      "suite": "repository"
+    },
+    {
+      "bytes": 2299,
+      "kind": "repository_file",
+      "path": "buddy/vision/detectors.py",
+      "suite": "repository"
+    },
+    {
+      "bytes": 7015,
+      "kind": "repository_file",
+      "path": "buddy/vision/engine.py",
+      "suite": "repository"
+    },
+    {
+      "bytes": 1044,
+      "kind": "repository_file",
+      "path": "buddy/vision/voice_bridge.py",
       "suite": "repository"
     },
     {
@@ -15356,6 +15428,12 @@
       "suite": "frontend"
     },
     {
+      "bytes": 401,
+      "kind": "frontend",
+      "path": "client/src/hooks/use-checkout-availability.ts",
+      "suite": "frontend"
+    },
+    {
       "bytes": 7725,
       "kind": "frontend",
       "path": "client/src/hooks/use-conversations.ts",
@@ -15440,7 +15518,7 @@
       "suite": "frontend"
     },
     {
-      "bytes": 20426,
+      "bytes": 20575,
       "kind": "frontend",
       "path": "client/src/pages/AIModelsPage.tsx",
       "suite": "frontend"
@@ -15494,7 +15572,7 @@
       "suite": "frontend"
     },
     {
-      "bytes": 41055,
+      "bytes": 41771,
       "kind": "frontend",
       "path": "client/src/pages/ChatIndexPage.tsx",
       "suite": "frontend"
@@ -15512,7 +15590,7 @@
       "suite": "frontend"
     },
     {
-      "bytes": 47270,
+      "bytes": 47329,
       "kind": "frontend",
       "path": "client/src/pages/ConversationPage.tsx",
       "suite": "frontend"
@@ -15626,7 +15704,7 @@
       "suite": "frontend"
     },
     {
-      "bytes": 27162,
+      "bytes": 27829,
       "kind": "frontend",
       "path": "client/src/pages/PricingPage.tsx",
       "suite": "frontend"
@@ -15716,7 +15794,7 @@
       "suite": "repository"
     },
     {
-      "bytes": 455427,
+      "bytes": 460562,
       "kind": "repository_file",
       "path": "command-center/data/documentation-status.json",
       "suite": "repository"
@@ -15746,13 +15824,13 @@
       "suite": "repository"
     },
     {
-      "bytes": 1213355,
+      "bytes": 1221974,
       "kind": "repository_file",
       "path": "command-center/data/repository-browser.json",
       "suite": "repository"
     },
     {
-      "bytes": 92149,
+      "bytes": 92151,
       "kind": "repository_file",
       "path": "command-center/data/repository-inventory.json",
       "suite": "repository"
@@ -15764,7 +15842,7 @@
       "suite": "repository"
     },
     {
-      "bytes": 124715,
+      "bytes": 126191,
       "kind": "repository_file",
       "path": "command-center/data/workflows.json",
       "suite": "repository"
@@ -16028,13 +16106,13 @@
       "suite": "configuration"
     },
     {
-      "bytes": 42800,
+      "bytes": 49243,
       "kind": "config",
       "path": "config/bots/fleet-runtime-baseline.json",
       "suite": "configuration"
     },
     {
-      "bytes": 6947,
+      "bytes": 8430,
       "kind": "config",
       "path": "config/bots/pages-feature-baseline.json",
       "suite": "configuration"
@@ -16148,7 +16226,7 @@
       "suite": "configuration"
     },
     {
-      "bytes": 137723,
+      "bytes": 139566,
       "kind": "config",
       "path": "config/buddy/run-with-buddy.generated.json",
       "suite": "configuration"
@@ -17444,6 +17522,18 @@
       "suite": "configuration"
     },
     {
+      "bytes": 5758,
+      "kind": "config",
+      "path": "config/buddy_benchmark_mastery_catalog_31_60.json",
+      "suite": "configuration"
+    },
+    {
+      "bytes": 6122,
+      "kind": "config",
+      "path": "config/buddy_benchmark_mastery_catalog_61_90.json",
+      "suite": "configuration"
+    },
+    {
       "bytes": 1243,
       "kind": "config",
       "path": "config/buddy_benchmark_orchestrator.json",
@@ -17726,7 +17816,7 @@
       "suite": "configuration"
     },
     {
-      "bytes": 32334,
+      "bytes": 51198,
       "kind": "config",
       "path": "config/change-impact-test-policy.json",
       "suite": "configuration"
@@ -18482,7 +18572,7 @@
       "suite": "configuration"
     },
     {
-      "bytes": 676617,
+      "bytes": 683806,
       "kind": "config",
       "path": "config/generated/actions-prospectus.json",
       "suite": "configuration"
@@ -18524,7 +18614,7 @@
       "suite": "configuration"
     },
     {
-      "bytes": 1474355,
+      "bytes": 1480083,
       "kind": "config",
       "path": "config/generated/buddy-learning-os-connections.json",
       "suite": "configuration"
@@ -18554,7 +18644,7 @@
       "suite": "configuration"
     },
     {
-      "bytes": 728700,
+      "bytes": 735293,
       "kind": "config",
       "path": "config/generated/buddy_expert_mode.json",
       "suite": "configuration"
@@ -18668,7 +18758,7 @@
       "suite": "configuration"
     },
     {
-      "bytes": 938226,
+      "bytes": 942627,
       "kind": "config",
       "path": "config/generated/buddy_success_program.json",
       "suite": "configuration"
@@ -18800,7 +18890,7 @@
       "suite": "configuration"
     },
     {
-      "bytes": 109253,
+      "bytes": 110864,
       "kind": "config",
       "path": "config/generated/file-prospectus/buddy.json",
       "suite": "configuration"
@@ -18824,7 +18914,7 @@
       "suite": "configuration"
     },
     {
-      "bytes": 22618,
+      "bytes": 22919,
       "kind": "config",
       "path": "config/generated/file-prospectus/client.json",
       "suite": "configuration"
@@ -18842,7 +18932,7 @@
       "suite": "configuration"
     },
     {
-      "bytes": 146234,
+      "bytes": 146492,
       "kind": "config",
       "path": "config/generated/file-prospectus/config.json",
       "suite": "configuration"
@@ -18890,7 +18980,7 @@
       "suite": "configuration"
     },
     {
-      "bytes": 175612,
+      "bytes": 181037,
       "kind": "config",
       "path": "config/generated/file-prospectus/docs.json",
       "suite": "configuration"
@@ -18908,7 +18998,7 @@
       "suite": "configuration"
     },
     {
-      "bytes": 5230,
+      "bytes": 5320,
       "kind": "config",
       "path": "config/generated/file-prospectus/eval.json",
       "suite": "configuration"
@@ -18956,7 +19046,7 @@
       "suite": "configuration"
     },
     {
-      "bytes": 41139,
+      "bytes": 41553,
       "kind": "config",
       "path": "config/generated/file-prospectus/github.json",
       "suite": "configuration"
@@ -18974,7 +19064,7 @@
       "suite": "configuration"
     },
     {
-      "bytes": 41847,
+      "bytes": 41848,
       "kind": "config",
       "path": "config/generated/file-prospectus/index.json",
       "suite": "configuration"
@@ -19106,13 +19196,13 @@
       "suite": "configuration"
     },
     {
-      "bytes": 18623,
+      "bytes": 19169,
       "kind": "config",
       "path": "config/generated/file-prospectus/scripts.json",
       "suite": "configuration"
     },
     {
-      "bytes": 19431,
+      "bytes": 20124,
       "kind": "config",
       "path": "config/generated/file-prospectus/server.json",
       "suite": "configuration"
@@ -19124,7 +19214,7 @@
       "suite": "configuration"
     },
     {
-      "bytes": 8691,
+      "bytes": 8982,
       "kind": "config",
       "path": "config/generated/file-prospectus/shared.json",
       "suite": "configuration"
@@ -19160,13 +19250,13 @@
       "suite": "configuration"
     },
     {
-      "bytes": 158732,
+      "bytes": 160808,
       "kind": "config",
       "path": "config/generated/file-prospectus/tests.json",
       "suite": "configuration"
     },
     {
-      "bytes": 125449,
+      "bytes": 125581,
       "kind": "config",
       "path": "config/generated/file-prospectus/tools.json",
       "suite": "configuration"
@@ -19190,7 +19280,7 @@
       "suite": "configuration"
     },
     {
-      "bytes": 127317,
+      "bytes": 127572,
       "kind": "config",
       "path": "config/generated/file-prospectus/website.json",
       "suite": "configuration"
@@ -19250,7 +19340,7 @@
       "suite": "configuration"
     },
     {
-      "bytes": 1289078,
+      "bytes": 1299211,
       "kind": "config",
       "path": "config/generated/repository_test_registry.json",
       "suite": "configuration"
@@ -19376,7 +19466,7 @@
       "suite": "configuration"
     },
     {
-      "bytes": 2653,
+      "bytes": 3274,
       "kind": "config",
       "path": "config/implementation-quality-allowlist.json",
       "suite": "configuration"
@@ -19502,7 +19592,7 @@
       "suite": "configuration"
     },
     {
-      "bytes": 1105562,
+      "bytes": 1120709,
       "kind": "config",
       "path": "config/markdown-requirements-audit.json",
       "suite": "configuration"
@@ -21356,13 +21446,13 @@
       "suite": "repository"
     },
     {
-      "bytes": 7829,
+      "bytes": 7837,
       "kind": "repository_file",
       "path": "divisions/media_studio/consent_vault.py",
       "suite": "repository"
     },
     {
-      "bytes": 805,
+      "bytes": 1019,
       "kind": "repository_file",
       "path": "divisions/media_studio/formats.py",
       "suite": "repository"
@@ -22910,6 +23000,12 @@
       "suite": "documentation"
     },
     {
+      "bytes": 15396,
+      "kind": "documentation",
+      "path": "docs/DREAMCO_CONVERSATION_CHECKLISTS.md",
+      "suite": "documentation"
+    },
+    {
       "bytes": 2846,
       "kind": "documentation",
       "path": "docs/DREAMCO_CREATIVE_AI_FRONTIER_GOALS.md",
@@ -23051,6 +23147,12 @@
       "bytes": 3578,
       "kind": "documentation",
       "path": "docs/DREAMCO_MASTER_PLAN.md",
+      "suite": "documentation"
+    },
+    {
+      "bytes": 7766,
+      "kind": "documentation",
+      "path": "docs/DREAMCO_MASTER_REQUIREMENTS_REGISTRY.md",
       "suite": "documentation"
     },
     {
@@ -23426,7 +23528,7 @@
       "suite": "documentation"
     },
     {
-      "bytes": 3907,
+      "bytes": 3692,
       "kind": "documentation",
       "path": "docs/ISOLATED_CAPABILITY_EXECUTION.md",
       "suite": "documentation"
@@ -23756,6 +23858,12 @@
       "suite": "documentation"
     },
     {
+      "bytes": 2718,
+      "kind": "documentation",
+      "path": "docs/PR_SENTINEL_AND_SELF_HEALING.md",
+      "suite": "documentation"
+    },
+    {
       "bytes": 5463,
       "kind": "documentation",
       "path": "docs/PUBLIC_DISCOVERY_AND_INDEXING.md",
@@ -23822,6 +23930,12 @@
       "suite": "documentation"
     },
     {
+      "bytes": 24642,
+      "kind": "documentation",
+      "path": "docs/REPOSITORY_FUTURE_PLAN_AND_RECOVERY_LEDGER_2026-12-16.md",
+      "suite": "documentation"
+    },
+    {
       "bytes": 2569,
       "kind": "documentation",
       "path": "docs/REPOSITORY_GOVERNANCE.md",
@@ -23882,7 +23996,7 @@
       "suite": "documentation"
     },
     {
-      "bytes": 1435,
+      "bytes": 2154,
       "kind": "documentation",
       "path": "docs/RUNTIME_HEALTH_AND_READINESS.md",
       "suite": "documentation"
@@ -24002,7 +24116,7 @@
       "suite": "documentation"
     },
     {
-      "bytes": 12511,
+      "bytes": 12700,
       "kind": "documentation",
       "path": "docs/UNIVERSAL_BOT_RUNTIME_CONTRACT.md",
       "suite": "documentation"
@@ -24152,6 +24266,12 @@
       "suite": "documentation"
     },
     {
+      "bytes": 5716,
+      "kind": "documentation",
+      "path": "docs/architecture/BUDDY_VISION_LOCAL_RUNTIME.md",
+      "suite": "documentation"
+    },
+    {
       "bytes": 4909,
       "kind": "documentation",
       "path": "docs/architecture/BUSINESS_KNOWLEDGE_AND_APP_FACTORY.md",
@@ -24230,7 +24350,7 @@
       "suite": "documentation"
     },
     {
-      "bytes": 9026,
+      "bytes": 9285,
       "kind": "documentation",
       "path": "docs/architecture/UNIVERSAL_VISUAL_TASK_ASSISTANT.md",
       "suite": "documentation"
@@ -24482,6 +24602,12 @@
       "suite": "documentation"
     },
     {
+      "bytes": 1318,
+      "kind": "documentation",
+      "path": "docs/buddy-video-mastery-release.md",
+      "suite": "documentation"
+    },
+    {
       "bytes": 7124,
       "kind": "documentation",
       "path": "docs/capabilities/BATCH_13_2401_2600.md",
@@ -24503,6 +24629,96 @@
       "bytes": 1763,
       "kind": "documentation",
       "path": "docs/capability-package-marketplace.md",
+      "suite": "documentation"
+    },
+    {
+      "bytes": 1466,
+      "kind": "documentation",
+      "path": "docs/conversation-checklists/CHAT-01-daily-dreamco-repository-debug.md",
+      "suite": "documentation"
+    },
+    {
+      "bytes": 1467,
+      "kind": "documentation",
+      "path": "docs/conversation-checklists/CHAT-02-repository-engineering-review-1.md",
+      "suite": "documentation"
+    },
+    {
+      "bytes": 1467,
+      "kind": "documentation",
+      "path": "docs/conversation-checklists/CHAT-03-repository-engineering-review-2.md",
+      "suite": "documentation"
+    },
+    {
+      "bytes": 1467,
+      "kind": "documentation",
+      "path": "docs/conversation-checklists/CHAT-04-repository-engineering-review-3.md",
+      "suite": "documentation"
+    },
+    {
+      "bytes": 1467,
+      "kind": "documentation",
+      "path": "docs/conversation-checklists/CHAT-05-repository-engineering-review-4.md",
+      "suite": "documentation"
+    },
+    {
+      "bytes": 1467,
+      "kind": "documentation",
+      "path": "docs/conversation-checklists/CHAT-06-repository-engineering-review-5.md",
+      "suite": "documentation"
+    },
+    {
+      "bytes": 1467,
+      "kind": "documentation",
+      "path": "docs/conversation-checklists/CHAT-07-repository-engineering-review-6.md",
+      "suite": "documentation"
+    },
+    {
+      "bytes": 1448,
+      "kind": "documentation",
+      "path": "docs/conversation-checklists/CHAT-08-dreamco-lite.md",
+      "suite": "documentation"
+    },
+    {
+      "bytes": 1463,
+      "kind": "documentation",
+      "path": "docs/conversation-checklists/CHAT-09-buddy-os-agent-architecture.md",
+      "suite": "documentation"
+    },
+    {
+      "bytes": 1454,
+      "kind": "documentation",
+      "path": "docs/conversation-checklists/CHAT-10-dreamco-bot-revamp.md",
+      "suite": "documentation"
+    },
+    {
+      "bytes": 1466,
+      "kind": "documentation",
+      "path": "docs/conversation-checklists/CHAT-11-dreamco-pitch-and-monetization.md",
+      "suite": "documentation"
+    },
+    {
+      "bytes": 1460,
+      "kind": "documentation",
+      "path": "docs/conversation-checklists/CHAT-12-github-and-copilot-setup.md",
+      "suite": "documentation"
+    },
+    {
+      "bytes": 1454,
+      "kind": "documentation",
+      "path": "docs/conversation-checklists/CHAT-13-mommap-app-concept.md",
+      "suite": "documentation"
+    },
+    {
+      "bytes": 1471,
+      "kind": "documentation",
+      "path": "docs/conversation-checklists/CHAT-14-buddy-master-teacher-and-benchmarks.md",
+      "suite": "documentation"
+    },
+    {
+      "bytes": 5119,
+      "kind": "documentation",
+      "path": "docs/conversation-checklists/CHAT-15-buddy-os-universal-model-routing-customization-repository-engineering.md",
       "suite": "documentation"
     },
     {
@@ -24830,7 +25046,7 @@
       "suite": "documentation"
     },
     {
-      "bytes": 1039493,
+      "bytes": 1051801,
       "kind": "documentation",
       "path": "docs/knowledge-base/catalog.json",
       "suite": "documentation"
@@ -24896,7 +25112,7 @@
       "suite": "documentation"
     },
     {
-      "bytes": 8934,
+      "bytes": 12978,
       "kind": "documentation",
       "path": "docs/knowledge-base/categories/other-review.md",
       "suite": "documentation"
@@ -24938,7 +25154,7 @@
       "suite": "documentation"
     },
     {
-      "bytes": 32792,
+      "bytes": 33008,
       "kind": "documentation",
       "path": "docs/knowledge-base/categories/training-education.md",
       "suite": "documentation"
@@ -25484,7 +25700,7 @@
       "suite": "repository"
     },
     {
-      "bytes": 25863,
+      "bytes": 33135,
       "kind": "repository_file",
       "path": "eval/edu_benchmark/gen_packets.py",
       "suite": "repository"
@@ -27506,7 +27722,7 @@
       "suite": "repository"
     },
     {
-      "bytes": 19474,
+      "bytes": 20016,
       "kind": "repository_file",
       "path": "package.json",
       "suite": "repository"
@@ -28118,7 +28334,7 @@
       "suite": "documentation"
     },
     {
-      "bytes": 2585,
+      "bytes": 2612,
       "kind": "documentation",
       "path": "reports/PAGES_FEATURE_AUDIT.md",
       "suite": "documentation"
@@ -28430,7 +28646,7 @@
       "suite": "repository"
     },
     {
-      "bytes": 377,
+      "bytes": 397,
       "kind": "repository_file",
       "path": "requirements-buddy-learning.txt",
       "suite": "repository"
@@ -28838,7 +29054,7 @@
       "suite": "repository"
     },
     {
-      "bytes": 2215,
+      "bytes": 2414,
       "kind": "repository_file",
       "path": "schemas/universal_visual_task_session.schema.json",
       "suite": "repository"
@@ -29174,6 +29390,12 @@
       "suite": "repository"
     },
     {
+      "bytes": 6968,
+      "kind": "repository_file",
+      "path": "scripts/pr_review_sentinel.py",
+      "suite": "repository"
+    },
+    {
       "bytes": 9358,
       "kind": "repository_file",
       "path": "scripts/pull_latest_gguf.py",
@@ -29183,6 +29405,12 @@
       "bytes": 3426,
       "kind": "repository_file",
       "path": "scripts/re_inspect.py",
+      "suite": "repository"
+    },
+    {
+      "bytes": 4055,
+      "kind": "repository_file",
+      "path": "scripts/repo_auto_healer.py",
       "suite": "repository"
     },
     {
@@ -29528,7 +29756,7 @@
       "suite": "backend"
     },
     {
-      "bytes": 6532,
+      "bytes": 6176,
       "kind": "backend",
       "path": "server/index.ts",
       "suite": "backend"
@@ -29744,7 +29972,7 @@
       "suite": "backend"
     },
     {
-      "bytes": 298332,
+      "bytes": 301472,
       "kind": "backend",
       "path": "server/routes.ts",
       "suite": "backend"
@@ -29786,7 +30014,7 @@
       "suite": "backend"
     },
     {
-      "bytes": 3425,
+      "bytes": 3694,
       "kind": "backend",
       "path": "server/seed-stripe-products.ts",
       "suite": "backend"
@@ -29807,6 +30035,18 @@
       "bytes": 32858,
       "kind": "backend",
       "path": "server/storage.ts",
+      "suite": "backend"
+    },
+    {
+      "bytes": 615,
+      "kind": "backend",
+      "path": "server/stripe-catalog-seed-policy.ts",
+      "suite": "backend"
+    },
+    {
+      "bytes": 7204,
+      "kind": "backend",
+      "path": "server/stripe-checkout-policy.ts",
       "suite": "backend"
     },
     {
@@ -29837,6 +30077,12 @@
       "bytes": 6840,
       "kind": "backend",
       "path": "server/user-control-center-policy.ts",
+      "suite": "backend"
+    },
+    {
+      "bytes": 3771,
+      "kind": "backend",
+      "path": "server/vision-image-validation.ts",
       "suite": "backend"
     },
     {
@@ -29951,6 +30197,12 @@
       "bytes": 2775,
       "kind": "shared_contract",
       "path": "shared/canonical-system-dedup-contract.ts",
+      "suite": "shared-contracts"
+    },
+    {
+      "bytes": 1278,
+      "kind": "shared_contract",
+      "path": "shared/checkout-availability.ts",
       "suite": "shared-contracts"
     },
     {
@@ -30104,7 +30356,7 @@
       "suite": "shared-contracts"
     },
     {
-      "bytes": 1290,
+      "bytes": 3317,
       "kind": "shared_contract",
       "path": "shared/universal-verification-diagnostics.ts",
       "suite": "shared-contracts"
@@ -34850,7 +35102,7 @@
       "suite": "benchmarks-and-tests"
     },
     {
-      "bytes": 3917,
+      "bytes": 3905,
       "kind": "test",
       "path": "tests/buddy-interface-studio.test.mjs",
       "suite": "benchmarks-and-tests"
@@ -34940,7 +35192,7 @@
       "suite": "benchmarks-and-tests"
     },
     {
-      "bytes": 6893,
+      "bytes": 7018,
       "kind": "test",
       "path": "tests/buddy-success-page.test.mjs",
       "suite": "benchmarks-and-tests"
@@ -35060,7 +35312,7 @@
       "suite": "benchmarks-and-tests"
     },
     {
-      "bytes": 18314,
+      "bytes": 18907,
       "kind": "test",
       "path": "tests/conversation-owner-isolation.test.mjs",
       "suite": "benchmarks-and-tests"
@@ -35468,6 +35720,12 @@
       "suite": "benchmarks-and-tests"
     },
     {
+      "bytes": 3793,
+      "kind": "test",
+      "path": "tests/public-sales-safety.test.mjs",
+      "suite": "benchmarks-and-tests"
+    },
+    {
       "bytes": 3589,
       "kind": "test",
       "path": "tests/real-estate-buyer-registry-contract.test.mjs",
@@ -35627,6 +35885,18 @@
       "bytes": 788,
       "kind": "test",
       "path": "tests/sql-migration-runner-contract.test.mjs",
+      "suite": "benchmarks-and-tests"
+    },
+    {
+      "bytes": 1806,
+      "kind": "test",
+      "path": "tests/stripe-catalog-seed-policy.test.ts",
+      "suite": "benchmarks-and-tests"
+    },
+    {
+      "bytes": 9165,
+      "kind": "test",
+      "path": "tests/stripe-checkout-policy.test.ts",
       "suite": "benchmarks-and-tests"
     },
     {
@@ -36452,7 +36722,7 @@
       "suite": "benchmarks-and-tests"
     },
     {
-      "bytes": 10610,
+      "bytes": 10756,
       "kind": "test",
       "path": "tests/test_buddy_dataset_hub_runtime.py",
       "suite": "benchmarks-and-tests"
@@ -36866,7 +37136,7 @@
       "suite": "benchmarks-and-tests"
     },
     {
-      "bytes": 4365,
+      "bytes": 4827,
       "kind": "test",
       "path": "tests/test_buddy_media.py",
       "suite": "benchmarks-and-tests"
@@ -36950,7 +37220,7 @@
       "suite": "benchmarks-and-tests"
     },
     {
-      "bytes": 2630,
+      "bytes": 2981,
       "kind": "test",
       "path": "tests/test_buddy_portfolio_repair_intake.py",
       "suite": "benchmarks-and-tests"
@@ -37298,7 +37568,7 @@
       "suite": "benchmarks-and-tests"
     },
     {
-      "bytes": 9176,
+      "bytes": 10057,
       "kind": "test",
       "path": "tests/test_buddy_training_job_evidence.py",
       "suite": "benchmarks-and-tests"
@@ -37337,6 +37607,12 @@
       "bytes": 3217,
       "kind": "test",
       "path": "tests/test_buddy_trusted_daily_distillation_workflow.py",
+      "suite": "benchmarks-and-tests"
+    },
+    {
+      "bytes": 753,
+      "kind": "test",
+      "path": "tests/test_buddy_ui_branding.py",
       "suite": "benchmarks-and-tests"
     },
     {
@@ -37391,6 +37667,18 @@
       "bytes": 5883,
       "kind": "test",
       "path": "tests/test_buddy_university_daily_plan.py",
+      "suite": "benchmarks-and-tests"
+    },
+    {
+      "bytes": 4355,
+      "kind": "test",
+      "path": "tests/test_buddy_vision_consent.py",
+      "suite": "benchmarks-and-tests"
+    },
+    {
+      "bytes": 15485,
+      "kind": "test",
+      "path": "tests/test_buddy_vision_runtime.py",
       "suite": "benchmarks-and-tests"
     },
     {
@@ -37628,7 +37916,7 @@
       "suite": "benchmarks-and-tests"
     },
     {
-      "bytes": 5487,
+      "bytes": 5851,
       "kind": "test",
       "path": "tests/test_change_impact_test_policy.py",
       "suite": "benchmarks-and-tests"
@@ -37895,6 +38183,12 @@
       "bytes": 937,
       "kind": "test",
       "path": "tests/test_decision_planning.py",
+      "suite": "benchmarks-and-tests"
+    },
+    {
+      "bytes": 2280,
+      "kind": "test",
+      "path": "tests/test_dependabot_auto_merge_policy.py",
       "suite": "benchmarks-and-tests"
     },
     {
@@ -38306,6 +38600,12 @@
       "suite": "benchmarks-and-tests"
     },
     {
+      "bytes": 2784,
+      "kind": "test",
+      "path": "tests/test_edu_benchmark_packet_generation.py",
+      "suite": "benchmarks-and-tests"
+    },
+    {
       "bytes": 8098,
       "kind": "test",
       "path": "tests/test_engineering_action_trace.py",
@@ -38330,7 +38630,7 @@
       "suite": "benchmarks-and-tests"
     },
     {
-      "bytes": 3409,
+      "bytes": 4229,
       "kind": "test",
       "path": "tests/test_engineering_scan_catalog.py",
       "suite": "benchmarks-and-tests"
@@ -38408,13 +38708,13 @@
       "suite": "benchmarks-and-tests"
     },
     {
-      "bytes": 8239,
+      "bytes": 8811,
       "kind": "test",
       "path": "tests/test_fleet_divisions.py",
       "suite": "benchmarks-and-tests"
     },
     {
-      "bytes": 12373,
+      "bytes": 17524,
       "kind": "test",
       "path": "tests/test_fleet_runtime_audit.py",
       "suite": "benchmarks-and-tests"
@@ -38447,6 +38747,12 @@
       "bytes": 9731,
       "kind": "test",
       "path": "tests/test_fleet_runtime_routing.py",
+      "suite": "benchmarks-and-tests"
+    },
+    {
+      "bytes": 917,
+      "kind": "test",
+      "path": "tests/test_fleet_runtime_truth_workflow.py",
       "suite": "benchmarks-and-tests"
     },
     {
@@ -38894,7 +39200,7 @@
       "suite": "benchmarks-and-tests"
     },
     {
-      "bytes": 10825,
+      "bytes": 11675,
       "kind": "test",
       "path": "tests/test_hollywood_studio.py",
       "suite": "benchmarks-and-tests"
@@ -38954,13 +39260,13 @@
       "suite": "benchmarks-and-tests"
     },
     {
-      "bytes": 7396,
+      "bytes": 7775,
       "kind": "test",
       "path": "tests/test_implementation_quality_gate.py",
       "suite": "benchmarks-and-tests"
     },
     {
-      "bytes": 1006,
+      "bytes": 1669,
       "kind": "test",
       "path": "tests/test_implementation_quality_gate_html_placeholders.py",
       "suite": "benchmarks-and-tests"
@@ -39002,7 +39308,7 @@
       "suite": "benchmarks-and-tests"
     },
     {
-      "bytes": 17464,
+      "bytes": 25285,
       "kind": "test",
       "path": "tests/test_issue_catalog.py",
       "suite": "benchmarks-and-tests"
@@ -39524,7 +39830,7 @@
       "suite": "benchmarks-and-tests"
     },
     {
-      "bytes": 3221,
+      "bytes": 4783,
       "kind": "test",
       "path": "tests/test_pages_feature_audit.py",
       "suite": "benchmarks-and-tests"
@@ -39617,6 +39923,18 @@
       "bytes": 2103,
       "kind": "test",
       "path": "tests/test_pr_review_issue_gate_workflow.py",
+      "suite": "benchmarks-and-tests"
+    },
+    {
+      "bytes": 4103,
+      "kind": "test",
+      "path": "tests/test_pr_review_sentinel.py",
+      "suite": "benchmarks-and-tests"
+    },
+    {
+      "bytes": 2304,
+      "kind": "test",
+      "path": "tests/test_pr_sentinel_workflow_safety.py",
       "suite": "benchmarks-and-tests"
     },
     {
@@ -39890,6 +40208,12 @@
       "suite": "benchmarks-and-tests"
     },
     {
+      "bytes": 2999,
+      "kind": "test",
+      "path": "tests/test_repo_auto_healer.py",
+      "suite": "benchmarks-and-tests"
+    },
+    {
       "bytes": 850,
       "kind": "test",
       "path": "tests/test_repo_index.py",
@@ -40058,7 +40382,7 @@
       "suite": "benchmarks-and-tests"
     },
     {
-      "bytes": 4400,
+      "bytes": 6775,
       "kind": "test",
       "path": "tests/test_run_capability_sandbox.py",
       "suite": "benchmarks-and-tests"
@@ -40430,7 +40754,7 @@
       "suite": "benchmarks-and-tests"
     },
     {
-      "bytes": 2704,
+      "bytes": 3434,
       "kind": "test",
       "path": "tests/test_universal_visual_task_contract.py",
       "suite": "benchmarks-and-tests"
@@ -40634,7 +40958,7 @@
       "suite": "benchmarks-and-tests"
     },
     {
-      "bytes": 3135,
+      "bytes": 4826,
       "kind": "test",
       "path": "tests/universal-verification-policy.test.ts",
       "suite": "benchmarks-and-tests"
@@ -40661,6 +40985,18 @@
       "bytes": 1079,
       "kind": "test",
       "path": "tests/vibe-coding.test.ts",
+      "suite": "benchmarks-and-tests"
+    },
+    {
+      "bytes": 1812,
+      "kind": "test",
+      "path": "tests/vision-image-route.test.mjs",
+      "suite": "benchmarks-and-tests"
+    },
+    {
+      "bytes": 1766,
+      "kind": "test",
+      "path": "tests/vision-image-validation.test.ts",
       "suite": "benchmarks-and-tests"
     },
     {
@@ -40844,7 +41180,7 @@
       "suite": "tools"
     },
     {
-      "bytes": 11701,
+      "bytes": 12825,
       "kind": "tool",
       "path": "tools/audit_pages_features.py",
       "suite": "tools"
@@ -41570,7 +41906,7 @@
       "suite": "tools"
     },
     {
-      "bytes": 13353,
+      "bytes": 14659,
       "kind": "tool",
       "path": "tools/build_engineering_scan_catalog.py",
       "suite": "tools"
@@ -41702,7 +42038,7 @@
       "suite": "tools"
     },
     {
-      "bytes": 29768,
+      "bytes": 34036,
       "kind": "tool",
       "path": "tools/build_issue_catalog.py",
       "suite": "tools"
@@ -42362,7 +42698,7 @@
       "suite": "tools"
     },
     {
-      "bytes": 46521,
+      "bytes": 53053,
       "kind": "tool",
       "path": "tools/fleet_runtime_audit.py",
       "suite": "tools"
@@ -42722,7 +43058,7 @@
       "suite": "tools"
     },
     {
-      "bytes": 10045,
+      "bytes": 10208,
       "kind": "tool",
       "path": "tools/implementation_quality_gate.py",
       "suite": "tools"
@@ -43136,7 +43472,7 @@
       "suite": "tools"
     },
     {
-      "bytes": 9683,
+      "bytes": 9746,
       "kind": "tool",
       "path": "tools/run_capability_sandbox.py",
       "suite": "tools"
@@ -43208,7 +43544,7 @@
       "suite": "tools"
     },
     {
-      "bytes": 12057,
+      "bytes": 12411,
       "kind": "tool",
       "path": "tools/run_universal_verification.ts",
       "suite": "tools"
@@ -44234,7 +44570,7 @@
       "suite": "github-pages"
     },
     {
-      "bytes": 4475,
+      "bytes": 2190,
       "kind": "pages_asset",
       "path": "website/buddy-sales.js",
       "suite": "github-pages"
@@ -44270,7 +44606,7 @@
       "suite": "github-pages"
     },
     {
-      "bytes": 39679,
+      "bytes": 39353,
       "kind": "pages_asset",
       "path": "website/buddy.html",
       "suite": "github-pages"
@@ -44522,7 +44858,7 @@
       "suite": "github-pages"
     },
     {
-      "bytes": 540575,
+      "bytes": 546117,
       "kind": "pages_asset",
       "path": "website/data/actions-health-report.json",
       "suite": "github-pages"
@@ -45296,7 +45632,7 @@
       "suite": "github-pages"
     },
     {
-      "bytes": 802849,
+      "bytes": 810029,
       "kind": "pages_asset",
       "path": "website/data/buddy-bootcamp-resource-catalog.json",
       "suite": "github-pages"
@@ -45356,7 +45692,7 @@
       "suite": "github-pages"
     },
     {
-      "bytes": 57359,
+      "bytes": 57634,
       "kind": "pages_asset",
       "path": "website/data/buddy-expert-mode.js",
       "suite": "github-pages"
@@ -45386,7 +45722,7 @@
       "suite": "github-pages"
     },
     {
-      "bytes": 1070043,
+      "bytes": 1074231,
       "kind": "pages_asset",
       "path": "website/data/buddy-learning-os-connections.json",
       "suite": "github-pages"
@@ -45470,7 +45806,7 @@
       "suite": "github-pages"
     },
     {
-      "bytes": 382433,
+      "bytes": 386040,
       "kind": "pages_asset",
       "path": "website/data/buddy-resource-connection-catalog.json",
       "suite": "github-pages"
@@ -45506,7 +45842,7 @@
       "suite": "github-pages"
     },
     {
-      "bytes": 680728,
+      "bytes": 684121,
       "kind": "pages_asset",
       "path": "website/data/buddy-success-program.js",
       "suite": "github-pages"
@@ -45518,7 +45854,7 @@
       "suite": "github-pages"
     },
     {
-      "bytes": 114068,
+      "bytes": 114030,
       "kind": "pages_asset",
       "path": "website/data/buddy-ui-interface-manifest.json",
       "suite": "github-pages"
@@ -45608,7 +45944,7 @@
       "suite": "github-pages"
     },
     {
-      "bytes": 455427,
+      "bytes": 460562,
       "kind": "pages_asset",
       "path": "website/data/command-center/documentation-status.json",
       "suite": "github-pages"
@@ -45638,13 +45974,13 @@
       "suite": "github-pages"
     },
     {
-      "bytes": 874021,
+      "bytes": 880288,
       "kind": "pages_asset",
       "path": "website/data/command-center/repository-browser.json",
       "suite": "github-pages"
     },
     {
-      "bytes": 73952,
+      "bytes": 73954,
       "kind": "pages_asset",
       "path": "website/data/command-center/repository-inventory.json",
       "suite": "github-pages"
@@ -45656,7 +45992,7 @@
       "suite": "github-pages"
     },
     {
-      "bytes": 94943,
+      "bytes": 96059,
       "kind": "pages_asset",
       "path": "website/data/command-center/workflows.json",
       "suite": "github-pages"
@@ -45830,13 +46166,13 @@
       "suite": "github-pages"
     },
     {
-      "bytes": 1105562,
+      "bytes": 1120709,
       "kind": "pages_asset",
       "path": "website/data/markdown-requirements-audit.json",
       "suite": "github-pages"
     },
     {
-      "bytes": 1204648,
+      "bytes": 1210531,
       "kind": "pages_asset",
       "path": "website/data/master-directive-status.json",
       "suite": "github-pages"
@@ -45896,13 +46232,13 @@
       "suite": "github-pages"
     },
     {
-      "bytes": 1146007,
+      "bytes": 1154587,
       "kind": "pages_asset",
       "path": "website/data/pages-connection-index.json",
       "suite": "github-pages"
     },
     {
-      "bytes": 29519,
+      "bytes": 30833,
       "kind": "pages_asset",
       "path": "website/data/pages-feature-audit.json",
       "suite": "github-pages"
@@ -45950,7 +46286,7 @@
       "suite": "github-pages"
     },
     {
-      "bytes": 85850,
+      "bytes": 86652,
       "kind": "pages_asset",
       "path": "website/data/repository-test-registry.json",
       "suite": "github-pages"
@@ -45962,7 +46298,7 @@
       "suite": "github-pages"
     },
     {
-      "bytes": 685063,
+      "bytes": 691705,
       "kind": "pages_asset",
       "path": "website/data/run-prospectus.json",
       "suite": "github-pages"
@@ -46298,7 +46634,7 @@
       "suite": "github-pages"
     },
     {
-      "bytes": 6452,
+      "bytes": 6497,
       "kind": "pages_asset",
       "path": "website/fleet-runtime.html",
       "suite": "github-pages"
@@ -46808,7 +47144,7 @@
       "suite": "github-pages"
     },
     {
-      "bytes": 12473,
+      "bytes": 12198,
       "kind": "pages_asset",
       "path": "website/marketplace.html",
       "suite": "github-pages"
@@ -47108,7 +47444,7 @@
       "suite": "github-pages"
     },
     {
-      "bytes": 3567,
+      "bytes": 3850,
       "kind": "pages_asset",
       "path": "website/page-truth.js",
       "suite": "github-pages"
@@ -47210,7 +47546,7 @@
       "suite": "github-pages"
     },
     {
-      "bytes": 7619,
+      "bytes": 7398,
       "kind": "pages_asset",
       "path": "website/pricing.html",
       "suite": "github-pages"
@@ -47348,7 +47684,7 @@
       "suite": "github-pages"
     },
     {
-      "bytes": 200688,
+      "bytes": 206244,
       "kind": "pages_asset",
       "path": "website/repository-guide.html",
       "suite": "github-pages"
@@ -47438,7 +47774,7 @@
       "suite": "github-pages"
     },
     {
-      "bytes": 5178,
+      "bytes": 787,
       "kind": "pages_asset",
       "path": "website/sales-ledger.js",
       "suite": "github-pages"
@@ -48710,25 +49046,25 @@
     "website/wrappers.js",
     "website/your-model.html"
   ],
-  "scan_digest": "7cd42c37a32117dd6bd30defb7d397359f9d4c865366acc02127b6c4161e334d",
+  "scan_digest": "fd06f992805ccd8247c5c325ed1422297b71620b5e6705d90b7b1ca970872718",
   "schema": "dreamco.repository-master-map.v1",
   "summary": {
-    "action": 330,
-    "backend": 86,
+    "action": 334,
+    "backend": 89,
     "bot": 1207,
-    "config": 767,
-    "documentation": 964,
-    "files_scanned": 8000,
-    "frontend": 123,
+    "config": 769,
+    "documentation": 985,
+    "files_scanned": 8056,
+    "frontend": 124,
     "pages_asset": 700,
     "pages_assets": 700,
     "platform": 32,
-    "repository_file": 2219,
-    "shared_contract": 44,
-    "test": 1033,
-    "test_files": 1033,
+    "repository_file": 2229,
+    "shared_contract": 45,
+    "test": 1047,
+    "test_files": 1047,
     "tool": 495,
-    "workflows": 330
+    "workflows": 334
   },
   "test_files": [
     "benchmarks/america_gov/test_sandbox.py",
@@ -48890,6 +49226,7 @@
     "tests/professional-bootcamp-page.test.mjs",
     "tests/project-graph.test.ts",
     "tests/public-radar-viewer.test.mjs",
+    "tests/public-sales-safety.test.mjs",
     "tests/real-estate-buyer-registry-contract.test.mjs",
     "tests/repository-test-registry.test.ts",
     "tests/repository-workbench.browser.cjs",
@@ -48917,6 +49254,8 @@
     "tests/shared-schema-communication-twin-contract.test.mjs",
     "tests/specialist-prospectus-page.test.mjs",
     "tests/sql-migration-runner-contract.test.mjs",
+    "tests/stripe-catalog-seed-policy.test.ts",
+    "tests/stripe-checkout-policy.test.ts",
     "tests/stripe-checkout.spec.ts",
     "tests/stripe-checkout.test.ts",
     "tests/stripe-readiness-ci.test.ts",
@@ -49202,6 +49541,7 @@
     "tests/test_buddy_training_taxonomy.py",
     "tests/test_buddy_transient_failure_classifier.py",
     "tests/test_buddy_trusted_daily_distillation_workflow.py",
+    "tests/test_buddy_ui_branding.py",
     "tests/test_buddy_unified_autonomy_runtime.py",
     "tests/test_buddy_unified_autonomy_workflow.py",
     "tests/test_buddy_universal_assistance.py",
@@ -49211,6 +49551,8 @@
     "tests/test_buddy_universal_library_registry.py",
     "tests/test_buddy_university_curriculum.py",
     "tests/test_buddy_university_daily_plan.py",
+    "tests/test_buddy_vision_consent.py",
+    "tests/test_buddy_vision_runtime.py",
     "tests/test_buddy_weight_header_inspector.py",
     "tests/test_buddy_weight_study.py",
     "tests/test_buddy_world_data_quality.py",
@@ -49295,6 +49637,7 @@
     "tests/test_day_trading_engine.py",
     "tests/test_decision_engine.py",
     "tests/test_decision_planning.py",
+    "tests/test_dependabot_auto_merge_policy.py",
     "tests/test_dependency_reduction_score.py",
     "tests/test_dependency_review_scope.py",
     "tests/test_deploy_buddy_pages_manual_gate.py",
@@ -49363,6 +49706,7 @@
     "tests/test_dreamco_universal_bot_learning_manifests.py",
     "tests/test_dreamco_verified_goals_2027.py",
     "tests/test_earnings_scenarios.py",
+    "tests/test_edu_benchmark_packet_generation.py",
     "tests/test_engineering_action_trace.py",
     "tests/test_engineering_competency.py",
     "tests/test_engineering_gap_closure_team.py",
@@ -49387,6 +49731,7 @@
     "tests/test_fleet_runtime_executor.py",
     "tests/test_fleet_runtime_permissions.py",
     "tests/test_fleet_runtime_routing.py",
+    "tests/test_fleet_runtime_truth_workflow.py",
     "tests/test_foreclosure_finder_privacy.py",
     "tests/test_foreclosure_finder_privacy_profile.py",
     "tests/test_foundry_benchmark_runner.py",
@@ -49582,6 +49927,8 @@
     "tests/test_postgres_training_queue.py",
     "tests/test_pr_continuity_audit.py",
     "tests/test_pr_review_issue_gate_workflow.py",
+    "tests/test_pr_review_sentinel.py",
+    "tests/test_pr_sentinel_workflow_safety.py",
     "tests/test_pretrained_model_catalog.py",
     "tests/test_process_authorized_bootcamp_media.py",
     "tests/test_production_closure_audit.py",
@@ -49627,6 +49974,7 @@
     "tests/test_repair_distiller.py",
     "tests/test_repair_hardening_regressions.py",
     "tests/test_repair_pr_guard.py",
+    "tests/test_repo_auto_healer.py",
     "tests/test_repo_index.py",
     "tests/test_repo_repair_stage.py",
     "tests/test_repo_sentinel.py",
@@ -49756,6 +50104,8 @@
     "tests/verification-record.test.ts",
     "tests/vibe-build-session.test.ts",
     "tests/vibe-coding.test.ts",
+    "tests/vision-image-route.test.mjs",
+    "tests/vision-image-validation.test.ts",
     "tests/voice-chat.test.ts",
     "tests/voice-command-center.test.mjs",
     "tests/wikipedia-learning-page.test.mjs",
@@ -49918,6 +50268,7 @@
     ".github/workflows/daily-repo-cycle.yml",
     ".github/workflows/daily-resource-ledger.yml",
     ".github/workflows/dataset-family-compiler.yml",
+    ".github/workflows/dependabot-auto-merge.yml",
     ".github/workflows/dependency-review.yml",
     ".github/workflows/deploy-buddy-pages.yml",
     ".github/workflows/division-masterbot-bootcamp-coverage.yml",
@@ -49962,8 +50313,11 @@
     ".github/workflows/dreamco-platform-evolution.yml",
     ".github/workflows/dreamco-postgres-dataset-catalog.yml",
     ".github/workflows/dreamco-postgres-probe.yml",
+    ".github/workflows/dreamco-pr-branch-healer.yml",
     ".github/workflows/dreamco-pr-review-guardian.yml",
     ".github/workflows/dreamco-pr-review-issue-gate.yml",
+    ".github/workflows/dreamco-pr-sentinel-comment.yml",
+    ".github/workflows/dreamco-pr-sentinel.yml",
     ".github/workflows/dreamco-private-holdout-benchmark.yml",
     ".github/workflows/dreamco-production-readiness.yml",
     ".github/workflows/dreamco-proprietary-bootcamp.yml",

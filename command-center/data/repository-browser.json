@@ -20453,6 +20453,12 @@
     {
       "area": "config",
       "kind": "configuration",
+      "path": "config/security/gitleaks-reviewed-findings.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
       "path": "config/shared-base-65-adapter-architecture.json",
       "protected": false
     },
@@ -25170,6 +25176,12 @@
       "area": "docs",
       "kind": "documentation",
       "path": "docs/engineering/FALSE_READINESS_AUDIT.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/engineering/GITLEAKS_REVIEW_GATE.md",
       "protected": false
     },
     {
@@ -40625,6 +40637,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_review_gitleaks_findings.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_revolutionary_division_runtime.py",
       "protected": false
     },
@@ -43656,6 +43674,12 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/resumable_test_matrix.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/review_gitleaks_findings.py",
       "protected": false
     },
     {
@@ -48881,7 +48905,7 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 8054,
+    "files": 8058,
     "pages": 249,
     "protected_paths": 4
   }

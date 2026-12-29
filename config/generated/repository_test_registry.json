@@ -60,17 +60,17 @@
     ".html": 312,
     ".ini": 1,
     ".js": 151,
-    ".json": 1495,
+    ".json": 1496,
     ".jsonc": 1,
     ".jsonl": 20,
     ".log": 13,
-    ".md": 2047,
+    ".md": 2048,
     ".mjs": 90,
     ".nix": 1,
     ".npz": 2,
     ".png": 7,
     ".ps1": 1,
-    ".py": 2214,
+    ".py": 2216,
     ".selfplay": 1,
     ".sh": 10,
     ".sql": 18,
@@ -91,9 +91,9 @@
   "file_kinds": {
     "bot_source": 1207,
     "client_source": 113,
-    "configuration": 634,
-    "documentation": 911,
-    "generator_or_tool": 494,
+    "configuration": 635,
+    "documentation": 912,
+    "generator_or_tool": 495,
     "platform_module": 32,
     "policy": 28,
     "project_file": 2010,
@@ -101,7 +101,7 @@
     "reference_asset": 153,
     "server_source": 50,
     "shared_contract": 45,
-    "test": 1046,
+    "test": 1047,
     "web_asset": 194,
     "web_page": 249,
     "workflow": 334
@@ -954,13 +954,13 @@
       "suite_id": "github"
     },
     {
-      "bytes": 3931,
+      "bytes": 3977,
       "kind": "workflow",
       "path": ".github/workflows/buddy-pr-read-only-triage.yml",
       "suite_id": "github"
     },
     {
-      "bytes": 2490,
+      "bytes": 2862,
       "kind": "workflow",
       "path": ".github/workflows/buddy-preventive-engineering.yml",
       "suite_id": "github"
@@ -1878,7 +1878,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 3777,
+      "bytes": 3932,
       "kind": "workflow",
       "path": ".github/workflows/main-ci-watch.yml",
       "suite_id": "github"
@@ -2100,7 +2100,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 5503,
+      "bytes": 6743,
       "kind": "workflow",
       "path": ".github/workflows/public-radar.yml",
       "suite_id": "github"
@@ -2118,7 +2118,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 5111,
+      "bytes": 2533,
       "kind": "workflow",
       "path": ".github/workflows/release-supply-chain-evidence.yml",
       "suite_id": "github"
@@ -18666,7 +18666,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1119154,
+      "bytes": 1120709,
       "kind": "configuration",
       "path": "config/markdown-requirements-audit.json",
       "suite_id": "repository-contracts"
@@ -19222,6 +19222,12 @@
       "kind": "configuration",
       "path": "config/schemas/masterbot-package-manifest.schema.json",
       "suite_id": "bot-fleet"
+    },
+    {
+      "bytes": 71,
+      "kind": "configuration",
+      "path": "config/security/gitleaks-reviewed-findings.json",
+      "suite_id": "repository-contracts"
     },
     {
       "bytes": 5575,
@@ -23058,6 +23064,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 6821,
+      "kind": "documentation",
+      "path": "docs/engineering/GITLEAKS_REVIEW_GATE.md",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 1036386,
       "kind": "documentation",
       "path": "docs/engineering/markdown-inventory/2026-11-26.json",
@@ -23256,7 +23268,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 5738,
+      "bytes": 7793,
       "kind": "documentation",
       "path": "docs/FULL_SYSTEM_CERTIFICATION_AND_HOLDOUT_VALIDATION.md",
       "suite_id": "repository-contracts"
@@ -23448,7 +23460,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1051290,
+      "bytes": 1051801,
       "kind": "documentation",
       "path": "docs/knowledge-base/catalog.json",
       "suite_id": "repository-contracts"
@@ -23514,7 +23526,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 12820,
+      "bytes": 12978,
       "kind": "documentation",
       "path": "docs/knowledge-base/categories/other-review.md",
       "suite_id": "repository-contracts"
@@ -27084,7 +27096,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 229,
+      "bytes": 380,
       "kind": "project_file",
       "path": "requirements-reverse-engineer.txt",
       "suite_id": "repository-contracts"
@@ -27162,7 +27174,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 4949,
+      "bytes": 5495,
       "kind": "project_file",
       "path": "reverse_engineer/parsers/treesitter.py",
       "suite_id": "repository-contracts"
@@ -29064,7 +29076,7 @@
       "suite_id": "model-routing"
     },
     {
-      "bytes": 3226,
+      "bytes": 3268,
       "kind": "project_file",
       "path": "stages/05_model_foundry/recipes/scratch_45m_division.yaml",
       "suite_id": "model-routing"
@@ -33708,7 +33720,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 8649,
+      "bytes": 8688,
       "kind": "test",
       "path": "tests/connection-policy.test.ts",
       "suite_id": "connections"
@@ -34350,7 +34362,7 @@
       "suite_id": "task-automation"
     },
     {
-      "bytes": 6879,
+      "bytes": 8388,
       "kind": "test",
       "path": "tests/test_120_target_training_recipes.py",
       "suite_id": "repository-contracts"
@@ -35358,7 +35370,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 6350,
+      "bytes": 11789,
       "kind": "test",
       "path": "tests/test_buddy_hourly_reconciliation.py",
       "suite_id": "repository-contracts"
@@ -35658,13 +35670,13 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 8011,
+      "bytes": 15274,
       "kind": "test",
       "path": "tests/test_buddy_pr_triage.py",
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 2222,
+      "bytes": 2333,
       "kind": "test",
       "path": "tests/test_buddy_pr_triage_workflow.py",
       "suite_id": "repository-contracts"
@@ -35934,7 +35946,7 @@
       "suite_id": "task-automation"
     },
     {
-      "bytes": 4547,
+      "bytes": 4936,
       "kind": "test",
       "path": "tests/test_buddy_task_store.py",
       "suite_id": "task-automation"
@@ -36018,7 +36030,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 3060,
+      "bytes": 3217,
       "kind": "test",
       "path": "tests/test_buddy_trusted_daily_distillation_workflow.py",
       "suite_id": "repository-contracts"
@@ -36378,7 +36390,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 4806,
+      "bytes": 6863,
       "kind": "test",
       "path": "tests/test_ci_workflow_fanout_policy.py",
       "suite_id": "repository-contracts"
@@ -36930,7 +36942,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 12164,
+      "bytes": 15367,
       "kind": "test",
       "path": "tests/test_dreamco_portfolio_scan.py",
       "suite_id": "repository-contracts"
@@ -37398,7 +37410,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 8981,
+      "bytes": 10105,
       "kind": "test",
       "path": "tests/test_generate_65_division_recipes.py",
       "suite_id": "bot-fleet"
@@ -37446,13 +37458,13 @@
       "suite_id": "observability"
     },
     {
-      "bytes": 3038,
+      "bytes": 8605,
       "kind": "test",
       "path": "tests/test_github_control_tower.py",
       "suite_id": "github"
     },
     {
-      "bytes": 7757,
+      "bytes": 8682,
       "kind": "test",
       "path": "tests/test_gitleaks_triage.py",
       "suite_id": "repository-contracts"
@@ -37722,7 +37734,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 17464,
+      "bytes": 25285,
       "kind": "test",
       "path": "tests/test_issue_catalog.py",
       "suite_id": "repository-contracts"
@@ -38136,7 +38148,7 @@
       "suite_id": "creative-media"
     },
     {
-      "bytes": 29779,
+      "bytes": 34519,
       "kind": "test",
       "path": "tests/test_native_local_scratch_trainer.py",
       "suite_id": "repository-contracts"
@@ -38322,7 +38334,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 5985,
+      "bytes": 7958,
       "kind": "test",
       "path": "tests/test_postgres_training_queue.py",
       "suite_id": "repository-contracts"
@@ -38436,7 +38448,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 20917,
+      "bytes": 26019,
       "kind": "test",
       "path": "tests/test_public_radar_export.py",
       "suite_id": "repository-contracts"
@@ -38604,7 +38616,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 4880,
+      "bytes": 4814,
       "kind": "test",
       "path": "tests/test_repair_distiller.py",
       "suite_id": "repository-contracts"
@@ -38616,7 +38628,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 3172,
+      "bytes": 3306,
       "kind": "test",
       "path": "tests/test_repair_pr_guard.py",
       "suite_id": "repository-contracts"
@@ -38676,7 +38688,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 2823,
+      "bytes": 5837,
       "kind": "test",
       "path": "tests/test_repository_master_map.py",
       "suite_id": "repository-contracts"
@@ -38742,9 +38754,15 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 2024,
+      "bytes": 4822,
       "kind": "test",
       "path": "tests/test_reverse_engineer_parsers.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 20674,
+      "kind": "test",
+      "path": "tests/test_review_gitleaks_findings.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -38838,7 +38856,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 3917,
+      "bytes": 9486,
       "kind": "test",
       "path": "tests/test_runtime_connection_probe_evidence.py",
       "suite_id": "connections"
@@ -39018,7 +39036,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 3091,
+      "bytes": 3342,
       "kind": "test",
       "path": "tests/test_system_speed_accuracy_benchmarks.py",
       "suite_id": "repository-contracts"
@@ -39612,7 +39630,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 7442,
+      "bytes": 16822,
       "kind": "generator_or_tool",
       "path": "tools/audit_runtime_connections.py",
       "suite_id": "connections"
@@ -39780,7 +39798,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 22663,
+      "bytes": 30981,
       "kind": "generator_or_tool",
       "path": "tools/buddy_hourly_reconciliation.py",
       "suite_id": "repository-contracts"
@@ -39834,7 +39852,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 14331,
+      "bytes": 22521,
       "kind": "generator_or_tool",
       "path": "tools/buddy_pr_triage.py",
       "suite_id": "repository-contracts"
@@ -40452,7 +40470,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 29768,
+      "bytes": 34036,
       "kind": "generator_or_tool",
       "path": "tools/build_issue_catalog.py",
       "suite_id": "repository-contracts"
@@ -41022,7 +41040,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 38098,
+      "bytes": 47320,
       "kind": "generator_or_tool",
       "path": "tools/dreamco_portfolio_scan.py",
       "suite_id": "repository-contracts"
@@ -41346,7 +41364,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 5023,
+      "bytes": 6005,
       "kind": "generator_or_tool",
       "path": "tools/generate_dreamco_repository_master_map.py",
       "suite_id": "repository-contracts"
@@ -41358,7 +41376,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 9996,
+      "bytes": 13528,
       "kind": "generator_or_tool",
       "path": "tools/generate_github_control_tower.py",
       "suite_id": "github"
@@ -41400,7 +41418,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 17122,
+      "bytes": 19536,
       "kind": "generator_or_tool",
       "path": "tools/generate_repository_test_registry.py",
       "suite_id": "repository-contracts"
@@ -41790,6 +41808,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 37663,
+      "kind": "generator_or_tool",
+      "path": "tools/review_gitleaks_findings.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 1172,
       "kind": "generator_or_tool",
       "path": "tools/route_buddy_unknown_problem.py",
@@ -42078,7 +42102,7 @@
       "suite_id": "observability"
     },
     {
-      "bytes": 7742,
+      "bytes": 8060,
       "kind": "generator_or_tool",
       "path": "tools/triage_gitleaks_findings.py",
       "suite_id": "repository-contracts"
@@ -48508,7 +48532,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "6a42c72e397132b6dae9136b",
+  "scan_id": "822c5e2b7bdc6ca57c30e37d",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -49140,13 +49164,13 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 10,
-    "files_scanned": 7517,
+    "files_scanned": 7521,
     "literal_api_routes": 306,
     "locally_testable_suites": 25,
     "platform_modules": 32,
     "provider_adapters": 17,
     "shared_route_contracts": 22,
-    "test_files": 1046,
+    "test_files": 1047,
     "test_suites": 27,
     "web_pages": 249,
     "workflows": 334
