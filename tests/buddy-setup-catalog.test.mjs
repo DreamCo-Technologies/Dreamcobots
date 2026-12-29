@@ -40,18 +40,21 @@ test('guided setup launchers are visible only in Plan mode', () => {
   assert.match(buddySource, /guidedSetupRequired: false/);
   assert.match(buddySource, /interactionMode: mode === 'Plan' \? 'plan' : 'direct_task'/);
   assert.match(buddySource, /planningControlsOptional: true/);
-  assert.match(buddySource, /Direct task started/);
+  assert.match(buddySource, /Task packet prepared/);
+  assert.match(buddySource, /No repository code or external action has executed/);
   assert.match(buddySource, /if \(directTask\)/);
 });
 
-test('freeform requests are captured in a bounded owner task workspace', () => {
+test('freeform requests are captured in a bounded local task workspace', () => {
   assert.match(html, /id="task-dialog"/);
   assert.match(html, /id="task-create-form"/);
   assert.match(buddySource, /const taskStorageKey = 'buddy-current-tasks-v1'/);
   assert.match(buddySource, /createCurrentTask\(objective, mode, 'chat'/);
   assert.match(buddySource, /successProfileAttached: Boolean\(profileContext\)/);
   assert.match(buddySource, /filter\(\(task\) => task\.status === 'completed'\)\.slice\(-50\)/);
-  assert.match(buddySource, /status: 'ready_for_review'/);
+  assert.match(buddySource, /status: task\.status === 'completed' \? 'completed' : 'ready_for_review'/);
+  assert.match(buddySource, /status: 'preview_only'/);
+  assert.match(buddySource, /filter\(\(task\) => task\.status !== 'completed'\)\.slice\(-150\)/);
 });
 
 test('Buddy setup catalog and page link to the owned GitHub repository', () => {
