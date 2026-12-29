@@ -187,46 +187,6 @@
   "focused_test_mappings": [
     {
       "sources": [
-        "buddy/bootcamp/professional_training.py",
-        "tools/generate_professional_bootcamp.py",
-        "website/professional-bootcamp.js"
-      ],
-      "tests": [
-        "tests/professional-bootcamp-page.test.mjs",
-        "tests/test_professional_training.py"
-      ]
-    },
-    {
-      "sources": [
-        "client/src/components/AppShell.tsx",
-        "client/src/components/ui/calendar.tsx",
-        "client/src/components/ui/chart.tsx",
-        "client/src/components/ui/resizable.tsx",
-        "client/src/pages/BotActivityPage.tsx",
-        "client/src/pages/BuddyPage.tsx",
-        "client/src/pages/ConversationPage.tsx",
-        "client/src/pages/SandboxPage.tsx"
-      ],
-      "tests": [
-        "tests/practice-page.test.mjs",
-        "tests/ui-library-compatibility.test.mjs"
-      ]
-    },
-    {
-      "sources": [
-        "website/nav.js",
-        "website/desk-chrome.js"
-      ],
-      "tests": [
-        "tests/actions-page.test.mjs",
-        "tests/capability-workbench.test.mjs",
-        "tests/professional-bootcamp-page.test.mjs",
-        "tests/repository-workbench.browser.cjs",
-        "tests/shared-repository-controls.test.mjs"
-      ]
-    },
-    {
-      "sources": [
         "website/buddy-command-center.js"
       ],
       "tests": [
@@ -262,18 +222,6 @@
     },
     {
       "sources": [
-        "server/bot-seed-registry.ts",
-        "server/seed-bots.ts",
-        "server/seed-github-bots.ts",
-        "server/seed-codelabs.ts"
-      ],
-      "tests": [
-        "tests/bot-fleet-catalog.test.ts",
-        "tests/bot-seed-registry.test.ts"
-      ]
-    },
-    {
-      "sources": [
         "website/sign-in.js"
       ],
       "tests": [
@@ -302,30 +250,6 @@
       ],
       "tests": [
         "tests/page-actions-all-pages.test.mjs"
-      ]
-    },
-    {
-      "sources": [
-        "website/repositories.js",
-        "website/project-conversations.js",
-        "website/buddy-model-lab.js",
-        "website/buddy-model-worker.js",
-        "tools/generate_connection_indexes.py"
-      ],
-      "tests": [
-        "tests/connected-product.browser.cjs",
-        "tests/test_connected_product.py"
-      ]
-    },
-    {
-      "sources": [
-        "server/seed-supplemental-bots.ts",
-        "tools/generate_bot_fleet_catalog.ts"
-      ],
-      "tests": [
-        "tests/fleet-runtime.test.ts",
-        "tests/supplemental-fleet.test.ts",
-        "tests/test_full_system_certification_workflow_order.py"
       ]
     },
     {
@@ -491,33 +415,6 @@
     },
     {
       "sources": [
-        "buddy/learning/course_track_registry.py",
-        "buddy/learning/runtime_bridge.py",
-        "config/buddy-course-track-registry.json",
-        "config/freecodecamp-division-routing-overrides.json",
-        "config/freecodecamp-division-category-profiles.json"
-      ],
-      "tests": [
-        "tests/test_buddy_course_track_registry.py",
-        "tests/test_buddy_learning_runtime_bridge.py",
-        "tests/test_freecodecamp_division_queues.py",
-        "tests/test_freecodecamp_specialist_routing.py"
-      ]
-    },
-    {
-      "sources": [
-        "website/data/buddy-routing-index.js",
-        "website/data/buddy-capability-certifications.js"
-      ],
-      "tests": [
-        "tests/bot-fleet-catalog.test.ts",
-        "tests/buddy-capability-certifications.test.mjs",
-        "tests/supplemental-fleet.test.ts"
-      ],
-      "reason": "Validate generated Buddy routing and capability indexes against canonical and supplemental fleet sources"
-    },
-    {
-      "sources": [
         "tools/run_bot_fleet_e2e.ts"
       ],
       "tests": [
@@ -553,18 +450,6 @@
         "tests/test_500_model_prospectus_matrix.py"
       ],
       "reason": "Verified-only model prospectus; prevent placeholder slot expansion"
-    },
-    {
-      "sources": [
-        "tools/plan_500_model_shards.py",
-        "config/verified-model-inventory.json",
-        ".github/workflows/benchmark_500_matrix.yml"
-      ],
-      "tests": [
-        "tests/test_500_model_prospectus_matrix.py",
-        "tests/test_500_model_shard_planner.py"
-      ],
-      "reason": "Fail-closed 10x50 sharded readiness planning and no model execution"
     },
     {
       "sources": [
@@ -608,35 +493,6 @@
         "tests/stripe-checkout-policy.test.ts"
       ],
       "reason": "Exact checkout price allowlist, canonical origin, owner-bound session and client request contract."
-    },
-    {
-      "sources": [
-        "server/routes.ts",
-        "server/storage.ts",
-        "server/oauth-login.ts",
-        "server/index.ts",
-        "server/provider_integrations/chat/storage.ts",
-        "server/provider_integrations/chat/routes.ts",
-        "server/provider_integrations/audio/routes.ts",
-        "shared/schema.ts",
-        "shared/models/chat.ts",
-        "shared/routes.ts",
-        "client/src/hooks/use-conversations.ts",
-        "client/src/lib/conversation-auth.ts",
-        "client/src/lib/queryClient.ts",
-        "client/provider_integrations/audio/useVoiceStream.ts",
-        "server/provider_integrations/audio/client.ts"
-      ],
-      "tests": [
-        "tests/buddy-bot-seeding.test.ts",
-        "tests/buddy-expert-mode-page.test.mjs",
-        "tests/conversation-owner-isolation.integration.test.ts",
-        "tests/conversation-owner-isolation.test.mjs",
-        "tests/lead-engine-storage-contract.test.mjs",
-        "tests/stripe-checkout-policy.test.ts",
-        "tests/stripe-catalog-seed-policy.test.ts",
-        "tests/public-sales-safety.test.mjs"
-      ]
     },
     {
       "sources": [
@@ -962,129 +818,6 @@
     },
     {
       "sources": [
-        "buddy/bootcamp/professional_training.py"
-      ],
-      "tests": [
-        "tests/test_professional_training.py",
-        "tests/professional-bootcamp-page.test.mjs"
-      ]
-    },
-    {
-      "sources": [
-        "tools/generate_professional_bootcamp.py"
-      ],
-      "tests": [
-        "tests/test_professional_training.py",
-        "tests/professional-bootcamp-page.test.mjs"
-      ]
-    },
-    {
-      "sources": [
-        "website/professional-bootcamp.js"
-      ],
-      "tests": [
-        "tests/test_professional_training.py",
-        "tests/professional-bootcamp-page.test.mjs"
-      ]
-    },
-    {
-      "sources": [
-        "client/src/components/AppShell.tsx"
-      ],
-      "tests": [
-        "tests/ui-library-compatibility.test.mjs",
-        "tests/practice-page.test.mjs"
-      ]
-    },
-    {
-      "sources": [
-        "client/src/components/ui/calendar.tsx"
-      ],
-      "tests": [
-        "tests/ui-library-compatibility.test.mjs",
-        "tests/practice-page.test.mjs"
-      ]
-    },
-    {
-      "sources": [
-        "client/src/components/ui/chart.tsx"
-      ],
-      "tests": [
-        "tests/ui-library-compatibility.test.mjs",
-        "tests/practice-page.test.mjs"
-      ]
-    },
-    {
-      "sources": [
-        "client/src/components/ui/resizable.tsx"
-      ],
-      "tests": [
-        "tests/ui-library-compatibility.test.mjs",
-        "tests/practice-page.test.mjs"
-      ]
-    },
-    {
-      "sources": [
-        "client/src/pages/BotActivityPage.tsx"
-      ],
-      "tests": [
-        "tests/ui-library-compatibility.test.mjs",
-        "tests/practice-page.test.mjs"
-      ]
-    },
-    {
-      "sources": [
-        "client/src/pages/BuddyPage.tsx"
-      ],
-      "tests": [
-        "tests/ui-library-compatibility.test.mjs",
-        "tests/practice-page.test.mjs"
-      ]
-    },
-    {
-      "sources": [
-        "client/src/pages/ConversationPage.tsx"
-      ],
-      "tests": [
-        "tests/ui-library-compatibility.test.mjs",
-        "tests/practice-page.test.mjs"
-      ]
-    },
-    {
-      "sources": [
-        "client/src/pages/SandboxPage.tsx"
-      ],
-      "tests": [
-        "tests/ui-library-compatibility.test.mjs",
-        "tests/practice-page.test.mjs"
-      ]
-    },
-    {
-      "sources": [
-        "website/nav.js"
-      ],
-      "tests": [
-        "tests/actions-page.test.mjs",
-        "tests/shared-repository-controls.test.mjs",
-        "tests/repository-workbench.browser.cjs",
-        "tests/capability-workbench.test.mjs",
-        "tests/professional-bootcamp-page.test.mjs"
-      ]
-    },
-    {
-      "sources": [
-        "website/desk-chrome.js"
-      ],
-      "tests": [
-        "tests/actions-page.test.mjs",
-        "tests/shared-repository-controls.test.mjs",
-        "tests/repository-workbench.browser.cjs",
-        "tests/capability-workbench.test.mjs",
-        "tests/professional-bootcamp-page.test.mjs"
-      ]
-    },
-    {
-      "sources": [
         "buddy_os/intelligence/planner_arbitration.py"
       ],
       "tests": [
@@ -1097,42 +830,6 @@
       ],
       "tests": [
         "tests/test_decision_planning.py"
-      ]
-    },
-    {
-      "sources": [
-        "server/bot-seed-registry.ts"
-      ],
-      "tests": [
-        "tests/bot-seed-registry.test.ts",
-        "tests/bot-fleet-catalog.test.ts"
-      ]
-    },
-    {
-      "sources": [
-        "server/seed-bots.ts"
-      ],
-      "tests": [
-        "tests/bot-seed-registry.test.ts",
-        "tests/bot-fleet-catalog.test.ts"
-      ]
-    },
-    {
-      "sources": [
-        "server/seed-github-bots.ts"
-      ],
-      "tests": [
-        "tests/bot-seed-registry.test.ts",
-        "tests/bot-fleet-catalog.test.ts"
-      ]
-    },
-    {
-      "sources": [
-        "server/seed-codelabs.ts"
-      ],
-      "tests": [
-        "tests/bot-seed-registry.test.ts",
-        "tests/bot-fleet-catalog.test.ts"
       ]
     },
     {
@@ -1231,71 +928,6 @@
     },
     {
       "sources": [
-        "website/repositories.js"
-      ],
-      "tests": [
-        "tests/test_connected_product.py",
-        "tests/connected-product.browser.cjs"
-      ]
-    },
-    {
-      "sources": [
-        "website/project-conversations.js"
-      ],
-      "tests": [
-        "tests/test_connected_product.py",
-        "tests/connected-product.browser.cjs"
-      ]
-    },
-    {
-      "sources": [
-        "website/buddy-model-lab.js"
-      ],
-      "tests": [
-        "tests/test_connected_product.py",
-        "tests/connected-product.browser.cjs"
-      ]
-    },
-    {
-      "sources": [
-        "website/buddy-model-worker.js"
-      ],
-      "tests": [
-        "tests/test_connected_product.py",
-        "tests/connected-product.browser.cjs"
-      ]
-    },
-    {
-      "sources": [
-        "tools/generate_connection_indexes.py"
-      ],
-      "tests": [
-        "tests/test_connected_product.py",
-        "tests/connected-product.browser.cjs"
-      ]
-    },
-    {
-      "sources": [
-        "server/seed-supplemental-bots.ts"
-      ],
-      "tests": [
-        "tests/supplemental-fleet.test.ts",
-        "tests/fleet-runtime.test.ts",
-        "tests/test_full_system_certification_workflow_order.py"
-      ]
-    },
-    {
-      "sources": [
-        "tools/generate_bot_fleet_catalog.ts"
-      ],
-      "tests": [
-        "tests/supplemental-fleet.test.ts",
-        "tests/fleet-runtime.test.ts",
-        "tests/test_full_system_certification_workflow_order.py"
-      ]
-    },
-    {
-      "sources": [
         "buddy/builder/division_audit.py"
       ],
       "tests": [
@@ -1354,83 +986,6 @@
       "tests": [
         "tests/capability-workbench.test.mjs"
       ]
-    },
-    {
-      "sources": [
-        "buddy/learning/course_track_registry.py"
-      ],
-      "tests": [
-        "tests/test_buddy_course_track_registry.py",
-        "tests/test_buddy_learning_runtime_bridge.py",
-        "tests/test_freecodecamp_specialist_routing.py",
-        "tests/test_freecodecamp_division_queues.py"
-      ]
-    },
-    {
-      "sources": [
-        "buddy/learning/runtime_bridge.py"
-      ],
-      "tests": [
-        "tests/test_buddy_course_track_registry.py",
-        "tests/test_buddy_learning_runtime_bridge.py",
-        "tests/test_freecodecamp_specialist_routing.py",
-        "tests/test_freecodecamp_division_queues.py"
-      ]
-    },
-    {
-      "sources": [
-        "config/buddy-course-track-registry.json"
-      ],
-      "tests": [
-        "tests/test_buddy_course_track_registry.py",
-        "tests/test_buddy_learning_runtime_bridge.py",
-        "tests/test_freecodecamp_specialist_routing.py",
-        "tests/test_freecodecamp_division_queues.py"
-      ]
-    },
-    {
-      "sources": [
-        "config/freecodecamp-division-routing-overrides.json"
-      ],
-      "tests": [
-        "tests/test_buddy_course_track_registry.py",
-        "tests/test_buddy_learning_runtime_bridge.py",
-        "tests/test_freecodecamp_specialist_routing.py",
-        "tests/test_freecodecamp_division_queues.py"
-      ]
-    },
-    {
-      "sources": [
-        "config/freecodecamp-division-category-profiles.json"
-      ],
-      "tests": [
-        "tests/test_buddy_course_track_registry.py",
-        "tests/test_buddy_learning_runtime_bridge.py",
-        "tests/test_freecodecamp_specialist_routing.py",
-        "tests/test_freecodecamp_division_queues.py"
-      ]
-    },
-    {
-      "sources": [
-        "website/data/buddy-routing-index.js"
-      ],
-      "tests": [
-        "tests/supplemental-fleet.test.ts",
-        "tests/bot-fleet-catalog.test.ts",
-        "tests/buddy-capability-certifications.test.mjs"
-      ],
-      "reason": "Validate generated Buddy routing and capability indexes against canonical and supplemental fleet sources"
-    },
-    {
-      "sources": [
-        "website/data/buddy-capability-certifications.js"
-      ],
-      "tests": [
-        "tests/supplemental-fleet.test.ts",
-        "tests/bot-fleet-catalog.test.ts",
-        "tests/buddy-capability-certifications.test.mjs"
-      ],
-      "reason": "Validate generated Buddy routing and capability indexes against canonical and supplemental fleet sources"
     },
     {
       "sources": [
@@ -1494,36 +1049,6 @@
         "tests/test_heldout_evaluation.py"
       ],
       "reason": "Held-out evaluator provenance, candidate binding, dataset rights, and HMAC authentication"
-    },
-    {
-      "sources": [
-        "tools/plan_500_model_shards.py"
-      ],
-      "tests": [
-        "tests/test_500_model_shard_planner.py",
-        "tests/test_500_model_prospectus_matrix.py"
-      ],
-      "reason": "Fail-closed 10x50 sharded readiness planning and no model execution"
-    },
-    {
-      "sources": [
-        "config/verified-model-inventory.json"
-      ],
-      "tests": [
-        "tests/test_500_model_shard_planner.py",
-        "tests/test_500_model_prospectus_matrix.py"
-      ],
-      "reason": "Fail-closed 10x50 sharded readiness planning and no model execution"
-    },
-    {
-      "sources": [
-        ".github/workflows/benchmark_500_matrix.yml"
-      ],
-      "tests": [
-        "tests/test_500_model_shard_planner.py",
-        "tests/test_500_model_prospectus_matrix.py"
-      ],
-      "reason": "Fail-closed 10x50 sharded readiness planning and no model execution"
     },
     {
       "sources": [
@@ -1623,171 +1148,6 @@
     },
     {
       "sources": [
-        "server/routes.ts"
-      ],
-      "tests": [
-        "tests/conversation-owner-isolation.test.mjs",
-        "tests/conversation-owner-isolation.integration.test.ts",
-        "tests/buddy-expert-mode-page.test.mjs",
-        "tests/lead-engine-storage-contract.test.mjs"
-      ]
-    },
-    {
-      "sources": [
-        "server/storage.ts"
-      ],
-      "tests": [
-        "tests/conversation-owner-isolation.test.mjs",
-        "tests/conversation-owner-isolation.integration.test.ts",
-        "tests/buddy-expert-mode-page.test.mjs",
-        "tests/lead-engine-storage-contract.test.mjs"
-      ]
-    },
-    {
-      "sources": [
-        "server/oauth-login.ts"
-      ],
-      "tests": [
-        "tests/conversation-owner-isolation.test.mjs",
-        "tests/conversation-owner-isolation.integration.test.ts",
-        "tests/buddy-expert-mode-page.test.mjs",
-        "tests/lead-engine-storage-contract.test.mjs"
-      ]
-    },
-    {
-      "sources": [
-        "server/index.ts"
-      ],
-      "tests": [
-        "tests/conversation-owner-isolation.test.mjs",
-        "tests/conversation-owner-isolation.integration.test.ts",
-        "tests/buddy-expert-mode-page.test.mjs",
-        "tests/lead-engine-storage-contract.test.mjs"
-      ]
-    },
-    {
-      "sources": [
-        "server/provider_integrations/chat/storage.ts"
-      ],
-      "tests": [
-        "tests/conversation-owner-isolation.test.mjs",
-        "tests/conversation-owner-isolation.integration.test.ts",
-        "tests/buddy-expert-mode-page.test.mjs",
-        "tests/lead-engine-storage-contract.test.mjs"
-      ]
-    },
-    {
-      "sources": [
-        "server/provider_integrations/chat/routes.ts"
-      ],
-      "tests": [
-        "tests/conversation-owner-isolation.test.mjs",
-        "tests/conversation-owner-isolation.integration.test.ts",
-        "tests/buddy-expert-mode-page.test.mjs",
-        "tests/lead-engine-storage-contract.test.mjs"
-      ]
-    },
-    {
-      "sources": [
-        "server/provider_integrations/audio/routes.ts"
-      ],
-      "tests": [
-        "tests/conversation-owner-isolation.test.mjs",
-        "tests/conversation-owner-isolation.integration.test.ts",
-        "tests/buddy-expert-mode-page.test.mjs",
-        "tests/lead-engine-storage-contract.test.mjs"
-      ]
-    },
-    {
-      "sources": [
-        "shared/schema.ts"
-      ],
-      "tests": [
-        "tests/conversation-owner-isolation.test.mjs",
-        "tests/conversation-owner-isolation.integration.test.ts",
-        "tests/buddy-expert-mode-page.test.mjs",
-        "tests/lead-engine-storage-contract.test.mjs"
-      ]
-    },
-    {
-      "sources": [
-        "shared/models/chat.ts"
-      ],
-      "tests": [
-        "tests/conversation-owner-isolation.test.mjs",
-        "tests/conversation-owner-isolation.integration.test.ts",
-        "tests/buddy-expert-mode-page.test.mjs",
-        "tests/lead-engine-storage-contract.test.mjs"
-      ]
-    },
-    {
-      "sources": [
-        "shared/routes.ts"
-      ],
-      "tests": [
-        "tests/conversation-owner-isolation.test.mjs",
-        "tests/conversation-owner-isolation.integration.test.ts",
-        "tests/buddy-expert-mode-page.test.mjs",
-        "tests/lead-engine-storage-contract.test.mjs"
-      ]
-    },
-    {
-      "sources": [
-        "client/src/hooks/use-conversations.ts"
-      ],
-      "tests": [
-        "tests/conversation-owner-isolation.test.mjs",
-        "tests/conversation-owner-isolation.integration.test.ts",
-        "tests/buddy-expert-mode-page.test.mjs",
-        "tests/lead-engine-storage-contract.test.mjs"
-      ]
-    },
-    {
-      "sources": [
-        "client/src/lib/conversation-auth.ts"
-      ],
-      "tests": [
-        "tests/conversation-owner-isolation.test.mjs",
-        "tests/conversation-owner-isolation.integration.test.ts",
-        "tests/buddy-expert-mode-page.test.mjs",
-        "tests/lead-engine-storage-contract.test.mjs"
-      ]
-    },
-    {
-      "sources": [
-        "client/src/lib/queryClient.ts"
-      ],
-      "tests": [
-        "tests/conversation-owner-isolation.test.mjs",
-        "tests/conversation-owner-isolation.integration.test.ts",
-        "tests/buddy-expert-mode-page.test.mjs",
-        "tests/lead-engine-storage-contract.test.mjs"
-      ]
-    },
-    {
-      "sources": [
-        "client/provider_integrations/audio/useVoiceStream.ts"
-      ],
-      "tests": [
-        "tests/conversation-owner-isolation.test.mjs",
-        "tests/conversation-owner-isolation.integration.test.ts",
-        "tests/buddy-expert-mode-page.test.mjs",
-        "tests/lead-engine-storage-contract.test.mjs"
-      ]
-    },
-    {
-      "sources": [
-        "server/provider_integrations/audio/client.ts"
-      ],
-      "tests": [
-        "tests/conversation-owner-isolation.test.mjs",
-        "tests/conversation-owner-isolation.integration.test.ts",
-        "tests/buddy-expert-mode-page.test.mjs",
-        "tests/lead-engine-storage-contract.test.mjs"
-      ]
-    },
-    {
-      "sources": [
         ".github/workflows/dependabot-auto-merge.yml"
       ],
       "tests": [
@@ -1803,6 +1163,562 @@
         "tests/universal-verification-policy.test.ts"
       ],
       "reason": "Keep CI failure diagnostics visible while redacting credentials from logs and artifacts."
+    },
+    {
+      "sources": [
+        "buddy/bootcamp/professional_training.py"
+      ],
+      "tests": [
+        "tests/professional-bootcamp-page.test.mjs",
+        "tests/test_professional_training.py"
+      ]
+    },
+    {
+      "sources": [
+        "tools/generate_professional_bootcamp.py"
+      ],
+      "tests": [
+        "tests/professional-bootcamp-page.test.mjs",
+        "tests/test_professional_training.py"
+      ]
+    },
+    {
+      "sources": [
+        "website/professional-bootcamp.js"
+      ],
+      "tests": [
+        "tests/professional-bootcamp-page.test.mjs",
+        "tests/test_professional_training.py"
+      ]
+    },
+    {
+      "sources": [
+        "client/src/components/AppShell.tsx"
+      ],
+      "tests": [
+        "tests/practice-page.test.mjs",
+        "tests/ui-library-compatibility.test.mjs"
+      ]
+    },
+    {
+      "sources": [
+        "client/src/components/ui/calendar.tsx"
+      ],
+      "tests": [
+        "tests/practice-page.test.mjs",
+        "tests/ui-library-compatibility.test.mjs"
+      ]
+    },
+    {
+      "sources": [
+        "client/src/components/ui/chart.tsx"
+      ],
+      "tests": [
+        "tests/practice-page.test.mjs",
+        "tests/ui-library-compatibility.test.mjs"
+      ]
+    },
+    {
+      "sources": [
+        "client/src/components/ui/resizable.tsx"
+      ],
+      "tests": [
+        "tests/practice-page.test.mjs",
+        "tests/ui-library-compatibility.test.mjs"
+      ]
+    },
+    {
+      "sources": [
+        "client/src/pages/BotActivityPage.tsx"
+      ],
+      "tests": [
+        "tests/practice-page.test.mjs",
+        "tests/ui-library-compatibility.test.mjs"
+      ]
+    },
+    {
+      "sources": [
+        "client/src/pages/BuddyPage.tsx"
+      ],
+      "tests": [
+        "tests/practice-page.test.mjs",
+        "tests/ui-library-compatibility.test.mjs"
+      ]
+    },
+    {
+      "sources": [
+        "client/src/pages/ConversationPage.tsx"
+      ],
+      "tests": [
+        "tests/practice-page.test.mjs",
+        "tests/ui-library-compatibility.test.mjs"
+      ]
+    },
+    {
+      "sources": [
+        "client/src/pages/SandboxPage.tsx"
+      ],
+      "tests": [
+        "tests/practice-page.test.mjs",
+        "tests/ui-library-compatibility.test.mjs"
+      ]
+    },
+    {
+      "sources": [
+        "website/nav.js"
+      ],
+      "tests": [
+        "tests/actions-page.test.mjs",
+        "tests/capability-workbench.test.mjs",
+        "tests/professional-bootcamp-page.test.mjs",
+        "tests/repository-workbench.browser.cjs",
+        "tests/shared-repository-controls.test.mjs"
+      ]
+    },
+    {
+      "sources": [
+        "website/desk-chrome.js"
+      ],
+      "tests": [
+        "tests/actions-page.test.mjs",
+        "tests/capability-workbench.test.mjs",
+        "tests/professional-bootcamp-page.test.mjs",
+        "tests/repository-workbench.browser.cjs",
+        "tests/shared-repository-controls.test.mjs"
+      ]
+    },
+    {
+      "sources": [
+        "server/bot-seed-registry.ts"
+      ],
+      "tests": [
+        "tests/bot-fleet-catalog.test.ts",
+        "tests/bot-seed-registry.test.ts"
+      ]
+    },
+    {
+      "sources": [
+        "server/seed-bots.ts"
+      ],
+      "tests": [
+        "tests/bot-fleet-catalog.test.ts",
+        "tests/bot-seed-registry.test.ts"
+      ]
+    },
+    {
+      "sources": [
+        "server/seed-github-bots.ts"
+      ],
+      "tests": [
+        "tests/bot-fleet-catalog.test.ts",
+        "tests/bot-seed-registry.test.ts"
+      ]
+    },
+    {
+      "sources": [
+        "server/seed-codelabs.ts"
+      ],
+      "tests": [
+        "tests/bot-fleet-catalog.test.ts",
+        "tests/bot-seed-registry.test.ts"
+      ]
+    },
+    {
+      "sources": [
+        "website/repositories.js"
+      ],
+      "tests": [
+        "tests/connected-product.browser.cjs",
+        "tests/test_connected_product.py"
+      ]
+    },
+    {
+      "sources": [
+        "website/project-conversations.js"
+      ],
+      "tests": [
+        "tests/connected-product.browser.cjs",
+        "tests/test_connected_product.py"
+      ]
+    },
+    {
+      "sources": [
+        "website/buddy-model-lab.js"
+      ],
+      "tests": [
+        "tests/connected-product.browser.cjs",
+        "tests/test_connected_product.py"
+      ]
+    },
+    {
+      "sources": [
+        "website/buddy-model-worker.js"
+      ],
+      "tests": [
+        "tests/connected-product.browser.cjs",
+        "tests/test_connected_product.py"
+      ]
+    },
+    {
+      "sources": [
+        "tools/generate_connection_indexes.py"
+      ],
+      "tests": [
+        "tests/connected-product.browser.cjs",
+        "tests/test_connected_product.py"
+      ]
+    },
+    {
+      "sources": [
+        "server/seed-supplemental-bots.ts"
+      ],
+      "tests": [
+        "tests/fleet-runtime.test.ts",
+        "tests/supplemental-fleet.test.ts",
+        "tests/test_full_system_certification_workflow_order.py"
+      ]
+    },
+    {
+      "sources": [
+        "tools/generate_bot_fleet_catalog.ts"
+      ],
+      "tests": [
+        "tests/fleet-runtime.test.ts",
+        "tests/supplemental-fleet.test.ts",
+        "tests/test_full_system_certification_workflow_order.py"
+      ]
+    },
+    {
+      "sources": [
+        "buddy/learning/course_track_registry.py"
+      ],
+      "tests": [
+        "tests/test_buddy_course_track_registry.py",
+        "tests/test_buddy_learning_runtime_bridge.py",
+        "tests/test_freecodecamp_division_queues.py",
+        "tests/test_freecodecamp_specialist_routing.py"
+      ]
+    },
+    {
+      "sources": [
+        "buddy/learning/runtime_bridge.py"
+      ],
+      "tests": [
+        "tests/test_buddy_course_track_registry.py",
+        "tests/test_buddy_learning_runtime_bridge.py",
+        "tests/test_freecodecamp_division_queues.py",
+        "tests/test_freecodecamp_specialist_routing.py"
+      ]
+    },
+    {
+      "sources": [
+        "config/buddy-course-track-registry.json"
+      ],
+      "tests": [
+        "tests/test_buddy_course_track_registry.py",
+        "tests/test_buddy_learning_runtime_bridge.py",
+        "tests/test_freecodecamp_division_queues.py",
+        "tests/test_freecodecamp_specialist_routing.py"
+      ]
+    },
+    {
+      "sources": [
+        "config/freecodecamp-division-routing-overrides.json"
+      ],
+      "tests": [
+        "tests/test_buddy_course_track_registry.py",
+        "tests/test_buddy_learning_runtime_bridge.py",
+        "tests/test_freecodecamp_division_queues.py",
+        "tests/test_freecodecamp_specialist_routing.py"
+      ]
+    },
+    {
+      "sources": [
+        "config/freecodecamp-division-category-profiles.json"
+      ],
+      "tests": [
+        "tests/test_buddy_course_track_registry.py",
+        "tests/test_buddy_learning_runtime_bridge.py",
+        "tests/test_freecodecamp_division_queues.py",
+        "tests/test_freecodecamp_specialist_routing.py"
+      ]
+    },
+    {
+      "sources": [
+        "website/data/buddy-routing-index.js"
+      ],
+      "tests": [
+        "tests/bot-fleet-catalog.test.ts",
+        "tests/buddy-capability-certifications.test.mjs",
+        "tests/supplemental-fleet.test.ts"
+      ],
+      "reason": "Validate generated Buddy routing and capability indexes against canonical and supplemental fleet sources"
+    },
+    {
+      "sources": [
+        "website/data/buddy-capability-certifications.js"
+      ],
+      "tests": [
+        "tests/bot-fleet-catalog.test.ts",
+        "tests/buddy-capability-certifications.test.mjs",
+        "tests/supplemental-fleet.test.ts"
+      ],
+      "reason": "Validate generated Buddy routing and capability indexes against canonical and supplemental fleet sources"
+    },
+    {
+      "sources": [
+        "tools/plan_500_model_shards.py"
+      ],
+      "tests": [
+        "tests/test_500_model_prospectus_matrix.py",
+        "tests/test_500_model_shard_planner.py"
+      ],
+      "reason": "Fail-closed 10x50 sharded readiness planning and no model execution"
+    },
+    {
+      "sources": [
+        "config/verified-model-inventory.json"
+      ],
+      "tests": [
+        "tests/test_500_model_prospectus_matrix.py",
+        "tests/test_500_model_shard_planner.py"
+      ],
+      "reason": "Fail-closed 10x50 sharded readiness planning and no model execution"
+    },
+    {
+      "sources": [
+        ".github/workflows/benchmark_500_matrix.yml"
+      ],
+      "tests": [
+        "tests/test_500_model_prospectus_matrix.py",
+        "tests/test_500_model_shard_planner.py"
+      ],
+      "reason": "Fail-closed 10x50 sharded readiness planning and no model execution"
+    },
+    {
+      "sources": [
+        "server/routes.ts"
+      ],
+      "tests": [
+        "tests/buddy-bot-seeding.test.ts",
+        "tests/buddy-expert-mode-page.test.mjs",
+        "tests/conversation-owner-isolation.integration.test.ts",
+        "tests/conversation-owner-isolation.test.mjs",
+        "tests/lead-engine-storage-contract.test.mjs",
+        "tests/stripe-checkout-policy.test.ts",
+        "tests/stripe-catalog-seed-policy.test.ts",
+        "tests/public-sales-safety.test.mjs"
+      ]
+    },
+    {
+      "sources": [
+        "server/storage.ts"
+      ],
+      "tests": [
+        "tests/buddy-bot-seeding.test.ts",
+        "tests/buddy-expert-mode-page.test.mjs",
+        "tests/conversation-owner-isolation.integration.test.ts",
+        "tests/conversation-owner-isolation.test.mjs",
+        "tests/lead-engine-storage-contract.test.mjs",
+        "tests/stripe-checkout-policy.test.ts",
+        "tests/stripe-catalog-seed-policy.test.ts",
+        "tests/public-sales-safety.test.mjs"
+      ]
+    },
+    {
+      "sources": [
+        "server/oauth-login.ts"
+      ],
+      "tests": [
+        "tests/buddy-bot-seeding.test.ts",
+        "tests/buddy-expert-mode-page.test.mjs",
+        "tests/conversation-owner-isolation.integration.test.ts",
+        "tests/conversation-owner-isolation.test.mjs",
+        "tests/lead-engine-storage-contract.test.mjs",
+        "tests/stripe-checkout-policy.test.ts",
+        "tests/stripe-catalog-seed-policy.test.ts",
+        "tests/public-sales-safety.test.mjs"
+      ]
+    },
+    {
+      "sources": [
+        "server/index.ts"
+      ],
+      "tests": [
+        "tests/buddy-bot-seeding.test.ts",
+        "tests/buddy-expert-mode-page.test.mjs",
+        "tests/conversation-owner-isolation.integration.test.ts",
+        "tests/conversation-owner-isolation.test.mjs",
+        "tests/lead-engine-storage-contract.test.mjs",
+        "tests/stripe-checkout-policy.test.ts",
+        "tests/stripe-catalog-seed-policy.test.ts",
+        "tests/public-sales-safety.test.mjs"
+      ]
+    },
+    {
+      "sources": [
+        "server/provider_integrations/chat/storage.ts"
+      ],
+      "tests": [
+        "tests/buddy-bot-seeding.test.ts",
+        "tests/buddy-expert-mode-page.test.mjs",
+        "tests/conversation-owner-isolation.integration.test.ts",
+        "tests/conversation-owner-isolation.test.mjs",
+        "tests/lead-engine-storage-contract.test.mjs",
+        "tests/stripe-checkout-policy.test.ts",
+        "tests/stripe-catalog-seed-policy.test.ts",
+        "tests/public-sales-safety.test.mjs"
+      ]
+    },
+    {
+      "sources": [
+        "server/provider_integrations/chat/routes.ts"
+      ],
+      "tests": [
+        "tests/buddy-bot-seeding.test.ts",
+        "tests/buddy-expert-mode-page.test.mjs",
+        "tests/conversation-owner-isolation.integration.test.ts",
+        "tests/conversation-owner-isolation.test.mjs",
+        "tests/lead-engine-storage-contract.test.mjs",
+        "tests/stripe-checkout-policy.test.ts",
+        "tests/stripe-catalog-seed-policy.test.ts",
+        "tests/public-sales-safety.test.mjs"
+      ]
+    },
+    {
+      "sources": [
+        "server/provider_integrations/audio/routes.ts"
+      ],
+      "tests": [
+        "tests/buddy-bot-seeding.test.ts",
+        "tests/buddy-expert-mode-page.test.mjs",
+        "tests/conversation-owner-isolation.integration.test.ts",
+        "tests/conversation-owner-isolation.test.mjs",
+        "tests/lead-engine-storage-contract.test.mjs",
+        "tests/stripe-checkout-policy.test.ts",
+        "tests/stripe-catalog-seed-policy.test.ts",
+        "tests/public-sales-safety.test.mjs"
+      ]
+    },
+    {
+      "sources": [
+        "shared/schema.ts"
+      ],
+      "tests": [
+        "tests/buddy-bot-seeding.test.ts",
+        "tests/buddy-expert-mode-page.test.mjs",
+        "tests/conversation-owner-isolation.integration.test.ts",
+        "tests/conversation-owner-isolation.test.mjs",
+        "tests/lead-engine-storage-contract.test.mjs",
+        "tests/stripe-checkout-policy.test.ts",
+        "tests/stripe-catalog-seed-policy.test.ts",
+        "tests/public-sales-safety.test.mjs"
+      ]
+    },
+    {
+      "sources": [
+        "shared/models/chat.ts"
+      ],
+      "tests": [
+        "tests/buddy-bot-seeding.test.ts",
+        "tests/buddy-expert-mode-page.test.mjs",
+        "tests/conversation-owner-isolation.integration.test.ts",
+        "tests/conversation-owner-isolation.test.mjs",
+        "tests/lead-engine-storage-contract.test.mjs",
+        "tests/stripe-checkout-policy.test.ts",
+        "tests/stripe-catalog-seed-policy.test.ts",
+        "tests/public-sales-safety.test.mjs"
+      ]
+    },
+    {
+      "sources": [
+        "shared/routes.ts"
+      ],
+      "tests": [
+        "tests/buddy-bot-seeding.test.ts",
+        "tests/buddy-expert-mode-page.test.mjs",
+        "tests/conversation-owner-isolation.integration.test.ts",
+        "tests/conversation-owner-isolation.test.mjs",
+        "tests/lead-engine-storage-contract.test.mjs",
+        "tests/stripe-checkout-policy.test.ts",
+        "tests/stripe-catalog-seed-policy.test.ts",
+        "tests/public-sales-safety.test.mjs"
+      ]
+    },
+    {
+      "sources": [
+        "client/src/hooks/use-conversations.ts"
+      ],
+      "tests": [
+        "tests/buddy-bot-seeding.test.ts",
+        "tests/buddy-expert-mode-page.test.mjs",
+        "tests/conversation-owner-isolation.integration.test.ts",
+        "tests/conversation-owner-isolation.test.mjs",
+        "tests/lead-engine-storage-contract.test.mjs",
+        "tests/stripe-checkout-policy.test.ts",
+        "tests/stripe-catalog-seed-policy.test.ts",
+        "tests/public-sales-safety.test.mjs"
+      ]
+    },
+    {
+      "sources": [
+        "client/src/lib/conversation-auth.ts"
+      ],
+      "tests": [
+        "tests/buddy-bot-seeding.test.ts",
+        "tests/buddy-expert-mode-page.test.mjs",
+        "tests/conversation-owner-isolation.integration.test.ts",
+        "tests/conversation-owner-isolation.test.mjs",
+        "tests/lead-engine-storage-contract.test.mjs",
+        "tests/stripe-checkout-policy.test.ts",
+        "tests/stripe-catalog-seed-policy.test.ts",
+        "tests/public-sales-safety.test.mjs"
+      ]
+    },
+    {
+      "sources": [
+        "client/src/lib/queryClient.ts"
+      ],
+      "tests": [
+        "tests/buddy-bot-seeding.test.ts",
+        "tests/buddy-expert-mode-page.test.mjs",
+        "tests/conversation-owner-isolation.integration.test.ts",
+        "tests/conversation-owner-isolation.test.mjs",
+        "tests/lead-engine-storage-contract.test.mjs",
+        "tests/stripe-checkout-policy.test.ts",
+        "tests/stripe-catalog-seed-policy.test.ts",
+        "tests/public-sales-safety.test.mjs"
+      ]
+    },
+    {
+      "sources": [
+        "client/provider_integrations/audio/useVoiceStream.ts"
+      ],
+      "tests": [
+        "tests/buddy-bot-seeding.test.ts",
+        "tests/buddy-expert-mode-page.test.mjs",
+        "tests/conversation-owner-isolation.integration.test.ts",
+        "tests/conversation-owner-isolation.test.mjs",
+        "tests/lead-engine-storage-contract.test.mjs",
+        "tests/stripe-checkout-policy.test.ts",
+        "tests/stripe-catalog-seed-policy.test.ts",
+        "tests/public-sales-safety.test.mjs"
+      ]
+    },
+    {
+      "sources": [
+        "server/provider_integrations/audio/client.ts"
+      ],
+      "tests": [
+        "tests/buddy-bot-seeding.test.ts",
+        "tests/buddy-expert-mode-page.test.mjs",
+        "tests/conversation-owner-isolation.integration.test.ts",
+        "tests/conversation-owner-isolation.test.mjs",
+        "tests/lead-engine-storage-contract.test.mjs",
+        "tests/stripe-checkout-policy.test.ts",
+        "tests/stripe-catalog-seed-policy.test.ts",
+        "tests/public-sales-safety.test.mjs"
+      ]
     }
   ],
   "evidence_rules": {

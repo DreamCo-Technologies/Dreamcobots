@@ -67,12 +67,17 @@ def test_sales_ledger_is_server_backed_but_not_production_certified():
     assert migrations, "sales ledger route requires a committed sales-processing migration"
     assert any("CREATE TABLE IF NOT EXISTS sales_action_packets" in p.read_text(encoding="utf-8") for p in migrations)
     baseline = json.loads((ROOT / "config/bots/pages-feature-baseline.json").read_text(encoding="utf-8"))
-    for page in ("buddy.html", "connections.html", "models.html", "payments.html", "revenue.html"):
+    for page in ("buddy.html", "connections.html", "models.html"):
         assert baseline["pages"][page] == "partial"
         row = next(item for item in json.loads((ROOT / "website/data/pages-feature-audit.json").read_text(encoding="utf-8"))["rows"] if item["page"] == page)
         assert row["verdict"] == "partial"
         assert any(issue.get("backend_route") == "implemented" for issue in row["issues"])
-    assert "not proven" in baseline["known_server_backed_pages"]["payments.html"]
+    # The public pages show a notice only: no private ledger call and no token field.
+    ledger = (ROOT / "website/sales-ledger.js").read_text(encoding="utf-8")
+    assert "fetch(" not in ledger and "Authorization" not in ledger
+    for page in ("payments.html", "revenue.html"):
+        assert "/api/sales/ledger" not in (ROOT / "website" / page).read_text(encoding="utf-8")
+        assert "not proven" in baseline["known_server_backed_pages"][page]
 
 def test_every_non_working_page_labels_itself():
     audit = json.loads((ROOT / "website/data/pages-feature-audit.json").read_text())
