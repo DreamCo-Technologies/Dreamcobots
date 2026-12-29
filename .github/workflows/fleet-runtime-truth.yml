@@ -196,6 +196,8 @@ jobs:
         with:
           python-version: "3.13"
       - run: npm ci
+      - name: Install locked Playwright Chromium for browser acceptance tests
+        run: npx --no-install playwright install --with-deps chromium
       - run: python3 -m pip install --quiet pyyaml pytest -r requirements-ci-tools.txt -r requirements-buddy-learning.txt -r requirements-buddy-os.txt "soundfile>=0.12,<1" "Pillow>=10,<12"
       - name: Verify full-audit dependency contract
         run: python3 -m pytest -q tests/test_fleet_runtime_dependency_contract.py

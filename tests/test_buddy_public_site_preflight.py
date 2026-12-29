@@ -32,7 +32,11 @@ def test_documentary_branding_exception_is_exact_private_citation():
     assert not gate.LEGACY_PROVIDER_NAME.search(view(relative, text))
     assert gate.LEGACY_PROVIDER_NAME.search(view("website/data/example.json", text))
     vendor = "r" + "eplit"
-    changed = text.replace('"name": "' + vendor.capitalize(), '"name": "DreamCo ' + vendor.capitalize(), 1)
+    changed = text.replace(
+        '"name": "' + vendor.capitalize(), '"name": "DreamCo ' + vendor.capitalize(), 1
+    )
     assert gate.LEGACY_PROVIDER_NAME.search(view(relative, changed))
-    changed = text.replace('"feature": "Recoverable', '"feature": "' + vendor + ' Recoverable', 1)
+    changed = text.replace(
+        '"feature": "Recoverable', '"feature": "' + vendor + " Recoverable", 1
+    )
     assert gate.LEGACY_PROVIDER_NAME.search(view(relative, changed))

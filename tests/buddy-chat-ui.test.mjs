@@ -34,7 +34,11 @@ test('assistant responses render safe Markdown and fenced code without HTML inje
   const end = script.indexOf('function addAssistantMarkdownMessage', start);
   assert.ok(start >= 0 && end > start);
   const renderer = script.slice(start, end);
-  assert.match(renderer, /document\.createTextNode/);
+  const helpers = script.slice(script.indexOf("function appendInlineMarkdown"), start);
+  assert.match(renderer, /appendInlineMarkdown/);
+  assert.match(helpers, /document\.createTextNode/);
+  assert.match(helpers, /textContent\s*=/);
+  assert.doesNotMatch(helpers, /innerHTML/);
   assert.match(renderer, /highlightBuddyCode\(code, codeLines\.join/);
   assert.match(script, /buddy-code-token-\x27 \+ kind/);
   assert.doesNotMatch(renderer, /innerHTML/);

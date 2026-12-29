@@ -67,3 +67,43 @@ test('DreamSearch layout has responsive stable controls', () => {
   assert.doesNotMatch(css, /font-size:\s*[^;]*vw/);
   assert.doesNotMatch(css, /letter-spacing:\s*-/);
 });
+
+test('DreamSearch excludes unrelated records even when their evidence boosts are high', () => {
+  const start = script.indexOf('function normalize(');
+  const end = script.indexOf('function create(', start);
+  assert.ok(start >= 0 && end > start);
+  const common = { category:'', division:'', type:'page', evidence:'receipt', status:'working', keywords:[], summary:'' };
+  const sandbox = {
+    data: {
+      engine: { query_policy:{ max_length:100, stop_words:[], synonym_groups:[] },
+        ranking:{ type_boosts:{page:100}, evidence_bonus:100, status_bonus:100, exact_title:40, title_phrase:20,
+          title_token:10, keyword_token:10, summary_token:10, category_token:10, summary_phrase:10, keyword_phrase:10 } },
+      documents:[{...common,id:'unrelated',title:'Payments'}, {...common,id:'match',title:'Tokenizer'}],
+    },
+    state:{query:'tokenizer'}, typeFilter:{value:'all'}, divisionFilter:{value:'all'},
+    evidenceFilter:{value:'all'}, sortControl:{value:'relevance'},
+  };
+  const result = vm.runInNewContext(script.slice(start,end) + ';rankDocuments().map(x => x.item.id)', sandbox);
+  assert.equal(JSON.stringify(result), '["match"]');
+  sandbox.state.query = 'nonexistent';
+  assert.equal(JSON.stringify(vm.runInNewContext(script.slice(start,end) + ';rankDocuments()', sandbox)), '[]');
+});
+
+test('DreamSearch local bridge approval is consumed even when the request fails', async () => {
+  const start = script.indexOf('function localBridgeToken(');
+  const end = script.indexOf('function populateFilters(', start);
+  assert.ok(start >= 0 && end > start);
+  const controls = {'web-local-approval':{checked:true},'web-local-status':{},'web-local-open':{},'web-local-provider':{value:'google'}};
+  let calls = 0;
+  const sandbox = { location:{hostname:'localhost'}, sessionStorage:{getItem:()=> 'fixture-token'},
+    byId:(id)=>controls[id], webQuery:()=> 'test question', fetch:async()=>{calls++; throw new Error('fixture');} };
+  vm.runInNewContext(script.slice(start,end), sandbox);
+  await vm.runInNewContext('openWithLocalBridge()', sandbox);
+  assert.equal(controls['web-local-approval'].checked,false);
+  assert.match(controls['web-local-status'].textContent,/Approve again/);
+  await vm.runInNewContext('openWithLocalBridge()', sandbox);
+  assert.equal(calls,1);
+  sandbox.location.hostname = 'public.example';
+  vm.runInNewContext('updateLocalBridgeControls()', sandbox);
+  assert.equal(controls['web-local-open'].disabled,true);
+});

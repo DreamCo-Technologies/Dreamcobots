@@ -1,7 +1,6 @@
 import unittest
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github/workflows/buddy-ci-safe-repair.yml"
 INTAKE_WORKFLOW = ROOT / ".github/workflows/buddy-complaint-intake.yml"
@@ -12,11 +11,16 @@ class BuddyComplaintRepairWorkflowTests(unittest.TestCase):
         source = WORKFLOW.read_text(encoding="utf-8")
         self.assertIn("workflow_dispatch:", source)
         self.assertIn("inputs.complaint_issue_number", source)
-        self.assertNotIn("\n  issues:", source)
+        self.assertNotIn("\n  issues:\n", source)
+        self.assertIn("\n  issues: read", source)
+        self.assertNotIn("\n  issues: write", source)
         self.assertNotIn("\n  issue_comment:", source)
         self.assertIn("environment:", source)
         self.assertIn("buddy-complaint-repair-approval", source)
-        self.assertIn("name: buddy-complaint-repair-approval", source)
+        self.assertIn(
+            "github.event_name == 'workflow_dispatch' && inputs.complaint_issue_number != '' && 'buddy-complaint-repair-approval'",
+            source,
+        )
         self.assertIn("vars.BUDDY_COMPLAINT_REPAIR_ENABLED == 'true'", source)
         self.assertIn("buddy-safe-repair-approved", source)
         self.assertIn("buddy-repair:generated-index", source)
@@ -26,7 +30,10 @@ class BuddyComplaintRepairWorkflowTests(unittest.TestCase):
         self.assertIn("python -m tools.buddy_safe_repair", source)
         self.assertIn("tests.test_buddy_safe_repair", source)
         self.assertIn("git switch -c", source)
-        self.assertIn("git push", source)
+        self.assertIn(
+            'push "https://github.com/$GITHUB_REPOSITORY.git" "HEAD:refs/heads/$REPAIR_BRANCH"',
+            source,
+        )
         self.assertNotIn("gh pr merge", source)
         self.assertNotIn("gh issue close", source)
         self.assertNotIn("pull_request:", source)
