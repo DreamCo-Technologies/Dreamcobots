@@ -1,10 +1,21 @@
-"""Optional Tree-sitter adapter for supported source languages."""
+"""Optional, offline Tree-sitter adapter for supported source languages."""
+
+from importlib.metadata import PackageNotFoundError, version
+
+# Keep this in sync with the verified prebundled wheel in the requirements file.
+OFFLINE_LANGUAGE_PACK_VERSION = "0.13.0"
 
 
 def parse_tree_sitter(source, language):
     try:
+        pack_version = version("tree-sitter-language-pack")
+        if pack_version != OFFLINE_LANGUAGE_PACK_VERSION:
+            raise RuntimeError(
+                "Install the pinned offline parser from requirements-reverse-engineer.txt; "
+                "runtime grammar downloads are not permitted."
+            )
         from tree_sitter_language_pack import get_parser
-    except ImportError as exc:
+    except (ImportError, PackageNotFoundError) as exc:
         raise RuntimeError(
             "Install requirements-reverse-engineer.txt to enable Tree-sitter parsing."
         ) from exc
@@ -101,9 +112,9 @@ def parse_tree_sitter(source, language):
                     "name": name,
                     "kind": "function",
                     "parameters": [],
-                    "parameter_node_count": len(params.named_children)
-                    if params
-                    else None,
+                    "parameter_node_count": (
+                        len(params.named_children) if params else None
+                    ),
                     "line": node.start_point.row + 1,
                     "returns_annotation_present": node.child_by_field_name(
                         "return_type"
