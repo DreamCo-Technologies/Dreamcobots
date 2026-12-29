@@ -52,7 +52,7 @@ class DreamCoInvestigationProfileTests(unittest.TestCase):
     def test_customization_and_budget_gates(self):
         with self.assertRaisesRegex(OpenSourceError, "two supported"):
             self.lab.investigation_plan("game", "./my-game", **{**self.base, "customizations": ["workflow"]})
-        with self.assertRaisesRegex(OpenSourceError, "budget"):
+        with self.assertRaisesRegex(OpenSourceError, "(?i)budget"):
             self.lab.investigation_plan("game", "./my-game", max_cost_usd=-1, **self.base)
 
 

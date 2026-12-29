@@ -109,3 +109,15 @@ def test_repository_wide_trust_scan_aggregates_and_latest_receipt_wins(tmp_path)
     passed = item.scan_repository_code_trust()
     assert passed.status == "PASSED"
     assert item.status()["stages"]["security_code_trust"]["status"] == "PASSED"
+
+def test_matrix_output_joins_streams_with_a_real_newline(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from buddy.core import platform_spine
+
+    item=engine(tmp_path)
+    monkeypatch.setattr(item,"require",lambda *_args,**_kwargs: None)
+    monkeypatch.setattr(platform_spine.subprocess,"run",
+                        lambda *_args,**_kwargs: SimpleNamespace(stdout="out",stderr="err",returncode=0))
+    receipt=item.run_test_matrix()
+    assert receipt.artifact_sha256 == hashlib.sha256(b"out\nerr").hexdigest()

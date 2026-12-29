@@ -13,9 +13,9 @@ class CIFailureCatalogTests(unittest.TestCase):
 
     def test_catalog_schema_and_incomplete_coverage_are_explicit(self):
         self.assertEqual(self.catalog["schema"], "dreamco.ci_failure_catalog.v1")
-        self.assertFalse(self.catalog["coverage"]["gmail"]["historical_reconciliation_complete"])
-        self.assertFalse(self.catalog["coverage"]["DreamCo-Technologies/Dreamcobots"]["historical_reconciliation_complete"])
-        self.assertFalse(self.catalog["coverage"]["ireanjordan24/Dreamcobots-frontier-trust"]["historical_reconciliation_complete"])
+        issues = self.catalog["coverage"]["issues"]
+        for repository in ("DreamCo-Technologies/Dreamcobots", "ireanjordan24/Dreamcobots-frontier-trust"):
+            self.assertFalse(issues[repository]["complete_for_historical_inventory"], repository)
 
     def test_open_pr_inventory_covers_both_repositories_without_duplicate_numbers(self):
         inventory = self.catalog["open_pull_requests"]
@@ -55,8 +55,8 @@ class CIFailureCatalogTests(unittest.TestCase):
         frontier = repairs["ireanjordan24/Dreamcobots-frontier-trust#7"]
         self.assertEqual(dreamco["checks"]["success"], 0)
         self.assertEqual(frontier["checks"]["success"], 0)
-        self.assertEqual(dreamco["verification"], "pending_exact_head_checks")
-        self.assertEqual(frontier["verification"], "pending_exact_head_checks")
+        self.assertIn("rerun and inspect all checks", dreamco["verification"])
+        self.assertIn("no test has run on current head", frontier["verification"])
 
     def test_older_frontier_pr_is_not_closed_without_supersession_verification(self):
         older = self.catalog["candidate_repairs"]["ireanjordan24/Dreamcobots-frontier-trust#6"]

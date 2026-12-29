@@ -54,7 +54,7 @@ def tracked_files(pattern: str | None = None) -> list[Path]:
 
 def repository_inventory() -> dict[str, object]:
     ignored = {".git", "node_modules", "dist", ".venv", "__pycache__"}
-    files = [p for p in tracked_files() if p != OUT and not ignored.intersection(p.parts)]
+    files = [p for p in tracked_files() if p != OUT and not ignored.intersection(p.relative_to(ROOT).parts)]
     suffixes = Counter(p.suffix.lower() or "[none]" for p in files)
     return {
         "files_scanned": len(files),
@@ -80,7 +80,7 @@ def lane_for(value: str) -> str:
 def markdown_plan() -> dict[str, object]:
     records = []
     for path in tracked_files("*.md"):
-        if any(part in {".git", "node_modules", "dist", "reports", "tmp"} for part in path.parts):
+        if any(part in {".git", "node_modules", "dist", "reports", "tmp"} for part in path.relative_to(ROOT).parts):
             continue
         text = path.read_text(encoding="utf-8", errors="replace")
         headings = re.findall(r"^#{1,6}\s+(.+?)\s*$", text, re.MULTILINE)

@@ -299,7 +299,8 @@ def _validate_label(name: str) -> str:
 
 def build_rfc2822_raw(to_addr: str, subject: str, body: str, in_reply_to: str | None = None) -> str:
     address = parseaddr(to_addr)[1]
-    if not address or address != to_addr.strip() or any(c in to_addr for c in "\r\n"):
+    if (not address or address != to_addr.strip() or any(c in to_addr for c in "\r\n")
+            or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", address)):
         raise ValueError("reply recipient must be one validated email address")
     if any(c in subject for c in "\r\n") or not subject.strip():
         raise ValueError("invalid email subject")
@@ -399,7 +400,7 @@ class GmailProductivityEngine:
         messages = thread.get("messages", [])
         if not isinstance(messages, list) or not messages:
             raise ValueError("Gmail thread is empty")
-        messages = messages[-min(max(self.max_thread_messages, 1), MAX_THREAD_MESSAGES):]
+        messages = messages[-min(max(self.max_thread_messages, 1), MAX_MESSAGES_PER_THREAD):]
         latest = messages[-1]
         latest_id = str(latest.get("id", ""))
         if not latest_id:

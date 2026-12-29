@@ -356,7 +356,7 @@ def inspect_canonical_targets()->dict[str,Any]:
     if len(crosswalk_rows)!=55 or {row.get("domain_id") for row in crosswalk_rows}!={row["domain_id"] for row in domain_rows}:
         raise ValueError("crosswalk domain identities do not match the 55 Domain Model registry")
     if any(row.get("review_required") is True or row.get("mapping_status") not in {
-        "approved_exact_name_match","approved_primary_link","approved_collaborator_link"
+        "approved_exact_name_match","approved_collaborator_mapping"
     } for row in crosswalk_rows):
         raise ValueError("every domain crosswalk row must have an approved, resolved mapping")
     crosswalk_by_id={row["domain_id"]:row for row in crosswalk_rows}
@@ -401,7 +401,7 @@ def static_source_manifest()->list[dict[str,str]]:
       "data/training/self_healing_lessons.jsonl","data/training/user_bug_lessons.jsonl",
       "buddy/learning/division_curriculum_builder.py",
     ]
-    return [{"source_id":f"repo:{name}","status":"PRESENT" if (ROOT/name).is_file() else "MISSING",
+    return [{"source_id":f"repo:{name}","path":name,"status":"PRESENT" if (ROOT/name).is_file() else "MISSING",
       "sha256":file_hash(ROOT/name)} for name in paths]
 
 def deduplicate_records(rows:list[dict[str,Any]])->tuple[dict[str,dict[str,Any]],int]:
@@ -560,7 +560,7 @@ def deterministic_splits(rows:list[dict[str,Any]],split_dir:Path)->dict[str,Any]
     hashes={}; counts={}
     for name,items in buckets.items():
         items.sort(key=lambda row:row["content_sha256"])
-        payload="".join(canonical(row)+"\\n" for row in items).encode("utf-8")
+        payload="".join(canonical(row)+"\n" for row in items).encode("utf-8")
         _atomic_write(split_dir/f"{name}.jsonl",payload)
         hashes[name]=sha(payload); counts[name]=len(items)
     return {"status":"GROUPED_SPLIT_CREATED","strategy":"deterministic_source_curriculum_incident_grouped_greedy_80_10_10_v2",
@@ -599,7 +599,8 @@ def compile_master_dataset(output_path:Path=DEFAULT_OUTPUT,receipt_path:Path=DEF
     if len(set(artifact_paths))!=len(artifact_paths):
         raise ValueError("compiler output, review, receipt, and split artifact paths must be distinct")
     protected_paths={registry_path.absolute()}
-    protected_paths.update((ROOT/item["path"]).absolute() for item in manifest if item.get("status")=="PRESENT")
+    protected_paths.update((ROOT/item["path"]).absolute() for item in manifest
+        if item.get("status")=="PRESENT")
     if any(path in protected_paths for path in artifact_paths):
         raise ValueError("compiler outputs must not overwrite a source, registry, or canonical configuration file")
     output_bytes=("".join(canonical(r)+"\n" for r in eligible)).encode()

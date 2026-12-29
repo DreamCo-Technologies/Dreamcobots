@@ -102,7 +102,7 @@ def build(registry: dict, registry_bytes: bytes) -> dict:
         "truth_boundary": (
             "These are architecture blueprints only. No model weights, tokenizer, "
             "authorized training corpus, training run, or mastery result is implied. "
-            "45.038M parameters does not imply GPT-5 equivalence."
+            "A 45,038,208-parameter count does not imply frontier-model capability."
         ),
     }
 

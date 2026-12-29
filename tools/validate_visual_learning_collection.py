@@ -162,6 +162,7 @@ def validate_collection(collection_root: Path = DEFAULT_COLLECTION,
         qa_path = entry_path.parent / "qa-report.json"
         qa = _load_json(qa_path, "QA report", errors)
         if not isinstance(qa, dict):
+            errors.append(f"{qa_path}: QA report must be a JSON object")
             continue
         if qa.get("entry_id") != entry_id:
             errors.append(f"{qa_path}: entry_id does not match collection entry")

@@ -9,8 +9,9 @@ from tools.run_buddy_training_queue_worker import QueueWorkerError, run_bounded_
 
 
 class FakeQueue:
-    def __init__(self, manifest):
+    def __init__(self, manifest, approval_ref="compute-approval-001"):
         self.manifest = manifest
+        self.approval_ref = approval_ref
         self.completed = []
         self.failed = []
         self.heartbeats = 0
@@ -23,7 +24,7 @@ class FakeQueue:
         return {
             "job_id": self.manifest["job_id"],
             "manifest": self.manifest,
-            "approval_ref": self.manifest["compute_approval_id"],
+            "approval_ref": self.approval_ref,
             "worker_id": worker_id,
         }
 
@@ -50,6 +51,15 @@ def manifest():
 
 
 class BoundedTrainingQueueWorkerTests(unittest.TestCase):
+    def setUp(self):
+        # Never write test evidence into the repository's real evidence folder.
+        evidence = tempfile.TemporaryDirectory()
+        self.addCleanup(evidence.cleanup)
+        self.approved_environment = {
+            "DREAMCO_ALLOW_TRAINING_EXECUTION": "1",
+            "DREAMCO_TRAINING_EVIDENCE_ROOT": evidence.name,
+        }
+
     def test_completes_one_job_without_mastery_or_production_promotion(self):
         queue = FakeQueue(manifest())
 
@@ -66,7 +76,7 @@ class BoundedTrainingQueueWorkerTests(unittest.TestCase):
             }
             (evidence_root / "training-result.json").write_text(json.dumps(result))
 
-        with patch.dict(os.environ, {"DREAMCO_ALLOW_TRAINING_EXECUTION": "1"}, clear=True):
+        with patch.dict(os.environ, self.approved_environment, clear=True):
             result = run_bounded_training_batch(1, "worker-001", queue=queue, execute_fn=execute_fn)
 
         self.assertEqual(result["jobs_completed"], 1)
@@ -83,7 +93,7 @@ class BoundedTrainingQueueWorkerTests(unittest.TestCase):
         queue = FakeQueue(bad)
         called = []
 
-        with patch.dict(os.environ, {"DREAMCO_ALLOW_TRAINING_EXECUTION": "1"}, clear=True):
+        with patch.dict(os.environ, self.approved_environment, clear=True):
             with self.assertRaisesRegex(QueueWorkerError, "manifest_or_approval_invalid"):
                 run_bounded_training_batch(1, "worker-001", queue=queue, execute_fn=lambda *a, **k: called.append(True))
 
@@ -98,7 +108,7 @@ class BoundedTrainingQueueWorkerTests(unittest.TestCase):
         self.assertEqual(queue.leases, 0)
 
     def test_rejects_unbounded_batch_limits(self):
-        with patch.dict(os.environ, {"DREAMCO_ALLOW_TRAINING_EXECUTION": "1"}, clear=True):
+        with patch.dict(os.environ, self.approved_environment, clear=True):
             with self.assertRaisesRegex(QueueWorkerError, "max_jobs"):
                 run_bounded_training_batch(1, "worker-001", max_jobs=4, queue=FakeQueue(manifest()))
 
@@ -116,7 +126,7 @@ class BoundedTrainingQueueWorkerTests(unittest.TestCase):
             }
             (evidence_root / "training-result.json").write_text(json.dumps(result))
 
-        with patch.dict(os.environ, {"DREAMCO_ALLOW_TRAINING_EXECUTION": "1"}, clear=True):
+        with patch.dict(os.environ, self.approved_environment, clear=True):
             with self.assertRaisesRegex(QueueWorkerError, "independent_evaluation_boundary"):
                 run_bounded_training_batch(1, "worker-001", queue=queue, execute_fn=execute_fn)
 

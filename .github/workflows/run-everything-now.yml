@@ -55,7 +55,7 @@ jobs:
         continue-on-error: true
         env:
           REQUESTED_MODE: "${{ github.event.inputs.mode }}"
-          GH_TOKEN: "${{ github.token }}"
+          GH_TOKEN: ${{ github.token }}
         run: |
           if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
             mode="daily"

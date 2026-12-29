@@ -54,8 +54,8 @@ class RunEverythingNowWorkflowSecurityTests(unittest.TestCase):
 
     def test_issue_publisher_only_parses_failure_metadata_and_never_executes_artifacts(self):
         text = PUBLISHER.read_text(encoding="utf-8")
-        self.assertIn("json.loads(result_path.read_text", text)
-        self.assertIn('re.fullmatch(r"[A-Za-z0-9_.-]{1,100}", name)', text)
+        self.assertIn("json.loads(candidates[0].read_text", text)
+        self.assertIn('re.fullmatch(r"[A-Za-z0-9_. /:-]{1,120}", value)', text)
         self.assertIn("Detailed stdout/stderr is intentionally not copied", text)
         self.assertNotIn("subprocess.run([sys.executable", text)
         self.assertNotIn("run-evidence/", text.split("run: |", 1)[-1].split("PY", 1)[0])

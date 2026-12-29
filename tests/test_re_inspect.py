@@ -38,3 +38,16 @@ def test_reverse_engineering_inspects_without_executing_source(tmp_path: Path) -
     assert manifest["file_count"] == 1, "symlinks escaping the source root must be excluded"
     assert manifest["files"][0]["path"] == "sample.py"
     assert len(manifest["files"][0]["sha256"]) == 64
+
+
+def test_reverse_engineering_reports_missing_root(tmp_path: Path) -> None:
+    script = Path(__file__).resolve().parents[1] / "scripts" / "re_inspect.py"
+    output = tmp_path / "evidence"
+    result = subprocess.run(
+        [sys.executable, str(script), "--root", str(tmp_path / "absent"), "--output", str(output)],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode != 0
+    assert not (output / "manifest.json").exists()

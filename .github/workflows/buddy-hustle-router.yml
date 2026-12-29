@@ -40,7 +40,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-          cache: "pip"
       - name: Compile Watchtower and Hustler/R&D modules
         run: python -m py_compile stages/09_watchtower/hustle_router.py stages/09_watchtower/opportunity_engine.py buddy/hustler_rnd/*.py
       - name: Validate Hustler/R&D configuration

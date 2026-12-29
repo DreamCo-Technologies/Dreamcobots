@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
@@ -292,6 +293,27 @@ def _resolve_need(need: str) -> str:
     )
 
 
+def _mentions_need(source: dict[str, Any], need: str) -> bool:
+    """Whether the listing text mentions a significant word of the stated need."""
+    text = " ".join(str(source.get(key, "")) for key in ("title", "purpose")).casefold()
+    words = {word for word in re.findall(r"[a-z]+", need.casefold()) if len(word) >= 5}
+    return any(word in text for word in words)
+
+
+def _locality_rank(source: dict[str, Any], state: str | None) -> int:
+    """Rank county/city sources, then state sources, ahead of national ones.
+
+    Results are truncated to ``limit``; without this, an alphabetical sort can
+    drop the caller's own local offices in favour of unrelated national pages.
+    """
+    if source.get("state_code"):
+        if not state:
+            return 3  # another state's office is least useful when no state was given
+        local = source.get("jurisdiction_id") or source.get("jurisdiction_ids")
+        return 0 if local else 1
+    return 2
+
+
 def discover_resources(
     *,
     need: str,
@@ -389,6 +411,19 @@ def discover_resources(
             item["source_id"],
         )
     )
+    # Order by authority, relevance to the stated need, then locality; round-robin
+    # across lanes within each tier so one large lane cannot push the
+    # others past ``limit`` (for example, benefits pages hiding housing loans).
+    lane_positions: dict[tuple[bool, bool, int, str], int] = {}
+    ranked = []
+    for item in matches:
+        authoritative, locality = bool(item.get("authoritative")), _locality_rank(item, state)
+        relevant = _mentions_need(item, need)
+        tier = (authoritative, relevant, locality, item["lane"])
+        position = lane_positions.get(tier, 0)
+        lane_positions[tier] = position + 1
+        ranked.append(((not authoritative, not relevant, locality, position, lanes.index(item["lane"])), item))
+    matches = [item for _, item in sorted(ranked, key=lambda pair: pair[0])]
     selected_adapter_ids = set()
     if country == "US":
         selected_adapter_ids.update(COMMON_ADAPTERS)

@@ -6,6 +6,7 @@ const schema = fs.readFileSync("shared/schema.ts", "utf8");
 const chatSchemaMirror = fs.readFileSync("shared/models/chat.ts", "utf8");
 const storage = fs.readFileSync("server/storage.ts", "utf8");
 const routes = fs.readFileSync("server/routes.ts", "utf8");
+const localChatAdapter = fs.readFileSync("server/buddy-local-chat-adapter.ts", "utf8");
 const migration = fs.readFileSync("migrations/0004_buddy_conversation_owner.sql", "utf8");
 const rlsMigration = fs.readFileSync("migrations/0005_buddy_conversation_rls.sql", "utf8");
 const commandCenterRlsMigration = fs.readFileSync("migrations/20261207_command_center_records_rls.sql", "utf8");
@@ -189,6 +190,19 @@ test("client conversation and voice APIs preserve cookie sessions and route 401 
   assert.equal((sharedRoutes.match(/Omit<Conversation, "ownerId">/g) ?? []).length, 3);
 });
 
+// Both routes delegate the provider call, so the 90 second bound lives in the adapter.
+function assertAdapterBoundsProviderWork(functionName) {
+  const start = localChatAdapter.indexOf(`export async function ${functionName}(`);
+  assert.ok(start >= 0, `missing adapter function: ${functionName}`);
+  const next = localChatAdapter.indexOf("\nexport ", start + 1);
+  const block = localChatAdapter.slice(start, next < 0 ? undefined : next);
+  assert.match(localChatAdapter, /timeoutMs: 90_000/);
+  assert.match(block, /setTimeout\(\(\) => controller\.abort\(\), config\.timeoutMs\)/);
+  assert.match(block, /options\.signal\?\.addEventListener\("abort", abort, \{ once: true \}\)/);
+  assert.match(block, /signal: controller\.signal/);
+  assert.match(block, /clearTimeout\(timeout\)/);
+}
+
 test("non-streaming chat provider work is bounded and cancelled on disconnect", () => {
   const start = routes.indexOf("app.post(api.conversations.createMessage.path");
   const end = routes.indexOf("// Streaming SSE.", start);
@@ -196,8 +210,8 @@ test("non-streaming chat provider work is bounded and cancelled on disconnect", 
   const block = routes.slice(start, end);
   assert.match(block, /new AbortController\(\)/);
   assert.match(block, /res\.on\("close", abortOnDisconnect\)/);
-  assert.match(block, /signal: abortController\.signal/);
-  assert.match(block, /timeout: 90_000/);
+  assert.match(block, /completeBuddyLocalChat\(messagesForModel, routingPreferences, \{\s*signal: abortController\.signal/);
+  assertAdapterBoundsProviderWork("completeBuddyLocalChat");
   assert.match(block, /Chat provider unavailable/);
   assert.match(block, /res\.off\("close", abortOnDisconnect\)/);
 });
@@ -206,11 +220,11 @@ test("SSE provider work is bounded and cancelled on client disconnect", () => {
   assert.match(routes, /const abortController = new AbortController\(\)/);
   assert.match(routes, /res\.on\("close", abortOnDisconnect\)/);
   assert.match(routes, /abortController\.abort\(\)/);
-  assert.match(routes, /signal: abortController\.signal/);
-  assert.match(routes, /timeout: 90_000/);
+  assert.match(routes, /await streamBuddyLocalChat\([\s\S]*?\{ signal: abortController\.signal \},\s*\)/);
+  assertAdapterBoundsProviderWork("streamBuddyLocalChat");
   assert.match(routes, /res\.off\("close", abortOnDisconnect\)/);
   assert.match(routes, /if \(clientDisconnected \|\| abortController\.signal\.aborted \|\| res\.destroyed\) return/);
-  assert.match(routes, /provider stream initialization failed/);
+  assert.match(routes, /error\.code : "local_model_stream_failed"/);
 });
 
 test("storage scopes every conversation read, write and delete to its owner", () => {

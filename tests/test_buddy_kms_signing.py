@@ -1,11 +1,10 @@
 import base64
 import hashlib
-import sqlite3
 
 import pytest
 
 from media_studio.rights.signing import AwsKmsSigner, CallbackKmsSigner, LocalHmacSigner, canonical_payload_digest
-from media_studio.rights.consent_ledger import MutualConsentVault
+from media_studio.core.consent_policy import ConsentPolicyStore
 from media_studio.rights.identity_adapter import ProductionIdentityAdapter
 
 
@@ -73,14 +72,11 @@ def test_production_identity_adapter_requires_active_kyc_and_liveness():
         ProductionIdentityAdapter(Unverified()).require_commercial_account("alice")
 
 
-def test_consent_vault_rejects_implicit_local_hmac_in_production_mode(monkeypatch):
+def test_consent_vault_rejects_implicit_local_hmac_in_production_mode(monkeypatch, tmp_path):
     monkeypatch.delenv("BUDDY_SIGNING_MODE", raising=False)
     with pytest.raises(RuntimeError, match="KMS/HSM signer"):
-        MutualConsentVault(
-            sqlite3.connect(":memory:"), b"x" * 32,
-            identity_verifier=lambda uid: True,
-            asset_rights_verifier=lambda *args: True,
-        )
+        ConsentPolicyStore(tmp_path / "vault" / "consent.db", b"x" * 32)
+    assert not (tmp_path / "vault" / "consent.db").exists()
 
 
 def test_callback_kms_adapter_supports_gcp_or_hsm_signing():

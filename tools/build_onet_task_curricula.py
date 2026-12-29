@@ -94,7 +94,7 @@ def read_rows(path: Path) -> list[dict[str, str]]:
         sample = handle.read(4096)
         handle.seek(0)
         try:
-            dialect = csv.Sniffer().sniff(sample, delimiters="\\t,;")
+            dialect = csv.Sniffer().sniff(sample, delimiters="\t,;")
         except csv.Error:
             dialect = csv.excel_tab
         return list(csv.DictReader(handle, dialect=dialect))

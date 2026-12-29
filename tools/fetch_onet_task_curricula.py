@@ -12,7 +12,10 @@ import urllib.request
 from html.parser import HTMLParser
 from pathlib import Path
 
-from build_onet_task_curricula import build, flatten_records, read_rows
+try:  # imported as tools.fetch_onet_task_curricula
+    from tools.build_onet_task_curricula import build, flatten_records, read_rows
+except ModuleNotFoundError:  # executed directly as a script from tools/
+    from build_onet_task_curricula import build, flatten_records, read_rows
 
 SOURCE_PAGE = "https://www.onetcenter.org/database.html"
 USER_AGENT = "DreamCo-Buddy-Bootcamp/1.0 (O*NET attribution preserved)"
@@ -50,9 +53,29 @@ def discover_json_links(parser: DownloadLinkParser) -> dict[str, str]:
     return discovered
 
 
+def _table_records(document: object) -> list[dict]:
+    """Return the row objects of any O*NET JSON table, with or without a wrapper object."""
+    if isinstance(document, list):
+        return [row for row in document if isinstance(row, dict)]
+    if isinstance(document, dict):
+        for nested in document.values():
+            if isinstance(nested, (dict, list)):
+                rows = _table_records(nested)
+                if rows:
+                    return rows
+    return []
+
+
 def read_table_rows(path: Path) -> list[dict[str, str]]:
-    """Backward-compatible public name for the JSON/CSV/TSV row reader."""
-    return read_rows(path)
+    """Read any O*NET table; ``read_rows`` only recognizes task records in JSON exports."""
+    rows = read_rows(path)
+    if rows or path.suffix.lower() != ".json":
+        return rows
+    document = json.loads(path.read_text(encoding="utf-8-sig"))
+    return [
+        {str(key): "" if value is None else str(value) for key, value in row.items()}
+        for row in _table_records(document)
+    ]
 
 
 def enrich_occupations(result: dict, exports: dict[str, list[dict]], manifest: dict) -> dict:

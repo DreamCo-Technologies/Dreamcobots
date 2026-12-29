@@ -693,10 +693,10 @@ def validate_site() -> dict[str, Any]:
     }
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Validate without rewriting public data.")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     if not args.check:
         PUBLIC_MAP.parent.mkdir(parents=True, exist_ok=True)

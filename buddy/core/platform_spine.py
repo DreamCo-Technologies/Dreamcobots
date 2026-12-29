@@ -417,7 +417,7 @@ class BuddyPlatformEngine:
         try:
             result = subprocess.run(command, cwd=self.repo_root, capture_output=True,
                                     text=True, timeout=timeout_seconds, check=False)
-            output = (result.stdout + "\\n" + result.stderr).encode("utf-8", errors="replace")
+            output = (result.stdout + "\n" + result.stderr).encode("utf-8", errors="replace")
             digest = hashlib.sha256(output).hexdigest()
             return self.record("repo_test_matrix","global",
                                "PASSED" if result.returncode == 0 else "FAILED",digest,

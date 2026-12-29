@@ -63,7 +63,7 @@ def build_task_generation_prompt(challenge: dict[str, Any]) -> tuple[str, str]:
     system = (
         "You are a clean-room coding benchmark architect. Create one original, bounded, "
         "deterministic training task from the supplied DreamCo challenge specification. "
-        "Use only language standard libraries. Do not copy third-party code or include licenses. "
+        "Use only each language's standard library. Do not copy third-party code or include licenses. "
         "Return one strict JSON object, no markdown or commentary."
     )
     brief = {key: challenge.get(key) for key in (

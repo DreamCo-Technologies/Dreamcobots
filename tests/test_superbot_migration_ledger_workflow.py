@@ -9,8 +9,8 @@ WORKFLOW = ROOT / ".github/workflows/superbot-migration-ledger.yml"
 class SuperbotMigrationLedgerWorkflowTests(unittest.TestCase):
     def test_review_branch_push_refreshes_lease_and_retries_boundedly(self):
         text = WORKFLOW.read_text(encoding="utf-8")
-        self.assertIn("git fetch origin +refs/heads/automation/division-superbot-manifests", text)
-        self.assertIn("git push --force-with-lease origin automation/division-superbot-manifests", text)
+        self.assertIn('git fetch origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH"', text)
+        self.assertIn('git push --force-with-lease origin "$BRANCH"', text)
         self.assertIn("for attempt in 1 2 3", text)
         self.assertIn("Could not update the generated Division Superbot review branch", text)
 
