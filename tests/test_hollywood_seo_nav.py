@@ -43,3 +43,17 @@ def test_shared_nav_links_to_generated_page():
     web = Path(__file__).resolve().parents[1] / "website"
     assert (web / "nav.js").read_text().count("href: 'hollywood-studio.html'") == 1
     assert (web / "hollywood-studio.html").is_file()
+
+
+def test_founder_and_investor_pages():
+    web = Path(__file__).resolve().parents[1] / "website"
+    for name in ("irean-jordan", "investors"):
+        page = (web / (name + ".html")).read_text()
+        meta = json.loads(
+            re.search(r'<script type="application/ld\+json">(.*?)</script>', page)[1]
+        )
+        assert meta["url"].endswith("/" + name + ".html")
+        assert (web / "sitemap.xml").read_text().count(meta["url"]) == 1
+        assert meta["publisher"]["founder"]["name"] == "Irean Jordan"
+        for source in ("music-studio", "hollywood-studio"):
+            assert f'href="{name}.html"' in (web / (source + ".html")).read_text()

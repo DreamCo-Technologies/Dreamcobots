@@ -139,21 +139,23 @@ def render(music, check):
             "founder": {"@type": "Person", "name": "Irean Jordan"},
         },
     }
+    styles = """
+body{background:#101619;color:#f9f5ec;font:17px/1.6 system-ui;margin:0}
+main{max-width:980px;margin:auto;padding:36px 5%}a,span,small{color:#82e6cd}
+nav,aside{display:flex;flex-wrap:wrap;gap:10px 24px}h1{font:normal clamp(48px,8vw,94px)/1 Georgia;letter-spacing:-.04em;margin:30px 0}
+h2{font:normal 32px Georgia;margin:56px 0 18px}p{max-width:72ch}h3{margin:0;color:white;font-size:19px}
+article{border-top:1px solid #415458;padding:18px 0;display:grid;grid-template-columns:48px 1fr 175px;color:#c6d0d3;gap:12px}
+input,select{font:inherit;max-width:100%;padding:10px;margin:10px 0;border-radius:5px}
+[hidden]{display:none}@media(max-width:650px){article{grid-template-columns:36px 1fr}small{grid-column:2}}
+"""
+    navigation = f'<nav><a href="index.html">Overview</a><a href="buddy.html">Buddy OS</a><a href="hollywood-studio.html">Hollywood Studio</a><a href="music-studio.html">Music Studio</a><a href="investors.html">Investors</a><a href="irean-jordan.html">Irean Jordan</a><a href="{REPO}">GitHub</a></nav>'
     html = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title>
 <link rel="canonical" href="{url}"><meta name="description" content="{desc}">
 <meta name="author" content="Irean Jordan"><meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}"><meta property="og:url" content="{url}">
 <script type="application/ld+json">{json.dumps(graph)}</script>
-<style>
-body{{background:#101619;color:#f9f5ec;font:17px/1.6 system-ui;margin:0}}
-main{{max-width:980px;margin:auto;padding:36px 5%}}a,span,small{{color:#82e6cd}}
-nav,aside{{display:flex;flex-wrap:wrap;gap:10px 24px}}h1{{font:normal clamp(48px,8vw,94px)/1 Georgia;letter-spacing:-.04em;margin:30px 0}}
-h2{{font:normal 32px Georgia;margin:56px 0 18px}}p{{max-width:72ch}}h3{{margin:0;color:white;font-size:19px}}
-article{{border-top:1px solid #415458;padding:18px 0;display:grid;grid-template-columns:48px 1fr 175px;color:#c6d0d3;gap:12px}}
-input,select{{font:inherit;max-width:100%;padding:10px;margin:10px 0;border-radius:5px}}
-[hidden]{{display:none}}@media(max-width:650px){{article{{grid-template-columns:36px 1fr}}small{{grid-column:2}}}}
-</style></head><body><main><nav><a href="index.html">Overview</a><a href="buddy.html">Buddy OS</a><a href="hollywood-studio.html">Hollywood Studio</a><a href="music-studio.html">Music Studio</a><a href="#investors">Investors</a><a href="#founder">Irean Jordan</a><a href="{REPO}">GitHub</a></nav>
+<style>{styles}</style></head><body><main>{navigation}
 <h1>{name}</h1><span id="founder">DreamCo Technologies · Founded by Irean Jordan</span>
 <p>{intro}</p><p id="investors">{limits}</p>
 <h2>Explore 10 production groups</h2><aside>{"".join(toc)}</aside>
@@ -184,6 +186,87 @@ document.querySelectorAll('aside a').forEach(a=>a.onclick=()=>{{q.value=m.value=
         web / f"{slug}.html": html,
         ROOT / f"public_docs/{slug}.md": "\n".join(md),
     }
+    if music:
+        for page, heading, summary, sections in [
+            (
+                "irean-jordan",
+                "Irean Jordan",
+                "Irean Jordan founded DreamCo Technologies and leads the design of Buddy, a local-first assistant for creative and technical work.",
+                [
+                    (
+                        "Why local production matters",
+                        "A singer’s reference take, a producer’s split sheet and a film’s rough cut can all carry private information. Buddy’s studio tools keep those files on the operator’s machine. This public site contains the catalog only.",
+                    ),
+                    (
+                        "The design principle",
+                        "Two people should be able to review the same file and the same terms. In Buddy’s prototype, an artist offers a signed permission and a producer signs acceptance. If the language or destination changes, a new agreement is required.",
+                    ),
+                    (
+                        "Explore the work",
+                        "The two studio catalogs distinguish private exports from proposed features. The investor overview explains which parts can be evaluated today.",
+                    ),
+                ],
+            ),
+            (
+                "investors",
+                "Buddy for creative teams",
+                "DreamCo Technologies is developing a local production workspace for recording artists, labels, film crews and independent creators.",
+                [
+                    (
+                        "One recording, two sets of rights",
+                        "An artist and a label might split a recording 60/40 while the songwriter keeps the publishing share. Buddy checks both totals independently and produces a private statement that accounts for every cent.",
+                    ),
+                    (
+                        "What a pilot can measure",
+                        "Run the silent fixture, change one signed term and confirm that export stops. Restore the agreement, export the sheet and reconcile it to the two input pools. Revoke permission and repeat. The workflow produces receipts that can be checked against downloaded files.",
+                    ),
+                    (
+                        "What still needs validation",
+                        f"Across 400 catalog entries, {len(OUTPUTS) + len(FORMATS)} have limited private exports. The next checks include real studio identity verification, independent rights review, distributor acceptance and measured audio quality. The prototype does not transfer funds or distribute recordings.",
+                    ),
+                ],
+            ),
+        ]:
+            destination = URL.replace("hollywood-studio", page)
+            if destination not in xml:
+                xml = xml.replace(
+                    "</urlset>", f"  <url><loc>{destination}</loc></url>\n</urlset>"
+                )
+            if [e.text for e in ET.fromstring(xml).findall(".//{*}loc")].count(
+                destination
+            ) != 1:
+                raise ValueError("Duplicate page URL")
+            info = {
+                "@context": "https://schema.org",
+                "@type": "ProfilePage" if page == "irean-jordan" else "WebPage",
+                "name": heading,
+                "url": destination,
+                "description": summary,
+                "publisher": graph["publisher"],
+            }
+            if page == "irean-jordan":
+                info["mainEntity"] = {
+                    **graph["publisher"]["founder"],
+                    "jobTitle": "Founder",
+                    "worksFor": {
+                        "@type": "Organization",
+                        "name": "DreamCo Technologies",
+                    },
+                }
+            copy = "".join(
+                f"<h2>{escape(h)}</h2><p>{escape(p)}</p>" for h, p in sections
+            )
+            files[
+                web / f"{page}.html"
+            ] = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>{heading} | DreamCo Technologies</title>
+<link rel="canonical" href="{destination}"><meta name="description" content="{escape(summary)}">
+<meta name="author" content="Irean Jordan"><script type="application/ld+json">{json.dumps(info)}</script>
+<style>{styles}</style></head><body><main>{navigation}<h1>{heading}</h1><p>{escape(summary)}</p>{copy}
+<h2>Studio resources</h2><aside><a href="music-studio.html">Music catalog</a><a href="hollywood-studio.html">Hollywood catalog</a><a href="{REPO}/tree/main/divisions/media_studio">Local setup</a></aside>
+</main></body></html>
+"""
+        files[sitemap] = xml
     for path, data in files.items():
         if check:
             if path.read_text() != data:
