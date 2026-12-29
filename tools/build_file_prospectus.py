@@ -111,9 +111,9 @@ def is_transient_path(path: str) -> bool:
 
 
 def list_files() -> list[str]:
-    out = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"], cwd=ROOT,
+    out = subprocess.run(["git", "ls-files", "--cached", "-z"], cwd=ROOT,
                          capture_output=True, text=True, check=True).stdout
-    files = sorted({p for p in out.split("\0") if p and (ROOT / p).is_file()})
+    files = sorted({p for p in out.split("\0") if p and (ROOT / p).is_file() and not (ROOT / p).is_symlink()})
     # The prospectus cannot index its own generated shards: config.json contains
     # the index.json row and index.json describes config.json, creating a
     # self-referential output that changes on every regeneration.
