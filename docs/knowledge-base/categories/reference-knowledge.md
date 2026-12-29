@@ -111,7 +111,7 @@ Reference material, source notes, historical context, and general knowledge docu
 - [`docs/GROK_CAPABILITIES_FOR_DREAMCO.md`](../../GROK_CAPABILITIES_FOR_DREAMCO.md) — `reference-document`; lifecycle intent: `reference`; 6185 bytes
 - [`docs/IMPLEMENTATION_ENVIRONMENT_MATRIX.md`](../../IMPLEMENTATION_ENVIRONMENT_MATRIX.md) — `reference-document`; lifecycle intent: `reference`; 8649 bytes
 - [`docs/IP_AUDIT_AND_GIT_HOOKS.md`](../../IP_AUDIT_AND_GIT_HOOKS.md) — `report-or-audit`; lifecycle intent: `reference`; 3538 bytes
-- [`docs/ISOLATED_CAPABILITY_EXECUTION.md`](../../ISOLATED_CAPABILITY_EXECUTION.md) — `reference-document`; lifecycle intent: `reference`; 3907 bytes
+- [`docs/ISOLATED_CAPABILITY_EXECUTION.md`](../../ISOLATED_CAPABILITY_EXECUTION.md) — `reference-document`; lifecycle intent: `reference`; 3692 bytes
 - [`docs/ISSUE_CATALOG.md`](../../ISSUE_CATALOG.md) — `reference-document`; lifecycle intent: `reference`; 2914 bytes
 - [`docs/ISSUE_ROOT_CAUSE_AUDIT_2026-12.md`](../../ISSUE_ROOT_CAUSE_AUDIT_2026-12.md) — `report-or-audit`; lifecycle intent: `reference`; 11126 bytes
 - [`docs/KNOWLEDGE_DISCOVERY_STANDARD.md`](../../KNOWLEDGE_DISCOVERY_STANDARD.md) — `specification`; lifecycle intent: `govern`; 3978 bytes
