@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from tools.implementation_quality_gate import run, scan_file, changed_files, is_generated, QualityGateError, load_allowlist
+from tools.implementation_quality_gate import run, scan_file, changed_files, is_generated, load_allowlist
 
 class QualityGateTests(unittest.TestCase):
     def test_finds_explicit_placeholder_and_not_implemented(self):

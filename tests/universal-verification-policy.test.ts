@@ -111,7 +111,7 @@ test("verification diagnostics redact credentials before persisting", () => {
   const root = mkdtempSync(join(tmpdir(), "dreamco-verification-"));
   try {
     const output = [
-      "ghp_ABCDEFGHIJKLMNOPQRSTUVWXYZ123456",
+      "ghp" + "_ABCDEFGHIJKLMNOPQRSTUVWXYZ123456",
       "Authorization: Bearer abcdefghijklmnopqrstuvwxyz012345",
       "password=example-secret-value",
     ].join("\n");
