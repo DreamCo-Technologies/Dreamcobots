@@ -65,7 +65,7 @@
     ".npz": 2,
     ".png": 7,
     ".ps1": 1,
-    ".py": 2142,
+    ".py": 2144,
     ".selfplay": 1,
     ".sh": 10,
     ".sql": 17,
@@ -96,7 +96,7 @@
     "reference_asset": 153,
     "server_source": 49,
     "shared_contract": 44,
-    "test": 1003,
+    "test": 1005,
     "web_asset": 196,
     "web_page": 246,
     "workflow": 326
@@ -685,7 +685,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 2409,
+      "bytes": 2508,
       "kind": "workflow",
       "path": ".github/workflows/buddy-complaint-api-tests.yml",
       "suite_id": "github"
@@ -1615,7 +1615,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 16496,
+      "bytes": 16644,
       "kind": "workflow",
       "path": ".github/workflows/fleet-runtime-truth.yml",
       "suite_id": "github"
@@ -25015,7 +25015,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 3857,
+      "bytes": 3945,
       "kind": "project_file",
       "path": "Makefile",
       "suite_id": "repository-contracts"
@@ -26341,7 +26341,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 274838,
+      "bytes": 274870,
       "kind": "project_file",
       "path": "package-lock.json",
       "suite_id": "repository-contracts"
@@ -26557,13 +26557,13 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1202,
+      "bytes": 1544,
       "kind": "project_file",
       "path": "reverse_engineer/intake/router.py",
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 5485,
+      "bytes": 5696,
       "kind": "project_file",
       "path": "reverse_engineer/parsers/api.py",
       "suite_id": "repository-contracts"
@@ -32749,7 +32749,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 2007,
+      "bytes": 2233,
       "kind": "test",
       "path": "tests/buddy-chat-ui.test.mjs",
       "suite_id": "repository-contracts"
@@ -32869,7 +32869,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 3827,
+      "bytes": 3956,
       "kind": "test",
       "path": "tests/buddy-setup-catalog.test.mjs",
       "suite_id": "repository-contracts"
@@ -33055,7 +33055,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 3586,
+      "bytes": 6051,
       "kind": "test",
       "path": "tests/dream-search-page.test.mjs",
       "suite_id": "repository-contracts"
@@ -34219,7 +34219,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 2425,
+      "bytes": 2752,
       "kind": "test",
       "path": "tests/test_buddy_complaint_repair_workflow.py",
       "suite_id": "repository-contracts"
@@ -34939,7 +34939,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1639,
+      "bytes": 1667,
       "kind": "test",
       "path": "tests/test_buddy_public_site_preflight.py",
       "suite_id": "repository-contracts"
@@ -36823,7 +36823,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 14330,
+      "bytes": 14329,
       "kind": "test",
       "path": "tests/test_implementation_quality_gate.py",
       "suite_id": "repository-contracts"
@@ -37819,9 +37819,21 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 6261,
+      "bytes": 8107,
       "kind": "test",
       "path": "tests/test_reverse_engineer.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 789,
+      "kind": "test",
+      "path": "tests/test_reverse_engineer_api_parsers.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 714,
+      "kind": "test",
+      "path": "tests/test_reverse_engineer_intake_router.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -47489,7 +47501,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "dde21102fc2d3966eb88f253",
+  "scan_id": "e307ef98e1b6da0228627f02",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -48121,13 +48133,13 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 9,
-    "files_scanned": 7353,
+    "files_scanned": 7355,
     "literal_api_routes": 303,
     "locally_testable_suites": 25,
     "platform_modules": 32,
     "provider_adapters": 17,
     "shared_route_contracts": 22,
-    "test_files": 1003,
+    "test_files": 1005,
     "test_suites": 27,
     "web_pages": 246,
     "workflows": 326

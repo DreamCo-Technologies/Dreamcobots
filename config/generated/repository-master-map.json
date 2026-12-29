@@ -590,7 +590,7 @@
       "suite": "actions"
     },
     {
-      "bytes": 2409,
+      "bytes": 2508,
       "kind": "action",
       "path": ".github/workflows/buddy-complaint-api-tests.yml",
       "suite": "actions"
@@ -1520,7 +1520,7 @@
       "suite": "actions"
     },
     {
-      "bytes": 16496,
+      "bytes": 16644,
       "kind": "action",
       "path": ".github/workflows/fleet-runtime-truth.yml",
       "suite": "actions"
@@ -2672,7 +2672,7 @@
       "suite": "repository"
     },
     {
-      "bytes": 3857,
+      "bytes": 3945,
       "kind": "repository_file",
       "path": "Makefile",
       "suite": "repository"
@@ -19172,7 +19172,7 @@
       "suite": "configuration"
     },
     {
-      "bytes": 1271114,
+      "bytes": 1271428,
       "kind": "config",
       "path": "config/generated/repository_test_registry.json",
       "suite": "configuration"
@@ -27170,7 +27170,7 @@
       "suite": "repository"
     },
     {
-      "bytes": 274838,
+      "bytes": 274870,
       "kind": "repository_file",
       "path": "package-lock.json",
       "suite": "repository"
@@ -28136,13 +28136,13 @@
       "suite": "repository"
     },
     {
-      "bytes": 1202,
+      "bytes": 1544,
       "kind": "repository_file",
       "path": "reverse_engineer/intake/router.py",
       "suite": "repository"
     },
     {
-      "bytes": 5485,
+      "bytes": 5696,
       "kind": "repository_file",
       "path": "reverse_engineer/parsers/api.py",
       "suite": "repository"
@@ -34310,7 +34310,7 @@
       "suite": "benchmarks-and-tests"
     },
     {
-      "bytes": 2007,
+      "bytes": 2233,
       "kind": "test",
       "path": "tests/buddy-chat-ui.test.mjs",
       "suite": "benchmarks-and-tests"
@@ -34430,7 +34430,7 @@
       "suite": "benchmarks-and-tests"
     },
     {
-      "bytes": 3827,
+      "bytes": 3956,
       "kind": "test",
       "path": "tests/buddy-setup-catalog.test.mjs",
       "suite": "benchmarks-and-tests"
@@ -34616,7 +34616,7 @@
       "suite": "benchmarks-and-tests"
     },
     {
-      "bytes": 3586,
+      "bytes": 6051,
       "kind": "test",
       "path": "tests/dream-search-page.test.mjs",
       "suite": "benchmarks-and-tests"
@@ -35780,7 +35780,7 @@
       "suite": "benchmarks-and-tests"
     },
     {
-      "bytes": 2425,
+      "bytes": 2752,
       "kind": "test",
       "path": "tests/test_buddy_complaint_repair_workflow.py",
       "suite": "benchmarks-and-tests"
@@ -36500,7 +36500,7 @@
       "suite": "benchmarks-and-tests"
     },
     {
-      "bytes": 1639,
+      "bytes": 1667,
       "kind": "test",
       "path": "tests/test_buddy_public_site_preflight.py",
       "suite": "benchmarks-and-tests"
@@ -38384,7 +38384,7 @@
       "suite": "benchmarks-and-tests"
     },
     {
-      "bytes": 14330,
+      "bytes": 14329,
       "kind": "test",
       "path": "tests/test_implementation_quality_gate.py",
       "suite": "benchmarks-and-tests"
@@ -39380,9 +39380,21 @@
       "suite": "benchmarks-and-tests"
     },
     {
-      "bytes": 6261,
+      "bytes": 8107,
       "kind": "test",
       "path": "tests/test_reverse_engineer.py",
+      "suite": "benchmarks-and-tests"
+    },
+    {
+      "bytes": 789,
+      "kind": "test",
+      "path": "tests/test_reverse_engineer_api_parsers.py",
+      "suite": "benchmarks-and-tests"
+    },
+    {
+      "bytes": 714,
+      "kind": "test",
+      "path": "tests/test_reverse_engineer_intake_router.py",
       "suite": "benchmarks-and-tests"
     },
     {
@@ -48026,7 +48038,7 @@
     "website/wrappers.js",
     "website/your-model.html"
   ],
-  "scan_digest": "fd64b52eb80b19377ae150abe84389b9087d80996f03047e2a247b851dcb92cc",
+  "scan_digest": "d12dacdabfdb981f7a51270743f87ce70c36142230694fa23a2a51876b3a142b",
   "schema": "dreamco.repository-master-map.v1",
   "summary": {
     "action": 326,
@@ -48034,15 +48046,15 @@
     "bot": 1207,
     "config": 762,
     "documentation": 948,
-    "files_scanned": 7886,
+    "files_scanned": 7888,
     "frontend": 123,
     "pages_asset": 700,
     "pages_assets": 700,
     "platform": 32,
     "repository_file": 2164,
     "shared_contract": 44,
-    "test": 1003,
-    "test_files": 1003,
+    "test": 1005,
+    "test_files": 1005,
     "tool": 491,
     "workflows": 326
   },
@@ -48939,6 +48951,8 @@
     "tests/test_revenue_lane_learning_playbooks.py",
     "tests/test_revenue_scout_curriculum.py",
     "tests/test_reverse_engineer.py",
+    "tests/test_reverse_engineer_api_parsers.py",
+    "tests/test_reverse_engineer_intake_router.py",
     "tests/test_revolutionary_division_runtime.py",
     "tests/test_rootless_docker_integration.py",
     "tests/test_rsn201_contracts.py",
