@@ -65,7 +65,7 @@
     ".npz": 2,
     ".png": 7,
     ".ps1": 1,
-    ".py": 2194,
+    ".py": 2195,
     ".selfplay": 1,
     ".sh": 10,
     ".sql": 18,
@@ -91,7 +91,7 @@
     "generator_or_tool": 494,
     "platform_module": 32,
     "policy": 26,
-    "project_file": 1999,
+    "project_file": 2000,
     "provider_adapter": 17,
     "reference_asset": 153,
     "server_source": 49,
@@ -20437,9 +20437,15 @@
       "suite_id": "creative-media"
     },
     {
-      "bytes": 7807,
+      "bytes": 7829,
       "kind": "project_file",
       "path": "divisions/media_studio/consent_vault.py",
+      "suite_id": "creative-media"
+    },
+    {
+      "bytes": 805,
+      "kind": "project_file",
+      "path": "divisions/media_studio/formats.py",
       "suite_id": "creative-media"
     },
     {
@@ -20473,7 +20479,7 @@
       "suite_id": "creative-media"
     },
     {
-      "bytes": 12274,
+      "bytes": 12296,
       "kind": "project_file",
       "path": "divisions/media_studio/music_engine.py",
       "suite_id": "creative-media"
@@ -37297,7 +37303,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 10339,
+      "bytes": 10825,
       "kind": "test",
       "path": "tests/test_hollywood_studio.py",
       "suite_id": "creative-media"
@@ -48131,7 +48137,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "f45ee3eb33c6821f087d8c0b",
+  "scan_id": "6c8369a358e65ec95886ef0b",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -48763,7 +48769,7 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 9,
-    "files_scanned": 7460,
+    "files_scanned": 7461,
     "literal_api_routes": 303,
     "locally_testable_suites": 25,
     "platform_modules": 32,
