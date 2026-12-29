@@ -60,7 +60,7 @@ Generated reports, audit findings, evidence records, status summaries, and decis
 - [`reports/HF_TOMORROW_SWARM_STATUS.md`](../../../reports/HF_TOMORROW_SWARM_STATUS.md) — `reference-document`; lifecycle intent: `report`; 22072 bytes
 - [`reports/HUGGINGFACE_CAPABILITY_PACKS.md`](../../../reports/HUGGINGFACE_CAPABILITY_PACKS.md) — `reference-document`; lifecycle intent: `report`; 835 bytes
 - [`reports/ISSUES_KERNEL_TRIAGE_2026-09-28.md`](../../../reports/ISSUES_KERNEL_TRIAGE_2026-09-28.md) — `reference-document`; lifecycle intent: `report`; 1053 bytes
-- [`reports/MARKDOWN_IMPLEMENTATION_GAP_AUDIT.md`](../../../reports/MARKDOWN_IMPLEMENTATION_GAP_AUDIT.md) — `report-or-audit`; lifecycle intent: `report`; 1089510 bytes
+- [`reports/MARKDOWN_IMPLEMENTATION_GAP_AUDIT.md`](../../../reports/MARKDOWN_IMPLEMENTATION_GAP_AUDIT.md) — `report-or-audit`; lifecycle intent: `report`; 1089716 bytes
 - [`reports/MASSIVE_GOAL_LIST.md`](../../../reports/MASSIVE_GOAL_LIST.md) — `reference-document`; lifecycle intent: `report`; 1861 bytes
 - [`reports/MASTERBOT_FLEET_RECONCILIATION.md`](../../../reports/MASTERBOT_FLEET_RECONCILIATION.md) — `report`; lifecycle intent: `report`; 3585 bytes
 - [`reports/MASTERBOT_ROLE_ASSIGNMENT_STATUS.md`](../../../reports/MASTERBOT_ROLE_ASSIGNMENT_STATUS.md) — `report`; lifecycle intent: `report`; 929 bytes
