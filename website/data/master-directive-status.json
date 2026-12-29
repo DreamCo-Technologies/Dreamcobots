@@ -26,14 +26,14 @@
     "truth": "Statuses describe only evidence committed in this repository. Catalogued is not implemented; implemented is not runtime, benchmark, regression, or production verification."
   },
   "repository_audit": {
-    "files_scanned": 8051,
-    "python_files": 2214,
-    "javascript_files": 274,
-    "typescript_files": 372,
-    "html_files": 312,
-    "markdown_files": 2121,
+    "files_scanned": 8098,
+    "python_files": 2230,
+    "javascript_files": 287,
+    "typescript_files": 377,
+    "html_files": 313,
+    "markdown_files": 2123,
     "workflow_files": 334,
-    "test_files": 1045,
+    "test_files": 1056,
     "public_pages": 249,
     "top_level_directories": [
       "App_bots",
@@ -93,6 +93,7 @@
       "script",
       "scripts",
       "server",
+      "services",
       "settings",
       "shared",
       "stages",
@@ -108,8 +109,8 @@
     ]
   },
   "unified_plan": {
-    "source_count": 2047,
-    "goal_signal_count": 14205,
+    "source_count": 2049,
+    "goal_signal_count": 14225,
     "lanes": [
       {
         "id": "governance",
@@ -120,7 +121,7 @@
       },
       {
         "id": "runtime",
-        "source_count": 1964,
+        "source_count": 1966,
         "depends_on": [
           "governance"
         ],
@@ -12791,7 +12792,7 @@
         "path": "docs/KNOWLEDGE_DISCOVERY_STANDARD.md",
         "title": "DreamCo Knowledge Discovery Standard",
         "lane": "runtime",
-        "heading_count": 7,
+        "heading_count": 8,
         "goal_signal_count": 2,
         "status": "indexed"
       },
@@ -12880,7 +12881,7 @@
         "title": "Markdown-to-Capability Compiler",
         "lane": "runtime",
         "heading_count": 7,
-        "goal_signal_count": 1,
+        "goal_signal_count": 2,
         "status": "indexed"
       },
       {
@@ -15591,8 +15592,16 @@
         "path": "money_os/README.md",
         "title": "DreamCo Money OS",
         "lane": "runtime",
-        "heading_count": 5,
-        "goal_signal_count": 1,
+        "heading_count": 9,
+        "goal_signal_count": 4,
+        "status": "indexed"
+      },
+      {
+        "path": "money_os/docs/REVENUE_CAPABILITY_RESEARCH.md",
+        "title": "Revenue capability research and acceptance inventory",
+        "lane": "runtime",
+        "heading_count": 6,
+        "goal_signal_count": 7,
         "status": "indexed"
       },
       {
@@ -15857,6 +15866,14 @@
         "lane": "runtime",
         "heading_count": 4,
         "goal_signal_count": 1,
+        "status": "indexed"
+      },
+      {
+        "path": "services/opportunity_engine/README.md",
+        "title": "Opportunity Engine",
+        "lane": "runtime",
+        "heading_count": 10,
+        "goal_signal_count": 9,
         "status": "indexed"
       },
       {

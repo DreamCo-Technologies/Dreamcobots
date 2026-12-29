@@ -11574,6 +11574,12 @@
     },
     {
       "basis": "conservative_path_rule",
+      "path": "money_os/docs/REVENUE_CAPABILITY_RESEARCH.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
       "path": "money_os/docs/bot-definition-of-done.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
@@ -12216,6 +12222,12 @@
     },
     {
       "basis": "conservative_path_rule",
+      "path": "services/opportunity_engine/README.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
       "path": "settings/README.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
@@ -12809,7 +12821,7 @@
       "path": "bots"
     },
     {
-      "file_count": 529,
+      "file_count": 530,
       "path": "buddy"
     },
     {
@@ -12933,7 +12945,7 @@
       "path": "media_studio"
     },
     {
-      "file_count": 16,
+      "file_count": 17,
       "path": "migrations"
     },
     {
@@ -12945,7 +12957,7 @@
       "path": "money"
     },
     {
-      "file_count": 17,
+      "file_count": 34,
       "path": "money_os"
     },
     {
@@ -12997,8 +13009,12 @@
       "path": "scripts"
     },
     {
-      "file_count": 89,
+      "file_count": 91,
       "path": "server"
+    },
+    {
+      "file_count": 13,
+      "path": "services"
     },
     {
       "file_count": 1,
@@ -13029,11 +13045,11 @@
       "path": "team"
     },
     {
-      "file_count": 1011,
+      "file_count": 1022,
       "path": "tests"
     },
     {
-      "file_count": 496,
+      "file_count": 497,
       "path": "tools"
     },
     {
@@ -13045,7 +13061,7 @@
       "path": "videos"
     },
     {
-      "file_count": 701,
+      "file_count": 702,
       "path": "website"
     }
   ],
@@ -13053,12 +13069,12 @@
   "scope": "All Git-tracked Markdown files; full repository path inventory remains in repository-browser.json.",
   "summary": {
     "classification_coverage_percent_tenths": 1000,
-    "classified_markdown_count": 2121,
-    "markdown_file_count": 2121,
-    "repository_file_count": 8052,
+    "classified_markdown_count": 2123,
+    "markdown_file_count": 2123,
+    "repository_file_count": 8099,
     "status_counts": {
       "needs_testing": {
-        "count": 2048,
+        "count": 2050,
         "percent_tenths": 966
       },
       "needs_work": {
@@ -13074,8 +13090,8 @@
         "percent_tenths": 0
       }
     },
-    "top_level_areas": 75,
+    "top_level_areas": 76,
     "verified_tested_documents": 0
   },
-  "tree_paths_sha256": "96b7ac228d6aa1f4ab7faa994bba3f8e650d925dc10fa163660f9c55c20755a2"
+  "tree_paths_sha256": "7ef930f68195f2c0e65a7f12428029604ea3dfebf860fa37e5ed6ba22fffdb32"
 }
