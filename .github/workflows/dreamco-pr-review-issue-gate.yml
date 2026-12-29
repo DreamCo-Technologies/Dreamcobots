@@ -39,14 +39,53 @@ jobs:
 
       - name: Fetch PR patch without checking out PR code
         env:
-          GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           REPOSITORY: ${{ github.repository }}
+          EXPECTED_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          EXPECTED_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         shell: bash
         run: |
           set -euo pipefail
+          [[ "$REPOSITORY" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]
+          [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]]
+          [[ "$EXPECTED_BASE_SHA" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$EXPECTED_HEAD_SHA" =~ ^[a-f0-9]{40}$ ]]
           mkdir -p artifacts/pr-audit
-          gh pr diff "$PR_NUMBER" --repo "$REPOSITORY" > artifacts/pr-audit/pr.patch
+          store="$(mktemp -d)"
+          trap 'rm -rf "$store"' EXIT
+          # Fetch objects into a fresh bare repository. No checkout, hooks,
+          # submodules, textconv, or external diff drivers from the PR.
+          git init --bare -q "$store"
+          git -C "$store" remote add origin "https://github.com/$REPOSITORY.git"
+          refs=("+$EXPECTED_BASE_SHA:refs/audit/base" "+refs/pull/$PR_NUMBER/head:refs/audit/head")
+          for depth in 64 256 1024; do
+            git -C "$store" fetch --quiet --no-tags --no-recurse-submodules --depth="$depth" origin "${refs[@]}"
+            [[ "$(git -C "$store" rev-parse refs/audit/base)" == "$EXPECTED_BASE_SHA" ]]
+            [[ "$(git -C "$store" rev-parse refs/audit/head)" == "$EXPECTED_HEAD_SHA" ]]
+            if git -C "$store" merge-base --is-ancestor "$EXPECTED_BASE_SHA" "$EXPECTED_HEAD_SHA"; then
+              break
+            fi
+          done
+          if git -C "$store" merge-base --is-ancestor "$EXPECTED_BASE_SHA" "$EXPECTED_HEAD_SHA"; then
+            merge_base="$EXPECTED_BASE_SHA"
+          else
+            # A shallow history cannot prove a divergent three-dot base.
+            if [[ "$(git -C "$store" rev-parse --is-shallow-repository)" == true ]]; then
+              git -C "$store" fetch --quiet --no-tags --no-recurse-submodules --unshallow origin "${refs[@]}"
+            fi
+            [[ "$(git -C "$store" rev-parse refs/audit/base)" == "$EXPECTED_BASE_SHA" ]]
+            [[ "$(git -C "$store" rev-parse refs/audit/head)" == "$EXPECTED_HEAD_SHA" ]]
+            merge_base="$(git -C "$store" merge-base --all "$EXPECTED_BASE_SHA" "$EXPECTED_HEAD_SHA")"
+            [[ "$merge_base" =~ ^[a-f0-9]{40}$ ]]
+          fi
+          # The existing line parser cannot safely interpret quoted path headers.
+          # Reject unusual paths instead of silently dropping their changes.
+          git -C "$store" diff --no-ext-diff --no-textconv --name-only -z "$merge_base" "$EXPECTED_HEAD_SHA" |
+            python -c 'import sys; paths=sys.stdin.buffer.read().split(bytes([0])); sys.exit(0 if all(all(32 <= c < 127 and c not in (34, 92) for c in p) and b" b/" not in p for p in paths) else "Unsupported patch path; manual review required")'
+          git -C "$store" -c core.quotePath=false diff --no-ext-diff --no-textconv --no-renames --src-prefix=a/ --dst-prefix=b/ "$merge_base" "$EXPECTED_HEAD_SHA" > "$store/pr.patch"
+          test -s "$store/pr.patch"
+          mv "$store/pr.patch" artifacts/pr-audit/pr.patch
+          printf '%s\n' "$EXPECTED_BASE_SHA $EXPECTED_HEAD_SHA $merge_base" > artifacts/pr-audit/revisions.txt
 
       - name: Run trusted patch auditor
         id: audit
