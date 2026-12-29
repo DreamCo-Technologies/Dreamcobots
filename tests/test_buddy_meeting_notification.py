@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import unittest
 
-from buddy.orchestrator.meeting_copilot import MeetingCopilot, MeetingBlocked
-from buddy.runtime.notification_gateway import NotificationGateway, NotificationBlocked
+from buddy.orchestrator.meeting_copilot import MeetingBlocked, MeetingCopilot
+from buddy.runtime.notification_gateway import NotificationBlocked, NotificationGateway
 
 
 class MeetingCopilotTests(unittest.TestCase):
@@ -26,17 +26,24 @@ class MeetingCopilotTests(unittest.TestCase):
         record["consumed"] = True
         return True
 
-    def test_signed_participant_consent_is_bound_to_owner_meeting_transcript_and_local_processing(self):
+    def test_signed_participant_consent_is_bound_to_owner_meeting_transcript_and_local_processing(
+        self,
+    ):
         import hashlib
 
         transcript = "Alex: Jordan will deliver the test report Friday."
         copilot = MeetingCopilot(
-            lambda _text: [{"title": "Deliver test report", "assignee": "Jordan", "due": "Friday"}],
+            lambda _text: [
+                {"title": "Deliver test report", "assignee": "Jordan", "due": "Friday"}
+            ],
             consent_verifier=self.verify_once,
         )
         with self.assertRaises(MeetingBlocked):
             copilot.process_transcript(
-                transcript, meeting_id="meeting-1", consent_evidence=None, owner_id="owner"
+                transcript,
+                meeting_id="meeting-1",
+                consent_evidence=None,
+                owner_id="owner",
             )
         evidence = {
             "signature_valid": True,
@@ -47,16 +54,24 @@ class MeetingCopilotTests(unittest.TestCase):
             "consented_participant_ids": ["owner", "alex"],
         }
         result = copilot.process_transcript(
-            transcript, meeting_id="meeting-1", consent_evidence=evidence, owner_id="owner"
+            transcript,
+            meeting_id="meeting-1",
+            consent_evidence=evidence,
+            owner_id="owner",
         )
         self.assertFalse(result["raw_transcript_retained"])
         self.assertFalse(result["external_followups_sent"])
         self.assertNotIn(transcript, str(result))
-        self.assertEqual(result["action_items"][0]["status"], "draft_requires_owner_review")
+        self.assertEqual(
+            result["action_items"][0]["status"], "draft_requires_owner_review"
+        )
         self.assertTrue(evidence["consumed"])
         with self.assertRaises(MeetingBlocked):
             copilot.process_transcript(
-                transcript, meeting_id="meeting-1", consent_evidence=evidence, owner_id="owner"
+                transcript,
+                meeting_id="meeting-1",
+                consent_evidence=evidence,
+                owner_id="owner",
             )
 
     def test_owner_or_participant_mismatch_fails_closed(self):
@@ -74,12 +89,18 @@ class MeetingCopilotTests(unittest.TestCase):
         copilot = MeetingCopilot(lambda _text: [], consent_verifier=self.verify_once)
         with self.assertRaises(MeetingBlocked):
             copilot.process_transcript(
-                transcript, meeting_id="meeting-1", consent_evidence=evidence, owner_id="owner"
+                transcript,
+                meeting_id="meeting-1",
+                consent_evidence=evidence,
+                owner_id="owner",
             )
         without_verifier = MeetingCopilot(lambda _text: [])
         with self.assertRaises(MeetingBlocked):
             without_verifier.process_transcript(
-                transcript, meeting_id="meeting-1", consent_evidence=evidence, owner_id="owner"
+                transcript,
+                meeting_id="meeting-1",
+                consent_evidence=evidence,
+                owner_id="owner",
             )
 
 
@@ -127,31 +148,48 @@ class NotificationGatewayTests(unittest.TestCase):
             "sms", "+15555550123", "Hello", approval_record=approval
         )
         self.assertTrue(delivered["sent"])
-        self.assertEqual(self.gate.calls[0]["capability_id"], "dreamco.notification_send")
-        self.assertEqual(self.gate.calls[0]["required_scope"], "external:notification_send")
-        with self.assertRaises(NotificationBlocked):
-            self.gateway.deliver("sms", "+15555550123", "Hello", approval_record=approval)
+        self.assertEqual(
+            self.gate.calls[0]["capability_id"], "dreamco.notification_send"
+        )
+        self.assertEqual(
+            self.gate.calls[0]["required_scope"], "external:notification_send"
+        )
+        with self.assertRaisesRegex(
+            NotificationBlocked, "notification_approval_invalid_or_replayed"
+        ):
+            self.gateway.deliver(
+                "sms", "+15555550123", "Hello", approval_record=approval
+            )
         self.assertEqual(len(self.channel.sent), 1)
 
     def test_blocked_unconnected_and_unconfirmed_channel_never_report_sent(self):
         blocked = NotificationGateway(
-            {"sms": self.channel}, policy=lambda *_: "BLOCK",
-            approval_gate=self.gate, principal_id="owner-1", commit_sha="a" * 40,
+            {"sms": self.channel},
+            policy=lambda *_: "BLOCK",
+            approval_gate=self.gate,
+            principal_id="owner-1",
+            commit_sha="a" * 40,
         )
         with self.assertRaises(NotificationBlocked):
-            blocked.deliver("sms", "+15555550123", "Hello",
-                            approval_record={"signed": "approval"})
+            blocked.deliver(
+                "sms", "+15555550123", "Hello", approval_record={"signed": "approval"}
+            )
         with self.assertRaises(NotificationBlocked):
-            self.gateway.deliver("slack", "channel", "Hello",
-                                 approval_record={"signed": "approval"})
+            self.gateway.deliver(
+                "slack", "channel", "Hello", approval_record={"signed": "approval"}
+            )
         failing_channel = FakeChannel(accepted=False)
         failing = NotificationGateway(
-            {"sms": failing_channel}, policy=lambda *_: "AUTO_ALLOW",
-            approval_gate=self.gate, principal_id="owner-1", commit_sha="a" * 40,
+            {"sms": failing_channel},
+            policy=lambda *_: "AUTO_ALLOW",
+            approval_gate=self.gate,
+            principal_id="owner-1",
+            commit_sha="a" * 40,
         )
         with self.assertRaises(NotificationBlocked):
-            failing.deliver("sms", "+15555550123", "Hello",
-                            approval_record={"signed": "approval"})
+            failing.deliver(
+                "sms", "+15555550123", "Hello", approval_record={"signed": "approval"}
+            )
 
 
 if __name__ == "__main__":

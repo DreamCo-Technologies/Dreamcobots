@@ -1,11 +1,11 @@
 """Human-resource discovery over the canonical Watchtower civic registry."""
+
 from __future__ import annotations
 
 import json
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
-
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_SOURCE_FILE = ROOT / "config/watchtower/civic-opportunity-sources.json"
@@ -182,13 +182,13 @@ def load_source_catalog(
     payload = json.loads(file_path.read_text(encoding="utf-8"))
     sources = payload.get("sources") if isinstance(payload, dict) else None
     if not isinstance(sources, list):
-        raise ValueError("source registry must contain a sources array")
+        raise TypeError("source registry must contain a sources array")
 
     seen = set()
     result = []
     for source in sources:
         if not isinstance(source, dict):
-            raise ValueError("source rows must be objects")
+            raise TypeError("source rows must be objects")
         source_id = source.get("source_id")
         url = source.get("url")
         parsed = urlparse(url if isinstance(url, str) else "")
@@ -220,13 +220,13 @@ def load_211_adapters(
     payload = json.loads(file_path.read_text(encoding="utf-8"))
     sources = payload.get("sources") if isinstance(payload, dict) else None
     if not isinstance(sources, list):
-        raise ValueError("211 adapter registry must contain a sources array")
+        raise TypeError("211 adapter registry must contain a sources array")
 
     seen = set()
     adapters = []
     for source in sources:
         if not isinstance(source, dict):
-            raise ValueError("211 adapter entries must be objects")
+            raise TypeError("211 adapter entries must be objects")
         adapter_id = source.get("id")
         if not isinstance(adapter_id, str) or not adapter_id.strip():
             raise ValueError("211 adapter IDs must be non-empty strings")
@@ -323,8 +323,7 @@ def discover_resources(
     ):
         raise ValueError("state_code must be a two-letter code")
     if jurisdiction_id is not None and (
-        not isinstance(jurisdiction_id, str)
-        or not 3 <= len(jurisdiction_id) <= 128
+        not isinstance(jurisdiction_id, str) or not 3 <= len(jurisdiction_id) <= 128
     ):
         raise ValueError("invalid jurisdiction_id")
     if jurisdiction_label is not None and (
@@ -357,9 +356,12 @@ def discover_resources(
             continue
         if state and source_state and source_state.upper() != state:
             continue
-        if state and source.get("scope") in {"city", "county", "local"}:
-            if not source_state:
-                continue
+        if (
+            state
+            and source.get("scope") in {"city", "county", "local"}
+            and not source_state
+        ):
+            continue
         if jurisdiction_id and jurisdictions:
             is_in_scope = is_multi_country or any(
                 jurisdiction_id == source_id
@@ -369,9 +371,12 @@ def discover_resources(
             )
             if not is_in_scope:
                 continue
-        if jurisdiction_id and not jurisdictions:
-            if source.get("scope") in {"city", "county", "local"}:
-                continue
+        if (
+            jurisdiction_id
+            and not jurisdictions
+            and source.get("scope") in {"city", "county", "local"}
+        ):
+            continue
 
         matches.append(
             {
@@ -382,9 +387,33 @@ def discover_resources(
             }
         )
 
+    # Prefer sources scoped to the user's state and the requested domain before
+    # truncating the result. Alphabetical order alone hid official local and
+    # subject-specific sources when the catalog grew beyond the default limit.
+    relevance_terms = {
+        "housing": ("housing", "rent", "shelter", "homeless"),
+        "housing_finance": ("housing", "mortgage", "homebuyer"),
+        "education": ("student", "training", "education", "school"),
+        "small_business": (
+            "business",
+            "economic development",
+            "crowdfunding",
+            "issuer",
+            "entrepreneur",
+        ),
+    }.get(key, ())
     matches.sort(
         key=lambda item: (
             not bool(item.get("authoritative")),
+            (
+                not any(
+                    term in item.get("title", "").casefold() for term in relevance_terms
+                )
+                if relevance_terms
+                else False
+            ),
+            not bool(state and item.get("state_code") == state),
+            lanes.index(item["lane"]),
             item.get("title", "").casefold(),
             item["source_id"],
         )
@@ -411,7 +440,7 @@ def discover_resources(
         "discovery_adapters": adapters,
         "local_211_handoff_required": country == "US",
         "coverage_scope": (
-            "US federal, state, territorial, tribal and local curated sources"
+            "US-first: federal, state, territorial, tribal and local curated sources"
             if country == "US"
             else (
                 "Multi-country official directories only; country-specific "
@@ -433,9 +462,7 @@ def discover_resources(
                 "Verify current rules, service area, availability and deadline "
                 "on each official source."
             ),
-            (
-                "Compare only voluntarily supplied facts with published requirements."
-            ),
+            ("Compare only voluntarily supplied facts with published requirements."),
             (
                 "Prepare documents and questions; the user reviews and submits "
                 "any application."
