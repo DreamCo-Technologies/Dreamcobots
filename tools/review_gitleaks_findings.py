@@ -558,8 +558,10 @@ def typed_proof(
             key, value = direct_pair(
                 data,
                 binding,
-                lambda k: isinstance(k, str)
-                and bool(re.fullmatch(r"study_plans/[A-Za-z0-9_./-]+\.md", k)),
+                lambda k: (
+                    isinstance(k, str)
+                    and bool(re.fullmatch(r"study_plans/[A-Za-z0-9_./-]+\.md", k))
+                ),
                 item,
             )
             expected = "study_packs/career_pathways/" + key
@@ -576,13 +578,15 @@ def typed_proof(
             key, value = direct_pair(
                 data,
                 binding,
-                lambda k: k
-                in {
-                    "tokenizer_artifact_sha256",
-                    "tokenizer_sha256",
-                    "tokenizer.json",
-                    "tokenizer-training.json",
-                },
+                lambda k: (
+                    k
+                    in {
+                        "tokenizer_artifact_sha256",
+                        "tokenizer_sha256",
+                        "tokenizer.json",
+                        "tokenizer-training.json",
+                    }
+                ),
                 item,
             )
             name = (
@@ -716,9 +720,18 @@ def evaluate(
             "completed": valid,
             "exit_code": scan.get("exit_code"),
             "finding_count": count,
+            "tool_version_verified": scan.get("tool_version") == VERSION,
+            "config_verified": scan.get("config_ok") is True,
         }
         if not valid:
             blockers.append(f"{mode}_scan_missing_failed_or_inconsistent")
+            # Even an unverified scan can report observed redacted occurrences.
+            # Preserve their count as unresolved, but never grant review credit.
+            if isinstance(records, list):
+                findings.extend(
+                    {"mode": mode, "approved": False, "blocker": "scan_unverified"}
+                    for _ in records
+                )
             continue
         for item in records:
             row: dict[str, Any] = {"mode": mode, "approved": False}
@@ -819,7 +832,7 @@ def scan_once(
                 env=env,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
-                timeout=600,
+                timeout=600 if mode == "current_tree" else 1200,
                 check=False,
             )
             if (

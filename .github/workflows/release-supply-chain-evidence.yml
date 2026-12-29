@@ -24,7 +24,10 @@ jobs:
       - name: Install pinned secret scanner and SBOM generator
         if: ${{ !cancelled() }}
         run: |
-          go install github.com/zricethezav/gitleaks/v8@v8.24.2
+          go install -ldflags '-s -w -X=github.com/zricethezav/gitleaks/v8/cmd.Version=8.24.2' github.com/zricethezav/gitleaks/v8@v8.24.2
+          GITLEAKS_BIN="$(go env GOPATH)/bin/gitleaks"
+          go version -m "$GITLEAKS_BIN" | awk '$1 == "mod" && $2 == "github.com/zricethezav/gitleaks/v8" && $3 == "v8.24.2" { found = 1 } END { exit !found }'
+          test "$("$GITLEAKS_BIN" version)" = 8.24.2
           go install github.com/anchore/syft/cmd/syft@v1.22.0
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
       - name: Scan current tree and full history and verify exact reviewed findings

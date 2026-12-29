@@ -3,6 +3,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import subprocess
 import unittest
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -346,15 +347,9 @@ class ReviewGateTests(unittest.TestCase):
             + ": outcome=approved_for_private_use ceiling=approved_for_private_use "
             "failed=[] warnings=[]"
         ).encode()
-        data = json.dumps(
-            {
-                "study_plans": {
-                    "study_plans/"
-                    + stem
-                    + ".md": hashlib.sha256(b"fixture").hexdigest()
-                }
-            }
-        ).encode()
+        study_plan_path = "study_plans/" + stem + ".md"
+        fixture_digest = hashlib.sha256(b"fixture").hexdigest()
+        data = json.dumps({"study_plans": {study_plan_path: fixture_digest}}).encode()
         tree = FakeTree({GATE_SUMMARY: line, MANIFEST: data})
         proof = {"kind": "controlled_gate_outcome"}
         end = line.index(b" ceiling=")
@@ -441,13 +436,16 @@ class ReviewGateTests(unittest.TestCase):
 
         sink = Sink()
         version = SimpleNamespace(returncode=0, stdout=b"8.24.2\n", stderr=b"")
-        with patch(
-            "tools.review_gitleaks_findings.subprocess.run", return_value=version
-        ), patch(
-            "tools.review_gitleaks_findings.config_verified", return_value=True
-        ), patch(
-            "tools.review_gitleaks_findings.scan_once", side_effect=[(1, None), (0, [])]
-        ) as run:
+        with (
+            patch(
+                "tools.review_gitleaks_findings.subprocess.run", return_value=version
+            ),
+            patch("tools.review_gitleaks_findings.config_verified", return_value=True),
+            patch(
+                "tools.review_gitleaks_findings.scan_once",
+                side_effect=[(1, None), (0, [])],
+            ) as run,
+        ):
             scans = run_scans(self.tree, sink)
         self.assertEqual(run.call_count, 2)
         self.assertIsNone(scans["current_tree"]["findings"])
@@ -475,6 +473,40 @@ class ReviewGateTests(unittest.TestCase):
         self.assertIsNone(result)
         self.assertEqual(len(seen), 1)
         self.assertFalse(seen[0].parent.exists())
+
+    def test_unverified_scan_preserves_observed_count_but_cannot_approve(self):
+        scans = reports([self.item])
+        scans["current_tree"]["config_ok"] = False
+        gate = self.result(scans, [self.receipt()])
+        self.assertFalse(gate["pass"])
+        self.assertEqual(gate["finding_count"], 1)
+        self.assertEqual(gate["approved_count"], 0)
+        self.assertEqual(gate["unresolved_count"], 1)
+        self.assertFalse(gate["scans"]["current_tree"]["completed"])
+        self.assertFalse(gate["scans"]["current_tree"]["config_verified"])
+        self.assertEqual(gate["findings"][0]["blocker"], "scan_unverified")
+        self.assertNotIn("Match", gate["findings"][0])
+
+    def test_history_timeout_is_bounded_without_reducing_scope(self):
+        observed = []
+
+        def fake_run(args, **kwargs):
+            observed.append((args, kwargs["timeout"]))
+            raise subprocess.TimeoutExpired(args, kwargs["timeout"])
+
+        with (
+            patch(
+                "tools.review_gitleaks_findings.subprocess.run", side_effect=fake_run
+            ),
+            patch("tools.review_gitleaks_findings.tempfile.TemporaryDirectory") as temp,
+            patch("tools.review_gitleaks_findings.os.chmod"),
+        ):
+            temp.return_value.__enter__.return_value = "/tmp/fixture"
+            self.assertEqual(scan_once(self.tree, {}, "current_tree"), (-1, None))
+            self.assertEqual(scan_once(self.tree, {}, "history"), (-1, None))
+        self.assertEqual([timeout for _, timeout in observed], [600, 1200])
+        self.assertIn("--log-opts=--all", observed[1][0])
+        self.assertNotIn("--no-git", observed[1][0])
 
     def test_masked_context_mismatch_and_config_digest_block(self):
         altered = dict(self.item, Match="wrong REDACTED context")

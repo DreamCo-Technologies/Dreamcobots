@@ -389,7 +389,7 @@ def test_rate_limit_stops_remaining_pr_lookups_and_preserves_blocked_report(
             return prs
         if "/check-runs?" in path:
             raise GitHubRateLimitError("GitHub API rate limit exhausted")
-        pytest.fail(f"unexpected lookup after exhausted rate: {path}")
+        raise AssertionError(f"unexpected lookup after exhausted rate: {path}")
 
     code, report, calls = _invoke_main(tmp_path, monkeypatch, "schedule", {}, respond)
     assert code == 2
