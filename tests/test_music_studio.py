@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 from jsonschema import ValidationError
 
+from divisions.media_studio import ExportUnavailable
 from divisions.media_studio.consent_vault import (
     BuddyConsentVault,
     challenge,
@@ -187,8 +188,12 @@ def test_no_fake_atmos(tmp_path):
     job, k, v = setup_music(tmp_path, 95)
     job["master_spec"]["format"] = "DOLBY_ATMOS_ADM_BWF"
     approve(job, k, v)
-    with pytest.raises(NotImplementedError):
+    with pytest.raises(ExportUnavailable) as error:
         BuddyMusicEngine(v).produce_master_release(job, producer="label")
+    assert error.value.studio == "music"
+    assert error.value.capability_id == 95
+    with v.transaction() as con:
+        assert not con.execute("SELECT * FROM jobs").fetchall()
 
 
 def test_supporting_voice_required_but_excluded_from_master_zip(tmp_path):

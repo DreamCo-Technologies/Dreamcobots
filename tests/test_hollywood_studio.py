@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 from jsonschema import ValidationError
 
 from buddy.media.consent import ConsentRegistry
+from divisions.media_studio import ExportUnavailable
 from divisions.media_studio.capability_registry import build_capability_catalog
 from divisions.media_studio.consent_vault import (
     BuddyConsentVault,
@@ -242,8 +243,12 @@ def test_no_fake_export(sample):
     j.update(capability_id=42, division="cinema_video_and_film")
     j["output_spec"].update(format="PRORES_4444_4K", embed_c2pa=True)
     approve(j, k, v)
-    with pytest.raises(NotImplementedError):
+    with pytest.raises(ExportUnavailable) as error:
         run(j, v)
+    assert error.value.studio == "hollywood"
+    assert error.value.capability_id == 42
+    with v.transaction() as con:
+        assert not con.execute("SELECT * FROM jobs").fetchall()
 
 
 def test_portal(sample, tmp_path):

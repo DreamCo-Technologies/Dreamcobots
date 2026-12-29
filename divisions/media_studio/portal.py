@@ -15,6 +15,7 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.security import HTTPBearer
 from jsonschema import ValidationError
 
+from . import ExportUnavailable
 from .capability_registry import build_capability_catalog
 from .consent_vault import BuddyConsentVault, challenge, digest, grants_for, validate
 from .hollywood_engine import FORMATS, BuddyHollywoodEngine
@@ -172,7 +173,7 @@ def create_app(home=None, *, dsn=None):
             }
         except FileNotFoundError as err:
             raise HTTPException(422, "Reviewed input or schema missing") from err
-        except (NotImplementedError, ImportError) as err:
+        except (ExportUnavailable, ImportError) as err:
             raise HTTPException(501, "Export unavailable") from err
         except PermissionError as err:
             raise HTTPException(403, "Approval or file rights blocked") from err

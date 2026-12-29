@@ -10,6 +10,7 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator, FormatChecker
 
+from . import ExportUnavailable
 from .consent_vault import ROOT, digest, encode, grants_for, require
 from .music_capability_registry import OUTPUTS, build_music_capability_catalog
 
@@ -245,7 +246,7 @@ def reviewed_ern(job, root, files):
 def package(job, proofs, vault, report):
     i = job["capability_id"]
     if i not in OUTPUTS:
-        raise NotImplementedError("planned capability")
+        raise ExportUnavailable("music", i, job["master_spec"]["format"])
     if OUTPUTS[i] == "JSON":
         return encode(report), "json"
     files = {}

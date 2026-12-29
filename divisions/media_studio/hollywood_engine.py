@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 from fractions import Fraction
 from html import escape
 
+from . import ExportUnavailable
 from .capability_registry import build_capability_catalog
 from .consent_vault import digest, encode, require, validate
 
@@ -38,7 +39,7 @@ def paperwork(job, proofs):
     spec = job["output_spec"]
     fmt = spec["format"]
     if fmt not in FORMATS.get(cap, []) or spec["embed_c2pa"]:
-        raise NotImplementedError("Requested export or C2PA signer unavailable")
+        raise ExportUnavailable("hollywood", cap, fmt)
     rate = spec["frame_rate"]
     fps = {23.976: Fraction(24000, 1001), 29.97: Fraction(30000, 1001)}.get(
         rate, Fraction(rate)
