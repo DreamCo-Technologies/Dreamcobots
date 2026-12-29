@@ -1,3 +1,5 @@
+import type { CheckoutAvailability } from "../shared/checkout-availability";
+
 export type CheckoutProduct = {
   active?: boolean;
   deleted?: boolean | void;
@@ -103,6 +105,28 @@ export function authorizeCheckoutRequest(input: {
     return { ok: false, status: 400, code: "checkout_price_rejected" };
   }
   return { ok: true, priceId: body.priceId, ownerId: input.ownerId, allowedPriceIds, urls };
+}
+
+/** Which configured prices can really be bought: both settings valid and Stripe confirms each price. */
+export async function resolveCheckoutAvailability(
+  config: { configuredPublicUrl?: string; nodeEnv?: string; developmentFallbackOrigin?: string; configuredPriceIds?: string },
+  retrievePrice: (priceId: string) => Promise<CheckoutPrice>,
+): Promise<CheckoutAvailability> {
+  const allowed = publishedPriceIds(config.configuredPriceIds);
+  if (!allowed || !buildCheckoutReturnUrls(config.configuredPublicUrl, config.nodeEnv, config.developmentFallbackOrigin)) {
+    return { available: false, priceIds: [] };
+  }
+  const checked = await Promise.all([...allowed].map(async (priceId) => {
+    try {
+      const price = await retrievePrice(priceId);
+      const product = typeof price.product === "object" ? price.product : null;
+      return isEligibleSubscriptionPrice(price, product, priceId, allowed) ? priceId : null;
+    } catch {
+      return null;
+    }
+  }));
+  const priceIds = checked.filter((priceId): priceId is string => priceId !== null);
+  return { available: priceIds.length > 0, priceIds };
 }
 
 type SessionInput = {

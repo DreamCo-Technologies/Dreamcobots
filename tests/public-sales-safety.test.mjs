@@ -57,3 +57,11 @@ test("both public ledger pages mount only a non-secret unavailable notice", () =
     assert.match(root.children[0].children[1].textContent, /No settled or pending amounts have been retrieved/);
   }
 });
+
+test("static price pages show no purchase button while checkout is off", () => {
+  for (const [page, count] of [["marketplace", 9], ["pricing", 2]]) {
+    const html = readFileSync(new URL(`../website/${page}.html`, import.meta.url), "utf8");
+    assert.doesNotMatch(html, /checkout\(|Add to Plan|Start Pro|Upgrade to Pro/);
+    assert.equal(html.split("Not available to buy yet").length - 1, count, page);
+  }
+});

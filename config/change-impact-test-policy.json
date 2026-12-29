@@ -477,7 +477,9 @@
         "website/buddy.html",
         "website/sales-ledger.js",
         "website/payments.html",
-        "website/revenue.html"
+        "website/revenue.html",
+        "website/marketplace.html",
+        "website/pricing.html"
       ],
       "tests": [
         "tests/stripe-catalog-seed-policy.test.ts",
@@ -488,12 +490,16 @@
     {
       "sources": [
         "server/stripe-checkout-policy.ts",
-        "client/src/pages/ChatIndexPage.tsx"
+        "client/src/pages/ChatIndexPage.tsx",
+        "shared/checkout-availability.ts",
+        "client/src/hooks/use-checkout-availability.ts",
+        "client/src/pages/PricingPage.tsx",
+        "client/src/pages/AIModelsPage.tsx"
       ],
       "tests": [
         "tests/stripe-checkout-policy.test.ts"
       ],
-      "reason": "Exact checkout price allowlist, canonical origin, owner-bound session and client request contract."
+      "reason": "Exact checkout price allowlist, canonical origin, owner-bound session, client request contract, and purchase buttons hidden until a price is confirmed."
     },
     {
       "sources": [

@@ -7,7 +7,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
+import { findPackagePriceId } from "@shared/checkout-availability";
+import { useCheckoutAvailability } from "@/hooks/use-checkout-availability";
 import { apiRequest } from "@/lib/queryClient";
 import {
   AI_MODELS,
@@ -65,25 +68,18 @@ export default function AIModelsPage() {
     });
   }, [search, selectedCategory, tierFilter]);
 
+  const { data: checkoutAvailability } = useCheckoutAvailability();
+  const { data: productsData } = useQuery<{ products: Parameters<typeof findPackagePriceId>[0] }>({
+    queryKey: ["/api/stripe/products"],
+  });
+
   const freeCount = AI_MODELS.filter((m) => m.tier === "free").length;
   const freemiumCount = AI_MODELS.filter((m) => m.tier === "freemium").length;
   const paidCount = AI_MODELS.filter((m) => m.tier === "paid").length;
 
-  async function handleCheckout(packageId: string) {
+  async function handleCheckout(priceId: string) {
     toast({ title: "Redirecting to checkout...", description: "Setting up your package deal." });
     try {
-      const productsRes = await apiRequest("GET", "/api/stripe/products");
-      const products = await productsRes.json();
-      if (products.length === 0) {
-        toast({ title: "No products available", description: "Please set up Stripe products first.", variant: "destructive" });
-        return;
-      }
-      const matched = products.find((p: any) => p.name?.toLowerCase().includes(packageId));
-      const priceId = matched?.priceId ?? products[0]?.priceId;
-      if (!priceId) {
-        toast({ title: "No price found", description: "Please configure pricing in Stripe.", variant: "destructive" });
-        return;
-      }
       const checkoutRes = await apiRequest("POST", "/api/stripe/checkout", { priceId });
       const { url } = await checkoutRes.json();
       if (url) window.location.href = url;
@@ -189,7 +185,9 @@ export default function AIModelsPage() {
           </DialogHeader>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
-            {PACKAGE_DEALS.map((pkg) => (
+            {PACKAGE_DEALS.map((pkg) => {
+              const priceId = findPackagePriceId(productsData?.products ?? [], pkg, checkoutAvailability);
+              return (
               <Card key={pkg.id} className={`p-4 rounded-2xl border-border/60 ${pkg.id === "empire" ? "ring-2 ring-primary" : ""}`} data-testid={`package-card-${pkg.id}`}>
                 {pkg.id === "empire" && (
                   <Badge className="mb-2 bg-primary text-primary-foreground text-[10px]" data-testid="badge-most-popular">Most Popular</Badge>
@@ -210,16 +208,21 @@ export default function AIModelsPage() {
                   ))}
                 </ul>
 
-                <Button
+                {priceId ? <Button
                   className="w-full mt-4 rounded-xl"
                   variant={pkg.id === "empire" ? "default" : "outline"}
-                  onClick={() => handleCheckout(pkg.id)}
+                  onClick={() => handleCheckout(priceId)}
                   data-testid={`button-checkout-${pkg.id}`}
                 >
                   Get {pkg.name}
-                </Button>
+                </Button> : (
+                  <p className="mt-4 text-center text-sm text-muted-foreground" data-testid={`text-unavailable-${pkg.id}`}>
+                    Not available to buy yet
+                  </p>
+                )}
               </Card>
-            ))}
+              );
+            })}
           </div>
         </DialogContent>
       </Dialog>
