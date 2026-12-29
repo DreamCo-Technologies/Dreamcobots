@@ -196,6 +196,12 @@ class GlobalJurisdictionSeedTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "iterable"):
             MODULE.normalize_m49_rows("not rows")
 
+    def test_one_shot_iterables_are_consumed_once_and_empty_ones_rejected(self):
+        with self.assertRaisesRegex(ValueError, "cannot be empty"):
+            MODULE.normalize_m49_rows(iter(()))
+        rows = MODULE.normalize_m49_rows(iter([{"Country or Area": "Example", "M49 Code": "4"}]))
+        self.assertEqual([row["m49_code"] for row in rows], ["004"])
+
 
 if __name__ == "__main__":
     unittest.main()

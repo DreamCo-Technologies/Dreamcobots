@@ -139,6 +139,19 @@ class DivisionSchemaProvisioningTests(unittest.TestCase):
             self.assertFalse(result["roles_created"])
             self.assertFalse(result["application_role_memberships_granted"])
 
+    def test_cli_evidence_file_is_valid_json(self):
+        from buddy.datasets import provision_division_schemas as module
+
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "nested" / "evidence.json"
+            argv = ["provision", "--output", str(output)]
+            evidence = {"status": "BLOCKED", "ddl_executed": False}
+            with patch("sys.argv", argv), patch.object(module, "provision_division_schemas", return_value=evidence):
+                self.assertEqual(module.main(), 2)
+            text = output.read_text(encoding="utf-8")
+            self.assertEqual(json.loads(text), evidence)
+            self.assertTrue(text.endswith("}\n"))
+
 
 if __name__ == "__main__":
     unittest.main()

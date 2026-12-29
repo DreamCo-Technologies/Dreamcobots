@@ -18,6 +18,8 @@ class DivisionModelBlueprintTests(unittest.TestCase):
         self.assertTrue(all(row["training_status"] == "design_only_not_trained" for row in result["blueprints"]))
         self.assertTrue(all(row["training_approved"] is False for row in result["blueprints"]))
         self.assertTrue(all(row["weights_sha256"] is None for row in result["blueprints"]))
+        self.assertIn("does not imply frontier-model capability", result["truth_boundary"])
+        self.assertNotIn("GPT", result["truth_boundary"])
 
     def test_rejects_incomplete_or_duplicate_registry(self):
         with self.assertRaises(ValueError):

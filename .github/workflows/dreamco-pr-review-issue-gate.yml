@@ -46,7 +46,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p artifacts/pr-audit
-          gh pr diff "$PR_NUMBER" --repo "$REPOSITORY" > artifacts/pr-audit/pr.patch
+          gh pr diff "$PR_NUMBER" --repo "$REPOSITORY" --allow-escape-sequences > artifacts/pr-audit/pr.patch
 
       - name: Run trusted patch auditor
         id: audit
