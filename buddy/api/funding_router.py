@@ -3,6 +3,7 @@
 The host injects its trusted AuthenticatedPrincipal dependency; no identity is
 accepted from request payloads and no anonymous singleton router is exported.
 """
+
 from __future__ import annotations
 
 from typing import Any, Callable
