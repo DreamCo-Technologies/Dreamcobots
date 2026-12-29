@@ -7,7 +7,7 @@ from typing import Any
 
 CONVENTIONAL = re.compile(r"^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-zA-Z0-9._/-]+\))?!?: .+")
 ISSUE_CLOSER = re.compile(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)\b", re.I)
-SECRET_PATTERNS = (
+LEAK_PATTERNS = (
     ("AWS access key", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
     ("GitHub token", re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b")),
     ("OpenAI-style key", re.compile(r"\bsk-(?:proj-)?[A-Za-z0-9_-]{24,}\b")),
@@ -24,7 +24,7 @@ FORBIDDEN_PATHS = (
 SAFE_EXAMPLES = {".env.example", ".env.sample", ".env.template"}
 
 def run(command: list[str]) -> str:
-    result = subprocess.run(command, text=True, capture_output=True, check=False)
+    result = subprocess.run(command, text=True, errors="replace", capture_output=True, check=False)
     if result.returncode:
         raise RuntimeError(f"Command failed ({result.returncode}): {' '.join(command)}\n{(result.stderr or result.stdout)[-1200:]}")
     return result.stdout
@@ -42,9 +42,16 @@ def path_findings(paths: list[str]) -> list[str]:
             findings.append(f"Forbidden sensitive file path: {normalized}")
     return findings
 
-def secret_findings(diff_text: str) -> list[str]:
+def redact(text: str) -> str:
+    """Titles and paths are published in the report, so anything token-shaped in them is removed."""
+    for label, pattern in LEAK_PATTERNS:
+        text = pattern.sub(f"[redacted {label}]", text)
+    return text
+
+def leak_findings(diff_text: str) -> list[str]:
+    """Name each kind of credential seen in the diff. The matched text itself is never returned."""
     return [f"Potential {label} detected in PR diff. Rotate it if genuine; the value is not reproduced."
-            for label, pattern in SECRET_PATTERNS if pattern.search(diff_text)]
+            for label, pattern in LEAK_PATTERNS if pattern.search(diff_text)]
 
 def linked_issue_numbers(body: str) -> list[int]:
     return sorted({int(number) for number in ISSUE_CLOSER.findall(body or "")})
@@ -58,11 +65,16 @@ def inspect_pr(event: dict[str, Any]) -> dict[str, Any]:
     repository = os.environ.get("GITHUB_REPOSITORY", "")
     if not repository or not number:
         raise ValueError("Expected pull_request event and GITHUB_REPOSITORY.")
-    metadata = gh_json(f"repos/{repository}/pulls/{int(number)}")
-    files_raw = run(["gh", "api", "--paginate", f"repos/{repository}/pulls/{int(number)}/files", "--jq", ".[].filename"])
-    paths = [line.strip() for line in files_raw.splitlines() if line.strip()]
-    diff_text = run(["gh", "pr", "diff", str(number), "--repo", repository])
-    title, body = str(metadata.get("title") or ""), str(metadata.get("body") or "")
+    # The checkout is GitHub's merge commit, whose first parent is the base branch. Reading it
+    # locally keeps this check independent of the API rate limit and of the API's diff size limit.
+    fields = [field for field in run(["git", "diff", "--no-renames", "--name-status", "-z", "HEAD^1", "HEAD"]).split("\0") if field]
+    changes = list(zip(fields[1::2], fields[0::2]))
+    paths = [path for path, _ in changes]
+    diff_text = run(["git", "diff", "--no-renames", "--no-ext-diff", "--text", "HEAD^1", "HEAD"])
+    # Only additions count: a pull request that removes a leaked key must not be blocked for it.
+    kept = [path for path, status in changes if status != "D"]
+    added = "\n".join(line[1:] for line in diff_text.splitlines() if line.startswith("+"))
+    title, body = str(pr.get("title") or ""), str(pr.get("body") or "")
     issue_results = []
     for issue_number in linked_issue_numbers(body):
         try:
@@ -70,11 +82,11 @@ def inspect_pr(event: dict[str, Any]) -> dict[str, Any]:
             issue_results.append({"number": issue_number, "exists": True, "state": linked.get("state", "unknown")})
         except (RuntimeError, ValueError, json.JSONDecodeError):
             issue_results.append({"number": issue_number, "exists": False, "state": "unavailable"})
-    findings = title_findings(title) + path_findings(paths) + secret_findings(diff_text)
+    findings = [redact(item) for item in title_findings(title) + path_findings(kept) + leak_findings(added + "\n" + title)]
     return {
         "schema": "dreamco.pr_sentinel.v1", "repository": repository, "pr_number": int(number),
-        "title": title, "head_sha": (metadata.get("head") or {}).get("sha"),
-        "base_branch": (metadata.get("base") or {}).get("ref"), "changed_files": paths,
+        "title": redact(title), "head_sha": (pr.get("head") or {}).get("sha"),
+        "base_branch": (pr.get("base") or {}).get("ref"), "changed_files": [redact(path) for path in paths],
         "linked_issues": issue_results, "findings": findings,
         "policy_status": "FAIL" if findings else "PASS",
         "test_status": "DELEGATED_TO_REPOSITORY_REQUIRED_CHECKS",
