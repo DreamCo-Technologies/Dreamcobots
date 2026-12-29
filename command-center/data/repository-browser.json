@@ -15735,6 +15735,12 @@
     {
       "area": "client",
       "kind": "product_ui",
+      "path": "client/src/hooks/use-checkout-availability.ts",
+      "protected": false
+    },
+    {
+      "area": "client",
+      "kind": "product_ui",
       "path": "client/src/hooks/use-conversations.ts",
       "protected": false
     },
@@ -30694,6 +30700,12 @@
       "area": "shared",
       "kind": "contracts",
       "path": "shared/canonical-system-dedup-contract.ts",
+      "protected": false
+    },
+    {
+      "area": "shared",
+      "kind": "contracts",
+      "path": "shared/checkout-availability.ts",
       "protected": false
     },
     {
@@ -49161,7 +49173,7 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 8100,
+    "files": 8102,
     "pages": 249,
     "protected_paths": 4
   }
