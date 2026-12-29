@@ -32,6 +32,7 @@ class BuddyOsEvidenceGateTests(unittest.TestCase):
         expected = {row["domain_name"] for row in crosswalk["domains"]}
         actual = {row["division"] for row in report["divisions"]}
         self.assertEqual(actual, expected)
+        self.assertEqual(len(report["divisions"]), len(actual), "duplicate division")
         self.assertEqual(report["working"], 0)
         self.assertFalse(report["production_ready"])
         self.assertTrue(all(row["working"] is False for row in report["divisions"]))
