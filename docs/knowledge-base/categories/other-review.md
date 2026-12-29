@@ -2,12 +2,13 @@
 
 Documents whose path and title do not provide enough signal for a confident primary-domain assignment.
 
-**Documents:** 78  
+**Documents:** 82  
 **Classification:** deterministic path/title heuristic; review the catalog before treating this assignment as authoritative.
 
 ## Documents
 
 - [`BUDDY.md`](../../../BUDDY.md) — `reference-document`; lifecycle intent: `reference`; 3584 bytes
+- [`CLAUDE.md`](../../../CLAUDE.md) — `reference-document`; lifecycle intent: `reference`; 4604 bytes
 - [`CONSOLIDATION.md`](../../../CONSOLIDATION.md) — `reference-document`; lifecycle intent: `reference`; 2890 bytes
 - [`EASY_UPDATE.md`](../../../EASY_UPDATE.md) — `reference-document`; lifecycle intent: `reference`; 2234 bytes
 - [`REPOSITORY_INVENTORY.md`](../../../REPOSITORY_INVENTORY.md) — `reference-document`; lifecycle intent: `reference`; 5871 bytes
@@ -28,6 +29,7 @@ Documents whose path and title do not provide enough signal for a confident prim
 - [`capabilities/BUDDY_CAPABILITY_CATALOG.md`](../../../capabilities/BUDDY_CAPABILITY_CATALOG.md) — `reference-document`; lifecycle intent: `reference`; 5613 bytes
 - [`config/repository_scan_update_pr_scope.md`](../../../config/repository_scan_update_pr_scope.md) — `reference-document`; lifecycle intent: `reference`; 905 bytes
 - [`config/repository_scan_update_pr_scope_final.md`](../../../config/repository_scan_update_pr_scope_final.md) — `reference-document`; lifecycle intent: `reference`; 145 bytes
+- [`docs/AI_HELPER_PACKAGES.md`](../../AI_HELPER_PACKAGES.md) — `reference-document`; lifecycle intent: `reference`; 6410 bytes
 - [`docs/BUDDY_100_INTERFACE_STUDIO.md`](../../BUDDY_100_INTERFACE_STUDIO.md) — `reference-document`; lifecycle intent: `reference`; 3655 bytes
 - [`docs/BUDDY_AUTONOMOUS_PR_HEALER.md`](../../BUDDY_AUTONOMOUS_PR_HEALER.md) — `reference-document`; lifecycle intent: `reference`; 6340 bytes
 - [`docs/BUDDY_EVIDENCE_PRIORITY_LEARNING_QUEUE.md`](../../BUDDY_EVIDENCE_PRIORITY_LEARNING_QUEUE.md) — `reference-document`; lifecycle intent: `reference`; 3124 bytes
@@ -39,15 +41,17 @@ Documents whose path and title do not provide enough signal for a confident prim
 - [`docs/BUDDY_PRODUCTION_MODEL_ROUTING.md`](../../BUDDY_PRODUCTION_MODEL_ROUTING.md) — `reference-document`; lifecycle intent: `reference`; 6880 bytes
 - [`docs/BUDDY_REPOSITORY_CARE_PLAYBOOK.md`](../../BUDDY_REPOSITORY_CARE_PLAYBOOK.md) — `reference-document`; lifecycle intent: `reference`; 2773 bytes
 - [`docs/BUDDY_USER_CONTROLLED_MODEL_ROUTING.md`](../../BUDDY_USER_CONTROLLED_MODEL_ROUTING.md) — `reference-document`; lifecycle intent: `reference`; 2852 bytes
+- [`docs/COMPETITOR_COMPARISON.md`](../../COMPETITOR_COMPARISON.md) — `reference-document`; lifecycle intent: `reference`; 3244 bytes
 - [`docs/DREAMCO-RSN-201.md`](../../DREAMCO-RSN-201.md) — `reference-document`; lifecycle intent: `reference`; 11815 bytes
 - [`docs/DREAMCO_CONVERSATION_CHECKLISTS.md`](../../DREAMCO_CONVERSATION_CHECKLISTS.md) — `reference-document`; lifecycle intent: `reference`; 15396 bytes
 - [`docs/DREAMCO_MASTER_REQUIREMENTS_REGISTRY.md`](../../DREAMCO_MASTER_REQUIREMENTS_REGISTRY.md) — `reference-document`; lifecycle intent: `reference`; 7766 bytes
 - [`docs/HOLLYWOOD_AND_MUSIC_STUDIO_SETUP.md`](../../HOLLYWOOD_AND_MUSIC_STUDIO_SETUP.md) — `reference-document`; lifecycle intent: `reference`; 15274 bytes
 - [`docs/MODEL_BENCHMARK_SCORECARD.md`](../../MODEL_BENCHMARK_SCORECARD.md) — `reference-document`; lifecycle intent: `reference`; 4020 bytes
-- [`docs/PROJECT_FINISH_PLAN.md`](../../PROJECT_FINISH_PLAN.md) — `reference-document`; lifecycle intent: `reference`; 4520 bytes
+- [`docs/PROJECT_FINISH_PLAN.md`](../../PROJECT_FINISH_PLAN.md) — `reference-document`; lifecycle intent: `reference`; 3956 bytes
 - [`docs/PR_SENTINEL_AND_SELF_HEALING.md`](../../PR_SENTINEL_AND_SELF_HEALING.md) — `reference-document`; lifecycle intent: `reference`; 2718 bytes
 - [`docs/PUBLIC_TELEMETRY_AND_RADAR_CONTRACT.md`](../../PUBLIC_TELEMETRY_AND_RADAR_CONTRACT.md) — `reference-document`; lifecycle intent: `reference`; 4079 bytes
 - [`docs/REPOSITORY_FUTURE_PLAN_AND_RECOVERY_LEDGER_2026-12-16.md`](../../REPOSITORY_FUTURE_PLAN_AND_RECOVERY_LEDGER_2026-12-16.md) — `reference-document`; lifecycle intent: `reference`; 24642 bytes
+- [`docs/VOICE_AND_IMAGE_STATUS.md`](../../VOICE_AND_IMAGE_STATUS.md) — `reference-document`; lifecycle intent: `reference`; 4186 bytes
 - [`docs/architecture/BUDDY_INTERFACE_ECOSYSTEM.md`](../../architecture/BUDDY_INTERFACE_ECOSYSTEM.md) — `reference-document`; lifecycle intent: `reference`; 9040 bytes
 - [`docs/architecture/BUDDY_INTERFACE_ECOSYSTEM_INTEGRATION_AUDIT.md`](../../architecture/BUDDY_INTERFACE_ECOSYSTEM_INTEGRATION_AUDIT.md) — `reference-document`; lifecycle intent: `reference`; 10162 bytes
 - [`docs/architecture/BUDDY_TENANT_ISOLATED_SEMANTIC_CACHE.md`](../../architecture/BUDDY_TENANT_ISOLATED_SEMANTIC_CACHE.md) — `reference-document`; lifecycle intent: `reference`; 6736 bytes
