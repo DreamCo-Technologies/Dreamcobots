@@ -39,7 +39,10 @@ permissions:
   issues: write
 
 concurrency:
-  group: dreamco-ci-incident-${{ github.event.workflow_run.id || inputs.run_id }}
+  # One lane per upstream workflow. Repeated failures of the same workflow queue
+  # instead of each opening a parallel incident job that pages every comment and
+  # exhausts the installation rate limit. Manual dispatch stays on its own lane.
+  group: dreamco-ci-incident-${{ github.event.workflow_run.name || inputs.run_id || github.run_id }}
   cancel-in-progress: false
 
 jobs:
@@ -64,12 +67,35 @@ jobs:
               core.setFailed("A valid workflow run ID is required.");
               return;
             }
-            const { data: run } = await github.rest.actions.getWorkflowRun({
+            async function gh(fn) {
+              try {
+                return await fn();
+              } catch (error) {
+                const status = error.status || error.response?.status;
+                const message = String(error.response?.data?.message || error.message || "");
+                const rateLimited = status === 429 || (status === 403 && /rate limit/i.test(message));
+                const headers = error.response?.headers || {};
+                const retryAfter = Number(headers["retry-after"] || 0);
+                const resetAt = Number(headers["x-ratelimit-reset"] || 0);
+                const waitMs = retryAfter > 0
+                  ? retryAfter * 1000
+                  : (resetAt > 0 ? Math.max(resetAt * 1000 - Date.now(), 0) : 0);
+                // One short retry covers a secondary limit. An hourly reset stays
+                // failed closed so a deferred incident is not reported as captured.
+                if (!rateLimited || !Number.isFinite(waitMs) || waitMs <= 0 || waitMs > 45000) {
+                  throw error;
+                }
+                core.warning(`GitHub rate limit; waiting ${Math.round(waitMs / 1000)}s before one retry.`);
+                await new Promise(resolve => setTimeout(resolve, waitMs));
+                return await fn();
+              }
+            }
+            const { data: run } = await gh(() => github.rest.actions.getWorkflowRun({
               owner: context.repo.owner, repo: context.repo.repo, run_id: runId
-            });
-            const { data: jobs } = await github.rest.actions.listJobsForWorkflowRun({
+            }));
+            const { data: jobs } = await gh(() => github.rest.actions.listJobsForWorkflowRun({
               owner: context.repo.owner, repo: context.repo.repo, run_id: runId, per_page: 100
-            });
+            }));
             const failedJobs = await Promise.all(jobs.jobs.filter(j =>
               ["failure", "timed_out", "action_required"].includes(j.conclusion)
             ).map(async j => {
@@ -170,32 +196,49 @@ jobs:
               "",
               "This workflow catalogs and triages evidence only. It does not check out or execute PR code, expose raw logs in issue content, commit patches, merge PRs, change secrets, spend money, or deploy production. Buddy/GPT may propose a patch in a separate review branch after inspecting the evidence; a human must approve consequential changes."
             ].join("\n");
-            const { data: existing } = await github.rest.search.issuesAndPullRequests({
+            const { data: existing } = await gh(() => github.rest.search.issuesAndPullRequests({
               q: `repo:${context.repo.owner}/${context.repo.repo} is:issue is:open in:title "${fingerprint}"`,
               per_page: 20
-            });
+            }));
             const incident = existing.items.find(item => !item.pull_request && item.title.includes(fingerprint));
             if (incident) {
-              const comments = await github.paginate(github.rest.issues.listComments, {
-                owner: context.repo.owner, repo: context.repo.repo,
-                issue_number: incident.number, per_page: 100
-              });
-              const alreadyRecorded = incident.body?.includes(marker) ||
-                comments.some(comment => comment.body?.includes(marker));
+              // Hot incidents accumulate hundreds of occurrence comments. Paging
+              // every comment is what exhausted the 5,000/hour installation quota.
+              // The first occurrence is in the issue body; later ones are on the
+              // newest page. Read at most two pages instead of the full history.
+              let alreadyRecorded = Boolean(incident.body && incident.body.includes(marker));
               if (!alreadyRecorded) {
-                await github.rest.issues.createComment({
+                const listed = await gh(() => github.rest.issues.listComments({
+                  owner: context.repo.owner, repo: context.repo.repo,
+                  issue_number: incident.number, per_page: 100, page: 1
+                }));
+                const link = String((listed.headers && listed.headers.link) || "");
+                const lastPageMatch = /[?&]page=(\d+)[^>]*>;\s*rel="last"/.exec(link);
+                let comments = listed.data || [];
+                const lastPage = lastPageMatch ? Number(lastPageMatch[1]) : 1;
+                if (Number.isInteger(lastPage) && lastPage > 1) {
+                  const latest = await gh(() => github.rest.issues.listComments({
+                    owner: context.repo.owner, repo: context.repo.repo,
+                    issue_number: incident.number, per_page: 100, page: lastPage
+                  }));
+                  comments = comments.concat(latest.data || []);
+                }
+                alreadyRecorded = comments.some(comment => comment.body && comment.body.includes(marker));
+              }
+              if (!alreadyRecorded) {
+                await gh(() => github.rest.issues.createComment({
                   owner: context.repo.owner, repo: context.repo.repo,
                   issue_number: incident.number, body: occurrence
-                });
+                }));
                 core.info(`Added run ${run.id} to existing root-cause incident #${incident.number}`);
               } else {
                 core.info(`Run ${run.id} is already recorded in incident #${incident.number}`);
               }
               core.setOutput("incident_number", incident.number);
             } else {
-              const { data: created } = await github.rest.issues.create({
+              const { data: created } = await gh(() => github.rest.issues.create({
                 owner: context.repo.owner, repo: context.repo.repo, title, body
-              });
+              }));
               core.info(`Created root-cause incident #${created.number} for fingerprint ${fingerprint}`);
               core.setOutput("incident_number", created.number);
             }

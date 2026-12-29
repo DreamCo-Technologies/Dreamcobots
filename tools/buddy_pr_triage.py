@@ -7,6 +7,7 @@ import json
 import os
 import re
 import sys
+import time
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
@@ -31,6 +32,55 @@ class GitHubApiError(RuntimeError):
     pass
 
 
+
+def is_primary_rate_limit(status: int, body: str) -> bool:
+    """True only for GitHub primary/secondary rate-limit responses, not other 403s."""
+    if status == 429:
+        return True
+    if status != 403:
+        return False
+    lowered = body.lower()
+    return "rate limit" in lowered or "secondary rate limit" in lowered
+
+
+def rate_limit_wait_seconds(headers: Any, *, now: float, cap: float = 45.0) -> float | None:
+    """Seconds to wait before one retry, or None when the reset is outside the cap.
+
+    Waiting out an hourly installation quota would pin a runner. Callers must
+    fail closed in that case instead of reporting a successful inspection.
+    """
+    getter = getattr(headers, "get", None)
+    if not callable(getter):
+        return None
+
+    def header(name: str) -> str:
+        value = getter(name)
+        if value is None:
+            value = getter(name.lower())
+        return "" if value is None else str(value).strip()
+
+    retry_after = header("Retry-After")
+    if retry_after:
+        try:
+            seconds = float(retry_after)
+        except ValueError:
+            return None
+        if seconds <= 0 or seconds > cap:
+            return None
+        return seconds
+    reset = header("X-RateLimit-Reset")
+    if not reset:
+        return None
+    try:
+        reset_at = float(reset)
+    except ValueError:
+        return None
+    wait = reset_at - now
+    if wait <= 0 or wait > cap:
+        return None
+    return wait
+
+
 def redact_label(value: Any, limit: int = 180) -> str:
     text = str(value or "")
     for pattern in SECRET_PATTERNS:
@@ -38,7 +88,7 @@ def redact_label(value: Any, limit: int = 180) -> str:
     return text[:limit]
 
 
-def api_get(repo: str, path: str, token: str) -> dict[str, Any] | list[Any]:
+def api_get(repo: str, path: str, token: str, *, _allow_retry: bool = True) -> dict[str, Any] | list[Any]:
     if not path.startswith("/"):
         raise ValueError("API path must start with /")
     request = Request(
@@ -55,7 +105,13 @@ def api_get(repo: str, path: str, token: str) -> dict[str, Any] | list[Any]:
         with urlopen(request, timeout=30) as response:
             value = json.loads(response.read().decode("utf-8"))
     except HTTPError as exc:
-        detail = redact_label(exc.read().decode("utf-8", "replace"), 400)
+        body = exc.read().decode("utf-8", "replace")
+        if _allow_retry and is_primary_rate_limit(exc.code, body):
+            wait = rate_limit_wait_seconds(exc.headers, now=time.time())
+            if wait is not None:
+                time.sleep(wait)
+                return api_get(repo, path, token, _allow_retry=False)
+        detail = redact_label(body, 400)
         raise GitHubApiError(f"GitHub API {exc.code}: {detail}") from exc
     except (URLError, TimeoutError, json.JSONDecodeError) as exc:
         raise GitHubApiError(f"GitHub API request failed: {type(exc).__name__}") from exc

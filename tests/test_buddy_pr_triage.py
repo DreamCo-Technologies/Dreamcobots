@@ -160,3 +160,44 @@ def test_workflow_run_successes_do_not_leave_the_workflow_with_zero_jobs():
     assert "github.event.workflow_run.conclusion != 'failure'" in workflow
     assert "Buddy Read-Only Pull Request Triage" in workflow
     assert "DreamCo PR Review and MR Issue Gate" in workflow
+
+
+def test_rate_limit_retry_is_bounded_and_ignores_other_403s():
+    from tools.buddy_pr_triage import is_primary_rate_limit, rate_limit_wait_seconds
+    assert is_primary_rate_limit(403, "API rate limit exceeded for installation")
+    assert is_primary_rate_limit(429, "too many requests")
+    assert is_primary_rate_limit(403, "You have exceeded a secondary rate limit")
+    assert not is_primary_rate_limit(403, "Resource not accessible by integration")
+    assert not is_primary_rate_limit(404, "API rate limit exceeded")
+    assert rate_limit_wait_seconds({"Retry-After": "12"}, now=1000.0) == 12
+    assert rate_limit_wait_seconds({"Retry-After": "120"}, now=1000.0) is None
+    assert rate_limit_wait_seconds({"X-RateLimit-Reset": "1030"}, now=1000.0) == 30
+    assert rate_limit_wait_seconds({"X-RateLimit-Reset": "5000"}, now=1000.0) is None
+    assert rate_limit_wait_seconds(None, now=1000.0) is None
+
+
+def test_upstream_failure_fanout_shares_one_open_pr_triage_group():
+    workflow = Path(".github/workflows/buddy-pr-read-only-triage.yml").read_text(encoding="utf-8")
+    concurrency = workflow.split("concurrency:", 1)[1].split("permissions:", 1)[0]
+    assert "buddy-pr-read-only-triage-open-prs" in concurrency
+    assert "github.event.workflow_run.id" not in concurrency
+    assert "buddy-pr-read-only-triage-pr-{0}" in concurrency
+    assert "cancel-in-progress: true" in concurrency
+
+
+def test_incident_triage_does_not_page_every_comment_or_fan_out_per_run():
+    workflow = Path(".github/workflows/dreamco-ci-incident-triage.yml").read_text(encoding="utf-8")
+    assert "github.paginate" not in workflow
+    assert "dreamco-ci-incident-${{ github.event.workflow_run.name || inputs.run_id || github.run_id }}" in workflow
+    assert "github.event.workflow_run.id ||" not in workflow
+    assert "per_page: 100, page: 1" in workflow
+    assert 'rel="last"' in workflow
+
+
+def test_healer_does_not_fail_automatic_runs_when_repair_token_is_absent():
+    workflow = Path(".github/workflows/buddy-autonomous-pr-healer.yml").read_text(encoding="utf-8")
+    assert "secrets.BUDDY_HEALER_TOKEN != ''" in workflow
+    assert "github.event.check_suite.head_branch &&" in workflow
+    assert "github.event_name == 'workflow_dispatch' ||" in workflow
+    assert "Configure BUDDY_HEALER_TOKEN" in workflow
+    assert "head_branch != 'main'" in workflow

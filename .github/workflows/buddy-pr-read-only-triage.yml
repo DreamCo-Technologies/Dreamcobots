@@ -42,7 +42,12 @@ on:
         type: string
 
 concurrency:
-  group: buddy-pr-read-only-triage-${{ github.event.pull_request.number || github.event.workflow_run.id || github.run_id }}-${{ github.event_name }}
+  # Every upstream failure inspects the same open-PR list. A unique group per
+  # workflow_run id stampeded the installation rate limit (5,000 requests/hour)
+  # and then failed closed before writing a report. Collapse those identical
+  # scans onto one group. Pull-request events keep their own group so a
+  # synchronize is not cancelled by an unrelated workflow failure.
+  group: ${{ github.event_name == 'pull_request' && format('buddy-pr-read-only-triage-pr-{0}', github.event.pull_request.number) || 'buddy-pr-read-only-triage-open-prs' }}
   cancel-in-progress: true
 
 permissions:

@@ -25,7 +25,26 @@ permissions:
 
 jobs:
   batch-heal:
-    if: github.event_name != 'check_suite' || (github.event.check_suite.conclusion == 'failure' && github.event.check_suite.head_branch != 'main')
+    # A missing check_suite.head_branch used to satisfy `!= main`, so failed
+    # default-branch check suites started this job and failed it on an empty
+    # BUDDY_HEALER_TOKEN. Automatic runs now require a real non-main branch and
+    # a configured token. workflow_dispatch still runs so a missing token reports
+    # the configuration error instead of healing. No repair, merge, or secret
+    # change happens when the token is absent.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (
+        secrets.BUDDY_HEALER_TOKEN != '' &&
+        (
+          github.event_name == 'schedule' ||
+          (
+            github.event_name == 'check_suite' &&
+            github.event.check_suite.conclusion == 'failure' &&
+            github.event.check_suite.head_branch &&
+            github.event.check_suite.head_branch != 'main'
+          )
+        )
+      )
     runs-on: ubuntu-latest
     timeout-minutes: 330
     permissions:
