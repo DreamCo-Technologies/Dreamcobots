@@ -1,4 +1,5 @@
 import express from 'express';
+import { rateLimit } from 'express-rate-limit';
 import { mkdir, access, readFile, writeFile, rename, unlink } from 'node:fs/promises';
 import crypto, { randomUUID } from 'node:crypto';
 import { checkPaymentLedgerReadiness, checkStripeWebhookReadiness, listVerifiedSettledReceipts, acquireMoneyOsWorkerLease, verifyMoneyOsWorkerLease, closePaymentLedgerPool } from './payment-reconciliation.js';
@@ -31,8 +32,20 @@ const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const DATA_DIR = resolve(process.env.MONEY_OS_PERSISTENT_DATA_DIR || join(REPO_ROOT, 'money_os/data'));
 const EVALUATED_STORE = resolve(process.env.MONEY_OS_EVALUATED_STORE_PATH || join(DATA_DIR, 'evaluated_opportunities.json'));
 let evaluationWrite = Promise.resolve();
-const rateWindows = new Map();
 const RATE_LIMIT = Math.max(10, Math.min(300, Number(process.env.MONEY_OS_RATE_LIMIT_PER_MINUTE || 60)));
+const limiter = () => rateLimit({
+  windowMs: 60_000,
+  limit: RATE_LIMIT,
+  standardHeaders: true,
+  legacyHeaders: false,
+  // Clients are counted by socket address; a forwarded address is not trusted here.
+  validate: { xForwardedForHeader: false },
+  message: { error: 'Rate limit exceeded' }
+});
+// Runs before the token check, so guessing tokens is limited too.
+const apiRateLimit = limiter();
+// Counted apart from the API, so API traffic cannot make health probes fail.
+const readinessRateLimit = limiter();
 let workerTimer = null;
 let workerTask = null;
 let shuttingDown = false;
@@ -54,20 +67,6 @@ function requireApiAuth(req, res, next) {
   if (!safeEqual(req.get('authorization'), 'Bearer ' + token)) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
-  return next();
-}
-
-function rateLimit(req, res, next) {
-  const key = req.ip || req.socket.remoteAddress || 'unknown';
-  const now = Date.now();
-  const prior = rateWindows.get(key);
-  const window = !prior || now - prior.startedAt >= 60000 ? { startedAt: now, count: 0 } : prior;
-  window.count += 1;
-  rateWindows.set(key, window);
-  if (rateWindows.size > 10000) {
-    for (const [k, v] of rateWindows) if (now - v.startedAt >= 60000) rateWindows.delete(k);
-  }
-  if (window.count > RATE_LIMIT) return res.status(429).json({ error: 'Rate limit exceeded' });
   return next();
 }
 
@@ -124,7 +123,7 @@ async function executeScan() {
 }
 
 app.get('/health', (_req, res) => res.json({ ok: true, service: 'dreamco-money-os', ...state }));
-app.get('/ready', async (_req, res) => {
+app.get('/ready', readinessRateLimit, async (_req, res) => {
   const blockers = [];
   if (process.env.NODE_ENV === 'production' && (!process.env.MONEY_OS_API_TOKEN || Buffer.byteLength(process.env.MONEY_OS_API_TOKEN, 'utf8') < 32)) blockers.push('MONEY_OS_API_TOKEN must be configured with at least 32 bytes');
   if (process.env.NODE_ENV === 'production' && (!process.env.MONEY_OS_PERSISTENT_DATA_DIR || !isAbsolute(process.env.MONEY_OS_PERSISTENT_DATA_DIR))) {
@@ -219,7 +218,7 @@ app.get('/ready', async (_req, res) => {
   res.status(blockers.length ? 503 : 200).json({ ready: blockers.length === 0, blockers, payment_ledger: paymentLedger, stripe_webhook: stripeWebhook, source_readiness: sourceReadiness, resource_readiness: resourceReadiness, bridge_readiness: bridgeReadiness, proof_readiness: proofReadiness, buddy_integration: buddyIntegration, travel_readiness: travelReadiness, ...state });
 });
 
-app.get('/api/opportunities', requireApiAuth, rateLimit, async (req, res, next) => {
+app.get('/api/opportunities', apiRateLimit, requireApiAuth, async (req, res, next) => {
   try {
     const data = await listOpportunities({ limit: Math.min(200, Number(req.query.limit) || 100) });
     const verifiedTags = (process.env.MONEY_OS_VERIFIED_ELIGIBILITY_TAGS || '').split(',').map(x => x.trim()).filter(Boolean);
@@ -264,7 +263,7 @@ app.get('/api/opportunities', requireApiAuth, rateLimit, async (req, res, next) 
   } catch (error) { next(error); }
 });
 
-app.post('/api/run', requireApiAuth, rateLimit, async (_req, res, next) => {
+app.post('/api/run', apiRateLimit, requireApiAuth, async (_req, res, next) => {
   try {
     if (process.env.NODE_ENV === 'production' && !state.workerLeaseAcquired) return res.status(503).json({ error: 'This instance is not the active Money OS worker leader.' });
     const result = await executeScan();
@@ -273,7 +272,7 @@ app.post('/api/run', requireApiAuth, rateLimit, async (_req, res, next) => {
   } catch (error) { next(error); }
 });
 
-app.get('/api/resources', requireApiAuth, rateLimit, async (_req, res, next) => {
+app.get('/api/resources', apiRateLimit, requireApiAuth, async (_req, res, next) => {
   try {
     let resources = [];
     try {
@@ -286,11 +285,11 @@ app.get('/api/resources', requireApiAuth, rateLimit, async (_req, res, next) => 
   } catch (error) { next(error); }
 });
 
-app.get('/api/opportunities/evaluated', requireApiAuth, rateLimit, async (req, res, next) => {
+app.get('/api/opportunities/evaluated', apiRateLimit, requireApiAuth, async (req, res, next) => {
   try { res.json(await listEvaluations(req.query.limit)); } catch (error) { next(error); }
 });
 
-app.post('/api/roles/match', requireApiAuth, rateLimit, async (req, res, next) => {
+app.post('/api/roles/match', apiRateLimit, requireApiAuth, async (req, res, next) => {
   try {
     const { title = '', description = '' } = req.body || {};
     if (typeof title !== 'string' || typeof description !== 'string' || (!title.trim() && !description.trim())) return res.status(400).json({ error: 'A role title or description is required.' });
@@ -299,11 +298,11 @@ app.post('/api/roles/match', requireApiAuth, rateLimit, async (req, res, next) =
   } catch (error) { next(error); }
 });
 
-app.get('/api/roles', requireApiAuth, rateLimit, async (_req, res, next) => {
+app.get('/api/roles', apiRateLimit, requireApiAuth, async (_req, res, next) => {
   try { res.json(await runOpportunityBridge({ operation: 'list_roles' })); } catch (error) { next(error); }
 });
 
-app.post('/api/opportunities/rank', requireApiAuth, rateLimit, (req, res) => {
+app.post('/api/opportunities/rank', apiRateLimit, requireApiAuth, (req, res) => {
   const opportunities = req.body?.opportunities;
   if (!Array.isArray(opportunities) || opportunities.length < 1 || opportunities.length > MAX_BATCH) {
     return res.status(400).json({ error: `1 to ${MAX_BATCH} opportunities are required.` });
@@ -311,7 +310,7 @@ app.post('/api/opportunities/rank', requireApiAuth, rateLimit, (req, res) => {
   return res.json({ estimates_only: true, ...rankOpportunities(opportunities) });
 });
 
-app.post('/api/opportunities/evaluate', requireApiAuth, rateLimit, async (req, res, next) => {
+app.post('/api/opportunities/evaluate', apiRateLimit, requireApiAuth, async (req, res, next) => {
   try {
     if (process.env.NODE_ENV === 'production' && !state.workerLeaseAcquired) return res.status(503).json({ error: 'This instance is not the active Money OS writer.' });
     const { card } = req.body || {};
@@ -324,7 +323,7 @@ app.post('/api/opportunities/evaluate', requireApiAuth, rateLimit, async (req, r
   } catch (error) { next(error); }
 });
 
-app.get('/api/opportunities/:ideaId/revenue', requireApiAuth, rateLimit, async (req, res, next) => {
+app.get('/api/opportunities/:ideaId/revenue', apiRateLimit, requireApiAuth, async (req, res, next) => {
   try {
     const receipts = await listVerifiedSettledReceipts(String(req.params.ideaId || ''));
     const customerCount = new Set(receipts.map(item => item.customer_id)).size;
@@ -342,7 +341,7 @@ app.get('/api/opportunities/:ideaId/revenue', requireApiAuth, rateLimit, async (
   } catch (error) { next(error); }
 });
 
-app.post('/api/opportunities/:ideaId/sales-preview', requireApiAuth, rateLimit, async (req, res, next) => {
+app.post('/api/opportunities/:ideaId/sales-preview', apiRateLimit, requireApiAuth, async (req, res, next) => {
   try {
     const baseValue = process.env.DREAMPAYMENTS_BASE_URL;
     const ownerToken = process.env.OWNER_BILLING_TOKEN;
@@ -409,7 +408,7 @@ app.post('/api/opportunities/:ideaId/sales-preview', requireApiAuth, rateLimit, 
   } catch (error) { next(error); }
 });
 
-app.post('/api/travel/flights/search', requireApiAuth, rateLimit, async (req, res, next) => {
+app.post('/api/travel/flights/search', apiRateLimit, requireApiAuth, async (req, res, next) => {
   try {
     if (!duffelConfigurationReady()) return res.status(503).json({ error: 'Read-only Duffel flight search is not configured.' });
     const result = await searchDuffelFlights(req.body || {});
@@ -418,7 +417,7 @@ app.post('/api/travel/flights/search', requireApiAuth, rateLimit, async (req, re
   } catch (error) { next(error); }
 });
 
-app.get('/api/travel/flights/offers/:offerId/refresh', requireApiAuth, rateLimit, async (req, res, next) => {
+app.get('/api/travel/flights/offers/:offerId/refresh', apiRateLimit, requireApiAuth, async (req, res, next) => {
   try {
     if (!duffelConfigurationReady()) return res.status(503).json({ error: 'Read-only Duffel flight search is not configured.' });
     const result = await refreshDuffelFlightOffer(req.params.offerId);
@@ -426,7 +425,7 @@ app.get('/api/travel/flights/offers/:offerId/refresh', requireApiAuth, rateLimit
   } catch (error) { next(error); }
 });
 
-app.post('/api/travel/compare', requireApiAuth, rateLimit, async (req, res, next) => {
+app.post('/api/travel/compare', apiRateLimit, requireApiAuth, async (req, res, next) => {
   try {
     const quotes = req.body?.quotes;
     if (!Array.isArray(quotes) || quotes.length < 2 || quotes.length > 20) return res.status(400).json({ error: 'Provide 2 to 20 quotes' });
@@ -435,7 +434,7 @@ app.post('/api/travel/compare', requireApiAuth, rateLimit, async (req, res, next
   } catch (error) { next(error); }
 });
 
-app.post('/api/travel/proposals', requireApiAuth, rateLimit, async (req, res, next) => {
+app.post('/api/travel/proposals', apiRateLimit, requireApiAuth, async (req, res, next) => {
   try {
     const pkg = req.body?.package;
     if (!pkg || typeof pkg !== 'object' || Array.isArray(pkg)) return res.status(400).json({ error: 'package object is required' });

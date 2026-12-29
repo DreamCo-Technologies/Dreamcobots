@@ -32,10 +32,10 @@ class OfflineGeneratorUniversalSandboxTests(unittest.TestCase):
         self.assertGreaterEqual(len(self.offline["local_equivalents"]), 12)
         self.assertGreaterEqual(len(self.offline["required_local_commands"]), 10)
 
-    def test_exactly_thirty_custom_generator_types_are_registered(self):
+    def test_exactly_thirty_one_custom_generator_types_are_registered(self):
         rows = self.factory["generator_types"]
         ids = [row["id"] for row in rows]
-        self.assertEqual(len(rows), 30)
+        self.assertEqual(len(rows), 31)
         self.assertEqual(len(ids), len(set(ids)))
         categories = {row["category"] for row in rows}
         for required in {"engineering", "quality", "repair", "knowledge", "resources", "data", "ai", "training", "automation", "fleet", "operations", "research", "business", "creative", "product", "delivery"}:
@@ -44,7 +44,7 @@ class OfflineGeneratorUniversalSandboxTests(unittest.TestCase):
     def test_generator_registry_covers_the_canonical_fleet(self):
         registry = self.factory_module.build_registry()
         self.assertGreaterEqual(registry["bot_count"], 1000)
-        self.assertEqual(registry["generator_count"], 30)
+        self.assertEqual(registry["generator_count"], 31)
         expected = set(registry["generator_ids"])
         for row in registry["fleet_access"]:
             self.assertEqual(set(row["allowed_generators"]), expected)

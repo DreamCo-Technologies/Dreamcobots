@@ -116,7 +116,7 @@ async function forwardMoneyOs(request: Request, response: Response, path: string
 }
 
 export function registerMoneyOsProxyRoutes(app: Express): void {
-  app.get("/money-os", (request, response) => {
+  app.get("/money-os", moneyOsRateLimit, (request, response) => {
     if (!getAuthenticatedOAuthIdentity(request)) {
       response.redirect("/api/auth/google/start");
       return;
