@@ -15,7 +15,7 @@ NOW = datetime(2026, 12, 17, 12, 0, tzinfo=UTC)
 def quote(quote_id, base, **overrides):
     value = {
         "quote_id": quote_id,
-        "comparison_key": "route-abc-2027-03-10-family4",
+        "comparison_key": "route-one",
         "trip_constraints": {
             "origin": "JFK",
             "destination": "MCO",
