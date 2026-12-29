@@ -516,9 +516,8 @@ class ModelHubWSGI:
         return [body]
 
     def __call__(self, environ: dict[str, Any], start_response: Callable):
-        method, path = environ.get("REQUEST_METHOD", "GET"), unquote(
-            environ.get("PATH_INFO", "/")
-        )
+        method = environ.get("REQUEST_METHOD", "GET")
+        path = unquote(environ.get("PATH_INFO", "/"))
         if method == "GET" and path == "/health/live":
             return self._json(start_response, "200 OK", {"status": "live"})
         if method == "GET" and path == "/health/ready":

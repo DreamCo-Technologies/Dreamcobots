@@ -43,13 +43,15 @@ class ModelHubGoldenSuite(unittest.TestCase):
         )
         self.owner = {"subject": "owner-1", "organization_id": "org-1"}
         self.other = {"subject": "owner-2", "organization_id": "org-2"}
-        self.signature_verifier = (
-            lambda payload, key_id, signature: key_id == "test-key"
-            and signature == "valid"
-        )
-        self.rights_verifier = (
-            lambda manifest: manifest.get("rights_report_id") == "rights-reviewed-001"
-        )
+
+        def verify_signature(payload, key_id, signature):
+            return key_id == "test-key" and signature == "valid"
+
+        def verify_rights(manifest):
+            return manifest.get("rights_report_id") == "rights-reviewed-001"
+
+        self.signature_verifier = verify_signature
+        self.rights_verifier = verify_rights
 
     def tearDown(self):
         self.temp.cleanup()
@@ -157,9 +159,8 @@ class ModelHubGoldenSuite(unittest.TestCase):
             self.signer.verify(grant[:-1] + ("A" if grant[-1] != "A" else "B"))
         alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
         for last in alphabet.replace(grant[-1], ""):
-            with self.subTest(last=last), self.assertRaisesRegex(
-                ModelHubError, "signature_invalid"
-            ):
+            refused = self.assertRaisesRegex(ModelHubError, "signature_invalid")
+            with self.subTest(last=last), refused:
                 self.signer.verify(grant[:-1] + last)
 
     def test_manifest_artifact_hash_mismatch_is_rejected(self):
