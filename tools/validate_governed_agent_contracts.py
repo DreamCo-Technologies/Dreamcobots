@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate Buddy's locked ten-contract governed-agent schema registry."""
+"""Validate Buddy's canonical governed-agent schema registry."""
 from __future__ import annotations
 
 import argparse
@@ -24,6 +24,8 @@ EXPECTED_CONTRACTS = {
     "benchmark_result",
     "golden_division_capability",
     "buddy_benchmark_evidence",
+    "enterprise_division_invocation",
+    "enterprise_division_result",
 }
 
 
@@ -43,10 +45,10 @@ def load_registry(root: Path = ROOT) -> dict[str, Path]:
     if not isinstance(payload, dict) or payload.get("schema") != "dreamco.governed_agent_contract_registry.v1":
         raise ContractRegistryError("registry_schema_mismatch")
     contracts = payload.get("contracts")
-    if payload.get("contract_count") != 10 or not isinstance(contracts, list) or len(contracts) != 10:
-        raise ContractRegistryError("registry_must_lock_exactly_ten_contracts")
+    if payload.get("contract_count") != len(EXPECTED_CONTRACTS) or not isinstance(contracts, list) or len(contracts) != len(EXPECTED_CONTRACTS):
+        raise ContractRegistryError("registry_contract_count_mismatch")
     ids = [item.get("id") for item in contracts if isinstance(item, dict)]
-    if len(ids) != 10 or len(set(ids)) != 10 or set(ids) != EXPECTED_CONTRACTS:
+    if len(ids) != len(EXPECTED_CONTRACTS) or len(set(ids)) != len(EXPECTED_CONTRACTS) or set(ids) != EXPECTED_CONTRACTS:
         raise ContractRegistryError("registry_contract_ids_do_not_match_canonical_set")
     result: dict[str, Path] = {}
     seen_paths: set[str] = set()

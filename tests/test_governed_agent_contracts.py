@@ -14,12 +14,12 @@ from tools.validate_governed_agent_contracts import (
 
 
 class GovernedAgentContractTests(unittest.TestCase):
-    def test_registry_locks_exactly_ten_existing_draft_2020_schemas(self):
+    def test_registry_locks_all_canonical_existing_draft_2020_schemas(self):
         report = validate_registry()
         self.assertTrue(report["gate_passed"])
-        self.assertEqual(report["contract_count"], 10)
+        self.assertEqual(report["contract_count"], len(EXPECTED_CONTRACTS))
         self.assertEqual(set(report["contract_ids"]), EXPECTED_CONTRACTS)
-        self.assertEqual(len(load_registry()), 10)
+        self.assertEqual(len(load_registry()), len(EXPECTED_CONTRACTS))
 
     def test_valid_execution_evidence_is_accepted(self):
         instance = {
@@ -71,7 +71,7 @@ class GovernedAgentContractTests(unittest.TestCase):
             registry_path = root / "schemas/governed-agent-contract-registry.json"
             registry_path.write_text(
                 '{"schema":"dreamco.governed_agent_contract_registry.v1",'
-                '"contract_count":10,"contracts":['
+                '"contract_count":' + str(len(EXPECTED_CONTRACTS)) + ',"contracts":['
                 + ",".join(
                     '{"id":"' + name + '","path":"../escape.json"}'
                     for name in sorted(EXPECTED_CONTRACTS)
