@@ -872,7 +872,7 @@
       "suite": "actions"
     },
     {
-      "bytes": 1238,
+      "bytes": 1306,
       "kind": "action",
       "path": ".github/workflows/buddy-radar.yml",
       "suite": "actions"
@@ -962,7 +962,7 @@
       "suite": "actions"
     },
     {
-      "bytes": 18203,
+      "bytes": 18224,
       "kind": "action",
       "path": ".github/workflows/buddy-trusted-daily-distillation.yml",
       "suite": "actions"
@@ -15842,7 +15842,7 @@
       "suite": "repository"
     },
     {
-      "bytes": 1231160,
+      "bytes": 1231303,
       "kind": "repository_file",
       "path": "command-center/data/repository-browser.json",
       "suite": "repository"
@@ -19280,13 +19280,13 @@
       "suite": "configuration"
     },
     {
-      "bytes": 163079,
+      "bytes": 163209,
       "kind": "config",
       "path": "config/generated/file-prospectus/tests.json",
       "suite": "configuration"
     },
     {
-      "bytes": 126471,
+      "bytes": 126517,
       "kind": "config",
       "path": "config/generated/file-prospectus/tools.json",
       "suite": "configuration"
@@ -19370,7 +19370,7 @@
       "suite": "configuration"
     },
     {
-      "bytes": 1308772,
+      "bytes": 1308921,
       "kind": "config",
       "path": "config/generated/repository_test_registry.json",
       "suite": "configuration"
@@ -37586,6 +37586,12 @@
       "suite": "benchmarks-and-tests"
     },
     {
+      "bytes": 2450,
+      "kind": "test",
+      "path": "tests/test_buddy_radar_contract.py",
+      "suite": "benchmarks-and-tests"
+    },
+    {
       "bytes": 21621,
       "kind": "test",
       "path": "tests/test_buddy_reasoning_engine.py",
@@ -38804,7 +38810,7 @@
       "suite": "benchmarks-and-tests"
     },
     {
-      "bytes": 12164,
+      "bytes": 21453,
       "kind": "test",
       "path": "tests/test_dreamco_portfolio_scan.py",
       "suite": "benchmarks-and-tests"
@@ -42974,7 +42980,7 @@
       "suite": "tools"
     },
     {
-      "bytes": 38098,
+      "bytes": 53267,
       "kind": "tool",
       "path": "tools/dreamco_portfolio_scan.py",
       "suite": "tools"
@@ -46340,7 +46346,7 @@
       "suite": "github-pages"
     },
     {
-      "bytes": 886886,
+      "bytes": 886987,
       "kind": "pages_asset",
       "path": "website/data/command-center/repository-browser.json",
       "suite": "github-pages"
@@ -49426,7 +49432,7 @@
     "website/wrappers.js",
     "website/your-model.html"
   ],
-  "scan_digest": "6a8e69514df33184febeea77688de4b58ccf0d1f0bd5854a456871825af8f077",
+  "scan_digest": "54a6089dc862c1b4ad041de07fc9b3f47c03a5450953a7a0a05932e0f4154029",
   "schema": "dreamco.repository-master-map.v1",
   "summary": {
     "action": 334,
@@ -49434,15 +49440,15 @@
     "bot": 1207,
     "config": 770,
     "documentation": 993,
-    "files_scanned": 8119,
+    "files_scanned": 8120,
     "frontend": 124,
     "pages_asset": 702,
     "pages_assets": 702,
     "platform": 32,
     "repository_file": 2255,
     "shared_contract": 45,
-    "test": 1068,
-    "test_files": 1068,
+    "test": 1069,
+    "test_files": 1069,
     "tool": 498,
     "workflows": 334
   },
@@ -49880,6 +49886,7 @@
     "tests/test_buddy_provider_adapters.py",
     "tests/test_buddy_provider_learning_libraries.py",
     "tests/test_buddy_public_site_preflight.py",
+    "tests/test_buddy_radar_contract.py",
     "tests/test_buddy_reasoning_engine.py",
     "tests/test_buddy_repair_orchestrator.py",
     "tests/test_buddy_repo_learning.py",
