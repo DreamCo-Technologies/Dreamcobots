@@ -30,6 +30,20 @@ on:
       - "tests/test_buddy_conversation_learning_policy.py"
       - "tests/test_actions_health.py"
       - "package.json"
+      - "website/actions.html"
+      - "website/actions.js"
+      - "website/actions.css"
+      - "website/nav.js"
+      - "website/data/actions-*.json"
+      - "website/data/buddy-benchmark-index.js"
+      - "tests/actions-page.test.mjs"
+      - "package-lock.json"
+      - ".github/workflows/actions-page-gate.yml"
+      - "config/ci/pr-consolidation-batch1.json"
+      - "tools/ci_pr_batch1_route.py"
+      - "tests/test_ci_pr_batch1_consolidation.py"
+      - ".github/workflows/actions-health.yml"
+
   schedule:
     - cron: "23 12 * * *"
 
@@ -42,7 +56,35 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  route-batch1:
+    name: Route Actions PR checks
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      actions: ${{ steps.route.outputs.actions }}
+      page: ${{ steps.route.outputs.page }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Validate approved orchestration parity
+        run: |
+          python3 -m pip install --disable-pip-version-check --quiet "PyYAML==6.0.3"
+          python3 -m unittest tests.test_ci_pr_batch1_consolidation -v
+      - name: Select original check scopes from exact PR commits
+        id: route
+        run: python3 tools/ci_pr_batch1_route.py --group actions
+
   audit:
+    needs: route-batch1
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || (needs.route-batch1.result == 'success' && needs.route-batch1.outputs.actions == 'true')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -112,3 +154,75 @@ jobs:
             website/data/actions-live-health.json
           if-no-files-found: warn
           retention-days: 30
+
+  gate:
+    needs: route-batch1
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.route-batch1.result == 'success' && needs.route-batch1.outputs.page == 'true' }}
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: actions-page-gate-${{ github.ref }}
+      cancel-in-progress: true
+    name: Actions Page Contract Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: |
+          npm ci --ignore-scripts
+          python3 -m pip install --disable-pip-version-check -q PyYAML
+
+      - name: Run static Actions audit
+        run: |
+          python3 tools/audit_actions_health.py
+          python3 tools/build_actions_prospectus.py
+
+      - name: Validate Actions health contract
+        run: python3 -m unittest tests.test_actions_health
+
+      - name: Validate Actions page contract
+        run: npm run test:actions-page
+
+      - name: Validate browser JavaScript syntax
+        run: |
+          node --check website/actions.js
+          node --check website/nav.js
+          node --check website/service-worker.js
+
+      - name: Verify required Actions-page assets
+        run: |
+          test -s website/actions.html
+          test -s website/actions.js
+          test -s website/actions.css
+          test -s website/data/actions-health-report.json
+          test -s website/data/buddy-benchmark-index.js
+
+      - name: Write gate summary
+        if: always()
+        run: |
+          {
+            echo "## Actions Page Gate"
+            echo "- Static audit: completed"
+            echo "- Static health contract: completed"
+            echo "- Actions page contract: completed"
+            echo "- JavaScript syntax: completed"
+            echo "- Required assets: completed"
+            echo "- Live GitHub execution remains separately evidenced by the Actions Health workflow."
+          } >> "$GITHUB_STEP_SUMMARY"

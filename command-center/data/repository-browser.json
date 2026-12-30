@@ -18147,6 +18147,12 @@
     {
       "area": "config",
       "kind": "configuration",
+      "path": "config/ci/pr-consolidation-batch1.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
       "path": "config/ci_failure_catalog_2026-12-15.json",
       "protected": false
     },
@@ -38541,6 +38547,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_ci_pr_batch1_consolidation.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_ci_workflow_fanout_policy.py",
       "protected": false
     },
@@ -43060,6 +43072,12 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/ci_failure_report.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/ci_pr_batch1_route.py",
       "protected": false
     },
     {
@@ -49257,7 +49275,7 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 8116,
+    "files": 8119,
     "pages": 249,
     "protected_paths": 4
   }

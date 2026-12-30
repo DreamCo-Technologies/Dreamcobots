@@ -1,6 +1,7 @@
 """Guardrails against launching every expensive workflow on every repository change."""
-from pathlib import Path
+
 import unittest
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS = ROOT / ".github" / "workflows"
@@ -53,7 +54,13 @@ class CIWorkflowFanoutPolicyTests(unittest.TestCase):
 
     def test_full_system_certification_is_limited_to_core_and_governance_changes(self):
         block = trigger_block("full-system-certification.yml")
-        for broad in ('"tools/**"', '"tests/**"', '"config/**"', '"docs/**"', '"website/**"'):
+        for broad in (
+            '"tools/**"',
+            '"tests/**"',
+            '"config/**"',
+            '"docs/**"',
+            '"website/**"',
+        ):
             self.assertNotIn(broad, block)
         self.assertIn("config/full-system-operational-certification.json", block)
         self.assertIn("tools/build_full_system_certification.py", block)
@@ -67,7 +74,8 @@ class CIWorkflowFanoutPolicyTests(unittest.TestCase):
         self.assertIn('"command-center/**"', block)
 
     def test_command_center_contract_is_scoped_to_command_center_sources(self):
-        block = trigger_block("command-center-index.yml")
+        block = trigger_block("documentation-catalog.yml")
+        self.assertNotIn("\n  pull_request:", trigger_block("command-center-index.yml"))
         self.assertIn("command-center/data/**", block)
         self.assertIn("tools/generate_command_center_data.py", block)
         self.assertNotIn('"config/**"', block)
@@ -92,9 +100,10 @@ class CIWorkflowFanoutPolicyTests(unittest.TestCase):
         self.assertIn("pull-requests: write", text)
         self.assertIn("default: review", text)
 
-
     def test_builder_issue_reconciler_never_closes_issues_automatically(self):
-        script = (ROOT / "tools" / "reconcile_builder_issues.mjs").read_text(encoding="utf-8")
+        script = (ROOT / "tools" / "reconcile_builder_issues.mjs").read_text(
+            encoding="utf-8"
+        )
         self.assertNotIn('state: "closed"', script)
         self.assertIn("This bot never closes issues", script)
         self.assertIn("linked PR is merged", script)

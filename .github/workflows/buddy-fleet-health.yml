@@ -1,20 +1,8 @@
 name: Buddy Fleet Health
+# Pull-request checks now run in buddy-fleet-execution-map.yml; manual/push/schedule are unchanged.
 
 on:
   workflow_dispatch:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'bots/**'
-      - 'App_bots/**'
-      - 'buddy/**'
-      - 'buddy_os/**'
-      - 'tools/generate_bot_fleet_catalog.ts'
-      - 'tools/generate_buddy_fleet_quality_program.ts'
-      - '.github/workflows/buddy-fleet-health.yml'
-      - 'tests/bot-fleet-catalog.test.ts'
-      - 'tests/fleet-runtime.test.ts'
-      - 'tests/test_buddy_fleet_health_workflow.py'
   schedule:
     - cron: '41 4 * * *'
   push:
