@@ -15,6 +15,7 @@
     { href: 'documentation-library.html', label: '🗂️ Documentation Library' },
     { href: 'markdown-audit.html', label: '📝 Markdown Audit' },
     { href: 'buddy.html', label: '🧠 Buddy Bot' },
+    { href: 'buddy-personality-studio.html', label: 'Personality & Culture Studio' },
     { href: 'buddy-capabilities.html', label: 'Public Buddy overview' },
     { href: 'hollywood-studio.html', label: 'Hollywood Studio' },
     { href: 'music-studio.html', label: 'Music Studio' },

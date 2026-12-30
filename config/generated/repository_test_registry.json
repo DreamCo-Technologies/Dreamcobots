@@ -57,20 +57,20 @@
     ".csv": 3,
     ".env": 1,
     ".example": 5,
-    ".html": 313,
+    ".html": 314,
     ".ini": 1,
     ".js": 162,
-    ".json": 1507,
+    ".json": 1511,
     ".jsonc": 1,
     ".jsonl": 20,
     ".log": 13,
-    ".md": 2057,
+    ".md": 2063,
     ".mjs": 92,
     ".nix": 1,
     ".npz": 2,
     ".png": 7,
     ".ps1": 1,
-    ".py": 2246,
+    ".py": 2271,
     ".selfplay": 1,
     ".sh": 10,
     ".sql": 19,
@@ -85,26 +85,26 @@
     ".webmanifest": 1,
     ".xml": 1,
     ".yaml": 118,
-    ".yml": 339,
+    ".yml": 340,
     "[none]": 42
   },
   "file_kinds": {
     "bot_source": 1207,
     "client_source": 113,
-    "configuration": 636,
-    "documentation": 921,
+    "configuration": 637,
+    "documentation": 927,
     "generator_or_tool": 500,
-    "platform_module": 32,
+    "platform_module": 33,
     "policy": 28,
-    "project_file": 2037,
+    "project_file": 2052,
     "provider_adapter": 17,
     "reference_asset": 153,
     "server_source": 52,
     "shared_contract": 45,
-    "test": 1073,
+    "test": 1085,
     "web_asset": 195,
-    "web_page": 249,
-    "workflow": 334
+    "web_page": 250,
+    "workflow": 335
   },
   "files": [
     {
@@ -2160,7 +2160,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 17810,
+      "bytes": 18476,
       "kind": "workflow",
       "path": ".github/workflows/repository-test-matrix.yml",
       "suite_id": "open-source-lab"
@@ -2320,6 +2320,12 @@
       "kind": "workflow",
       "path": ".github/workflows/unified-pr-inventory.yml",
       "suite_id": "github"
+    },
+    {
+      "bytes": 1386,
+      "kind": "workflow",
+      "path": ".github/workflows/universal-model-router.yml",
+      "suite_id": "model-routing"
     },
     {
       "bytes": 536,
@@ -12060,6 +12066,24 @@
       "suite_id": "github"
     },
     {
+      "bytes": 1267,
+      "kind": "project_file",
+      "path": "buddy/enterprise/__init__.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 22409,
+      "kind": "project_file",
+      "path": "buddy/enterprise/business_autonomy.py",
+      "suite_id": "task-automation"
+    },
+    {
+      "bytes": 25321,
+      "kind": "project_file",
+      "path": "buddy/enterprise/division_capabilities.py",
+      "suite_id": "bot-fleet"
+    },
+    {
       "bytes": 31,
       "kind": "project_file",
       "path": "buddy/evaluation/__init__.py",
@@ -12480,6 +12504,12 @@
       "suite_id": "task-automation"
     },
     {
+      "bytes": 58,
+      "kind": "project_file",
+      "path": "buddy/knowledge/__init__.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 39159,
       "kind": "project_file",
       "path": "buddy/knowledge/capability_library.py",
@@ -12489,6 +12519,12 @@
       "bytes": 8474,
       "kind": "project_file",
       "path": "buddy/knowledge/markdown_requirements.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 7857,
+      "kind": "project_file",
+      "path": "buddy/knowledge/open_source_harvester.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -13533,6 +13569,24 @@
       "bytes": 8493,
       "kind": "project_file",
       "path": "buddy/registrar/registrar.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 42,
+      "kind": "project_file",
+      "path": "buddy/research/__init__.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4062,
+      "kind": "project_file",
+      "path": "buddy/research/google_search_adapter.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4327,
+      "kind": "project_file",
+      "path": "buddy/research/permissions.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -17352,7 +17406,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 139570,
+      "bytes": 139938,
       "kind": "configuration",
       "path": "config/buddy/run-with-buddy.generated.json",
       "suite_id": "repository-contracts"
@@ -18690,7 +18744,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1133383,
+      "bytes": 1139577,
       "kind": "configuration",
       "path": "config/markdown-requirements-audit.json",
       "suite_id": "repository-contracts"
@@ -19420,6 +19474,12 @@
       "kind": "configuration",
       "path": "config/universal-human-computer-ai-benchmark.json",
       "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 5512,
+      "kind": "configuration",
+      "path": "config/universal-model-family-registry.json",
+      "suite_id": "model-routing"
     },
     {
       "bytes": 15505,
@@ -21954,6 +22014,12 @@
       "suite_id": "model-routing"
     },
     {
+      "bytes": 3097,
+      "kind": "documentation",
+      "path": "docs/BUDDY_NAMED_PERSONAS_AVATARS_AND_SPEECH.md",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 3606,
       "kind": "documentation",
       "path": "docs/BUDDY_OBSERVED_CAPABILITY_RUNTIME.md",
@@ -21999,6 +22065,12 @@
       "bytes": 1773,
       "kind": "documentation",
       "path": "docs/BUDDY_OPT_IN_EVIDENCE_LEARNING.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 2745,
+      "kind": "documentation",
+      "path": "docs/BUDDY_PERMISSIONED_RESEARCH_AND_OPEN_SOURCE_VAULT.md",
       "suite_id": "repository-contracts"
     },
     {
@@ -22326,6 +22398,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 4814,
+      "kind": "documentation",
+      "path": "docs/BUDDY_WORLD_KNOWLEDGE_CULTURE_PERSONALITY.md",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 7124,
       "kind": "documentation",
       "path": "docs/capabilities/BATCH_13_2401_2600.md",
@@ -22572,7 +22650,7 @@
       "suite_id": "model-routing"
     },
     {
-      "bytes": 3005,
+      "bytes": 3350,
       "kind": "documentation",
       "path": "docs/CUSTOMER_PRODUCTION_RUNBOOK.md",
       "suite_id": "repository-contracts"
@@ -23400,6 +23478,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 7809,
+      "kind": "documentation",
+      "path": "docs/GOVERNED_ENTERPRISE_DIVISION_LAYER.md",
+      "suite_id": "bot-fleet"
+    },
+    {
       "bytes": 5450,
       "kind": "documentation",
       "path": "docs/GPU_TRAINING_FACTORY.md",
@@ -23508,7 +23592,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1056207,
+      "bytes": 1059362,
       "kind": "documentation",
       "path": "docs/knowledge-base/catalog.json",
       "suite_id": "repository-contracts"
@@ -23574,7 +23658,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 14299,
+      "bytes": 15335,
       "kind": "documentation",
       "path": "docs/knowledge-base/categories/other-review.md",
       "suite_id": "repository-contracts"
@@ -24444,6 +24528,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 5326,
+      "kind": "documentation",
+      "path": "docs/UNIVERSAL_MODEL_FOUNDRY.md",
+      "suite_id": "model-routing"
+    },
+    {
       "bytes": 9358,
       "kind": "documentation",
       "path": "docs/UNIVERSAL_STUDY_RESOURCE_EXPANSION.md",
@@ -24660,13 +24750,19 @@
       "suite_id": "creative-media"
     },
     {
-      "bytes": 310,
+      "bytes": 613,
       "kind": "platform_module",
       "path": "dreamco_platform/customization/__init__.py",
       "suite_id": "python-platform"
     },
     {
-      "bytes": 10526,
+      "bytes": 8440,
+      "kind": "platform_module",
+      "path": "dreamco_platform/customization/persona.py",
+      "suite_id": "python-platform"
+    },
+    {
+      "bytes": 14202,
       "kind": "platform_module",
       "path": "dreamco_platform/customization/profile.py",
       "suite_id": "python-platform"
@@ -26184,6 +26280,12 @@
       "suite_id": "creative-media"
     },
     {
+      "bytes": 2712,
+      "kind": "documentation",
+      "path": "media_studio/docs/BUDDY_PERSONA_CONSENT_INTEGRATION.md",
+      "suite_id": "creative-media"
+    },
+    {
       "bytes": 5787,
       "kind": "documentation",
       "path": "media_studio/docs/CAP11_MODEL_LICENSE_MATRIX.md",
@@ -26274,13 +26376,25 @@
       "suite_id": "creative-media"
     },
     {
-      "bytes": 711,
+      "bytes": 197,
+      "kind": "project_file",
+      "path": "media_studio/integrations/__init__.py",
+      "suite_id": "creative-media"
+    },
+    {
+      "bytes": 6755,
+      "kind": "project_file",
+      "path": "media_studio/integrations/buddy_persona_bridge.py",
+      "suite_id": "creative-media"
+    },
+    {
+      "bytes": 728,
       "kind": "project_file",
       "path": "media_studio/pyproject.toml",
       "suite_id": "creative-media"
     },
     {
-      "bytes": 8090,
+      "bytes": 8241,
       "kind": "documentation",
       "path": "media_studio/README.md",
       "suite_id": "creative-media"
@@ -26379,6 +26493,12 @@
       "bytes": 515,
       "kind": "project_file",
       "path": "media_studio/tests/conftest.py",
+      "suite_id": "creative-media"
+    },
+    {
+      "bytes": 4633,
+      "kind": "test",
+      "path": "media_studio/tests/test_buddy_persona_bridge.py",
       "suite_id": "creative-media"
     },
     {
@@ -26481,6 +26601,12 @@
       "bytes": 2928,
       "kind": "test",
       "path": "media_studio/tests/test_media_studio_init_core_engines_consent_vault_identity_encoder_image_diffusion_lip_sync_video_generator_voice_synth_training_stage1.py",
+      "suite_id": "creative-media"
+    },
+    {
+      "bytes": 459,
+      "kind": "test",
+      "path": "media_studio/tests/test_media_studio_integrations_persona.py",
       "suite_id": "creative-media"
     },
     {
@@ -27186,6 +27312,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 8523,
+      "kind": "project_file",
+      "path": "recovery/root_cause_repair_register.json",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 17787,
       "kind": "project_file",
       "path": "registry/google_bootcamp_track.json",
@@ -27570,6 +27702,18 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 1540,
+      "kind": "project_file",
+      "path": "schemas/enterprise-division-invocation.schema.json",
+      "suite_id": "bot-fleet"
+    },
+    {
+      "bytes": 884,
+      "kind": "project_file",
+      "path": "schemas/enterprise-division-result.schema.json",
+      "suite_id": "bot-fleet"
+    },
+    {
       "bytes": 1470,
       "kind": "project_file",
       "path": "schemas/execution-evidence.schema.json",
@@ -27588,7 +27732,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 1208,
+      "bytes": 1236,
       "kind": "project_file",
       "path": "schemas/governed-agent-contract-registry.json",
       "suite_id": "repository-contracts"
@@ -27687,6 +27831,12 @@
       "bytes": 57,
       "kind": "project_file",
       "path": "scripts/__init__.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4395,
+      "kind": "project_file",
+      "path": "scripts/approve_web_research.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -28086,6 +28236,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 5237,
+      "kind": "project_file",
+      "path": "scripts/universal_model_router.py",
+      "suite_id": "model-routing"
+    },
+    {
       "bytes": 2315,
       "kind": "project_file",
       "path": "scripts/validate_120_division_education_contract.py",
@@ -28422,7 +28578,7 @@
       "suite_id": "client-build"
     },
     {
-      "bytes": 11749,
+      "bytes": 11850,
       "kind": "server_source",
       "path": "server/oauth-login.ts",
       "suite_id": "client-build"
@@ -34176,7 +34332,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 3557,
+      "bytes": 4042,
       "kind": "test",
       "path": "tests/gmail-oauth-contract.test.mjs",
       "suite_id": "repository-contracts"
@@ -34800,6 +34956,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 1501,
+      "kind": "test",
+      "path": "tests/test_approve_web_research_cli.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 4081,
       "kind": "test",
       "path": "tests/test_arena_language_routing.py",
@@ -35382,6 +35544,12 @@
       "suite_id": "model-routing"
     },
     {
+      "bytes": 4776,
+      "kind": "test",
+      "path": "tests/test_buddy_custom_personas.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 1415,
       "kind": "test",
       "path": "tests/test_buddy_custom_rewards.py",
@@ -35934,7 +36102,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 21613,
+      "bytes": 24907,
       "kind": "test",
       "path": "tests/test_buddy_platform_expansion.py",
       "suite_id": "repository-contracts"
@@ -36288,7 +36456,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 3950,
+      "bytes": 4086,
       "kind": "test",
       "path": "tests/test_buddy_training_gate.py",
       "suite_id": "repository-contracts"
@@ -36544,6 +36712,12 @@
       "kind": "test",
       "path": "tests/test_business_app_factory.py",
       "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 5772,
+      "kind": "test",
+      "path": "tests/test_business_autonomy.py",
+      "suite_id": "task-automation"
     },
     {
       "bytes": 12405,
@@ -36868,6 +37042,12 @@
       "kind": "test",
       "path": "tests/test_customer_model_builder.py",
       "suite_id": "model-routing"
+    },
+    {
+      "bytes": 2175,
+      "kind": "test",
+      "path": "tests/test_customization_profile_persona.py",
+      "suite_id": "repository-contracts"
     },
     {
       "bytes": 1764,
@@ -37380,6 +37560,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 13460,
+      "kind": "test",
+      "path": "tests/test_enterprise_division_capabilities.py",
+      "suite_id": "bot-fleet"
+    },
+    {
       "bytes": 6096,
       "kind": "test",
       "path": "tests/test_evidence_emitter.py",
@@ -37866,7 +38052,13 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 3217,
+      "bytes": 2371,
+      "kind": "test",
+      "path": "tests/test_google_search_adapter.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3327,
       "kind": "test",
       "path": "tests/test_governed_agent_contracts.py",
       "suite_id": "repository-contracts"
@@ -38079,6 +38271,12 @@
       "bytes": 6499,
       "kind": "test",
       "path": "tests/test_issue_lifecycle.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 9455,
+      "kind": "test",
+      "path": "tests/test_knowledge_and_persona.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -39042,7 +39240,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 2492,
+      "bytes": 2802,
       "kind": "test",
       "path": "tests/test_repository_dependencies.py",
       "suite_id": "repository-contracts"
@@ -39081,6 +39279,12 @@
       "bytes": 8157,
       "kind": "test",
       "path": "tests/test_research_benchmark_bridge.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1734,
+      "kind": "test",
+      "path": "tests/test_research_permissions_security.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -39462,7 +39666,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 2388,
+      "bytes": 3288,
       "kind": "test",
       "path": "tests/test_train_original_25m.py",
       "suite_id": "repository-contracts"
@@ -39556,6 +39760,12 @@
       "kind": "test",
       "path": "tests/test_universal_human_ai_task_sandbox.py",
       "suite_id": "task-automation"
+    },
+    {
+      "bytes": 1836,
+      "kind": "test",
+      "path": "tests/test_universal_model_router.py",
+      "suite_id": "model-routing"
     },
     {
       "bytes": 2281,
@@ -39682,6 +39892,12 @@
       "kind": "test",
       "path": "tests/test_watchtower_source_ingestion.py",
       "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 576,
+      "kind": "test",
+      "path": "tests/test_website_nav_personality_studio.py",
+      "suite_id": "creative-media"
     },
     {
       "bytes": 4881,
@@ -42720,7 +42936,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 5972,
+      "bytes": 6543,
       "kind": "generator_or_tool",
       "path": "tools/validate_governed_agent_contracts.py",
       "suite_id": "repository-contracts"
@@ -43408,6 +43624,12 @@
       "kind": "web_page",
       "path": "website/buddy-operating-system.html",
       "suite_id": "public-site"
+    },
+    {
+      "bytes": 16099,
+      "kind": "web_page",
+      "path": "website/buddy-personality-studio.html",
+      "suite_id": "creative-media"
     },
     {
       "bytes": 1891,
@@ -44634,7 +44856,7 @@
       "suite_id": "public-site"
     },
     {
-      "bytes": 16982,
+      "bytes": 17068,
       "kind": "web_asset",
       "path": "website/nav.js",
       "suite_id": "public-site"
@@ -45720,8 +45942,8 @@
     },
     {
       "classification": "read_only",
-      "id": "60c84e528a8dcbb83db3",
-      "line": 173,
+      "id": "2e3579d2a950d110ece1",
+      "line": 180,
       "method": "GET",
       "path": "/api/auth/:provider/callback",
       "runtime": "local_contract",
@@ -45730,8 +45952,8 @@
     },
     {
       "classification": "read_only",
-      "id": "b823cc0318cc4db73632",
-      "line": 162,
+      "id": "1683bd8c49c5b177a6a5",
+      "line": 169,
       "method": "GET",
       "path": "/api/auth/:provider/start",
       "runtime": "local_contract",
@@ -45740,8 +45962,8 @@
     },
     {
       "classification": "read_only",
-      "id": "bc45f9aa362837800e44",
-      "line": 160,
+      "id": "9ad1b8f5d5aeceec3a1c",
+      "line": 167,
       "method": "GET",
       "path": "/api/auth/providers",
       "runtime": "local_contract",
@@ -45750,8 +45972,8 @@
     },
     {
       "classification": "read_only",
-      "id": "a6010d284fb93f233c9f",
-      "line": 189,
+      "id": "557d9c1d0e628831b89d",
+      "line": 196,
       "method": "GET",
       "path": "/api/auth/session",
       "runtime": "local_contract",
@@ -45760,8 +45982,8 @@
     },
     {
       "classification": "state_change",
-      "id": "d26b7e2168027f261261",
-      "line": 194,
+      "id": "1245e52b1fa9ba1c9649",
+      "line": 201,
       "method": "POST",
       "path": "/api/auth/sign-out",
       "runtime": "local_contract",
@@ -48968,7 +49190,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "b2346baa1c03fc6d2777383b",
+  "scan_id": "a60c36b5dbb49b8cfad74d8c",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -49600,15 +49822,15 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 10,
-    "files_scanned": 7592,
+    "files_scanned": 7629,
     "literal_api_routes": 307,
     "locally_testable_suites": 25,
-    "platform_modules": 32,
+    "platform_modules": 33,
     "provider_adapters": 17,
     "shared_route_contracts": 22,
-    "test_files": 1073,
+    "test_files": 1085,
     "test_suites": 27,
-    "web_pages": 249,
-    "workflows": 334
+    "web_pages": 250,
+    "workflows": 335
   }
 }

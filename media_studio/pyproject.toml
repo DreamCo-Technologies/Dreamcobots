@@ -17,4 +17,4 @@ voice-model-tools = ["huggingface_hub>=0.25,<3"]
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["core*", "engines*", "services*", "training*", "rights*", "creator*", "commerce*"]
+include = ["core*", "engines*", "services*", "training*", "rights*", "creator*", "commerce*", "integrations*"]

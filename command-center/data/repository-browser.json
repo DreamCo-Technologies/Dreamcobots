@@ -218,6 +218,10 @@
     },
     {
       "description": "Supporting repository files",
+      "id": "recovery"
+    },
+    {
+      "description": "Supporting repository files",
       "id": "registry"
     },
     {
@@ -2518,6 +2522,12 @@
       "area": ".github",
       "kind": "delivery",
       "path": ".github/workflows/unified-pr-inventory.yml",
+      "protected": false
+    },
+    {
+      "area": ".github",
+      "kind": "delivery",
+      "path": ".github/workflows/universal-model-router.yml",
       "protected": false
     },
     {
@@ -12417,6 +12427,24 @@
     {
       "area": "buddy",
       "kind": "orchestration",
+      "path": "buddy/enterprise/__init__.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/enterprise/business_autonomy.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/enterprise/division_capabilities.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
       "path": "buddy/evaluation/__init__.py",
       "protected": false
     },
@@ -12837,6 +12865,12 @@
     {
       "area": "buddy",
       "kind": "orchestration",
+      "path": "buddy/knowledge/__init__.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
       "path": "buddy/knowledge/capability_library.py",
       "protected": false
     },
@@ -12844,6 +12878,12 @@
       "area": "buddy",
       "kind": "orchestration",
       "path": "buddy/knowledge/markdown_requirements.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/knowledge/open_source_harvester.py",
       "protected": false
     },
     {
@@ -13888,6 +13928,24 @@
       "area": "buddy",
       "kind": "orchestration",
       "path": "buddy/registrar/registrar.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/research/__init__.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/research/google_search_adapter.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/research/permissions.py",
       "protected": false
     },
     {
@@ -19473,6 +19531,12 @@
     {
       "area": "config",
       "kind": "configuration",
+      "path": "config/generated/file-prospectus/recovery.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
       "path": "config/generated/file-prospectus/registry.json",
       "protected": false
     },
@@ -20656,6 +20720,12 @@
       "area": "config",
       "kind": "configuration",
       "path": "config/universal-human-computer-ai-benchmark.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/universal-model-family-registry.json",
       "protected": false
     },
     {
@@ -22761,6 +22831,12 @@
     {
       "area": "docs",
       "kind": "documentation",
+      "path": "docs/BUDDY_NAMED_PERSONAS_AVATARS_AND_SPEECH.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
       "path": "docs/BUDDY_OBSERVED_CAPABILITY_RUNTIME.md",
       "protected": false
     },
@@ -22804,6 +22880,12 @@
       "area": "docs",
       "kind": "documentation",
       "path": "docs/BUDDY_OPT_IN_EVIDENCE_LEARNING.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/BUDDY_PERMISSIONED_RESEARCH_AND_OPEN_SOURCE_VAULT.md",
       "protected": false
     },
     {
@@ -23128,6 +23210,12 @@
       "area": "docs",
       "kind": "documentation",
       "path": "docs/BUDDY_WEIGHT_OWNERSHIP.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/BUDDY_WORLD_KNOWLEDGE_CULTURE_PERSONALITY.md",
       "protected": false
     },
     {
@@ -23835,6 +23923,12 @@
     {
       "area": "docs",
       "kind": "documentation",
+      "path": "docs/GOVERNED_ENTERPRISE_DIVISION_LAYER.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
       "path": "docs/GPU_TRAINING_FACTORY.md",
       "protected": false
     },
@@ -24496,6 +24590,12 @@
       "area": "docs",
       "kind": "documentation",
       "path": "docs/UNIVERSAL_HUMAN_PRODUCTIVITY_AND_MONEY_ADVISOR.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/UNIVERSAL_MODEL_FOUNDRY.md",
       "protected": false
     },
     {
@@ -25888,6 +25988,12 @@
       "area": "dreamco_platform",
       "kind": "platform",
       "path": "dreamco_platform/customization/__init__.py",
+      "protected": false
+    },
+    {
+      "area": "dreamco_platform",
+      "kind": "platform",
+      "path": "dreamco_platform/customization/persona.py",
       "protected": false
     },
     {
@@ -27351,6 +27457,12 @@
     {
       "area": "media_studio",
       "kind": "supporting",
+      "path": "media_studio/docs/BUDDY_PERSONA_CONSENT_INTEGRATION.md",
+      "protected": false
+    },
+    {
+      "area": "media_studio",
+      "kind": "supporting",
       "path": "media_studio/docs/CAP11_MODEL_LICENSE_MATRIX.md",
       "protected": false
     },
@@ -27436,6 +27548,18 @@
       "area": "media_studio",
       "kind": "supporting",
       "path": "media_studio/engines/voice_synth.py",
+      "protected": false
+    },
+    {
+      "area": "media_studio",
+      "kind": "supporting",
+      "path": "media_studio/integrations/__init__.py",
+      "protected": false
+    },
+    {
+      "area": "media_studio",
+      "kind": "supporting",
+      "path": "media_studio/integrations/buddy_persona_bridge.py",
       "protected": false
     },
     {
@@ -27543,6 +27667,12 @@
     {
       "area": "media_studio",
       "kind": "supporting",
+      "path": "media_studio/tests/test_buddy_persona_bridge.py",
+      "protected": false
+    },
+    {
+      "area": "media_studio",
+      "kind": "supporting",
       "path": "media_studio/tests/test_checkpoint_loader.py",
       "protected": false
     },
@@ -27640,6 +27770,12 @@
       "area": "media_studio",
       "kind": "supporting",
       "path": "media_studio/tests/test_media_studio_init_core_engines_consent_vault_identity_encoder_image_diffusion_lip_sync_video_generator_voice_synth_training_stage1.py",
+      "protected": false
+    },
+    {
+      "area": "media_studio",
+      "kind": "supporting",
+      "path": "media_studio/tests/test_media_studio_integrations_persona.py",
       "protected": false
     },
     {
@@ -28330,6 +28466,12 @@
       "area": "(root)",
       "kind": "supporting",
       "path": "pytest.ini",
+      "protected": false
+    },
+    {
+      "area": "recovery",
+      "kind": "supporting",
+      "path": "recovery/root_cause_repair_register.json",
       "protected": false
     },
     {
@@ -29475,6 +29617,18 @@
     {
       "area": "schemas",
       "kind": "supporting",
+      "path": "schemas/enterprise-division-invocation.schema.json",
+      "protected": false
+    },
+    {
+      "area": "schemas",
+      "kind": "supporting",
+      "path": "schemas/enterprise-division-result.schema.json",
+      "protected": false
+    },
+    {
+      "area": "schemas",
+      "kind": "supporting",
       "path": "schemas/execution-evidence.schema.json",
       "protected": false
     },
@@ -29590,6 +29744,12 @@
       "area": "scripts",
       "kind": "supporting",
       "path": "scripts/__init__.py",
+      "protected": false
+    },
+    {
+      "area": "scripts",
+      "kind": "supporting",
+      "path": "scripts/approve_web_research.py",
       "protected": false
     },
     {
@@ -29986,6 +30146,12 @@
       "area": "scripts",
       "kind": "supporting",
       "path": "scripts/train_my_agent.py",
+      "protected": false
+    },
+    {
+      "area": "scripts",
+      "kind": "supporting",
+      "path": "scripts/universal_model_router.py",
       "protected": false
     },
     {
@@ -36687,6 +36853,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_approve_web_research_cli.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_arena_language_routing.py",
       "protected": false
     },
@@ -37264,6 +37436,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_buddy_cross_model_benchmark.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_buddy_custom_personas.py",
       "protected": false
     },
     {
@@ -38433,6 +38611,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_business_autonomy.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_business_manufacturing_productivity_program.py",
       "protected": false
     },
@@ -38752,6 +38936,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_customer_model_builder.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_customization_profile_persona.py",
       "protected": false
     },
     {
@@ -39267,6 +39457,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_enterprise_division_capabilities.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_evidence_emitter.py",
       "protected": false
     },
@@ -39753,6 +39949,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_google_search_adapter.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_governed_agent_contracts.py",
       "protected": false
     },
@@ -39964,6 +40166,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_issue_lifecycle.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_knowledge_and_persona.py",
       "protected": false
     },
     {
@@ -40971,6 +41179,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_research_permissions_security.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_resource_preflight.py",
       "protected": false
     },
@@ -41445,6 +41659,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_universal_model_router.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_universal_reasoning_course.py",
       "protected": false
     },
@@ -41566,6 +41786,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_watchtower_source_ingestion.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_website_nav_personality_studio.py",
       "protected": false
     },
     {
@@ -45286,6 +45512,12 @@
       "area": "website",
       "kind": "public_ui",
       "path": "website/buddy-operating-system.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/buddy-personality-studio.html",
       "protected": false
     },
     {
@@ -49130,6 +49362,7 @@
     "buddy-model-lab.html",
     "buddy-open-core.html",
     "buddy-operating-system.html",
+    "buddy-personality-studio.html",
     "buddy-traits.html",
     "buddy-workspace.html",
     "buddy.html",
@@ -49347,8 +49580,8 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 8131,
-    "pages": 249,
+    "files": 8169,
+    "pages": 250,
     "protected_paths": 4
   }
 }
