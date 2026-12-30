@@ -436,7 +436,10 @@ def build_enterprise_master_frontier_engine(
     registers no network or external-dispatch capability. Any future dispatch
     must be a separately registered capability with its own signed approval.
     """
-    from buddy.orchestrator.master_frontier_engine import MasterFrontierEngine
+    from buddy.orchestrator.master_frontier_engine import (
+        ExecutionBlocked,
+        MasterFrontierEngine,
+    )
 
     if not callable(policy_check):
         raise TypeError("policy_check must be supplied by the authenticated host")
@@ -470,6 +473,14 @@ def build_enterprise_master_frontier_engine(
             "invocation": dict(envelope),
         }
 
+    def resolve_or_block(objective: str, inputs: Mapping[str, Any]) -> Mapping[str, Any]:
+        # An invalid or tampered request is a policy decision, not a runtime
+        # failure, so the signed receipt must record it as BLOCKED with its reason.
+        try:
+            return resolve_capability(objective, inputs)
+        except DivisionRequestError as exc:
+            raise ExecutionBlocked(str(exc)) from exc
+
     def execute_sandbox(capability: Mapping[str, Any], objective: str,
                         inputs: Mapping[str, Any]) -> Mapping[str, Any]:
         envelope = capability.get("invocation")
@@ -502,7 +513,7 @@ def build_enterprise_master_frontier_engine(
         commit_sha=commit_sha,
         principal_id=principal_id,
         policy_check=policy_check,
-        capability_resolver=resolve_capability,
+        capability_resolver=resolve_or_block,
         sandbox_executor=execute_sandbox,
         deterministic_verifier=verify_output,
         ledger=ledger,
