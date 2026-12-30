@@ -7,7 +7,9 @@ from unittest import mock
 from tools import pr_recovery_engine as engine
 
 
-def result(code: int, stdout: str = "", stderr: str = "") -> subprocess.CompletedProcess[str]:
+def result(
+    code: int, stdout: str = "", stderr: str = ""
+) -> subprocess.CompletedProcess[str]:
     return subprocess.CompletedProcess(["gh"], code, stdout, stderr)
 
 
@@ -29,7 +31,9 @@ class GhJsonTests(unittest.TestCase):
         sleep.assert_not_called()
 
     def test_gateway_error_is_retried(self):
-        value, run, sleep = self.call(result(1, stderr="HTTP 502: Bad Gateway"), result(0, "[]"))
+        value, run, sleep = self.call(
+            result(1, stderr="HTTP 502: Bad Gateway"), result(0, "[]")
+        )
         self.assertEqual(value, [])
         self.assertEqual(run.call_count, 2)
         self.assertEqual(sleep.call_count, 1)
@@ -41,7 +45,9 @@ class GhJsonTests(unittest.TestCase):
         self.assertEqual(run.call_count, engine.GH_ATTEMPTS)
 
     def test_rate_limit_fails_immediately_with_its_cause(self):
-        error, run, sleep = self.call(result(1, stderr="API rate limit exceeded for installation"))
+        error, run, sleep = self.call(
+            result(1, stderr="API rate limit exceeded for installation")
+        )
         self.assertIsInstance(error, engine.GitHubCliError)
         self.assertIn("API rate limit exceeded", str(error))
         self.assertEqual(run.call_count, 1)

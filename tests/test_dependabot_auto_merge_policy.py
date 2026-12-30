@@ -1,8 +1,7 @@
 from __future__ import annotations
 
-from pathlib import Path
 import unittest
-
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github" / "workflows" / "dependabot-auto-merge.yml"
@@ -38,7 +37,10 @@ class DependabotManualReviewPolicyTests(unittest.TestCase):
     def test_only_patch_or_security_minor_are_marked_for_expedited_human_review(self):
         self.assertIn("version-update:semver-patch", self.workflow)
         self.assertIn("version-update:semver-minor", self.workflow)
-        self.assertIn("contains(github.event.pull_request.labels.*.name, 'security')", self.workflow)
+        self.assertIn(
+            "contains(github.event.pull_request.labels.*.name, 'security')",
+            self.workflow,
+        )
         self.assertIn("Eligible for expedited human review", self.workflow)
 
     def test_workflow_is_read_only_and_never_enables_or_performs_a_merge(self):
