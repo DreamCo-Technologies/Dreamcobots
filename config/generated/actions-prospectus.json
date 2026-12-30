@@ -12884,6 +12884,7 @@
       "triggers": [
         "manual",
         "push",
+        "pull request",
         "issues"
       ],
       "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/main-ci-watch.yml",
@@ -14763,8 +14764,7 @@
       "what_happens": [
         "Test fail-closed release evidence validator",
         "Install pinned secret scanner and SBOM generator",
-        "Scan current working tree for secrets",
-        "Scan repository history for secrets",
+        "Scan current tree and full history and verify exact reviewed findings",
         "Generate CycloneDX SBOM",
         "Validate generated supply-chain artifacts",
         "Upload release supply-chain evidence"

@@ -1,10 +1,10 @@
-#!/usr/bin/env python3
 """Create a secret-safe triage inventory from a Gitleaks JSON report.
 
 Raw findings are handled in memory only. Outputs contain no secret, match, or
 secret-derived digest. Findings are grouped only by non-secret Gitleaks
 fingerprints (or a fallback based on non-secret location metadata).
 """
+
 from __future__ import annotations
 
 import argparse
@@ -15,11 +15,21 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-
 _REDACTED = {"redacted", "[redacted]", "<redacted>", "********", "**********"}
 _FINDING_FIELDS = (
-    "RuleID", "Description", "StartLine", "EndLine", "File", "Commit",
-    "Link", "Entropy", "Date", "Tags", "Fingerprint",
+    "RuleID",
+    "Description",
+    "StartLine",
+    "EndLine",
+    "StartColumn",
+    "EndColumn",
+    "File",
+    "Commit",
+    "Link",
+    "Entropy",
+    "Date",
+    "Tags",
+    "Fingerprint",
 )
 
 
@@ -44,7 +54,7 @@ def build_triage(
     else:
         findings = report
     if not isinstance(findings, list):
-        raise ValueError(
+        raise TypeError(
             "Gitleaks report must be a JSON array or an object with a findings array"
         )
 
@@ -64,7 +74,7 @@ def build_triage(
 
     for index, item in enumerate(findings):
         if not isinstance(item, dict):
-            raise ValueError(f"Gitleaks finding at index {index} must be an object")
+            raise TypeError(f"Gitleaks finding at index {index} must be an object")
 
         rule = str(item.get("RuleID") or "unknown")
         path = str(item.get("File") or "")
@@ -82,21 +92,25 @@ def build_triage(
         identity_material = (
             fingerprint or f"{rule}:{path}:{commit}:{item.get('StartLine', index)}"
         )
-        identity = "occurrence:" + hashlib.sha256(
-            identity_material.encode("utf-8")
-        ).hexdigest()
+        identity = (
+            "occurrence:"
+            + hashlib.sha256(identity_material.encode("utf-8")).hexdigest()
+        )
 
-        group = by_identity.setdefault(identity, {
-            "identity": "redacted_occurrence_only",
-            "occurrences": 0,
-            "rule_ids": set(),
-            "files": set(),
-            "commits": set(),
-            "first_seen": None,
-            "last_seen": None,
-            "current_file_presence": set(),
-            "path_presence": {},
-        })
+        group = by_identity.setdefault(
+            identity,
+            {
+                "identity": "redacted_occurrence_only",
+                "occurrences": 0,
+                "rule_ids": set(),
+                "files": set(),
+                "commits": set(),
+                "first_seen": None,
+                "last_seen": None,
+                "current_file_presence": set(),
+                "path_presence": {},
+            },
+        )
         group["occurrences"] += 1
         group["rule_ids"].add(rule)
         if path:
@@ -126,23 +140,29 @@ def build_triage(
 
     groups = []
     for identity, group in sorted(by_identity.items(), key=lambda pair: pair[0]):
-        groups.append({
-            "identity": group["identity"],
-            "group_id": identity,
-            "occurrences": group["occurrences"],
-            "rule_ids": sorted(group["rule_ids"]),
-            "files": sorted(group["files"]),
-            "commits": sorted(group["commits"]),
-            "first_seen": group["first_seen"],
-            "last_seen": group["last_seen"],
-            "path_presence": dict(sorted(group["path_presence"].items())),
-            "current_file_presence": (
-                "present" if True in group["current_file_presence"]
-                else "absent" if group["current_file_presence"] == {False}
-                else "unknown"
-            ),
-            "review_status": "manual_review_required",
-        })
+        groups.append(
+            {
+                "identity": group["identity"],
+                "group_id": identity,
+                "occurrences": group["occurrences"],
+                "rule_ids": sorted(group["rule_ids"]),
+                "files": sorted(group["files"]),
+                "commits": sorted(group["commits"]),
+                "first_seen": group["first_seen"],
+                "last_seen": group["last_seen"],
+                "path_presence": dict(sorted(group["path_presence"].items())),
+                "current_file_presence": (
+                    "present"
+                    if True in group["current_file_presence"]
+                    else (
+                        "absent"
+                        if group["current_file_presence"] == {False}
+                        else "unknown"
+                    )
+                ),
+                "review_status": "manual_review_required",
+            }
+        )
 
     triage = {
         "schema": "dreamco.gitleaks.triage.v1",

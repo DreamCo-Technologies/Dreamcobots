@@ -1,6 +1,8 @@
 # Optional source-language parser, schema validation, and CI failure-report dependencies.
-tree-sitter-language-pack>=1.27.4,<2
-tree-sitter>=0.25,<0.27
+# 0.13.0 wheel bundles the grammar binaries (including C++ and CUDA) offline.
+# Later lazy-download packs require a runtime GitHub manifest and parser cache.
+tree-sitter-language-pack==0.13.0
+tree-sitter==0.26.1
 jsonschema>=4.22,<5
 PyYAML>=6.0.2,<7
 pytest>=8,<10

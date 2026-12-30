@@ -27,7 +27,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: Validate Buddy OS Python contracts
-        run: python3 -m unittest tests.test_buddy_os_contracts
+        run: python3 -m unittest tests.test_buddy_os_contracts tests.test_ci_workflow_fanout_policy
       - name: Validate repository test inventory
         run: |
           if [ -f tools/generate_buddy_connection_catalog.py ]; then
@@ -37,9 +37,16 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          if git grep -nE '(sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|BEGIN (RSA|OPENSSH|EC|DSA) PRIVATE KEY)' -- ':!package-lock.json' ':!*.lock'; then
+          # Never print matched credentials or paths that may themselves contain secrets.
+          if git grep -qE '(sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|BEGIN (RSA|OPENSSH|EC|DSA) PRIVATE KEY)' -- ':!package-lock.json' ':!*.lock' 2>/dev/null; then
             echo "Potential secret material detected. Review before merging."
             exit 1
+          else
+            scan_status=$?
+            if [ "$scan_status" -ne 1 ]; then
+              echo "Secret scan failed to complete (exit $scan_status). Review before merging."
+              exit "$scan_status"
+            fi
           fi
       - name: Record changed-file risk signals
         shell: bash

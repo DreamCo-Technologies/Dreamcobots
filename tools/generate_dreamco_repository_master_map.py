@@ -1,39 +1,72 @@
-#!/usr/bin/env python3
 """Generate a conservative repository inventory for Buddy Pages and Actions.
 
 This is an evidence catalog, not a claim that every discovered file is runnable.
 Generated outputs are safe, deterministic summaries and preserve source files.
 """
+
 from __future__ import annotations
 
 import hashlib
 import json
+import os
+import subprocess
 from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "website" / "data" / "repository-master-map.json"
 GENERATED = ROOT / "config" / "generated" / "repository-master-map.json"
-SKIP = {".git", ".pytest_cache", "node_modules", "dist", "__pycache__", ".vercel", ".wrangler", "playwright-report", "test-results", "tmp", "logs"}
+SKIP = {
+    ".git",
+    ".pytest_cache",
+    ".ruff_cache",
+    ".mypy_cache",
+    "node_modules",
+    "dist",
+    "__pycache__",
+    ".vercel",
+    ".wrangler",
+    "playwright-report",
+    "test-results",
+    "tmp",
+    "logs",
+}
 SKIP_FILES = {
     OUT.relative_to(ROOT).as_posix(),
     GENERATED.relative_to(ROOT).as_posix(),
+    "config/generated/change-impact-test-coverage.json",
 }
 
 
 def kind(p: Path) -> str:
     s = p.as_posix()
-    if s.startswith(".github/workflows/"): return "action"
-    if s.startswith("website/"): return "pages_asset"
-    if s.startswith("tests/") or ".test." in p.name or ".spec." in p.name or p.name.startswith("test_"): return "test"
-    if s.startswith("tools/"): return "tool"
-    if s.startswith("bots/") or s.startswith("App_bots/") or s.startswith("original-bots/"): return "bot"
-    if s.startswith("config/"): return "config"
-    if s.startswith("server/"): return "backend"
-    if s.startswith("client/"): return "frontend"
-    if s.startswith("shared/"): return "shared_contract"
-    if s.startswith("dreamco_platform/"): return "platform"
-    if s.startswith("docs/") or p.suffix.lower() == ".md": return "documentation"
+    if s.startswith(".github/workflows/"):
+        return "action"
+    if s.startswith("website/"):
+        return "pages_asset"
+    if (
+        s.startswith("tests/")
+        or ".test." in p.name
+        or ".spec." in p.name
+        or p.name.startswith("test_")
+    ):
+        return "test"
+    if s.startswith("tools/"):
+        return "tool"
+    if s.startswith(("bots/", "App_bots/", "original-bots/")):
+        return "bot"
+    if s.startswith("config/"):
+        return "config"
+    if s.startswith("server/"):
+        return "backend"
+    if s.startswith("client/"):
+        return "frontend"
+    if s.startswith("shared/"):
+        return "shared_contract"
+    if s.startswith("dreamco_platform/"):
+        return "platform"
+    if s.startswith("docs/") or p.suffix.lower() == ".md":
+        return "documentation"
     return "repository_file"
 
 
@@ -55,8 +88,22 @@ def suite(k: str) -> str:
 
 
 def build_payload(root: Path) -> dict:
+    # Honor Git ignore rules without dropping tracked files or new non-ignored
+    # source files from an intentional generation before staging.
+    if (root / ".git").exists():
+        result = subprocess.run(
+            ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
+            cwd=root,
+            check=True,
+            capture_output=True,
+        )
+        paths = {
+            root / os.fsdecode(name) for name in result.stdout.split(b"\0") if name
+        }
+    else:
+        paths = root.rglob("*")  # Standalone source archives and test fixtures.
     rows = []
-    for p in sorted(root.rglob("*")):
+    for p in sorted(paths):
         relative = p.relative_to(root)
         if (
             not p.is_file()
@@ -66,17 +113,27 @@ def build_payload(root: Path) -> dict:
             continue
         rel = relative.as_posix()
         k = kind(relative)
-        rows.append({"path": rel, "kind": k, "suite": suite(k), "bytes": p.stat().st_size})
+        rows.append(
+            {"path": rel, "kind": k, "suite": suite(k), "bytes": p.stat().st_size}
+        )
     counts = Counter(r["kind"] for r in rows)
     workflow_paths = [r["path"] for r in rows if r["kind"] == "action"]
     page_paths = [r["path"] for r in rows if r["kind"] == "pages_asset"]
     test_paths = [r["path"] for r in rows if r["kind"] == "test"]
-    digest = hashlib.sha256("\n".join(f"{r['path']}:{r['bytes']}" for r in rows).encode()).hexdigest()
+    digest = hashlib.sha256(
+        "\n".join(f"{r['path']}:{r['bytes']}" for r in rows).encode()
+    ).hexdigest()
     return {
         "schema": "dreamco.repository-master-map.v1",
         "evidence_only": True,
         "scan_digest": digest,
-        "summary": {"files_scanned": len(rows), **dict(counts), "workflows": len(workflow_paths), "pages_assets": len(page_paths), "test_files": len(test_paths)},
+        "summary": {
+            "files_scanned": len(rows),
+            **dict(counts),
+            "workflows": len(workflow_paths),
+            "pages_assets": len(page_paths),
+            "test_files": len(test_paths),
+        },
         "connections": {
             "actions_to_repository": "workflow files are inventory-visible; execution evidence remains in GitHub Actions",
             "repository_to_pages": "website assets and generated data are publishable through Deploy Buddy Website",
@@ -108,9 +165,16 @@ def main() -> None:
     public_payload = build_public_payload(payload)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     GENERATED.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(public_payload, separators=(",", ":"), sort_keys=True) + "\n", encoding="utf-8")
-    GENERATED.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    print(f"Scanned {payload['summary']['files_scanned']} repository files; generated {OUT.relative_to(ROOT)}")
+    OUT.write_text(
+        json.dumps(public_payload, separators=(",", ":"), sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    GENERATED.write_text(
+        json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    print(
+        f"Scanned {payload['summary']['files_scanned']} repository files; generated {OUT.relative_to(ROOT)}"
+    )
 
 
 if __name__ == "__main__":
