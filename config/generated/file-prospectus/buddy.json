@@ -356,7 +356,7 @@
 ["buddy/learning/model_bench.py",42,"Plan a public-model test.",1,10,0,["study_packs/evaluate/bench_map.json"],1,[],19],
 ["buddy/learning/model_foundry.py",42,"Rights-gated, reproducible CPU language-model training for DreamCo.",1,10,0,[".github/workflows/buddy-model-foundry.yml",".github/workflows/dreamco_auto_ingest_and_mastery.yml"],10,["tests/test_model_foundry.py","tests/test_model_foundry_training_smoke.py"],19],
 ["buddy/learning/model_lab.py",42,"Look up models, record a score only when a test exists, and show what the vision still lacks.",1,10,0,[],0,[],19],
-["buddy/learning/monthly_lists.py",42,"Refresh the shared lists once a month.",1,10,0,[".github/workflows/monthly-lists.yml"],1,[],19],
+["buddy/learning/monthly_lists.py",42,"Refresh the shared lists once a month.",1,10,0,[".github/workflows/monthly-lists.yml","tests/test_monthly_lists.py"],2,["tests/test_monthly_lists.py"],19],
 ["buddy/learning/multi_perspective_policy.json",10,"Make Buddy compare independent perspectives and derive validated working patterns rather than copying one source.",2,10,0,["schemas/data_package_synthesis_asset.schema.json","study_packs/career_pathways/tests/schemas/data_package_synthesis_asset.schema.json"],2,[],19],
 ["buddy/learning/native_capability_score.py",42,"Measure progress toward solving tasks without external model assistance.",1,10,0,["buddy/frontier/plan_status.py","website/data/plan-status.json"],2,[],19],
 ["buddy/learning/native_capability_score_test.py",42,"part of buddy/learning/: Buddy Learning: Buddy's learning system separates evidence collection from mastery claims…",3,10,0,[],0,[],19],

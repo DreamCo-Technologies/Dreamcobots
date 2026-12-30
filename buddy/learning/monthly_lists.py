@@ -8,6 +8,7 @@ from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+MINIMUM_RESOURCES = 600
 SOURCES = {"huggingface", "github", "frontier"}
 PLUGINS = (
     {"kind": "grok", "name": "grok-research", "path": ".github/agents/grok-research.agent.md", "use": "Study a new task from the files already in the repository."},
@@ -69,6 +70,17 @@ def refresh() -> dict:
     }
 
 
+def check_report(report: dict) -> None:
+    """The catalog may grow, but no row may be lost or left without its own version."""
+    if report["resources"] != report["catalog_rows"] or report["resources"] < MINIMUM_RESOURCES:
+        raise RuntimeError(
+            f"Resource list is incomplete: {report['resources']} written, "
+            f"{report['catalog_rows']} cataloged, {MINIMUM_RESOURCES} required."
+        )
+    if report["needs_practice"] < 1:
+        raise RuntimeError("No task needs practice; the practice check is probably not running.")
+
+
 if __name__ == "__main__":
     chosen = pick("my-open-model", "huggingface", False)
     assert chosen["accepted"] is True and chosen["shared"] is False and chosen["called"] is False
@@ -77,7 +89,7 @@ if __name__ == "__main__":
     assert mail["plugin"] == "grok-safety-gate" and mail["trained"] is False
     report = refresh()
     assert report["weights_trained"] is False and report["plugins_called"] is False
-    assert report["resources"] == 600 and report["needs_practice"] >= 1
+    check_report(report)
     out = ROOT / "website/data/monthly-lists.json"
     out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"resources": report["resources"], "practice": report["needs_practice"], "plugins_called": False}))

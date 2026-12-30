@@ -70,7 +70,7 @@
     ".npz": 2,
     ".png": 7,
     ".ps1": 1,
-    ".py": 2236,
+    ".py": 2237,
     ".selfplay": 1,
     ".sh": 10,
     ".sql": 19,
@@ -101,7 +101,7 @@
     "reference_asset": 153,
     "server_source": 52,
     "shared_contract": 45,
-    "test": 1067,
+    "test": 1068,
     "web_asset": 195,
     "web_page": 249,
     "workflow": 334
@@ -2040,7 +2040,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 1647,
+      "bytes": 1738,
       "kind": "workflow",
       "path": ".github/workflows/pgvector-hybrid-retrieval.yml",
       "suite_id": "github"
@@ -12840,7 +12840,7 @@
       "suite_id": "model-routing"
     },
     {
-      "bytes": 4218,
+      "bytes": 4752,
       "kind": "project_file",
       "path": "buddy/learning/monthly_lists.py",
       "suite_id": "repository-contracts"
@@ -14970,7 +14970,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 5433,
+      "bytes": 5709,
       "kind": "documentation",
       "path": "CLAUDE.md",
       "suite_id": "repository-contracts"
@@ -38424,6 +38424,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 1015,
+      "kind": "test",
+      "path": "tests/test_monthly_lists.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 2285,
       "kind": "test",
       "path": "tests/test_multi_domain_advisory_engine.py",
@@ -48884,7 +48890,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "4a1af383b4ff0a972d16b053",
+  "scan_id": "df1911ae2b22a80bba8acc67",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -49516,13 +49522,13 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 10,
-    "files_scanned": 7578,
+    "files_scanned": 7579,
     "literal_api_routes": 307,
     "locally_testable_suites": 25,
     "platform_modules": 32,
     "provider_adapters": 17,
     "shared_route_contracts": 22,
-    "test_files": 1067,
+    "test_files": 1068,
     "test_suites": 27,
     "web_pages": 249,
     "workflows": 334
