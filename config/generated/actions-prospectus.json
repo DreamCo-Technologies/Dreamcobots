@@ -10112,6 +10112,7 @@
       "goal": "repository operations",
       "purpose": "Operate DreamCo PR Sentinel Comment as a bounded DreamCo repository workflow",
       "what_happens": [
+        "Record cancelled upstream review",
         "Check out trusted default-branch publisher",
         "Download report from completed Sentinel run",
         "Upsert one PR review comment"

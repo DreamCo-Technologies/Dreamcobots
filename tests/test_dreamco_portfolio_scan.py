@@ -409,3 +409,188 @@ def test_portfolio_default_inventory_budget_exceeds_previous_central_issue_cap()
     assert result["coverage_status"] == "COMPLETE"
     assert result["open_issue_count"] == 2001
     assert all(max_pages >= 50 for endpoint, max_pages in seen)
+
+
+def test_expanded_issue_budget_isolated_from_other_collections():
+    calls = []
+    rows = [{"number": index, "title": "fixture"} for index in range(1, 2102)]
+    rows[0]["pull_request"] = {}
+
+    def pages(endpoint, max_pages=20, items_key=None):
+        calls.append((endpoint, max_pages))
+        if "/issues?" in endpoint:
+            count = min(len(rows), max_pages * 100)
+            return rows[:count], {
+                "complete": count == len(rows),
+                "items_returned": count,
+            }
+        return [], {"complete": True, "items_returned": 0}
+
+    with (
+        patch("tools.dreamco_portfolio_scan.api_pages", side_effect=pages),
+        patch("tools.dreamco_portfolio_scan.gh_json", return_value=tree_payload()),
+    ):
+        original = scan_repository(meta(), max_pages=20)
+        assert original["coverage_status"] == "INCOMPLETE"
+        assert original["open_issue_count"] == 1999
+        calls.clear()
+        expanded = scan_repository(meta(), max_pages=20, max_issue_pages=50)
+    assert expanded["coverage_status"] == "COMPLETE"
+    assert expanded["open_issue_count"] == 2100
+    assert expanded["coverage"]["open_issues"]["items_returned"] == 2101
+    assert all(
+        budget == (50 if "/issues?" in endpoint else 20) for endpoint, budget in calls
+    )
+    assert any("sort=created&direction=asc" in endpoint for endpoint, _ in calls)
+
+
+def test_issue_cap_and_duplicates_remain_incomplete():
+    def pages(endpoint, max_pages=20, items_key=None):
+        if "/issues?" in endpoint:
+            return [
+                {"number": 1, "title": "first"},
+                {"number": 1, "title": "duplicate"},
+            ], {"complete": True, "items_returned": 2}
+        return [], {"complete": True, "items_returned": 0}
+
+    with (
+        patch("tools.dreamco_portfolio_scan.api_pages", side_effect=pages),
+        patch("tools.dreamco_portfolio_scan.gh_json", return_value=tree_payload()),
+    ):
+        result = scan_repository(meta(), max_issue_pages=50)
+    assert result["coverage_status"] == "INCOMPLETE"
+    assert result["coverage"]["open_issues"]["duplicate_rows"] == 1
+    assert result["open_issue_count"] == 1
+
+    import pytest
+
+    with pytest.raises(ValueError, match="page budget"):
+        scan_repository(meta(), max_issue_pages=51)
+
+
+def test_issue_scan_still_blocks_if_independent_hard_cap_is_reached():
+    def pages(endpoint, max_pages=20, items_key=None):
+        if "/issues?" in endpoint:
+            rows = [{"number": i, "title": "fixture"} for i in range(1, 5001)]
+            return rows, {
+                "complete": False,
+                "items_returned": 5000,
+                "page_limit": max_pages,
+            }
+        return [], {"complete": True, "items_returned": 0}
+
+    with (
+        patch("tools.dreamco_portfolio_scan.api_pages", side_effect=pages),
+        patch("tools.dreamco_portfolio_scan.gh_json", return_value=tree_payload()),
+    ):
+        result = scan_repository(meta(), max_issue_pages=50)
+    assert result["coverage_status"] == "INCOMPLETE"
+    assert result["coverage"]["open_issues"]["page_limit"] == 50
+    assert result["open_issue_count"] == 5000
+
+
+def test_issue_collection_uses_real_cursor_paginator_beyond_page_twenty():
+    from urllib.parse import parse_qs, urlsplit
+
+    requested = []
+    rows = [{"number": i, "title": "fixture"} for i in range(1, 2102)]
+    scope = "repositories/123/issues?state=open&sort=created&direction=asc&per_page=100"
+
+    def issue_page(endpoint):
+        query = parse_qs(urlsplit(endpoint).query)
+        page = int(query.get("after", ["1"])[0])
+        requested.append(page)
+        data = rows[(page - 1) * 100 : page * 100]
+        link = (
+            f'<https://api.github.com/{scope}&after={page + 1}&page={page + 1}>; rel="next"'
+            if page < 22
+            else ""
+        )
+        return data, link
+
+    with (
+        patch("tools.dreamco_portfolio_scan.gh_issue_page", side_effect=issue_page),
+        patch(
+            "tools.dreamco_portfolio_scan.gh_pages",
+            return_value=([], {"complete": True, "items_returned": 0}),
+        ),
+        patch(
+            "tools.dreamco_portfolio_scan.tree_summary",
+            return_value={
+                "tree_complete": True,
+                "tracked_file_count": 1,
+                "missing_basics": [],
+            },
+        ),
+    ):
+        result = scan_repository(
+            {**meta(), "id": 123}, max_pages=20, max_issue_pages=50
+        )
+    assert requested == list(range(1, 23))
+    assert result["coverage_status"] == "COMPLETE"
+    assert result["coverage"]["open_issues"]["pages_read"] == 22
+    assert result["open_issue_count"] == 2101
+
+
+def test_cursor_link_scope_and_repeat_fail_closed():
+    import pytest
+
+    from tools.dreamco_portfolio_scan import issue_link_pages, issue_next_endpoint
+
+    path = "/repositories/123/issues"
+    query = "?state=open&sort=created&direction=asc&per_page=100&after=cursor"
+    link = f'<https://api.github.com{path}{query}>; rel="next"'
+    assert issue_next_endpoint(link, path) == path.lstrip("/") + query
+    for wrong in (
+        link.replace("api.github.com", "other.example"),
+        link.replace("/123/", "/124/"),
+        link.replace("state=open", "state=closed"),
+        link.replace("https://", "http://"),
+    ):
+        with pytest.raises(ValueError, match="scope"):
+            issue_next_endpoint(wrong, path)
+    with (
+        patch(
+            "tools.dreamco_portfolio_scan.gh_issue_page",
+            return_value=([{"number": 1}], link),
+        ),
+        pytest.raises(ValueError, match="did not advance"),
+    ):
+        issue_link_pages(
+            path.lstrip("/") + "?state=open&sort=created&direction=asc", 50
+        )
+
+
+def test_cursor_limit_reports_partial_with_next_link():
+    from tools.dreamco_portfolio_scan import issue_link_pages
+
+    endpoint = "repositories/123/issues?state=open&sort=created&direction=asc"
+    link = f'<https://api.github.com/{endpoint}&per_page=100&after=cursor>; rel="next"'
+    with patch(
+        "tools.dreamco_portfolio_scan.gh_issue_page",
+        return_value=([{"number": 1}], link),
+    ):
+        rows, coverage = issue_link_pages(endpoint, 1)
+    assert len(rows) == 1
+    assert coverage["complete"] is False
+    assert coverage["pages_read"] == 1
+
+
+def test_gh_issue_page_parses_actual_header_shape_and_body():
+    import subprocess
+
+    from tools.dreamco_portfolio_scan import gh_issue_page
+
+    endpoint = (
+        "repositories/123/issues?state=open&sort=created&direction=asc&per_page=100"
+    )
+    link = f'<https://api.github.com/{endpoint}&after=opaque>; rel="next"'
+    response = f'HTTP/2.0 200 OK\nContent-Type: application/json\nLink: {link}\n\n[{{"number":1}}]'
+    with patch(
+        "tools.dreamco_portfolio_scan.subprocess.run",
+        return_value=subprocess.CompletedProcess([], 0, response, ""),
+    ) as run:
+        rows, next_link = gh_issue_page(endpoint)
+    assert run.call_args.args[0] == ["gh", "api", "--include", endpoint]
+    assert rows == [{"number": 1}]
+    assert next_link == link

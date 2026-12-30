@@ -3,7 +3,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from buddy_radar import evidence_report, refresh, review
+from buddy_radar import WATCH, evidence_report, refresh, review
 
 
 def fixture(path):
@@ -57,6 +57,67 @@ class RadarTest(unittest.TestCase):
                 )
             self.assertEqual(current.read_bytes(), before)
             self.assertTrue(json.loads((root / "health.json").read_text())["failures"])
+
+    def test_default_watch_requests_current_mlx_vlm_release_identity(self):
+        import json
+
+        calls = []
+
+        def current_upstream(path):
+            calls.append(path)
+            if "search" in path:
+                return fixture(path)
+            repo = path.split("/repos/", 1)[1].split("/releases?", 1)[0]
+            if repo == "ml-explore/mlx-vlm":
+                raise RuntimeError("GitHub HTTP 404 for retired repository path")
+            return [
+                {
+                    "id": 1,
+                    "draft": False,
+                    "prerelease": False,
+                    "published_at": "2026-12-28",
+                    "html_url": f"https://github.com/{repo}/releases/tag/v1",
+                    "tag_name": "v1",
+                }
+            ]
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            refresh(root, datetime(2027, 1, 1, tzinfo=UTC), current_upstream)
+            canonical = "Neywa-Labs/mlx-vlm"
+            self.assertIn(f"/repos/{canonical}/releases?per_page=20", calls)
+            self.assertNotIn("/repos/ml-explore/mlx-vlm/releases?per_page=20", calls)
+            history = json.loads((root / "releases.json").read_text())
+            self.assertEqual(len(history), len(WATCH))
+            self.assertEqual(history[f"{canonical}/1"]["repo"], canonical)
+            self.assertEqual(
+                history[f"{canonical}/1"]["status"],
+                "candidate only, requires evidence review",
+            )
+            self.assertEqual(
+                json.loads((root / "health.json").read_text())["failures"], []
+            )
+
+    def test_unavailable_release_endpoint_remains_a_failure(self):
+        import json
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            now = datetime(2027, 1, 1, tzinfo=UTC)
+            refresh(root, now, fixture, ["example/test"])
+            saved = (root / "releases.json").read_bytes()
+
+            def missing_release(path):
+                if "search" in path:
+                    return fixture(path)
+                raise RuntimeError("GitHub HTTP 404 for unavailable repository")
+
+            with self.assertRaises(RuntimeError):
+                refresh(root, now, missing_release, ["example/test"])
+            self.assertEqual((root / "releases.json").read_bytes(), saved)
+            health = json.loads((root / "health.json").read_text())
+            self.assertEqual(len(health["failures"]), 1)
+            self.assertIn("HTTP 404", health["failures"][0])
 
     def test_evidence_admission(self):
         import copy

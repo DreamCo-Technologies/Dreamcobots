@@ -13,7 +13,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import PurePosixPath
 from statistics import median
 from typing import Any
-from urllib.parse import quote
+from urllib.parse import parse_qs, quote, urlsplit
 
 from tools.buddy_hourly_reconciliation import (
     classify_issue,
@@ -23,6 +23,7 @@ from tools.buddy_hourly_reconciliation import (
 )
 
 MAX_PAGES = 50
+MAX_ISSUE_PAGE_BUDGET = 50
 DEFAULT_WORKFLOW_DAYS = 30
 CODE_SUFFIXES = {
     ".py",
@@ -73,7 +74,106 @@ SEVERITY_ORDER = {
 }
 
 
+def gh_issue_page(endpoint: str) -> tuple[list[dict[str, Any]], str]:
+    """Read one authenticated issue page and its server-provided next link."""
+    result = subprocess.run(
+        ["gh", "api", "--include", endpoint],
+        text=True,
+        capture_output=True,
+        timeout=45,
+        check=False,
+    )
+    if result.returncode:
+        # Do not include raw CLI responses, which may contain private metadata.
+        raise RuntimeError(f"GitHub issue page request failed ({result.returncode})")
+    header, separator, body = result.stdout.partition("\n\n")
+    if not separator or not re.match(r"HTTP/[^ ]+ 200(?: |$)", header):
+        raise RuntimeError("Missing successful GitHub issue response headers")
+    links = [
+        line.split(":", 1)[1].strip()
+        for line in header.splitlines()
+        if line.lower().startswith("link:")
+    ]
+    payload = json.loads(body)
+    if not isinstance(payload, list) or any(
+        not isinstance(row, dict) for row in payload
+    ):
+        raise ValueError("Malformed GitHub issue page")
+    return payload, ", ".join(links)
+
+
+def issue_next_endpoint(link: str, original_path: str) -> str | None:
+    if not link:
+        return None
+    matches = re.findall(r'<([^>]+)>\s*;\s*rel="([^"]+)"', link)
+    if not matches:
+        raise ValueError("Malformed GitHub pagination Link")
+    next_urls = [url for url, relation in matches if relation == "next"]
+    if not next_urls:
+        return None
+    if len(next_urls) != 1:
+        raise ValueError("Ambiguous GitHub pagination Link")
+    url = urlsplit(next_urls[0])
+    query = parse_qs(url.query, keep_blank_values=True)
+    filters = {
+        "state": ["open"],
+        "sort": ["created"],
+        "direction": ["asc"],
+        "per_page": ["100"],
+    }
+    if (
+        url.scheme != "https"
+        or url.netloc != "api.github.com"
+        or url.fragment
+        or url.path != original_path
+        or any(query.get(key) != value for key, value in filters.items())
+        or set(query) - (set(filters) | {"after", "before", "page"})
+    ):
+        raise ValueError("GitHub pagination Link changed repository or query scope")
+    # Pass only validated API path/query, never an arbitrary external URL.
+    return url.path.lstrip("/") + "?" + url.query
+
+
+def issue_link_pages(endpoint: str, max_pages: int):
+    """Use GitHub's opaque cursor links; never increment page numbers ourselves."""
+    if max_pages < 1:
+        raise ValueError("Issue page budget must be positive")
+    original_path = "/" + endpoint.split("?", 1)[0].lstrip("/")
+    endpoint += "&per_page=100"
+    rows = []
+    seen = {endpoint}
+    for page in range(1, max_pages + 1):
+        items, link = gh_issue_page(endpoint)
+        if len(items) > 100:
+            raise ValueError("GitHub issue page exceeds requested size")
+        rows.extend(items)
+        next_endpoint = issue_next_endpoint(link, original_path)
+        if next_endpoint is None:
+            return rows, {
+                "complete": True,
+                "items_returned": len(rows),
+                "page_size": 100,
+                "page_limit": max_pages,
+                "pages_read": page,
+                "pagination": "server_link",
+            }
+        if not items or next_endpoint in seen:
+            raise ValueError("GitHub issue pagination did not advance")
+        seen.add(next_endpoint)
+        endpoint = next_endpoint
+    return rows, {
+        "complete": False,
+        "items_returned": len(rows),
+        "page_size": 100,
+        "page_limit": max_pages,
+        "pages_read": max_pages,
+        "pagination": "server_link",
+    }
+
+
 def api_pages(endpoint: str, max_pages: int = MAX_PAGES, items_key: str | None = None):
+    if "/issues?" in endpoint and items_key is None:
+        return issue_link_pages(endpoint, max_pages)
     return gh_pages(endpoint, items_key=items_key, max_pages=max_pages)
 
 
@@ -115,11 +215,13 @@ def _central_evidence_summary(repo: str, tracked_paths: list[str]) -> dict[str, 
         try:
             loaded[key] = _read_github_json(repo, path)
         except (
-            RuntimeError,
             OSError,
             ValueError,
             TypeError,
             KeyError,
+            RuntimeError,
+            AttributeError,
+            IndexError,
             subprocess.SubprocessError,
         ):
             missing.append(
@@ -216,6 +318,12 @@ def _central_evidence_summary(repo: str, tracked_paths: list[str]) -> dict[str, 
             for row in models
         )
     )
+    soak_status = (
+        "VERIFIED_BY_PRODUCTION_LEDGER"
+        if sandbox_history_present
+        and production_summary.get("soak_24h_verified") is True
+        else "NOT_VERIFIED"
+    )
     return {
         "source_coverage_complete": not missing,
         "model_registry_population_valid": population_valid,
@@ -282,12 +390,7 @@ def _central_evidence_summary(repo: str, tracked_paths: list[str]) -> dict[str, 
             "history_source": sandbox_history_path,
             "history_file_present": sandbox_history_present,
             "history_source_url": f"https://github.com/{repo}/blob/main/{sandbox_history_path}",
-            "status": (
-                "NOT_VERIFIED"
-                if not sandbox_history_present
-                or production_summary.get("soak_24h_verified") is not True
-                else "VERIFIED_BY_PRODUCTION_LEDGER"
-            ),
+            "status": soak_status,
         },
     }
 
@@ -357,7 +460,14 @@ def scan_repository(
     meta: dict[str, Any],
     max_pages: int = MAX_PAGES,
     workflow_days: int = DEFAULT_WORKFLOW_DAYS,
+    *,
+    max_issue_pages: int | None = None,
 ) -> dict[str, Any]:
+    if max_issue_pages is not None and (
+        type(max_issue_pages) is not int
+        or not 1 <= max_issue_pages <= MAX_ISSUE_PAGE_BUDGET
+    ):
+        raise ValueError("Open-issue page budget must be an integer from 1 to 50")
     repo = str(meta.get("full_name") or "")
     if "/" not in repo:
         raise ValueError("Repository record has no full_name")
@@ -368,9 +478,42 @@ def scan_repository(
     closed_pulls, mc = api_pages(
         f"repos/{repo}/pulls?state=closed&sort=updated&direction=desc", max_pages
     )
-    raw_issues, ic = api_pages(
-        f"repos/{repo}/issues?state=open&sort=updated&direction=desc", max_pages
+    # The REST issues endpoint contains both issues and pull requests. A busy
+    # repository may exceed the general inventory bound even if the filtered
+    # issue count is below it. Keep the independent budget explicit, stop
+    # at the API's last page, and retain the incomplete marker at the cap.
+    issue_budget = max_pages if max_issue_pages is None else max_issue_pages
+    repo_id = meta.get("id")
+    issue_repo = (
+        f"repositories/{repo_id}"
+        if type(repo_id) is int and repo_id > 0
+        else f"repos/{repo}"
     )
+    raw_issues, ic = api_pages(
+        f"{issue_repo}/issues?state=open&sort=created&direction=asc", issue_budget
+    )
+    unique_issues = []
+    seen = set()
+    duplicate_rows = 0
+    invalid_rows = 0
+    for row in raw_issues:
+        number = row.get("number") if isinstance(row, dict) else None
+        if type(number) is not int or number < 1:
+            invalid_rows += 1
+            continue
+        if number in seen:
+            duplicate_rows += 1
+            continue
+        seen.add(number)
+        unique_issues.append(row)
+    if duplicate_rows or invalid_rows:
+        ic = {
+            **ic,
+            "complete": False,
+            "duplicate_rows": duplicate_rows,
+            "invalid_rows": invalid_rows,
+        }
+    raw_issues = unique_issues
     end = datetime.now(UTC).date()
     start = end - timedelta(days=workflow_days)
     date_range = f"{start.isoformat()}..{end.isoformat()}"
@@ -509,6 +652,14 @@ def scan_repository(
             tree["tree_complete"],
         ]
     )
+    working_observation = (
+        "GREEN_WORKFLOW_RUNS_OBSERVED" if success else "NO_GREEN_WORKFLOW_RUN_OBSERVED"
+    )
+    failing_observation = (
+        "FAILED_WORKFLOW_RUNS_OBSERVED"
+        if failed
+        else "NO_FAILURE_OBSERVED_IN_30_DAY_WINDOW"
+    )
     return {
         "repository": repo,
         "visibility": meta.get("visibility", "unknown"),
@@ -534,16 +685,8 @@ def scan_repository(
         "integration_status": "NOT_VERIFIED_BY_INVENTORY",
         "production_status": "NOT_VERIFIED_BY_INVENTORY",
         "status_board": {
-            "working_observation": (
-                "GREEN_WORKFLOW_RUNS_OBSERVED"
-                if success
-                else "NO_GREEN_WORKFLOW_RUN_OBSERVED"
-            ),
-            "failing_observation": (
-                "FAILED_WORKFLOW_RUNS_OBSERVED"
-                if failed
-                else "NO_FAILURE_OBSERVED_IN_30_DAY_WINDOW"
-            ),
+            "working_observation": working_observation,
+            "failing_observation": failing_observation,
             "missing_foundations": tree["missing_basics"],
             "needs_testing": "CURRENT_EXACT_SHA_TEST_RECEIPTS_NOT_FETCHED",
             "sandboxed": "NOT_VERIFIED_BY_INVENTORY",
@@ -558,20 +701,30 @@ def scan_repository(
 
 
 def build_portfolio(
-    org: str, max_pages: int = MAX_PAGES, workflow_days: int = DEFAULT_WORKFLOW_DAYS
+    org: str,
+    max_pages: int = MAX_PAGES,
+    workflow_days: int = DEFAULT_WORKFLOW_DAYS,
+    *,
+    max_issue_pages: int | None = None,
 ) -> dict[str, Any]:
     repos, repo_cov = api_pages(f"orgs/{org}/repos?type=all&sort=updated", max_pages)
     records = []
     inaccessible = []
     for meta in sorted(repos, key=lambda x: str(x.get("full_name", "")).lower()):
         try:
-            records.append(scan_repository(meta, max_pages, workflow_days))
+            records.append(
+                scan_repository(
+                    meta, max_pages, workflow_days, max_issue_pages=max_issue_pages
+                )
+            )
         except (
-            RuntimeError,
             OSError,
             ValueError,
             TypeError,
             KeyError,
+            RuntimeError,
+            AttributeError,
+            IndexError,
             subprocess.SubprocessError,
         ) as exc:
             inaccessible.append(
@@ -757,6 +910,19 @@ def build_portfolio(
                 "sev3",
                 f"missing-{missing_item}",
             )
+    failure_rate = (
+        round(len(failures) / len(completed_with_conclusion), 4)
+        if completed_with_conclusion
+        else None
+    )
+    success_rate = (
+        round(len(success) / len(completed_with_conclusion), 4)
+        if completed_with_conclusion
+        else None
+    )
+    test_presence_rate = round(repos_with_tests / len(records), 4) if records else None
+    median_issues = median(issue_counts_per_repo) if issue_counts_per_repo else None
+    median_prs = median(pr_counts_per_repo) if pr_counts_per_repo else None
     return {
         "schema": "dreamco.buddy.portfolio_scan.v1",
         "generated_at": datetime.now(UTC).isoformat(),
@@ -803,29 +969,15 @@ def build_portfolio(
             "failed_workflow_run_count": len(failures),
             "pending_workflow_run_count": len(pending),
             "successful_workflow_run_count": len(success),
-            "workflow_failure_rate": (
-                round(len(failures) / len(completed_with_conclusion), 4)
-                if completed_with_conclusion
-                else None
-            ),
-            "workflow_success_rate": (
-                round(len(success) / len(completed_with_conclusion), 4)
-                if completed_with_conclusion
-                else None
-            ),
+            "workflow_failure_rate": failure_rate,
+            "workflow_success_rate": success_rate,
             "workflow_rate_denominator": len(completed_with_conclusion),
             "repositories_with_recent_failures": len(fail_repos),
             "repositories_with_test_files": repos_with_tests,
-            "repository_test_file_presence_rate": (
-                round(repos_with_tests / len(records), 4) if records else None
-            ),
+            "repository_test_file_presence_rate": test_presence_rate,
             "repository_test_presence_denominator": len(records),
-            "median_open_issues_per_repository": (
-                median(issue_counts_per_repo) if issue_counts_per_repo else None
-            ),
-            "median_open_prs_per_repository": (
-                median(pr_counts_per_repo) if pr_counts_per_repo else None
-            ),
+            "median_open_issues_per_repository": median_issues,
+            "median_open_prs_per_repository": median_prs,
             "repositories_missing_test_files": sum(
                 "test_files" in x["tree"]["missing_basics"] for x in records
             ),
@@ -1030,6 +1182,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--org", default="DreamCo-Technologies")
     p.add_argument("--max-pages", type=int, default=MAX_PAGES)
     p.add_argument("--workflow-days", type=int, default=DEFAULT_WORKFLOW_DAYS)
+    p.add_argument(
+        "--max-issue-pages",
+        type=int,
+        default=None,
+        help="Independent bounded open-issue page limit (1-50); defaults to --max-pages",
+    )
     p.add_argument("--out-json", default="reports/dreamco-portfolio-scan.json")
     p.add_argument("--out-markdown", default="reports/DREAMCO_PORTFOLIO_HEALTH.md")
     p.add_argument(
@@ -1038,8 +1196,15 @@ def main(argv: list[str] | None = None) -> int:
     a = p.parse_args(argv)
     if a.max_pages < 1 or a.workflow_days < 1:
         p.error("--max-pages and --workflow-days must be positive")
+    if (
+        a.max_issue_pages is not None
+        and not 1 <= a.max_issue_pages <= MAX_ISSUE_PAGE_BUDGET
+    ):
+        p.error("--max-issue-pages must be between 1 and 50")
     try:
-        report = build_portfolio(a.org, a.max_pages, a.workflow_days)
+        report = build_portfolio(
+            a.org, a.max_pages, a.workflow_days, max_issue_pages=a.max_issue_pages
+        )
         outputs = [
             (a.out_json, json.dumps(report, indent=2, sort_keys=True) + "\n"),
             (a.out_markdown, render_markdown(report)),
