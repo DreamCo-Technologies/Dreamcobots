@@ -7,7 +7,7 @@ import json
 import re
 import tempfile
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
@@ -163,7 +163,7 @@ class OpenSourceKnowledgeVault:
             "training_consent": resource.training_consent,
             "raw_source_content_stored": False,
             "source_code_executed": False,
-            "indexed_at_utc": datetime.now(timezone.utc).isoformat(),
+            "indexed_at_utc": datetime.now(UTC).isoformat(),
         }
         record["metadata_sha256"] = hashlib.sha256(
             json.dumps(record, sort_keys=True, separators=(",", ":")).encode()
@@ -194,7 +194,7 @@ class OpenSourceKnowledgeVault:
         self.vault_path.parent.mkdir(parents=True, exist_ok=True)
         payload = {
             "schema": "dreamco.open_source_metadata_vault.v1",
-            "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+            "generated_at_utc": datetime.now(UTC).isoformat(),
             "total_indexed_resources": len(self.entries),
             "resources": self.entries,
         }

@@ -9,7 +9,7 @@ import os
 import re
 import sys
 from dataclasses import asdict
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -116,7 +116,7 @@ def main() -> int:
         "result_count": len(results),
         "raw_web_text_training_eligible": False,
         "wrapper_build_started": False,
-        "retrieved_at_utc": datetime.now(timezone.utc).isoformat(),
+        "retrieved_at_utc": datetime.now(UTC).isoformat(),
     }
     path = args.output_dir / f"{permit.permit_id}.json"
     path.write_text(
