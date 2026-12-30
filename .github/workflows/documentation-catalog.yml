@@ -29,6 +29,40 @@ on:
       - "tests/test_documentation_evidence.py"
       - "tests/test_markdown_knowledge_base*.py"
       - "tests/test_documentation_catalog_workflow.py"
+      - "App_bots/**"
+      - "bots/**"
+      - "original-bots/**"
+      - "config/masterbot-65-registry.json"
+      - "config/generated/masterbot-55-domain-crosswalk.json"
+      - "config/project-feature-coverage.json"
+      - "tools/normalize_legacy_portfolios.py"
+      - "tools/generate_command_center_data.py"
+      - "tools/build_command_center_data_observability.py"
+      - "tests/command-center-docs-vibe.test.mjs"
+      - "tests/model-onboarding-ux.test.mjs"
+      - "website/models.html"
+      - "website/connections.html"
+      - "website/connections.js"
+      - "docs/REPOSITORY_DOCUMENTATION_STATUS_STANDARD.md"
+      - "tests/test_command_center_data.py"
+      - "tests/test_command_center_data_observability.py"
+      - "tests/test_repository_browser.py"
+      - "tools/connect_repository_pages.py"
+      - "buddy/datasets/**"
+      - "artifacts/buddy-training-jobs/**"
+      - "artifacts/buddy-dataset-hub/**"
+      - "command-center/data/**"
+      - "command-center/app.js"
+      - "website/command-center/app.js"
+      - "command-center/styles.css"
+      - "website/data/command-center/**"
+      - "website/repository-*.js"
+      - "website/repository-*.css"
+      - "config/ci/pr-consolidation-batch1.json"
+      - "tools/ci_pr_batch1_route.py"
+      - "tests/test_ci_pr_batch1_consolidation.py"
+      - ".github/workflows/command-center-index.yml"
+
   push:
     branches: [main]
     paths:
@@ -69,7 +103,36 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  route-batch1:
+    name: Route Documentation PR checks
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      docs: ${{ steps.route.outputs.docs }}
+      command: ${{ steps.route.outputs.command }}
+      docs_original: ${{ steps.route.outputs.docs_original }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Validate approved orchestration parity
+        run: |
+          python3 -m pip install --disable-pip-version-check --quiet "PyYAML==6.0.3"
+          python3 -m unittest tests.test_ci_pr_batch1_consolidation -v
+      - name: Select original check scopes from exact PR commits
+        id: route
+        run: python3 tools/ci_pr_batch1_route.py --group documentation
+
   documentation-catalog:
+    needs: route-batch1
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || (needs.route-batch1.result == 'success' && needs.route-batch1.outputs.docs == 'true')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -130,8 +193,11 @@ jobs:
           python3 -m json.tool website/data/command-center/documentation-status.json >/dev/null
 
   refresh-markdown-audit-review-branch:
+    needs: route-batch1
     if: >-
-      ${{ github.event_name == 'pull_request' &&
+      ${{ !cancelled() && needs.route-batch1.result == 'success' &&
+          needs.route-batch1.outputs.docs_original == 'true' &&
+          github.event_name == 'pull_request' &&
           github.event.pull_request.user.login == 'ireanjordan24' &&
           github.event.pull_request.head.repo.full_name == github.repository &&
           github.head_ref == 'fix/markdown-audit-refresh-history-preservation-20261222' }}
@@ -168,3 +234,55 @@ jobs:
           git commit -m "chore(docs): refresh markdown requirements audit snapshot"
           git push origin "HEAD:${BRANCH_NAME}"
           gh workflow run documentation-catalog.yml --ref "${BRANCH_NAME}"
+
+  deterministic-data:
+    needs: route-batch1
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.route-batch1.result == 'success' && needs.route-batch1.outputs.command == 'true' }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Verify generator tests
+        run: |
+          python3 -m unittest tests.test_command_center_data tests.test_command_center_data_observability tests.test_repository_browser tests.test_legacy_portfolios tests.test_branch_health_public_report tests.test_documentation_catalog
+          python3 tools/connect_repository_pages.py --check
+      - name: Regenerate derived command-center data
+        run: python3 tools/generate_command_center_data.py
+      - name: Verify generated data is current
+        run: python3 tools/generate_command_center_data.py --check
+      - name: Generate data observability snapshot
+        run: python3 tools/build_command_center_data_observability.py
+      - name: Verify data observability snapshot is current
+        run: python3 tools/build_command_center_data_observability.py --check
+      - name: Regenerate both Markdown status snapshots
+        run: python3 tools/build_documentation_catalog.py
+      - name: Verify Markdown status catalog is current
+        run: python3 tools/build_documentation_catalog.py --check
+      - name: Verify command-center route, controls, and JavaScript syntax
+        run: |
+          node --check command-center/app.js
+          node --check website/command-center/app.js
+          node --test tests/command-center-page.test.mjs tests/command-center-docs-vibe.test.mjs tests/model-onboarding-ux.test.mjs tests/connection-secret-intake-page.test.mjs
+      - name: Upload generated data observability snapshots
+        uses: actions/upload-artifact@v7
+        with:
+          name: command-center-data-observability-${{ github.run_id }}
+          path: |
+            command-center/data/data-observability.json
+            website/data/command-center/data-observability.json
+            command-center/data/documentation-status.json
+            website/data/command-center/documentation-status.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Verify JSON syntax
+        run: |
+          for file in command-center/data/*.json website/data/command-center/*.json; do
+            python3 -m json.tool "$file" >/dev/null
+          done

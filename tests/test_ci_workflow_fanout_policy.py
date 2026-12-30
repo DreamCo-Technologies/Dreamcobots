@@ -118,7 +118,8 @@ class CIWorkflowFanoutPolicyTests(unittest.TestCase):
         self.assertIn('"command-center/**"', block)
 
     def test_command_center_contract_is_scoped_to_command_center_sources(self):
-        block = trigger_block("command-center-index.yml")
+        block = trigger_block("documentation-catalog.yml")
+        self.assertNotIn("\n  pull_request:", trigger_block("command-center-index.yml"))
         self.assertIn("command-center/data/**", block)
         self.assertIn("tools/generate_command_center_data.py", block)
         self.assertNotIn('"config/**"', block)

@@ -34,6 +34,28 @@ on:
       - "tests/bot-seed-registry.test.ts"
       - "tests/dreamco-search.test.ts"
       - "tests/bot-fleet-catalog.test.ts"
+      - "bots/**"
+      - "buddy/**"
+      - "buddy_os/**"
+      - "tools/generate_buddy_fleet_quality_program.ts"
+      - ".github/workflows/buddy-fleet-health.yml"
+      - "tests/fleet-runtime.test.ts"
+      - "tests/test_buddy_fleet_health_workflow.py"
+      - "foundry/**"
+      - "stages/05_model_foundry/**"
+      - "server/seed-*.ts"
+      - "shared/api-registry.ts"
+      - "shared/buddy-success-contract.ts"
+      - "shared/model-benchmark-targets.ts"
+      - "config/master_bot_registry.json"
+      - "config/buddy-connector-registry.json"
+      - "config/generated/ai_organization_intelligence.json"
+      - "tools/generate_buddy_success_program.ts"
+      - "config/ci/pr-consolidation-batch1.json"
+      - "tools/ci_pr_batch1_route.py"
+      - "tests/test_ci_pr_batch1_consolidation.py"
+      - ".github/workflows/buddy-success-program-refresh.yml"
+
   push:
     branches: [main]
     paths:
@@ -77,7 +99,36 @@ concurrency:
   group: buddy-fleet-execution-map-${{ github.ref }}
   cancel-in-progress: false
 jobs:
+  route-batch1:
+    name: Route Fleet PR checks
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      map: ${{ steps.route.outputs.map }}
+      fleet: ${{ steps.route.outputs.fleet }}
+      success: ${{ steps.route.outputs.success }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Validate approved orchestration parity
+        run: |
+          python3 -m pip install --disable-pip-version-check --quiet "PyYAML==6.0.3"
+          python3 -m unittest tests.test_ci_pr_batch1_consolidation -v
+      - name: Select original check scopes from exact PR commits
+        id: route
+        run: python3 tools/ci_pr_batch1_route.py --group fleet
+
   validate:
+    needs: route-batch1
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || (needs.route-batch1.result == 'success' && needs.route-batch1.outputs.map == 'true')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -273,3 +324,86 @@ jobs:
             Revenue plans are forecasts and candidate workflows, not verified revenue.
             Generated planning does not train model weights or certify production readiness.
             Human review is required before merging.
+
+  fleet:
+    needs: route-batch1
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.route-batch1.result == 'success' && needs.route-batch1.outputs.fleet == 'true' }}
+    permissions:
+      contents: read
+    concurrency:
+      group: buddy-fleet-health-${{ github.ref }}
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - run: npm ci --ignore-scripts
+      - name: Validate fleet health workflow contract
+        run: python3 -m unittest discover -s tests -p 'test_buddy_fleet_health_workflow.py' -v
+      - name: Regenerate deterministic fleet catalog
+        run: npx tsx tools/generate_bot_fleet_catalog.ts
+      - name: Regenerate dependent fleet-quality and calculator contracts
+        run: |
+          npx tsx tools/generate_buddy_fleet_quality_program.ts
+          python3 tools/generate_buddy_bot_calculators.py
+      - name: Validate fleet catalog
+        run: npm run buddy:fleet
+      - name: Validate fleet quality contracts
+        run: npm run buddy:fleet-quality
+      - name: Regenerate deterministic fleet E2E evidence
+        run: node --import tsx tools/run_bot_fleet_e2e.ts
+      - name: Execute bounded fleet E2E checks
+        run: npm run buddy:fleet:e2e
+      - name: Verify routing/runtime contracts
+        run: node --import tsx --test tests/bot-fleet-catalog.test.ts tests/fleet-runtime.test.ts tests/fleet-quality-program.test.ts
+
+  refresh-and-upload:
+    needs: route-batch1
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.route-batch1.result == 'success' && needs.route-batch1.outputs.success == 'true' }}
+    permissions:
+      contents: read
+    concurrency:
+      group: buddy-success-refresh-${{ github.ref }}
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Run governed suite before Buddy Success inventory snapshot
+        run: npm run test:governed
+      - name: Regenerate canonical bot fleet catalog before inventory snapshot
+        run: npx tsx tools/generate_bot_fleet_catalog.ts
+      - name: Generate current Buddy Success artifacts
+        run: npx tsx tools/generate_buddy_success_program.ts
+      - name: Verify generated outputs are committed to the reviewed branch
+        run: |
+          git diff --exit-code -- config/generated/buddy_success_program.json website/data/buddy-success-program.js reports/BUDDY_SUCCESS_PROGRAM.md || {
+            echo "Buddy Success generated outputs are stale. Run 'npx tsx tools/generate_buddy_success_program.ts' and commit the generated files in the PR; CI will not push bot commits into the branch." >&2
+            exit 1
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: buddy-success-generated-artifacts
+          path: |
+            config/generated/buddy_success_program.json
+            website/data/buddy-success-program.js
+            reports/BUDDY_SUCCESS_PROGRAM.md
+          if-no-files-found: error
+          retention-days: 14

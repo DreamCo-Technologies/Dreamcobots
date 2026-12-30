@@ -790,13 +790,25 @@
       "goal": "repository health",
       "purpose": "Keep the repository inspectable and maintainable",
       "what_happens": [
+        "Validate approved orchestration parity",
+        "Select original check scopes from exact PR commits",
         "Install evidence refresh and Pages test dependencies",
         "Live audit of GitHub Actions state",
         "Refresh deterministic repository evidence",
         "Static audit diagnostics",
         "Verify Actions-page contracts",
         "Add reports to summary",
-        "Save complete Actions health evidence"
+        "Save complete Actions health evidence",
+        "Check out repository",
+        "Set up Python",
+        "Set up Node",
+        "Install dependencies",
+        "Run static Actions audit",
+        "Validate Actions health contract",
+        "Validate Actions page contract",
+        "Validate browser JavaScript syntax",
+        "Verify required Actions-page assets",
+        "Write gate summary"
       ],
       "outputs": [
         "GitHub Actions run log",
@@ -804,6 +816,7 @@
       ],
       "benchmark_commands": [
         "npm run test:actions-page",
+        "tools/audit_actions_health.py",
         "tools/audit_actions_live.py"
       ],
       "triggers": [
@@ -817,12 +830,12 @@
       "runtime_status": "unknown_until_run_evidence_loaded",
       "errors": [],
       "warnings": [],
-      "runner_jobs": 1,
+      "runner_jobs": 3,
       "controls": {
         "permissions_declared": true,
         "concurrency_declared": true,
-        "job_timeouts_declared": 1,
-        "runner_jobs": 1,
+        "job_timeouts_declared": 3,
+        "runner_jobs": 3,
         "artifacts_declared": true
       },
       "upgrades": [
@@ -906,8 +919,7 @@
       ],
       "triggers": [
         "manual",
-        "push",
-        "pull request"
+        "push"
       ],
       "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/actions-page-gate.yml",
       "static_status": "static_checks_passed",
@@ -4123,6 +4135,8 @@
       "goal": "evidence data",
       "purpose": "Keep generated registries and dashboards current",
       "what_happens": [
+        "Validate approved orchestration parity",
+        "Select original check scopes from exact PR commits",
         "Install Python test runner",
         "Install locked Node dependencies",
         "Validate production profile completeness",
@@ -4136,14 +4150,29 @@
         "Install locked Node dependencies",
         "Generate canonical manifests and fleet plan",
         "Stage generated artifacts for bounded review validation",
-        "Open or update generated-output review PR"
+        "Open or update generated-output review PR",
+        "Validate fleet health workflow contract",
+        "Regenerate deterministic fleet catalog",
+        "Regenerate dependent fleet-quality and calculator contracts",
+        "Validate fleet catalog",
+        "Validate fleet quality contracts",
+        "Regenerate deterministic fleet E2E evidence",
+        "Execute bounded fleet E2E checks",
+        "Verify routing/runtime contracts",
+        "Run governed suite before Buddy Success inventory snapshot",
+        "Regenerate canonical bot fleet catalog before inventory snapshot",
+        "Generate current Buddy Success artifacts",
+        "Verify generated outputs are committed to the reviewed branch"
       ],
       "outputs": [
         "GitHub Actions run log",
         "declared downloadable or deployment artifact"
       ],
       "benchmark_commands": [
-        "tools/fleet_runtime_audit.py"
+        "npm run buddy:fleet-quality",
+        "npm run test:governed",
+        "tools/fleet_runtime_audit.py",
+        "tools/generate_buddy_fleet_quality_program.ts"
       ],
       "triggers": [
         "manual",
@@ -4156,12 +4185,12 @@
       "runtime_status": "unknown_until_run_evidence_loaded",
       "errors": [],
       "warnings": [],
-      "runner_jobs": 2,
+      "runner_jobs": 5,
       "controls": {
         "permissions_declared": true,
         "concurrency_declared": true,
-        "job_timeouts_declared": 2,
-        "runner_jobs": 2,
+        "job_timeouts_declared": 5,
+        "runner_jobs": 5,
         "artifacts_declared": true
       },
       "upgrades": [
@@ -4169,7 +4198,10 @@
         "Keep external writes behind explicit authorization and bounded policy.",
         "Preserve failures and regressions instead of converting unknown states into passes.",
         "upgrade recommendation: actions/setup-node@v4 -> v7",
-        "upgrade recommendation: actions/setup-node@v4 -> v7"
+        "upgrade recommendation: actions/setup-node@v4 -> v7",
+        "upgrade recommendation: actions/checkout@v4 -> v7",
+        "upgrade recommendation: actions/setup-node@v4 -> v7",
+        "upgrade recommendation: actions/upload-artifact@v4 -> v6"
       ],
       "possible_duplicate": false,
       "duplicate_candidate_group": null,
@@ -4203,7 +4235,6 @@
       "triggers": [
         "manual",
         "push",
-        "pull request",
         "schedule"
       ],
       "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/buddy-fleet-health.yml",
@@ -5960,8 +5991,7 @@
         "npm run test:governed"
       ],
       "triggers": [
-        "manual",
-        "pull request"
+        "manual"
       ],
       "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/buddy-success-program-refresh.yml",
       "static_status": "static_checks_passed",
@@ -6980,8 +7010,7 @@
       ],
       "benchmark_commands": [],
       "triggers": [
-        "manual",
-        "pull request"
+        "manual"
       ],
       "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/command-center-index.yml",
       "static_status": "static_checks_passed",
@@ -8207,6 +8236,8 @@
       "goal": "evidence data",
       "purpose": "Keep generated registries and dashboards current",
       "what_happens": [
+        "Validate approved orchestration parity",
+        "Select original check scopes from exact PR commits",
         "Validate per-source machine-readable requirements and retrieval",
         "Regenerate Markdown knowledge-base catalog and indexes",
         "Upload regenerated Markdown knowledge-base snapshot for review",
@@ -8220,7 +8251,17 @@
         "Verify all tracked Markdown files are catalogued",
         "Validate generated catalog JSON",
         "Regenerate and preserve Markdown audit history",
-        "Commit refreshed review-branch snapshots and dispatch verification"
+        "Commit refreshed review-branch snapshots and dispatch verification",
+        "Verify generator tests",
+        "Regenerate derived command-center data",
+        "Verify generated data is current",
+        "Generate data observability snapshot",
+        "Verify data observability snapshot is current",
+        "Regenerate both Markdown status snapshots",
+        "Verify Markdown status catalog is current",
+        "Verify command-center route, controls, and JavaScript syntax",
+        "Upload generated data observability snapshots",
+        "Verify JSON syntax"
       ],
       "outputs": [
         "GitHub Actions run log",
@@ -8241,12 +8282,12 @@
       "runtime_status": "unknown_until_run_evidence_loaded",
       "errors": [],
       "warnings": [],
-      "runner_jobs": 2,
+      "runner_jobs": 4,
       "controls": {
         "permissions_declared": true,
         "concurrency_declared": true,
-        "job_timeouts_declared": 2,
-        "runner_jobs": 2,
+        "job_timeouts_declared": 4,
+        "runner_jobs": 4,
         "artifacts_declared": true
       },
       "upgrades": [

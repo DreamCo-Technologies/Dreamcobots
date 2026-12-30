@@ -1,4 +1,5 @@
 name: Actions Page Gate
+# Pull-request checks now run in actions-health.yml; manual/push/schedule are unchanged.
 
 on:
   workflow_dispatch:
@@ -18,22 +19,6 @@ on:
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/actions-page-gate.yml"
-  pull_request:
-    paths:
-      - "website/actions.html"
-      - "website/actions.js"
-      - "website/actions.css"
-      - "website/nav.js"
-      - "website/data/actions-*.json"
-      - "website/data/buddy-benchmark-index.js"
-      - "tests/actions-page.test.mjs"
-      - "tests/test_actions_health.py"
-      - "tools/audit_actions_health.py"
-      - "tools/audit_actions_live.py"
-      - "package.json"
-      - "package-lock.json"
-      - ".github/workflows/actions-page-gate.yml"
-
 permissions:
   contents: read
   actions: read
