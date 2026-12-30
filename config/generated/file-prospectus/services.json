@@ -1,15 +1,15 @@
 {"schema":"dreamco.file_prospectus.shard.v1","shard":"services","rows":[
-["services/opportunity_engine/README.md",43,"Opportunity Engine: This package is the deterministic evidence gate for Money OS offer cards.",2,1245,0,[],0,[],24],
-["services/opportunity_engine/__init__.py",42,"Evidence-gated opportunity discovery and verified free-resource evaluation.",1,1245,0,["tests/test_opportunity_bridge.py"],1,["tests/test_opportunity_bridge.py"],24],
-["services/opportunity_engine/bridge.py",42,"JSON stdin/stdout bridge for the Money OS Node service.",1,1245,0,["tests/test_opportunity_bridge.py"],1,["tests/test_opportunity_bridge.py"],24],
-["services/opportunity_engine/free_resource_scout.py",42,"Fail-closed discovery and eligibility gate for free resources and samples.",1,1245,0,["services/opportunity_engine/__init__.py","services/opportunity_engine/bridge.py"],5,["tests/test_free_resource_scout.py"],24],
-["services/opportunity_engine/refresh_free_resources.py",42,"Refresh only manually reviewed free-resource records.",1,1245,0,["services/opportunity_engine/bridge.py"],1,[],24],
-["services/opportunity_engine/role_matcher.py",42,"Deterministic role-archetype matching; never implies a live vacancy.",1,1245,0,["services/opportunity_engine/bridge.py","tests/test_earning_roles.py"],2,["tests/test_earning_roles.py"],24],
-["services/opportunity_engine/schemas/free_resource.schema.json",10,"DreamCo Verified Free Resource",2,1245,0,[],0,[],24],
-["services/opportunity_engine/schemas/opportunity_card.schema.json",10,"DreamCo Opportunity Card",2,1245,0,[],0,[],24],
-["services/opportunity_engine/schemas/travel_package.schema.json",10,"DreamCo Travel Package Proposal",2,1245,0,[],0,[],24],
-["services/opportunity_engine/schemas/travel_quote.schema.json",10,"DreamCo Travel Quote",2,1245,0,[],0,[],24],
-["services/opportunity_engine/scorer.py",42,"Deterministic, fail-closed demand and revenue evidence gates.",1,1245,0,["services/opportunity_engine/__init__.py","services/opportunity_engine/bridge.py"],3,["tests/test_opportunity_engine.py"],24],
-["services/opportunity_engine/scout.py",42,"Read-only opportunity signal ingestion via explicitly supplied adapters.",1,1245,0,["tests/test_opportunity_engine.py"],1,["tests/test_opportunity_engine.py"],24],
-["services/opportunity_engine/travel.py",42,"Travel quote comparison and package economics with fail-closed booking gates.",1,1245,0,["services/opportunity_engine/bridge.py","tests/test_travel_savings.py"],2,["tests/test_travel_savings.py"],24]
+["services/opportunity_engine/README.md",43,"Opportunity Engine: This package is the deterministic evidence gate for Money OS offer cards.",2,1245,0,[],0,[],30],
+["services/opportunity_engine/__init__.py",42,"Evidence-gated opportunity discovery and verified free-resource evaluation.",1,1245,0,["tests/test_opportunity_bridge.py"],1,["tests/test_opportunity_bridge.py"],30],
+["services/opportunity_engine/bridge.py",42,"JSON stdin/stdout bridge for the Money OS Node service.",1,1245,0,["tests/test_opportunity_bridge.py"],1,["tests/test_opportunity_bridge.py"],30],
+["services/opportunity_engine/free_resource_scout.py",42,"Fail-closed discovery and eligibility gate for free resources and samples.",1,1245,0,["services/opportunity_engine/__init__.py","services/opportunity_engine/bridge.py"],5,["tests/test_free_resource_scout.py"],30],
+["services/opportunity_engine/refresh_free_resources.py",42,"Refresh only manually reviewed free-resource records.",1,1245,0,["services/opportunity_engine/bridge.py"],1,[],30],
+["services/opportunity_engine/role_matcher.py",42,"Deterministic role-archetype matching; never implies a live vacancy.",1,1245,0,["services/opportunity_engine/bridge.py","tests/test_earning_roles.py"],2,["tests/test_earning_roles.py"],30],
+["services/opportunity_engine/schemas/free_resource.schema.json",10,"DreamCo Verified Free Resource",2,1245,0,[],0,[],30],
+["services/opportunity_engine/schemas/opportunity_card.schema.json",10,"DreamCo Opportunity Card",2,1245,0,[],0,[],30],
+["services/opportunity_engine/schemas/travel_package.schema.json",10,"DreamCo Travel Package Proposal",2,1245,0,[],0,[],30],
+["services/opportunity_engine/schemas/travel_quote.schema.json",10,"DreamCo Travel Quote",2,1245,0,[],0,[],30],
+["services/opportunity_engine/scorer.py",42,"Deterministic, fail-closed demand and revenue evidence gates.",1,1245,0,["services/opportunity_engine/__init__.py","services/opportunity_engine/bridge.py"],3,["tests/test_opportunity_engine.py"],30],
+["services/opportunity_engine/scout.py",42,"Read-only opportunity signal ingestion via explicitly supplied adapters.",1,1245,0,["tests/test_opportunity_engine.py"],1,["tests/test_opportunity_engine.py"],30],
+["services/opportunity_engine/travel.py",42,"Travel quote comparison and package economics with fail-closed booking gates.",1,1245,0,["services/opportunity_engine/bridge.py","tests/test_travel_savings.py"],2,["tests/test_travel_savings.py"],30]
 ]}
