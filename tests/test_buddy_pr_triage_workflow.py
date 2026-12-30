@@ -36,7 +36,8 @@ def test_triage_workflow_has_bounded_non_recursive_failure_triggers():
 def test_triage_workflow_uses_unique_latest_head_concurrency():
     source = WORKFLOW.read_text(encoding="utf-8")
     assert "github.event.pull_request.number" in source
-    assert "github.event.workflow_run.id" in source
+    assert "github.event.workflow_run.head_sha" in source
+    assert "github.event.workflow_run.conclusion || github.event_name" in source
     assert "github.run_id" in source
     assert "cancel-in-progress: true" in source
 
@@ -44,8 +45,11 @@ def test_triage_workflow_uses_unique_latest_head_concurrency():
 def test_triage_workflow_is_read_only_and_checks_out_trusted_main():
     source = WORKFLOW.read_text(encoding="utf-8")
     for permission in (
-        "contents: read", "pull-requests: read", "checks: read",
-        "statuses: read", "actions: read",
+        "contents: read",
+        "pull-requests: read",
+        "checks: read",
+        "statuses: read",
+        "actions: read",
     ):
         assert permission in source
     assert "contents: write" not in source

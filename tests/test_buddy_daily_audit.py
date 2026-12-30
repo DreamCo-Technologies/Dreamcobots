@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import importlib.util
-from pathlib import Path
+import os
+import subprocess
+import sys
 import unittest
-
+from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = REPO_ROOT / "scripts" / "buddy_daily_audit.py"
@@ -18,6 +20,32 @@ class BuddyDailyAuditPathTests(unittest.TestCase):
         self.assertEqual(MODULE.PACKAGE_ROOT, REPO_ROOT / "media_studio")
         self.assertEqual(MODULE.TEST_ROOT, REPO_ROOT / "media_studio" / "tests")
         self.assertTrue(MODULE.TEST_ROOT.is_dir())
+
+    def test_audit_environment_resolves_media_service_not_root_namespace(self):
+        # The repository also has a top-level namespace named services. Run
+        # the same import in a fresh process, before test collection can
+        # accidentally repair sys.path or cache the wrong package.
+        env = MODULE.media_test_environment()
+        self.assertEqual(
+            env["PYTHONPATH"].split(os.pathsep)[:2],
+            [str(MODULE.PACKAGE_ROOT), str(REPO_ROOT)],
+        )
+        subprocess.run(
+            [
+                sys.executable,
+                "-c",
+                (
+                    "import services; from pathlib import Path; "
+                    "assert services.__doc__; assert Path(services.__file__).resolve() == "
+                    "Path('media_studio/services/__init__.py').resolve()"
+                ),
+            ],
+            cwd=REPO_ROOT,
+            env=env,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
 
 
 if __name__ == "__main__":

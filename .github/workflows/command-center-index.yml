@@ -1,41 +1,7 @@
 name: Command Center Data Contract
+# Pull-request checks now run in documentation-catalog.yml; manual/push/schedule are unchanged.
 
 on:
-  pull_request:
-    paths:
-      - "App_bots/**"
-      - "bots/**"
-      - "original-bots/**"
-      - "config/masterbot-65-registry.json"
-      - "config/generated/masterbot-55-domain-crosswalk.json"
-      - "config/project-feature-coverage.json"
-      - "tools/normalize_legacy_portfolios.py"
-      - "tools/generate_command_center_data.py"
-      - "tools/build_command_center_data_observability.py"
-      - "tools/build_documentation_catalog.py"
-      - "config/documentation-status-overrides.json"
-      - "tests/test_documentation_catalog.py"
-      - "tests/command-center-docs-vibe.test.mjs"
-      - "tests/model-onboarding-ux.test.mjs"
-      - "website/models.html"
-      - "website/connections.html"
-      - "website/connections.js"
-      - "docs/REPOSITORY_DOCUMENTATION_STATUS_STANDARD.md"
-      - "tests/test_command_center_data.py"
-      - "tests/test_command_center_data_observability.py"
-      - "tests/test_repository_browser.py"
-      - "tools/connect_repository_pages.py"
-      - "buddy/datasets/**"
-      - "artifacts/buddy-training-jobs/**"
-      - "artifacts/buddy-dataset-hub/**"
-      - "command-center/data/**"
-      - "command-center/app.js"
-      - "website/command-center/app.js"
-      - "command-center/styles.css"
-      - "website/data/command-center/**"
-      - "website/command-center/app.js"
-      - "website/repository-*.js"
-      - "website/repository-*.css"
   workflow_dispatch:
 
 permissions:

@@ -7950,6 +7950,12 @@
     },
     {
       "basis": "conservative_path_rule",
+      "path": "docs/BUDDY_COMPETITIVE_ENGINEERING_AND_LEGACY_RECOVERY.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
       "path": "docs/BUDDY_COMPLAINT_SELF_HEALING.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
@@ -10824,6 +10830,12 @@
     },
     {
       "basis": "conservative_path_rule",
+      "path": "docs/engineering/GITLEAKS_REVIEW_GATE.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
       "path": "docs/engineering/MARKDOWN_AND_AGENT_INSTRUCTION_STANDARDS.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
@@ -12885,7 +12897,7 @@
       "path": "command-center"
     },
     {
-      "file_count": 770,
+      "file_count": 772,
       "path": "config"
     },
     {
@@ -12917,7 +12929,7 @@
       "path": "docker"
     },
     {
-      "file_count": 653,
+      "file_count": 655,
       "path": "docs"
     },
     {
@@ -12977,7 +12989,7 @@
       "path": "masterbots"
     },
     {
-      "file_count": 75,
+      "file_count": 76,
       "path": "media_studio"
     },
     {
@@ -13081,11 +13093,11 @@
       "path": "team"
     },
     {
-      "file_count": 1025,
+      "file_count": 1032,
       "path": "tests"
     },
     {
-      "file_count": 499,
+      "file_count": 502,
       "path": "tools"
     },
     {
@@ -13105,12 +13117,12 @@
   "scope": "All Git-tracked Markdown files; full repository path inventory remains in repository-browser.json.",
   "summary": {
     "classification_coverage_percent_tenths": 1000,
-    "classified_markdown_count": 2129,
-    "markdown_file_count": 2129,
-    "repository_file_count": 8116,
+    "classified_markdown_count": 2131,
+    "markdown_file_count": 2131,
+    "repository_file_count": 8131,
     "status_counts": {
       "needs_testing": {
-        "count": 2055,
+        "count": 2057,
         "percent_tenths": 965
       },
       "needs_work": {
@@ -13129,5 +13141,5 @@
     "top_level_areas": 76,
     "verified_tested_documents": 0
   },
-  "tree_paths_sha256": "25d77f083b8792eabe294e87f7649368b1b7679dbc9387ee7ff6923496f91d50"
+  "tree_paths_sha256": "b6f3cea1d6d87926c8e81cfdb55be46481f25f4ae8717471dfcba77fb9bee3d9"
 }

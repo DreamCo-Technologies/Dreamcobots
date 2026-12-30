@@ -1,8 +1,7 @@
 from __future__ import annotations
 
-from pathlib import Path
 import unittest
-
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github" / "workflows" / "dependabot-auto-merge.yml"
@@ -24,6 +23,12 @@ class DependabotManualReviewPolicyTests(unittest.TestCase):
             with self.subTest(contract=contract):
                 self.assertIn(contract, self.workflow)
 
+    def test_review_gate_uses_a_trigger_that_can_start(self):
+        # Every pull_request_target run in this repository ends in startup_failure
+        # with zero jobs. This gate only reads, so pull_request is sufficient.
+        self.assertRegex(self.workflow, r"(?m)^  pull_request:$")
+        self.assertNotRegex(self.workflow, r"(?m)^  pull_request_target:")
+
     def test_review_gate_checks_exact_event_head_before_reporting(self):
         self.assertIn("PR_HEAD_SHA", self.workflow)
         self.assertIn("headRefOid", self.workflow)
@@ -32,7 +37,10 @@ class DependabotManualReviewPolicyTests(unittest.TestCase):
     def test_only_patch_or_security_minor_are_marked_for_expedited_human_review(self):
         self.assertIn("version-update:semver-patch", self.workflow)
         self.assertIn("version-update:semver-minor", self.workflow)
-        self.assertIn("contains(github.event.pull_request.labels.*.name, 'security')", self.workflow)
+        self.assertIn(
+            "contains(github.event.pull_request.labels.*.name, 'security')",
+            self.workflow,
+        )
         self.assertIn("Eligible for expedited human review", self.workflow)
 
     def test_workflow_is_read_only_and_never_enables_or_performs_a_merge(self):

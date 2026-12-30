@@ -42,7 +42,7 @@ on:
         type: string
 
 concurrency:
-  group: buddy-pr-read-only-triage-${{ github.event.pull_request.number || github.event.workflow_run.id || github.run_id }}-${{ github.event_name }}
+  group: buddy-pr-read-only-triage-${{ github.event.pull_request.number || github.event.workflow_run.head_sha || github.run_id }}-${{ github.event.workflow_run.conclusion || github.event_name }}
   cancel-in-progress: true
 
 permissions:

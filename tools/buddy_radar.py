@@ -28,7 +28,7 @@ WATCH = (
     "ggml-org/llama.cpp",
     "ml-explore/mlx",
     "ml-explore/mlx-lm",
-    "ml-explore/mlx-vlm",
+    "Neywa-Labs/mlx-vlm",
     "ollama/ollama",
     "microsoft/onnxruntime",
     "ggml-org/whisper.cpp",
