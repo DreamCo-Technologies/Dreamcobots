@@ -4,6 +4,7 @@
 This command is deliberately plan-only. It never downloads data, starts training,
 spends money, writes checkpoints, or treats an architecture blueprint as a model.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -24,27 +25,36 @@ def load_registry(path: Path) -> dict[str, Any]:
     if not isinstance(families, list) or not families:
         raise ValueError("Registry must contain at least one family")
     ids = [item.get("id") for item in families]
-    if any(not isinstance(item, str) or not item for item in ids) or len(ids) != len(set(ids)):
+    if any(not isinstance(item, str) or not item for item in ids) or len(ids) != len(
+        set(ids)
+    ):
         raise ValueError("Family IDs must be non-empty and unique")
     return payload
 
 
-def build_plan(registry: dict[str, Any], family_id: str, model_id: str,
-               hardware: str, target_parameters: int | None) -> dict[str, Any]:
+def build_plan(
+    registry: dict[str, Any],
+    family_id: str,
+    model_id: str,
+    hardware: str,
+    target_parameters: int | None,
+) -> dict[str, Any]:
     matches = [item for item in registry["families"] if item["id"] == family_id]
     if not matches:
         return {
             "status": "blocked",
             "reason": "unknown_family",
             "family": family_id,
-            "next_action": "Add a reviewed family definition, adapter, and required tests before routing."
+            "next_action": "Add a reviewed family definition, adapter, and required tests before routing.",
         }
 
     family = matches[0]
     adapter = family.get("adapter")
     adapter_path = (ROOT / adapter).resolve() if adapter else None
     adapter_exists = bool(adapter_path and adapter_path.is_file())
-    implemented = family.get("adapter_status") == "repository_runner_present" and adapter_exists
+    implemented = (
+        family.get("adapter_status") == "repository_runner_present" and adapter_exists
+    )
 
     return {
         "status": "plan_ready" if implemented else "blocked",
@@ -61,22 +71,24 @@ def build_plan(registry: dict[str, Any], family_id: str, model_id: str,
         "requested_hardware": hardware,
         "adapter": adapter,
         "adapter_exists": adapter_exists,
-        "adapter_status": family["adapter_status"] if adapter_exists else "adapter_required",
+        "adapter_status": (
+            family["adapter_status"] if adapter_exists else "adapter_required"
+        ),
         "training_entrypoint": adapter if implemented else None,
         "required_gates": registry["policy"]["training_requires"],
         "next_action": (
             "Review the recipe, signed dataset manifest, run ticket, budget approval, and holdout plan; "
             "then use the existing Foundry execution workflow."
-            if implemented else
-            "Implement and test this family's adapter before any training can be dispatched."
+            if implemented
+            else "Implement and test this family's adapter before any training can be dispatched."
         ),
         "truth_boundary": {
             "training_started": False,
             "weights_updated": False,
             "checkpoint_created": False,
             "evaluation_passed": False,
-            "certified": False
-        }
+            "certified": False,
+        },
     }
 
 
@@ -85,7 +97,9 @@ def main() -> int:
     parser.add_argument("--registry", type=Path, default=DEFAULT_REGISTRY)
     parser.add_argument("--family", help="Canonical family ID")
     parser.add_argument("--model-id", default="buddy-model-candidate")
-    parser.add_argument("--hardware", choices=("cpu", "gpu", "edge", "auto"), default="auto")
+    parser.add_argument(
+        "--hardware", choices=("cpu", "gpu", "edge", "auto"), default="auto"
+    )
     parser.add_argument("--target-parameters", type=int)
     parser.add_argument("--list-families", action="store_true")
     args = parser.parse_args()
@@ -93,20 +107,34 @@ def main() -> int:
     try:
         registry = load_registry(args.registry)
         if args.list_families:
-            print(json.dumps([
-                {"id": item["id"], "label": item["label"], "adapter_status": item["adapter_status"]}
-                for item in registry["families"]
-            ], indent=2))
+            print(
+                json.dumps(
+                    [
+                        {
+                            "id": item["id"],
+                            "label": item["label"],
+                            "adapter_status": item["adapter_status"],
+                        }
+                        for item in registry["families"]
+                    ],
+                    indent=2,
+                )
+            )
             return 0
         if not args.family:
             parser.error("--family is required unless --list-families is used")
         if args.target_parameters is not None and args.target_parameters < 1:
             parser.error("--target-parameters must be positive")
-        plan = build_plan(registry, args.family, args.model_id, args.hardware, args.target_parameters)
+        plan = build_plan(
+            registry, args.family, args.model_id, args.hardware, args.target_parameters
+        )
         print(json.dumps(plan, indent=2))
         return 0 if plan["status"] == "plan_ready" else 2
     except (OSError, json.JSONDecodeError, ValueError, KeyError) as exc:
-        print(json.dumps({"status": "error", "error": str(exc)}, indent=2), file=sys.stderr)
+        print(
+            json.dumps({"status": "error", "error": str(exc)}, indent=2),
+            file=sys.stderr,
+        )
         return 1
 
 

@@ -5,8 +5,8 @@ import unittest
 from pathlib import Path
 
 from tools.validate_governed_agent_contracts import (
-    ContractRegistryError,
     EXPECTED_CONTRACTS,
+    ContractRegistryError,
     load_registry,
     validate_instance,
     validate_registry,
@@ -71,12 +71,14 @@ class GovernedAgentContractTests(unittest.TestCase):
             registry_path = root / "schemas/governed-agent-contract-registry.json"
             registry_path.write_text(
                 '{"schema":"dreamco.governed_agent_contract_registry.v1",'
-                '"contract_count":' + str(len(EXPECTED_CONTRACTS)) + ',"contracts":['
+                '"contract_count":'
+                + str(len(EXPECTED_CONTRACTS))
+                + ',"contracts":['
                 + ",".join(
                     '{"id":"' + name + '","path":"../escape.json"}'
                     for name in sorted(EXPECTED_CONTRACTS)
                 )
-                + ']}',
+                + "]}",
                 encoding="utf-8",
             )
             with self.assertRaises(ContractRegistryError):

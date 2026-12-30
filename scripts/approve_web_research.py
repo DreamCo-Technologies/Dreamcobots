@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Interactive, fail-closed approval and execution of scoped Buddy web research."""
+
 from __future__ import annotations
+
 import argparse
 import json
 import os
@@ -15,16 +17,26 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from buddy.research.google_search_adapter import GoogleCustomSearchAdapter
 from buddy.research.permissions import mint_research_permit
 
-
 DEFAULT_DOMAINS = (
-    "docs.python.org", "huggingface.co", "github.com", "ai.google.dev",
-    "platform.openai.com", "docs.anthropic.com", "pypi.org",
+    "docs.python.org",
+    "huggingface.co",
+    "github.com",
+    "ai.google.dev",
+    "platform.openai.com",
+    "docs.anthropic.com",
+    "pypi.org",
 )
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Approve a scoped Buddy web-research request.")
-    parser.add_argument("--target", required=True, help="Model, SDK, library, or technology to research.")
+    parser = argparse.ArgumentParser(
+        description="Approve a scoped Buddy web-research request."
+    )
+    parser.add_argument(
+        "--target",
+        required=True,
+        help="Model, SDK, library, or technology to research.",
+    )
     parser.add_argument("--division", default="ai_foundation_models")
     parser.add_argument("--user", default="Owner")
     parser.add_argument("--output-dir", type=Path, default=Path("build/research"))
@@ -34,13 +46,25 @@ def main() -> int:
         parser.error("--target must contain 1 to 160 characters.")
     signing_key = os.environ.get("BUDDY_WEB_RESEARCH_HMAC_KEY", "")
     if len(signing_key) < 32:
-        print("[DENIED] Set BUDDY_WEB_RESEARCH_HMAC_KEY to a secret of at least 32 characters.", file=sys.stderr)
+        print(
+            "[DENIED] Set BUDDY_WEB_RESEARCH_HMAC_KEY to a secret of at least 32 characters.",
+            file=sys.stderr,
+        )
         return 2
-    if not os.environ.get("GOOGLE_SEARCH_API_KEY") or not os.environ.get("GOOGLE_SEARCH_CX"):
-        print("[DENIED] Google Custom Search credentials are not configured.", file=sys.stderr)
+    if not os.environ.get("GOOGLE_SEARCH_API_KEY") or not os.environ.get(
+        "GOOGLE_SEARCH_CX"
+    ):
+        print(
+            "[DENIED] Google Custom Search credentials are not configured.",
+            file=sys.stderr,
+        )
         return 2
 
-    topics = tuple(word.casefold() for word in re.findall(r"[A-Za-z0-9_.+-]+", args.target) if len(word) > 1)
+    topics = tuple(
+        word.casefold()
+        for word in re.findall(r"[A-Za-z0-9_.+-]+", args.target)
+        if len(word) > 1
+    )
     if not topics:
         print("[DENIED] No usable research topic was supplied.", file=sys.stderr)
         return 2
@@ -52,7 +76,9 @@ def main() -> int:
     print("Training: raw web content is NOT eligible for proprietary model training.")
     print("Limits: one query, up to five results, permit expires in 30 minutes.")
     try:
-        answer = input("\nApprove this specific search? Type APPROVE to continue: ").strip()
+        answer = input(
+            "\nApprove this specific search? Type APPROVE to continue: "
+        ).strip()
     except (EOFError, KeyboardInterrupt):
         print("\n[DENIED] No interactive approval received.")
         return 1
@@ -61,15 +87,22 @@ def main() -> int:
         return 1
 
     permit = mint_research_permit(
-        approved_by=args.user, topics=topics, allowed_domains=DEFAULT_DOMAINS,
-        signing_key=signing_key, max_queries=1, valid_minutes=30,
+        approved_by=args.user,
+        topics=topics,
+        allowed_domains=DEFAULT_DOMAINS,
+        signing_key=signing_key,
+        max_queries=1,
+        valid_minutes=30,
     )
     adapter = GoogleCustomSearchAdapter(permit=permit, signing_key=signing_key)
     query = f"{args.target} official documentation model card SDK"
     try:
         results = adapter.search(query, max_results=5)
-    except Exception as exc:
-        print(f"[FAILED] Research did not complete: {type(exc).__name__}: {exc}", file=sys.stderr)
+    except (OSError, RuntimeError, TypeError, ValueError) as exc:
+        print(
+            f"[FAILED] Research did not complete: {type(exc).__name__}: {exc}",
+            file=sys.stderr,
+        )
         return 2
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
@@ -86,7 +119,9 @@ def main() -> int:
         "retrieved_at_utc": datetime.now(timezone.utc).isoformat(),
     }
     path = args.output_dir / f"{permit.permit_id}.json"
-    path.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    path.write_text(
+        json.dumps(receipt, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
     print(f"[RECORDED] {len(results)} result metadata entries saved to {path}")
     print("[NOTE] No code was downloaded or executed and no model wrapper was built.")
     return 0

@@ -1,5 +1,6 @@
-from pathlib import Path
 import unittest
+from pathlib import Path
+
 
 class WebsiteNavPersonalityStudioTests(unittest.TestCase):
     def test_shared_navigation_exposes_personality_and_culture_studio(self):
@@ -10,4 +11,6 @@ class WebsiteNavPersonalityStudioTests(unittest.TestCase):
         page = root / "website" / "buddy-personality-studio.html"
         self.assertTrue(page.is_file())
 
-if __name__ == "__main__": unittest.main()
+
+if __name__ == "__main__":
+    unittest.main()

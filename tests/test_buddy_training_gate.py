@@ -37,12 +37,19 @@ class BuddyTrainingGateTests(unittest.TestCase):
     def test_explicit_zero_cost_authorization_is_required_before_training(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            data, holdout, authorization = self._fixture(root, training_execution_approved=False)
-            with self.assertRaisesRegex(PermissionError, "explicit_training_execution_approval"):
+            data, holdout, authorization = self._fixture(
+                root, training_execution_approved=False
+            )
+            with self.assertRaisesRegex(
+                PermissionError, "explicit_training_execution_approval"
+            ):
                 train(
-                    str(data), str(root / "weights"), steps=1,
+                    str(data),
+                    str(root / "weights"),
+                    steps=1,
                     holdout_data_path=str(holdout),
-                    authorization_path=str(authorization), context=16,
+                    authorization_path=str(authorization),
+                    context=16,
                 )
             self.assertFalse((root / "weights").exists())
 

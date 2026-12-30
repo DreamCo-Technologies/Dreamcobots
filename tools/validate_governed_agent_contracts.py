@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Validate Buddy's canonical governed-agent schema registry."""
+
 from __future__ import annotations
 
 import argparse
@@ -9,7 +10,6 @@ from pathlib import Path
 from typing import Any
 
 from jsonschema import Draft202012Validator, FormatChecker
-
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = "schemas/governed-agent-contract-registry.json"
@@ -42,34 +42,61 @@ def _load_json(path: Path) -> Any:
 
 def load_registry(root: Path = ROOT) -> dict[str, Path]:
     payload = _load_json(root / REGISTRY)
-    if not isinstance(payload, dict) or payload.get("schema") != "dreamco.governed_agent_contract_registry.v1":
+    if (
+        not isinstance(payload, dict)
+        or payload.get("schema") != "dreamco.governed_agent_contract_registry.v1"
+    ):
         raise ContractRegistryError("registry_schema_mismatch")
     contracts = payload.get("contracts")
-    if payload.get("contract_count") != len(EXPECTED_CONTRACTS) or not isinstance(contracts, list) or len(contracts) != len(EXPECTED_CONTRACTS):
+    if (
+        payload.get("contract_count") != len(EXPECTED_CONTRACTS)
+        or not isinstance(contracts, list)
+        or len(contracts) != len(EXPECTED_CONTRACTS)
+    ):
         raise ContractRegistryError("registry_contract_count_mismatch")
     ids = [item.get("id") for item in contracts if isinstance(item, dict)]
-    if len(ids) != len(EXPECTED_CONTRACTS) or len(set(ids)) != len(EXPECTED_CONTRACTS) or set(ids) != EXPECTED_CONTRACTS:
+    if (
+        len(ids) != len(EXPECTED_CONTRACTS)
+        or len(set(ids)) != len(EXPECTED_CONTRACTS)
+        or set(ids) != EXPECTED_CONTRACTS
+    ):
         raise ContractRegistryError("registry_contract_ids_do_not_match_canonical_set")
     result: dict[str, Path] = {}
     seen_paths: set[str] = set()
     seen_schema_ids: set[str] = set()
     for item in contracts:
         contract_id, relative = item["id"], item.get("path")
-        if not isinstance(relative, str) or not relative or relative.startswith("/") or ".." in Path(relative).parts:
+        if (
+            not isinstance(relative, str)
+            or not relative
+            or relative.startswith("/")
+            or ".." in Path(relative).parts
+        ):
             raise ContractRegistryError(f"unsafe_schema_path:{contract_id}")
         if relative in seen_paths:
             raise ContractRegistryError(f"duplicate_schema_path:{relative}")
         seen_paths.add(relative)
         schema_path = (root / relative).resolve()
         if root.resolve() not in schema_path.parents or not schema_path.is_file():
-            raise ContractRegistryError(f"schema_file_missing_or_outside_repo:{relative}")
+            raise ContractRegistryError(
+                f"schema_file_missing_or_outside_repo:{relative}"
+            )
         schema = _load_json(schema_path)
-        if not isinstance(schema, dict) or schema.get("$schema") != "https://json-schema.org/draft/2020-12/schema":
+        if (
+            not isinstance(schema, dict)
+            or schema.get("$schema") != "https://json-schema.org/draft/2020-12/schema"
+        ):
             raise ContractRegistryError(f"schema_draft_mismatch:{relative}")
         schema_id = schema.get("$id")
         if schema_id is not None:
-            if not isinstance(schema_id, str) or not schema_id or schema_id in seen_schema_ids:
-                raise ContractRegistryError(f"invalid_or_duplicate_schema_id:{relative}")
+            if (
+                not isinstance(schema_id, str)
+                or not schema_id
+                or schema_id in seen_schema_ids
+            ):
+                raise ContractRegistryError(
+                    f"invalid_or_duplicate_schema_id:{relative}"
+                )
             seen_schema_ids.add(schema_id)
         try:
             Draft202012Validator.check_schema(schema)
@@ -97,7 +124,9 @@ def validate_instance(contract_id: str, instance: Any, root: Path = ROOT) -> lis
         field_path = ".".join(str(part) for part in error.absolute_path)
         if not field_path and error.validator == "required":
             field_path = error.message
-        formatted.append(f"{field_path}: {error.message}" if field_path else error.message)
+        formatted.append(
+            f"{field_path}: {error.message}" if field_path else error.message
+        )
     return formatted
 
 
@@ -121,10 +150,14 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         if bool(args.contract) != bool(args.instance):
-            raise ContractRegistryError("--contract and --instance must be supplied together")
+            raise ContractRegistryError(
+                "--contract and --instance must be supplied together"
+            )
         if args.contract:
             instance = _load_json(args.instance)
-            errors = validate_instance(args.contract, instance, args.repo_root.resolve())
+            errors = validate_instance(
+                args.contract, instance, args.repo_root.resolve()
+            )
             result = {
                 "contract": args.contract,
                 "instance": str(args.instance),
@@ -136,7 +169,10 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(result, indent=2, sort_keys=True))
         return 0 if result["gate_passed"] else 1
     except ContractRegistryError as exc:
-        print(json.dumps({"gate_passed": False, "error": str(exc)}, indent=2), file=sys.stderr)
+        print(
+            json.dumps({"gate_passed": False, "error": str(exc)}, indent=2),
+            file=sys.stderr,
+        )
         return 2
 
 

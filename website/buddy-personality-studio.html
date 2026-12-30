@@ -43,4 +43,5 @@ document.getElementById("saveCharacter").addEventListener("click",()=>{const p=p
 document.getElementById("loadCharacter").addEventListener("click",()=>{const name=document.getElementById("savedCharacters").value,p=allSaved()[name];if(p){load(p);document.getElementById("result").textContent=JSON.stringify(p,null,2)}});
 document.getElementById("deleteCharacter").addEventListener("click",()=>{const name=document.getElementById("savedCharacters").value;if(!name)return;const saved=allSaved();delete saved[name];localStorage.setItem(storageKey,JSON.stringify(saved));refreshSaved();document.getElementById("result").textContent=name+" deleted from this browser."});
 refreshSaved();updateAvatarPreview();
-</script></body></html>
+</script><script src="repository-actions.js" data-repository-actions="true" defer></script>
+</body></html>

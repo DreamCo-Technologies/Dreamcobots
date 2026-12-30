@@ -12,7 +12,10 @@ class UniversalModelRouterTests(unittest.TestCase):
     def run_cli(self, *args):
         return subprocess.run(
             [sys.executable, str(SCRIPT), *args],
-            cwd=ROOT, capture_output=True, text=True, check=False
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
         )
 
     def test_lists_multiple_families(self):

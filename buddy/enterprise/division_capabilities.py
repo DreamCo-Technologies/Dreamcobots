@@ -5,6 +5,7 @@ does not create a second orchestrator, approval ledger, or external integration
 client. Callers must route prepared invocations through MasterFrontierEngine;
 external actions are not implemented here.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -15,9 +16,10 @@ import re
 import sqlite3
 import tempfile
 import uuid
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Mapping
+from typing import Any
 
 DIVISION_ACTIONS = {
     "marketing_and_advertising": {"create_campaign"},
@@ -154,12 +156,9 @@ class EnterpriseDivisionHandlers:
         else:  # Defensive even though request.validate checks the registry.
             raise DivisionRequestError("unsupported_division_action")
 
-        needs_approval = (
-            key == ("sales", "qualify_and_draft_outreach")
-            or (
-                key == ("marketing_and_advertising", "create_campaign")
-                and result["proposed_budget_usd"] > 0
-            )
+        needs_approval = key == ("sales", "qualify_and_draft_outreach") or (
+            key == ("marketing_and_advertising", "create_campaign")
+            and result["proposed_budget_usd"] > 0
         )
         reason = None
         if key == ("marketing_and_advertising", "create_campaign") and needs_approval:
@@ -174,7 +173,9 @@ class EnterpriseDivisionHandlers:
             result=result,
             requires_approval=needs_approval,
             approval_reason=reason,
-            disclaimer=self.LEGAL_NOTICE if request.division == "legal_information" else None,
+            disclaimer=(
+                self.LEGAL_NOTICE if request.division == "legal_information" else None
+            ),
         )
 
     @staticmethod
@@ -183,17 +184,27 @@ class EnterpriseDivisionHandlers:
         audience = _required_text(p, "target_audience")
         budget = _money(p.get("budget_usd", 0))
         claims = p.get("substantiated_claims", [])
-        if not isinstance(claims, list) or any(not isinstance(x, str) or not x.strip() for x in claims):
+        if not isinstance(claims, list) or any(
+            not isinstance(x, str) or not x.strip() for x in claims
+        ):
             raise DivisionRequestError("substantiated_claims_must_be_text_list")
         return {
             "product": product,
             "target_audience": audience,
             "proposed_budget_usd": budget,
             "ad_variants": [
-                {"channel": "B2B social", "headline": f"Make work simpler with {product}",
-                 "body": f"Explore practical workflows designed for {audience}.", "cta": "Request a demo"},
-                {"channel": "Search", "headline": f"{product} for {audience}",
-                 "body": f"See how {product} can support {audience}.", "cta": "Learn more"},
+                {
+                    "channel": "B2B social",
+                    "headline": f"Make work simpler with {product}",
+                    "body": f"Explore practical workflows designed for {audience}.",
+                    "cta": "Request a demo",
+                },
+                {
+                    "channel": "Search",
+                    "headline": f"{product} for {audience}",
+                    "body": f"See how {product} can support {audience}.",
+                    "cta": "Learn more",
+                },
             ],
             "substantiation_required": True,
             "approved_claims_supplied": claims,
@@ -210,12 +221,18 @@ class EnterpriseDivisionHandlers:
             raise DivisionRequestError("contact_email_invalid")
         score_factors = {
             "pain_point_specificity": 15 if len(pain) >= 16 else 0,
-            "industry_context": 15 if industry.casefold() in {
-                "software", "logistics", "healthcare", "finance", "manufacturing"
-            } else 0,
-            "business_domain_email": 10 if email.rsplit("@", 1)[1].casefold() not in {
-                "gmail.com", "yahoo.com", "outlook.com", "hotmail.com"
-            } else 0,
+            "industry_context": (
+                15
+                if industry.casefold()
+                in {"software", "logistics", "healthcare", "finance", "manufacturing"}
+                else 0
+            ),
+            "business_domain_email": (
+                10
+                if email.rsplit("@", 1)[1].casefold()
+                not in {"gmail.com", "yahoo.com", "outlook.com", "hotmail.com"}
+                else 0
+            ),
         }
         score = 60 + sum(score_factors.values())
         draft = (
@@ -277,8 +294,14 @@ class EnterpriseDivisionHandlers:
             "sop_id": f"SOP-{uuid.uuid4().hex[:12].upper()}",
             "workflow_name": workflow,
             "owner_role": owner,
-            "checklist": [{"step_number": i, "action": step.strip(),
-                           "verification_required": True} for i, step in enumerate(steps, 1)],
+            "checklist": [
+                {
+                    "step_number": i,
+                    "action": step.strip(),
+                    "verification_required": True,
+                }
+                for i, step in enumerate(steps, 1)
+            ],
             "suggested_metrics": ["cycle_time", "error_rate", "sla_adherence"],
             "execution_performed": False,
         }
@@ -287,7 +310,9 @@ class EnterpriseDivisionHandlers:
         if not isinstance(raw, str) or not raw.strip():
             raise DivisionRequestError("relative_output_path_required")
         candidate = Path(raw)
-        if candidate.is_absolute() or any(part in {"..", ""} for part in candidate.parts):
+        if candidate.is_absolute() or any(
+            part in {"..", ""} for part in candidate.parts
+        ):
             raise DivisionRequestError("path_must_be_relative_and_contained")
         lexical = self.data_root / candidate
         current = self.data_root
@@ -304,7 +329,11 @@ class EnterpriseDivisionHandlers:
         path = self._safe_path(p.get("database_path"))
         table = _identifier(p.get("table_name"), "table_name")
         columns = p.get("columns")
-        if not isinstance(columns, Mapping) or not columns or len(columns) > MAX_COLUMNS:
+        if (
+            not isinstance(columns, Mapping)
+            or not columns
+            or len(columns) > MAX_COLUMNS
+        ):
             raise DivisionRequestError("columns_must_be_nonempty_object")
         definitions: list[str] = []
         clean_names: list[str] = []
@@ -331,7 +360,9 @@ class EnterpriseDivisionHandlers:
         try:
             with sqlite3.connect(path) as conn:
                 conn.execute("PRAGMA foreign_keys=ON")
-                conn.execute(f'CREATE TABLE "{table}" (id INTEGER PRIMARY KEY AUTOINCREMENT, {", ".join(definitions)})')
+                conn.execute(
+                    f'CREATE TABLE "{table}" (id INTEGER PRIMARY KEY AUTOINCREMENT, {", ".join(definitions)})'
+                )
                 if rows:
                     names = ", ".join(f'"{name}"' for name in clean_names)
                     marks = ", ".join("?" for _ in clean_names)
@@ -342,8 +373,13 @@ class EnterpriseDivisionHandlers:
         except Exception:
             path.unlink(missing_ok=True)
             raise
-        return {"database_path": str(path.relative_to(self.data_root)), "table_name": table,
-                "columns": clean_names, "seed_rows_inserted": len(rows), "sandbox_local_only": True}
+        return {
+            "database_path": str(path.relative_to(self.data_root)),
+            "table_name": table,
+            "columns": clean_names,
+            "seed_rows_inserted": len(rows),
+            "sandbox_local_only": True,
+        }
 
     def _export_jsonl(self, p: Mapping[str, Any]) -> dict[str, Any]:
         path = self._safe_path(p.get("output_path"))
@@ -355,25 +391,35 @@ class EnterpriseDivisionHandlers:
         path.parent.mkdir(parents=True, exist_ok=True)
         if path.exists():
             raise DivisionRequestError("output_file_already_exists")
-        content = "".join(json.dumps(dict(record), ensure_ascii=False, allow_nan=False) + "\n"
-                          for record in records)
+        content = "".join(
+            json.dumps(dict(record), ensure_ascii=False, allow_nan=False) + "\n"
+            for record in records
+        )
         fd, temp_name = tempfile.mkstemp(prefix=".buddy-", dir=path.parent)
         try:
             with os.fdopen(fd, "w", encoding="utf-8") as stream:
                 stream.write(content)
                 stream.flush()
                 os.fsync(stream.fileno())
-            os.link(temp_name, path)  # Atomic no-overwrite publication on the same filesystem.
+            os.link(
+                temp_name, path
+            )  # Atomic no-overwrite publication on the same filesystem.
         finally:
             Path(temp_name).unlink(missing_ok=True)
-        return {"output_path": str(path.relative_to(self.data_root)), "record_count": len(records),
-                "format": "JSONL", "sandbox_local_only": True}
+        return {
+            "output_path": str(path.relative_to(self.data_root)),
+            "record_count": len(records),
+            "format": "JSONL",
+            "sandbox_local_only": True,
+        }
 
     def _legal(self, p: Mapping[str, Any]) -> dict[str, Any]:
         jurisdiction = _required_text(p, "jurisdiction")
         topic = _required_text(p, "topic")
         questions = p.get("key_questions", [])
-        if not isinstance(questions, list) or any(not isinstance(x, str) or not x.strip() for x in questions):
+        if not isinstance(questions, list) or any(
+            not isinstance(x, str) or not x.strip() for x in questions
+        ):
             raise DivisionRequestError("key_questions_must_be_text_list")
         return {
             "jurisdiction": jurisdiction,
@@ -399,24 +445,41 @@ def prepare_governed_invocation(request: DivisionRequest) -> dict[str, Any]:
     sandbox adapter to dispatch this envelope to EnterpriseDivisionHandlers.
     """
     request.validate()
-    payload = {"schema": "dreamco.enterprise_division_invocation.v1",
-               "division": request.division, "action": request.action,
-               "params": dict(request.params)}
-    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"),
-                           ensure_ascii=False, allow_nan=False).encode("utf-8")
-    return {"objective": f"Prepare {request.division}:{request.action}",
-            "inputs": {"division_invocation": payload,
-                       "division_invocation_sha256": hashlib.sha256(canonical).hexdigest()}}
+    payload = {
+        "schema": "dreamco.enterprise_division_invocation.v1",
+        "division": request.division,
+        "action": request.action,
+        "params": dict(request.params),
+    }
+    canonical = json.dumps(
+        payload,
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=False,
+        allow_nan=False,
+    ).encode("utf-8")
+    return {
+        "objective": f"Prepare {request.division}:{request.action}",
+        "inputs": {
+            "division_invocation": payload,
+            "division_invocation_sha256": hashlib.sha256(canonical).hexdigest(),
+        },
+    }
 
 
-def execute_through_master_frontier(engine: Any, request: DivisionRequest, *,
-                                    approval_record: Mapping[str, Any] | None = None) -> dict[str, Any]:
+def execute_through_master_frontier(
+    engine: Any,
+    request: DivisionRequest,
+    *,
+    approval_record: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
     """Delegate execution and evidence to an existing MasterFrontierEngine instance."""
     if not callable(getattr(engine, "run", None)):
         raise TypeError("engine must be a configured MasterFrontierEngine")
     invocation = prepare_governed_invocation(request)
-    return engine.run(invocation["objective"], invocation["inputs"],
-                      approval_record=approval_record)
+    return engine.run(
+        invocation["objective"], invocation["inputs"], approval_record=approval_record
+    )
 
 
 def build_enterprise_master_frontier_engine(
@@ -444,10 +507,15 @@ def build_enterprise_master_frontier_engine(
     if not callable(policy_check):
         raise TypeError("policy_check must be supplied by the authenticated host")
 
-    def resolve_capability(objective: str, inputs: Mapping[str, Any]) -> Mapping[str, Any]:
+    def resolve_capability(
+        objective: str, inputs: Mapping[str, Any]
+    ) -> Mapping[str, Any]:
         envelope = inputs.get("division_invocation")
         supplied_hash = inputs.get("division_invocation_sha256")
-        if not isinstance(envelope, Mapping) or envelope.get("schema") != "dreamco.enterprise_division_invocation.v1":
+        if (
+            not isinstance(envelope, Mapping)
+            or envelope.get("schema") != "dreamco.enterprise_division_invocation.v1"
+        ):
             raise DivisionRequestError("enterprise_invocation_schema_invalid")
         request = DivisionRequest(
             division=envelope.get("division"),
@@ -455,10 +523,17 @@ def build_enterprise_master_frontier_engine(
             params=envelope.get("params"),
         )
         request.validate()
-        canonical = json.dumps(dict(envelope), sort_keys=True, separators=(",", ":"),
-                               ensure_ascii=False, allow_nan=False).encode("utf-8")
+        canonical = json.dumps(
+            dict(envelope),
+            sort_keys=True,
+            separators=(",", ":"),
+            ensure_ascii=False,
+            allow_nan=False,
+        ).encode("utf-8")
         expected_hash = hashlib.sha256(canonical).hexdigest()
-        if not isinstance(supplied_hash, str) or not __import__("hmac").compare_digest(supplied_hash, expected_hash):
+        if not isinstance(supplied_hash, str) or not __import__("hmac").compare_digest(
+            supplied_hash, expected_hash
+        ):
             raise DivisionRequestError("enterprise_invocation_hash_mismatch")
         expected_objective = f"Prepare {request.division}:{request.action}"
         if objective != expected_objective:
@@ -473,7 +548,9 @@ def build_enterprise_master_frontier_engine(
             "invocation": dict(envelope),
         }
 
-    def resolve_or_block(objective: str, inputs: Mapping[str, Any]) -> Mapping[str, Any]:
+    def resolve_or_block(
+        objective: str, inputs: Mapping[str, Any]
+    ) -> Mapping[str, Any]:
         # An invalid or tampered request is a policy decision, not a runtime
         # failure, so the signed receipt must record it as BLOCKED with its reason.
         try:
@@ -481,31 +558,41 @@ def build_enterprise_master_frontier_engine(
         except DivisionRequestError as exc:
             raise ExecutionBlocked(str(exc)) from exc
 
-    def execute_sandbox(capability: Mapping[str, Any], objective: str,
-                        inputs: Mapping[str, Any]) -> Mapping[str, Any]:
+    def execute_sandbox(
+        capability: Mapping[str, Any], objective: str, inputs: Mapping[str, Any]
+    ) -> Mapping[str, Any]:
         envelope = capability.get("invocation")
         if not isinstance(envelope, Mapping):
             raise DivisionRequestError("enterprise_capability_invocation_missing")
-        request = DivisionRequest(envelope["division"], envelope["action"], envelope["params"])
+        request = DivisionRequest(
+            envelope["division"], envelope["action"], envelope["params"]
+        )
         result = handlers.run(request)
         from dataclasses import asdict
+
         return {"division_result": asdict(result), "dispatch_performed": False}
 
-    def verify_output(capability: Mapping[str, Any], outputs: Mapping[str, Any],
-                      inputs: Mapping[str, Any]) -> Mapping[str, Any]:
+    def verify_output(
+        capability: Mapping[str, Any],
+        outputs: Mapping[str, Any],
+        inputs: Mapping[str, Any],
+    ) -> Mapping[str, Any]:
         result = outputs.get("division_result")
         checks = {
-            "registered_enterprise_capability": capability.get("capability_id") == "dreamco.enterprise_division",
+            "registered_enterprise_capability": capability.get("capability_id")
+            == "dreamco.enterprise_division",
             "network_disabled": capability.get("network_access") == "disabled",
             "result_schema_valid": isinstance(result, Mapping)
-                and result.get("schema") == "dreamco.enterprise_division_result.v1",
+            and result.get("schema") == "dreamco.enterprise_division_result.v1",
             "result_division_matches_invocation": isinstance(result, Mapping)
-                and result.get("division") == inputs.get("division_invocation", {}).get("division"),
+            and result.get("division")
+            == inputs.get("division_invocation", {}).get("division"),
             "result_action_matches_invocation": isinstance(result, Mapping)
-                and result.get("action") == inputs.get("division_invocation", {}).get("action"),
+            and result.get("action")
+            == inputs.get("division_invocation", {}).get("action"),
             "no_external_dispatch": outputs.get("dispatch_performed") is False
-                and isinstance(result, Mapping)
-                and result.get("result", {}).get("dispatch_performed", False) is False,
+            and isinstance(result, Mapping)
+            and result.get("result", {}).get("dispatch_performed", False) is False,
         }
         return {"passed": all(checks.values()), "checks": checks}
 
