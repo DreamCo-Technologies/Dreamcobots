@@ -70,7 +70,7 @@
     ".npz": 2,
     ".png": 7,
     ".ps1": 1,
-    ".py": 2237,
+    ".py": 2238,
     ".selfplay": 1,
     ".sh": 10,
     ".sql": 19,
@@ -102,7 +102,7 @@
     "reference_asset": 153,
     "server_source": 52,
     "shared_contract": 45,
-    "test": 1067,
+    "test": 1068,
     "web_asset": 195,
     "web_page": 249,
     "workflow": 334
@@ -2377,15 +2377,15 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 292,
+      "bytes": 172,
       "kind": "project_file",
-      "path": ".ruff_cache/0.17.8/7638329745193849429",
+      "path": ".ruff_cache/0.17.8/18158160281604463055",
       "suite_id": "repository-contracts"
     },
     {
       "bytes": 164,
       "kind": "project_file",
-      "path": ".ruff_cache/0.17.8/7858847411524849870",
+      "path": ".ruff_cache/0.17.8/4165228350046108851",
       "suite_id": "repository-contracts"
     },
     {
@@ -25585,7 +25585,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 3857,
+      "bytes": 3893,
       "kind": "project_file",
       "path": "Makefile",
       "suite_id": "repository-contracts"
@@ -38677,6 +38677,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 8035,
+      "kind": "test",
+      "path": "tests/test_pr_recovery_inventory.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 2353,
       "kind": "test",
       "path": "tests/test_pr_review_issue_gate_workflow.py",
@@ -42001,7 +42007,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 6285,
+      "bytes": 15302,
       "kind": "generator_or_tool",
       "path": "tools/pr_recovery_engine.py",
       "suite_id": "repository-contracts"
@@ -48915,7 +48921,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "afa507c62115a01d457b6318",
+  "scan_id": "07cb8d01574a649bd9333441",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -49547,13 +49553,13 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 10,
-    "files_scanned": 7583,
+    "files_scanned": 7584,
     "literal_api_routes": 307,
     "locally_testable_suites": 25,
     "platform_modules": 32,
     "provider_adapters": 17,
     "shared_route_contracts": 22,
-    "test_files": 1067,
+    "test_files": 1068,
     "test_suites": 27,
     "web_pages": 249,
     "workflows": 334
