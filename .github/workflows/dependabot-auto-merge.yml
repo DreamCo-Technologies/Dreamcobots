@@ -1,7 +1,8 @@
 name: Dependabot review eligibility (manual merge only)
 
 on:
-  pull_request_target:
+  # pull_request_target runs end in startup_failure here; this gate only needs read access.
+  pull_request:
     branches: [main]
     types: [opened, synchronize, reopened, ready_for_review, labeled]
 

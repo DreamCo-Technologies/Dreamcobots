@@ -5,12 +5,21 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
+import time
 from dataclasses import asdict, dataclass
 from typing import Any
 
 SENSITIVE_PREFIXES = (".github/workflows/", ".github/actions/")
+GH_ATTEMPTS = 3
+TRANSIENT_GH_ERROR = re.compile(r"\bHTTP 50[234]\b")
 SENSITIVE_EXACT = (".github/dependabot.yml", "CODEOWNERS")
+
+
+class GitHubCliError(RuntimeError):
+    """A gh command failed; the message carries the reason gh reported."""
+
 
 @dataclass
 class Candidate:
@@ -38,7 +47,16 @@ def run(args: list[str], check: bool = True) -> subprocess.CompletedProcess[str]
 
 
 def gh_json(args: list[str]) -> Any:
-    return json.loads(run(["gh", *args]).stdout or "null")
+    for attempt in range(1, GH_ATTEMPTS + 1):
+        result = run(["gh", *args], check=False)
+        if result.returncode == 0:
+            return json.loads(result.stdout or "null")
+        reason = (result.stderr or result.stdout or "no error output").strip()[-1000:]
+        # Rate limits and permission errors do not clear within seconds, so only
+        # gateway errors are retried. Every other failure stops the run.
+        if attempt == GH_ATTEMPTS or not TRANSIENT_GH_ERROR.search(reason):
+            raise GitHubCliError(f"gh {' '.join(args[:2])} failed after {attempt} attempt(s): {reason}")
+        time.sleep(5 * attempt)
 
 
 def sensitive(paths: list[str]) -> list[str]:

@@ -24,6 +24,12 @@ class DependabotManualReviewPolicyTests(unittest.TestCase):
             with self.subTest(contract=contract):
                 self.assertIn(contract, self.workflow)
 
+    def test_review_gate_uses_a_trigger_that_can_start(self):
+        # Every pull_request_target run in this repository ends in startup_failure
+        # with zero jobs. This gate only reads, so pull_request is sufficient.
+        self.assertRegex(self.workflow, r"(?m)^  pull_request:$")
+        self.assertNotRegex(self.workflow, r"(?m)^  pull_request_target:")
+
     def test_review_gate_checks_exact_event_head_before_reporting(self):
         self.assertIn("PR_HEAD_SHA", self.workflow)
         self.assertIn("headRefOid", self.workflow)

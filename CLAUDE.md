@@ -47,6 +47,11 @@ Do not investigate these again unless the message changes.
 | certify | Needs live services | Owner: connect the accounts |
 | CPU contract and integrity audit | Truthfully reports untrained models | Nobody should force it green |
 | Seven native scratch trainer tests | Fixed in #21091 | Merge #21091 |
+| Buddy Autonomous PR Healer | The `BUDDY_HEALER_TOKEN` secret is not set, so every run stops at its first step | Owner: add the token, or turn the workflow off |
+| Daily branch health inventory | GitHub can no longer build the diffs of closed pull requests #2999 and #3564, so coverage is truthfully incomplete | Owner: decide whether to record those two as accepted exceptions |
+| 65-division-readiness-audit, Production Readiness Evidence | Truthfully report untrained models and missing live evidence | Nobody should force it green |
+| GameTitan live-overpass | The public OpenStreetMap server refuses or drops the hosted runner; the offline contracts pass | Outside service |
+| Buddy Preventive Engineering | Its secret pattern matched three fake test values, not real keys | Merge #21091 and the startup-and-recovery fix |
 | CodeQL or triage says "API rate limit exceeded" | One pull request starts too many workflows | ChatGPT: Actions job in the packages |
 
 ## Traps

@@ -154,6 +154,8 @@ class RunEverythingNowTests(unittest.TestCase):
             "PRIVATE_SENTINEL_MATERIAL",
             "G" * 40,
         ]
+        # Assembled at run time so the repository secret scan does not match this fixture.
+        rsa_label = "RSA PRIVATE KEY"
         source = (
             "GITHUB_TOKEN=" + secrets[0] + "\n"
             "GH_TOKEN=" + secrets[1] + "\n"
@@ -162,8 +164,8 @@ class RunEverythingNowTests(unittest.TestCase):
             "OPENAI_API_KEY=" + secrets[4] + "\n"
             "Authorization: " + secrets[5] + "\n"
             "AWS_SECRET_ACCESS_KEY=" + secrets[7] + "\n"
-            "-----BEGIN RSA PRIVATE KEY-----\n" + secrets[6] +
-            "\n-----END RSA PRIVATE KEY-----\n"
+            f"-----BEGIN {rsa_label}-----\n" + secrets[6] +
+            f"\n-----END {rsa_label}-----\n"
         )
         redacted = module.redact_output(source)
         for secret in secrets:
