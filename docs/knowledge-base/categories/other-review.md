@@ -8,7 +8,7 @@ Documents whose path and title do not provide enough signal for a confident prim
 ## Documents
 
 - [`BUDDY.md`](../../../BUDDY.md) — `reference-document`; lifecycle intent: `reference`; 3584 bytes
-- [`CLAUDE.md`](../../../CLAUDE.md) — `reference-document`; lifecycle intent: `reference`; 4604 bytes
+- [`CLAUDE.md`](../../../CLAUDE.md) — `reference-document`; lifecycle intent: `reference`; 5709 bytes
 - [`CONSOLIDATION.md`](../../../CONSOLIDATION.md) — `reference-document`; lifecycle intent: `reference`; 2890 bytes
 - [`EASY_UPDATE.md`](../../../EASY_UPDATE.md) — `reference-document`; lifecycle intent: `reference`; 2234 bytes
 - [`REPOSITORY_INVENTORY.md`](../../../REPOSITORY_INVENTORY.md) — `reference-document`; lifecycle intent: `reference`; 5871 bytes

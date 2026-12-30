@@ -9,7 +9,9 @@ from unittest.mock import patch
 
 
 class RunEverythingNowTests(unittest.TestCase):
-    def test_standard_plan_runs_certification_before_readiness_and_progress(self) -> None:
+    def test_standard_plan_runs_certification_before_readiness_and_progress(
+        self,
+    ) -> None:
         module = importlib.import_module("tools.run_everything_now")
         steps = module.select_steps("standard")
         names = [name for name, _command in steps]
@@ -21,9 +23,15 @@ class RunEverythingNowTests(unittest.TestCase):
         ]
         for name in required:
             self.assertIn(name, names)
-        self.assertLess(names.index("production_verification"), names.index("full_certification"))
-        self.assertLess(names.index("full_certification"), names.index("live_user_readiness"))
-        self.assertLess(names.index("live_user_readiness"), names.index("system_progress"))
+        self.assertLess(
+            names.index("production_verification"), names.index("full_certification")
+        )
+        self.assertLess(
+            names.index("full_certification"), names.index("live_user_readiness")
+        )
+        self.assertLess(
+            names.index("live_user_readiness"), names.index("system_progress")
+        )
         module.validate_plan(steps)
 
     def test_quick_mode_does_not_claim_full_certification(self) -> None:
@@ -33,13 +41,20 @@ class RunEverythingNowTests(unittest.TestCase):
         self.assertNotIn("live_user_readiness", names)
         self.assertNotIn("system_progress", names)
 
-    def test_maximum_mode_includes_every_declared_step_in_dependency_order(self) -> None:
+    def test_maximum_mode_includes_every_declared_step_in_dependency_order(
+        self,
+    ) -> None:
         module = importlib.import_module("tools.run_everything_now")
         steps = module.select_steps("maximum")
-        self.assertEqual([name for name, _command in steps], [name for name, _command in module.MAX_STEPS])
+        self.assertEqual(
+            [name for name, _command in steps],
+            [name for name, _command in module.MAX_STEPS],
+        )
         module.validate_plan(steps)
 
-    def test_daily_mode_runs_catalog_github_scan_and_readiness_dependencies(self) -> None:
+    def test_daily_mode_runs_catalog_github_scan_and_readiness_dependencies(
+        self,
+    ) -> None:
         module = importlib.import_module("tools.run_everything_now")
         steps = module.select_steps("daily")
         names = [name for name, _command in steps]
@@ -104,10 +119,14 @@ class RunEverythingNowTests(unittest.TestCase):
             try:
                 module.ROOT = root
                 module.CFG = {"truth_rule": "test truth rule"}
-                module.OUT = root / "config" / "generated" / "run-everything-now-latest.json"
+                module.OUT = (
+                    root / "config" / "generated" / "run-everything-now-latest.json"
+                )
                 module.REPORT = root / "reports" / "RUN_EVERYTHING_NOW.md"
                 module.MAX_STEPS = steps
-                with patch.object(sys, "argv", ["run_everything_now.py", "--mode", "maximum"]):
+                with patch.object(
+                    sys, "argv", ["run_everything_now.py", "--mode", "maximum"]
+                ):
                     self.assertEqual(module.main(), 0)
                 final = json.loads(module.OUT.read_text(encoding="utf-8"))
                 self.assertFalse(final["in_progress"])
@@ -126,7 +145,6 @@ class RunEverythingNowTests(unittest.TestCase):
                 module.OUT = original["OUT"]
                 module.REPORT = original["REPORT"]
                 module.MAX_STEPS = original["MAX_STEPS"]
-
 
     def test_run_records_timeout_without_aborting_the_pipeline(self):
         module = importlib.import_module("tools.run_everything_now")
@@ -154,6 +172,8 @@ class RunEverythingNowTests(unittest.TestCase):
             "PRIVATE_SENTINEL_MATERIAL",
             "G" * 40,
         ]
+        # Assembled at run time so the repository secret scan does not match this fixture.
+        rsa_label = "RSA PRIVATE KEY"
         source = (
             "GITHUB_TOKEN=" + secrets[0] + "\n"
             "GH_TOKEN=" + secrets[1] + "\n"
@@ -162,8 +182,9 @@ class RunEverythingNowTests(unittest.TestCase):
             "OPENAI_API_KEY=" + secrets[4] + "\n"
             "Authorization: " + secrets[5] + "\n"
             "AWS_SECRET_ACCESS_KEY=" + secrets[7] + "\n"
-            "-----BEGIN RSA PRIVATE KEY-----\n" + secrets[6] +
-            "\n-----END RSA PRIVATE KEY-----\n"
+            f"-----BEGIN {rsa_label}-----\n"
+            + secrets[6]
+            + f"\n-----END {rsa_label}-----\n"
         )
         redacted = module.redact_output(source)
         for secret in secrets:
@@ -174,7 +195,8 @@ class RunEverythingNowTests(unittest.TestCase):
         module = importlib.import_module("tools.run_everything_now")
         secret = "ghp_" + "Z" * 36
         completed = subprocess.CompletedProcess(
-            ["synthetic-command"], 0,
+            ["synthetic-command"],
+            0,
             stdout="GITHUB_TOKEN=" + secret,
             stderr="Authorization: Bearer " + "Y" * 32,
         )

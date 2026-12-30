@@ -9,10 +9,13 @@ import os
 import re
 import subprocess
 import sys
+import time
 from dataclasses import asdict, dataclass
 from typing import Any
 
 SENSITIVE_PREFIXES = (".github/workflows/", ".github/actions/")
+GH_ATTEMPTS = 3
+TRANSIENT_GH_ERROR = re.compile(r"\bHTTP 50[234]\b")
 SENSITIVE_EXACT = (".github/dependabot.yml", "CODEOWNERS")
 PR_QUERY = """
 query($owner: String!, $name: String!, $count: Int!, $cursor: String) {
@@ -33,6 +36,10 @@ query($owner: String!, $name: String!, $count: Int!, $cursor: String) {
 
 class InventoryError(RuntimeError):
     """A complete, trustworthy recovery inventory was not obtained."""
+
+
+class GitHubCliError(InventoryError):
+    """A gh command failed; the message carries the class of failure, not raw output."""
 
 
 @dataclass
@@ -63,13 +70,23 @@ def run(args: list[str], check: bool = True) -> subprocess.CompletedProcess[str]
 def gh_json(args: list[str]) -> Any:
     # The GitHub CLI previously swallowed stderr inside CalledProcessError. Report
     # the actionable class, not raw output (which may contain private metadata).
-    try:
-        result = subprocess.run(
-            ["gh", *args], text=True, capture_output=True, check=False, timeout=60
-        )
-    except (OSError, subprocess.TimeoutExpired) as exc:
-        raise InventoryError(f"GitHub CLI unavailable: {type(exc).__name__}") from None
-    if result.returncode:
+    # Only gateway errors are retried: rate limits and permission errors do not
+    # clear within seconds, so every other failure stops the run.
+    for attempt in range(1, GH_ATTEMPTS + 1):
+        try:
+            result = subprocess.run(
+                ["gh", *args], text=True, capture_output=True, check=False, timeout=60
+            )
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            raise GitHubCliError(
+                f"GitHub CLI unavailable: {type(exc).__name__}"
+            ) from None
+        if not result.returncode:
+            break
+        transient = TRANSIENT_GH_ERROR.search(result.stderr)
+        if transient and attempt < GH_ATTEMPTS:
+            time.sleep(5 * attempt)
+            continue
         error = result.stderr.lower()
         if "rate limit" in error or "http 429" in error:
             reason = "GitHub API rate limited"
@@ -81,9 +98,13 @@ def gh_json(args: list[str]) -> Any:
             reason = "GitHub API access forbidden"
         elif "unknown json field" in error or "unknown field" in error:
             reason = "GitHub query field unsupported"
+        elif transient:
+            reason = (
+                f"GitHub gateway error {transient.group(0)} after {attempt} attempts"
+            )
         else:
             reason = f"GitHub CLI exited {result.returncode}"
-        raise InventoryError(reason)
+        raise GitHubCliError(reason)
     try:
         return json.loads(result.stdout)
     except json.JSONDecodeError:
