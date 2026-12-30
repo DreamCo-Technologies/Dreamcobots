@@ -18,7 +18,7 @@ from dreamco_platform.creative import (
     MusicStudioError,
     ReferenceTrack,
 )
-from dreamco_platform.customization import BuddyProfile, CustomMediaIdentity, PersonalityProfile, build_asset_catalog
+from dreamco_platform.customization import BuddyProfile, CulturalContext, CustomMediaIdentity, PersonalityProfile, build_asset_catalog
 from dreamco_platform.finance import Bill, BuddySubscriptionManager, Subscription
 from dreamco_platform.launch import (
     AppReleaseBrief,
@@ -392,6 +392,29 @@ class BuddyPlatformExpansionTests(unittest.TestCase):
         self.assertEqual(len(assets["voices"]), 12)
         self.assertEqual(len(assets["avatars"]), 12)
         self.assertTrue(all(not item["real_person_reference"] for item in assets["voices"] + assets["avatars"]))
+
+    def test_cultural_context_accepts_user_authored_open_vocabulary_worldviews(self):
+        context = CulturalContext(
+            self_described_race_ethnicity=("self-described identity",),
+            cultural_affiliations=("chosen community",),
+            languages=("English", "Spanish"),
+            locale="en-US",
+            religion_or_worldview="A tradition not in the starter taxonomy",
+            religious_practice_preferences=("Ask before scheduling observances",),
+            representation_preferences=("Use my chosen pronunciation",),
+            comparative_religion_interest=True,
+        )
+        result = BuddyProfile("owner-1", "Cultural Buddy", PersonalityProfile({"respect": 1.0}), cultural_context=context).to_public_dict()
+        saved = result["cultural_context"]
+        self.assertEqual(saved["religion_or_worldview"], "A tradition not in the starter taxonomy")
+        self.assertTrue(saved["comparative_religion_interest"])
+        self.assertTrue(saved["avoid_assumptions"])
+        self.assertFalse(saved["identity_inference"])
+        self.assertEqual(saved["languages"], ["English", "Spanish"])
+
+    def test_cultural_context_cannot_disable_no_inference_rule(self):
+        with self.assertRaisesRegex(ValueError, "must not infer"):
+            CulturalContext(avoid_assumptions=False).validate()
 
     def test_custom_buddy_media_stores_references_not_raw_biometrics(self):
         identity = CustomMediaIdentity(

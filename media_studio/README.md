@@ -5,6 +5,7 @@ Local-first PyTorch research foundation for DreamCo's Stage 1 voice/identity, St
 ## Included
 
 - Consent-vault foundation with project-scoped records, single-use invite tokens, revocation, HMAC integrity, and embedding-file integrity checks.
+- Buddy persona bridge that requires authenticated consent-grant allowlists and separate voice/likeness permissions before resolving vault embeddings.
 - Face and speaker encoder, acoustic model, image VAE/DiT, video network, lip-sync network, and mel/F0 music-composer architectures.
 - Rights-aware local dataset preparation for voice, music, and video keyframes.
 - Fail-closed Stage 1 and research-only Stage 2/3 training entry points.

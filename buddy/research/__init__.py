@@ -1,0 +1,1 @@
+"""Permissioned web research adapters."""
