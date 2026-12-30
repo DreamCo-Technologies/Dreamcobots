@@ -22,7 +22,7 @@ class Buddy211AndUniversalAppBenchmarkTests(unittest.TestCase):
         blocked = " ".join(self.nav["never_autonomous"]).lower()
         for phrase in ["final eligibility determination", "false attestation", "signature impersonation", "identity verification", "benefit fraud"]:
             self.assertIn(phrase, blocked)
-        self.assertIn("not an agency", self.nav["truth_rule"].lower())
+        self.assertIn("not a government agency", self.nav["truth_rule"].lower())
 
     def test_211_sources_separate_discovery_from_authoritative_rules(self):
         ids = {row["id"] for row in self.sources["sources"]}

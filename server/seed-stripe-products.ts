@@ -1,4 +1,5 @@
 import { getUncachableStripeClient } from './stripeClient';
+import { runExplicitTestCatalogSeed } from './stripe-catalog-seed-policy';
 
 const EMPIRE_TIERS = [
   {
@@ -62,7 +63,7 @@ const EMPIRE_TIERS = [
   },
 ];
 
-export async function seedStripeProducts() {
+async function seedStripeProducts() {
   console.log("Seeding DreamCo Empire tier products in Stripe...\n");
 
   const stripe = await getUncachableStripeClient();
@@ -102,9 +103,12 @@ export async function seedStripeProducts() {
     }
   }
 
-  console.log("\nDone! Products are available through the live billing API.");
+  console.log("\nDone! Products are available through the Stripe test catalog.");
 }
 
 if (process.argv[1]?.endsWith('seed-stripe-products.ts')) {
-  seedStripeProducts().catch(console.error);
+  runExplicitTestCatalogSeed(process.argv.slice(2), process.env, seedStripeProducts).catch(() => {
+    console.error("Catalog seed refused or failed. Use the explicitly authorized test-mode operator command.");
+    process.exitCode = 1;
+  });
 }

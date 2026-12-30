@@ -8,6 +8,8 @@ You can talk in normal words. Buddy translates.
 
 ## Go next
 
+**[Finish plan: what is done, what is next, and who does it](docs/PROJECT_FINISH_PLAN.md)** · [Find your study path](https://dreamco-technologies.github.io/Dreamcobots/dreamco-institute.html)
+
 1. [Easy words](buddy/easy_github/WORDS.md) — issue, pull request, CI → ticket, change request, robot check
 2. [Say this](buddy/easy_github/SAY_THIS.md) — copy-paste sentences
 3. [Map](buddy/easy_github/MAP.md) — rooms of the house

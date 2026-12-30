@@ -1,0 +1,93 @@
+name: DreamCo PR Quality Gate
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}
+jobs:
+  required-tests:
+    name: DreamCo required tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked Node dependencies
+        run: npm ci
+      - name: Type-check the complete application
+        run: npm run check
+      - name: Run governed Lead Engine, OAuth, and outbound regression tests
+        run: >-
+          node --import tsx --test
+          tests/governed-leads.test.ts
+          tests/lead-engine-storage-contract.test.mjs
+          tests/oauth-login-policy.test.mjs
+          tests/outbound-adapters.test.ts
+          tests/persona-studio.test.ts
+          tests/persona-studio-runtime.test.ts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-reverse-engineer.txt
+      - name: Install test dependencies
+        run: python -m pip install --disable-pip-version-check -r requirements-reverse-engineer.txt
+      - name: Run Opportunity Watchtower offline contracts
+        run: |
+          python -m compileall -q stages/09_watchtower tests/test_opportunity_watchtower.py tests/test_hustle_freebie_watchtower.py tests/test_civic_opportunity_navigator.py tests/test_government_opportunity_matcher.py tests/test_211_coverage_registry.py
+          python -m json.tool config/masterbot-65-registry.json >/dev/null
+          python -m json.tool config/watchtower/opportunity-engine.json >/dev/null
+          python -m json.tool config/watchtower/opportunity-providers.json >/dev/null
+          python -m json.tool config/watchtower/hustle-freebie-policy.json >/dev/null
+          python -m json.tool config/watchtower/civic-opportunity-sources.json >/dev/null
+          python -m json.tool config/watchtower/civic-opportunity-policy.json >/dev/null
+          python -m unittest discover -s tests -p 'test_opportunity_watchtower.py' -v
+          python -m unittest discover -s tests -p 'test_hustle_freebie_watchtower.py' -v
+          python -m unittest discover -s tests -p 'test_civic_opportunity_navigator.py' -v
+          python -m unittest discover -s tests -p 'test_government_opportunity_matcher.py' -v
+          python -m unittest discover -s tests -p 'test_211_coverage_registry.py' -v
+          python -m unittest discover -s tests -p 'test_watchtower_engine.py' -v
+          node --check command-center/app.js
+      - name: Validate MasterBot packages and CommandCore orchestration
+        run: |
+          python tools/validate_masterbot_mission_contracts.py
+          python tools/validate_masterbot_packages.py
+          python -m unittest tests.test_masterbot_mission_contracts tests.test_buddy_masterbot_mission_routing tests.test_masterbot_runtime tests.test_commandcore_masterbot_orchestration
+      - name: Run full test suite and create sanitized report
+        shell: bash
+        run: |
+          mkdir -p reports
+          set +e
+          PYTEST_ADDOPTS="--json-report --json-report-file=reports/pytest-report.json" make test-all 2>&1 | tee "$RUNNER_TEMP/dreamco-test.log"
+          test_status=${PIPESTATUS[0]}
+          repair_status=0
+          if [ -f reports/pytest-report.json ]; then
+            python stages/06_repo_repair/__main__.py --report reports/pytest-report.json --output reports/repo-repair-plan.json --trajectory-dir reports/repo-repair-trajectories || repair_status=$?
+            if [ -f reports/repo-repair-plan.json ]; then
+              echo "## Keyless Stage 06 repair triage" >> "$GITHUB_STEP_SUMMARY"
+              python -c 'import json; d=json.load(open("reports/repo-repair-plan.json")); print("- Status: **" + d["status"] + "**"); print("- Automatic model calls: 0"); print("- Source edits: disabled on pull requests")' >> "$GITHUB_STEP_SUMMARY"
+            fi
+            rm -f reports/pytest-report.json
+          fi
+          python tools/ci_failure_report.py --log "$RUNNER_TEMP/dreamco-test.log" --output reports/ci-failure-report.json --exit-code "$test_status"
+          report_status=$?
+          if [ "$report_status" -ne 0 ]; then exit "$report_status"; fi
+          if [ "$test_status" -eq 0 ] && [ "$repair_status" -ne 0 ]; then exit "$repair_status"; fi
+          exit "$test_status"
+      - name: Upload sanitized CI report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dreamco-pr-ci-report-${{ github.run_id }}
+          path: |
+            reports/ci-failure-report.json
+            reports/repo-repair-plan.json
+          if-no-files-found: ignore
+          retention-days: 14

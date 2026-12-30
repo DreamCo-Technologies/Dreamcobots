@@ -1,34 +1,40 @@
 {
   "artifacts": [
     {
-      "bytes": 9788,
+      "bytes": 10110,
       "name": "benchmarks.json",
       "schema": "dreamco.command_center.benchmarks.v1",
-      "sha256": "5f3af35189b079ba0f97c5044258fda5f563f9baec91c637f5ec43a206a25b10"
+      "sha256": "2802943c83a125b2a4db36b4cb990f486611889dcb944dfd51665009c1f24386"
     },
     {
-      "bytes": 686908,
+      "bytes": 930740,
       "name": "bots.json",
       "schema": "dreamco.command_center.bots.v1",
-      "sha256": "e5d1a68994d48d8a49dd28c62caaa55fc51f7f30888c217419236721dcafab69"
+      "sha256": "4fd33b989b2cbb9850e2fa6f9b8e862b6044c1429a75705ad7fcd6f5f1ee9e30"
     },
     {
-      "bytes": 2500036,
+      "bytes": 2500486,
       "name": "capabilities.json",
       "schema": "dreamco.command_center.capabilities.v1",
-      "sha256": "b7da2f9495be76b7eaec36cea6affa2fbcc0446fac84f628fb5f77208f72f2ad"
+      "sha256": "53924194f294a8ff7651d8401ef317bd03e6843434798988f502c56e893fc793"
     },
     {
-      "bytes": 42220,
+      "bytes": 6131,
+      "name": "data-observability.json",
+      "schema": "dreamco.command_center.data_observability.v1",
+      "sha256": "a1cda689b1ce14c488dd33a00199e065c2039d798ddac18f7cbc38468063c974"
+    },
+    {
+      "bytes": 49579,
       "name": "divisions.json",
       "schema": "dreamco.command_center.divisions.v1",
-      "sha256": "ff5a38568614d08d192e1043ff29cb663354d8fa7567b2df932d350c33355101"
+      "sha256": "b03fad40671a5e62a6c651a38838618574d09542aeaf1a6bfe246a52c9acdc5d"
     },
     {
-      "bytes": 1203572,
+      "bytes": 1283954,
       "name": "legacy-bots.json",
       "schema": "dreamco.command_center.legacy_portfolios.v1",
-      "sha256": "13e6ba9c94aff38ab6bb8dafc5b21c4adabc426a9cd25593246bffde41081401"
+      "sha256": "3833131b1640489e433f25f7954ae728efc60995999e16500283cccf73ab5200"
     },
     {
       "bytes": 6073,
@@ -40,31 +46,31 @@
       "bytes": 848,
       "name": "release-readiness.json",
       "schema": "dreamco.command_center.release_readiness.v1",
-      "sha256": "67e1178f782d651a138afdef066457eabf4a61b6eea88f8bee30f5f72a909c39"
+      "sha256": "8418e71786128c7eeaee2ec0ff906de986c7fb073282eb7034578050237db45e"
     },
     {
-      "bytes": 763772,
+      "bytes": 1230738,
       "name": "repository-browser.json",
       "schema": "dreamco.command_center.repository_browser.v1",
-      "sha256": "6ded8864c35e2859feee84952e2d287d4872c26e67d49240ffcea122fd8f6183"
+      "sha256": "8ca20c0345f8e035704f73707f0221dd1c0ae08babe4df3e2d4d778cba8555c4"
     },
     {
-      "bytes": 62823,
+      "bytes": 93051,
       "name": "repository-inventory.json",
       "schema": "dreamco.command_center.repository_inventory.v2",
-      "sha256": "e990c1fd0b339ece450c3656e57047acd1b3d32218929a686b6abb923cf78228"
+      "sha256": "f9fb1d0d313bdb98cdb8b6563f61232b1efd17e63713905d2f32b71533e74a7f"
     },
     {
-      "bytes": 1139,
+      "bytes": 1141,
       "name": "system-health.json",
       "schema": "dreamco.command_center.system_health.v1",
-      "sha256": "636723d409046eda4e14af495cfb06197b4e6bf9f88541e2e928e2c32d5446c0"
+      "sha256": "0fde4899a8f60b7bfa67f6d3d41c86949b22f7e6a5077a5bca9841cdcb58beb4"
     },
     {
-      "bytes": 39541,
+      "bytes": 126191,
       "name": "workflows.json",
       "schema": "dreamco.command_center.workflows.v1",
-      "sha256": "2a376d739ac04fa8f3b51118e295591121657ca412a13f7560315c0d8fbbf230"
+      "sha256": "581db3f9b4e3a0c9e703ecdd61309b79b27c6a23d1605661b640167806691ed2"
     }
   ],
   "evidence_taxonomy": [
@@ -76,13 +82,13 @@
     "production_verified"
   ],
   "schema": "dreamco.command_center.index.v1",
-  "source_sha256": "e9277284788124f887b2ee1e8bf758cac52b61833aaf9a152bbf91b1779e422e",
+  "source_sha256": "974f4e166fd7bc0a41611c4c44e6fb5e0dda94173443f265c28f7757f8f4c6f2",
   "summary": {
-    "artifacts": 11,
+    "artifacts": 12,
     "benchmark_programs": 13,
-    "bots": 1051,
+    "bots": 1120,
     "capabilities": 6162,
-    "divisions": 45,
-    "workflows": 110
+    "divisions": 56,
+    "workflows": 334
   }
 }

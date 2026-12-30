@@ -48,9 +48,14 @@ def detect_audio_watermark(x: np.ndarray, key: str, threshold: float = 5.0) -> T
 
 
 # ---- image (uint8 HxWxC) ----
-def watermark_image(arr: np.ndarray, key: str, strength: int = 2) -> np.ndarray:
-    seq = _sequence(key, arr.size).reshape(arr.shape)
-    return np.clip(arr.astype(np.int16) + strength * seq.astype(np.int16), 0, 255).astype(np.uint8)
+def watermark_image(arr: np.ndarray, key: str, strength: int = 2, target_z: float = 7.0, max_strength: int = 8) -> np.ndarray:
+    """Mark the image, using a stronger mark only where a noisy image would hide it."""
+    seq = _sequence(key, arr.size).reshape(arr.shape).astype(np.int16)
+    while True:
+        marked = np.clip(arr.astype(np.int16) + strength * seq, 0, 255).astype(np.uint8)
+        if strength >= max_strength or detect_image_watermark(marked, key)[1] >= target_z:
+            return marked
+        strength += 1
 
 
 def detect_image_watermark(arr: np.ndarray, key: str, threshold: float = 5.0) -> Tuple[bool, float]:

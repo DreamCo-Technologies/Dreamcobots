@@ -4,8 +4,15 @@
   const KEY = "buddy.goals.v1";
   const $ = (id) => document.getElementById(id);
 
+  const escape = (value) => String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+  function validSaved(row) {
+    return row && typeof row === "object" &&
+      ["goal", "occupation", "soc"].every((key) => typeof row[key] === "string") &&
+      Array.isArray(row.middlemenCut) && row.middlemenCut.every((item) => typeof item === "string");
+  }
+
   function load() {
-    try { const rows = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(rows) ? rows : []; }
+    try { const rows = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(rows) ? rows.filter(validSaved).slice(0, 40) : []; }
     catch { return []; }
   }
   function save(rows) { localStorage.setItem(KEY, JSON.stringify(rows.slice(0, 40))); }
@@ -47,7 +54,7 @@
   function renderSaved() {
     const rows = load();
     $("goal-saved").innerHTML = rows.map((r) =>
-      `<article class="desk-card"><strong>${r.goal}</strong><p>${r.occupation} · ${r.soc}</p><p>Cut: ${r.middlemenCut.join(", ")}</p></article>`
+      `<article class="desk-card"><strong>${escape(r.goal)}</strong><p>${escape(r.occupation)} · ${escape(r.soc)}</p><p>Cut: ${escape(r.middlemenCut.join(", "))}</p></article>`
     ).join("") || "<p class=\"desk-note\">No saved goals on this device.</p>";
     $("stat-occ").textContent = String(C.occupations.length);
     $("stat-saved").textContent = String(rows.length);
@@ -55,10 +62,10 @@
 
   function show(p) {
     $("goal-out").innerHTML =
-      `<article class="desk-card"><strong>${p.occupation}</strong><p>${p.soc} · ${p.division} · zone ${p.zone}</p>
-       <p>${p.dream}</p><p><strong>Cut:</strong> ${p.middlemenCut.join(", ")}</p>
-       <p>Hub query: ${p.hubQuery}</p><p>${p.autonomy}</p></article>` +
-      p.steps.map((s) => `<div class="desk-step"><strong>${s.title}</strong><p>${s.detail}</p></div>`).join("");
+      `<article class="desk-card"><strong>${escape(p.occupation)}</strong><p>${escape(p.soc)} · ${escape(p.division)} · zone ${escape(p.zone)}</p>
+       <p>${escape(p.dream)}</p><p><strong>Cut:</strong> ${escape(p.middlemenCut.join(", "))}</p>
+       <p>Hub query: ${escape(p.hubQuery)}</p><p>${escape(p.autonomy)}</p></article>` +
+      p.steps.map((s) => `<div class="desk-step"><strong>${escape(s.title)}</strong><p>${escape(s.detail)}</p></div>`).join("");
   }
 
   $("goal-go").addEventListener("click", () => {
@@ -71,7 +78,7 @@
     rows.unshift(p);
     save(rows);
     $("goal-alts").innerHTML = hits.slice(1).map((h) =>
-      `<button type="button" data-soc="${h.soc}">${h.title}</button>`
+      `<button type="button" data-soc="${escape(h.soc)}">${escape(h.title)}</button>`
     ).join("");
     show(p);
     renderSaved();

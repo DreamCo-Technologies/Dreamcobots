@@ -76,17 +76,22 @@ test("Buddy ranks task-fit candidates without calling them or claiming a permane
 });
 
 test("privacy-first free routing prefers the governed local Buddy route", () => {
-  const plan = selectBuddyModelsForTask({
+  const request = {
     objective: "Privately plan and code a local app without sending my repository to a provider",
     requiredCapabilities: ["coding"],
-    preferredTier: "free",
+    preferredTier: "free" as const,
     priorities: { quality: 0.4, cost: 1, latency: 0.8, privacy: 1 },
     maxCandidates: 5,
     allowDiscovery: false,
     approvePaidModelForThisRequest: false,
-  }, {});
+  };
+  const plan = selectBuddyModelsForTask({ ...request, minimumQuality: 0 }, {});
   assert.equal(plan.candidates[0]?.connectorId, "buddy_native");
   assert.equal(plan.candidates[0]?.readiness, "local_route_ready");
+  // The default quality floor still blocks even the local route until signed evidence exists.
+  const floored = selectBuddyModelsForTask(request, {});
+  assert.equal(floored.candidates[0]?.connectorId, "buddy_native");
+  assert.equal(floored.candidates[0]?.readiness, "signed_benchmark_evidence_required");
 });
 
 test("premium candidates remain gated by per-request approval", () => {
@@ -168,6 +173,8 @@ test("allowlisted premium targets still require per-request approval and never b
     objective: "Write and review production code",
     requiredCapabilities: ["coding"],
     preferredTier: "premium",
+    maximumCostUsd: 5,
+    minimumQuality: 0,
     approvePaidModelForThisRequest: false,
   }, { OPENAI_API_KEY: "configured-for-test" });
   assert.ok(unapproved.candidates.length > 0);
@@ -177,9 +184,11 @@ test("allowlisted premium targets still require per-request approval and never b
     objective: "Write and review production code",
     requiredCapabilities: ["coding"],
     preferredTier: "premium",
+    maximumCostUsd: 5,
+    minimumQuality: 0,
     approvePaidModelForThisRequest: true,
   }, { OPENAI_API_KEY: "configured-for-test" });
-  assert.ok(approved.candidates.every((candidate) => candidate.readiness === "exact_model_verification_required"));
+  assert.ok(approved.candidates.every((candidate) => candidate.readiness === "exact_price_evidence_required"));
   assert.equal(approved.providerCallExecuted, false);
 });
 
@@ -205,4 +214,91 @@ test("the allowlist file is valid and fails closed on unevidenced or mismatched 
   // Duplicate and discovery targets are rejected.
   assert.throws(() => validateBuddyModelAllowlist(withEntry(raw.entries[0])), /Duplicate/);
   assert.throws(() => validateBuddyModelAllowlist({ ...raw, default_policy: "allow_all" }));
+});
+
+
+test("server selection honors Buddy-native, open-source, and custom provider filters", () => {
+  const buddy = selectBuddyModelsForTask({
+    objective: "Plan a coding task",
+    routingStrategy: "buddy",
+    preferredTier: "any",
+    maxCandidates: 20,
+  }, {}, OWNER);
+  assert.ok(buddy.candidates.length > 0);
+  assert.ok(buddy.candidates.every((candidate) => candidate.provider === "DreamCo"));
+
+  const openSource = selectBuddyModelsForTask({
+    objective: "Write code",
+    routingStrategy: "open_source",
+    preferredTier: "any",
+    maxCandidates: 20,
+  }, {}, OWNER);
+  assert.equal(openSource.candidateCount, 0, "unverified license metadata must not be treated as open source");
+
+  const custom = selectBuddyModelsForTask({
+    objective: "Write code",
+    routingStrategy: "custom",
+    preferredProviders: ["OpenAI"],
+    preferredTier: "any",
+    maxCandidates: 20,
+  }, {}, OWNER);
+  assert.ok(custom.candidates.every((candidate) => candidate.provider === "OpenAI"));
+  assert.equal(custom.providerCallExecuted, false);
+});
+
+test("frontier routes require both a positive cost ceiling and per-request approval", () => {
+  const noBudget = selectBuddyModelsForTask({
+    objective: "Complex reasoning",
+    routingStrategy: "frontier",
+    preferredTier: "any",
+    maximumCostUsd: 0,
+    minimumQuality: 0,
+    approvePaidModelForThisRequest: true,
+    maxCandidates: 20,
+  }, { OPENAI_API_KEY: "configured-for-test" }, OWNER);
+  assert.ok(noBudget.candidates.length > 0);
+  assert.ok(noBudget.candidates.every((candidate) => candidate.readiness === "paid_budget_not_configured"));
+
+  const noApproval = selectBuddyModelsForTask({
+    objective: "Complex reasoning",
+    routingStrategy: "frontier",
+    preferredTier: "any",
+    maximumCostUsd: 5,
+    approvePaidModelForThisRequest: false,
+    maxCandidates: 20,
+  }, { OPENAI_API_KEY: "configured-for-test" }, OWNER);
+  assert.ok(noApproval.candidates.every((candidate) => candidate.readiness === "paid_approval_required"));
+
+  const unknownPrice = selectBuddyModelsForTask({
+    objective: "Complex reasoning",
+    routingStrategy: "frontier",
+    preferredTier: "any",
+    maximumCostUsd: 5,
+    approvePaidModelForThisRequest: true,
+    maxCandidates: 20,
+  }, { OPENAI_API_KEY: "configured-for-test" }, OWNER);
+  assert.ok(unknownPrice.candidates.every((candidate) => candidate.readiness === "exact_price_evidence_required"));
+  assert.ok(unknownPrice.candidates.every((candidate) => candidate.qualityGateStatus === "signed_benchmark_evidence_required"));
+  assert.ok(unknownPrice.candidates.every((candidate) => candidate.costEvidenceStatus === "exact_price_evidence_required"));
+  assert.equal(unknownPrice.providerCallExecuted, false);
+});
+
+
+test("default quality floor blocks execution without signed task-specific benchmark evidence", () => {
+  const result = selectBuddyModelsForTask({
+    objective: "Write a secure production API",
+    routingStrategy: "auto",
+    preferredTier: "any",
+    minimumQuality: 0.85,
+    maxCandidates: 20,
+  }, { OPENAI_API_KEY: "configured-for-test" }, OWNER);
+  assert.ok(result.candidates.length > 0);
+  const isPaid = (tier: string) => ["paid", "freemium"].includes(tier);
+  const unpaid = result.candidates.filter((candidate) => !isPaid(candidate.tier));
+  assert.ok(unpaid.length > 0);
+  assert.ok(unpaid.every((candidate) => candidate.readiness === "signed_benchmark_evidence_required"));
+  assert.ok(result.candidates.filter((candidate) => isPaid(candidate.tier))
+    .every((candidate) => candidate.readiness === "paid_approval_required"));
+  assert.ok(result.candidates.every((candidate) => candidate.qualityGateStatus === "signed_benchmark_evidence_required"));
+  assert.equal(result.providerCallExecuted, false);
 });

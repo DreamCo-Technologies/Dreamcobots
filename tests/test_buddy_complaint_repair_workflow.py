@@ -1,0 +1,59 @@
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+WORKFLOW = ROOT / ".github/workflows/buddy-ci-safe-repair.yml"
+INTAKE_WORKFLOW = ROOT / ".github/workflows/buddy-complaint-intake.yml"
+
+
+class BuddyComplaintRepairWorkflowTests(unittest.TestCase):
+    def test_complaint_repair_dispatch_requires_approval_and_labels(self):
+        source = WORKFLOW.read_text(encoding="utf-8")
+        self.assertIn("workflow_dispatch:", source)
+        self.assertIn("inputs.complaint_issue_number", source)
+        # Issue activity must never trigger a repair; "issues: read" is only a permission.
+        triggers = source.split("\non:\n", 1)[1].split("\npermissions:", 1)[0]
+        self.assertNotIn("\n  issues:", "\n" + triggers)
+        self.assertNotIn("\n  issue_comment:", "\n" + triggers)
+        self.assertIn("environment:", source)
+        self.assertIn("buddy-complaint-repair-approval", source)
+        self.assertIn(
+            "inputs.complaint_issue_number != '' && 'buddy-complaint-repair-approval'",
+            source,
+        )
+        self.assertIn("vars.BUDDY_COMPLAINT_REPAIR_ENABLED == 'true'", source)
+        self.assertIn("buddy-safe-repair-approved", source)
+        self.assertIn("buddy-repair:generated-index", source)
+
+    def test_repair_workflow_uses_only_the_existing_safe_repair_and_review_branch(self):
+        source = WORKFLOW.read_text(encoding="utf-8")
+        self.assertIn("python -m tools.buddy_safe_repair", source)
+        self.assertIn("tests.test_buddy_safe_repair", source)
+        self.assertIn("git switch -c", source)
+        self.assertIn('"HEAD:refs/heads/$REPAIR_BRANCH"', source)
+        self.assertNotIn("HEAD:refs/heads/main", source)
+        self.assertNotIn("--force", source)
+        self.assertNotIn("gh pr merge", source)
+        self.assertNotIn("gh issue close", source)
+        self.assertNotIn("pull_request:", source)
+        self.assertNotIn("openai", source.lower())
+        self.assertNotIn("ANTHROPIC_API_KEY", source)
+
+    def test_issue_intake_is_read_only_and_never_runs_issue_text(self):
+        source = INTAKE_WORKFLOW.read_text(encoding="utf-8")
+        self.assertIn("contents: read", source)
+        self.assertIn("issues: read", source)
+        self.assertNotIn("contents: write", source)
+        self.assertNotIn("pull-requests: write", source)
+        self.assertNotIn("gh issue close", source)
+        self.assertIn("GITHUB_EVENT_NAME", source)
+        self.assertIn("triggering_comment", source)
+        self.assertIn("tools.greenkeeper_orchestrator", source)
+        self.assertIn("tools.greenkeeper_root_cause", source)
+        self.assertIn("tools.buddy_failure_learning import recommend", source)
+        self.assertIn("training_eligible", source)
+
+
+if __name__ == "__main__":
+    unittest.main()

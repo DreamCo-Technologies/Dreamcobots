@@ -1,19 +1,47 @@
-name: Dependabot auto-merge
+name: Dependabot review eligibility (manual merge only)
 
 on:
-  pull_request:
-    types: [opened, reopened, synchronize]
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
+  pull-requests: read
 
 jobs:
-  merge:
-    if: github.actor == 'dependabot[bot]'
+  review-gate:
+    if: >-
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.repository == 'DreamCo-Technologies/Dreamcobots' &&
+      github.event.pull_request.base.ref == 'main' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     steps:
-      - name: Queue squash merge after checks pass
+      - name: Fetch Dependabot metadata
+        id: meta
+        uses: dependabot/fetch-metadata@d7267f607e9d3fb96fc2fbe83e0af444713e90b7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verify exact PR head and report human-review eligibility
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh pr merge ${{ github.event.pull_request.number }} --squash --auto
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          UPDATE_TYPE: ${{ steps.meta.outputs.update-type }}
+          SECURITY_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'security') }}
+        run: |
+          set -euo pipefail
+          current_head="$(gh pr view "$PR_URL" --json headRefOid --jq .headRefOid)"
+          if [[ "$current_head" != "$PR_HEAD_SHA" ]]; then
+            echo "Refusing to classify a stale Dependabot event; the PR head changed."
+            exit 1
+          fi
+          if [[ "$UPDATE_TYPE" == "version-update:semver-patch" || ( "$SECURITY_LABEL" == "true" && "$UPDATE_TYPE" == "version-update:semver-minor" ) ]]; then
+            echo "Eligible for expedited human review: $UPDATE_TYPE"
+          else
+            echo "Requires normal human review: $UPDATE_TYPE"
+          fi
+          echo "Manual merge only. This workflow never enables or performs a merge."

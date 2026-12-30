@@ -1,9 +1,9 @@
 import type { Express, Request, Response } from "express";
 import { rateLimit } from "express-rate-limit";
-import { createHmac, randomBytes, timingSafeEqual, verify } from "node:crypto";
+import { createHash, createHmac, randomBytes, timingSafeEqual, verify } from "node:crypto";
 
 type Provider = "google" | "apple";
-type Claims = { sub: string; email?: string; name?: string; nonce?: string; iss?: string; aud?: string | string[]; exp?: number };
+type Claims = { sub: string; email?: string; email_verified?: boolean | string; name?: string; nonce?: string; iss?: string; aud?: string | string[]; exp?: number };
 type Jwk = JsonWebKey & { kid?: string };
 
 const COOKIE_STATE = "buddy_oauth_state";
@@ -67,6 +67,78 @@ const unseal = <T>(value?: string): T | undefined => {
   try { return parseJson<T>(body); } catch { return undefined; }
 };
 const cookies = (request: Request) => Object.fromEntries((request.headers.cookie || "").split(";").map((part) => part.trim().split(/=(.*)/s)).filter(([name]) => name));
+
+/** Email addresses grant access elsewhere, so only provider-verified ones enter the session. Apple may send "true" as text. */
+export function verifiedClaimEmail(claims: { email?: string; email_verified?: boolean | string }): string | undefined {
+  return claims.email_verified === true || claims.email_verified === "true" ? claims.email : undefined;
+}
+
+export type AuthenticatedOAuthIdentity = {
+  provider: Provider;
+  subject: string;
+  ownerId: string;
+  email?: string;
+  name?: string;
+};
+
+export type BuddyAuthSession = { provider: Provider; sub: string; email?: string; name?: string; exp: number };
+
+/** Verified, unexpired Buddy sign-in session from the sealed HttpOnly cookie, or undefined. */
+export function readBuddyAuthSession(request: Request): BuddyAuthSession | undefined {
+  const session = unseal<BuddyAuthSession>(cookies(request)[COOKIE_SESSION]);
+  if (
+    !session ||
+    (session.provider !== "google" && session.provider !== "apple") ||
+    typeof session.sub !== "string" ||
+    !session.sub ||
+    !Number.isInteger(session.exp) ||
+    session.exp <= Math.floor(Date.now() / 1000)
+  ) return undefined;
+  return session;
+}
+
+/** Resolves a verified, unexpired signed OAuth session to a stable opaque owner key. */
+export function isSameOriginRequest(request: Request): boolean {
+  const origin = request.get("origin");
+  const host = request.get("host");
+  if (!origin || !host) return false;
+  try {
+    const parsedOrigin = new URL(origin);
+    const forwardedProtocol = request.get("x-forwarded-proto")?.split(",")[0]?.trim().toLowerCase();
+    const requestProtocol = forwardedProtocol || request.protocol.toLowerCase();
+    return parsedOrigin.host.toLowerCase() === host.toLowerCase() &&
+      parsedOrigin.protocol === `${requestProtocol}:`;
+  } catch {
+    return false;
+  }
+}
+
+export function getAuthenticatedOAuthIdentity(request: Request): AuthenticatedOAuthIdentity | undefined {
+  const session = unseal<{ provider: Provider; sub: string; email?: string; name?: string; exp: number }>(
+    cookies(request)[COOKIE_SESSION],
+  );
+  if (
+    !session ||
+    (session.provider !== "google" && session.provider !== "apple") ||
+    typeof session.sub !== "string" ||
+    !session.sub ||
+    !Number.isInteger(session.exp) ||
+    session.exp <= Math.floor(Date.now() / 1000)
+  ) return undefined;
+
+  const ownerDigest = createHash("sha256")
+    .update(`${session.provider}:${session.sub}`)
+    .digest("hex")
+    .slice(0, 48);
+  return {
+    provider: session.provider,
+    subject: session.sub,
+    ownerId: `oauth_${ownerDigest}`,
+    email: session.email,
+    name: session.name,
+  };
+}
+
 const secure = () => process.env.NODE_ENV === "production" ? "; Secure" : "";
 const setCookie = (response: Response, name: string, value: string, seconds: number) => response.append("Set-Cookie", `${name}=${value}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${seconds}${secure()}`);
 const clearCookie = (response: Response, name: string) => setCookie(response, name, "", 0);
@@ -91,14 +163,6 @@ async function verifyIdToken(provider: Provider, idToken: string, nonce: string)
   return claims;
 }
 
-export type BuddyAuthSession = { provider: Provider; sub: string; email?: string; name?: string; exp: number };
-
-/** Verified, unexpired Buddy sign-in session from the sealed HttpOnly cookie, or undefined. */
-export function readBuddyAuthSession(request: Request): BuddyAuthSession | undefined {
-  const session = unseal<BuddyAuthSession>(cookies(request)[COOKIE_SESSION]);
-  if (!session || !session.sub || !session.exp || session.exp <= Math.floor(Date.now() / 1000)) return undefined;
-  return session;
-}
 
 export function registerOAuthLoginRoutes(app: Express) {
   app.get("/api/auth/providers", (_request, response) => response.json({ providers: (Object.keys(providerConfig) as Provider[]).map((provider) => ({ provider, configured: configured(provider), callback_url: redirectBase() ? callback(provider) : null })), truth: "A provider is available only after its server-side credentials and exact callback URL are configured." }));
@@ -125,7 +189,7 @@ export function registerOAuthLoginRoutes(app: Express) {
       const tokens = await tokenResponse.json() as { id_token?: string };
       if (!tokenResponse.ok || !tokens.id_token) throw new Error("Provider did not return an identity token.");
       const claims = await verifyIdToken(provider, tokens.id_token, state.nonce);
-      setCookie(response, COOKIE_SESSION, seal({ provider, sub: claims.sub, email: claims.email, name: claims.name, exp: Math.floor(Date.now() / 1000) + maxSessionSeconds }), maxSessionSeconds);
+      setCookie(response, COOKIE_SESSION, seal({ provider, sub: claims.sub, email: verifiedClaimEmail(claims), name: claims.name, exp: Math.floor(Date.now() / 1000) + maxSessionSeconds }), maxSessionSeconds);
       response.redirect(`${state.next && ["/sign-in.html", "/hf-unlock.html", "/frontier-shop.html"].includes(state.next) ? state.next : "/sign-in.html"}?status=success`);
     } catch { response.redirect(`${state.next && ["/sign-in.html", "/hf-unlock.html", "/frontier-shop.html"].includes(state.next) ? state.next : "/sign-in.html"}?status=failed`); }
   });

@@ -186,6 +186,24 @@
     <div id="repository-tracker-list" class="repository-tracker-list" aria-live="polite"></div>
   </section>
 
+  <section class="open-lab-section" aria-labelledby="resource-inventory-heading">
+    <div class="open-lab-section-heading">
+      <div><p>Provider and weight-source directory</p><h2 id="resource-inventory-heading">Model sources and connection status</h2></div>
+      <span class="open-lab-state">Metadata first · no automatic downloads</span>
+    </div>
+    <div class="open-lab-metrics" aria-label="Model resource coverage">
+      <div><span>Artifact sources</span><strong id="model-artifact-source-count">0</strong></div>
+      <div><span>Inference providers</span><strong id="model-inference-provider-count">0</strong></div>
+      <div><span>AI capabilities</span><strong id="model-capability-count">0</strong></div>
+      <div><span>Weight access classes</span><strong id="model-weight-access-count">0</strong></div>
+    </div>
+    <h3>Model-weight and artifact sources</h3>
+    <div id="model-artifact-source-grid" class="open-model-grid" aria-live="polite"></div>
+    <h3>Inference and hosted-model providers</h3>
+    <div id="model-inference-provider-grid" class="open-model-grid" aria-live="polite"></div>
+    <p class="open-lab-note">A catalog entry is not an authenticated connection. Each row shows its actual repository integration state; gated downloads and paid inference remain approval-gated.</p>
+  </section>
+
   <section class="open-safety-band" aria-label="Open model and source protections">
     <div><strong>Exact revisions</strong><span>Floating branches and latest aliases are rejected.</span></div>
     <div><strong>Safe weights</strong><span>Remote code and pickle-based formats are blocked by default.</span></div>

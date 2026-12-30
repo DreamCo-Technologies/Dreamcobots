@@ -1,0 +1,153 @@
+{
+  "skills": [
+    {
+      "id": "bf201",
+      "title": "fix a failure",
+      "kind": "workflow",
+      "triggers": [
+        "fix a failure",
+        "fix failures",
+        "fix all failures"
+      ],
+      "reply": "Find the first real error, fix its cause, then run the same tests GitHub runs.",
+      "steps": [
+        "Read the failing check's log.",
+        "See if main fails the same way.",
+        "Fix the cause. Never remove or weaken the test.",
+        "Run the whole test group again."
+      ],
+      "command": null,
+      "ask_yes": false
+    },
+    {
+      "id": "bf202",
+      "title": "merge old work",
+      "kind": "workflow",
+      "triggers": [
+        "merge old pull requests",
+        "old pull requests",
+        "merge old work"
+      ],
+      "reply": "Keep the work, not just the request. Check what main is missing, bring it over, and test it.",
+      "steps": [
+        "Check if main already has it.",
+        "Keep both sides when files clash.",
+        "Test the group.",
+        "Ask the owner before merging."
+      ],
+      "command": null,
+      "ask_yes": false
+    },
+    {
+      "id": "bf203",
+      "title": "scan before sending",
+      "kind": "workflow",
+      "triggers": [
+        "scan for secrets",
+        "secret scan",
+        "before i push"
+      ],
+      "reply": "Scan first, read the result, then send. Never do both in one step.",
+      "steps": [
+        "Run the secret scan.",
+        "Read every hit.",
+        "Send only when it is clean."
+      ],
+      "command": null,
+      "ask_yes": false
+    },
+    {
+      "id": "bf204",
+      "title": "what is next",
+      "kind": "workflow",
+      "triggers": [
+        "what's next",
+        "what is next",
+        "what should chatgpt do next",
+        "what should grok do next"
+      ],
+      "reply": "Open the finish plan. It lists the order of work and one job list for each helper.",
+      "steps": [
+        "Open docs/PROJECT_FINISH_PLAN.md.",
+        "Pick the first unfinished job.",
+        "Keep one helper per job."
+      ],
+      "command": null,
+      "ask_yes": false
+    },
+    {
+      "id": "bf205",
+      "title": "publish the site",
+      "kind": "workflow",
+      "triggers": [
+        "publish the website",
+        "put it on google",
+        "show on google"
+      ],
+      "reply": "Google can only list pages that are really published. The owner has to switch on the full website first.",
+      "steps": [
+        "Set Pages to GitHub Actions in Settings.",
+        "Run the Pages workflow on main.",
+        "Submit both sitemaps in Google Search Console."
+      ],
+      "command": null,
+      "ask_yes": false
+    },
+    {
+      "id": "bf206",
+      "title": "find my program",
+      "kind": "workflow",
+      "triggers": [
+        "find my program",
+        "training path",
+        "study path",
+        "join the college"
+      ],
+      "reply": "The Institute has 120 study paths for people, AI agents, and robots.",
+      "steps": [
+        "Open the DreamCo Institute page.",
+        "Say who is learning.",
+        "Choose a program and start at G0."
+      ],
+      "command": null,
+      "ask_yes": false
+    },
+    {
+      "id": "bf207",
+      "title": "finish a draft",
+      "kind": "workflow",
+      "triggers": [
+        "finish a draft",
+        "finish placeholders",
+        "replace a placeholder"
+      ],
+      "reply": "A draft is done when its code exists and a test proves it works.",
+      "steps": [
+        "Find what the document promises.",
+        "Find or write the code.",
+        "Add a test.",
+        "Update the document to match."
+      ],
+      "command": null,
+      "ask_yes": false
+    },
+    {
+      "id": "bf208",
+      "title": "is it ready",
+      "kind": "workflow",
+      "triggers": [
+        "is it production ready",
+        "is it ready",
+        "is it live"
+      ],
+      "reply": "Say planned, built, tested, live, or production ready. Use only the word you have proof for.",
+      "steps": [
+        "Ask for the test result.",
+        "Ask who checked the live service.",
+        "Say what is still unproven."
+      ],
+      "command": null,
+      "ask_yes": false
+    }
+  ]
+}

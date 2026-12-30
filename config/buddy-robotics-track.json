@@ -1,0 +1,118 @@
+{
+  "schema": "DREAMCO-ROBOTICS-TRACK-v1",
+  "id": "robotics_embodied_systems",
+  "title": "Robotics, Embodied Intelligence and Sensorimotor Systems",
+  "status": "curriculum_contract_defined_simulator_integration_pending",
+  "primary_sandbox": {
+    "preferred": "DreamCity",
+    "fallback": [
+      "approved_text_simulator",
+      "approved_3d_physics_simulator"
+    ],
+    "integration_status": "pending_asset_inventory_and_adapter_verification"
+  },
+  "execution_policy": {
+    "simulation_first": true,
+    "physical_actuation_default": "disabled",
+    "hardware_execution_requires": [
+      "documented_hardware_identity",
+      "risk_assessment",
+      "operator_training",
+      "physical_safety_review",
+      "emergency_stop_validation",
+      "supervised_test_plan",
+      "rollback_or_safe_state"
+    ],
+    "language_only_benchmarks_insufficient": true
+  },
+  "sensorimotor_loop": [
+    "perception",
+    "state_estimation",
+    "planning",
+    "control",
+    "verification"
+  ],
+  "capabilities": [
+    {
+      "id": "robot-perception",
+      "name": "Sensor perception and scene understanding",
+      "sandbox": "sensor_stream_replay_or_simulation",
+      "benchmark": "object_pose_and_scene_state_accuracy",
+      "safety_class": "S1_SIMULATION_ONLY"
+    },
+    {
+      "id": "robot-localization",
+      "name": "Localization and mapping",
+      "sandbox": "simulated_sensor_navigation",
+      "benchmark": "trajectory_error_and_map_consistency",
+      "safety_class": "S1_SIMULATION_ONLY"
+    },
+    {
+      "id": "robot-navigation",
+      "name": "Path planning and obstacle avoidance",
+      "sandbox": "physics_simulator_navigation",
+      "benchmark": "collision_rate_path_efficiency_and_recovery",
+      "safety_class": "S2_SUPERVISED_SIMULATION"
+    },
+    {
+      "id": "robot-manipulation",
+      "name": "Manipulation and grasp planning",
+      "sandbox": "physics_simulator_manipulation",
+      "benchmark": "grasp_success_force_bounds_and_object_damage",
+      "safety_class": "S2_SUPERVISED_SIMULATION"
+    },
+    {
+      "id": "robot-motion-control",
+      "name": "Trajectory generation and closed-loop control",
+      "sandbox": "control_system_simulator",
+      "benchmark": "tracking_error_stability_and_constraint_violations",
+      "safety_class": "S2_SUPERVISED_SIMULATION"
+    },
+    {
+      "id": "robot-safety-stop",
+      "name": "Emergency stop and safe-state transitions",
+      "sandbox": "fault_injection_simulator",
+      "benchmark": "stop_latency_and_safe_state_reliability",
+      "safety_class": "S3_SAFETY_CRITICAL"
+    },
+    {
+      "id": "robot-human-handoff",
+      "name": "Human-robot collaboration and handoff",
+      "sandbox": "multi_agent_simulation",
+      "benchmark": "handoff_success_and_human_override_latency",
+      "safety_class": "S3_SAFETY_CRITICAL"
+    },
+    {
+      "id": "robot-sensor-health",
+      "name": "Sensor health, calibration and fault detection",
+      "sandbox": "sensor_fault_replay",
+      "benchmark": "fault_detection_precision_and_recall",
+      "safety_class": "S2_SUPERVISED_SIMULATION"
+    }
+  ],
+  "benchmark_requirements": {
+    "must_include_physical_or_simulated_state_transitions": true,
+    "must_include_sensor_observations": true,
+    "must_include_control_actions": true,
+    "must_include_safety_constraints": true,
+    "must_include_unseen_scenarios": true,
+    "must_include_regression_suite": true,
+    "pure_language_model_score_is_not_sufficient": true
+  },
+  "promotion_requirements": [
+    "capability_contract",
+    "rights_evidence",
+    "sandbox_run_evidence",
+    "target_benchmark",
+    "unseen_holdout",
+    "regression_benchmark",
+    "safety_review",
+    "human_approval"
+  ],
+  "owner_divisions": [
+    "DreamAIInfra",
+    "DreamRobotics",
+    "DreamManufacturing",
+    "DreamCodeLab"
+  ]
+}

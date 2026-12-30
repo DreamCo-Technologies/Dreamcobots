@@ -46,6 +46,16 @@ existing_runtime:
     path: website/data/buddy-learning-os-connections.json
     role: public_safe_graph_of_agents_models_wrappers_resources_learning_and_runtime_components
 
+  huggingface_capability_matrix:
+    path: buddy_os/models/hf_capability_matrix.json
+    role: runtime_profiles_and_evidence_gates_for_hugging_face_task_families
+  huggingface_approved_model_inventory:
+    path: buddy_os/models/hf_approved_models.json
+    role: empty_by_default_inventory_for_individually_reviewed_pinned_model_artifacts
+  huggingface_task_router:
+    path: buddy_os/models/hf_task_router.py
+    role: evidence_gated_task_to_model_routing_and_local_transformers_execution
+
 buddy_os_contracts:
   task: buddy_os/tasks/task_envelope.schema.json
   memory: buddy_os/memory/memory_contract.yaml

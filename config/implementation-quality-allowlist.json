@@ -1,0 +1,77 @@
+{
+  "schema": "dreamco.implementation_quality_allowlist.v1",
+  "version": "1.0.0",
+  "purpose": "Reviewed, path-scoped exceptions for static placeholder signals. Every exception requires a human-readable reason.",
+  "entries": [
+    {
+      "pattern": "website/nav.js",
+      "line": "212",
+      "reason": "nav-placeholder is the id of the page element that the finished navigation replaces, not unfinished code."
+    },
+    {
+      "pattern": "website/nav.js",
+      "line": "213",
+      "reason": "The variable holds the page element that the finished navigation replaces, not unfinished code."
+    },
+    {
+      "pattern": "tools/implementation_quality_gate.py",
+      "line": 13,
+      "reason": "Literal placeholder signature in the scanner's detection table; it is a pattern, not an unfinished implementation."
+    },
+    {
+      "pattern": "tools/implementation_quality_gate.py",
+      "line": 15,
+      "reason": "Literal unfinished-implementation signature in the scanner's detection table; it is a pattern, not an unfinished implementation."
+    },
+    {
+      "pattern": "tools/implementation_quality_gate.py",
+      "line": 17,
+      "reason": "Literal generic TODO/FIXME signature in the scanner's detection table; it is a pattern, not an unfinished implementation."
+    },
+    {
+      "pattern": "tools/fleet_runtime_audit.py",
+      "line": "388",
+      "reason": "Counts bot profiles that the audit flags as placeholders; it is audit logic, not an unfinished implementation."
+    },
+    {
+      "pattern": "eval/edu_benchmark/gen_packets.py",
+      "line": "186",
+      "reason": "Labels example data and private stores that are not provisioned, so a packet cannot be mistaken for real evidence."
+    },
+    {
+      "pattern": "eval/edu_benchmark/gen_packets.py",
+      "line": "436",
+      "reason": "Labels example data and private stores that are not provisioned, so a packet cannot be mistaken for real evidence."
+    },
+    {
+      "pattern": "eval/edu_benchmark/gen_packets.py",
+      "line": "505",
+      "reason": "Labels example data and private stores that are not provisioned, so a packet cannot be mistaken for real evidence."
+    },
+    {
+      "pattern": "eval/edu_benchmark/gen_packets.py",
+      "line": "515",
+      "reason": "Labels example data and private stores that are not provisioned, so a packet cannot be mistaken for real evidence."
+    },
+    {
+      "pattern": "eval/edu_benchmark/gen_packets.py",
+      "line": "516",
+      "reason": "Labels example data and private stores that are not provisioned, so a packet cannot be mistaken for real evidence."
+    },
+    {
+      "pattern": "eval/edu_benchmark/gen_packets.py",
+      "line": "523",
+      "reason": "Labels example data and private stores that are not provisioned, so a packet cannot be mistaken for real evidence."
+    },
+    {
+      "pattern": "eval/edu_benchmark/gen_packets.py",
+      "line": "524",
+      "reason": "Labels example data and private stores that are not provisioned, so a packet cannot be mistaken for real evidence."
+    },
+    {
+      "pattern": "eval/edu_benchmark/gen_packets.py",
+      "line": "651",
+      "reason": "Labels example data and private stores that are not provisioned, so a packet cannot be mistaken for real evidence."
+    }
+  ]
+}

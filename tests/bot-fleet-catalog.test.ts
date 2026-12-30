@@ -1,7 +1,43 @@
 import assert from "node:assert/strict";
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
 
-import { buildFleetCatalog } from "../tools/generate_bot_fleet_catalog";
+import { buildFleetCatalog, verifiedCapabilityTestIds, writeFleetCatalog } from "../tools/generate_bot_fleet_catalog";
+
+test("capability pass claims require an exact sandbox receipt and no live side effect", () => {
+  const root = mkdtempSync(join(tmpdir(), "buddy-capability-evidence-"));
+  const directory = join(root, "website", "data", "bot-capability-tests");
+  mkdirSync(directory, { recursive: true });
+  writeFileSync(join(directory, "Example.json"), JSON.stringify({
+    schema: "dreamco.bot_capability_test_division.v1",
+    division: "Example",
+    profiles: [{
+      slug: "sample-bot",
+      checks: {
+        noLiveSideEffectVerified: true,
+        sandboxExecutionVerified: true,
+        sandboxEvidenceVerified: true,
+      },
+      capabilityTests: [
+        { testId: "capability-test-passed", status: "sandbox_contract_passed", liveExternalActionTaken: false },
+        { testId: "capability-test-live", status: "sandbox_contract_passed", liveExternalActionTaken: true },
+        { testId: "capability-test-failed", status: "failed", liveExternalActionTaken: false },
+      ],
+    }],
+  }), "utf8");
+  try {
+    assert.deepEqual(
+      [...verifiedCapabilityTestIds("Example", "sample-bot", root)],
+      ["capability-test-passed"],
+    );
+    assert.equal(verifiedCapabilityTestIds("Example", "missing-bot", root).size, 0);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
 
 test("maps every division profile to a verified Buddy route and sandbox blueprint", () => {
   const catalog = buildFleetCatalog();
@@ -73,4 +109,55 @@ test("never calls catalog API candidates connected or profiles production ready"
   assert.ok(catalog.bots.flatMap((bot) => bot.api_candidates).every((api) => (
     api.status === "configuration_required" && api.sandbox_required
   )));
+});
+
+test("Dream3D remains a 19-profile supplemental portfolio, not a domain division", () => {
+  const catalog = buildFleetCatalog();
+  assert.equal(catalog.divisions.length, 45);
+  assert.equal(catalog.supplemental_divisions.length, 10);
+  assert.equal(catalog.bots.length, 1051);
+  assert.equal(catalog.supplemental_bots.length, 69);
+  const dream3d = catalog.supplemental_bots.filter((bot) => bot.identity.division === "Dream3D");
+  assert.equal(dream3d.length, 19);
+  assert.ok(!catalog.supplemental_divisions.some((division) => division.name === "Dream3D"));
+  assert.doesNotThrow(() => writeFleetCatalog({ check: true }));
+});
+
+
+test("Dream3D specialist portfolio has its own generated fleet shard", () => {
+  const root = dirname(dirname(fileURLToPath(import.meta.url)));
+  const shard = JSON.parse(readFileSync(join(root, "website", "data", "bot-fleet", "Dream3D.json"), "utf8"));
+  const catalog = buildFleetCatalog();
+  assert.equal(shard.schema, "dreamco.bot_fleet_portfolio.v1");
+  assert.equal(shard.portfolio_type, "supplemental_specialist_portfolio");
+  assert.equal(shard.division, "Dream3D");
+  assert.equal(shard.source_portfolio, "App_bots/Dream3D.json");
+  assert.equal(shard.bots.length, 19);
+  assert.ok(shard.bots.every((bot) => bot.identity.division === "Dream3D"));
+  assert.ok(!catalog.supplemental_divisions.some((division) => division.name === "Dream3D"));
+});
+
+
+test("generated Buddy routing index matches canonical and supplemental fleet sources", () => {
+  const catalog = buildFleetCatalog();
+  const root = dirname(dirname(fileURLToPath(import.meta.url)));
+  const source = readFileSync(join(root, "website", "data", "buddy-routing-index.js"), "utf8");
+  const marker = "window.BUDDY_ROUTING_INDEX=";
+  assert.ok(source.startsWith(marker), "routing index must use the documented browser global");
+  const payload = source.slice(marker.length).trim().replace(/;$/, "");
+  const routing = JSON.parse(payload) as {
+    summary: { profiles: number; canonical_profiles: number; supplemental_profiles: number; divisions: number };
+    bots: Array<[string, ...unknown[]]>;
+  };
+  const canonicalSlugs = catalog.bots.map((bot) => bot.identity.slug);
+  const supplementalSlugs = catalog.supplemental_bots.map((bot) => bot.identity.slug);
+  const routingSlugs = routing.bots.map((bot) => bot[0]);
+  assert.equal(routing.summary.canonical_profiles, canonicalSlugs.length);
+  assert.equal(routing.summary.supplemental_profiles, supplementalSlugs.length);
+  assert.equal(routing.summary.profiles, canonicalSlugs.length + supplementalSlugs.length);
+  assert.equal(routing.summary.divisions, catalog.divisions.length + catalog.supplemental_divisions.length);
+  assert.equal(routing.bots.length, routing.summary.profiles);
+  assert.equal(new Set(routingSlugs).size, routingSlugs.length);
+  assert.ok(canonicalSlugs.every((slug) => routingSlugs.includes(slug)));
+  assert.ok(supplementalSlugs.every((slug) => routingSlugs.includes(slug)));
 });

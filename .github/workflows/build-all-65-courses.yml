@@ -1,0 +1,59 @@
+name: Build proposed 65-lane curriculum manifests
+on:
+  pull_request:
+    paths:
+      - "config/proposed-65-lane-curriculum.json"
+      - "tools/build_all_65_courses.py"
+      - "tests/test_build_all_65_courses.py"
+      - ".github/workflows/build-all-65-courses.yml"
+      - "config/masterbot-65-registry.json"
+  push:
+    branches: [main]
+    paths:
+      - "config/proposed-65-lane-curriculum.json"
+      - "tools/build_all_65_courses.py"
+      - "tests/test_build_all_65_courses.py"
+      - ".github/workflows/build-all-65-courses.yml"
+      - "config/masterbot-65-registry.json"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: proposed-65-curriculum-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build-and-validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Test generator
+        run: python -m unittest tests.test_build_all_65_courses -v
+      - name: Generate 65 manifests
+        run: python tools/build_all_65_courses.py --output-dir "$RUNNER_TEMP/dreamco-65-course-manifests"
+      - name: Validate generated output
+        env:
+          OUTPUT_DIR: ${{ runner.temp }}/dreamco-65-course-manifests
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          root=Path(os.environ["OUTPUT_DIR"])
+          registry=json.loads((root/"course_track_registry.json").read_text())
+          assert (registry["lane_count"],registry["domain_division_count"],registry["shared_masterbot_count"])==(65,45,20)
+          assert registry["signature_status"]=="unsigned_digest_only"
+          assert registry["training_started"] is False
+          for row in registry["entries"]:
+              m=json.loads((root/row["path"]).read_text())
+              assert len(m["modules"])==6 and m["content_sha256"]==row["content_sha256"]
+          print("validated 65 curriculum manifests")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dreamco-proposed-65-course-manifests
+          path: ${{ runner.temp }}/dreamco-65-course-manifests/
+          if-no-files-found: error
+          retention-days: 30

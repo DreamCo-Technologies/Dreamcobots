@@ -1,0 +1,12 @@
+{"schema":"dreamco.file_prospectus.shard.v1","shard":"reverse_engineer","rows":[
+["reverse_engineer/__init__.py",42,"DreamCo permissioned clean-room analysis toolkit.",1,1242,0,[],0,[],24],
+["reverse_engineer/clean_room_gen/generator.py",42,"Original scaffold generator.",1,1242,0,["config/engineering-recovery-findings.json","tests/test_reverse_engineer.py"],3,["tests/test_reverse_engineer.py","tests/test_reverse_engineer_intake_clean_room.py"],24],
+["reverse_engineer/intake/router.py",42,"Deterministic intake detection.",1,1242,0,["reverse_engineer/service.py","tests/test_reverse_engineer.py"],3,["tests/test_reverse_engineer.py","tests/test_reverse_engineer_intake_clean_room.py"],24],
+["reverse_engineer/parsers/api.py",42,"OpenAPI JSON/YAML and HAR metadata parsers.",1,1242,0,["config/engineering-recovery-findings.json","reverse_engineer/service.py"],4,["tests/test_reverse_engineer.py","tests/test_reverse_engineer_parsers.py"],24],
+["reverse_engineer/parsers/code.py",42,"Python AST parser.",1,1242,0,["reverse_engineer/service.py","tests/test_reverse_engineer.py"],3,["tests/test_reverse_engineer.py","tests/test_reverse_engineer_parsers.py"],24],
+["reverse_engineer/parsers/data.py",42,"CSV/JSON schema inference; never emits data row values.",1,1242,0,["reverse_engineer/service.py","tests/test_reverse_engineer.py"],2,["tests/test_reverse_engineer.py"],24],
+["reverse_engineer/parsers/treesitter.py",42,"Optional Tree-sitter adapter for supported source languages.",1,1242,0,["reverse_engineer/service.py","stages/02_intake_parser/__main__.py"],3,["tests/test_reverse_engineer_parsers.py"],24],
+["reverse_engineer/policy_gate.py",42,"Fail-closed permission, redaction, fixture, license and similarity checks.",1,1242,0,["reverse_engineer/__init__.py","reverse_engineer/service.py"],3,["tests/test_reverse_engineer.py"],24],
+["reverse_engineer/service.py",42,"High-level permissioned orchestration.",1,1242,0,["tests/test_reverse_engineer.py"],1,["tests/test_reverse_engineer.py"],24],
+["reverse_engineer/spec_builder/builder.py",42,"Build a source-minimized functional blueprint.",1,1242,0,["reverse_engineer/service.py","tests/test_reverse_engineer.py"],2,["tests/test_reverse_engineer.py"],24]
+]}

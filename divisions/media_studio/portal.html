@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Buddy • Private studio review</title>
+<style>body{margin:5vh auto;padding:20px;max-width:740px;background:#101a29;color:#edf6ff;font:17px/1.5 system-ui}input,textarea,select,button{display:block;box-sizing:border-box;width:100%;font:inherit;padding:10px;border:0;border-radius:5px;margin:6px 0 18px}button{background:#8ee7c3;cursor:pointer;font-weight:bold}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style>
+<main><small>DREAMCO / LOCAL REVIEW</small><h1>Talent & producer desk</h1>
+<label>Private access token<input type="password" id="token" autocomplete="off"></label>
+<label>Reference for operator review · 16 MiB limit<input type="file" id="asset"></label>
+<button id="upload">Upload to quarantine</button>
+<p>Review the full job before signing offline. Each performer offers a license and the producer accepts each offer. Estimates never move money.</p>
+<label>Job JSON<textarea id="job" rows="8" spellcheck="false"></textarea></label>
+<label>Grant ID<input id="gid"></label><label>Action<select id="action"><option>offer</option><option>accept</option><option>revoke</option><option>execute</option></select></label>
+<label>Offline signature in hex · omit for execution<input id="signature"></label>
+<button id="submit">Submit selected action</button><pre id="result" aria-live="polite"></pre></main>
+<script>
+const el=id=>document.getElementById(id)
+async function send(upload){
+ const result=el('result')
+ try{
+ result.textContent='Submitting…'
+ const body=upload?el('asset').files[0]:JSON.stringify({job:JSON.parse(el('job').value),grant_id:el('gid').value,signature:el('signature').value})
+ if(!body)throw Error('Select a file')
+ const r=await fetch(upload?'/upload':'/studio/'+el('action').value,{method:'POST',headers:{Authorization:'Bearer '+el('token').value,'Content-Type':upload?'application/octet-stream':'application/json'},body})
+ const data=await r.json()
+ result.textContent=r.status+' '+JSON.stringify(data,null,2)
+ if(data.output){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data.output],{type:'application/octet-stream'}));a.download=data.receipt.job_id+'.'+data.receipt.format.toLowerCase();a.textContent='Download output';a.style.color='#8ee7c3';result.before(a)}
+ }catch(e){result.textContent=e.message}
+}
+el('upload').onclick=()=>send(true)
+el('submit').onclick=()=>send(false)
+</script></html>

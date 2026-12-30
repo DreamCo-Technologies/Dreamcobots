@@ -1,0 +1,69 @@
+name: Golden Division Blueprint Gate
+
+on:
+  pull_request:
+    paths:
+      - "config/masterbot-65-registry.json"
+      - "config/divisions/**"
+      - "divisions/**"
+      - "buddy/runtime/golden_division.py"
+      - "tools/audit_golden_divisions.py"
+      - "tools/audit_division_plan_runtime.py"
+      - "config/division-reconciliation-policy.json"
+      - "config/generated/masterbot-55-domain-crosswalk.json"
+      - "config/bots/*manifests.generated.json"
+      - "tools/bootstrap_golden_divisions.py"
+      - "schemas/golden-division-*.schema.json"
+      - "tests/test_golden_division_*.py"
+      - "docs/GOLDEN_DIVISION_BLUEPRINT.md"
+      - ".github/workflows/golden-division-blueprint.yml"
+  push:
+    branches: [main]
+    paths:
+      - "config/masterbot-65-registry.json"
+      - "config/divisions/**"
+      - "divisions/**"
+      - "buddy/runtime/golden_division.py"
+      - "tools/audit_golden_divisions.py"
+      - "tools/audit_division_plan_runtime.py"
+      - "config/division-reconciliation-policy.json"
+      - "config/generated/masterbot-55-domain-crosswalk.json"
+      - "config/bots/*manifests.generated.json"
+      - "tools/bootstrap_golden_divisions.py"
+      - "schemas/golden-division-*.schema.json"
+      - "tests/test_golden_division_*.py"
+      - "docs/GOLDEN_DIVISION_BLUEPRINT.md"
+      - ".github/workflows/golden-division-blueprint.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: golden-division-blueprint-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    name: Validate generated division runtime and all 65 scaffolds
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run shared runtime and non-overwrite tests
+        run: python -m unittest discover -s tests -p 'test_golden_division_*.py' -v
+      - name: Generate all 65 scaffolds in a temporary directory
+        run: python tools/bootstrap_golden_divisions.py --apply --output-dir "$RUNNER_TEMP/golden-divisions"
+      - name: Require every generated folder and contract to validate
+        run: python tools/audit_golden_divisions.py --layout-dir "$RUNNER_TEMP/golden-divisions" --require-layout
+
+      - name: Audit planned division feature linkages and trusted generic offline smoke
+        run: python -m tools.audit_division_plan_runtime --run-smoke > "$RUNNER_TEMP/division-plan-runtime-audit.json"
+      - name: Upload scoped plan-runtime evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: division-plan-runtime-audit
+          path: ${{ runner.temp }}/division-plan-runtime-audit.json

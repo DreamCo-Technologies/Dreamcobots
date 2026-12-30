@@ -1,0 +1,131 @@
+{
+  "schema": "dreamco.dataset_factory.v1",
+  "owner": "DreamCo Technologies",
+  "pipeline": [
+    "DISCOVER",
+    "CLASSIFY",
+    "RIGHTS_REVIEW",
+    "EXTRACT_FACTS",
+    "CREATE_ORIGINAL_BLUEPRINT",
+    "AUTHOR_ORIGINAL_CONTENT",
+    "VALIDATE",
+    "TEST",
+    "REVIEW",
+    "SIGN",
+    "APPROVE",
+    "TRAIN"
+  ],
+  "families": [
+    {
+      "id": "engineering_programming",
+      "college_id": "software-computer-engineering",
+      "domains": [
+        "programming",
+        "algorithms",
+        "systems",
+        "apis",
+        "databases",
+        "embedded"
+      ]
+    },
+    {
+      "id": "ai_machine_learning",
+      "college_id": "ai-machine-learning",
+      "domains": [
+        "machine_learning",
+        "transformers",
+        "training",
+        "distillation",
+        "evaluation",
+        "agents"
+      ]
+    },
+    {
+      "id": "robotics_autonomy",
+      "college_id": "robotics-autonomous-systems",
+      "domains": [
+        "robotics",
+        "perception",
+        "control",
+        "navigation",
+        "simulation",
+        "safety"
+      ]
+    },
+    {
+      "id": "cybersecurity_infrastructure",
+      "college_id": "cybersecurity-infrastructure",
+      "domains": [
+        "network_security",
+        "identity",
+        "cryptography",
+        "cloud",
+        "privacy",
+        "incident_response"
+      ]
+    },
+    {
+      "id": "business_commercial",
+      "college_id": "business-entrepreneurship-commercial",
+      "domains": [
+        "sales",
+        "marketing",
+        "accounting",
+        "operations",
+        "product",
+        "contracts"
+      ]
+    },
+    {
+      "id": "science_mathematics",
+      "college_id": "science-mathematics-research",
+      "domains": [
+        "mathematics",
+        "statistics",
+        "physics",
+        "chemistry",
+        "biology",
+        "research"
+      ]
+    },
+    {
+      "id": "professional_applied",
+      "college_id": "human-development-professional-applied",
+      "domains": [
+        "communication",
+        "writing",
+        "leadership",
+        "education",
+        "ethics",
+        "workforce"
+      ]
+    }
+  ],
+  "record_requirements": [
+    "record_id",
+    "division_id",
+    "domain",
+    "learning_objective",
+    "difficulty",
+    "original_prompt",
+    "original_completion",
+    "verification_test",
+    "source_rights_refs",
+    "authoring_method",
+    "dataset_version",
+    "content_sha256",
+    "approval_status",
+    "privacy_review",
+    "training_permission",
+    "commercial_use_permission",
+    "reviewer_identity",
+    "timestamp_utc"
+  ],
+  "boundaries": {
+    "raw_sources_separate_from_fact_blueprints": true,
+    "fact_blueprints_separate_from_original_content": true,
+    "unreviewed_sources_never_training_eligible": true,
+    "private_customer_data_shared_training_default": false,
+    "signature_required_before_training_eligibility": true
+  }
+}
