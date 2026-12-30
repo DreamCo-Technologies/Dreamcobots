@@ -32,7 +32,7 @@ Documents whose path and title do not provide enough signal for a confident prim
 - [`docs/AI_HELPER_PACKAGES.md`](../../AI_HELPER_PACKAGES.md) — `reference-document`; lifecycle intent: `reference`; 6410 bytes
 - [`docs/BUDDY_100_INTERFACE_STUDIO.md`](../../BUDDY_100_INTERFACE_STUDIO.md) — `reference-document`; lifecycle intent: `reference`; 3655 bytes
 - [`docs/BUDDY_AUTONOMOUS_PR_HEALER.md`](../../BUDDY_AUTONOMOUS_PR_HEALER.md) — `reference-document`; lifecycle intent: `reference`; 6340 bytes
-- [`docs/BUDDY_COMPETITIVE_ENGINEERING_AND_REPLIT_RECOVERY.md`](../../BUDDY_COMPETITIVE_ENGINEERING_AND_REPLIT_RECOVERY.md) — `reference-document`; lifecycle intent: `reference`; 6797 bytes
+- [`docs/BUDDY_COMPETITIVE_ENGINEERING_AND_LEGACY_RECOVERY.md`](../../BUDDY_COMPETITIVE_ENGINEERING_AND_LEGACY_RECOVERY.md) — `reference-document`; lifecycle intent: `reference`; 6783 bytes
 - [`docs/BUDDY_EVIDENCE_PRIORITY_LEARNING_QUEUE.md`](../../BUDDY_EVIDENCE_PRIORITY_LEARNING_QUEUE.md) — `reference-document`; lifecycle intent: `reference`; 3124 bytes
 - [`docs/BUDDY_GITHUB_PAGES_CHAT_RUNTIME_BOUNDARY.md`](../../BUDDY_GITHUB_PAGES_CHAT_RUNTIME_BOUNDARY.md) — `reference-document`; lifecycle intent: `reference`; 5811 bytes
 - [`docs/BUDDY_GLOBAL_MODEL_COST_AND_TOKEN_OPTIMIZATION.md`](../../BUDDY_GLOBAL_MODEL_COST_AND_TOKEN_OPTIMIZATION.md) — `reference-document`; lifecycle intent: `reference`; 3151 bytes

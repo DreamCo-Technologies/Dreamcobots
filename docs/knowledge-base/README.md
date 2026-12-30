@@ -11,11 +11,11 @@ This is the navigational and analytical index for the repository's Markdown corp
 | Measure | Value |
 |---|---:|
 | Markdown files indexed | 2,110 |
-| Repository tracked files scanned | 8,130 |
+| Repository tracked files scanned | 8,131 |
 | Primary categories | 18 |
 | Duplicate-content groups flagged | 2 |
 | Documents awaiting classification review | 84 |
-| Source snapshot | `e1ef87b03627773c066fab6436c8e8051de80147` |
+| Source snapshot | `a0dd2bb4ffe17b9a2d26d10da1c8d7b67f3918dd` |
 
 ## Browse by domain
 
