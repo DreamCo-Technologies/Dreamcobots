@@ -76,7 +76,6 @@
     ".sql": 19,
     ".svg": 2,
     ".swift": 1,
-    ".tag": 1,
     ".toml": 4,
     ".ts": 279,
     ".tsv": 2,
@@ -87,7 +86,7 @@
     ".xml": 1,
     ".yaml": 118,
     ".yml": 339,
-    "[none]": 45
+    "[none]": 42
   },
   "file_kinds": {
     "bot_source": 1207,
@@ -97,7 +96,7 @@
     "generator_or_tool": 498,
     "platform_module": 32,
     "policy": 28,
-    "project_file": 2040,
+    "project_file": 2036,
     "provider_adapter": 17,
     "reference_asset": 153,
     "server_source": 52,
@@ -2368,30 +2367,6 @@
       "bytes": 332,
       "kind": "project_file",
       "path": ".ruff.toml",
-      "suite_id": "repository-contracts"
-    },
-    {
-      "bytes": 35,
-      "kind": "project_file",
-      "path": ".ruff_cache/.gitignore",
-      "suite_id": "repository-contracts"
-    },
-    {
-      "bytes": 172,
-      "kind": "project_file",
-      "path": ".ruff_cache/0.17.8/18158160281604463055",
-      "suite_id": "repository-contracts"
-    },
-    {
-      "bytes": 164,
-      "kind": "project_file",
-      "path": ".ruff_cache/0.17.8/4165228350046108851",
-      "suite_id": "repository-contracts"
-    },
-    {
-      "bytes": 43,
-      "kind": "project_file",
-      "path": ".ruff_cache/CACHEDIR.TAG",
       "suite_id": "repository-contracts"
     },
     {
@@ -42451,7 +42426,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 5494,
+      "bytes": 8046,
       "kind": "test",
       "path": "tools/test_buddy_radar.py",
       "suite_id": "repository-contracts"
@@ -48921,7 +48896,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "07cb8d01574a649bd9333441",
+  "scan_id": "b68fe167b9985acc5696dfc1",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -49553,7 +49528,7 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 10,
-    "files_scanned": 7584,
+    "files_scanned": 7580,
     "literal_api_routes": 307,
     "locally_testable_suites": 25,
     "platform_modules": 32,
