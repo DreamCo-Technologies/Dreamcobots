@@ -26,14 +26,14 @@
     "truth": "Statuses describe only evidence committed in this repository. Catalogued is not implemented; implemented is not runtime, benchmark, regression, or production verification."
   },
   "repository_audit": {
-    "files_scanned": 8115,
-    "python_files": 2235,
+    "files_scanned": 8129,
+    "python_files": 2245,
     "javascript_files": 287,
     "typescript_files": 379,
     "html_files": 313,
-    "markdown_files": 2129,
+    "markdown_files": 2131,
     "workflow_files": 334,
-    "test_files": 1059,
+    "test_files": 1066,
     "public_pages": 249,
     "top_level_directories": [
       "App_bots",
@@ -109,8 +109,8 @@
     ]
   },
   "unified_plan": {
-    "source_count": 2055,
-    "goal_signal_count": 14253,
+    "source_count": 2057,
+    "goal_signal_count": 14267,
     "lanes": [
       {
         "id": "governance",
@@ -121,7 +121,7 @@
       },
       {
         "id": "runtime",
-        "source_count": 1972,
+        "source_count": 1974,
         "depends_on": [
           "governance"
         ],
@@ -481,7 +481,7 @@
         "title": "DreamCo project map",
         "lane": "runtime",
         "heading_count": 8,
-        "goal_signal_count": 7,
+        "goal_signal_count": 8,
         "status": "indexed"
       },
       {
@@ -10765,6 +10765,14 @@
         "status": "indexed"
       },
       {
+        "path": "docs/BUDDY_COMPETITIVE_ENGINEERING_AND_REPLIT_RECOVERY.md",
+        "title": "DreamCo / Buddy competitive engineering and legacy recovery \u2014 owner directive",
+        "lane": "runtime",
+        "heading_count": 6,
+        "goal_signal_count": 7,
+        "status": "indexed"
+      },
+      {
         "path": "docs/BUDDY_COMPLAINT_SELF_HEALING.md",
         "title": "Buddy Complaint-to-Repair Operations",
         "lane": "runtime",
@@ -12632,8 +12640,8 @@
         "path": "docs/FULL_SYSTEM_CERTIFICATION_AND_HOLDOUT_VALIDATION.md",
         "title": "Full System Certification and holdout validation",
         "lane": "runtime",
-        "heading_count": 6,
-        "goal_signal_count": 3,
+        "heading_count": 7,
+        "goal_signal_count": 5,
         "status": "indexed"
       },
       {
@@ -14594,6 +14602,14 @@
         "lane": "runtime",
         "heading_count": 4,
         "goal_signal_count": 8,
+        "status": "indexed"
+      },
+      {
+        "path": "docs/engineering/GITLEAKS_REVIEW_GATE.md",
+        "title": "Owner-reviewed secret-scan evidence",
+        "lane": "runtime",
+        "heading_count": 5,
+        "goal_signal_count": 4,
         "status": "indexed"
       },
       {

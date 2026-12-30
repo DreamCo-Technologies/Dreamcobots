@@ -18147,6 +18147,12 @@
     {
       "area": "config",
       "kind": "configuration",
+      "path": "config/ci/pr-consolidation-batch1.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
       "path": "config/ci_failure_catalog_2026-12-15.json",
       "protected": false
     },
@@ -22336,6 +22342,12 @@
       "area": "docs",
       "kind": "documentation",
       "path": "docs/BUDDY_CI_REPAIR_DATASETS_DATABASES_BENCHMARKS_AND_DISTILLATION.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/BUDDY_COMPETITIVE_ENGINEERING_AND_REPLIT_RECOVERY.md",
       "protected": false
     },
     {
@@ -38559,6 +38571,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_ci_pr_batch1_consolidation.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_ci_workflow_fanout_policy.py",
       "protected": false
     },
@@ -40335,6 +40353,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_monthly_lists.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_multi_domain_advisory_engine.py",
       "protected": false
     },
@@ -40552,6 +40576,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_pr_continuity_audit.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_pr_recovery_engine.py",
       "protected": false
     },
     {
@@ -43096,6 +43126,12 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/ci_failure_report.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/ci_pr_batch1_route.py",
       "protected": false
     },
     {
@@ -49305,7 +49341,7 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 8120,
+    "files": 8130,
     "pages": 249,
     "protected_paths": 4
   }
