@@ -26,15 +26,15 @@
     "truth": "Statuses describe only evidence committed in this repository. Catalogued is not implemented; implemented is not runtime, benchmark, regression, or production verification."
   },
   "repository_audit": {
-    "files_scanned": 8130,
-    "python_files": 2246,
+    "files_scanned": 8167,
+    "python_files": 2271,
     "javascript_files": 287,
     "typescript_files": 379,
-    "html_files": 313,
-    "markdown_files": 2131,
-    "workflow_files": 334,
-    "test_files": 1067,
-    "public_pages": 249,
+    "html_files": 314,
+    "markdown_files": 2137,
+    "workflow_files": 335,
+    "test_files": 1079,
+    "public_pages": 250,
     "top_level_directories": [
       "App_bots",
       "DreamPayments",
@@ -84,6 +84,7 @@
       "plans",
       "public_docs",
       "public_radar",
+      "recovery",
       "registry",
       "reports",
       "requirements",
@@ -109,19 +110,19 @@
     ]
   },
   "unified_plan": {
-    "source_count": 2057,
-    "goal_signal_count": 14267,
+    "source_count": 2063,
+    "goal_signal_count": 14294,
     "lanes": [
       {
         "id": "governance",
-        "source_count": 68,
+        "source_count": 69,
         "depends_on": [],
         "parallel_limit": 2,
         "rule": "Run independent tasks concurrently; serialize shared-file, dependency, security, release, and production mutations."
       },
       {
         "id": "runtime",
-        "source_count": 1974,
+        "source_count": 1979,
         "depends_on": [
           "governance"
         ],
@@ -11317,6 +11318,14 @@
         "status": "indexed"
       },
       {
+        "path": "docs/BUDDY_NAMED_PERSONAS_AVATARS_AND_SPEECH.md",
+        "title": "Named Buddy Personas, Custom Avatars & Speech",
+        "lane": "runtime",
+        "heading_count": 6,
+        "goal_signal_count": 0,
+        "status": "indexed"
+      },
+      {
         "path": "docs/BUDDY_OBSERVED_CAPABILITY_RUNTIME.md",
         "title": "Observable capability learning and supervised execution",
         "lane": "runtime",
@@ -11378,6 +11387,14 @@
         "lane": "runtime",
         "heading_count": 4,
         "goal_signal_count": 2,
+        "status": "indexed"
+      },
+      {
+        "path": "docs/BUDDY_PERMISSIONED_RESEARCH_AND_OPEN_SOURCE_VAULT.md",
+        "title": "Buddy Permissioned Research & Open-Source Knowledge Vault",
+        "lane": "runtime",
+        "heading_count": 5,
+        "goal_signal_count": 1,
         "status": "indexed"
       },
       {
@@ -11810,6 +11827,14 @@
         "lane": "runtime",
         "heading_count": 5,
         "goal_signal_count": 1,
+        "status": "indexed"
+      },
+      {
+        "path": "docs/BUDDY_WORLD_KNOWLEDGE_CULTURE_PERSONALITY.md",
+        "title": "Buddy World Knowledge, Culture, Religion & Personality",
+        "lane": "runtime",
+        "heading_count": 8,
+        "goal_signal_count": 4,
         "status": "indexed"
       },
       {
@@ -12733,6 +12758,14 @@
         "status": "indexed"
       },
       {
+        "path": "docs/GOVERNED_ENTERPRISE_DIVISION_LAYER.md",
+        "title": "Governed enterprise division capability layer",
+        "lane": "governance",
+        "heading_count": 10,
+        "goal_signal_count": 12,
+        "status": "indexed"
+      },
+      {
         "path": "docs/GPU_TRAINING_FACTORY.md",
         "title": "DreamCo GPU training factory: queue, data, and advanced objectives",
         "lane": "runtime",
@@ -13610,6 +13643,14 @@
         "lane": "runtime",
         "heading_count": 11,
         "goal_signal_count": 10,
+        "status": "indexed"
+      },
+      {
+        "path": "docs/UNIVERSAL_MODEL_FOUNDRY.md",
+        "title": "Universal Model Foundry: family routing and capability boundaries",
+        "lane": "runtime",
+        "heading_count": 7,
+        "goal_signal_count": 8,
         "status": "indexed"
       },
       {
@@ -15578,6 +15619,14 @@
         "lane": "runtime",
         "heading_count": 10,
         "goal_signal_count": 6,
+        "status": "indexed"
+      },
+      {
+        "path": "media_studio/docs/BUDDY_PERSONA_CONSENT_INTEGRATION.md",
+        "title": "Buddy Persona \u2194 Media Studio Consent Integration",
+        "lane": "runtime",
+        "heading_count": 6,
+        "goal_signal_count": 2,
         "status": "indexed"
       },
       {
