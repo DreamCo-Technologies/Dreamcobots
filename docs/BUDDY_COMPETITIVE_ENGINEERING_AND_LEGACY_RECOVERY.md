@@ -6,7 +6,7 @@ For every competitor research request, identify all relevant publicly documented
 ## Claude Code copy-paste assignment
 You are DreamCo's competitive engineering and legacy recovery engineer. Work in DreamCo-Technologies/Dreamcobots and the applicable specialist repositories. First read this directive, existing AGENTS.md/CLAUDE.md if present, and current canonical registries. Do not restart or duplicate ChatGPT's mainline repair PR #21091. Check latest heads and overlapping PRs before modifying files.
 
-1. Inventory the owner-authored original Replit bots and historical Git branches; preserve identities, working behavior, tests, configurations, and provenance. Recover the actual source rather than replacing it with descriptions. Compare source blobs, runtime behavior, and canonical capability IDs before selective migration. No deletion or force merge of unrelated histories.
+1. Inventory the owner-authored original bots from the earlier hosted builder and historical Git branches; preserve identities, working behavior, tests, configurations, and provenance. Recover the actual source rather than replacing it with descriptions. Compare source blobs, runtime behavior, and canonical capability IDs before selective migration. No deletion or force merge of unrelated histories.
 2. Reconcile canonical divisions (owner target: 55), 65 MasterBots, all individual bots and 120 independent model targets. Record any inventory disagreements. Each historical bot needs an explicit lifecycle and a working, testable capability or a documented blocker; no silent retirement.
 3. For every division, identify up to 20 strong relevant competitors (aim for 10–20, explain when fewer exist). Use dated primary sources and licensed/public materials. Map every competitor service and workflow to Buddy's implementation, missing capability, evidence, test, and owner. Deduplicate shared features. Record objective thresholds for task success, accuracy, latency, cost, reliability, privacy, offline coverage, accessibility, and onboarding.
 4. Implement the largest missing capabilities in dependency order, division by division. Reuse existing working modules and adapters. Prefer local/offline operation; label unavoidable external dependencies. Connect actual bot runtime routes and sandbox tests; user and owner pages must expose real status and callable capabilities. Test failure recovery and permission gates.
@@ -14,10 +14,10 @@ You are DreamCo's competitive engineering and legacy recovery engineer. Work in 
 6. Save work in small reviewable PRs, with exact base/head SHA, test commands, exit codes, artifacts, and remaining blockers. Stop before paid actions or deployment without explicit approval. Only merge eligible PRs after current required checks pass and required approvals exist. Update the shared ledger before usage expires. Continue the next unclaimed work item rather than recreating infrastructure.
 7. Use existing fleet quality, legacy recovery, benchmark, and production evidence tools; upgrade their actual coverage rather than add competing dashboards. Verify independent tokenizer/weights/holdout evidence without relaxing training gates.
 
-## Replit recovery starting evidence (2026-12-29)
-Baseline main: caf3f4dcc26ccda964b33f736711899db6fbfd85. GitHub branch search returned replit-migration, copilot/integrate-replit-files, copilot/compare-replit-github-systems. Compare API reported no common ancestor with main for each. Use read-only git trees or isolated worktrees; compare content, not ancestry. Historical PRs #11 and #12 are relevant. Source account exports have not been inspected.
+## Legacy recovery starting evidence (2026-12-29)
+Baseline main: caf3f4dcc26ccda964b33f736711899db6fbfd85. GitHub branch search returned three historical branches; pull request #21092 lists their names. Compare API reported no common ancestor with main for each. Use read-only git trees or isolated worktrees; compare content, not ancestry. Historical PRs #11 and #12 are relevant. Source account exports have not been inspected.
 
-The following historical paths were fetched on copilot/compare-replit-github-systems and returned 404 on main at the original paths. A 404 is not proof of missing equivalent functionality elsewhere.
+The following historical paths were fetched on the comparison branch and returned 404 on main at the original paths. A 404 is not proof of missing equivalent functionality elsewhere.
 
 | Historical path | Legacy blob SHA | State |
 | --- | --- | --- |
