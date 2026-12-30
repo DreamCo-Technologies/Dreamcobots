@@ -1,4 +1,5 @@
 """Orphaned product pages stay linked from the shared nav (under More) and listed in the sitemap."""
+
 import re
 import unittest
 from pathlib import Path
