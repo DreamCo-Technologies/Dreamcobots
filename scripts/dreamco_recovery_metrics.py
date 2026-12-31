@@ -220,20 +220,17 @@ def summarize_business_evidence(success_program: dict, revenue_readiness: dict) 
 
 
 def read_masterbot_architecture_approval(api: GitHub) -> dict:
+    """Read the owner's architecture decision as it stands on main (APR-022)."""
     repo = "DreamCo-Technologies/Dreamcobots"
-    pull = api.get(f"/repos/{repo}/pulls/20057")
-    merged_at = pull.get("merged_at")
-    branch = "main" if merged_at else pull.get("head", {}).get("ref")
-    if not branch:
-        raise RuntimeError("Architecture approval PR has no readable head branch")
     decision = read_repository_json(
-        api, repo, "config/model-architecture-decision.json", branch
+        api, repo, "config/model-architecture-decision.json", "main"
     )
     resolution = decision.get("resolution") or {}
     return {
-        "pr_number": 20057,
-        "pr_state": pull.get("state", "unknown"),
-        "merged": bool(merged_at),
+        "pr_number": None,
+        "pr_state": "recorded_on_main" if resolution else "no_decision_on_main",
+        "merged": bool(resolution),
+        "decision_id": resolution.get("decision_id"),
         "resolution_status": resolution.get("status", "unknown"),
         "approved_parameter_target": resolution.get("derived_parameter_count"),
         "training_authorized": resolution.get("training_authorized", False),

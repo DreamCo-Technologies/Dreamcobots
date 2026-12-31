@@ -20,7 +20,7 @@ A single starting point for repository documentation, direct source links and co
 | Repository orientation | [START_HERE](../../START_HERE.md) · [README](../../README.md) |
 | Engineering and agent rules | [Core Operating Handbook](CORE_OPERATING_HANDBOOK.md) · [AGENTS.md](../../AGENTS.md) · [BUDDY.md](../../BUDDY.md) |
 | Architecture | [Architecture overview](../../ARCHITECTURE.md) · [System architecture snapshot](../../SYSTEM_ARCHITECTURE.md) |
-| Buddy and 120-model training | [Buddy Engineering Index](../../BUDDY_ENGINEERING_INDEX.md) · [Canonical 120-model contract](../architecture/CANONICAL_120_MODEL_FLEET_45038208.md) |
+| Buddy and 120-model training | [Buddy Engineering Index](../../BUDDY_ENGINEERING_INDEX.md) · [Canonical 120-model contract](../architecture/CANONICAL_120_MODEL_FLEET_54342144.md) |
 | Specialist bots | [Bot profiles](../../bots/) · [Bot category](../MARKDOWN_CATEGORY_INDEX.md#cat-bots) |
 | Training and curriculum | [Study packs](../../study_packs/) · [Bootcamp docs](../bootcamp/) |
 | Data and knowledge | [Data documentation](../../data/) · [Knowledge packages](../../data/dreamco_knowledge/) |

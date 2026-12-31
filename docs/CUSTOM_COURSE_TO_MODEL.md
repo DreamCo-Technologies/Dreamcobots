@@ -30,7 +30,7 @@ Buddy Bootcamp already contains the signed-manifest Foundry trainer. This workfl
 | QLoRA | CUDA-guarded 4-bit NF4/PEFT path added; requires compatible GPU worker validation |
 | Logit/feature KD | Reusable loss primitives added; complete teacher/student training loop pending |
 | On-policy distillation / GRPO | Group-relative and clipped policy-loss primitives added; signed rollout generation/reward runner pending |
-| From-scratch 45M/65-model pretraining | Research lane only; compute and dataset volume must be provisioned and measured |
+| From-scratch 54M/65-model pretraining | Research lane only; compute and dataset volume must be provisioned and measured |
 
 Do not represent planned methods as executable capabilities until there is a runner, tests, and benchmark evidence.
 

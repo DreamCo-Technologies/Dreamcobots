@@ -3,16 +3,16 @@ status: TEST_FIXTURE_ONLY_NOT_PRODUCTION
 test_fixture_only: true
 canonical_masterbot: false
 production_eligible: false
-run_name: test-fixture/noncanonical-45m-vocab512-hidden384-layers19-ffn1536
-model_id: test-fixture/noncanonical-45m-vocab512-hidden384-layers19-ffn1536
+run_name: test-fixture/fixture-54m-vocab32000-hidden512-layers12-ffn1376
+model_id: test-fixture/fixture-54m-vocab32000-hidden512-layers12-ffn1376
 model_version: "test-fixture-only"
 division_number: 0
-division_name: NONCANONICAL_45M_TEST_FIXTURE
-division_id: DIV-TEST-NONCANONICAL-45M
-artifact_dir: artifacts/test-fixtures/noncanonical-45m-vocab512-hidden384-layers19-ffn1536
+division_name: NONCANONICAL_54M_TEST_FIXTURE
+division_id: DIV-TEST-NONCANONICAL-54M
+artifact_dir: artifacts/test-fixtures/fixture-54m-vocab32000-hidden512-layers12-ffn1376
 mode: scratch
 independent_model_contract:
-  full_parameter_target: 45038208
+  full_parameter_target: 54342144
   parameter_tolerance_fraction: 0.0
   independent_initialization: true
   independent_full_weights: true
@@ -22,8 +22,8 @@ independent_model_contract:
   adapter_only_is_not_compliant: true
 tokenizer:
   algorithm: DreamCo native byte-level BPE tokenizer with full UTF-8 byte fallback
-  vocab_size: 512
-  learned_merges: 244
+  vocab_size: 32000
+  learned_merges: 31732
   requires_corpus_learned_tokenizer: true
   tokenizer_fit_method: deterministic_byte_level_bpe_train_split_only
   division_owned: true
@@ -51,19 +51,19 @@ packing:
   cross_division_mixing: false
 architecture:
   family: decoder_only_transformer
-  parameters_target: 45038208
+  parameters_target: 54342144
   parameter_tolerance_fraction: 0.0
-  estimated_parameters: 45038208
-  formula_parameter_count: 45038208
+  estimated_parameters: 54342144
+  formula_parameter_count: 54342144
   parameter_count_method: formula_plus_runtime_tensor_count
   parameter_count_formula: "vocab_size*hidden_size + layers*(4*hidden_size^2 + 3*hidden_size*intermediate_size + norms_per_layer*hidden_size) + (final_norm ? hidden_size : 0)"
-  vocab_size: 512
-  learned_merges: 244
+  vocab_size: 32000
+  learned_merges: 31732
   tokenizer_fit_method: deterministic_byte_level_bpe_train_split_only
-  hidden_size: 384
-  layers: 19
+  hidden_size: 512
+  layers: 12
   attention_heads: 8
-  intermediate_size: 1536
+  intermediate_size: 1376
   norms_per_layer: 2
   tie_word_embeddings: true
   attention_bias: false
@@ -84,7 +84,7 @@ dpo:
   requires_separate_preference_data_authorization: true
 dataset:
   manifest_path: data/test_fixtures/noncanonical_45m/authorization_manifest.json
-  division_scope: DIV-TEST-NONCANONICAL-45M
+  division_scope: DIV-TEST-NONCANONICAL-54M
   required_splits: [train, validation, holdout]
   holdout_used_for_training: false
   rights_review_required: true

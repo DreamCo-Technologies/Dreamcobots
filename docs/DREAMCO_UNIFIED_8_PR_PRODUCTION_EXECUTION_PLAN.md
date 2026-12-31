@@ -43,7 +43,7 @@ At the inspected snapshot:
 - #19185 (the earlier approval-register/inventory PR) is **closed, not merged**. Its branch ref was no longer fetchable. Do not treat its successful checks as a merged baseline or continue relying on its branch. This document supersedes it as the current execution-plan proposal.
 - #19183 Command Center and #19179 Buddy durable-chat PRs have old base SHAs compared with the inspected current mainline. Rebuild the changes on the current target branch; do not merge stale heads as-is.
 - #19184 Media API dependency repair and #19186 Buddy media planner are current-mainline candidates to review and reuse. Their checks must be rerun after all fixes. #19186's known review blockers include trusted prompt classification, verified paid approval, actual API mounting and CAP-11 identity bridging.
-- #19181/#19178/#19100/#19099/#19005/#19102/#18995 are overlapping training/foundry workstreams. Compare file-level diffs and contracts before deciding which are complementary. Resolve model architecture before training: the 45M/350M/1B customer product tiers are not a decision between a shared 45M backbone with 65 adapters and 65 independent models. Keep the architecture decision explicit and do not silently train a different design.
+- #19181/#19178/#19100/#19099/#19005/#19102/#18995 are overlapping training/foundry workstreams. Compare file-level diffs and contracts before deciding which are complementary. Resolve model architecture before training: the 54M/350M/1B customer product tiers are not a decision between a shared 54M backbone with 65 adapters and 65 independent models. Keep the architecture decision explicit and do not silently train a different design.
 - #19167/#19162 and #18943 overlap in CI, media contracts and repair automation. Consolidate only after exact workflow trigger, permission, concurrency, path-filter and required-check behavior has been compared.
 - Specialist repository PRs must be assessed against each repository's own current default branch. Passing checks in one repository do not certify another repository or prove the specialist role is production-ready.
 
@@ -139,7 +139,7 @@ Some related capabilities already exist under different paths or in separate rep
 - Training requires a signed run ticket, approved recipe, authorized worker, resource limits, checkpoint destination and explicit compute authorization.
 - A run receipt records actual optimizer steps, examples/tokens, initial/final weight hashes, loss curves, validation/holdout metrics, software/hardware environment and failure reason.
 - Promotion requires independent holdout, safety/regression tests and reproducibility checks. No training claim without weight deltas and measured evaluation.
-- Architecture decision remains open until a documented benchmark-backed choice resolves shared backbone + adapters versus independent per-division models. Product tiers 45M Edge / 350M Workstation / 1B Sovereign are entitlement/packaging targets, not proof of model availability.
+- Architecture decision remains open until a documented benchmark-backed choice resolves shared backbone + adapters versus independent per-division models. Product tiers 54M Edge / 350M Workstation / 1B Sovereign are entitlement/packaging targets, not proof of model availability.
 
 ### PR-6 — Specialist fleet
 

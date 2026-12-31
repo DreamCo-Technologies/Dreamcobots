@@ -140,10 +140,10 @@ Several originals were stacked on each other, so one file can count under more t
 | #20116 | 2026-12-21 | no | Unassigned | Re-issue alone from #21175 | feat(learning): cluster shared PR failure signatures for Buddy |
 | #20115 | 2026-12-21 | no | Unassigned | Re-issue alone from #21175 | docs(buddy): establish cross-device production readiness gates |
 | #20057 | 2026-12-21 | no | Unassigned | Rebase or close | Record approved 54,342,144-parameter MasterBot architecture |
-| #19437 | 2026-12-14 | no | Unassigned | Close if owner confirms nothing is new | feat(foundry): enforce 120 independent 45M training targets |
+| #19437 | 2026-12-14 | no | Unassigned | Close if owner confirms nothing is new | feat(foundry): enforce 120 independent 54M training targets |
 | #19243 | 2026-12-08 | no | ChatGPT / Codex | Rebase or close | Enforce 120 independent model targets and repair production closure ga |
 | #19099 | 2026-12-03 | no | Unassigned | Rebase or close | feat(bootcamp): add 20 platform profiles and robotics curriculum gates |
-| #19005 | 2026-12-02 | no | Unassigned | Rebase or close | Enforce full-weight 45M training jobs for all 65 divisions |
+| #19005 | 2026-12-02 | no | Unassigned | Rebase or close | Enforce full-weight 54M training jobs for all 65 divisions |
 | #14014 | 2026-10-11 | no | ChatGPT / Codex | Close, or re-issue the part still wanted | Consolidate Buddy runtime, training workbench and fail-closed evidence |
 | #13901 | 2026-10-09 | no | ChatGPT / Codex | Close, or re-issue the part still wanted | Add human-reviewed capability evaluation and approval console |
 | #13889 | 2026-10-08 | no | ChatGPT / Codex | Close, or re-issue the part still wanted | Connect existing bots to the proposal registry and add bounded fleet v |

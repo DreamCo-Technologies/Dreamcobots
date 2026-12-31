@@ -16,13 +16,13 @@ Run in GitHub Actions using the **Buddy GitHub CPU Training Proof** workflow. It
 
 ## Exact scope and non-claims
 
-This is a tiny educational GRU next-token model trained on programmatically generated synthetic modular-successor sequences. It is intentionally not one of the canonical 120 targets, is not the exact 45,038,208-parameter architecture, and is not suitable for sale or production use. It proves a real optimizer-driven model update can execute on GitHub-hosted CPU infrastructure; it does not prove that GitHub provides a GPU or that the 45M model has trained.
+This is a tiny educational GRU next-token model trained on programmatically generated synthetic modular-successor sequences. It is intentionally not one of the canonical 120 targets, is not the exact 54,342,144-parameter architecture, and is not suitable for sale or production use. It proves a real optimizer-driven model update can execute on GitHub-hosted CPU infrastructure; it does not prove that GitHub provides a GPU or that the 54M model has trained.
 
 The script rejects non-finite loss, requires changed parameter hashes, requires training and validation loss improvement, verifies checkpoint SHA-256, reloads the saved weights and checks that the reloaded model reproduces the same holdout metrics. It records an integrity receipt and SQLite row. The receipt is SHA-256 integrity evidence, not an Ed25519 signature or an independent certification.
 
 ## Production division training remains separate
 
-The canonical fleet is 120 independent training targets: 65 MasterBots plus 55 domain models. Their independent full-weight, tokenizer, dataset, optimizer, checkpoint, and private holdout requirements remain unchanged. The 45,038,208-parameter configuration is a starting architecture, not a permanent model-size ceiling. Larger architecture families require their own recipe, hardware, memory, training-cost, rights, and benchmark validation.
+The canonical fleet is 120 independent training targets: 65 MasterBots plus 55 domain models. Their independent full-weight, tokenizer, dataset, optimizer, checkpoint, and private holdout requirements remain unchanged. The 54,342,144-parameter configuration is a starting architecture, not a permanent model-size ceiling. Larger architecture families require their own recipe, hardware, memory, training-cost, rights, and benchmark validation.
 
 Do not run the supplied reference-solution fallback as model output, do not create placeholder adapter files when the trainer is missing, do not treat a missing holdout as a 100% pass, and do not execute arbitrary generated Python in a temporary directory as though that were an isolated sandbox. The production loop must use the existing Foundry pipeline:
 

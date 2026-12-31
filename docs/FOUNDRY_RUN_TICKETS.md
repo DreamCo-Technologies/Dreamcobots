@@ -36,4 +36,4 @@ The protected weight-training workflow:
 6. enforces the signed token budget against the total packed training shard tokens before optimizer steps;
 7. uploads the checkpoint and ticket evidence without automatic promotion.
 
-For the scratch 45M recipe, the ticket model ID must equal the recipe `run_name`, the division ID must equal recipe `division_id`, the backbone ID must be `dreamco-scratch-llama`, and the backbone revision must equal the exact source commit SHA. For a pretrained backbone, the ticket backbone ID and revision must match the recipe's pinned base-model ID and revision.
+For the scratch 54M recipe, the ticket model ID must equal the recipe `run_name`, the division ID must equal recipe `division_id`, the backbone ID must be `dreamco-scratch-llama`, and the backbone revision must equal the exact source commit SHA. For a pretrained backbone, the ticket backbone ID and revision must match the recipe's pinned base-model ID and revision.

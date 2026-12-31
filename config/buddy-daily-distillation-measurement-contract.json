@@ -5,7 +5,7 @@
     "total_independent_targets": 120,
     "masterbot_targets": 65,
     "domain_model_targets": 55,
-    "parameter_count_per_model": 45038208
+    "parameter_count_per_model": 54342144
   },
   "invariants": [
     "study_completion_never_implies_coding_exercise_completion",
@@ -59,12 +59,12 @@
     },
     {
       "id": "full_weight_update_completed",
-      "label": "45M model weights actually updated",
+      "label": "54M model weights actually updated",
       "unit": "verified_training_runs",
       "required_evidence": [
         "canonical_model_id",
         "model_class",
-        "parameter_count_exact_45038208",
+        "parameter_count_exact_54342144",
         "run_id",
         "dataset_manifest_hash",
         "rights_approval_reference",
@@ -135,7 +135,7 @@
     "no_cross_category_inference": true
   },
   "weight_update_acceptance": {
-    "model_parameter_count": 45038208,
+    "model_parameter_count": 54342144,
     "exact_count_required": true,
     "optimizer_steps_minimum": 1,
     "full_weight_training_required": true,

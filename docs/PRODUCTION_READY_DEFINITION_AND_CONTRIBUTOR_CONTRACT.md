@@ -102,14 +102,14 @@ Passing this milestone should be reported as **“HQ and Bootcamp documentation/
 
 ## 7. Canonical 120-model training architecture (APR-020)
 
-The binding owner-approved model target is **120 independent, fully trainable models**, each with exactly **45,038,208 measured trainable parameters**:
+The binding owner-approved model target is **120 independent, fully trainable models**, each with exactly **54,342,144 measured trainable parameters**:
 
 - 65 independent MasterBot models, one for every stable ID in `config/masterbot-65-registry.json`.
 - 55 independent domain-specialist models, one for every domain profile in `shared/division-production-contract.ts` (excluding non-domain utility objects).
 
 A domain-to-MasterBot mapping defines collaboration and routing only. It never merges model identities, trainable weights, tokenizers, datasets, optimizer state, checkpoints, run IDs, or evaluation lineage. Every model needs its own rights-cleared corpus and splits, tokenizer artifact, training run, full-weight checkpoint digest, independent evaluation, model card, and release identity. Shared orchestration, compute, storage, CI, evaluation harnesses, and serving infrastructure are allowed; shared trainable weights and adapter-only substitutes are not.
 
-The proposed 384-hidden / 19-layer / 8-head / 1,536-intermediate / 512-vocabulary blueprint is the exact-count architecture target. Runtime factories, tokenizer round-trip coverage, training guards, checkpoint validators, and benchmark contracts must be migrated and verified before any canonical training run starts. The former 45,000,000-parameter target is superseded by APR-020. This architecture decision does not grant dataset rights, authorize compute, or claim that any model has been trained. See `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`.
+The proposed 384-hidden / 19-layer / 8-head / 1,536-intermediate / 512-vocabulary blueprint is the exact-count architecture target. Runtime factories, tokenizer round-trip coverage, training guards, checkpoint validators, and benchmark contracts must be migrated and verified before any canonical training run starts. The former 45,000,000-parameter target is superseded by APR-020. This architecture decision does not grant dataset rights, authorize compute, or claim that any model has been trained. See `docs/architecture/CANONICAL_120_MODEL_FLEET_54342144.md`.
 
 ## 8. Canonical plan links
 
@@ -122,6 +122,6 @@ The proposed 384-hidden / 19-layer / 8-head / 1,536-intermediate / 512-vocabular
 
 ## 9. Canonical 120-model training contract (APR-020)
 
-The binding target is 65 independent MasterBot models plus 55 independent domain-specialist models: **120 separate models, each with exactly 45,038,208 measured trainable parameters**. A domain-to-MasterBot mapping never merges model identity or training lineage. Each model requires its own tokenizer, rights-cleared dataset and split lineage, training run, optimizer state, full-weight checkpoint, independent evaluation, model card and release identity.
+The binding target is 65 independent MasterBot models plus 55 independent domain-specialist models: **120 separate models, each with exactly 54,342,144 measured trainable parameters**. A domain-to-MasterBot mapping never merges model identity or training lineage. Each model requires its own tokenizer, rights-cleared dataset and split lineage, training run, optimizer state, full-weight checkpoint, independent evaluation, model card and release identity.
 
-The proposed 384-hidden / 19-layer / 8-head / 1,536-intermediate / 512-vocabulary blueprint is the exact-count target. Runtime factories, tokenizer round-trip coverage, training guards and checkpoint validators must be migrated and verified before training. The former 45,000,000-parameter target is superseded by APR-020. See `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`.
+The proposed 384-hidden / 19-layer / 8-head / 1,536-intermediate / 512-vocabulary blueprint is the exact-count target. Runtime factories, tokenizer round-trip coverage, training guards and checkpoint validators must be migrated and verified before training. The former 45,000,000-parameter target is superseded by APR-020. See `docs/architecture/CANONICAL_120_MODEL_FLEET_54342144.md`.

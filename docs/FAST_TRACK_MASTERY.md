@@ -18,7 +18,7 @@ Outputs are written to artifacts/fast_track_brain/ and evidence/buddy_fast_track
 
 ## Limits and honest status
 
-This is not a 45-million-parameter model trainer and does not modify neural weights. It is a CPU-friendly indexing and routing baseline. The separate experimental 45M-class trainer and curriculum contracts are tracked in PR #18937; synthetic curriculum templates are not a substitute for rights-reviewed subject-matter data.
+This is not a 45-million-parameter model trainer and does not modify neural weights. It is a CPU-friendly indexing and routing baseline. The separate experimental 54M-class trainer and curriculum contracts are tracked in PR #18937; synthetic curriculum templates are not a substitute for rights-reviewed subject-matter data.
 
 A holdout pass certifies only each available routing head in the tested lexical routing baseline on the supplied independent holdout records. It does not certify every fact, every resource route, every modality, or every specialist repository. No sub-5ms latency or 70% ingestion reduction is claimed without repeatable benchmarks.
 

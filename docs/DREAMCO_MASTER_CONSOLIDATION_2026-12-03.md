@@ -6,7 +6,7 @@
 
 - Canonical repository: `DreamCo-Technologies/Dreamcobots`.
 - Buddy OS is the orchestration and execution layer; Dream Brain is the memory/knowledge layer.
-- Preserve the 65 divisions and the user's current target of 65 independently trained 45M division models. Do not silently replace this with a shared-backbone/adapter plan.
+- Preserve the 65 divisions and the user's current target of 65 independently trained 54M division models. Do not silently replace this with a shared-backbone/adapter plan.
 - Initial desired parallel training capacity: 20 jobs. A configured matrix is not proof that 20 real training jobs ran.
 - Preserve original DreamCo Bootcamp work and the Google learning contribution track.
 - The current curriculum taxonomy, lesson structure, assessments, and infrastructure must be DreamCo-owned and original. Do not make Hugging Face or freeCodeCamp categories, taxonomies, or services mandatory curriculum dependencies. External resources may only be optional, separately rights-reviewed references where permitted; they do not define DreamCo's taxonomy.
@@ -46,7 +46,7 @@ The repository has substantial existing infrastructure: 65-division training and
 3. `.github/workflows/dreamco-division-training-execution.yml` is a manually dispatched, ticketed workflow targeting a protected self-hosted GPU runner and the `dreamco-training` environment. The existence of this workflow does not prove that a runner, approval, ticket, or successful training run is available.
 4. `.github/workflows/foundry-ticketed-weight-training.yml` requires a protected `foundry-training-approval` environment, pinned preparation artifacts, signed provenance, and a GPU worker. Verify environment reviewers, secrets, runner health, and successful evidence before execution.
 5. `.github/workflows/buddy-authorized-tokenizer-training.yml` distinguishes tokenizer training from model-weight training. Tokenizer evidence must never be reported as model-weight training.
-6. Training acceptance for each of the 65 independent 45M models requires: approved DreamCo-owned or commercially authorized data; immutable train/validation/holdout split; exact model recipe and parameter-count measurement; real compute/run ID; tokenizer and checkpoint hashes; resumable state; optimizer/step/loss records; independent held-out evaluation; regression/safety evaluation; model card and lineage; rollback; and promotion approval.
+6. Training acceptance for each of the 65 independent 54M models requires: approved DreamCo-owned or commercially authorized data; immutable train/validation/holdout split; exact model recipe and parameter-count measurement; real compute/run ID; tokenizer and checkpoint hashes; resumable state; optimizer/step/loss records; independent held-out evaluation; regression/safety evaluation; model card and lineage; rollback; and promotion approval.
 7. The 20-job parallel target must be enforced as a bounded concurrency limit after capacity and cost checks. Do not create 65 simultaneous heavyweight jobs.
 
 ### Pages and deployment isolation
@@ -64,12 +64,12 @@ The repository currently has 54 open PRs. The following are high-priority cross-
 | PR | Scope | Observed state |
 |---|---|---|
 | #19031 | Live Actions run/job monitor on Pages | Open; API reported mergeable |
-| #19005 | Full-weight 45M training for 65 divisions | Open; API reported not mergeable |
+| #19005 | Full-weight 54M training for 65 divisions | Open; API reported not mergeable |
 | #19003 | Native scratch training and holdout inference | Open; API reported not mergeable |
 | #18997 | Isolated network-disabled capability execution | Open; API reported mergeable |
 | #18996 | Repository implementation quality gate | Open; API reported mergeable |
 | #18995 | 65-lane benchmark evidence integration | Open; API reported mergeable |
-| #18994 | 65 independent offline 45M model recipes | Open; API reported not mergeable |
+| #18994 | 65 independent offline 54M model recipes | Open; API reported not mergeable |
 | #18951 | Shared runtime and non-overwriting 65-division bootstrapper | Open; API reported not mergeable |
 | #18948 | Golden Division Blueprint audit gate | Open; API reported not mergeable |
 | #18943 | PR Sentinel and controlled branch healer | Open; API reported not mergeable |
@@ -109,7 +109,7 @@ Recent main commits include #19043 (model-foundry Pages tracking), #19040 and #1
 - Record source and experiment lineage; do not train on private chats or customer data without explicit documented authorization.
 - Run offline CPU tests in CI; external services and paid providers must have isolated optional integration tests.
 
-### Gate 3 — Model Foundry and 65 independent 45M models
+### Gate 3 — Model Foundry and 65 independent 54M models
 - Validate every model recipe against measured parameter count and architecture.
 - Validate tokenizer and model data rights and immutable train/validation/holdout splits.
 - Verify self-hosted compute, runner labels, environment approvals, cost budgets, checkpoint storage, resumability, and failure recovery.

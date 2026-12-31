@@ -67,7 +67,7 @@ class ModelHubGoldenSuite(unittest.TestCase):
             "model_format": "safetensors",
             "architecture": {
                 "family": "decoder_only_transformer",
-                "parameter_count": 45038208,
+                "parameter_count": 54342144,
             },
             "license": "Apache-2.0",
             "license_url": "https://example.invalid/license",

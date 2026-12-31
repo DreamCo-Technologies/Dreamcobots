@@ -30,7 +30,7 @@ The frontier bundle's suite hash must match the exact bytes of the pinned suite 
 
 ## Global model-policy prerequisites
 
-The planner requires the owner-approved APR-021 54,342,144-parameter MasterBot architecture (32,000-token vocabulary) and its independently owned full-weight resources. The separate 55-domain 45,038,208-parameter policy must not be applied to MasterBots. Until the canonical policy and generated resource map agree, all lanes are blocked. This remains a planning check and does not authorize training.
+The planner requires the owner-approved APR-022 architecture: every one of the 120 models (65 MasterBots and 55 domain models) is a 54,342,144-parameter full-weight model with its own 32,000-token tokenizer and its own resources. Until the canonical policy and generated resource map agree, all lanes are blocked. This remains a planning check and does not authorize training.
 
 ## Comparable repetitions and separate holdout evidence
 

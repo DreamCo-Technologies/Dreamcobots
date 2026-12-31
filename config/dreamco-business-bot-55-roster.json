@@ -7,8 +7,8 @@
   "aggregate_is_single_dense_model": false,
   "model_policy": {
     "default_family": "18.5M-domain-micro-model",
-    "fallback_family": "45M-edge-agent",
-    "selection": "Start with the 18.5M target for each of the 55 specialist roles. Promote to the 45M family only when a documented capability gap and controlled benchmark show the smaller model is insufficient.",
+    "fallback_family": "54M-edge-agent",
+    "selection": "Start with the 18.5M target for each of the 55 specialist roles. Promote to the 54M family only when a documented capability gap and controlled benchmark show the smaller model is insufficient.",
     "parameter_count_truth": "Targets are not verified architecture counts until instantiated tensors are counted."
   },
   "bots": [

@@ -19,7 +19,7 @@ Output defaults to `stages/02_curriculum/manifests/`. CI generates the 65 manife
 
 The curriculum structure is DreamCo-authored; this does not make third-party courses, datasets, transcripts, code, or model outputs exclusively owned by DreamCo. Each source needs item-level provenance, license evidence, attribution handling, privacy/safety review, and the existing Stage 01 policy decision before commercial training.
 
-SHA-256 values are integrity digests, not cryptographic signatures. The generator does not contain signing keys. Manifests do not start training, create checkpoints, certify a 45M-parameter model, or mark benchmarks passed. Foundry still requires approved dataset manifests, human run tickets, compute authorization and independent holdout evaluation.
+SHA-256 values are integrity digests, not cryptographic signatures. The generator does not contain signing keys. Manifests do not start training, create checkpoints, certify a 54M-parameter model, or mark benchmarks passed. Foundry still requires approved dataset manifests, human run tickets, compute authorization and independent holdout evaluation.
 
 ## CI
 

@@ -311,7 +311,7 @@ def _central_evidence_summary(repo: str, tracked_paths: list[str]) -> dict[str, 
         and unique_ids == 120
         and fleet.get("canonical_model_count") == 120
         and all(
-            row.get("parameter_count_target") == 45038208
+            row.get("parameter_count_target") == 54342144
             and row.get("training_scope") == "all_model_parameters_full_weight"
             and row.get("shared_trainable_weights") is False
             and row.get("adapter_only_qualifies") is False

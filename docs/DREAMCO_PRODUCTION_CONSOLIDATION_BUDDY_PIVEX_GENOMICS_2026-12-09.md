@@ -8,7 +8,7 @@
 
 - Buddy OS is the single orchestration, policy, approval, routing, scheduling, and execution boundary. Dream Brain is the memory/knowledge layer.
 - Extend existing contracts, registries, queues, evidence stores, and schedulers. Do not create a competing orchestrator, second scheduler, duplicate division, or parallel provider registry.
-- Keep the existing 65 divisions, the 300-capability target, and 14 specialist responsibilities distinct. Keep the user's approved 65 independent 45M division-model target; do not silently replace it with a shared-backbone/adapter strategy.
+- Keep the existing 65 divisions, the 300-capability target, and 14 specialist responsibilities distinct. Keep the user's approved 65 independent 54M division-model target; do not silently replace it with a shared-backbone/adapter strategy.
 - Keep a maximum of 20 concurrent model-training jobs, subject to verified compute, storage, budget, and protected-environment approvals.
 - Preserve the owner-controlled GitHub PR workflow. No automatic merge, branch-protection bypass, force push, production write, trading action, financial application submission, or regulated clinical action.
 - A catalog entry, configuration flag, workflow, synthetic fixture, plan, or passing unit test is not evidence of a live provider connection, real model training, clinical validation, or production readiness.

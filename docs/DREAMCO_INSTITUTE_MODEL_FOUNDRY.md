@@ -3,12 +3,12 @@
 ## Commercial positioning
 DreamCo Institute sells untrained architecture blueprints and the tools/curriculum to build models, not a store of pretrained weights. A DIY kit includes an architecture specification, tokenizer workflow, division curriculum, clean-room data admission contract, training recipes, hardware preflight, evaluation gates and reproducibility/packaging guidance.
 
-The initial catalog is generated from the canonical 65-MasterBot registry with three tiers: 45M Edge, 350M Workstation and 1B Sovereign (195 SKUs).
+The initial catalog is generated from the canonical 65-MasterBot registry with three tiers: 54M Edge, 350M Workstation and 1B Sovereign (195 SKUs).
 
 ## Product tiers
 | Tier | Intended environment | Included assets |
 |---|---|---|
-| 45M Edge | CPU experimentation, edge GPU, Raspberry Pi/Jetson exploration | 45,040,128-parameter target config, tokenizer workflow, domain curriculum, contract/routing holdouts |
+| 54M Edge | CPU experimentation, edge GPU, Raspberry Pi/Jetson exploration | 45,040,128-parameter target config, tokenizer workflow, domain curriculum, contract/routing holdouts |
 | 350M Workstation | Workstation GPU or Apple Silicon; memory-efficient fine-tuning | 349,996,032-parameter target config, multi-division curriculum, SFT/DPO recipes, quantized packaging plan |
 | 1B Sovereign | Larger consumer/pro GPU or multi-GPU | 1,020,086,272-parameter target config, sequence-packing plan, Buddy orchestration curriculum, 65-division holdout plan |
 

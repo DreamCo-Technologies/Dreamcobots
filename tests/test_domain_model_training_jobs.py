@@ -59,26 +59,37 @@ class DomainTrainingJobTests(unittest.TestCase):
 
 
 class DomainModelTrainingTests(DomainTrainingJobTests):
-    def test_all_55_domains_have_independent_45038208_targets(self):
-        from buddy.datasets.domain_training_jobs import DOMAIN_REGISTRY
+    def test_all_55_domains_have_independent_54342144_targets(self):
         import json
+
+        from buddy.datasets.domain_training_jobs import DOMAIN_REGISTRY
+
         payload = json.loads(DOMAIN_REGISTRY.read_text(encoding="utf-8"))
         self.assertEqual(payload["canonical_count"], 55)
         self.assertEqual(len(payload["domains"]), 55)
         self.assertEqual(len({x["model_id"] for x in payload["domains"]}), 55)
-        self.assertTrue(all(x["parameter_count_target"] == TARGET_PARAMETERS for x in payload["domains"]))
-        self.assertTrue(all(x["shared_trainable_weights"] is False for x in payload["domains"]))
+        self.assertTrue(
+            all(
+                x["parameter_count_target"] == TARGET_PARAMETERS
+                for x in payload["domains"]
+            )
+        )
+        self.assertTrue(
+            all(x["shared_trainable_weights"] is False for x in payload["domains"])
+        )
 
     def test_domain_training_job_is_independent_and_not_executed(self):
         identity = get_domain_model_identity("dreamfinance")
         self.assertEqual(identity["parameter_count_target"], TARGET_PARAMETERS)
         with tempfile.TemporaryDirectory() as temp:
             job = create_domain_training_job(
-                FakeHub(self.cards()), "domain-train", "dreamfinance",
+                FakeHub(self.cards()),
+                "domain-train",
+                "dreamfinance",
                 compute_approval_id="budget-approval-001",
                 output_dir=temp,
             )
-            self.assertEqual(job["target_parameter_count"], 45_038_208)
+            self.assertEqual(job["target_parameter_count"], 54_342_144)
             self.assertEqual(job["training_scope"], "all_model_parameters_full_weight")
             self.assertEqual(job["execution_status"], "NOT_EXECUTED")
             self.assertFalse(job["weights_updated"])
@@ -87,7 +98,9 @@ class DomainModelTrainingTests(DomainTrainingJobTests):
     def test_wrong_domain_dataset_is_rejected(self):
         with self.assertRaisesRegex(DatasetPolicyError, "not assigned to this domain"):
             create_domain_training_job(
-                FakeHub(self.cards("dreamretail")), "domain-train", "dreamfinance",
+                FakeHub(self.cards("dreamretail")),
+                "domain-train",
+                "dreamfinance",
                 compute_approval_id="budget-approval-001",
             )
 
@@ -96,7 +109,9 @@ class DomainModelTrainingTests(DomainTrainingJobTests):
         cards["domain-train"].pop("private_holdout_dataset_id")
         with self.assertRaisesRegex(DatasetPolicyError, "separate private holdout"):
             create_domain_training_job(
-                FakeHub(cards), "domain-train", "dreamfinance",
+                FakeHub(cards),
+                "domain-train",
+                "dreamfinance",
                 compute_approval_id="budget-approval-001",
             )
 

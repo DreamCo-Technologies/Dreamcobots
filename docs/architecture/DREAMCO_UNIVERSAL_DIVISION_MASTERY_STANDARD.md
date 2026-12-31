@@ -40,7 +40,7 @@ Unknown rights, ownership or evidence fail closed. A successful workflow is not 
 
 ## Model-tier separation
 
-The Nano 18M, Core 120M and Master Teacher kits are learning/training blueprints for the 65 MasterBot lanes. Existing commercial model families, including separately approved 45M/350M/1B buyer kits, remain governed by their own contracts and must not be overwritten by this learning-tier proposal. Parameter targets are not verified counts until instantiated tensors are measured.
+The Nano 18M, Core 120M and Master Teacher kits are learning/training blueprints for the 65 MasterBot lanes. Existing commercial model families, including separately approved 54M/350M/1B buyer kits, remain governed by their own contracts and must not be overwritten by this learning-tier proposal. Parameter targets are not verified counts until instantiated tensors are measured.
 
 ## Human and AI bootcamps
 

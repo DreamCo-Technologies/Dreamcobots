@@ -1,5 +1,7 @@
 """Fail-closed architecture and parameter-count contract for the 120-model fleet."""
+
 from __future__ import annotations
+
 import json
 from pathlib import Path
 from typing import Any
@@ -9,7 +11,14 @@ DEFAULT_DECISION = ROOT / "config/model-architecture-decision.json"
 
 
 def count_parameters(architecture: dict[str, Any]) -> int:
-    fields = ("vocab_size", "hidden_size", "layers", "attention_heads", "intermediate_size", "norms_per_layer")
+    fields = (
+        "vocab_size",
+        "hidden_size",
+        "layers",
+        "attention_heads",
+        "intermediate_size",
+        "norms_per_layer",
+    )
     values = {}
     for key in fields:
         value = architecture.get(key)
@@ -19,22 +28,41 @@ def count_parameters(architecture: dict[str, Any]) -> int:
     hidden = values["hidden_size"]
     heads = values["attention_heads"]
     if hidden % heads or (hidden // heads) % 2:
-        raise ValueError("hidden_size / attention_heads must be an even RoPE head dimension")
+        raise ValueError(
+            "hidden_size / attention_heads must be an even RoPE head dimension"
+        )
     if architecture.get("key_value_heads") != heads:
-        raise ValueError("parameter formula requires full multi-head attention with key_value_heads == attention_heads")
+        raise ValueError(
+            "parameter formula requires full multi-head attention with key_value_heads == attention_heads"
+        )
     if architecture.get("tie_word_embeddings") is not True:
         raise ValueError("parameter formula requires tied input/output embeddings")
-    if architecture.get("attention_bias") is not False or architecture.get("mlp_bias") is not False:
-        raise ValueError("parameter formula requires bias-free attention and MLP projections")
-    if architecture.get("normalization") != "rmsnorm" or architecture.get("final_norm") is not True:
-        raise ValueError("parameter formula requires RMSNorm and a final normalization layer")
+    if (
+        architecture.get("attention_bias") is not False
+        or architecture.get("mlp_bias") is not False
+    ):
+        raise ValueError(
+            "parameter formula requires bias-free attention and MLP projections"
+        )
+    if (
+        architecture.get("normalization") != "rmsnorm"
+        or architecture.get("final_norm") is not True
+    ):
+        raise ValueError(
+            "parameter formula requires RMSNorm and a final normalization layer"
+        )
     if architecture.get("hidden_activation") != "silu":
-        raise ValueError("parameter formula requires the three-projection SiLU/SwiGLU feed-forward block")
+        raise ValueError(
+            "parameter formula requires the three-projection SiLU/SwiGLU feed-forward block"
+        )
     if architecture.get("positional_embedding") != "rotary_parameter_free":
-        raise ValueError("parameter formula requires parameter-free rotary positional encoding")
+        raise ValueError(
+            "parameter formula requires parameter-free rotary positional encoding"
+        )
     return (
         values["vocab_size"] * hidden
-        + values["layers"] * (
+        + values["layers"]
+        * (
             4 * hidden * hidden
             + 3 * hidden * values["intermediate_size"]
             + values["norms_per_layer"] * hidden
@@ -49,12 +77,16 @@ def inspect_decision(path: Path = DEFAULT_DECISION) -> dict[str, Any]:
         raise ValueError("unsupported model architecture decision schema")
     alternatives = decision.get("alternatives")
     if not isinstance(alternatives, list) or len(alternatives) < 2:
-        raise ValueError("architecture decision must retain both conflicting alternatives")
+        raise ValueError(
+            "architecture decision must retain both conflicting alternatives"
+        )
     evaluated = []
     for item in alternatives:
         measured = count_parameters(item.get("architecture") or {})
         if item.get("derived_parameter_count") != measured:
-            raise ValueError(f"declared derived parameter count is wrong for {item.get('id')}")
+            raise ValueError(
+                f"declared derived parameter count is wrong for {item.get('id')}"
+            )
         evaluated.append({"id": item.get("id"), "derived_parameter_count": measured})
     return {"decision": decision, "evaluated_alternatives": evaluated}
 
@@ -62,16 +94,30 @@ def inspect_decision(path: Path = DEFAULT_DECISION) -> dict[str, Any]:
 def require_resolved_architecture(path: Path = DEFAULT_DECISION) -> dict[str, Any]:
     report = inspect_decision(path)
     decision = report["decision"]
-    if decision.get("status") != "RESOLVED" or decision.get("training_execution_allowed") is not True:
-        counts = ", ".join(f"{x['id']}={x['derived_parameter_count']:,}" for x in report["evaluated_alternatives"])
+    if decision.get("status") != "RESOLVED":
+        counts = ", ".join(
+            f"{x['id']}={x['derived_parameter_count']:,}"
+            for x in report["evaluated_alternatives"]
+        )
         raise PermissionError(
             "model architecture decision is unresolved; optimizer execution is blocked. "
             f"Conflicting formula counts: {counts}. Owner resolution is required."
+        )
+    if decision.get("training_execution_allowed") is not True:
+        raise PermissionError(
+            "the architecture is decided, but the owner has not turned training on; optimizer execution is blocked. "
+            + str(decision.get("training_execution_blocked_because", ""))
         )
     resolution = decision.get("resolution") or {}
     architecture = resolution.get("architecture") or {}
     target = resolution.get("parameter_count_target")
     measured_formula = count_parameters(architecture)
-    if isinstance(target, bool) or not isinstance(target, int) or target != measured_formula:
-        raise PermissionError("resolved architecture parameter target must equal its independently calculated formula count")
+    if (
+        isinstance(target, bool)
+        or not isinstance(target, int)
+        or target != measured_formula
+    ):
+        raise PermissionError(
+            "resolved architecture parameter target must equal its independently calculated formula count"
+        )
     return {"architecture": architecture, "parameter_count": measured_formula}

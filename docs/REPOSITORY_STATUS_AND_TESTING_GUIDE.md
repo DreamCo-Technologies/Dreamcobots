@@ -156,4 +156,4 @@ Promotion is monotonic and evidence-driven:
 
 A confirmed failure returns the affected capability to `FAILING_CONFIRMED` until repaired and reverified. External prerequisites use `BLOCKED_EXTERNAL_SETUP`. No lifecycle transition is automatic merely because a file, profile, workflow, dashboard control, or generated report exists.
 
-The final status must be scoped: a subsystem can be production-ready while the overall platform remains blocked. Keep the 120 independent model targets, 65 MasterBots plus 55 separate domain models, and the 45,038,208-parameter target distinct from training execution evidence. A curriculum or training recipe is not a completed training run.
+The final status must be scoped: a subsystem can be production-ready while the overall platform remains blocked. Keep the 120 independent model targets, 65 MasterBots plus 55 separate domain models, and the 54,342,144-parameter target distinct from training execution evidence. A curriculum or training recipe is not a completed training run.

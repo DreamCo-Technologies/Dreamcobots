@@ -21,8 +21,8 @@ Each bot has a 10,000-example synthetic-data target. This is a target only; the 
 
 ## Model size policy
 - The 55 business micro-bots start with an 18.5M-parameter target each. Their theoretical aggregate is 1.0175B parameters across 55 separate models, not one dense model.
-- Existing focused bots default to the 18.5M target; broader capability surfaces may be proposed for the 45M family.
-- A 45M upgrade requires a documented capability gap, baseline results, memory/latency profiling and a controlled comparison.
+- Existing focused bots default to the 18.5M target; broader capability surfaces may be proposed for the 54M family.
+- A 54M upgrade requires a documented capability gap, baseline results, memory/latency profiling and a controlled comparison.
 - Parameter targets are not verified counts until the model is instantiated and its tensors are counted. All generated records are explicitly untrained and contain no weights.
 
 ## Buddy semantic router

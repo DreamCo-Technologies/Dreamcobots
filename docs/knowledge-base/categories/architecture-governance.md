@@ -65,7 +65,7 @@ System architecture, technical decisions, policies, engineering standards, and r
 - [`docs/architecture/BUDDY_POSTGRES_HYBRID_RETRIEVAL_PROTOTYPE.md`](../../architecture/BUDDY_POSTGRES_HYBRID_RETRIEVAL_PROTOTYPE.md) — `benchmark-or-evaluation`; lifecycle intent: `design`; 3077 bytes
 - [`docs/architecture/BUSINESS_KNOWLEDGE_AND_APP_FACTORY.md`](../../architecture/BUSINESS_KNOWLEDGE_AND_APP_FACTORY.md) — `reference-document`; lifecycle intent: `design`; 4909 bytes
 - [`docs/architecture/CANONICAL_120_FIRST_CLASS_DIVISIONS.md`](../../architecture/CANONICAL_120_FIRST_CLASS_DIVISIONS.md) — `reference-document`; lifecycle intent: `design`; 2877 bytes
-- [`docs/architecture/CANONICAL_65_INDEPENDENT_45M_MASTERBOT_ARCHITECTURE.md`](../../architecture/CANONICAL_65_INDEPENDENT_45M_MASTERBOT_ARCHITECTURE.md) — `architecture`; lifecycle intent: `design`; 7307 bytes
+- [`docs/architecture/CANONICAL_65_INDEPENDENT_45M_MASTERBOT_ARCHITECTURE.md`](../../architecture/CANONICAL_65_INDEPENDENT_45M_MASTERBOT_ARCHITECTURE.md) — `architecture`; lifecycle intent: `design`; 7309 bytes
 - [`docs/architecture/DREAMCO_DIVISION_RESOURCE_READINESS.md`](../../architecture/DREAMCO_DIVISION_RESOURCE_READINESS.md) — `research-note`; lifecycle intent: `design`; 5471 bytes
 - [`docs/architecture/DREAMCO_UNIVERSAL_DIVISION_MASTERY_STANDARD.md`](../../architecture/DREAMCO_UNIVERSAL_DIVISION_MASTERY_STANDARD.md) — `reference-document`; lifecycle intent: `design`; 5815 bytes
 - [`docs/books/README.md`](../../books/README.md) — `readme`; lifecycle intent: `design`; 911 bytes

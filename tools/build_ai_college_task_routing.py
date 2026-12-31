@@ -5,6 +5,7 @@ Course shells are generated for all canonical lanes. Task entries are populated
 only from an explicit source-backed assignment file; O*NET task statements are
 never invented. Empty tiers remain pending, not implicitly not applicable.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -29,7 +30,7 @@ TIERS = (
 def read_json(path: Path) -> dict[str, Any]:
     value = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(value, dict):
-        raise ValueError(f"{path} must contain a JSON object")
+        raise ValueError(f"{path} must contain a JSON object")  # noqa: TRY004
     return value
 
 
@@ -40,39 +41,57 @@ def slug(value: str) -> str:
 def load_registry(path: Path = DEFAULT_REGISTRY) -> list[dict[str, Any]]:
     rows = read_json(path).get("divisions")
     if not isinstance(rows, list) or len(rows) != 65:
-        raise ValueError("Canonical MasterBot registry must contain exactly 65 divisions")
+        raise ValueError(
+            "Canonical MasterBot registry must contain exactly 65 divisions"
+        )
     by_id: dict[int, dict[str, Any]] = {}
     for row in rows:
         if not isinstance(row, dict):
-            raise ValueError("Each canonical division must be an object")
+            raise ValueError(  # noqa: TRY004
+                "Each canonical division must be an object"
+            )
         lane_id, name = row.get("id"), row.get("name")
-        if not isinstance(lane_id, int) or isinstance(lane_id, bool) or not 1 <= lane_id <= 65:
+        if (
+            not isinstance(lane_id, int)
+            or isinstance(lane_id, bool)
+            or not 1 <= lane_id <= 65
+        ):
             raise ValueError("Canonical lane IDs must be integers from 1 through 65")
         if lane_id in by_id or not isinstance(name, str) or not name.strip():
             raise ValueError(f"Invalid or duplicate canonical lane {lane_id}")
         by_id[lane_id] = row
     if set(by_id) != set(range(1, 66)):
-        raise ValueError("Canonical registry must cover every lane ID from 1 through 65")
+        raise ValueError(
+            "Canonical registry must cover every lane ID from 1 through 65"
+        )
     return [by_id[i] for i in range(1, 66)]
 
 
-def load_domain_crosswalk(path: Path = DEFAULT_DOMAIN_CROSSWALK) -> dict[int, dict[str, Any]]:
+def load_domain_crosswalk(
+    path: Path = DEFAULT_DOMAIN_CROSSWALK,
+) -> dict[int, dict[str, Any]]:
     """Load proposed domain-to-MasterBot matches without treating them as approved."""
     data = read_json(path)
     rows = data.get("domains")
     if not isinstance(rows, list):
-        raise ValueError("Domain crosswalk must contain a domains list")
+        raise ValueError("Domain crosswalk must contain a domains list")  # noqa: TRY004
     matches: dict[int, dict[str, Any]] = {}
     for row in rows:
         if not isinstance(row, dict):
-            raise ValueError("Each domain crosswalk row must be an object")
+            raise ValueError(  # noqa: TRY004
+                "Each domain crosswalk row must be an object"
+            )
         lane_id = row.get("masterbot_id")
         if lane_id is None:
             continue
         if not isinstance(lane_id, int) or not 1 <= lane_id <= 45:
-            raise ValueError(f"Domain crosswalk contains invalid canonical domain lane: {lane_id}")
+            raise ValueError(
+                f"Domain crosswalk contains invalid canonical domain lane: {lane_id}"
+            )
         if lane_id in matches:
-            raise ValueError(f"Multiple domain mappings target MasterBot lane {lane_id}")
+            raise ValueError(
+                f"Multiple domain mappings target MasterBot lane {lane_id}"
+            )
         matches[lane_id] = row
     return matches
 
@@ -85,7 +104,9 @@ def load_assignments(path: Path) -> dict[str, Any]:
         raise ValueError("Unsupported task-assignment schema")
     lanes = data.get("lanes", {})
     if not isinstance(lanes, dict):
-        raise ValueError("Assignment lanes must be an object keyed by canonical lane ID")
+        raise ValueError(  # noqa: TRY004
+            "Assignment lanes must be an object keyed by canonical lane ID"
+        )
     return data
 
 
@@ -103,7 +124,14 @@ def validate_task(task: dict[str, Any], tier: str) -> list[str]:
     if not isinstance(source, dict):
         errors.append("source must be an object")
         source = {}
-    for key in ("system", "version", "record_id", "occupation_code", "source_url", "rights_review_status"):
+    for key in (
+        "system",
+        "version",
+        "record_id",
+        "occupation_code",
+        "source_url",
+        "rights_review_status",
+    ):
         if not isinstance(source.get(key), str) or not source.get(key, "").strip():
             errors.append(f"source missing or invalid {key}")
     if source.get("rights_review_status") != "approved":
@@ -116,14 +144,27 @@ def validate_task(task: dict[str, Any], tier: str) -> list[str]:
     if tier == "tier_1_ai":
         if controls.get("execution_mode") != "digital":
             errors.append("AI-first tasks must declare execution_mode=digital")
-        if controls.get("external_side_effects") not in (False, "requires_separate_authorization"):
+        if controls.get("external_side_effects") not in (
+            False,
+            "requires_separate_authorization",
+        ):
             errors.append("AI-first tasks must bound external side effects")
     elif tier == "tier_2_robot":
-        for key in ("hardware_scope", "hazard_assessment", "safety_interlocks", "emergency_stop_plan"):
+        for key in (
+            "hardware_scope",
+            "hazard_assessment",
+            "safety_interlocks",
+            "emergency_stop_plan",
+        ):
             if not controls.get(key):
                 errors.append(f"robot task missing {key}")
     elif tier == "tier_3_swarm_collaboration":
-        for key in ("ai_role", "robot_role", "qualified_human_supervisor", "handoff_and_stop_conditions"):
+        for key in (
+            "ai_role",
+            "robot_role",
+            "qualified_human_supervisor",
+            "handoff_and_stop_conditions",
+        ):
             if not controls.get(key):
                 errors.append(f"swarm task missing {key}")
     elif tier == "tier_4_human_mandatory":
@@ -134,7 +175,11 @@ def validate_task(task: dict[str, Any], tier: str) -> list[str]:
     return errors
 
 
-def build_manifest(lane: dict[str, Any], assignments: dict[str, Any], domain_crosswalk: dict[int, dict[str, Any]] | None = None) -> dict[str, Any]:
+def build_manifest(
+    lane: dict[str, Any],
+    assignments: dict[str, Any],
+    domain_crosswalk: dict[int, dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     lane_id = lane["id"]
     mapping = (domain_crosswalk or {}).get(lane_id)
     lane_type = "domain_division" if lane_id <= 45 else "shared_platform_masterbot"
@@ -142,13 +187,15 @@ def build_manifest(lane: dict[str, Any], assignments: dict[str, Any], domain_cro
         raise ValueError(f"Domain crosswalk name mismatch for canonical lane {lane_id}")
     lane_tasks = assignments.get("lanes", {}).get(str(lane_id), {})
     if not isinstance(lane_tasks, dict):
-        raise ValueError(f"Assignments for lane {lane_id} must be an object")
+        raise ValueError(  # noqa: TRY004
+            f"Assignments for lane {lane_id} must be an object"
+        )
     pipeline: dict[str, Any] = {}
     errors: list[str] = []
     for tier in TIERS:
         raw = lane_tasks.get(tier, [])
         if not isinstance(raw, list):
-            raise ValueError(f"Lane {lane_id} {tier} must be a list")
+            raise ValueError(f"Lane {lane_id} {tier} must be a list")  # noqa: TRY004
         tasks = []
         tier_has_errors = False
         for index, task in enumerate(raw):
@@ -164,14 +211,13 @@ def build_manifest(lane: dict[str, Any], assignments: dict[str, Any], domain_cro
         pipeline[tier] = {
             "status": "ready" if tasks and not tier_has_errors else "pending",
             "tasks": tasks,
-            "not_applicable_rationale": None
+            "not_applicable_rationale": None,
         }
 
     all_empty = not any(pipeline[tier]["tasks"] for tier in TIERS)
     has_errors = bool(errors)
     graduation_status = (
-        "blocked_pending_task_mapping" if all_empty
-        else "blocked_pending_evidence"
+        "blocked_pending_task_mapping" if all_empty else "blocked_pending_evidence"
     )
     return {
         "schema": "dreamco.ai_college_course_manifest.v1",
@@ -182,11 +228,19 @@ def build_manifest(lane: dict[str, Any], assignments: dict[str, Any], domain_cro
         "domain_mapping": {
             "domain_id": mapping.get("domain_id") if mapping else None,
             "domain_name": mapping.get("domain_name") if mapping else None,
-            "mapping_status": mapping.get("mapping_status") if mapping else (
-                "shared_platform_lane_no_primary_domain" if lane_id > 45 else "unresolved"
+            "mapping_status": (
+                mapping.get("mapping_status")
+                if mapping
+                else (
+                    "shared_platform_lane_no_primary_domain"
+                    if lane_id > 45
+                    else "unresolved"
+                )
             ),
-            "owner_review_required": bool(mapping.get("review_required", True)) if mapping else lane_id <= 45,
-            "owner_approval": mapping.get("owner_approval") if mapping else None
+            "owner_review_required": (
+                bool(mapping.get("review_required", True)) if mapping else lane_id <= 45
+            ),
+            "owner_approval": mapping.get("owner_approval") if mapping else None,
         },
         "license_status": "PROVENANCE_REVIEW_REQUIRED",
         "task_pipeline": pipeline,
@@ -195,42 +249,46 @@ def build_manifest(lane: dict[str, Any], assignments: dict[str, Any], domain_cro
             "reverse_engineering": {
                 "required": True,
                 "authorization_required": True,
-                "deliverable": "independent_behavior_specification_and_tested_reimplementation"
+                "deliverable": "independent_behavior_specification_and_tested_reimplementation",
             },
             "model_distillation": {
                 "required": True,
                 "training_rights_required": True,
                 "separate_run_authorization_required": True,
-                "target_profile": "45M-parameter-specialist-aspirational"
+                "target_profile": "54M-parameter-specialist-aspirational",
             },
             "vibe_coding": {
                 "required": True,
                 "deliverable": "working_professional_tool",
-                "sandbox_tests_required": True
-            }
+                "sandbox_tests_required": True,
+            },
         },
         "failure_learning": {
             "capture_fields": ["task", "failed_attempt", "error_trace", "verified_fix"],
             "only_verified_repairs_eligible_for_training": True,
-            "training_rights_and_privacy_review_required": True
+            "training_rights_and_privacy_review_required": True,
         },
         "graduation_gate": {
             "status": graduation_status,
             "sandbox_test_required": True,
             "holdout_test_required": True,
             "human_review_required": True,
-            "all_applicable_tiers_must_pass": True
+            "all_applicable_tiers_must_pass": True,
         },
         "cross_division_capstone": {
             "minimum_external_divisions": 3,
             "requires_real_delegation": True,
-            "requires_integration_evidence": True
+            "requires_integration_evidence": True,
         },
         "course_status": (
-            "TASK_MAPPING_PENDING" if all_empty
-            else "EVIDENCE_PENDING" if has_errors or graduation_status != "eligible_for_review"
-            else "READY_FOR_HUMAN_REVIEW"
-        )
+            "TASK_MAPPING_PENDING"
+            if all_empty
+            else (
+                "EVIDENCE_PENDING"
+                if has_errors or graduation_status != "eligible_for_review"
+                else "READY_FOR_HUMAN_REVIEW"
+            )
+        ),
     }
 
 
@@ -242,19 +300,28 @@ def generate(
 ) -> dict[str, Any]:
     lanes = load_registry(registry_path)
     assignments = load_assignments(assignments_path)
-    domain_crosswalk = load_domain_crosswalk(crosswalk_path) if crosswalk_path.exists() else {}
-    crosswalk_rows = read_json(crosswalk_path).get("domains", []) if crosswalk_path.exists() else []
+    domain_crosswalk = (
+        load_domain_crosswalk(crosswalk_path) if crosswalk_path.exists() else {}
+    )
+    crosswalk_rows = (
+        read_json(crosswalk_path).get("domains", []) if crosswalk_path.exists() else []
+    )
     unresolved_supplemental_domains = sum(
-        1 for row in crosswalk_rows
+        1
+        for row in crosswalk_rows
         if isinstance(row, dict) and row.get("mapping_status") == "unresolved"
     )
     approved_collaborator_domains = sum(
-        1 for row in crosswalk_rows
-        if isinstance(row, dict) and row.get("mapping_status") == "approved_collaborator_mapping"
+        1
+        for row in crosswalk_rows
+        if isinstance(row, dict)
+        and row.get("mapping_status") == "approved_collaborator_mapping"
     )
     approved_primary_domains = sum(
-        1 for row in crosswalk_rows
-        if isinstance(row, dict) and row.get("mapping_status") == "approved_exact_name_match"
+        1
+        for row in crosswalk_rows
+        if isinstance(row, dict)
+        and row.get("mapping_status") == "approved_exact_name_match"
     )
     output_dir.mkdir(parents=True, exist_ok=True)
     entries = []
@@ -264,14 +331,18 @@ def generate(
         if manifest["task_validation_errors"]:
             invalid += 1
         target = output_dir / f"{lane['id']:02d}_{slug(lane['name'])}.json"
-        target.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        entries.append({
-            "lane_id": lane["id"],
-            "canonical_name": lane["name"],
-            "course_id": manifest["course_id"],
-            "course_status": manifest["course_status"],
-            "task_validation_error_count": len(manifest["task_validation_errors"])
-        })
+        target.write_text(
+            json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
+        entries.append(
+            {
+                "lane_id": lane["id"],
+                "canonical_name": lane["name"],
+                "course_id": manifest["course_id"],
+                "course_status": manifest["course_status"],
+                "task_validation_error_count": len(manifest["task_validation_errors"]),
+            }
+        )
     report = {
         "schema": "dreamco.ai_college_generation_report.v1",
         "canonical_lane_count": len(lanes),
@@ -284,7 +355,8 @@ def generate(
         # Backward-compatible alias; new consumers should use the approved name.
         "proposed_domain_mapping_count": len(domain_crosswalk),
         "domain_mappings_owner_approved": sum(
-            1 for row in domain_crosswalk.values()
+            1
+            for row in domain_crosswalk.values()
             if row.get("owner_approval") is True
             or (
                 isinstance(row.get("owner_approval"), dict)
@@ -294,7 +366,7 @@ def generate(
         "lanes_with_validation_errors": invalid,
         "task_assignment_file_present": assignments_path.exists(),
         "graduation_claimed": False,
-        "entries": entries
+        "entries": entries,
     }
     (output_dir / "generation_report.json").write_text(
         json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
@@ -310,7 +382,11 @@ def main() -> int:
     parser.add_argument("--crosswalk", type=Path, default=DEFAULT_DOMAIN_CROSSWALK)
     args = parser.parse_args()
     report = generate(args.registry, args.assignments, args.output_dir, args.crosswalk)
-    print(json.dumps({key: value for key, value in report.items() if key != "entries"}, indent=2))
+    print(
+        json.dumps(
+            {key: value for key, value in report.items() if key != "entries"}, indent=2
+        )
+    )
     return 1 if report["lanes_with_validation_errors"] else 0
 
 

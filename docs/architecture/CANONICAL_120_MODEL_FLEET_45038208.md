@@ -1,3 +1,5 @@
+> **Superseded on 2026-12-31 by APR-022.** The current design is in [CANONICAL_120_MODEL_FLEET_54342144.md](CANONICAL_120_MODEL_FLEET_54342144.md). This page is kept as history only.
+
 # Legacy APR-020 Proposal — 120-Target Fleet Architecture Conflict
 
 **Decision ID:** APR-020  

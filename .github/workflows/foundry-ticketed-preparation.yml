@@ -12,7 +12,7 @@ on:
         required: true
         type: string
       recipe_path:
-        description: Generated canonical 65-division native 45M recipe path
+        description: Generated canonical 65-division native 54M recipe path
         required: true
         default: stages/05_model_foundry/recipes/65_divisions/DIV-01-DREAM-FINANCE.json
         type: string
@@ -135,7 +135,7 @@ jobs:
           PY
           python -m py_compile stages/05_model_foundry/run_ticket.py stages/05_model_foundry/issue_run_ticket.py stages/05_model_foundry/train_tokenizer.py stages/05_model_foundry/pack_tokens.py
           python -m unittest discover -s tests -p 'test_foundry_run_ticket*.py' -v
-      - name: Generate the 65 canonical independent 45M recipes
+      - name: Generate the 65 canonical independent 54M recipes
         run: python tools/generate_65_division_recipes.py
       - name: Pin and validate the selected native 65-lane recipe
         run: |
@@ -161,8 +161,8 @@ jobs:
               raise SystemExit("the recipe must pin the tested native PyTorch runtime implementation")
           if recipe.get("offline_runtime", {}).get("backend") != "native_pytorch" or recipe.get("offline_runtime", {}).get("huggingface_dependencies_allowed") is not False:
               raise SystemExit("65-lane recipe must use the offline native PyTorch backend without Hugging Face dependencies")
-          if recipe.get("architecture", {}).get("parameters_target") != 45038208 or recipe.get("architecture", {}).get("parameter_tolerance_fraction") != 0:
-              raise SystemExit("65-lane recipe must require exactly 45,038,208 independently trainable parameters")
+          if recipe.get("architecture", {}).get("parameters_target") != 54342144 or recipe.get("architecture", {}).get("parameter_tolerance_fraction") != 0:
+              raise SystemExit("65-lane recipe must require exactly 54,342,144 independently trainable parameters")
           if recipe.get("independent_model_contract", {}).get("independent_full_weights") is not True or recipe.get("independent_model_contract", {}).get("shared_trainable_weights") is not False:
               raise SystemExit("adapter-only or shared-weight recipes are not eligible")
           if recipe.get("model_id") != os.environ["MODEL_ID"] or recipe.get("division_id") != os.environ["DIVISION_ID"]:

@@ -40,7 +40,7 @@ Priority order is based on security/privacy risk, core product blockers, repeate
 
 ### Native trainer test/API mismatch (#19267)
 
-The failing test called `_train_local_stage_impl(..., test_only_allow_noncanonical=True)`, but the current internal function signature does not accept that keyword and no implementation branch consumes it. The test already calls the internal implementation directly with a canonical 45M fixture. The unsupported argument was removed rather than adding an unused bypass parameter to production training code.
+The failing test called `_train_local_stage_impl(..., test_only_allow_noncanonical=True)`, but the current internal function signature does not accept that keyword and no implementation branch consumes it. The test already calls the internal implementation directly with a canonical 54M fixture. The unsupported argument was removed rather than adding an unused bypass parameter to production training code.
 
 This preserves the production entrypoint's strict exact-45M recipe gate and does not weaken signed manifest, rights, division isolation, holdout or network controls.
 

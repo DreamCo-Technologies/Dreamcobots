@@ -1,6 +1,6 @@
 {
   "schema": "dreamco.division_owner_review_queue.v1",
-  "source_map_sha256": "67422b3c5516c771548e3cc1aef16aa1db0398a5dd7dc8f9542035fefa7c2f30",
+  "source_map_sha256": "0e1c3b4750ac804fa74bb52f460ec96b32d7c079960f76aede423a0fb46ad5e5",
   "reconciliation_sha256": "56390cbc5b514ceba24a3bf33453e0dc4be213f9865f6be4419fbf3f3c33049a",
   "conversation_approval_record": {
     "record_id": "chat-approval-2026-12-07-01",
@@ -1108,7 +1108,6 @@
         "pack.reason",
         "pack.safety",
         "pack.embed",
-        "pack.rerank",
         "pack.summarize"
       ],
       "decision": "APPROVED_SHARED_PLATFORM_ROLE_NO_PRIMARY_DOMAIN",
@@ -1146,7 +1145,9 @@
       "capability_pack_ids": [
         "pack.instruct",
         "pack.reason",
-        "pack.safety"
+        "pack.safety",
+        "pack.rerank",
+        "pack.embed"
       ],
       "decision": "APPROVED_SHARED_PLATFORM_ROLE_NO_PRIMARY_DOMAIN",
       "user_approval_status": "APPROVED_SHARED_PLATFORM_SERVICES_BY_USER_GITHUB_IDENTITY_ATTESTED",
@@ -1222,7 +1223,9 @@
       "capability_pack_ids": [
         "pack.instruct",
         "pack.reason",
-        "pack.safety"
+        "pack.safety",
+        "pack.code",
+        "pack.summarize"
       ],
       "decision": "APPROVED_SHARED_PLATFORM_ROLE_NO_PRIMARY_DOMAIN",
       "user_approval_status": "APPROVED_SHARED_PLATFORM_SERVICES_BY_USER_GITHUB_IDENTITY_ATTESTED",
@@ -1260,7 +1263,8 @@
         "pack.instruct",
         "pack.reason",
         "pack.safety",
-        "pack.code"
+        "pack.code",
+        "pack.embed"
       ],
       "decision": "APPROVED_SHARED_PLATFORM_ROLE_NO_PRIMARY_DOMAIN",
       "user_approval_status": "APPROVED_SHARED_PLATFORM_SERVICES_BY_USER_GITHUB_IDENTITY_ATTESTED",
@@ -1335,7 +1339,8 @@
         "pack.instruct",
         "pack.reason",
         "pack.safety",
-        "pack.translate"
+        "pack.translate",
+        "pack.embed"
       ],
       "decision": "APPROVED_SHARED_PLATFORM_ROLE_NO_PRIMARY_DOMAIN",
       "user_approval_status": "APPROVED_SHARED_PLATFORM_SERVICES_BY_USER_GITHUB_IDENTITY_ATTESTED",
@@ -1373,7 +1378,8 @@
         "pack.instruct",
         "pack.reason",
         "pack.safety",
-        "pack.vision"
+        "pack.vision",
+        "pack.embed"
       ],
       "decision": "APPROVED_SHARED_PLATFORM_ROLE_NO_PRIMARY_DOMAIN",
       "user_approval_status": "APPROVED_SHARED_PLATFORM_SERVICES_BY_USER_GITHUB_IDENTITY_ATTESTED",
@@ -1449,7 +1455,7 @@
         "pack.instruct",
         "pack.reason",
         "pack.safety",
-        "pack.speech"
+        "pack.summarize"
       ],
       "decision": "APPROVED_SHARED_PLATFORM_ROLE_NO_PRIMARY_DOMAIN",
       "user_approval_status": "APPROVED_SHARED_PLATFORM_SERVICES_BY_USER_GITHUB_IDENTITY_ATTESTED",
@@ -1487,7 +1493,8 @@
         "pack.instruct",
         "pack.reason",
         "pack.safety",
-        "pack.code"
+        "pack.code",
+        "pack.rerank"
       ],
       "decision": "APPROVED_SHARED_PLATFORM_ROLE_NO_PRIMARY_DOMAIN",
       "user_approval_status": "APPROVED_SHARED_PLATFORM_SERVICES_BY_USER_GITHUB_IDENTITY_ATTESTED",
@@ -1525,7 +1532,9 @@
         "pack.instruct",
         "pack.reason",
         "pack.safety",
-        "pack.rerank"
+        "pack.rerank",
+        "pack.embed",
+        "pack.summarize"
       ],
       "decision": "APPROVED_SHARED_PLATFORM_ROLE_NO_PRIMARY_DOMAIN",
       "user_approval_status": "APPROVED_SHARED_PLATFORM_SERVICES_BY_USER_GITHUB_IDENTITY_ATTESTED",
@@ -1562,7 +1571,9 @@
       "capability_pack_ids": [
         "pack.instruct",
         "pack.reason",
-        "pack.safety"
+        "pack.safety",
+        "pack.code",
+        "pack.summarize"
       ],
       "decision": "APPROVED_SHARED_PLATFORM_ROLE_NO_PRIMARY_DOMAIN",
       "user_approval_status": "APPROVED_SHARED_PLATFORM_SERVICES_BY_USER_GITHUB_IDENTITY_ATTESTED",
@@ -1600,6 +1611,7 @@
         "pack.instruct",
         "pack.reason",
         "pack.safety",
+        "pack.rerank",
         "pack.summarize"
       ],
       "decision": "APPROVED_SHARED_PLATFORM_ROLE_NO_PRIMARY_DOMAIN",
@@ -1637,7 +1649,9 @@
       "capability_pack_ids": [
         "pack.instruct",
         "pack.reason",
-        "pack.safety"
+        "pack.safety",
+        "pack.embed",
+        "pack.rerank"
       ],
       "decision": "APPROVED_SHARED_PLATFORM_ROLE_NO_PRIMARY_DOMAIN",
       "user_approval_status": "APPROVED_SHARED_PLATFORM_SERVICES_BY_USER_GITHUB_IDENTITY_ATTESTED",
@@ -1752,7 +1766,9 @@
       "capability_pack_ids": [
         "pack.instruct",
         "pack.reason",
-        "pack.safety"
+        "pack.safety",
+        "pack.code",
+        "pack.rerank"
       ],
       "decision": "APPROVED_SHARED_PLATFORM_ROLE_NO_PRIMARY_DOMAIN",
       "user_approval_status": "APPROVED_SHARED_PLATFORM_SERVICES_BY_USER_GITHUB_IDENTITY_ATTESTED",
@@ -1828,7 +1844,9 @@
       "capability_pack_ids": [
         "pack.instruct",
         "pack.reason",
-        "pack.safety"
+        "pack.safety",
+        "pack.rerank",
+        "pack.summarize"
       ],
       "decision": "APPROVED_SHARED_PLATFORM_ROLE_NO_PRIMARY_DOMAIN",
       "user_approval_status": "APPROVED_SHARED_PLATFORM_SERVICES_BY_USER_GITHUB_IDENTITY_ATTESTED",

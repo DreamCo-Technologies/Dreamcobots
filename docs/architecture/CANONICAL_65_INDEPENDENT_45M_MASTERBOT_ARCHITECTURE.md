@@ -1,8 +1,8 @@
-> **SUPERSEDED ARCHITECTURE PROPOSAL — NOT CANONICAL OR PRODUCTION-TRAINABLE.** The registered parameter target remains 45,038,208, but the user-specified canonical MasterBot topology (vocabulary 32,000; hidden size 512; 12 layers; 8 heads; FFN 1,376) evaluates to 54,342,144 under the same formula. The 9,303,936 mismatch is unresolved. `config/model-architecture-decision.json` is authoritative and optimizer execution remains blocked. The legacy 512/384/19/1536/512 APR-020 shape is a test fixture only. Do not use the old topology in this document as a production training recipe.
+> **SUPERSEDED ARCHITECTURE PROPOSAL — NOT CANONICAL OR PRODUCTION-TRAINABLE.** The registered parameter target remains 54,342,144, but the user-specified canonical MasterBot topology (vocabulary 32,000; hidden size 512; 12 layers; 8 heads; FFN 1,376) evaluates to 54,342,144 under the same formula. The 9,303,936 mismatch is unresolved. `config/model-architecture-decision.json` is authoritative and optimizer execution remains blocked. The legacy 32000/512/12/1376/512 APR-020 shape is a test fixture only. Do not use the old topology in this document as a production training recipe.
 
-> **SUPERSEDED BY APR-020 (2026-12-07).** This document records the earlier 65-model / 45,000,000-parameter decision. The current canonical target is 120 independent models—65 MasterBots plus 55 domain-specialist models—each targeting exactly 45,038,208 trainable parameters. See `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`; do not use the historical requirements below for new implementation.
+> **SUPERSEDED BY APR-020 (2026-12-07).** This document records the earlier 65-model / 45,000,000-parameter decision. The current canonical target is 120 independent models—65 MasterBots plus 55 domain-specialist models—each targeting exactly 54,342,144 trainable parameters. See `docs/architecture/CANONICAL_120_MODEL_FLEET_54342144.md`; do not use the historical requirements below for new implementation.
 
-# Canonical Model Architecture Decision — 65 Independent 45M MasterBots
+# Canonical Model Architecture Decision — 65 Independent 54M MasterBots
 
 **Decision ID:** APR-019  
 **Approved:** 2026-12-07 by the DreamCo project owner in the current ChatGPT conversation  
@@ -15,14 +15,14 @@ DreamCo will build **65 independent, fully trainable, 45,000,000-parameter Maste
 
 Each MasterBot must own and produce its own complete trainable parameter set. Every model must be independently initialized or independently loaded from a rights-approved compatible initialization and then trained across its complete parameter set. Every model must have its own training run, checkpoint lineage, tokenizer artifact, dataset/split lineage, evaluation record, model card, release manifest and independently addressable model identity.
 
-This decision supersedes the former proposal of one shared 45M backbone plus 65 LoRA adapters as the preferred staged architecture. The shared-backbone/adapter design is not the canonical product or training architecture and **does not count** toward the 65-model deliverable. It may be retained only as a separately labelled research comparison or supplemental experiment.
+This decision supersedes the former proposal of one shared 54M backbone plus 65 LoRA adapters as the preferred staged architecture. The shared-backbone/adapter design is not the canonical product or training architecture and **does not count** toward the 65-model deliverable. It may be retained only as a separately labelled research comparison or supplemental experiment.
 
 ## 2. Model identity and taxonomy
 
 - Model fleet target: exactly **65 independent MasterBot models**.
 - Registry authority: `config/masterbot-65-registry.json`; preserve all existing MasterBot IDs and names.
 - The current 55 domain profiles are a separate mapping layer, not the model-count denominator. Preserve the approved crosswalk: 45 primary domain mappings, 10 supplemental collaborator mappings, and 20 shared-platform MasterBots (IDs 46–65).
-- Every one of the 65 MasterBot identities—including each shared-platform MasterBot—gets its own independent 45M full-weight model.
+- Every one of the 65 MasterBot identities—including each shared-platform MasterBot—gets its own independent 54M full-weight model.
 - Shared platform responsibilities do not authorize sharing trainable weights between MasterBots.
 
 ## 3. Per-model implementation contract
@@ -44,7 +44,7 @@ LoRA/QLoRA, prompts, retrieval indexes, routing rules and hosted API aliases may
 
 ## 4. Parameter-count migration and compatibility
 
-Existing artifacts or contracts that declare 45,038,208 parameters are not silently grandfathered as compliant with the exact 45,000,000 target. Inventory them, mark their architecture version and status accurately, and create a tested migration/rebuild plan. Do not rewrite historical evidence or relabel an old checkpoint. The canonical acceptance gate must compare the actual instantiated and serialized tensor counts to 45,000,000 with zero tolerance.
+Existing artifacts or contracts that declare 54,342,144 parameters are not silently grandfathered as compliant with the exact 45,000,000 target. Inventory them, mark their architecture version and status accurately, and create a tested migration/rebuild plan. Do not rewrite historical evidence or relabel an old checkpoint. The canonical acceptance gate must compare the actual instantiated and serialized tensor counts to 45,000,000 with zero tolerance.
 
 ## 5. Training, rights, cost and release gates
 

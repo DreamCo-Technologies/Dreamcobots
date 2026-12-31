@@ -8,7 +8,7 @@ This volume describes the system's intended composition, repository ownership, c
 
 - [Root architecture overview](../../ARCHITECTURE.md) — concise current architecture narrative.
 - [Architecture reconciliation register](../ARCHITECTURE_RECONCILIATION.md) — explicitly tracks claims that conflict with historical architecture.
-- [120-model fleet architecture conflict](../architecture/CANONICAL_120_MODEL_FLEET_45038208.md) — 65 MasterBots plus 55 separate Domain Models; registered 45,038,208 target conflicts with the user-specified canonical topology formula (54,342,144); training is blocked.
+- [120-model fleet architecture conflict](../architecture/CANONICAL_120_MODEL_FLEET_54342144.md) — 65 MasterBots plus 55 separate Domain Models; registered 54,342,144 target conflicts with the user-specified canonical topology formula (54,342,144); training is blocked.
 - [Repository owner guide](../REPOSITORY_OWNER_GUIDE.md) — repository boundaries and operational caveats.
 - [Repository status/testing guide](../REPOSITORY_STATUS_AND_TESTING_GUIDE.md) — lifecycle and evidence definitions.
 - [Buddy engineering index](../../BUDDY_ENGINEERING_INDEX.md) — canonical system map and code entry points.
@@ -57,7 +57,7 @@ Verify the exact registry and manifests before changing ownership. The owner tab
 | System overview and dependency graph | [ARCHITECTURE.md](../../ARCHITECTURE.md), [Repository Owner Guide](../REPOSITORY_OWNER_GUIDE.md) | Repository manifests, package manifests, service entrypoints, dependency lockfiles |
 | Conflicting architecture statements | [Architecture Reconciliation](../ARCHITECTURE_RECONCILIATION.md), [SYSTEM_ARCHITECTURE.md](../../SYSTEM_ARCHITECTURE.md) | Current registries, schemas, deployment configs, runtime receipts |
 | Repository ownership | [Buddy Engineering Index](../../BUDDY_ENGINEERING_INDEX.md) | `REPO_MANIFEST.json`, ownership maps, contract tests |
-| 120-target system boundary | [Canonical 120-model contract](../architecture/CANONICAL_120_MODEL_FLEET_45038208.md) | `config/model-fleet-120-registry.json`, `config/domain-55-training-registry.json`, generated crosswalk |
+| 120-target system boundary | [Canonical 120-model contract](../architecture/CANONICAL_120_MODEL_FLEET_54342144.md) | `config/model-fleet-120-registry.json`, `config/domain-55-training-registry.json`, generated crosswalk |
 | API and service topology | [Repository Owner Guide](../REPOSITORY_OWNER_GUIDE.md) | `server/`, `client/`, `shared/`, schema and route tests |
 | Architecture decision records | [ADR directory](../adr/) | Individual ADRs and implementation references |
 | Build/test lifecycle | [Repository Status and Testing Guide](../REPOSITORY_STATUS_AND_TESTING_GUIDE.md) | CI workflows, test suites, sandbox receipts |

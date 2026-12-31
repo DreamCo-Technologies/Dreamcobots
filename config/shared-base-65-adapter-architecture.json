@@ -32,7 +32,7 @@
     },
     "adapter_parameter_count": "measured_per_run_not_assumed",
     "inference_parameter_count": "base_parameters_plus_active_adapter_parameters",
-    "note": "Adapters are supplemental specializations only. They are not substitutes for each division's own 45M full-weight trainable tensor set and cannot satisfy the 65-model acceptance gate."
+    "note": "Adapters are supplemental specializations only. They are not substitutes for each division's own 54M full-weight trainable tensor set and cannot satisfy the 65-model acceptance gate."
   },
   "curriculum": {
     "topic_catalog": "config/dreamco-100-topic-curriculum.json",
@@ -88,16 +88,16 @@
   },
   "compatibility": {
     "existing_65_model_identities": "preserve stable per-division IDs and endpoint scopes; represent shared backbone as immutable base reference plus adapter artifacts",
-    "existing_45m_blueprint": "do not overwrite existing independent 45,038,208-parameter artifact contract; shared-base-plus-adapter is a distinct architecture version and requires owner review"
+    "existing_45m_blueprint": "do not overwrite existing independent 54,342,144-parameter artifact contract; shared-base-plus-adapter is a distinct architecture version and requires owner review"
   },
-  "truth": "Research proposal only. It does not count toward the 65 independently trainable 45M full-weight models and does not prove data authorization, GPU availability, completed training, checkpoint existence, benchmark gains, or production readiness.",
+  "truth": "Research proposal only. It does not count toward the 65 independently trainable 54M full-weight models and does not prove data authorization, GPU availability, completed training, checkpoint existence, benchmark gains, or production readiness.",
   "acceptance_boundary": {
     "counts_toward_required_65x45m": false,
-    "reason": "One shared 45M backbone plus 65 adapters is one shared model with 65 adapter specializations, not 65 independently trainable 45M models.",
+    "reason": "One shared 54M backbone plus 65 adapters is one shared model with 65 adapter specializations, not 65 independently trainable 54M models.",
     "allowed_use": "Optional comparison experiment after independent-model training infrastructure exists and with separate owner approval.",
     "prohibited_claims": [
-      "65 independent 45M models",
-      "65 standalone 45M checkpoints",
+      "65 independent 54M models",
+      "65 standalone 54M checkpoints",
       "65 full-weight independent models"
     ]
   },

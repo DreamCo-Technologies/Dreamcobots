@@ -26,13 +26,13 @@ class PublicRadarExportTests(unittest.TestCase):
             json.dumps(
                 {
                     "canonical_model_count": 2,
-                    "parameter_count_target": 45038208,
+                    "parameter_count_target": 54342144,
                     "masterbot_models": [
                         {
                             "model_id": "dreamco/masterbot/001-alpha",
                             "masterbot_name": "Alpha",
                             "model_status": "SPECIFIED_NOT_TRAINED",
-                            "parameter_count_target": 45038208,
+                            "parameter_count_target": 54342144,
                         }
                     ],
                     "domain_models": [
@@ -40,7 +40,7 @@ class PublicRadarExportTests(unittest.TestCase):
                             "model_id": "dreamco/domain/001-beta",
                             "domain_name": "Beta",
                             "model_status": "PLANNED_PATHS_NOT_CREATED",
-                            "parameter_count_target": 45038208,
+                            "parameter_count_target": 54342144,
                         }
                     ],
                 }

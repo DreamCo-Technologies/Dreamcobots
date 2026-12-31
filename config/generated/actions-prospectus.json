@@ -457,7 +457,7 @@
     },
     {
       "workflow": ".github/workflows/65-division-45m-recipe-contract.yml",
-      "name": "DreamCo 65-Division 45M Recipe Contract",
+      "name": "DreamCo 65-Division 54M Recipe Contract",
       "goal": "verification",
       "purpose": "Catch regressions before release",
       "what_happens": [
@@ -3902,7 +3902,7 @@
     },
     {
       "workflow": ".github/workflows/buddy-division-45m-model-blueprints.yml",
-      "name": "Buddy Division 45M Model Blueprints",
+      "name": "Buddy Division 54M Model Blueprints",
       "goal": "Buddy automation",
       "purpose": "Operate one governed Buddy capability",
       "what_happens": [
@@ -8791,9 +8791,9 @@
     },
     {
       "workflow": ".github/workflows/dreamco-45m-artifact-contract.yml",
-      "name": "DreamCo 45M Artifact Contract",
+      "name": "DreamCo 54M Artifact Contract",
       "goal": "repository operations",
-      "purpose": "Operate DreamCo 45M Artifact Contract as a bounded DreamCo repository workflow",
+      "purpose": "Operate DreamCo 54M Artifact Contract as a bounded DreamCo repository workflow",
       "what_happens": [
         "Run checkpoint contract tests",
         "Verify available fleet artifacts (missing artifacts fail closed)"
@@ -11690,7 +11690,7 @@
         "Locate private signed dataset manifest for the selected lane",
         "Provision source-manifest verification and run-ticket keys",
         "Verify the signed source authorization manifest",
-        "Generate the 65 canonical independent 45M recipes",
+        "Generate the 65 canonical independent 54M recipes",
         "Pin and validate the selected native 65-lane recipe",
         "Issue operation-specific short-lived tickets",
         "Train tokenizer under its signed ticket",

@@ -54,7 +54,7 @@ Public benchmark material and private holdouts must be separated. Holdout answer
 ## What is not claimed
 
 - No 500 models are currently declared as verified or evaluated by the empty inventory template.
-- No 45M, 350M, or 1B model checkpoint is created by these CI jobs.
+- No 54M, 350M, or 1B model checkpoint is created by these CI jobs.
 - A generated lesson or challenge specification is not a trained model or an awarded mastery credential.
 - A passing offline test is not proof of production readiness, legal compliance, or an air-gapped security certification.
 - PR regression drafts and Upgrade #101 proposals require human review and are never auto-merged.
