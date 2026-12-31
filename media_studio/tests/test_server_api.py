@@ -52,9 +52,9 @@ def _token(
         "sub": sub,
         "tenant_id": tenant,
         "projects": projects if projects is not None else ["project-1"],
-        "scopes": scopes
-        if scopes is not None
-        else ["projects:invite", "consent:revoke"],
+        "scopes": (
+            scopes if scopes is not None else ["projects:invite", "consent:revoke"]
+        ),
         "iss": issuer,
         "aud": audience,
         "iat": now,

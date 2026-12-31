@@ -700,9 +700,9 @@ def build_bootcamp_readiness() -> dict[str, Any]:
             "model_status_counts": dict(sorted(model_statuses.items())),
         },
         "percentages": {
-            "division_catalog_coverage": round(len(rows) / 120 * 100, 2)
-            if rows
-            else 0.0,
+            "division_catalog_coverage": (
+                round(len(rows) / 120 * 100, 2) if rows else 0.0
+            ),
             "college_blueprint_coverage": round(
                 len(blueprint.get("colleges", [])) / 7 * 100, 2
             ),

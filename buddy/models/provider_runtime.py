@@ -189,7 +189,7 @@ def chat_completion(
         raise ModelServingError(
             f"provider_request_failed_{type(exc).__name__}"
         ) from None
-    except Exception as exc:  # noqa: BLE001 - never expose provider details or credentials
+    except Exception as exc:  # noqa: BLE001 - never expose provider details
         raise ModelServingError(
             f"provider_request_failed_{type(exc).__name__}"
         ) from None
