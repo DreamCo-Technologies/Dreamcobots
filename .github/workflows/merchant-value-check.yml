@@ -1,0 +1,24 @@
+name: Merchant Value Engine Check
+
+on:
+  pull_request:
+    paths:
+      - 'money/*.cjs'
+      - 'tests/merchant-value-engine.test.cjs'
+      - 'tests/payment-router.test.cjs'
+      - 'tests/provider-comparison.test.cjs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - run: node --test tests/merchant-value-engine.test.cjs tests/payment-router.test.cjs tests/provider-comparison.test.cjs
