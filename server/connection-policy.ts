@@ -67,6 +67,14 @@ export const connectionPlanRequestSchema = z.object({
       path: ["secretReference"],
     });
   }
+  if (value.secretProvider === "managed_vault" && value.secretReference
+    && !/^[A-Za-z0-9][A-Za-z0-9._-]*(?:\/[A-Za-z0-9][A-Za-z0-9._-]*)+$/.test(value.secretReference)) {
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "Managed-vault references must be namespaced locators, never opaque token-like strings",
+      path: ["secretReference"],
+    });
+  }
 });
 
 export const connectionStatusUpdateSchema = z.object({

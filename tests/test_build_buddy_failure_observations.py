@@ -264,9 +264,10 @@ class BuddyFailureObservationTests(unittest.TestCase):
 
     def test_missing_exact_run_identity_never_requests_logs(self):
         repo = "DreamCo-Technologies/Dreamcobots"
-        with patch(
-            "tools.build_buddy_failure_observations.build_opener"
-        ) as opener, self.assertRaises(ValueError):
+        with (
+            patch("tools.build_buddy_failure_observations.build_opener") as opener,
+            self.assertRaises(ValueError),
+        ):
             fetch_failed_job_logs({"id": 12, "repository": repo}, repo, "test-token")
         opener.assert_not_called()
 
