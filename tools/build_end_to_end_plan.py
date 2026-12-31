@@ -98,7 +98,8 @@ def helper_load(source: dict) -> dict[str, int]:
     return dict(load)
 
 
-def build(source: dict) -> dict:
+def count_markdown(source: dict) -> dict:
+    """Count Markdown files per area now. Saved into the source by --recount."""
     files = markdown_files()
     counts = Counter()
     for path in files:
@@ -112,14 +113,23 @@ def build(source: dict) -> dict:
             "other",
         )
         counts[home] += 1
+    return {
+        "total": len(files),
+        "by_area": {area["id"]: counts[area["id"]] for area in source["areas"]}
+        | {"other": counts["other"]},
+    }
+
+
+def build(source: dict) -> dict:
+    # The counts are a dated snapshot, so adding a document elsewhere never makes this check fail.
+    snapshot = source.get("markdown_snapshot") or count_markdown(source)
     states = Counter(area["state"] for area in source["areas"])
     return {
         "schema": "dreamco.end_to_end_plan.v1",
         "checked": source["checked"],
         "base_commit": source["base_commit"],
-        "markdown_files": len(files),
-        "markdown_by_area": {area["id"]: counts[area["id"]] for area in source["areas"]}
-        | {"other": counts["other"]},
+        "markdown_files": snapshot["total"],
+        "markdown_by_area": snapshot["by_area"],
         "area_states": {state: states[state] for state in STATES},
         "areas": [
             {key: area[key] for key in ("id", "name", "state", "why", "evidence")}
@@ -281,7 +291,18 @@ def outputs() -> tuple[str, str]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
+    parser.add_argument(
+        "--recount",
+        action="store_true",
+        help="count the Markdown files again and save the numbers in the source",
+    )
     args = parser.parse_args()
+    if args.recount:
+        source = json.loads(SOURCE.read_text(encoding="utf-8"))
+        source["markdown_snapshot"] = count_markdown(source)
+        SOURCE.write_text(
+            json.dumps(source, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
     data, doc = outputs()
     if args.check:
         stale = [

@@ -647,5 +647,25 @@
     "chatgpt": "Work in DreamCo-Technologies/Dreamcobots. Read docs/BUDDY_END_TO_END_LAUNCH_PLAN.md. Do task T05: rewrite website/privacy.html, website/terms.html and website/ai-terms.html in plain words for three services (deal reports, small-business websites, creator content kits). Cover refunds, data deletion, what AI can get wrong, and written consent for any voice or face. Under 1,500 words each. Only promise what the code does. Mark them 'needs a lawyer's review'. Open a draft pull request.",
     "grok": "Do task T06 from docs/BUDDY_END_TO_END_LAUNCH_PLAN.md in github.com/DreamCo-Technologies/Dreamcobots. For a US sole trader in [STATE], selling AI-assisted reports, websites and original music: refund rules, FTC rules on AI and endorsements, sales tax on digital services, and music licensing basics. Give a link and today's date for every fact. Write 'ask a lawyer or accountant' where it is unclear. Return a table.",
     "gemini": "I'm uploading a folder with the document gap audit and the documents it names. Do task T03: for each broken file reference, find the file it should point to in the folder list, or say 'no match'. Return the changed Markdown files as a zip, plus a table of old path, new path and reason."
+  },
+  "markdown_snapshot": {
+    "total": 2137,
+    "by_area": {
+      "website": 8,
+      "trust": 53,
+      "payments": 15,
+      "money": 41,
+      "industries": 17,
+      "fleet": 1137,
+      "bootcamp": 155,
+      "training": 50,
+      "voice": 4,
+      "media": 22,
+      "builders": 18,
+      "reverse": 4,
+      "ci": 31,
+      "research": 52,
+      "other": 530
+    }
   }
 }
