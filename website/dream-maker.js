@@ -42,7 +42,7 @@
   // ---- Showing results ------------------------------------------------------------
   function clear() { if (shown && shown.stop) shown.stop(); shown = null; by("result").hidden = false; by("result").replaceChildren(); }
   function heading(text, notes) { const h = el("h2", text); by("result").append(h); if (notes && notes.length) { const u = el("ul"); notes.filter(Boolean).forEach(function (n) { u.append(el("li", n)); }); by("result").append(u); } return h; }
-  function changeBox(label, act) { const input = el("input", "", { maxLength: 400, placeholder: label }); input.setAttribute("aria-label", "Change it"); const go = button("Change it", function () { if (input.value.trim()) return act(input.value); }, true); input.addEventListener("keydown", function (e) { if (e.key === "Enter") go.click(); }); by("result").append(el("p", "Change it", { className: "mk-label" }), input, row(go)); }
+  function changeBox(label, act) { const input = el("input", "", { maxLength: 400 }); input.placeholder = label; input.setAttribute("aria-label", "Change it"); const go = button("Change it", function () { if (input.value.trim()) return act(input.value); }, true); input.addEventListener("keydown", function (e) { if (e.key === "Enter") go.click(); }); by("result").append(el("p", "Change it", { className: "mk-label" }), input, row(go)); }
   const scroll = function () { by("result").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
 
   function showWorld(built, face) {
@@ -308,8 +308,8 @@
       card.append(el("h3", "Part " + (i + 1)), field("Title", s.title, function (v) { s.title = v; }), field("What you teach", s.text, function (v) { s.text = v; }, 5));
       if (s.picture) card.append(el("img", "", { src: s.picture, alt: "Picture for part " + (i + 1), width: 200 }));
       if (s.voice) card.append(el("audio", "", { controls: true, src: s.voice }));
-      const words = el("input", "", { placeholder: "times tables quiz, orbit simulation, or your own questions" }); words.setAttribute("aria-label", "Game or simulation for part " + (i + 1));
-      const own = el("textarea", "", { rows: 3, placeholder: "Capital of Texas? Austin | Dallas | Houston" }); own.setAttribute("aria-label", "Your own questions, one on each line, right answer first");
+      const words = el("input"); words.placeholder = "times tables quiz, orbit simulation, or your own questions"; words.setAttribute("aria-label", "Game or simulation for part " + (i + 1));
+      const own = el("textarea", "", { rows: 3 }); own.placeholder = "Capital of Texas? Austin | Dallas | Houston"; own.setAttribute("aria-label", "Your own questions, one on each line, right answer first");
       card.append(row(
         button(s.voice ? "Change the voice" : "Add the chosen voice", async function () { const id = by("use-voice").value; if (!id) return say("Choose a voice above first, or add yours under \u201cVoices and pictures I may use\u201d."); const e = await P.use(id, "lesson"); s.voice = await dataUrl(e.blob); if (P.notice([e])) lesson.note = P.notice([e]); if (!lesson.teacher) lesson.teacher = e.name; showLesson(); }),
         button(s.picture ? "Change the picture" : "Add the chosen picture", async function () { const id = by("use-picture").value; if (!id) return say("Choose a picture above first."); const e = await P.use(id, "lesson"); s.picture = await dataUrl(e.blob); showLesson(); }),
