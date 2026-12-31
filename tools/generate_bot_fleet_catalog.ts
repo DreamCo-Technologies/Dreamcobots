@@ -704,6 +704,25 @@ export function compactCatalog(catalog: ReturnType<typeof buildFleetCatalog>, { 
   };
 }
 
+/** Publish each distinct tool list once; bots refer to it by index so the site stays inside its size budget. */
+export function shareToolSummaries(compact: ReturnType<typeof compactCatalog>) {
+  type CompactBot = ReturnType<typeof compactCatalog>["bots"][number];
+  const toolSets: CompactBot["tool_summary"][] = [];
+  const indexes = new Map<string, number>();
+  const share = ({ tool_summary, ...bot }: CompactBot) => {
+    const key = JSON.stringify(tool_summary);
+    let index = indexes.get(key);
+    if (index === undefined) {
+      index = toolSets.push(tool_summary) - 1;
+      indexes.set(key, index);
+    }
+    return { ...bot, tool_set: index };
+  };
+  const bots = compact.bots.map(share);
+  const supplementalBots = compact.supplemental_bots.map(share);
+  return { ...compact, tool_sets: toolSets, bots, supplemental_bots: supplementalBots };
+}
+
 function browserRoutingIndex(catalog: ReturnType<typeof buildFleetCatalog>) {
   return {
     schema: "dreamco.buddy_routing_index.v1",
@@ -767,7 +786,7 @@ function buildReport(catalog: ReturnType<typeof buildFleetCatalog>) {
 export function writeFleetCatalog({ check = false } = {}) {
   const catalog = buildFleetCatalog();
   const compact = compactCatalog(catalog);
-  const publicCatalog = compactCatalog(catalog, { includeSupplemental: true });
+  const publicCatalog = shareToolSummaries(compactCatalog(catalog, { includeSupplemental: true }));
   const routingIndex = browserRoutingIndex(catalog);
   const allBots = [...catalog.bots, ...catalog.supplemental_bots];
   const canonicalDivisionNames = new Set(catalog.divisions.map((division) => division.name));

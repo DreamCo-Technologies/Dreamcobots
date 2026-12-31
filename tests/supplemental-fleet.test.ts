@@ -33,7 +33,10 @@ test('supplemental count mismatch and duplicate identities are rejected',()=>{
 test('compact published fleet preserves every canonical and supplemental profile',()=>{
  const catalog=buildFleetCatalog();
  const publicCatalog=JSON.parse(readFileSync('website/data/bot-fleet-catalog.json','utf8'));
- assert.deepEqual(publicCatalog,compactCatalog(catalog,{includeSupplemental:true}));
+ const {tool_sets:toolSets,...published}=publicCatalog;
+ const restore=({tool_set:index,...bot}:any)=>({...bot,tool_summary:toolSets[index]});
+ assert.equal(new Set(toolSets.map((tools:any)=>JSON.stringify(tools))).size,toolSets.length);
+ assert.deepEqual({...published,bots:published.bots.map(restore),supplemental_bots:published.supplemental_bots.map(restore)},compactCatalog(catalog,{includeSupplemental:true}));
  const allBots=[...catalog.bots,...catalog.supplemental_bots];
  const expectedProfiles=allBots.length;
  const expectedDivisions=catalog.divisions.length+catalog.supplemental_divisions.length;

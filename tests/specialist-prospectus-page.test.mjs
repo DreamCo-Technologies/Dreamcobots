@@ -58,7 +58,7 @@ test('every generated division gets a prospectus, roster, and questionnaire', ()
   assert.match(divisionsSource, /data-division-prospectus/);
   assert.match(divisionsSource, /id="division-questionnaire"/);
   assert.match(divisionsSource, /verified adapter plus exact approval/);
-  assert.match(worker, /\.\/bots\.js\?v=3/);
+  assert.match(worker, /\.\/bots\.js\?v=4/);
   assert.match(worker, /\.\/buddy-run\.css/);
   assert.match(worker, /\.\/buddy-run\.js/);
   assert.match(worker, /\.\/divisions\.js\?v=2/);
