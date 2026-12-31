@@ -86,7 +86,7 @@
     ".jsonl": 20,
     ".log": 13,
     ".md": 2159,
-    ".mjs": 115,
+    ".mjs": 116,
     ".nix": 1,
     ".npz": 2,
     ".png": 7,
@@ -122,7 +122,7 @@
     "reference_asset": 153,
     "server_source": 54,
     "shared_contract": 45,
-    "test": 1196,
+    "test": 1197,
     "web_asset": 242,
     "web_page": 324,
     "workflow": 346
@@ -18327,7 +18327,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 58054,
+      "bytes": 58721,
       "kind": "configuration",
       "path": "config/change-impact-test-policy.json",
       "suite_id": "repository-contracts"
@@ -20739,7 +20739,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1199649,
+      "bytes": 1202207,
       "kind": "configuration",
       "path": "config/markdown-requirements-audit.json",
       "suite_id": "repository-contracts"
@@ -38445,6 +38445,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 4949,
+      "kind": "test",
+      "path": "tests/film-export-and-4d-page.test.mjs",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 111,
       "kind": "test",
       "path": "tests/fixtures/license-evidence.txt",
@@ -42813,7 +42819,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 4115,
+      "bytes": 4551,
       "kind": "test",
       "path": "tests/test_industry_parity.py",
       "suite_id": "repository-contracts"
@@ -43995,7 +44001,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 7186,
+      "bytes": 6948,
       "kind": "test",
       "path": "tests/test_reverse_engineer_native.py",
       "suite_id": "repository-contracts"
@@ -45009,7 +45015,7 @@
       "suite_id": "task-automation"
     },
     {
-      "bytes": 12947,
+      "bytes": 14616,
       "kind": "generator_or_tool",
       "path": "tools/audit_pages_features.py",
       "suite_id": "repository-contracts"
@@ -50493,7 +50499,7 @@
       "suite_id": "public-site"
     },
     {
-      "bytes": 26090,
+      "bytes": 26020,
       "kind": "web_asset",
       "path": "website/nav.js",
       "suite_id": "public-site"
@@ -55055,7 +55061,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "a2cbbc17ea8155f88fb9361e",
+  "scan_id": "1e989446d91bed9b8a670daf",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -55714,13 +55720,13 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 14,
-    "files_scanned": 8593,
+    "files_scanned": 8594,
     "literal_api_routes": 312,
     "locally_testable_suites": 26,
     "platform_modules": 33,
     "provider_adapters": 17,
     "shared_route_contracts": 23,
-    "test_files": 1196,
+    "test_files": 1197,
     "test_suites": 28,
     "web_pages": 324,
     "workflows": 346

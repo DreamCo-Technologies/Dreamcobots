@@ -1,6 +1,6 @@
 {
   "schema": "dreamco.buddy.markdown_implementation_gap_audit.v1",
-  "generated_at": "2026-12-31T02:23:54Z",
+  "generated_at": "2026-12-31T02:29:16Z",
   "inventory_mode": "all_tracked_markdown_files",
   "document_count": 2232,
   "actionable_claim_lines": 17789,
@@ -29025,25 +29025,25 @@
     {
       "path": "docs/BUDDY_END_TO_END_LAUNCH_PLAN.md",
       "title": "Buddy end-to-end launch plan",
-      "sha256": "0d012d6ea37ea34fc30d9add9daaa6c05e36ec83575424e32693a1519451617a",
+      "sha256": "846a6cec1cf06f56d585052bf71af73ccdea16744b280433fd901964e07b96b5",
       "actionable_claim_lines": 20,
       "numeric_inventory_claims": [
         {
           "line": 17,
           "match": "45 divisions",
-          "excerpt": "| Payments and pricing | 15 | PARTIAL | Checkout code and tests exist and pass. Checkout is switched off until the Stripe keys, webhook and database are set. The pricing page promises 45 divisions and autonomy that are not live. | `server/stripeClient.ts`, `server/billing-auth.ts",
+          "excerpt": "| Payments and pricing | 17 | PARTIAL | Checkout code and tests exist and pass. Checkout is switched off until the Stripe keys, webhook and database are set. The pricing page promises 45 divisions and autonomy that are not live. | `server/stripeClient.ts`, `server/billing-auth.ts",
           "review_required": true
         },
         {
           "line": 20,
           "match": "1,122 bot",
-          "excerpt": "| Bots, divisions and MasterBots | 1137 | PARTIAL | 1,122 bot pages compile and run offline through shared engines, and the division smoke tests pass. Most bots produce template output, not finished customer work. | `buddy/fleet_runtime/executor.py`, `tests/test_fleet_divisions.p",
+          "excerpt": "| Bots, divisions and MasterBots | 1139 | PARTIAL | 1,122 bot pages compile and run offline through shared engines, and the division smoke tests pass. Most bots produce template output, not finished customer work. | `buddy/fleet_runtime/executor.py`, `tests/test_fleet_divisions.p",
           "review_required": true
         },
         {
           "line": 21,
           "match": "330 division",
-          "excerpt": "| Buddy bootcamp and DreamCo Institute | 155 | PARTIAL | 120 study paths and seven stages exist. The 330 division lessons are outlines from one pattern, so nobody can learn a full subject yet. | `website/dreamco-institute.html`, `website/buddy-bootcamp.html`, `data/dreamco_traini",
+          "excerpt": "| Buddy bootcamp and DreamCo Institute | 157 | PARTIAL | 120 study paths and seven stages exist. The 330 division lessons are outlines from one pattern, so nobody can learn a full subject yet. | `website/dreamco-institute.html`, `website/buddy-bootcamp.html`, `data/dreamco_traini",
           "review_required": true
         },
         {
@@ -29061,7 +29061,7 @@
         {
           "line": 27,
           "match": "335 workflows",
-          "excerpt": "| GitHub Actions and checks | 31 | CONTRADICTORY | 335 workflows, and 231 can start on one pull request. That burns the hourly API limit and fails checks that found nothing. Several checks stay red on purpose because they truthfully report untrained models. | `.github/workflows`,",
+          "excerpt": "| GitHub Actions and checks | 36 | CONTRADICTORY | 335 workflows, and 231 can start on one pull request. That burns the hourly API limit and fails checks that found nothing. Several checks stay red on purpose because they truthfully report untrained models. | `.github/workflows`,",
           "review_required": true
         },
         {
@@ -44756,7 +44756,7 @@
     {
       "path": "docs/knowledge-base/QUALITY_REPORT.md",
       "title": "Markdown Knowledge-Base Quality Report",
-      "sha256": "485f7d057906154d0197cba38fd72315e22af66e37fe1ec63204ef5a660d853c",
+      "sha256": "064848f5347747d9cf0791e08568d455a1a55b61113396b9661106633cf66abd",
       "actionable_claim_lines": 2,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -44776,7 +44776,7 @@
     {
       "path": "docs/knowledge-base/README.md",
       "title": "DreamCo Markdown Knowledge Base",
-      "sha256": "29a7f02d4804219b06625ab4c07f0fc3f4b7494ad89c94292575f1340292dd0a",
+      "sha256": "ef71089d4e47f834ce0079c8d7c1d0dcf66f2d164c9b7c0ffffcd68f98b99ed1",
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -44796,7 +44796,7 @@
     {
       "path": "docs/knowledge-base/TAXONOMY.md",
       "title": "Markdown Knowledge Taxonomy",
-      "sha256": "2ba547b87980dc474405673d5c02f90032b3e332d61eaaf0053e28a5c9d5796c",
+      "sha256": "35b133af0309103c46cd441e42b1d49981bdc35cd241f6ec352dc68e6ec1b542",
       "actionable_claim_lines": 9,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -44836,7 +44836,7 @@
     {
       "path": "docs/knowledge-base/categories/architecture-governance.md",
       "title": "Architecture & Governance",
-      "sha256": "a023922d3ebdb36e74b51848c8051b79dca041f9e4a2267c8c3f778dbf48cd19",
+      "sha256": "c8a441c0548e844e818b66d607936fa769ad28dbef5d74d6bd6cc24d8084578a",
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -45016,7 +45016,7 @@
     {
       "path": "docs/knowledge-base/categories/other-review.md",
       "title": "Needs Classification Review",
-      "sha256": "2a4d7daf03a534b93ab99853164390e8b394159030ece23a61f1844e7d1140c5",
+      "sha256": "6881327f72535b457ce415ca9bbb8689fea8ad888d8e02c60643e3849bd6b229",
       "actionable_claim_lines": 1,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -45096,7 +45096,7 @@
     {
       "path": "docs/knowledge-base/categories/reports-evidence.md",
       "title": "Reports, Audits & Evidence",
-      "sha256": "2dd13a26e2d37019db137bfdb66908c7c6b77f7684584037de17ebe6d374929d",
+      "sha256": "2bf48261b52ca70bb1d64b4ce2bfb96bc43aef093829433d587343d573a5594d",
       "actionable_claim_lines": 1,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -50697,7 +50697,7 @@
     {
       "path": "reports/PAGES_FEATURE_AUDIT.md",
       "title": "Pages Feature Audit",
-      "sha256": "423ce34c1a14e4ef9b515720a76ec05ada1c2ddb3f28aba18a3df3542d8b06ec",
+      "sha256": "18296b9d3dc96759f3ee0ff929ebac108a9b6b32b18d0f012e5c369ac596ae6a",
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,

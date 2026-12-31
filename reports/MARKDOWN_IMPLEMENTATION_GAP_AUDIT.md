@@ -1,6 +1,6 @@
 # Markdown-to-Implementation Gap Audit
 
-Generated: 2026-12-31T02:23:54Z
+Generated: 2026-12-31T02:29:16Z
 
 This is a live inventory of Git-tracked Markdown requirements and their linked repository paths. Counts are computed from the current Git tree; no document, claim, or reference count is a fixed ceiling.
 
@@ -154,12 +154,12 @@ This is a live inventory of Git-tracked Markdown requirements and their linked r
 - docs/BUDDY_CONTINUOUS_LEARNING_ENGINE.md:36 — The initial curriculum config defines AI & Model Training, Code & Software, Business & Finance, Content & Growth, and E-Commerce & Operations. These are capability domains, not replacements for the canonical 120 model targets or the seven-college/G0-G6 Bootcamp structure. Map eac
 - docs/BUDDY_DATASET_FACTORY_FAMILY_COMPILER.md:97 — This is not a declaration that all 65 divisions have training-ready data.
 - docs/BUDDY_DREAMCO_MASTER_COMPLETION_AND_PRODUCTION_PLAN.md:51 — - 195 clean-room kits: three tiers for each of the 65 divisions.
-- docs/BUDDY_END_TO_END_LAUNCH_PLAN.md:17 — | Payments and pricing | 15 | PARTIAL | Checkout code and tests exist and pass. Checkout is switched off until the Stripe keys, webhook and database are set. The pricing page promises 45 divisions and autonomy that are not live. | `server/stripeClient.ts`, `server/billing-auth.ts
-- docs/BUDDY_END_TO_END_LAUNCH_PLAN.md:20 — | Bots, divisions and MasterBots | 1137 | PARTIAL | 1,122 bot pages compile and run offline through shared engines, and the division smoke tests pass. Most bots produce template output, not finished customer work. | `buddy/fleet_runtime/executor.py`, `tests/test_fleet_divisions.p
-- docs/BUDDY_END_TO_END_LAUNCH_PLAN.md:21 — | Buddy bootcamp and DreamCo Institute | 155 | PARTIAL | 120 study paths and seven stages exist. The 330 division lessons are outlines from one pattern, so nobody can learn a full subject yet. | `website/dreamco-institute.html`, `website/buddy-bootcamp.html`, `data/dreamco_traini
+- docs/BUDDY_END_TO_END_LAUNCH_PLAN.md:17 — | Payments and pricing | 17 | PARTIAL | Checkout code and tests exist and pass. Checkout is switched off until the Stripe keys, webhook and database are set. The pricing page promises 45 divisions and autonomy that are not live. | `server/stripeClient.ts`, `server/billing-auth.ts
+- docs/BUDDY_END_TO_END_LAUNCH_PLAN.md:20 — | Bots, divisions and MasterBots | 1139 | PARTIAL | 1,122 bot pages compile and run offline through shared engines, and the division smoke tests pass. Most bots produce template output, not finished customer work. | `buddy/fleet_runtime/executor.py`, `tests/test_fleet_divisions.p
+- docs/BUDDY_END_TO_END_LAUNCH_PLAN.md:21 — | Buddy bootcamp and DreamCo Institute | 157 | PARTIAL | 120 study paths and seven stages exist. The 330 division lessons are outlines from one pattern, so nobody can learn a full subject yet. | `website/dreamco-institute.html`, `website/buddy-bootcamp.html`, `data/dreamco_traini
 - docs/BUDDY_END_TO_END_LAUNCH_PLAN.md:22 — | The 120 models and training | 50 | SPEC-ONLY | None of the 120 models is trained. The approved-data list is empty, so training is blocked by design. The weekly GitHub job trains a tiny proof model. The 65-lane job writes plans only, and the self-play job is skipped every day be
 - docs/BUDDY_END_TO_END_LAUNCH_PLAN.md:22 — | The 120 models and training | 50 | SPEC-ONLY | None of the 120 models is trained. The approved-data list is empty, so training is blocked by design. The weekly GitHub job trains a tiny proof model. The 65-lane job writes plans only, and the self-play job is skipped every day be
-- docs/BUDDY_END_TO_END_LAUNCH_PLAN.md:27 — | GitHub Actions and checks | 31 | CONTRADICTORY | 335 workflows, and 231 can start on one pull request. That burns the hourly API limit and fails checks that found nothing. Several checks stay red on purpose because they truthfully report untrained models. | `.github/workflows`,
+- docs/BUDDY_END_TO_END_LAUNCH_PLAN.md:27 — | GitHub Actions and checks | 36 | CONTRADICTORY | 335 workflows, and 231 can start on one pull request. That burns the hourly API limit and fails checks that found nothing. Several checks stay red on purpose because they truthfully report untrained models. | `.github/workflows`,
 - docs/BUDDY_END_TO_END_LAUNCH_PLAN.md:251 — - Training all 120 models at once. Approved data comes first, and then one model, measured.
 - docs/BUDDY_FREECODECAMP_22_CATEGORY_STUDY_GUIDES.md:1 — # FreeCodeCamp 22-category study guide drafts
 - docs/BUDDY_GITHUB_COMPETITOR_MASTER_PLAN.md:171 — This repository already contains substantial infrastructure for the direction, including Buddy success/governance systems, benchmark tracking, model progress tooling, local repository integration, self-repair tooling, and dedicated Buddy pages. The generated success program curre
