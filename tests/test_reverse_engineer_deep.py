@@ -1,5 +1,4 @@
 import json
-import shutil
 import subprocess
 
 import pytest
@@ -8,8 +7,6 @@ from reverse_engineer import deep
 from reverse_engineer.__main__ import main
 
 pytest.importorskip("capstone")
-if not shutil.which("gcc"):
-    pytest.skip("gcc is needed to build the sample program", allow_module_level=True)
 
 OK = {"authorized": True, "target_kind": "user_owned"}
 CODE = """#include <stdio.h>
@@ -22,6 +19,7 @@ int main(int c, char **v) { printf("score is %d", score(c, 7)); return check(v[0
 
 @pytest.fixture(scope="module")
 def programs(tmp_path_factory):
+    # The sample is built here so its functions are known exactly. This needs a C compiler.
     folder = tmp_path_factory.mktemp("programs")
 
     def build(name, code):
