@@ -1274,6 +1274,7 @@
       ],
       "tests": [
         "tests/practice-page.test.mjs",
+        "tests/signinpage-appshell-app.test.ts",
         "tests/ui-library-compatibility.test.mjs"
       ]
     },
@@ -2010,7 +2011,6 @@
     {
       "sources": [
         "client/src/App.tsx",
-        "client/src/components/AppShell.tsx",
         "client/src/pages/SignInPage.tsx"
       ],
       "tests": [
