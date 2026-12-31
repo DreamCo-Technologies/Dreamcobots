@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent Warehouse</title>
+  <meta name="description" content="DreamCo Agent Warehouse: five coding-agent stations, live public GitHub status, and owner task assignment.">
+  <style>
+    :root {
+      --ink: #f4ecdf;
+      --muted: #cbbba6;
+      --bg: #14110e;
+      --floor: #231c16;
+      --bay: #3a2f25;
+      --bay-edge: #6a5340;
+      --amber: #e3a23b;
+      --pass: #8dcea8;
+      --fail: #e07a6a;
+      --pending: #e3a23b;
+      --unknown: #a8a29a;
+      --sample: #d7c4a8;
+      --line: rgba(244, 236, 223, 0.16);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 0%, rgba(227, 162, 59, 0.16), transparent 28%),
+        linear-gradient(180deg, #1c1713 0%, var(--bg) 40%);
+      font: 16px/1.45 "Segoe UI", system-ui, sans-serif;
+    }
+    a { color: #f0c27a; }
+    header, main { width: min(1120px, calc(100% - 28px)); margin: 0 auto; }
+    header { padding: 28px 0 8px; }
+    .kicker { letter-spacing: 0.14em; text-transform: uppercase; color: var(--amber); font-size: 0.78rem; margin: 0 0 6px; }
+    h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 0.95; margin: 0 0 8px; }
+    h2 { font-size: 1.15rem; margin: 0 0 8px; }
+    .lede { max-width: 68ch; color: var(--muted); margin: 0 0 14px; }
+    .banner {
+      border: 1px solid var(--line);
+      background: rgba(0, 0, 0, 0.28);
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+    .banner[data-mode="live"] { border-color: rgba(141, 206, 168, 0.45); }
+    .banner[data-mode="stale"], .banner[data-mode="sample"] { border-color: rgba(227, 162, 59, 0.7); }
+    .metrics { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .metric, .rule, .station, .detail-block {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 12px;
+    }
+    .metric { min-width: 120px; padding: 8px 12px; }
+    .metric span { display: block; color: var(--muted); font-size: 0.78rem; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 18px; }
+    button, .toolbar a {
+      font: inherit;
+      color: var(--ink);
+      background: #2c241c;
+      border: 1px solid var(--bay-edge);
+      border-radius: 999px;
+      padding: 8px 14px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    button:focus-visible, a:focus-visible, .station:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+    button.primary { background: #6a4314; border-color: var(--amber); }
+    .rules { display: grid; gap: 8px; margin: 0 0 18px; }
+    .rule { padding: 10px 12px; }
+    .rule strong { color: var(--amber); }
+    .floor {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      padding: 16px;
+      margin-bottom: 28px;
+      background:
+        repeating-linear-gradient(90deg, transparent, transparent 46px, rgba(255,255,255,0.03) 47px),
+        var(--floor);
+      border-radius: 18px;
+      border: 1px solid var(--line);
+    }
+    .station {
+      text-align: left;
+      color: inherit;
+      padding: 12px;
+      background: linear-gradient(180deg, #4a3b2d, var(--bay));
+      min-height: 210px;
+    }
+    .monitor {
+      height: 72px;
+      border-radius: 8px 8px 2px 2px;
+      background: #10140f;
+      border: 3px solid #1b140f;
+      box-shadow: 0 8px 0 #241910;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #b7f7c8;
+      font-family: ui-monospace, monospace;
+      font-size: 0.78rem;
+    }
+    .station-name { font-size: 1.15rem; margin: 0; }
+    .role { color: var(--amber); font-size: 0.85rem; margin: 2px 0 8px; }
+    .summary { color: var(--muted); font-size: 0.92rem; margin: 0; }
+    .light { display: inline-flex; gap: 6px; align-items: center; font-size: 0.82rem; margin-top: 10px; }
+    .dot { width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--unknown); }
+    .light[data-state="passing"] .dot { background: var(--pass); }
+    .light[data-state="failing"] .dot { background: var(--fail); }
+    .light[data-state="pending"] .dot { background: var(--pending); }
+    .light[data-state="sample"] .dot { background: var(--sample); }
+    dialog {
+      width: min(720px, calc(100% - 24px));
+      border: 1px solid var(--bay-edge);
+      border-radius: 16px;
+      background: #1b1612;
+      color: var(--ink);
+      padding: 16px;
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.62); }
+    .detail-grid { display: grid; gap: 8px; margin: 10px 0; }
+    .detail-block { padding: 8px 10px; }
+    .detail-block span { display: block; color: var(--muted); font-size: 0.78rem; }
+    label { display: block; margin-top: 8px; color: var(--muted); }
+    input, textarea {
+      width: 100%;
+      font: inherit;
+      color: var(--ink);
+      background: #100e0c;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px;
+    }
+    textarea { min-height: 140px; }
+    #assignment-results { display: grid; gap: 6px; max-height: 180px; overflow: auto; margin: 8px 0; }
+    #assignment-results button { text-align: left; border-radius: 8px; }
+    .noscript { padding: 16px; }
+  </style>
+</head>
+<body>
+  <header>
+    <p class="kicker">DreamCo · Dreamcobots</p>
+    <h1>Agent Warehouse</h1>
+    <p class="lede">A floor of stations for Muse, ChatGPT / Codex, Claude, Google Antigravity, and Grok. Status comes from the public GitHub API or is labeled as a seed assignment. This page does not press anyone's buttons.</p>
+    <p id="data-banner" class="banner" data-mode="sample" role="status">Loading public GitHub state…</p>
+    <div id="metrics" class="metrics" aria-label="Repository counts"></div>
+    <div class="toolbar">
+      <button type="button" id="refresh-btn">Refresh GitHub data</button>
+      <button type="button" id="reset-btn">Reset to seed assignments</button>
+      <a href="buddy-command-center.html">Buddy Command Center</a>
+      <a href="https://github.com/DreamCo-Technologies/Dreamcobots/pulls">Pull requests on GitHub</a>
+    </div>
+  </header>
+  <main>
+    <section aria-labelledby="rules-title">
+      <h2 id="rules-title">Team rules</h2>
+      <div id="rules" class="rules"></div>
+    </section>
+    <p id="control-note" class="banner">External tools (ChatGPT / Codex, Claude, Antigravity, Grok) are assigned via GitHub plus the copy-ready prompt. This page cannot control those accounts. Muse is the exception: Muse executes its assigned task directly when the owner gives it to Muse.</p>
+    <section id="floor" class="floor" aria-label="Warehouse floor"></section>
+  </main>
+  <dialog id="detail-dialog" aria-labelledby="detail-title">
+    <h2 id="detail-title">Station</h2>
+    <p id="detail-role"></p>
+    <div class="detail-grid">
+      <div class="detail-block"><span>Current task</span><strong id="detail-task"></strong></div>
+      <div class="detail-block"><span>Branch and pull request</span><strong id="detail-branch"></strong></div>
+      <div class="detail-block"><span>CI on exact head</span><strong id="detail-ci"></strong></div>
+      <div class="detail-block"><span>Blockers</span><strong id="detail-blockers"></strong></div>
+      <div class="detail-block"><span>Data timestamp</span><strong id="detail-updated"></strong></div>
+    </div>
+    <p id="detail-source"></p>
+    <label for="assignment-search">Assign an open issue or pull request</label>
+    <input id="assignment-search" type="search" placeholder="Search by number or title">
+    <div id="assignment-results"></div>
+    <label for="prompt-text">Copy-ready prompt</label>
+    <textarea id="prompt-text" readonly></textarea>
+    <div class="toolbar">
+      <button type="button" id="copy-prompt-btn" class="primary">Copy prompt</button>
+      <a id="github-assign-link" href="https://github.com/DreamCo-Technologies/Dreamcobots/issues/new" target="_blank" rel="noopener noreferrer">Record assignment on GitHub</a>
+      <button type="button" id="close-detail-btn">Close</button>
+    </div>
+  </dialog>
+  <noscript><p class="noscript">JavaScript is required to load live GitHub status. Seed assignments cannot be switched with script disabled.</p></noscript>
+  <script>
+    const REPO = "DreamCo-Technologies/Dreamcobots";
+    const API = "https://api.github.com";
+    const STORAGE_KEY = "dreamco.agentWarehouse.v1";
+    const LIVE_CACHE_KEY = "dreamco.agentWarehouse.live.v1";
+    const AGENTS = [
+      { id: "muse", name: "Muse", role: "Integrator / reviewer", blurb: "Triage, PR review, merge order, and failing-gate fixes in Muse's own pull requests.", direct: true },
+      { id: "codex", name: "ChatGPT / Codex", role: "Builder", blurb: "Feature and fix pull requests in the assigned lane.", direct: false },
+      { id: "claude", name: "Claude", role: "Builder / merger", blurb: "Implementation, fixing, and merging pull requests.", direct: false },
+      { id: "antigravity", name: "Google Antigravity", role: "Builder", blurb: "Implementation in the assigned lane.", direct: false },
+      { id: "grok", name: "Grok", role: "Builder / research", blurb: "Implementation and investigation in the assigned lane.", direct: false }
+    ];
+    const RULES = [
+      "One issue, one owner, one branch, one pull request. No two agents on the same branch or the same issue.",
+      "No overlapping batch merges. Anti-pattern: #21172, #21174, and #21175 batching overlapping work into main at the same time. One batch at a time, with a stated merge order, or none.",
+      "Reviewer is not the author. A pull request is reviewed by an agent or the owner who did not write it.",
+      "Merge only when Code Trust Gate and Full System Certification pass on the pull request's exact head commit. A local pass or an older commit does not count.",
+      "Draft pull requests do not finish themselves. The owner finishes the draft or hands it off in a pull request comment that names the new owner. Never merge a draft as-is."
+    ];
+    const SEEDS = {
+      muse: { source: "seed", kind: "pr", number: 21185, title: "docs: production-readiness plan for entire repository", blockers: "Plan only. Do not merge batch pull requests #21174 or #21175 as-is." },
+      codex: { source: "seed", kind: "note", number: null, title: "Lane open. Owner has not assigned a single issue yet.", blockers: "Do not start a second batch merge." },
+      claude: { source: "seed", kind: "pr", number: 21184, title: "docs: Agent Warehouse spec", blockers: "Build website/agent-warehouse.html on this branch. Do not merge the draft until the page exists." },
+      antigravity: { source: "seed", kind: "note", number: null, title: "Lane open. Owner has not assigned a single issue yet.", blockers: "Wait for a named issue. Do not share a branch." },
+      grok: { source: "seed", kind: "note", number: null, title: "Lane open. Owner has not assigned a single issue yet.", blockers: "Research and implementation stay on one assigned issue." }
+    };
+
+    const state = { assignments: loadAssignments(), live: null, liveError: "", selectedId: null, ci: {} };
+
+    function loadAssignments() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (raw && raw.assignments) return raw.assignments;
+      } catch (err) { /* seed below */ }
+      return structuredClone(SEEDS);
+    }
+
+    function saveAssignments() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ assignments: state.assignments, savedAt: new Date().toISOString() }));
+    }
+
+    function rulesText() {
+      return RULES.map((rule, index) => (index + 1) + ". " + rule).join("\n");
+    }
+
+    function $(id) { return document.getElementById(id); }
+
+    function renderRules() {
+      $("rules").innerHTML = RULES.map((rule) => "<article class=\"rule\"><strong>Rule.</strong> " + escapeHtml(rule) + "</article>").join("");
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "\u0026amp;")
+        .replace(/</g, "\u0026lt;")
+        .replace(/>/g, "\u0026gt;")
+        .replace(/"/g, "\u0026quot;")
+        .replace(/'/g, "\u0026#39;");
+    }
+
+    function findLive(number) {
+      if (!state.live || number == null) return null;
+      return state.live.items.find((item) => item.number === number) || null;
+    }
+
+    function lightFor(agent) {
+      const assignment = state.assignments[agent.id];
+      if (!assignment || assignment.source !== "owner") return { state: "sample", label: "Sample assignment" };
+      const live = findLive(assignment.number);
+      if (!live || !live.sha) return { state: "unknown", label: "CI unknown" };
+      const ci = state.ci[live.sha];
+      if (!ci) return { state: "unknown", label: "CI unknown" };
+      return { state: ci.state, label: ci.state === "passing" ? "CI passing" : ci.state === "failing" ? "CI failing" : ci.state === "pending" ? "CI pending" : "CI unknown" };
+    }
+
+    function renderFloor() {
+      $("floor").innerHTML = AGENTS.map((agent) => {
+        const assignment = state.assignments[agent.id] || SEEDS[agent.id];
+        const light = lightFor(agent);
+        const live = findLive(assignment.number);
+        const title = live ? live.title : assignment.title;
+        return "<button type=\"button\" class=\"station\" data-agent=\"" + agent.id + "\"><div class=\"monitor\">" + escapeHtml(agent.id) + "</div><h2 class=\"station-name\">" + escapeHtml(agent.name) + "</h2><p class=\"role\">" + escapeHtml(agent.role) + "</p><p class=\"summary\">" + escapeHtml(assignment.number ? "#" + assignment.number + " " + title : title) + "</p><p class=\"light\" data-state=\"" + light.state + "\"><span class=\"dot\" aria-hidden=\"true\"></span><span>" + escapeHtml(light.label) + "</span></p></button>";
+      }).join("");
+      $("floor").querySelectorAll(".station").forEach((button) => {
+        button.addEventListener("click", () => openStation(button.getAttribute("data-agent")));
+      });
+    }
+
+    function renderMetrics() {
+      const box = $("metrics");
+      if (!state.live) {
+        box.innerHTML = "<div class=\"metric\"><span>Open pull requests</span><strong>unavailable</strong></div><div class=\"metric\"><span>Open issues</span><strong>unavailable</strong></div>";
+        return;
+      }
+      const prs = state.live.items.filter((item) => item.kind === "pr");
+      const issues = state.live.items.filter((item) => item.kind === "issue");
+      const drafts = prs.filter((item) => item.draft).length;
+      box.innerHTML = [
+        ["Open pull requests", prs.length],
+        ["Drafts", drafts],
+        ["Ready for review", prs.length - drafts],
+        ["Open issues", issues.length]
+      ].map((row) => "<div class=\"metric\"><span>" + row[0] + "</span><strong>" + row[1] + "</strong></div>").join("");
+    }
+
+    function setBanner(mode, text) {
+      const banner = $("data-banner");
+      banner.dataset.mode = mode;
+      banner.textContent = text;
+    }
+
+    async function fetchPaged(path) {
+      const rows = [];
+      for (let page = 1; page <= 4; page += 1) {
+        const joiner = path.includes("?") ? "&" : "?";
+        const response = await fetch(API + "/repos/" + REPO + path + joiner + "per_page=100&page=" + page, {
+          headers: { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" }
+        });
+        if (response.status === 403 || response.status === 429) {
+          const error = new Error("GitHub rate limit");
+          error.code = "rate";
+          throw error;
+        }
+        if (!response.ok) throw new Error("GitHub HTTP " + response.status);
+        const batch = await response.json();
+        if (!Array.isArray(batch) || batch.length === 0) break;
+        rows.push(...batch);
+        if (batch.length < 100) break;
+      }
+      return rows;
+    }
+
+    function normalize(item, kind) {
+      return {
+        kind: kind,
+        number: item.number,
+        title: item.title || "",
+        url: item.html_url,
+        draft: Boolean(item.draft),
+        branch: item.head && item.head.ref ? item.head.ref : null,
+        sha: item.head && item.head.sha ? item.head.sha : null,
+        updatedAt: item.updated_at || null
+      };
+    }
+
+    async function refreshLive() {
+      setBanner("sample", "Contacting the public GitHub API…");
+      try {
+        const [pulls, issues] = await Promise.all([
+          fetchPaged("/pulls?state=open"),
+          fetchPaged("/issues?state=open")
+        ]);
+        const items = pulls.map((item) => normalize(item, "pr")).concat(
+          issues.filter((item) => !item.pull_request).map((item) => normalize(item, "issue"))
+        );
+        state.live = { items: items, fetchedAt: new Date().toISOString() };
+        state.liveError = "";
+        sessionStorage.setItem(LIVE_CACHE_KEY, JSON.stringify(state.live));
+        setBanner("live", "Live public GitHub data as of " + state.live.fetchedAt + ". Counts are computed from the API, not hard-coded.");
+      } catch (err) {
+        let cached = null;
+        try { cached = JSON.parse(sessionStorage.getItem(LIVE_CACHE_KEY) || "null"); } catch (ignore) { cached = null; }
+        if (cached && Array.isArray(cached.items)) {
+          state.live = cached;
+          state.liveError = "stale";
+          setBanner("stale", "Stale GitHub snapshot from " + cached.fetchedAt + ". Refresh failed (" + (err.code === "rate" ? "rate limit" : "unreachable") + "). Not a new live read.");
+        } else {
+          state.live = null;
+          state.liveError = err.code === "rate" ? "rate" : "offline";
+          setBanner("sample", "Sample assignment — live GitHub data unavailable (" + (err.code === "rate" ? "rate limit" : "API unreachable") + "). Status below is a seed, not a live CI result.");
+        }
+      }
+      renderMetrics();
+      renderFloor();
+      if (state.selectedId && $("detail-dialog").open) fillDetail(state.selectedId);
+    }
+
+    function assignmentView(agent) {
+      const assignment = state.assignments[agent.id] || SEEDS[agent.id];
+      const live = findLive(assignment.number);
+      return {
+        assignment: assignment,
+        live: live,
+        title: live ? live.title : assignment.title,
+        url: live ? live.url : (assignment.number ? "https://github.com/" + REPO + "/pull/" + assignment.number : ""),
+        branch: live && live.branch ? live.branch : "No branch on the seed record",
+        sha: live && live.sha ? live.sha : null,
+        updated: state.live ? state.live.fetchedAt : "Seed data, no live timestamp"
+      };
+    }
+
+    function buildPrompt(agent, view) {
+      const target = view.assignment.number ? "#" + view.assignment.number + " " + view.title : view.title;
+      return [
+        "You are assigned one task in " + REPO + ".",
+        "Repository: https://github.com/" + REPO,
+        "Agent: " + agent.name,
+        "Role: " + agent.role,
+        "Assignment: " + target,
+        view.url ? "Link: " + view.url : "Link: none yet",
+        "Branch: create agent/" + agent.id + "/" + (view.assignment.number || "task") + " from current main. Do not use another agent's branch.",
+        "Work only on this assignment and report back on your pull request.",
+        agent.direct ? "Muse executes this assignment directly when the owner hands it to Muse." : "This prompt does not control your account. The owner confirms the GitHub assignment separately.",
+        "",
+        "Team rules:",
+        rulesText()
+      ].join("\n");
+    }
+
+    function githubAssignUrl(agent, view) {
+      const number = view.assignment.number;
+      const title = "Assign " + agent.name + (number ? " to #" + number : " a warehouse task");
+      const body = buildPrompt(agent, view) + "\n\nRecorded from website/agent-warehouse.html. The owner must confirm this issue before it counts.";
+      return "https://github.com/" + REPO + "/issues/new?title=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(body);
+    }
+
+    function ciText(view, assignment) {
+      if (assignment.source !== "owner") return "Unknown — seed assignment, CI was not read.";
+      if (!view.sha) return "Unknown — no head SHA from the live pull request list.";
+      const ci = state.ci[view.sha];
+      if (!ci) return "Unknown — CI has not been read for this SHA yet.";
+      return ci.state + " — " + ci.detail;
+    }
+
+    async function readCi(sha) {
+      if (!sha || state.ci[sha]) return;
+      state.ci[sha] = { state: "unknown", detail: "Reading commit status…" };
+      try {
+        const [statusResponse, checksResponse] = await Promise.all([
+          fetch(API + "/repos/" + REPO + "/commits/" + sha + "/status", { headers: { Accept: "application/vnd.github+json" } }),
+          fetch(API + "/repos/" + REPO + "/commits/" + sha + "/check-runs", { headers: { Accept: "application/vnd.github+json" } })
+        ]);
+        if (!statusResponse.ok || !checksResponse.ok) {
+          state.ci[sha] = { state: "unknown", detail: "CI request failed (HTTP " + statusResponse.status + "/" + checksResponse.status + "). Not guessed." };
+        } else {
+          state.ci[sha] = combineCi(await statusResponse.json(), await checksResponse.json());
+        }
+      } catch (err) {
+        state.ci[sha] = { state: "unknown", detail: "CI request failed. Not guessed." };
+      }
+      renderFloor();
+      if (state.selectedId) fillDetail(state.selectedId, true);
+    }
+
+    function combineCi(statusBody, checksBody) {
+      const statuses = (statusBody && statusBody.statuses) || [];
+      const runs = (checksBody && checksBody.check_runs) || [];
+      if (!statuses.length && !runs.length) return { state: "unknown", detail: "No commit statuses or check runs on this SHA." };
+      const failing = [];
+      const pending = [];
+      statuses.forEach((row) => {
+        if (row.state === "failure" || row.state === "error") failing.push(row.context || "status");
+        else if (row.state !== "success") pending.push(row.context || "status");
+      });
+      runs.forEach((row) => {
+        const name = row.name || "check";
+        if (row.status !== "completed") pending.push(name);
+        else if (row.conclusion === "success" || row.conclusion === "skipped" || row.conclusion === "neutral") return;
+        else if (row.conclusion) failing.push(name);
+        else pending.push(name);
+      });
+      if (failing.length) return { state: "failing", detail: failing.slice(0, 4).join(", ") };
+      if (pending.length) return { state: "pending", detail: pending.slice(0, 4).join(", ") };
+      return { state: "passing", detail: "Completed statuses and check runs on this SHA succeeded." };
+    }
+
+    function fillDetail(agentId, skipCi) {
+      const agent = AGENTS.find((row) => row.id === agentId);
+      const view = assignmentView(agent);
+      state.selectedId = agentId;
+      $("detail-title").textContent = agent.name;
+      $("detail-role").textContent = agent.role + " — " + agent.blurb;
+      const task = view.assignment.number ? "#" + view.assignment.number + " " + view.title : view.title;
+      $("detail-task").innerHTML = view.url ? "<a href=\"" + escapeHtml(view.url) + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + escapeHtml(task) + "</a>" : escapeHtml(task);
+      const branch = view.live && view.live.branch ? view.live.branch : view.branch;
+      const prLink = view.live && view.live.kind === "pr" ? " · <a href=\"" + escapeHtml(view.live.url) + "\" target=\"_blank\" rel=\"noopener noreferrer\">pull request</a>" : "";
+      $("detail-branch").innerHTML = escapeHtml(branch) + prLink;
+      $("detail-ci").textContent = ciText(view, view.assignment);
+      $("detail-blockers").textContent = view.assignment.blockers || "None recorded.";
+      $("detail-updated").textContent = view.updated;
+      $("detail-source").textContent = view.assignment.source === "owner"
+        ? "Owner assignment stored in this browser."
+        : "Seed assignment. It is not a live owner decision and it is not a CI result.";
+      $("prompt-text").value = buildPrompt(agent, view);
+      $("github-assign-link").href = githubAssignUrl(agent, view);
+      renderChoices(agent, $("assignment-search").value);
+      if (!skipCi && view.assignment.source === "owner" && view.sha) readCi(view.sha);
+    }
+
+    function renderChoices(agent, query) {
+      const box = $("assignment-results");
+      if (!state.live) {
+        box.innerHTML = "<p>Live issue and pull request list unavailable. Task switching stays off until GitHub responds. Seed assignments remain labeled as samples.</p>";
+        return;
+      }
+      const needle = query.trim().toLowerCase();
+      const rows = state.live.items.filter((item) => {
+        if (!needle) return true;
+        return String(item.number).includes(needle) || item.title.toLowerCase().includes(needle);
+      }).slice(0, 30);
+      if (!rows.length) {
+        box.innerHTML = "<p>No open issue or pull request matches that search.</p>";
+        return;
+      }
+      box.innerHTML = rows.map((item) => "<button type=\"button\" data-number=\"" + item.number + "\">" + (item.kind === "pr" ? "PR" : "Issue") + " #" + item.number + (item.draft ? " draft" : "") + " — " + escapeHtml(item.title) + "</button>").join("");
+      box.querySelectorAll("button").forEach((button) => {
+        button.addEventListener("click", () => assign(agent, Number(button.getAttribute("data-number"))));
+      });
+    }
+
+    function assign(agent, number) {
+      const item = findLive(number);
+      if (!item) return;
+      const taken = AGENTS.find((other) => other.id !== agent.id && state.assignments[other.id] && state.assignments[other.id].source === "owner" && state.assignments[other.id].number === number);
+      state.assignments[agent.id] = {
+        source: "owner",
+        kind: item.kind,
+        number: item.number,
+        title: item.title,
+        blockers: taken ? "Also assigned in this browser to " + taken.name + ". One issue, one owner." : ""
+      };
+      saveAssignments();
+      renderFloor();
+      fillDetail(agent.id);
+    }
+
+    function openStation(agentId) {
+      $("assignment-search").value = "";
+      fillDetail(agentId);
+      const dialog = $("detail-dialog");
+      if (!dialog.open) dialog.showModal();
+      $("close-detail-btn").focus();
+    }
+
+    $("refresh-btn").addEventListener("click", refreshLive);
+    $("reset-btn").addEventListener("click", () => {
+      state.assignments = structuredClone(SEEDS);
+      saveAssignments();
+      renderFloor();
+      if (state.selectedId) fillDetail(state.selectedId, true);
+    });
+    $("close-detail-btn").addEventListener("click", () => $("detail-dialog").close());
+    $("assignment-search").addEventListener("input", () => {
+      const agent = AGENTS.find((row) => row.id === state.selectedId);
+      if (agent) renderChoices(agent, $("assignment-search").value);
+    });
+    $("copy-prompt-btn").addEventListener("click", async () => {
+      const text = $("prompt-text").value;
+      try {
+        await navigator.clipboard.writeText(text);
+        $("copy-prompt-btn").textContent = "Copied";
+      } catch (err) {
+        $("prompt-text").focus();
+        $("prompt-text").select();
+        $("copy-prompt-btn").textContent = "Select the prompt and copy it";
+      }
+    });
+
+    renderRules();
+    renderFloor();
+    renderMetrics();
+    refreshLive();
+  </script>
+</body>
+</html>

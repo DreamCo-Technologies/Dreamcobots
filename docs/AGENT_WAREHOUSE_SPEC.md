@@ -1,8 +1,9 @@
 # DreamCo Agent Warehouse — Build Specification
 
-Status: SPEC ONLY. This file does not implement the page.
-Builder: Claude (assigned by the repository owner, 2026-12-30).
+Status: IMPLEMENTED. Page: `website/agent-warehouse.html`.
+Built: 2026-12-30 by Grok, at the repository owner's request, on this pull request.
 Owner: Irean Jordan (DreamCo-Technologies/Dreamcobots).
+Spec author: Meta Muse. The specification below is unchanged in requirements.
 
 ## 1. Purpose
 
@@ -125,21 +126,21 @@ until Claude builds the page on it (or a successor PR) and the gates pass.
 
 ## 9. Acceptance criteria
 
-- [ ] Warehouse floor renders with all five agent stations, each showing
+- [x] Warehouse floor renders with all five agent stations, each showing
       name, role, current assignment summary, and status.
-- [ ] Clicking a station opens its detail panel with role, current task,
+- [x] Clicking a station opens its detail panel with role, current task,
       branch/PR, CI status, and blockers (section 3).
-- [ ] Open PR/issue counts and lists come from the live public GitHub API;
+- [x] Open PR/issue counts and lists come from the live public GitHub API;
       with the network blocked, the page shows labeled seed data and a
       visible stale/unavailable notice instead of invented status.
-- [ ] Task switching works end to end: pick an open issue/PR, get a
+- [x] Task switching works end to end: pick an open issue/PR, get a
       copy-ready prompt and a prefilled GitHub assignment link; assignment
       persists across reload via `localStorage` and can be reset.
-- [ ] Team rules (section 6) are visible in the page and included in every
+- [x] Team rules (section 6) are visible in the page and included in every
       generated assignment prompt.
-- [ ] UI states that external tools are assigned via GitHub, not controlled
+- [x] UI states that external tools are assigned via GitHub, not controlled
       directly; Muse assignments are executed by Muse directly.
-- [ ] No secrets, no broken relative links introduced by the page.
+- [x] No secrets, no broken relative links introduced by the page.
 
 ## 10. Validation steps for the builder
 
