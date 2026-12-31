@@ -5,12 +5,12 @@
     "website/data/actions-health-report.json"
   ],
   "summary": {
-    "workflows": 335,
-    "static_passing_workflows": 335,
+    "workflows": 336,
+    "static_passing_workflows": 336,
     "static_failing_workflows": 0,
     "runtime_passing_workflows": 0,
     "runtime_failing_workflows": 0,
-    "runtime_unknown_workflows": 335,
+    "runtime_unknown_workflows": 336,
     "possible_duplicate_groups": 5,
     "possible_duplicate_workflows": 14,
     "workflows_with_benchmark_commands": 83,
@@ -21,7 +21,7 @@
       "deployment": 4,
       "evidence data": 26,
       "repository health": 16,
-      "repository operations": 120,
+      "repository operations": 121,
       "security": 3,
       "verification": 49
     },
@@ -73,7 +73,7 @@
       "success": "All applicable doctor checks pass with evidence.",
       "fallback": "Leave failed checks visible and produce owner-action guidance.",
       "progress": "configured",
-      "workflow_count": 335
+      "workflow_count": 336
     },
     {
       "id": "test",
@@ -108,7 +108,7 @@
       "success": "Applicable tests pass; blocked tests are explicitly reported.",
       "fallback": "Run focused tests and record blocker.",
       "progress": "configured",
-      "workflow_count": 335
+      "workflow_count": 336
     },
     {
       "id": "lint",
@@ -142,7 +142,7 @@
       "success": "Configured quality gates pass.",
       "fallback": "Identify exact files/rules requiring repair.",
       "progress": "configured",
-      "workflow_count": 335
+      "workflow_count": 336
     },
     {
       "id": "security",
@@ -177,7 +177,7 @@
       "success": "No unreviewed blocking findings.",
       "fallback": "Block promotion and create owner-action item.",
       "progress": "configured",
-      "workflow_count": 335
+      "workflow_count": 336
     },
     {
       "id": "benchmark",
@@ -212,7 +212,7 @@
       "success": "Results meet the registered benchmark threshold with repeat evidence.",
       "fallback": "Mark unverified or blocked; never fabricate a score.",
       "progress": "configured",
-      "workflow_count": 335
+      "workflow_count": 336
     },
     {
       "id": "repair",
@@ -248,7 +248,7 @@
       "success": "Repair is verified by evidence and recurrence falls or remains absent.",
       "fallback": "Escalate genuine owner blocker.",
       "progress": "configured",
-      "workflow_count": 335
+      "workflow_count": 336
     },
     {
       "id": "pages",
@@ -283,7 +283,7 @@
       "success": "Required public datasets exist, validate, and render.",
       "fallback": "Keep stale/missing datasets visibly flagged.",
       "progress": "configured",
-      "workflow_count": 335
+      "workflow_count": 336
     },
     {
       "id": "bundle",
@@ -318,7 +318,7 @@
       "success": "Supported package builds and launches under its documented permissions.",
       "fallback": "Publish exact build blocker; do not claim the package is bug-free.",
       "progress": "configured",
-      "workflow_count": 335
+      "workflow_count": 336
     },
     {
       "id": "refresh",
@@ -354,7 +354,7 @@
       "success": "Current public run evidence is loaded and timestamped.",
       "fallback": "Use static evidence and mark live state unavailable.",
       "progress": "configured",
-      "workflow_count": 335
+      "workflow_count": 336
     }
   ],
   "duplicate_candidate_groups": [
@@ -13425,6 +13425,48 @@
       "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
     },
     {
+      "workflow": ".github/workflows/merchant-value-check.yml",
+      "name": "Merchant Value Engine Check",
+      "goal": "repository operations",
+      "purpose": "Operate Merchant Value Engine Check as a bounded DreamCo repository workflow",
+      "what_happens": [
+        "Executes the named workflow steps and records the GitHub Actions result."
+      ],
+      "outputs": [
+        "GitHub Actions run log"
+      ],
+      "benchmark_commands": [],
+      "triggers": [
+        "manual",
+        "pull request"
+      ],
+      "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/merchant-value-check.yml",
+      "static_status": "static_checks_passed",
+      "runtime_status": "unknown_until_run_evidence_loaded",
+      "errors": [],
+      "warnings": [],
+      "runner_jobs": 1,
+      "controls": {
+        "permissions_declared": true,
+        "concurrency_declared": false,
+        "job_timeouts_declared": 1,
+        "runner_jobs": 1,
+        "artifacts_declared": false
+      },
+      "upgrades": [
+        "Publish machine-readable evidence for every run.",
+        "Keep external writes behind explicit authorization and bounded policy.",
+        "Preserve failures and regressions instead of converting unknown states into passes.",
+        "upgrade recommendation: actions/setup-node@v6 -> v7"
+      ],
+      "possible_duplicate": false,
+      "duplicate_candidate_group": null,
+      "possible_duplicates": [],
+      "progress": "configured",
+      "prospectus_card": "data/run-prospectus.json#wf_merchant_value_check",
+      "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
+    },
+    {
       "workflow": ".github/workflows/model-forge-pipeline-configs.yml",
       "name": "Model Forge Pipeline Config Validation",
       "goal": "verification",
@@ -15219,6 +15261,7 @@
         "Provision the Drizzle schema and apply SQL migrations",
         "Provision a least-privilege application role for RLS verification",
         "Verify real PostgreSQL owner isolation and legacy quarantine",
+        "Verify durable conversation turns, retries and lease recovery",
         "Detect DoRA/AFT contract changes",
         "Install pinned CPU PyTorch",
         "Compile training college",
@@ -15231,6 +15274,7 @@
       "benchmark_commands": [
         "npm run test:command-center",
         "npm run test:conversation-owner-integration",
+        "npm run test:conversation-turn-integration",
         "npm run test:oauth-login",
         "tools/audit_actions_health.py",
         "tools/audit_all_bots_categories_and_agents.py",
