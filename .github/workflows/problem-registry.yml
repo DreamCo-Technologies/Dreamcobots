@@ -6,7 +6,7 @@ on:
     - cron: '17 * * * *'
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: problem-registry-${{ github.run_id }}
@@ -18,9 +18,19 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
+      - name: Validate problem registry evidence contract
+        run: python3 -m unittest tests.test_problem_registry_workflow
+      # The internal health report is generated, not checked in. Keep the
+      # problem evidence even if the static audit finds blockers, then fail.
+      - name: Generate fresh Actions health evidence
+        id: actions_health
+        continue-on-error: true
+        run: python3 tools/audit_actions_health.py
       - name: Build problem registry
         run: python3 tools/problem_registry.py
       - name: Apply bounded auto-repair policy
@@ -30,6 +40,7 @@ jobs:
       - name: Validate public registry JSON
         run: python3 -m json.tool website/data/problem-registry.json >/dev/null
       - name: Upload evidence
+        if: always()
         uses: actions/upload-artifact@v7
         with:
           name: problem-registry
@@ -37,4 +48,11 @@ jobs:
             config/generated/problem-registry.json
             website/data/problem-registry.json
             reports/PROBLEM_REGISTRY.md
+            config/generated/actions-health-report.json
+            reports/ACTIONS_HEALTH_REPORT.md
           retention-days: 14
+      - name: Enforce Actions health result
+        if: ${{ always() && steps.actions_health.outcome != 'success' }}
+        run: |
+          echo "::error::Actions health audit did not pass; inspect retained evidence."
+          exit 1
