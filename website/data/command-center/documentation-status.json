@@ -7584,6 +7584,12 @@
     },
     {
       "basis": "conservative_path_rule",
+      "path": "docs/AGENT_WAREHOUSE_SPEC.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
       "path": "docs/AGI_CAPABILITY_ARCHITECTURE.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
@@ -9876,7 +9882,19 @@
     },
     {
       "basis": "conservative_path_rule",
+      "path": "docs/PRODUCTION_READINESS_KICKOFF.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
       "path": "docs/PRODUCTION_READINESS_MASTER_PLAN.md",
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/PRODUCTION_READINESS_PLAN.md",
       "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
       "status": "plan"
     },
@@ -13127,7 +13145,7 @@
       "path": "docker"
     },
     {
-      "file_count": 679,
+      "file_count": 682,
       "path": "docs"
     },
     {
@@ -13295,11 +13313,11 @@
       "path": "team"
     },
     {
-      "file_count": 1092,
+      "file_count": 1094,
       "path": "tests"
     },
     {
-      "file_count": 520,
+      "file_count": 521,
       "path": "tools"
     },
     {
@@ -13311,7 +13329,7 @@
       "path": "videos"
     },
     {
-      "file_count": 722,
+      "file_count": 723,
       "path": "website"
     }
   ],
@@ -13319,20 +13337,20 @@
   "scope": "All Git-tracked Markdown files; full repository path inventory remains in repository-browser.json.",
   "summary": {
     "classification_coverage_percent_tenths": 1000,
-    "classified_markdown_count": 2164,
-    "markdown_file_count": 2164,
-    "repository_file_count": 8337,
+    "classified_markdown_count": 2167,
+    "markdown_file_count": 2167,
+    "repository_file_count": 8344,
     "status_counts": {
       "needs_testing": {
-        "count": 2088,
-        "percent_tenths": 965
+        "count": 2090,
+        "percent_tenths": 964
       },
       "needs_work": {
         "count": 1,
         "percent_tenths": 0
       },
       "plan": {
-        "count": 75,
+        "count": 76,
         "percent_tenths": 35
       },
       "tested": {
@@ -13343,5 +13361,5 @@
     "top_level_areas": 77,
     "verified_tested_documents": 0
   },
-  "tree_paths_sha256": "5fcb5a9d1360bfcfcf12360dcfbfc49b29c6ed3a45e28971b0b9d9652dfbed82"
+  "tree_paths_sha256": "d6846fe3ffe596df3fcfebf0b06bb04641bd1f7edd44a91d366f23c997a4b07b"
 }

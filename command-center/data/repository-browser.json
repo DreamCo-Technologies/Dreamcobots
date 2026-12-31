@@ -22183,6 +22183,12 @@
     {
       "area": "docs",
       "kind": "documentation",
+      "path": "docs/AGENT_WAREHOUSE_SPEC.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
       "path": "docs/AGI_CAPABILITY_ARCHITECTURE.md",
       "protected": false
     },
@@ -24493,7 +24499,19 @@
     {
       "area": "docs",
       "kind": "documentation",
+      "path": "docs/PRODUCTION_READINESS_KICKOFF.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
       "path": "docs/PRODUCTION_READINESS_MASTER_PLAN.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/PRODUCTION_READINESS_PLAN.md",
       "protected": false
     },
     {
@@ -37507,6 +37525,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_audit_readiness_inventory.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_autonomous_business_and_deployment.py",
       "protected": false
     },
@@ -41323,6 +41347,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_nav_agent_warehouse.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_nl_script_writer.py",
       "protected": false
     },
@@ -42902,6 +42932,12 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/audit_pages_features.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/audit_readiness_inventory.py",
       "protected": false
     },
     {
@@ -46070,6 +46106,12 @@
       "area": "website",
       "kind": "public_ui",
       "path": "website/advice.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/agent-warehouse.html",
       "protected": false
     },
     {
@@ -50337,6 +50379,7 @@
     "404.html",
     "account-permission-center.html",
     "actions.html",
+    "agent-warehouse.html",
     "ai-course.html",
     "ai-terms.html",
     "app-shop.html",
@@ -50593,8 +50636,8 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 8337,
-    "pages": 255,
+    "files": 8344,
+    "pages": 256,
     "protected_paths": 4
   }
 }

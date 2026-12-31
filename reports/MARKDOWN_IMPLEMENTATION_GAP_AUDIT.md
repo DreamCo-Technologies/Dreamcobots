@@ -1,20 +1,20 @@
 # Markdown-to-Implementation Gap Audit
 
-Generated: 2026-12-31T02:43:00Z
+Generated: 2026-12-31T04:35:24Z
 
 This is a live inventory of Git-tracked Markdown requirements and their linked repository paths. Counts are computed from the current Git tree; no document, claim, or reference count is a fixed ceiling.
 
 ## Current derived summary
 
-- Markdown documents scanned: 2163
-- Actionable claim lines detected: 17678
-- Documents with missing path references: 126
+- Markdown documents scanned: 2166
+- Actionable claim lines detected: 17740
+- Documents with missing path references: 127
 - Path-template references (not concrete repository paths): 48 across 28 documents
 - Machine-local absolute paths (not repository paths): 110 across 6 documents
 - Documents without implementation references: 1957
-- Documents with implementation references but no test references: 164
-- Documents with inventory count claims: 235
-- Inventory count claims requiring review: 682
+- Documents with implementation references but no test references: 166
+- Documents with inventory count claims: 237
+- Inventory count claims requiring review: 699
 
 ## Structured Markdown-to-capability compilation
 
@@ -286,6 +286,23 @@ This is a live inventory of Git-tracked Markdown requirements and their linked r
 - docs/PRODUCTION_READINESS_EXECUTION_PLAN.md:143 — | #19005 | Enforce full-weight 45M training jobs for all 65 divisions | Model Foundry |
 - docs/PRODUCTION_READINESS_EXECUTION_PLAN.md:172 — | #14849 | Regenerate Pages feature audit for 223 pages | CI / Pages audit |
 - docs/PRODUCTION_READINESS_EXECUTION_PLAN.md:320 — - At first check, #19060 workflows were queued; no tests were yet proven on the exact head. Keep draft until Native Local Foundry Contract, repository-wide required checks, Actions health, and exact-head reviews pass. No real training or production isolation is claimed.
+- docs/PRODUCTION_READINESS_KICKOFF.md:20 — | 1.8 Workflow fan-out | Audit only | No workflow was changed or removed. |
+- docs/PRODUCTION_READINESS_KICKOFF.md:34 — | F7 | Workflow fan-out | **Still open.** 337 workflow files, up from 323. In roughly the first hour on this commit, 410 runs were recorded: 54 from pushes, 259 from `workflow_run`, 54 from `issue_comment`, 33 from `check_suite`. | Actions API, filtered by head SHA |
+- docs/PRODUCTION_READINESS_KICKOFF.md:146 — | #19005 | 2026-12-02 | no | Unassigned | Rebase or close | Enforce full-weight 45M training jobs for all 65 divisions |
+- docs/PRODUCTION_READINESS_KICKOFF.md:229 — 337 workflow files.
+- docs/PRODUCTION_READINESS_KICKOFF.md:248 — - `17 */6 * * *`: 7 workflows
+- docs/PRODUCTION_READINESS_KICKOFF.md:249 — - `17 * * * *`: 5 workflows
+- docs/PRODUCTION_READINESS_KICKOFF.md:250 — - `*/30 * * * *`: 3 workflows
+- docs/PRODUCTION_READINESS_KICKOFF.md:251 — - `*/5 * * * *`: 3 workflows
+- docs/PRODUCTION_READINESS_KICKOFF.md:252 — - `0 3 * * *`: 3 workflows
+- docs/PRODUCTION_READINESS_KICKOFF.md:268 — - **Fan-out.** Only 12 workflows listen for `workflow_run`, yet they produced most of the runs. Consolidation should start with those 12 and with the 17 workflows that run on every pull request. The existing drafts #21182, #21178, and #20774 touch this area.
+- docs/PRODUCTION_READINESS_KICKOFF.md:268 — - **Fan-out.** Only 12 workflows listen for `workflow_run`, yet they produced most of the runs. Consolidation should start with those 12 and with the 17 workflows that run on every pull request. The existing drafts #21182, #21178, and #20774 touch this area.
+- docs/PRODUCTION_READINESS_PLAN.md:52 — 323 workflow YAML files) found main failing certification, trust gate,
+- docs/PRODUCTION_READINESS_PLAN.md:81 — | Workflow footprint | Risk — 323 workflow YAML files, `workflow_run`/comment fan-out queues many triage runs | #20020 finding 7 |
+- docs/PRODUCTION_READINESS_PLAN.md:128 — | F7 | 323 workflows; `workflow_run`/issue-comment fan-out floods Actions queue | S1 | #20020-7 | #20020; partial: #19643 |
+- docs/PRODUCTION_READINESS_PLAN.md:220 — | 1.8 Workflow fan-out (F7): audit 323 workflows for trigger overlap; add concurrency/cancellation to read-only triage (pattern #19643); delete dead workflows | Antigravity | Workflow count + queue behavior reported; no required check removed |
+- docs/PRODUCTION_READINESS_PLAN.md:220 — | 1.8 Workflow fan-out (F7): audit 323 workflows for trigger overlap; add concurrency/cancellation to read-only triage (pattern #19643); delete dead workflows | Antigravity | Workflow count + queue behavior reported; no required check removed |
+- docs/PRODUCTION_READINESS_PLAN.md:253 — | 3.8 Agent Warehouse build from draft PR #21184 spec; assignments mirror this plan's owners | Claude (build), Muse (review vs spec) | Spec acceptance criteria; live GitHub data, no fabricated status |
 - docs/PRODUCTION_READY_DEFINITION_AND_CONTRIBUTOR_CONTRACT.md:30 — 3. **Four bots per division:** each division must map to four canonical bot identities, with a Markdown goals-and-courses document for each bot. The target is 260 division-to-bot assignments. Shared bot identities must follow the canonical ownership/crosswalk rules; never duplica
 - docs/PRODUCTION_READY_DEFINITION_AND_CONTRIBUTOR_CONTRACT.md:79 — - 65 division records against the owner-approved registry and current taxonomy crosswalk;
 - docs/PROJECT_FINISH_PLAN.md:49 — | Real lessons for all 55 divisions | 3 to 4 more weeks | One division per job |
@@ -15848,6 +15865,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
+### docs/AGENT_WAREHOUSE_SPEC.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 11
+- Implementation paths: website/agent-warehouse.html, website/buddy-command-center.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
 ### docs/AGI_CAPABILITY_ARCHITECTURE.md
 
 - Status: implementation_reference_missing
@@ -20432,6 +20461,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Add focused tests and acceptance evidence for the referenced implementation.
 - Execution verified: No; run-specific evidence is required.
 
+### docs/PRODUCTION_READINESS_KICKOFF.md
+
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 18
+- Implementation paths: tools/run_system_speed_accuracy_benchmarks.py, website/branch-health.html, website/buddy-live-demos.html, website/buddy-open-core.html, website/buddy.html, website/data/buddy-learning-os-connections.json, website/data/master-directive-status.json, website/data/source-copies/500-model-registry.json, website/data/source-copies/buddy-bootcamp-curriculum-v1.json, website/data/source-copies/client_model_catalog.json, website/data/source-copies/packages.json, website/data/source-copies/pretrained-model-catalog.json
+- Test paths: tests/buddy-local-chat-adapter.test.ts, tests/buddy-model-route-gate.test.ts, tests/conversation-owner-isolation.test.mjs, tests/pages-published-data.test.mjs, tests/test_buddy_platform_schema_migration.py, tests/test_reverse_engineer_redaction.py, tests/test_system_speed_accuracy_benchmarks.py
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
+- Execution verified: No; run-specific evidence is required.
+
 ### docs/PRODUCTION_READINESS_MASTER_PLAN.md
 
 - Status: implementation_reference_missing
@@ -20442,6 +20483,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Path templates: None detected
 - Machine-local paths: None detected
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/PRODUCTION_READINESS_PLAN.md
+
+- Status: broken_path_references
+- Actionable claim lines: 33
+- Implementation paths: tools/audit_trusted_code_delivery.py, website/actions-code-review.js, website/buddy-desk.js
+- Test paths: None detected
+- Missing paths: .github/workflows/buddy-complaint-repair.yml
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Repair or explicitly supersede the missing repository path references.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/PRODUCTION_READY_DEFINITION_AND_CONTRIBUTOR_CONTRACT.md

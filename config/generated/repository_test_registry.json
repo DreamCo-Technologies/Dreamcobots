@@ -78,20 +78,20 @@
     ".dockerignore": 1,
     ".env": 1,
     ".example": 5,
-    ".html": 320,
+    ".html": 321,
     ".ini": 1,
     ".js": 167,
     ".json": 1515,
     ".jsonc": 1,
     ".jsonl": 20,
     ".log": 13,
-    ".md": 2090,
+    ".md": 2093,
     ".mjs": 102,
     ".nix": 1,
     ".npz": 2,
     ".png": 7,
     ".ps1": 1,
-    ".py": 2352,
+    ".py": 2355,
     ".selfplay": 1,
     ".sh": 10,
     ".sql": 21,
@@ -113,8 +113,8 @@
     "bot_source": 1207,
     "client_source": 113,
     "configuration": 642,
-    "documentation": 954,
-    "generator_or_tool": 518,
+    "documentation": 957,
+    "generator_or_tool": 519,
     "platform_module": 33,
     "policy": 28,
     "project_file": 2087,
@@ -122,9 +122,9 @@
     "reference_asset": 153,
     "server_source": 54,
     "shared_contract": 45,
-    "test": 1140,
+    "test": 1142,
     "web_asset": 200,
-    "web_page": 255,
+    "web_page": 256,
     "workflow": 342
   },
   "files": [
@@ -2457,7 +2457,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 7198,
+      "bytes": 8410,
       "kind": "documentation",
       "path": "AGENTS.md",
       "suite_id": "repository-contracts"
@@ -18879,7 +18879,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1159510,
+      "bytes": 1159867,
       "kind": "configuration",
       "path": "config/markdown-requirements-audit.json",
       "suite_id": "repository-contracts"
@@ -20958,6 +20958,12 @@
       "bytes": 1226,
       "kind": "documentation",
       "path": "docs/AGENT_ROUTING_ENGINE.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 9529,
+      "kind": "documentation",
+      "path": "docs/AGENT_WAREHOUSE_SPEC.md",
       "suite_id": "repository-contracts"
     },
     {
@@ -24351,9 +24357,21 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 25463,
+      "kind": "documentation",
+      "path": "docs/PRODUCTION_READINESS_KICKOFF.md",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 4157,
       "kind": "documentation",
       "path": "docs/PRODUCTION_READINESS_MASTER_PLAN.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 27488,
+      "kind": "documentation",
+      "path": "docs/PRODUCTION_READINESS_PLAN.md",
       "suite_id": "repository-contracts"
     },
     {
@@ -35625,6 +35643,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 5193,
+      "kind": "test",
+      "path": "tests/test_audit_readiness_inventory.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 3669,
       "kind": "test",
       "path": "tests/test_autonomous_business_and_deployment.py",
@@ -39441,6 +39465,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 7115,
+      "kind": "test",
+      "path": "tests/test_nav_agent_warehouse.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 7674,
       "kind": "test",
       "path": "tests/test_nl_script_writer.py",
@@ -41028,6 +41058,12 @@
       "bytes": 12825,
       "kind": "generator_or_tool",
       "path": "tools/audit_pages_features.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 15030,
+      "kind": "generator_or_tool",
+      "path": "tools/audit_readiness_inventory.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -44199,6 +44235,12 @@
       "suite_id": "public-site"
     },
     {
+      "bytes": 48810,
+      "kind": "web_page",
+      "path": "website/agent-warehouse.html",
+      "suite_id": "public-site"
+    },
+    {
       "bytes": 2676,
       "kind": "web_page",
       "path": "website/ai-course.html",
@@ -45825,7 +45867,7 @@
       "suite_id": "public-site"
     },
     {
-      "bytes": 19031,
+      "bytes": 19100,
       "kind": "web_asset",
       "path": "website/nav.js",
       "suite_id": "public-site"
@@ -46425,7 +46467,7 @@
       "suite_id": "public-site"
     },
     {
-      "bytes": 4279,
+      "bytes": 4375,
       "kind": "web_asset",
       "path": "website/sitemap.xml",
       "suite_id": "public-site"
@@ -50225,7 +50267,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "3de5c4a188b07097c0da2134",
+  "scan_id": "d98c0d6e06b331e9507bdd88",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -50857,15 +50899,15 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 14,
-    "files_scanned": 7788,
+    "files_scanned": 7795,
     "literal_api_routes": 312,
     "locally_testable_suites": 25,
     "platform_modules": 33,
     "provider_adapters": 17,
     "shared_route_contracts": 23,
-    "test_files": 1140,
+    "test_files": 1142,
     "test_suites": 27,
-    "web_pages": 255,
+    "web_pages": 256,
     "workflows": 342
   }
 }
