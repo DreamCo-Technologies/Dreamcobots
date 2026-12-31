@@ -1,4 +1,10 @@
-from framework.dynamic_fleet.action_control_plane import ACTIONS, DynamicRegistry, Health, Module, Superbot
+from framework.dynamic_fleet.action_control_plane import (
+    ACTIONS,
+    DynamicRegistry,
+    Health,
+    Module,
+    Superbot,
+)
 
 
 def test_exactly_ten_stable_actions():

@@ -4,12 +4,13 @@ This module deliberately contains no fixed fleet-size assumptions. Modules and
 superbots are discovered and registered at runtime, then exposed through the
 stable ten Actions facade.
 """
+
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, Iterable
-
+from typing import Any
 
 ACTIONS = (
     "full_system_audit",
@@ -90,7 +91,9 @@ class DynamicRegistry:
             raise ValueError(f"unknown modules: {sorted(missing)}")
         self.superbots[superbot.superbot_id] = superbot
 
-    def route(self, action: str, capability: str | None = None) -> list[tuple[str, str]]:
+    def route(
+        self, action: str, capability: str | None = None
+    ) -> list[tuple[str, str]]:
         if action not in ACTIONS:
             raise ValueError(f"unknown action: {action}")
         routes: list[tuple[str, str]] = []
@@ -99,9 +102,12 @@ class DynamicRegistry:
                 continue
             for module_id in bot.module_ids:
                 module = self.modules.get(module_id)
-                if module and action in module.supported_actions:
-                    if capability is None or capability in module.capabilities:
-                        routes.append((bot.superbot_id, module_id))
+                if (
+                    module
+                    and action in module.supported_actions
+                    and (capability is None or capability in module.capabilities)
+                ):
+                    routes.append((bot.superbot_id, module_id))
         return routes
 
     def snapshot(self) -> dict[str, Any]:

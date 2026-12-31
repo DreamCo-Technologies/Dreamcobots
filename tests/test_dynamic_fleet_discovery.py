@@ -5,7 +5,10 @@ from framework.dynamic_fleet.discovery import discover_json_modules
 
 def test_discovery_finds_modules_and_reports_bad_assets(tmp_path):
     good = tmp_path / "good.json"
-    good.write_text(json.dumps({"bot_id": "alpha", "capabilities": ["geometry", "planning"]}), encoding="utf-8")
+    good.write_text(
+        json.dumps({"bot_id": "alpha", "capabilities": ["geometry", "planning"]}),
+        encoding="utf-8",
+    )
     bad = tmp_path / "bad.json"
     bad.write_text("{broken", encoding="utf-8")
 
