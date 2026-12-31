@@ -99,6 +99,27 @@
     }
     by("file").value = "";
   });
+  by("fetch-link").addEventListener("click", async function () {
+    const says = by("file-says");
+    const button = by("fetch-link");
+    button.disabled = true;
+    try {
+      const got = await DreamFetch.fetchAndAnalyze(by("link").value, { onProgress: function (text) { says.textContent = text; } });
+      let read = 0;
+      for (const item of got.items) {
+        try {
+          project = S.addFile(project, item.report, item.facts);
+          report = item.report;
+          read += 1;
+        } catch (error) { says.textContent = error.message; show(); return; }
+      }
+      says.textContent = ["Fetched and read " + read + (read === 1 ? " file." : " files.")].concat(got.notes).join(" ");
+      by("link").value = "";
+      show();
+    } catch (error) { says.textContent = error.message; }
+    finally { button.disabled = false; }
+  });
+  by("link").addEventListener("keydown", function (event) { if (event.key === "Enter") by("fetch-link").click(); });
   const note = function (guess) { if (change(function () { return S.addNote(project, by("note").value, guess); }, by("file-says"))) by("note").value = ""; };
   by("add-note").addEventListener("click", function () { note(false); });
   by("add-guess").addEventListener("click", function () { note(true); });
