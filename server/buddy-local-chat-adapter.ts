@@ -202,6 +202,7 @@ export async function completeBuddyLocalChat(
     environment?: BuddyLocalModelEnvironment;
     fetchImpl?: typeof fetch;
     signal?: AbortSignal;
+    timeout?: number;
   } = {},
 ) {
   validateMessages(messages);
@@ -212,7 +213,10 @@ export async function completeBuddyLocalChat(
   const abort = () => controller.abort();
   options.signal?.addEventListener("abort", abort, { once: true });
   if (options.signal?.aborted) controller.abort();
-  const timeout = setTimeout(() => controller.abort(), config.timeoutMs);
+  const timeoutMs = typeof options.timeout === "number" && Number.isFinite(options.timeout) && options.timeout > 0
+    ? Math.min(config.timeoutMs, Math.floor(options.timeout))
+    : config.timeoutMs;
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
   const started = performance.now();
   try {
     const fetcher = options.fetchImpl || fetch;
@@ -268,6 +272,7 @@ export async function streamBuddyLocalChat(
     environment?: BuddyLocalModelEnvironment;
     fetchImpl?: typeof fetch;
     signal?: AbortSignal;
+    timeout?: number;
   } = {},
 ) {
   validateMessages(messages);
@@ -278,7 +283,10 @@ export async function streamBuddyLocalChat(
   const abort = () => controller.abort();
   options.signal?.addEventListener("abort", abort, { once: true });
   if (options.signal?.aborted) controller.abort();
-  const timeout = setTimeout(() => controller.abort(), config.timeoutMs);
+  const timeoutMs = typeof options.timeout === "number" && Number.isFinite(options.timeout) && options.timeout > 0
+    ? Math.min(config.timeoutMs, Math.floor(options.timeout))
+    : config.timeoutMs;
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
   const started = performance.now();
   let assistantText = "";
   let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
