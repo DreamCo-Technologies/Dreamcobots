@@ -4,6 +4,8 @@ import { trustedProxyHops } from "./trusted-proxy";
 import { createServer } from "http";
 import { attachRequestIdToErrors, observeRequests, sendReadiness } from "./observability";
 import { buildRuntimeMode, createRouteRuntimeStatus } from "./runtime-status";
+import { createSuperbotRouter } from "./superbot-systems";
+import { rateLimit } from "express-rate-limit";
 
 const app = express();
 app.set("trust proxy", trustedProxyHops());
@@ -92,6 +94,12 @@ app.use((req, res, next) => {
 });
 app.use(observeRequests());
 app.use(attachRequestIdToErrors());
+// Every request re-reads and re-hashes the catalog, so the public planning API is limited.
+app.use(
+  "/api/superbots",
+  rateLimit({ windowMs: 60_000, limit: 30, standardHeaders: true, legacyHeaders: false }),
+  createSuperbotRouter(),
+);
 
 app.get('/api/ready', async (_req, res) => {
   const routeRuntimeSnapshot = routeRuntime.snapshot();
