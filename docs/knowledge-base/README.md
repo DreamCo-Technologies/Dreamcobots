@@ -10,12 +10,12 @@ This is the navigational and analytical index for the repository's Markdown corp
 
 | Measure | Value |
 |---|---:|
-| Markdown files indexed | 2,220 |
-| Repository tracked files scanned | 9,338 |
+| Markdown files indexed | 2,219 |
+| Repository tracked files scanned | 9,337 |
 | Primary categories | 18 |
 | Duplicate-content groups flagged | 2 |
-| Documents awaiting classification review | 190 |
-| Source snapshot | `cb3dec0b1a736dd47cc8cee136039e755271b979` |
+| Documents awaiting classification review | 189 |
+| Source snapshot | `9cc0ea381c0496d130867b0ec83e5d872604cc55` |
 
 ## Browse by domain
 
@@ -36,7 +36,7 @@ This is the navigational and analytical index for the repository's Markdown corp
 - [Strategy, Roadmaps & Delivery](categories/strategy-planning.md) — 24 documents
 - [Reports, Audits & Evidence](categories/reports-evidence.md) — 76 documents
 - [Reference & Knowledge Library](categories/reference-knowledge.md) — 172 documents
-- [Needs Classification Review](categories/other-review.md) — 190 documents
+- [Needs Classification Review](categories/other-review.md) — 189 documents
 
 ## Important interpretation
 
