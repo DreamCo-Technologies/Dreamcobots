@@ -18,6 +18,10 @@ class BuddySourceLearningEngineTests(unittest.TestCase):
         self.assertEqual(
             classify_uri("https://github.com/DreamCo-Technologies/Dreamcobots"), "repo"
         )
+        self.assertEqual(
+            classify_uri("https://evil.example/github.com/look-alike"), "website"
+        )
+        self.assertEqual(classify_uri("https://github.com.evil.example/x"), "website")
 
     def test_deduplicates_sources(self):
         source = Source("https://example.org/a", "website")

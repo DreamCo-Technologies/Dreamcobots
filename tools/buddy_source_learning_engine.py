@@ -90,7 +90,9 @@ def dedupe_sources(sources: Iterable[Source]) -> list[Source]:
 
 
 def classify_uri(uri: str) -> str:
-    path = urlparse(uri).path.lower()
+    parsed = urlparse(uri)
+    path = parsed.path.lower()
+    host = (parsed.hostname or "").lower()
     suffix = Path(path).suffix
     if suffix in {".pdf", ".epub", ".mobi"}:
         return "book"
@@ -98,7 +100,7 @@ def classify_uri(uri: str) -> str:
         return "movie"
     if suffix in {".csv", ".parquet", ".json", ".jsonl", ".db", ".sqlite"}:
         return "database"
-    if "github.com" in uri.lower():
+    if host == "github.com" or host.endswith(".github.com"):
         return "repo"
     return "website"
 
