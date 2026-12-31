@@ -1267,7 +1267,9 @@
       ],
       "tests": [
         "tests/practice-page.test.mjs",
-        "tests/ui-library-compatibility.test.mjs"
+        "tests/ui-library-compatibility.test.mjs",
+        "tests/conversation-turn-idempotency.test.mjs",
+        "tests/conversation-turn-idempotency.integration.test.ts"
       ]
     },
     {
@@ -1525,7 +1527,9 @@
         "tests/stripe-catalog-seed-policy.test.ts",
         "tests/public-sales-safety.test.mjs",
         "tests/money-os-proxy.test.ts",
-        "tests/buddy-model-route-gate.test.ts"
+        "tests/buddy-model-route-gate.test.ts",
+        "tests/conversation-turn-idempotency.test.mjs",
+        "tests/conversation-turn-idempotency.integration.test.ts"
       ]
     },
     {
@@ -1540,7 +1544,9 @@
         "tests/lead-engine-storage-contract.test.mjs",
         "tests/stripe-checkout-policy.test.ts",
         "tests/stripe-catalog-seed-policy.test.ts",
-        "tests/public-sales-safety.test.mjs"
+        "tests/public-sales-safety.test.mjs",
+        "tests/conversation-turn-idempotency.test.mjs",
+        "tests/conversation-turn-idempotency.integration.test.ts"
       ]
     },
     {
@@ -1633,7 +1639,9 @@
         "tests/lead-engine-storage-contract.test.mjs",
         "tests/stripe-checkout-policy.test.ts",
         "tests/stripe-catalog-seed-policy.test.ts",
-        "tests/public-sales-safety.test.mjs"
+        "tests/public-sales-safety.test.mjs",
+        "tests/conversation-turn-idempotency.test.mjs",
+        "tests/conversation-turn-idempotency.integration.test.ts"
       ]
     },
     {
@@ -1663,7 +1671,9 @@
         "tests/lead-engine-storage-contract.test.mjs",
         "tests/stripe-checkout-policy.test.ts",
         "tests/stripe-catalog-seed-policy.test.ts",
-        "tests/public-sales-safety.test.mjs"
+        "tests/public-sales-safety.test.mjs",
+        "tests/conversation-turn-idempotency.test.mjs",
+        "tests/conversation-turn-idempotency.integration.test.ts"
       ]
     },
     {
@@ -1678,7 +1688,9 @@
         "tests/lead-engine-storage-contract.test.mjs",
         "tests/stripe-checkout-policy.test.ts",
         "tests/stripe-catalog-seed-policy.test.ts",
-        "tests/public-sales-safety.test.mjs"
+        "tests/public-sales-safety.test.mjs",
+        "tests/conversation-turn-idempotency.test.mjs",
+        "tests/conversation-turn-idempotency.integration.test.ts"
       ]
     },
     {
@@ -1800,13 +1812,14 @@
         "website/buddy.js"
       ],
       "tests": [
-        "tests/buddy-model-auth-notice.test.mjs"
+        "tests/buddy-model-auth-notice.test.mjs",
+        "tests/conversation-turn-idempotency.test.mjs",
+        "tests/conversation-turn-idempotency.integration.test.ts"
       ]
     },
     {
       "sources": [
-        "buddy/datasets/training_jobs.py",
-        "buddy/datasets/transformers_runner.py"
+        "buddy/datasets/training_jobs.py"
       ],
       "tests": [
         "tests/test_buddy_training_job_evidence.py"
@@ -1815,13 +1828,6 @@
     },
     {
       "sources": [
-        "server/storage.ts",
-        "server/routes.ts",
-        "shared/schema.ts",
-        "shared/routes.ts",
-        "client/src/hooks/use-conversations.ts",
-        "client/src/pages/ConversationPage.tsx",
-        "website/buddy.js",
         "migrations/0009_conversation_turns.sql"
       ],
       "tests": [
