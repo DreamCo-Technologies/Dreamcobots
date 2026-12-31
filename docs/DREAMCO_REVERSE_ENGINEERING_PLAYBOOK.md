@@ -11,6 +11,14 @@ The page will not produce a build plan until there is a right to study, evidence
 
 It cannot turn a compiled program back into source code, watch a running program, or open locked files.
 
+### Checked on 2026-12-30
+
+The browser reader and the Python reader gave the same libraries, exports and imports on 9 real programs (25 of 25 lists matched). On `libssl`, `libz` and `git`, the exports, imports and libraries matched the system's `nm` and `readelf` exactly (519, 102 and 1 exports).
+
+It reads Linux, Windows and Mac programs, WebAssembly, zips of code (web pages, JavaScript, TypeScript, Python, Go, Rust, Java, Kotlin, Swift, C, C#, PHP, Ruby, Dart, Lua, Godot), Android apps (manifest, permissions, screens, classes), SQLite, CSV, JSON, OpenAPI, web traffic recordings (HAR), GGUF and safetensors models, pictures, WAV and MP4.
+
+Still missing, in the order to build them: Python bytecode (`.pyc`), Windows resources and signatures, Go and Rust build details, debug symbols, iPhone app packages, firmware, packet captures, turning machine code into readable steps, and anything that runs or watches a live program.
+
 ## Investigation loop
 
 1. **Define authority and scope.** Record who owns the target, approved artifacts/endpoints, permitted accounts, test window, data classes, and stop conditions.
