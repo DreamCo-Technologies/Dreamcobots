@@ -42,6 +42,7 @@ class RepositoryDependencyAuditTest(unittest.TestCase):
         self.assertIn("openpyxl", roots)
         self.assertIn("fastapi", roots)
         self.assertIn("pydantic", roots)
+        self.assertIn("jwt", roots)
 
     def test_media_studio_nested_packages_are_recognized_as_local(self) -> None:
         roots = local_python_roots()
@@ -62,6 +63,18 @@ class RepositoryDependencyAuditTest(unittest.TestCase):
         roots, manifests = declared_python_roots()
         self.assertIn("divisions/media_studio/requirements-local.txt", manifests)
         self.assertTrue({"lxml", "onnx", "onnxruntime", "psycopg"}.issubset(roots))
+
+    def test_nested_python_packages_are_recognized_as_repository_local(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            nested = root / "media_studio" / "training"
+            nested.mkdir(parents=True)
+            (root / "media_studio" / "__init__.py").write_text("")
+            (nested / "__init__.py").write_text("")
+            with patch.object(checker, "ROOT", root):
+                roots = local_python_roots()
+            self.assertIn("media_studio", roots)
+            self.assertIn("training", roots)
 
 
 if __name__ == "__main__":

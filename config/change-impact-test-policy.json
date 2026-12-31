@@ -68,7 +68,8 @@
       "security",
       "session",
       "login",
-      "conversation-owner-isolation"
+      "conversation-owner-isolation",
+      "conversation-turn-idempotency"
     ],
     "security": [
       "security",
@@ -104,14 +105,16 @@
       "schema",
       "database",
       "contract",
-      "conversation-owner-isolation"
+      "conversation-owner-isolation",
+      "conversation-turn-idempotency"
     ],
     "database": [
       "database",
       "schema",
       "storage",
       "migration",
-      "conversation-owner-isolation"
+      "conversation-owner-isolation",
+      "conversation-turn-idempotency"
     ],
     "deploy": [
       "deploy",
@@ -155,6 +158,12 @@
       "consent",
       "privacy",
       "conversation-owner-isolation"
+    ],
+    "idempotency": [
+      "conversation-turn-idempotency"
+    ],
+    "turn": [
+      "conversation-turn-idempotency"
     ]
   },
   "skip_markers": [
@@ -186,6 +195,15 @@
     "app"
   ],
   "focused_test_mappings": [
+    {
+      "sources": [
+        "media_studio/web/app.js",
+        "media_studio/web/index.html"
+      ],
+      "tests": [
+        "tests/media-studio-consent-console.test.mjs"
+      ]
+    },
     {
       "sources": [
         "website/buddy-command-center.js"
@@ -1258,7 +1276,9 @@
       ],
       "tests": [
         "tests/practice-page.test.mjs",
-        "tests/ui-library-compatibility.test.mjs"
+        "tests/ui-library-compatibility.test.mjs",
+        "tests/conversation-turn-idempotency.test.mjs",
+        "tests/conversation-turn-idempotency.integration.test.ts"
       ]
     },
     {
@@ -1515,7 +1535,10 @@
         "tests/stripe-checkout-policy.test.ts",
         "tests/stripe-catalog-seed-policy.test.ts",
         "tests/public-sales-safety.test.mjs",
-        "tests/money-os-proxy.test.ts"
+        "tests/money-os-proxy.test.ts",
+        "tests/buddy-model-route-gate.test.ts",
+        "tests/conversation-turn-idempotency.test.mjs",
+        "tests/conversation-turn-idempotency.integration.test.ts"
       ]
     },
     {
@@ -1530,7 +1553,9 @@
         "tests/lead-engine-storage-contract.test.mjs",
         "tests/stripe-checkout-policy.test.ts",
         "tests/stripe-catalog-seed-policy.test.ts",
-        "tests/public-sales-safety.test.mjs"
+        "tests/public-sales-safety.test.mjs",
+        "tests/conversation-turn-idempotency.test.mjs",
+        "tests/conversation-turn-idempotency.integration.test.ts"
       ]
     },
     {
@@ -1546,7 +1571,9 @@
         "tests/stripe-checkout-policy.test.ts",
         "tests/stripe-catalog-seed-policy.test.ts",
         "tests/public-sales-safety.test.mjs",
-        "tests/oauth-verified-email.test.ts"
+        "tests/oauth-verified-email.test.ts",
+        "tests/buddy-model-route-gate.test.ts",
+        "tests/buddy-model-auth-notice.test.mjs"
       ]
     },
     {
@@ -1621,7 +1648,9 @@
         "tests/lead-engine-storage-contract.test.mjs",
         "tests/stripe-checkout-policy.test.ts",
         "tests/stripe-catalog-seed-policy.test.ts",
-        "tests/public-sales-safety.test.mjs"
+        "tests/public-sales-safety.test.mjs",
+        "tests/conversation-turn-idempotency.test.mjs",
+        "tests/conversation-turn-idempotency.integration.test.ts"
       ]
     },
     {
@@ -1651,7 +1680,9 @@
         "tests/lead-engine-storage-contract.test.mjs",
         "tests/stripe-checkout-policy.test.ts",
         "tests/stripe-catalog-seed-policy.test.ts",
-        "tests/public-sales-safety.test.mjs"
+        "tests/public-sales-safety.test.mjs",
+        "tests/conversation-turn-idempotency.test.mjs",
+        "tests/conversation-turn-idempotency.integration.test.ts"
       ]
     },
     {
@@ -1666,7 +1697,9 @@
         "tests/lead-engine-storage-contract.test.mjs",
         "tests/stripe-checkout-policy.test.ts",
         "tests/stripe-catalog-seed-policy.test.ts",
-        "tests/public-sales-safety.test.mjs"
+        "tests/public-sales-safety.test.mjs",
+        "tests/conversation-turn-idempotency.test.mjs",
+        "tests/conversation-turn-idempotency.integration.test.ts"
       ]
     },
     {
@@ -1781,6 +1814,34 @@
       ],
       "tests": [
         "tests/money-os-server.test.mjs"
+      ]
+    },
+    {
+      "sources": [
+        "website/buddy.js"
+      ],
+      "tests": [
+        "tests/buddy-model-auth-notice.test.mjs",
+        "tests/conversation-turn-idempotency.test.mjs",
+        "tests/conversation-turn-idempotency.integration.test.ts"
+      ]
+    },
+    {
+      "sources": [
+        "buddy/datasets/training_jobs.py"
+      ],
+      "tests": [
+        "tests/test_buddy_training_job_evidence.py"
+      ],
+      "reason": "Fail-closed training job readiness and separate evaluator-only holdout enforcement"
+    },
+    {
+      "sources": [
+        "migrations/0009_conversation_turns.sql"
+      ],
+      "tests": [
+        "tests/conversation-turn-idempotency.test.mjs",
+        "tests/conversation-turn-idempotency.integration.test.ts"
       ]
     }
   ],

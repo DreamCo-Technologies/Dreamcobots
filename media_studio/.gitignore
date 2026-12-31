@@ -79,3 +79,9 @@ htmlcov/
 .venv/
 venv/
 .DS_Store
+
+# Runtime secrets are mounted, never committed or baked into images
+secrets/
+*.pem
+*.key
+*vault-key*

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Generate real-estate-equivalent industry packs from small specs."""
+
 from __future__ import annotations
 
 import argparse
@@ -11,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from buddy.industries.funding import funding_record
+from buddy.industries.funding import PUBLIC_SOURCES, funding_record
 from buddy.industries.specs import INDUSTRY_SPECS
 
 PACK_ROOT = ROOT / "config" / "industries"
@@ -45,7 +46,9 @@ def pack_for(spec: dict) -> dict:
         "prohibited_signals": spec["prohibited_signals"],
         "approval_gates": spec["approval_gates"],
         "freshness_days": spec.get("freshness_days", 7),
-        "signal_weights": {signal: 10 + index for index, signal in enumerate(spec["allowed_signals"])},
+        "signal_weights": {
+            signal: 10 + index for index, signal in enumerate(spec["allowed_signals"])
+        },
         "sample_inputs": spec["sample_inputs"],
         "production_ready": False,
         "claimable": False,
@@ -63,7 +66,14 @@ def capabilities_for(spec: dict) -> dict:
         "lifecycle": spec["lifecycle"],
         "analysis_metrics": spec["metrics"],
         "approval_gates": spec["approval_gates"],
-        "evidence_states": ["VERIFIED", "ESTIMATED", "USER_PROVIDED", "STALE", "TARGET_ONLY", "UNVERIFIED"],
+        "evidence_states": [
+            "VERIFIED",
+            "ESTIMATED",
+            "USER_PROVIDED",
+            "STALE",
+            "TARGET_ONLY",
+            "UNVERIFIED",
+        ],
         "principles": {
             "human_authorization_for_binding_actions": True,
             "no_fabricated_sources": True,
@@ -108,8 +118,13 @@ def sources_for(spec: dict) -> dict:
 
 
 def docs_for(spec: dict, funding: dict) -> str:
-    federal = ", ".join(f"[{item['title']}]({item['url']})" for item in funding["grants"]["federal"]["sources"])
-    industry_loans = funding["loans"]["industry"]["note"] or "See the linked official agency pages."
+    federal = ", ".join(
+        f"[{item['title']}]({item['url']})"
+        for item in funding["grants"]["federal"]["sources"]
+    )
+    industry_loans = (
+        funding["loans"]["industry"]["note"] or "See the linked official agency pages."
+    )
     return (
         f"# {spec['name']} industry pack\n\n"
         f"{spec['mission']} Serves: {spec['serves']} Boundary: {spec['boundary']}\n\n"
@@ -136,19 +151,19 @@ def page_for(spec: dict) -> str:
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{escape(spec['name'])} industry workspace | DreamCo</title>
-  <meta name="description" content="{escape(spec['mission'])}" />
+  <title>{escape(spec["name"])} industry workspace | DreamCo</title>
+  <meta name="description" content="{escape(spec["mission"])}" />
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="industry-workspace.css" />
 </head>
 <body>
   <div id="{NAV_MOUNT_ID}"></div>
   <script src="nav.js"></script>
-  <main class="iw-shell" data-industry="{escape(spec['id'])}">
-    <p class="iw-kicker">{escape(spec['name'])} · Implemented pack · not production-ready</p>
-    <h1>{escape(spec['name'])}</h1>
-    <p>{escape(spec['mission'])}</p>
-    <p class="iw-boundary">{escape(spec['boundary'])}</p>
+  <main class="iw-shell" data-industry="{escape(spec["id"])}">
+    <p class="iw-kicker">{escape(spec["name"])} · Implemented pack · not production-ready</p>
+    <h1>{escape(spec["name"])}</h1>
+    <p>{escape(spec["mission"])}</p>
+    <p class="iw-boundary">{escape(spec["boundary"])}</p>
     <section class="iw-grid">
       <article class="iw-card">
         <h2>Calculator</h2>
@@ -225,12 +240,36 @@ def dream3d_curriculum() -> dict:
         "status": "draft_not_trained",
         "production_ready": False,
         "lessons": [
-            {"id": "g0", "title": "Scene rights and local setup", "goal": "List asset licenses before a scene loads."},
-            {"id": "g1", "title": "Cameras, lights, and materials", "goal": "Explain one lit scene in plain language."},
-            {"id": "g2", "title": "Load a glTF with a fallback", "goal": "Show a missing-asset path that does not crash."},
-            {"id": "g3", "title": "Measure draw calls and texture memory", "goal": "Record a local performance budget."},
-            {"id": "g4", "title": "Build a small interactive scene", "goal": "Ship a local prototype with orbit controls."},
-            {"id": "g5", "title": "Teach the scene back", "goal": "Defend asset, performance, and accessibility choices."},
+            {
+                "id": "g0",
+                "title": "Scene rights and local setup",
+                "goal": "List asset licenses before a scene loads.",
+            },
+            {
+                "id": "g1",
+                "title": "Cameras, lights, and materials",
+                "goal": "Explain one lit scene in plain language.",
+            },
+            {
+                "id": "g2",
+                "title": "Load a glTF with a fallback",
+                "goal": "Show a missing-asset path that does not crash.",
+            },
+            {
+                "id": "g3",
+                "title": "Measure draw calls and texture memory",
+                "goal": "Record a local performance budget.",
+            },
+            {
+                "id": "g4",
+                "title": "Build a small interactive scene",
+                "goal": "Ship a local prototype with orbit controls.",
+            },
+            {
+                "id": "g5",
+                "title": "Teach the scene back",
+                "goal": "Defend asset, performance, and accessibility choices.",
+            },
         ],
         "truth": "Draft lessons only. No model has been trained on this course.",
     }
@@ -253,12 +292,36 @@ def government_curriculum() -> dict:
         "status": "draft_not_trained",
         "production_ready": False,
         "lessons": [
-            {"id": "g0", "title": "Official sources only", "goal": "Find the administering agency page before any packet is drafted."},
-            {"id": "g1", "title": "Grants versus contracts", "goal": "Separate assistance listings from procurement notices."},
-            {"id": "g2", "title": "SAM.gov and Grants.gov search", "goal": "Record the notice URL, status, and date checked."},
-            {"id": "g3", "title": "Packet without submitting", "goal": "Assemble questions and documents the user still files."},
-            {"id": "g4", "title": "Public records and comment periods", "goal": "Track a window without sending the request."},
-            {"id": "g5", "title": "Teach the route back", "goal": "Explain what is verified and what remains unverified."},
+            {
+                "id": "g0",
+                "title": "Official sources only",
+                "goal": "Find the administering agency page before any packet is drafted.",
+            },
+            {
+                "id": "g1",
+                "title": "Grants versus contracts",
+                "goal": "Separate assistance listings from procurement notices.",
+            },
+            {
+                "id": "g2",
+                "title": "SAM.gov and Grants.gov search",
+                "goal": "Record the notice URL, status, and date checked.",
+            },
+            {
+                "id": "g3",
+                "title": "Packet without submitting",
+                "goal": "Assemble questions and documents the user still files.",
+            },
+            {
+                "id": "g4",
+                "title": "Public records and comment periods",
+                "goal": "Track a window without sending the request.",
+            },
+            {
+                "id": "g5",
+                "title": "Teach the route back",
+                "goal": "Explain what is verified and what remains unverified.",
+            },
         ],
         "truth": "Draft lessons only. No model has been trained on this course.",
     }
@@ -310,8 +373,9 @@ def write_static_assets() -> None:
   };
   Promise.all([
     fetch(`data/industries/${id}.json`, { cache: 'no-store' }).then((r) => r.json()),
+    fetch('data/industries/funding.json', { cache: 'no-store' }).then((r) => r.json()),
     fetch('data/bot-fleet-catalog.json', { cache: 'no-store' }).then((r) => r.json()).catch(() => ({ bots: [] })),
-  ]).then(([pack, fleet]) => {
+  ]).then(([pack, fundingIndex, fleet]) => {
     const form = document.getElementById('iw-calc');
     form.innerHTML = pack.calculator.inputs.map((field) => `<label>${esc(field.label)}<input name="${esc(field.id)}" type="number" step="any" value="${esc(field.default)}" /></label>`).join('') + '<button class="btn btn-primary" type="submit">Calculate</button>';
     const run = () => {
@@ -329,19 +393,21 @@ def write_static_assets() -> None:
       ? bots.map((bot) => `<p><a href="bots.html?prospectus=${encodeURIComponent(bot.identity.slug || bot.slug || '')}">${esc(bot.identity.displayName || bot.identity.slug)}</a></p>`).join('')
       : '<p>No fleet roster is registered for this industry yet.</p>';
     document.getElementById('iw-lifecycle').innerHTML = pack.lifecycle.map((step) => `<li>${esc(step)}</li>`).join('');
-    const funding = pack.funding;
-    const block = (title, node) => {
-      const sources = (node.sources || []).map((source) => `<p class="iw-source"><a href="${esc(source.url)}">${esc(source.title)}</a></p>`).join('') || '<p>No copied opportunity list.</p>';
-      return `<h3>${esc(title)} <span class="iw-status">${esc(node.status)}</span></h3>${sources}${node.note ? `<p>${esc(node.note)}</p>` : ''}`;
-    };
+    const funding = fundingIndex.industries[id];
+    const sourceByUrl = Object.fromEntries(Object.values(fundingIndex.sources).map((source) => [source.url, source]));
+    const links = (idsOrUrls) => (idsOrUrls || []).map((key) => {
+      const source = fundingIndex.sources[key] || sourceByUrl[key];
+      return source ? `<p class="iw-source"><a href="${esc(source.url)}">${esc(source.title)}</a></p>` : '';
+    }).join('') || '<p>No copied opportunity list.</p>';
+    const block = (title, status, idsOrUrls, note) => `<h3>${esc(title)} <span class="iw-status">${esc(status)}</span></h3>${links(idsOrUrls)}${note ? `<p>${esc(note)}</p>` : ''}`;
     document.getElementById('iw-funding-body').innerHTML =
-      block('Federal grants', funding.grants.federal) +
-      block('State grants', funding.grants.state) +
-      block('Foundation grants', funding.grants.foundation) +
-      block('SBA loans', funding.loans.sba) +
-      block('Industry loans', funding.loans.industry) +
-      block('SAM.gov contracts', funding.contracts.sam_gov) +
-      block('Private RFPs', funding.contracts.private_rfp);
+      block('Federal grants', 'source_linked', [...fundingIndex.shared.federal, ...(funding.industry_grant_urls || [])]) +
+      block('State grants', 'source_linked', fundingIndex.shared.state, funding.state_note) +
+      block('Foundation grants', funding.foundation_status, fundingIndex.shared.foundation, funding.foundation_note) +
+      block('SBA loans', 'source_linked', fundingIndex.shared.sba) +
+      block('Industry loans', funding.industry_loan_status, funding.industry_loan_urls, funding.industry_loan_note) +
+      block('SAM.gov contracts', 'source_linked', fundingIndex.shared.sam, funding.sam_note) +
+      block('Private RFPs', funding.private_rfp_status, [], funding.private_rfp_note);
   }).catch((error) => {
     document.getElementById('iw-calc-result').textContent = `Workspace data unavailable: ${error.message}`;
   });
@@ -357,6 +423,7 @@ def generate() -> dict:
     DATA.mkdir(parents=True, exist_ok=True)
     write_static_assets()
     pages = ["industries.html"]
+    funding_index: dict[str, dict] = {}
     for spec in INDUSTRY_SPECS:
         funding = funding_record(spec["id"], spec["grants_keyword"])
         pack = pack_for(spec)
@@ -364,11 +431,18 @@ def generate() -> dict:
         folder = PACK_ROOT / spec["id"]
         folder.mkdir(parents=True, exist_ok=True)
         (folder / "pack.json").write_text(dump(pack), encoding="utf-8")
-        (folder / "capabilities.json").write_text(dump(capabilities_for(spec)), encoding="utf-8")
+        (folder / "capabilities.json").write_text(
+            dump(capabilities_for(spec)), encoding="utf-8"
+        )
         (folder / "sources.json").write_text(dump(sources_for(spec)), encoding="utf-8")
         (folder / "funding.json").write_text(dump(funding), encoding="utf-8")
-        (DOC_ROOT / f"{spec['id']}.md").write_text(docs_for(spec, funding), encoding="utf-8")
-        (DATA / f"{spec['id']}.json").write_text(dump(pack), encoding="utf-8")
+        (DOC_ROOT / f"{spec['id']}.md").write_text(
+            docs_for(spec, funding), encoding="utf-8"
+        )
+        public_pack = dict(pack)
+        public_pack.pop("funding", None)
+        (DATA / f"{spec['id']}.json").write_text(dump(public_pack), encoding="utf-8")
+        funding_index[spec["id"]] = funding
         page_name = f"industry-{spec['id']}.html"
         (WEB / page_name).write_text(page_for(spec), encoding="utf-8")
         pages.append(page_name)
@@ -376,10 +450,69 @@ def generate() -> dict:
     catalog = {
         "schema": "dreamco.industry_catalog.v1",
         "count": len(INDUSTRY_SPECS),
-        "industries": [{"id": spec["id"], "name": spec["name"], "page": f"industry-{spec['id']}.html"} for spec in INDUSTRY_SPECS],
+        "industries": [
+            {
+                "id": spec["id"],
+                "name": spec["name"],
+                "page": f"industry-{spec['id']}.html",
+            }
+            for spec in INDUSTRY_SPECS
+        ],
         "production_ready": False,
     }
     (DATA / "catalog.json").write_text(dump(catalog), encoding="utf-8")
+    (DATA / "funding.json").write_text(
+        dump(
+            {
+                "schema": "dreamco.industry_funding_index.v1",
+                "sources": PUBLIC_SOURCES,
+                "shared": {
+                    "federal": [
+                        "grants_gov",
+                        "sam_assistance",
+                        "usa_gov_grants_loans",
+                        "simpler_grants",
+                    ],
+                    "state": ["usa_gov_states"],
+                    "foundation": ["irs_teos"],
+                    "sba": ["sba_loans", "sba_lender_match", "govloans"],
+                    "sam": ["sam_contracts", "apex", "usaspending"],
+                },
+                "industries": {
+                    industry_id: {
+                        "search_keyword": record["grants"]["federal"]["search_keyword"],
+                        "industry_loan_status": record["loans"]["industry"]["status"],
+                        "industry_loan_note": record["loans"]["industry"]["note"],
+                        "industry_loan_urls": [
+                            source["url"]
+                            for source in record["loans"]["industry"]["sources"]
+                        ],
+                        "industry_grant_urls": [
+                            source["url"]
+                            for source in record["grants"]["federal"]["sources"]
+                            if source["url"]
+                            not in {
+                                "https://www.grants.gov/",
+                                "https://sam.gov/assistance-listings",
+                                "https://www.usa.gov/government-grants-and-loans",
+                                "https://simpler.grants.gov/developer",
+                            }
+                        ],
+                        "foundation_status": record["grants"]["foundation"]["status"],
+                        "foundation_note": record["grants"]["foundation"]["note"],
+                        "private_rfp_status": record["contracts"]["private_rfp"][
+                            "status"
+                        ],
+                        "private_rfp_note": record["contracts"]["private_rfp"]["note"],
+                        "sam_note": record["contracts"]["sam_gov"]["note"],
+                        "state_note": record["grants"]["state"]["note"],
+                    }
+                    for industry_id, record in funding_index.items()
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
     dream3d = CURRICULA / "dream3d.json"
     if not dream3d.exists():
         dream3d.write_text(dump(dream3d_curriculum()), encoding="utf-8")

@@ -11,8 +11,9 @@
   };
   Promise.all([
     fetch(`data/industries/${id}.json`, { cache: 'no-store' }).then((r) => r.json()),
+    fetch('data/industries/funding.json', { cache: 'no-store' }).then((r) => r.json()),
     fetch('data/bot-fleet-catalog.json', { cache: 'no-store' }).then((r) => r.json()).catch(() => ({ bots: [] })),
-  ]).then(([pack, fleet]) => {
+  ]).then(([pack, fundingIndex, fleet]) => {
     const form = document.getElementById('iw-calc');
     form.innerHTML = pack.calculator.inputs.map((field) => `<label>${esc(field.label)}<input name="${esc(field.id)}" type="number" step="any" value="${esc(field.default)}" /></label>`).join('') + '<button class="btn btn-primary" type="submit">Calculate</button>';
     const run = () => {
@@ -30,19 +31,21 @@
       ? bots.map((bot) => `<p><a href="bots.html?prospectus=${encodeURIComponent(bot.identity.slug || bot.slug || '')}">${esc(bot.identity.displayName || bot.identity.slug)}</a></p>`).join('')
       : '<p>No fleet roster is registered for this industry yet.</p>';
     document.getElementById('iw-lifecycle').innerHTML = pack.lifecycle.map((step) => `<li>${esc(step)}</li>`).join('');
-    const funding = pack.funding;
-    const block = (title, node) => {
-      const sources = (node.sources || []).map((source) => `<p class="iw-source"><a href="${esc(source.url)}">${esc(source.title)}</a></p>`).join('') || '<p>No copied opportunity list.</p>';
-      return `<h3>${esc(title)} <span class="iw-status">${esc(node.status)}</span></h3>${sources}${node.note ? `<p>${esc(node.note)}</p>` : ''}`;
-    };
+    const funding = fundingIndex.industries[id];
+    const sourceByUrl = Object.fromEntries(Object.values(fundingIndex.sources).map((source) => [source.url, source]));
+    const links = (idsOrUrls) => (idsOrUrls || []).map((key) => {
+      const source = fundingIndex.sources[key] || sourceByUrl[key];
+      return source ? `<p class="iw-source"><a href="${esc(source.url)}">${esc(source.title)}</a></p>` : '';
+    }).join('') || '<p>No copied opportunity list.</p>';
+    const block = (title, status, idsOrUrls, note) => `<h3>${esc(title)} <span class="iw-status">${esc(status)}</span></h3>${links(idsOrUrls)}${note ? `<p>${esc(note)}</p>` : ''}`;
     document.getElementById('iw-funding-body').innerHTML =
-      block('Federal grants', funding.grants.federal) +
-      block('State grants', funding.grants.state) +
-      block('Foundation grants', funding.grants.foundation) +
-      block('SBA loans', funding.loans.sba) +
-      block('Industry loans', funding.loans.industry) +
-      block('SAM.gov contracts', funding.contracts.sam_gov) +
-      block('Private RFPs', funding.contracts.private_rfp);
+      block('Federal grants', 'source_linked', [...fundingIndex.shared.federal, ...(funding.industry_grant_urls || [])]) +
+      block('State grants', 'source_linked', fundingIndex.shared.state, funding.state_note) +
+      block('Foundation grants', funding.foundation_status, fundingIndex.shared.foundation, funding.foundation_note) +
+      block('SBA loans', 'source_linked', fundingIndex.shared.sba) +
+      block('Industry loans', funding.industry_loan_status, funding.industry_loan_urls, funding.industry_loan_note) +
+      block('SAM.gov contracts', 'source_linked', fundingIndex.shared.sam, funding.sam_note) +
+      block('Private RFPs', funding.private_rfp_status, [], funding.private_rfp_note);
   }).catch((error) => {
     document.getElementById('iw-calc-result').textContent = `Workspace data unavailable: ${error.message}`;
   });

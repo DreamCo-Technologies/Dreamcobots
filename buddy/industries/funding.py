@@ -4,6 +4,7 @@ Only official portals and documented APIs are listed. Program names, award
 amounts, and deadlines are never invented here. Live SAM.gov calls need a
 user-owned API key that must not be committed.
 """
+
 from __future__ import annotations
 
 from typing import Any
@@ -119,8 +120,16 @@ INDUSTRY_SOURCE_IDS: dict[str, list[str]] = {
 
 def funding_record(industry_id: str, grants_keyword: str) -> dict[str, Any]:
     extra = INDUSTRY_SOURCE_IDS.get(industry_id, [])
-    industry_loan_sources = [PUBLIC_SOURCES[source_id] for source_id in extra if PUBLIC_SOURCES[source_id]["lane"] == "loans_industry"]
-    industry_grant_sources = [PUBLIC_SOURCES[source_id] for source_id in extra if PUBLIC_SOURCES[source_id]["lane"] == "grants_federal"]
+    industry_loan_sources = [
+        PUBLIC_SOURCES[source_id]
+        for source_id in extra
+        if PUBLIC_SOURCES[source_id]["lane"] == "loans_industry"
+    ]
+    industry_grant_sources = [
+        PUBLIC_SOURCES[source_id]
+        for source_id in extra
+        if PUBLIC_SOURCES[source_id]["lane"] == "grants_federal"
+    ]
     return {
         "schema": "dreamco.industry_funding.v1",
         "industry_id": industry_id,
@@ -132,7 +141,13 @@ def funding_record(industry_id: str, grants_keyword: str) -> dict[str, Any]:
             "federal": {
                 "status": "source_linked",
                 "search_keyword": grants_keyword,
-                "sources": [PUBLIC_SOURCES["grants_gov"], PUBLIC_SOURCES["sam_assistance"], PUBLIC_SOURCES["usa_gov_grants_loans"], PUBLIC_SOURCES["simpler_grants"], *industry_grant_sources],
+                "sources": [
+                    PUBLIC_SOURCES["grants_gov"],
+                    PUBLIC_SOURCES["sam_assistance"],
+                    PUBLIC_SOURCES["usa_gov_grants_loans"],
+                    PUBLIC_SOURCES["simpler_grants"],
+                    *industry_grant_sources,
+                ],
                 "reuse": "stages/09_watchtower/grants_gov_adapter.py",
             },
             "state": {
@@ -149,20 +164,30 @@ def funding_record(industry_id: str, grants_keyword: str) -> dict[str, Any]:
         "loans": {
             "sba": {
                 "status": "source_linked",
-                "sources": [PUBLIC_SOURCES["sba_loans"], PUBLIC_SOURCES["sba_lender_match"], PUBLIC_SOURCES["govloans"]],
+                "sources": [
+                    PUBLIC_SOURCES["sba_loans"],
+                    PUBLIC_SOURCES["sba_lender_match"],
+                    PUBLIC_SOURCES["govloans"],
+                ],
             },
             "industry": {
                 "status": "source_linked" if industry_loan_sources else "unverified",
                 "sources": industry_loan_sources,
-                "note": None
-                if industry_loan_sources
-                else "No industry-specific official lender page was verified for this industry. Use SBA Lender Match and the administering agency site. Do not invent lender names or rates.",
+                "note": (
+                    None
+                    if industry_loan_sources
+                    else "No industry-specific official lender page was verified for this industry. Use SBA Lender Match and the administering agency site. Do not invent lender names or rates."
+                ),
             },
         },
         "contracts": {
             "sam_gov": {
                 "status": "source_linked",
-                "sources": [PUBLIC_SOURCES["sam_contracts"], PUBLIC_SOURCES["apex"], PUBLIC_SOURCES["usaspending"]],
+                "sources": [
+                    PUBLIC_SOURCES["sam_contracts"],
+                    PUBLIC_SOURCES["apex"],
+                    PUBLIC_SOURCES["usaspending"],
+                ],
                 "note": "SAM.gov Get Opportunities API requires a user-owned API key. No key is stored in this repository.",
             },
             "private_rfp": {

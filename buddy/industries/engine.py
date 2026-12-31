@@ -3,13 +3,14 @@
 This module scores supplied, provenance-backed records. It does not scrape sites,
 contact people, give licensed professional advice, or perform external writes.
 """
+
 from __future__ import annotations
 
 import ast
 import json
 import math
 import operator
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -37,12 +38,12 @@ def _finite_number(value: Any, field: str) -> float:
 
 def _parse_time(value: str, field: str) -> datetime:
     try:
-        parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+        parsed = datetime.fromisoformat(str(value))
     except (TypeError, ValueError) as exc:
         raise ValueError(f"{field} must be an ISO-8601 timestamp") from exc
     if parsed.tzinfo is None:
         raise ValueError(f"{field} must include a timezone")
-    return parsed.astimezone(timezone.utc)
+    return parsed.astimezone(UTC)
 
 
 def load_industry_pack(industry_id: str) -> dict[str, Any]:
@@ -54,7 +55,9 @@ def load_industry_pack(industry_id: str) -> dict[str, Any]:
         raise ValueError(f"{path}: id mismatch")
     for flag in ("production_ready", "claimable", "mastered"):
         if payload.get(flag) is not False:
-            raise ValueError(f"{industry_id}: {flag} must remain false without evidence")
+            raise ValueError(
+                f"{industry_id}: {flag} must remain false without evidence"
+            )
     return payload
 
 
@@ -77,7 +80,9 @@ def _eval_expr(expr: str, values: dict[str, float]) -> float:
             if isinstance(node.op, ast.Div) and right == 0:
                 raise ValueError("division by zero")
             return _BINOPS[type(node.op)](walk(node.left), right)
-        raise ValueError("calculator expressions may only use numbers, names, and + - * /")
+        raise ValueError(
+            "calculator expressions may only use numbers, names, and + - * /"
+        )
 
     result = walk(tree)
     if not math.isfinite(result):
@@ -122,7 +127,9 @@ def analyze_record(industry_id: str, inputs: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def normalize_signal(industry_id: str, record: dict[str, Any], *, now: str | None = None) -> dict[str, Any]:
+def normalize_signal(
+    industry_id: str, record: dict[str, Any], *, now: str | None = None
+) -> dict[str, Any]:
     pack = load_industry_pack(industry_id)
     required = (
         "record_id",
@@ -139,7 +146,7 @@ def normalize_signal(industry_id: str, record: dict[str, Any], *, now: str | Non
     prohibited = {item.casefold() for item in pack["prohibited_signals"]}
     allowed = {item.casefold() for item in pack["allowed_signals"]}
     observed = _parse_time(str(record["observed_at"]), "observed_at")
-    current = _parse_time(now, "now") if now else datetime.now(timezone.utc)
+    current = _parse_time(now, "now") if now else datetime.now(UTC)
     age = current - observed
     status = "eligible"
     reasons: list[str] = []
@@ -155,7 +162,9 @@ def normalize_signal(industry_id: str, record: dict[str, Any], *, now: str | Non
     elif age > timedelta(days=int(pack.get("freshness_days", 7))):
         status = "held"
         reasons.append("stale_source")
-    if not str(record.get("source_url", "")).startswith(("https://", "http://", "user://", "local://")):
+    if not str(record.get("source_url", "")).startswith(
+        ("https://", "http://", "user://", "local://")
+    ):
         status = "held"
         reasons.append("source_url_must_be_http_or_user_owned")
     score = 0
@@ -185,8 +194,8 @@ def build_digest(
     if limit != 5:
         raise ValueError("the daily industry digest is capped at five")
     if not isinstance(records, list):
-        raise ValueError("records must be a list")
-    timestamp = generated_at or datetime.now(timezone.utc).isoformat()
+        raise TypeError("records must be a list")
+    timestamp = generated_at or datetime.now(UTC).isoformat()
     _parse_time(timestamp, "generated_at")
     ranked = []
     held = []
@@ -218,7 +227,7 @@ def run_review_workflow(
     human_approval: bool,
     generated_at: str | None = None,
 ) -> dict[str, Any]:
-    timestamp = generated_at or datetime.now(timezone.utc).isoformat()
+    timestamp = generated_at or datetime.now(UTC).isoformat()
     signal = normalize_signal(industry_id, record, now=timestamp)
     analysis = analyze_record(industry_id, inputs)
     blockers = []

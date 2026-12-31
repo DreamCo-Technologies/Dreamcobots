@@ -1,11 +1,17 @@
 """Industry parity packs, runtime, funding sources, and Pages discovery."""
+
 from __future__ import annotations
 
 import json
 import unittest
 from pathlib import Path
 
-from buddy.industries.engine import analyze_record, build_digest, normalize_signal, run_review_workflow
+from buddy.industries.engine import (
+    analyze_record,
+    build_digest,
+    normalize_signal,
+    run_review_workflow,
+)
 from buddy.industries.specs import INDUSTRY_SPECS, spec_by_id
 from tools.check_industry_parity import build_scorecard
 
@@ -15,7 +21,11 @@ ROOT = Path(__file__).resolve().parents[1]
 class IndustryParityTests(unittest.TestCase):
     def test_every_industry_reaches_required_parity(self):
         scorecard = build_scorecard()
-        failing = {row["id"]: row["missing"] for row in scorecard["industries"] if not row["parity"]}
+        failing = {
+            row["id"]: row["missing"]
+            for row in scorecard["industries"]
+            if not row["parity"]
+        }
         self.assertEqual(failing, {})
         self.assertEqual(scorecard["industry_count"], len(INDUSTRY_SPECS))
         self.assertIn("government", {row["id"] for row in scorecard["industries"]})
@@ -25,7 +35,11 @@ class IndustryParityTests(unittest.TestCase):
         analysis = analyze_record("dreamfood", spec["sample_inputs"])
         self.assertFalse(analysis["production_ready"])
         self.assertFalse(analysis["side_effects"]["external_write"])
-        food_cost = next(item["value"] for item in analysis["outputs"] if item["id"] == "food_cost_pct")
+        food_cost = next(
+            item["value"]
+            for item in analysis["outputs"]
+            if item["id"] == "food_cost_pct"
+        )
         self.assertAlmostEqual(food_cost, 30.0, places=4)
 
         record = {
@@ -38,7 +52,9 @@ class IndustryParityTests(unittest.TestCase):
         }
         signal = normalize_signal("dreamfood", record, now="2026-12-31T00:00:00+00:00")
         self.assertEqual(signal["status"], "eligible")
-        digest = build_digest("dreamfood", [record], generated_at="2026-12-31T00:00:00+00:00")
+        digest = build_digest(
+            "dreamfood", [record], generated_at="2026-12-31T00:00:00+00:00"
+        )
         self.assertEqual(len(digest["items"]), 1)
         held = run_review_workflow(
             "dreamfood",
@@ -60,11 +76,17 @@ class IndustryParityTests(unittest.TestCase):
             "source_url": "user://note",
             "observed_at": "2026-12-30T00:00:00+00:00",
         }
-        signal = normalize_signal("dreamrealestate", record, now="2026-12-31T00:00:00+00:00")
+        signal = normalize_signal(
+            "dreamrealestate", record, now="2026-12-31T00:00:00+00:00"
+        )
         self.assertEqual(signal["status"], "rejected")
 
     def test_funding_sources_are_official_and_unverified_where_needed(self):
-        funding = json.loads((ROOT / "config/industries/dreamagriculture/funding.json").read_text(encoding="utf-8"))
+        funding = json.loads(
+            (ROOT / "config/industries/dreamagriculture/funding.json").read_text(
+                encoding="utf-8"
+            )
+        )
         urls = [source["url"] for source in funding["loans"]["industry"]["sources"]]
         self.assertIn("https://www.fsa.usda.gov/resources/loan-programs", urls)
         self.assertEqual(funding["grants"]["foundation"]["status"], "unverified")

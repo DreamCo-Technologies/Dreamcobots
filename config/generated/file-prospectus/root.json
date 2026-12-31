@@ -42,6 +42,7 @@
 ["buddy-bootcamp.html",5,"Buddy bootcamp",2,30,0,[],0,[],24],
 ["buddy.html",5,"Open buddy.html",2,30,0,["index.html"],1,[],24],
 ["buddy_cache_backends.py",42,"Optional async Redis exact cache + PostgreSQL/pgvector semantic adapter.",1,30,0,["buddy_os/server/app.py","tests/test_buddy_cache_backends.py"],2,["tests/test_buddy_cache_backends.py"],24],
+["buddy_cache_crypto.py",42,"Authenticated encryption callbacks for non-public Buddy cache payloads.",1,30,0,["tests/test_buddy_cache_crypto.py"],1,["tests/test_buddy_cache_crypto.py"],24],
 ["buddy_cache_embeddings.py",42,"Offline, local-only ONNX and Sentence-Transformers embedding adapters.",1,30,0,["buddy_os/server/app.py","tests/test_buddy_cache_embeddings.py"],2,["tests/test_buddy_cache_embeddings.py"],24],
 ["buddy_cache_fastapi.py",42,"Fail-closed FastAPI integration and per-principal cache savings telemetry.",1,30,0,["buddy_os/server/app.py","tests/test_buddy_cache_fastapi.py"],2,["tests/test_buddy_cache_fastapi.py"],24],
 ["buddy_semantic_cache.py",42,"Tenant-isolated SQLite exact and semantic response cache for Buddy.",1,30,0,["buddy_cache_backends.py","buddy_cache_fastapi.py"],6,["tests/test_buddy_cache_backends.py","tests/test_buddy_cache_fastapi.py","tests/test_buddy_semantic_cache.py"],24],
