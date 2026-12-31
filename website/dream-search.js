@@ -30,14 +30,25 @@
     };
   }
 
-  const baseData = expandPublishedIndex(window.DREAMCO_SEARCH_DATA);
-  const markdownData = expandPublishedIndex(window.DREAMCO_MARKDOWN_DOCUMENTATION_DATA);
-  const data = markdownData?.documents?.length ? {
-    ...baseData,
-    summary: { ...baseData.summary, documents: baseData.summary.documents + markdownData.documents.length, indexed_markdown_documents: markdownData.documents.length, counts_by_type: { ...baseData.summary.counts_by_type, document: markdownData.documents.length } },
-    filters: { ...baseData.filters, evidence_levels: [...new Set([...baseData.filters.evidence_levels, "repository_documentation"])].sort() },
-    documents: [...baseData.documents, ...markdownData.documents],
-  } : baseData;
+  let data;
+  let markdownUnavailable = false;
+  try {
+    const baseData = expandPublishedIndex(window.DREAMCO_SEARCH_DATA);
+    if (!baseData || !Array.isArray(baseData.documents) || !baseData.summary || !baseData.filters || !baseData.engine) {
+      throw new Error('Base index unavailable.');
+    }
+    let markdownData;
+    try {
+      markdownData = expandPublishedIndex(window.DREAMCO_MARKDOWN_DOCUMENTATION_DATA);
+      if (!Array.isArray(markdownData?.documents) || !markdownData.documents.length) markdownUnavailable = true;
+    } catch (_) { markdownUnavailable = true; }
+    data = !markdownUnavailable ? {
+      ...baseData,
+      summary: { ...baseData.summary, documents: baseData.summary.documents + markdownData.documents.length, indexed_markdown_documents: markdownData.documents.length, counts_by_type: { ...baseData.summary.counts_by_type, document: markdownData.documents.length } },
+      filters: { ...baseData.filters, evidence_levels: [...new Set([...baseData.filters.evidence_levels, "repository_documentation"])].sort() },
+      documents: [...baseData.documents, ...markdownData.documents],
+    } : baseData;
+  } catch (_) { data = null; }
   const byId = (id) => document.getElementById(id);
   const input = byId('dream-search-input');
   const submitButton = byId('dream-search-submit');
@@ -66,6 +77,27 @@
   };
   const typeIcons = { bot: 'B', capability: 'C', division: 'D', document: 'DOC', library: 'L', model: 'M', page: 'P', provider: 'AI', roadmap: 'R', system: 'S' };
   const state = { mode: 'dreamco', query: '', visibleLimit: 30, ranked: [] };
+  let pageAudit = new Map();
+
+  async function loadPageAudit() {
+    try {
+      const response = await fetch('data/pages-feature-audit.json', { credentials: 'omit' });
+      if (!response.ok) return;
+      const audit = await response.json();
+      if (audit.schema !== 'dreamco.pages_feature_audit.v1' || !Array.isArray(audit.rows) ||
+          audit.rows.length !== audit.pages || audit.rows.length > 5000) return;
+      const rows = new Map();
+      for (const row of audit.rows) {
+        if (!row || typeof row.page !== 'string' || rows.has(row.page) ||
+            !['working', 'partial', 'stub', 'broken'].includes(row.verdict) ||
+            !Array.isArray(row.issues)) return;
+        rows.set(row.page, { verdict: row.verdict, backend: row.issues.some((issue) => issue?.status === 'server-only') });
+      }
+      pageAudit = rows;
+      if (state.mode === 'dreamco' && state.query) renderDreamcoResults();
+    } catch (_) { /* Catalog search remains available without the optional page audit. */ }
+  }
+
 
   function normalize(value) {
     return String(value || '')
@@ -136,9 +168,9 @@
         if (item.evidence) score += weights.evidence_bonus;
         if (!item.status.includes('roadmap')) score += weights.status_bonus;
         score += originalTokens.filter((token) => matched.includes(token)).length * 4;
-        return { item, score, matched: unique(matched) };
+        return { item, score, matched: unique(matched), phraseMatched: title.includes(query) || summary.includes(query) || keywords.includes(query) };
       })
-      .filter((result) => result.matched.length || result.score >= weights.title_phrase)
+      .filter((result) => result.matched.length || result.phraseMatched)
       .sort((a, b) => {
         if (sortControl.value === 'title') return a.item.title.localeCompare(b.item.title);
         if (sortControl.value === 'type') return a.item.type.localeCompare(b.item.type) || b.score - a.score;
@@ -174,6 +206,13 @@
     heading.append(titleLink);
     copy.append(meta, heading, create('p', '', item.summary));
     copy.append(create('div', 'result-evidence', `Evidence: ${item.evidence} · Status: ${item.status.replaceAll('_', ' ')}`));
+    if (item.type === 'page') {
+      const page = pageAudit.get(item.url);
+      const label = page
+        ? `Published static wiring: ${page.verdict}${page.backend ? '; backend features unavailable on static Pages' : ''}. Not production certification.`
+        : 'Published page wiring evidence unavailable.';
+      copy.append(create('div', 'result-evidence', label));
+    }
     if (result.matched.length) {
       const terms = create('div', 'matched-terms');
       result.matched.slice(0, 8).forEach((term) => terms.append(create('span', '', term)));
@@ -266,17 +305,33 @@
     syncUrl();
   }
 
+  function localBridgeToken() {
+    if (!['127.0.0.1', 'localhost'].includes(location.hostname)) return '';
+    try { return sessionStorage.getItem('buddy-local-token') || ''; } catch (_) { return ''; }
+  }
+
+  function updateLocalBridgeControls() {
+    const usable = Boolean(localBridgeToken());
+    byId('web-local-open').disabled = !usable;
+    byId('web-local-approval').disabled = !usable;
+    if (!usable) {
+      byId('web-local-approval').checked = false;
+      byId('web-local-status').textContent = 'Unavailable on this static page. Start the private Buddy local bridge for this optional feature; manual web-provider links still work.';
+    }
+  }
+
   async function openWithLocalBridge() {
     const query = webQuery();
     const approval = byId('web-local-approval');
     const status = byId('web-local-status');
-    const token = sessionStorage.getItem('buddy-local-token') || '';
+    const token = localBridgeToken();
     if (!query) { status.textContent = 'Enter a search question first.'; return; }
     if (!approval.checked) { status.textContent = 'Approve this one visible browser search first.'; return; }
-    if (!token || !['127.0.0.1', 'localhost'].includes(location.hostname)) {
+    if (!token) {
       status.textContent = 'Start the private Buddy local bridge, then open DreamSearch from that local session.';
       return;
     }
+    approval.checked = false;
     try {
       const response = await fetch('/api/local/browser/search', {
         method: 'POST',
@@ -285,10 +340,9 @@
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.error || 'The local bridge rejected the search.');
-      approval.checked = false;
       status.textContent = `${payload.engine} opened in the system browser. No page control was granted.`;
     } catch (error) {
-      status.textContent = error.message;
+      status.textContent = 'The local bridge did not confirm the search. Approve again before retrying.';
     }
   }
 
@@ -304,7 +358,7 @@
       evidenceFilter.append(option);
     });
     byId('search-index-count').textContent = `${data.summary.documents.toLocaleString()} records`;
-    byId('search-index-detail').textContent = `${data.summary.indexed_markdown_documents.toLocaleString()} docs · ${data.summary.indexed_bot_profiles.toLocaleString()} bots · ${data.summary.searchable_capability_terms.toLocaleString()} capability terms · ${data.summary.indexed_divisions} divisions · ${data.summary.indexed_models} models`;
+    byId('search-index-detail').textContent = (markdownUnavailable ? 'Documentation index unavailable; other catalog results remain searchable. ' : '') + `${(data.summary.indexed_markdown_documents || 0).toLocaleString()} docs · ${data.summary.indexed_bot_profiles.toLocaleString()} bots · ${data.summary.searchable_capability_terms.toLocaleString()} capability terms · ${data.summary.indexed_divisions} divisions · ${data.summary.indexed_models} models`;
   }
 
   function runSearch() {
@@ -316,11 +370,16 @@
 
   if (!data?.documents?.length) {
     byId('search-result-count').textContent = 'Search index unavailable';
-    empty.querySelector('p').textContent = 'Regenerate the DreamSearch index before using this page.';
+    empty.querySelector('p').textContent = 'The local index could not be loaded. Regenerate the DreamSearch index before using this page.';
+    input.disabled = true;
+    submitButton.disabled = true;
+    modeButtons.forEach((button) => { button.disabled = true; });
     return;
   }
 
+  updateLocalBridgeControls();
   populateFilters();
+  loadPageAudit();
   submitButton.disabled = false;
   const params = new URLSearchParams(location.search);
   input.value = params.get('q') || '';

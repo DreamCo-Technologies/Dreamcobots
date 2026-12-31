@@ -1,6 +1,23 @@
 # DreamCo reverse engineering and test playbook
 
-DreamCo uses REA's useful operating pattern—connect an agent to focused inspection tools, ask a narrow question, retain evidence, follow references, and test an independent implementation—as a design reference. This playbook and the `BuddyOpenSourceLab` implementation are DreamCo-authored. They do not install REA or copy its implementation.
+This is DreamCo's own method. The goal is not to copy a product or rebuild its source code. The goal is to understand how something behaves, then build an original product that does the job your way.
+
+## Where the method runs
+
+- **For people:** `website/reverse-engineer.html`. It reads files on the device (`website/reverse-reader.js`) and walks through the method (`website/reverse-studio.js`). Nothing is uploaded or run.
+- **For Buddy's bots:** `input.reverse_engineer` with a `target`, a `question` and a `permission`. It uses `reverse_engineer/`, also our own code. It only works from the command line on your own computer (`python -m buddy.fleet_runtime run`); a web request can never choose a file on the server.
+
+The page will not produce a build plan until there is a right to study, evidence, three agreed rules, two of your own changes and one clear difference. It will not call a version finished until every rule passes and the copy check is done.
+
+It cannot turn a compiled program back into source code, watch a running program, or open locked files.
+
+### Checked on 2026-12-30
+
+The browser reader and the Python reader gave the same libraries, exports and imports on 9 real programs (25 of 25 lists matched). On `libssl`, `libz` and `git`, the exports, imports and libraries matched the system's `nm` and `readelf` exactly (519, 102 and 1 exports).
+
+It reads Linux, Windows and Mac programs, WebAssembly, zips of code (web pages, JavaScript, TypeScript, Python, Go, Rust, Java, Kotlin, Swift, C, C#, PHP, Ruby, Dart, Lua, Godot), Android apps (manifest, permissions, screens, classes), SQLite, CSV, JSON, OpenAPI, web traffic recordings (HAR), GGUF and safetensors models, pictures, WAV and MP4.
+
+Still missing, in the order to build them: Python bytecode (`.pyc`), Windows resources and signatures, Go and Rust build details, debug symbols, iPhone app packages, firmware, packet captures, turning machine code into readable steps, and anything that runs or watches a live program.
 
 ## Investigation loop
 
@@ -59,7 +76,6 @@ Use an owner-approved schema, base URL, role-scoped test credentials, and provid
 
 ## Sources
 
-- [REA repository: workflow, evidence model, supported target classes, and local analysis](https://github.com/morluto/rea)
 - [Hugging Face: pickle scanning and model artifact risks](https://huggingface.co/docs/hub/security-pickle)
 - [Hugging Face Transformers: pin custom model code to a revision](https://huggingface.co/docs/transformers/main/models)
 - [GitHub Actions: secure use and untrusted code risks](https://docs.github.com/en/actions/reference/security/secure-use)

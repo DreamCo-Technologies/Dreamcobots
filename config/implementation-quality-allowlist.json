@@ -4,28 +4,48 @@
   "purpose": "Reviewed, path-scoped exceptions for static placeholder signals. Every exception requires a human-readable reason.",
   "entries": [
     {
+      "pattern": "scripts/build_seo_site.py",
+      "line": "18",
+      "reason": "nav-placeholder is the id of the page element that nav.js replaces with the finished navigation, not unfinished code."
+    },
+    {
+      "pattern": "tools/generate_industry_parity.py",
+      "line": "26",
+      "reason": "nav-placeholder is the id of the page element that nav.js replaces with the finished navigation, not unfinished code."
+    },
+    {
+      "pattern": "website/vendor/three/OrbitControls.js",
+      "line": "1526",
+      "reason": "Unmodified third-party three.js source; its comment describes a real touch event, not unfinished code."
+    },
+    {
+      "pattern": "website/industries.js",
+      "line": "35",
+      "reason": "This is the hint text inside the working industry search box, not unfinished code."
+    },
+    {
       "pattern": "website/nav.js",
-      "line": "221",
+      "line": "328",
       "reason": "nav-placeholder is the id of the page element that the finished navigation replaces, not unfinished code."
     },
     {
       "pattern": "website/nav.js",
-      "line": "222",
+      "line": "329",
       "reason": "The variable holds the page element that the finished navigation replaces, not unfinished code."
     },
     {
       "pattern": "tools/implementation_quality_gate.py",
-      "line": 13,
+      "line": 41,
       "reason": "Literal placeholder signature in the scanner's detection table; it is a pattern, not an unfinished implementation."
     },
     {
       "pattern": "tools/implementation_quality_gate.py",
-      "line": 15,
+      "line": 57,
       "reason": "Literal unfinished-implementation signature in the scanner's detection table; it is a pattern, not an unfinished implementation."
     },
     {
       "pattern": "tools/implementation_quality_gate.py",
-      "line": 17,
+      "line": 64,
       "reason": "Literal generic TODO/FIXME signature in the scanner's detection table; it is a pattern, not an unfinished implementation."
     },
     {
@@ -72,6 +92,16 @@
       "pattern": "eval/edu_benchmark/gen_packets.py",
       "line": "651",
       "reason": "Labels example data and private stores that are not provisioned, so a packet cannot be mistaken for real evidence."
+    },
+    {
+      "pattern": "tools/production_readiness_registry.py",
+      "line": "65",
+      "reason": "Literal signature in the readiness scanner's detection table; it is a pattern, not an unfinished implementation."
+    },
+    {
+      "pattern": "website/reverse-reader.js",
+      "line": "421",
+      "reason": "\"placeholder\" is the name of an HTML input attribute the reader looks for, not unfinished code."
     }
   ]
 }

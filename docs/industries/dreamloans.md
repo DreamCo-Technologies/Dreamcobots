@@ -1,0 +1,15 @@
+# DreamLoans industry pack
+
+Compare supplied loan terms and payment arithmetic without making a credit decision. Serves: borrowers preparing questions for a lender Boundary: Does not approve credit, pull reports, or submit applications.
+
+Lifecycle state: Implemented. production_ready, claimable, and mastered remain false.
+
+Workflow: collect a sourced record, reject prohibited signals, run the offline calculator, and hold the packet unless jurisdiction review and human approval are both present.
+
+Calculator: Simple interest. Planning numbers are not earned income, a grant award, a loan offer, or a won contract.
+
+Federal grants: [Grants.gov](https://www.grants.gov/), [SAM.gov Assistance Listings](https://sam.gov/assistance-listings), [USA.gov Government grants and loans](https://www.usa.gov/government-grants-and-loans), [Simpler.Grants.gov developer docs](https://simpler.grants.gov/developer). State grants: [USA.gov state governments](https://www.usa.gov/state-governments). Foundation grants: [IRS Tax Exempt Organization Search](https://www.irs.gov/charities-non-profits/search-for-tax-exempt-organizations); status unverified. SBA loans: [SBA loans](https://www.sba.gov/loans/) and [Lender Match](https://www.sba.gov/loans/lender-match/). Industry loans: source_linked. See the linked official agency pages. Federal contracts: [SAM.gov Contract Opportunities](https://sam.gov/content/opportunities). Private RFPs: unverified. Never invent program names, amounts, or deadlines.
+
+Allowed signals: missing_disclosure, rate_mismatch, document_gap. Prohibited signals: full_ssn, account_password. Approval gates: credit_application, hard_inquiry.
+
+Workspace: `website/industry-dreamloans.html`.

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>DreamCo game builder</title>
   <link rel="stylesheet" href="styles.css">
+  <style>main canvas { max-width: 100%; height: auto; display: block; margin: 12px 0; } main p { overflow-wrap: anywhere; } main label { display: inline-block; margin: 4px 8px 4px 0; } #view3d { touch-action: none; }nav[aria-label="Personal and business tasks"] { position: static; } main h1, main h2, main canvas { scroll-margin-top: 96px; }</style>
 </head>
 <body>
   <div id="nav-placeholder"></div>
@@ -46,10 +47,13 @@
     </p>
     <canvas id="board" width="640" height="400"></canvas>
     <canvas id="view3d" width="640" height="400"></canvas>
+    <div id="pad"></div>
+    <p id="status" role="status">Editing.</p>
+    <p><a href="vibe-game-builder.html">Make a game from words</a></p>
     <p><a href="world-map.html">Build a 3D world map</a></p>
-    <p id="status">Editing. Arrow keys work after Play.</p>
   </main>
   <script src="game-rules.js"></script>
+  <script src="game-pad.js"></script>
   <script src="game-builder.js"></script>
 </body>
 </html>

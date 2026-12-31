@@ -5,22 +5,24 @@ Markdown remains the human spec. This generator is the canonical code path.
 Generated bots are plan_only / sandbox_execute only. No live money, outreach,
 or production writes.
 """
+
 from __future__ import annotations
 
 import argparse
 import json
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 BOTS_DIR = ROOT / "bots"
 OUT_DIR = ROOT / "runtime" / "compiled_bots"
 META_RE = re.compile(
     r"\*\*Division:\*\*\s*(?P<division>[^|]+)\|\s*\*\*Tier:\*\*\s*(?P<tier>[^|]+)\|\s*\*\*Price:\*\*\s*(?P<price>.+)",
-    re.I,
+    re.IGNORECASE,
 )
-SECTION_RE = re.compile(r"^##\s+(.+)$", re.M)
+SECTION_RE = re.compile(r"^##\s+(.+)$", re.MULTILINE)
 
 LIVE_HINTS = (
     "trading",
@@ -164,14 +166,17 @@ def class_name_from_slug(slug: str) -> str:
 
 def parse_md(path: Path) -> dict[str, Any] | None:
     text = path.read_text(encoding="utf-8", errors="replace")
-    if path.name == "placeholder.txt":
+    if path.suffix != ".md":
         return None
     title = path.stem
-    first = next((line[2:].strip() for line in text.splitlines() if line.startswith("# ")), path.stem)
+    first = next(
+        (line[2:].strip() for line in text.splitlines() if line.startswith("# ")),
+        path.stem,
+    )
     title = first or path.stem
     division, tier, price = "CommandCore", "free", ""
     for line in text.splitlines()[:20]:
-        match = META_RE.search(line.replace("*", "*"))
+        META_RE.search(line.replace("*", "*"))
         # handle bold markers already in source
         meta = re.search(
             r"Division:\*\*\s*([^|]+)\|\s*\*\*Tier:\*\*\s*([^|]+)\|\s*\*\*Price:\*\*\s*(.+)",
@@ -200,7 +205,9 @@ def parse_md(path: Path) -> dict[str, Any] | None:
         if item:
             caps.append(item[:160])
     mission = sections.get("Description", title).splitlines()
-    mission_text = next((m.strip() for m in mission if m.strip() and not m.startswith(">")), title)
+    mission_text = next(
+        (m.strip() for m in mission if m.strip() and not m.startswith(">")), title
+    )
     slug = slugify(path.stem)
     lowered = text.lower()
     autonomy = "plan_only"
@@ -249,7 +256,7 @@ def main() -> int:
         written.append(str(write_generated(spec).relative_to(ROOT)))
     registry = {
         "schema": "dreamco.compiled_md_bots.v1",
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
         "count": len(specs),
         "bots": [
             {
@@ -259,17 +266,26 @@ def main() -> int:
                 "tier": s["tier"],
                 "autonomy_ceiling": s["autonomy"],
                 "capability_count": len(s["capabilities"]),
-                "status": "runtime_ready",
-                "evidence_state": "sandbox_tested",
+                "status": "generated_unverified",
+                "evidence_state": "not_tested",
                 "source": s["source"],
                 "module": f"runtime.compiled_bots.{s['slug'].replace('-', '_')}",
             }
             for s in specs
         ],
     }
-    (OUT_DIR / "registry.json").write_text(json.dumps(registry, indent=2) + "\n", encoding="utf-8")
-    (ROOT / "runtime" / "__init__.py").write_text('"""Generated and shared runtime packages."""\n', encoding="utf-8")
-    summary = {"ok": True, "compiled": len(specs), "modules": written, "registry": "runtime/compiled_bots/registry.json"}
+    (OUT_DIR / "registry.json").write_text(
+        json.dumps(registry, indent=2) + "\n", encoding="utf-8"
+    )
+    (ROOT / "runtime" / "__init__.py").write_text(
+        '"""Generated and shared runtime packages."""\n', encoding="utf-8"
+    )
+    summary = {
+        "ok": True,
+        "compiled": len(specs),
+        "modules": written,
+        "registry": "runtime/compiled_bots/registry.json",
+    }
     print(json.dumps(summary, indent=2))
     if args.check and len(specs) == 0:
         return 1

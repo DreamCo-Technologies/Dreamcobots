@@ -5,8 +5,8 @@
 body{font-family:system-ui,sans-serif;margin:0;background:#0f1115;color:#e8e8ea}
 header{padding:20px 24px;border-bottom:1px solid #2a2d35}h1{margin:0;font-size:22px}
 .sub{color:#9aa0aa;font-size:14px;margin-top:6px}
-nav{display:flex;gap:8px;padding:12px 24px}nav button{background:#1b1e25;color:#e8e8ea;border:1px solid #2a2d35;border-radius:8px;padding:8px 14px;cursor:pointer}
-nav button.on{background:#3b5bdb;border-color:#3b5bdb}
+nav.tabs{display:flex;gap:8px;padding:12px 24px}nav.tabs button{background:#1b1e25;color:#e8e8ea;border:1px solid #2a2d35;border-radius:8px;padding:8px 14px;cursor:pointer}
+nav.tabs button.on{background:#3b5bdb;border-color:#3b5bdb}
 main{padding:0 24px 40px}section{display:none}section.on{display:block}
 .card{background:#171a21;border:1px solid #2a2d35;border-radius:10px;padding:14px;margin:10px 0}
 .src{font-size:12px;color:#9aa0aa}.src code{color:#c9d1ff}
@@ -18,10 +18,12 @@ input,select{background:#1b1e25;color:#e8e8ea;border:1px solid #2a2d35;border-ra
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
 .pill{display:inline-block;font-size:11px;padding:2px 6px;border-radius:5px;background:#232733;margin-right:4px}
 a{color:#8fa6ff}
-</style></head><body>
+</style>  <link rel="stylesheet" href="styles.css" />
+</head><body>
+<div id="nav-placeholder"></div><script src="nav.js"></script>
 <header><h1>Buddy Live Demos</h1>
 <div class="sub">Every panel loads a real file from this repo at page load. Nothing here is a live model call, and no number is invented.</div></header>
-<nav><button data-t="bootcamp" class="on">Bootcamp</button><button data-t="models">Model picker</button><button data-t="packages">Packages</button></nav>
+<nav class="tabs" aria-label="Demo tabs"><button data-t="bootcamp" class="on">Bootcamp</button><button data-t="models">Model picker</button><button data-t="packages">Packages</button></nav>
 <main>
 <section id="bootcamp" class="on"></section>
 <section id="models"></section>
@@ -29,15 +31,15 @@ a{color:#8fa6ff}
 </main>
 <script>
 const SRC={
- bootcamp:'../config/buddy-bootcamp-curriculum-v1.json',
- catalog:'../buddy/openrouter/client_model_catalog.json',
- registry:'../config/buddy/500-model-registry.json',
- packages:'../buddy/store/packages.json'};
+ bootcamp:'data/source-copies/buddy-bootcamp-curriculum-v1.json',
+ catalog:'data/source-copies/client_model_catalog.json',
+ registry:'data/source-copies/500-model-registry.json',
+ packages:'data/source-copies/packages.json'};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const src=p=>`<div class="src">Source: <code>${p.replace('../','')}</code></div>`;
 async function load(p){try{const r=await fetch(p,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return await r.json()}catch(e){return {__err:String(e)}}}
 const stub=(p,e)=>`<div class="stub">Stub: could not load <code>${p.replace('../','')}</code> (${esc(e)}). This panel has no backing data until that file exists.</div>`;
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,section').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.t).classList.add('on')});
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav.tabs button,section').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.t).classList.add('on')});
 
 (async()=>{
  const [bc,cat,reg,pk]=await Promise.all([load(SRC.bootcamp),load(SRC.catalog),load(SRC.registry),load(SRC.packages)]);

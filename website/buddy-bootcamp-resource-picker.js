@@ -210,20 +210,20 @@
     const differentiator = byId('reconstruction-differentiator').value.replace(/\s+/g, ' ').trim();
     const ownerAuthorized = byId('reconstruction-owner-authorized').checked;
     const cleanRoom = byId('reconstruction-clean-room').checked;
-    const reaReviewed = byId('reconstruction-rea-reviewed').checked;
-    const reaSelected = state.selected.includes('project:rea_reverse_engineer_anything');
+    const rulesAgreed = byId('reconstruction-rules-agreed').checked;
+    const toolSelected = state.selected.includes('project:dreamco_reverse_engineer');
     const customizationComplete = choices.length >= 2 && differentiator.length >= 30;
     const blockers = [];
     if (!safeTarget) blockers.push('valid_https_target_required');
     if (!ownerAuthorized) blockers.push('target_owner_authorization_required');
     if (!cleanRoom) blockers.push('clean_room_implementation_required');
-    if (!reaReviewed) blockers.push('review_REA_current_code_license_dependencies_and_security');
-    if (!reaSelected) blockers.push('select_REA_in_the_resource_catalog');
+    if (!rulesAgreed) blockers.push('agree_the_behavior_rules_before_building');
+    if (!toolSelected) blockers.push('select_the_DreamCo_reverse_engineering_tool');
     if (!customizationComplete) blockers.push('choose_two_customizations_and_describe_your_differentiator');
     const plan = {
       schema: 'dreamco.clean_room_reconstruction_plan.v1',
       target_url: safeTarget ? target : null,
-      analysis_tool_id: reaSelected ? 'project:rea_reverse_engineer_anything' : null,
+      analysis_tool_id: toolSelected ? 'project:dreamco_reverse_engineer' : null,
       status: blockers.length ? 'blocked' : 'ready_for_authorized_review',
       blockers,
       customization: { required: true, selected_changes: choices, original_differentiator: differentiator, minimum_distinct_changes: 2, customization_complete: customizationComplete },

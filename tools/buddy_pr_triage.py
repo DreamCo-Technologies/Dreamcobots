@@ -7,8 +7,10 @@ import json
 import os
 import re
 import sys
+import time
 from collections import Counter
 from datetime import UTC, datetime
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 from typing import Any
 from urllib.error import HTTPError, URLError
@@ -35,6 +37,57 @@ class GitHubApiError(RuntimeError):
 
 class GitHubRateLimitError(GitHubApiError):
     """Stop this inspection rather than repeatedly spending exhausted quota."""
+
+    def __init__(self, message: str, evidence: dict[str, Any] | None = None):
+        super().__init__(message)
+        self.evidence = evidence or {}
+
+
+def rate_limit_evidence(headers: Any, now: float) -> tuple[dict[str, Any], bool]:
+    normalized = {
+        str(key).lower(): str(value).strip() for key, value in headers.items()
+    }
+
+    def integer(name: str) -> int | None:
+        value = normalized.get(name, "")
+        return int(value) if value.isdigit() and len(value) <= 12 else None
+
+    remaining = integer("x-ratelimit-remaining")
+    reset = integer("x-ratelimit-reset")
+    retry = integer("retry-after")
+    retry_at = max(int(now) + 1, int(now) + retry) if retry is not None else None
+    if retry_at is None and normalized.get("retry-after"):
+        try:
+            retry_date = parsedate_to_datetime(normalized["retry-after"])
+            if retry_date.tzinfo is not None:
+                retry_at = max(int(now) + 1, int(retry_date.timestamp()) + 1)
+        except (TypeError, ValueError, OverflowError, OSError):
+            pass
+    if reset is not None and (remaining == 0 or retry_at is None):
+        retry_at = max(retry_at or 0, reset + 1, int(now) + 1)
+    known = retry_at is not None
+    retry_at = retry_at if known else int(now) + 60
+    # Avoid overflow from malformed HTTP header values.
+    try:
+        retry_iso = datetime.fromtimestamp(retry_at, UTC).isoformat()
+        reset_iso = (
+            datetime.fromtimestamp(reset, UTC).isoformat()
+            if reset is not None
+            else None
+        )
+    except (ValueError, OverflowError, OSError):
+        retry_at = int(now) + 60
+        retry_iso = datetime.fromtimestamp(retry_at, UTC).isoformat()
+        reset_iso = None
+        known = False
+    retry_schedule_source = "response_headers" if known else "conservative_backoff"
+    return {
+        "remaining": remaining,
+        "reset_at": reset_iso,
+        "retry_at": retry_iso,
+        "retry_delay_seconds": max(1, retry_at - int(now)),
+        "retry_schedule_source": retry_schedule_source,
+    }, known
 
 
 def redact_label(value: Any, limit: int = 180) -> str:
@@ -70,7 +123,8 @@ def api_get(repo: str, path: str, token: str) -> dict[str, Any] | list[Any]:
             )
         ):
             raise GitHubRateLimitError(
-                "GitHub API rate limit exhausted; inspection remains incomplete"
+                "GitHub API rate limit exhausted; inspection remains incomplete",
+                rate_limit_evidence(exc.headers or {}, time.time())[0],
             ) from exc
         raise GitHubApiError(f"GitHub API {exc.code}: {detail}") from exc
     except (URLError, TimeoutError, json.JSONDecodeError) as exc:
@@ -213,6 +267,65 @@ def classify_pull_request(
     return "CHECKS_COMPLETE_REVIEW_REQUIRED"
 
 
+MAX_CHECK_METADATA_PAGES = 5
+CHECK_METADATA_PAGE_SIZE = 100
+
+
+def fetch_complete_check_metadata(
+    repo: str, endpoint: str, token: str, items_key: str
+) -> dict[str, Any]:
+    """Bound exact-head pagination; never promote partial or unstable data."""
+    first = api_get(repo, endpoint, token)
+    if not isinstance(first, dict):
+        raise GitHubApiError("invalid check metadata response")
+    rows, total = first.get(items_key), first.get("total_count")
+    if (
+        not isinstance(rows, list)
+        or type(total) is not int
+        or total < 0
+        or len(rows) != min(total, CHECK_METADATA_PAGE_SIZE)
+        or not all(isinstance(row, dict) for row in rows)
+    ):
+        raise GitHubApiError("incomplete or malformed first check metadata page")
+    if total == len(rows):
+        return first
+    if total > CHECK_METADATA_PAGE_SIZE * MAX_CHECK_METADATA_PAGES:
+        raise GitHubApiError("exact-head check metadata exceeds bounded page budget")
+
+    combined = list(rows)
+    ids = set()
+
+    def collect_ids(items: list[dict[str, Any]]) -> None:
+        for item in items:
+            identity = item.get("id")
+            if type(identity) is not int or identity <= 0 or identity in ids:
+                raise GitHubApiError("duplicate or invalid paginated check metadata ID")
+            ids.add(identity)
+
+    collect_ids(combined)
+    for page in range(2, MAX_CHECK_METADATA_PAGES + 1):
+        data = api_get(repo, f"{endpoint}&page={page}", token)
+        if (
+            not isinstance(data, dict)
+            or type(data.get("total_count")) is not int
+            or data["total_count"] != total
+            or ("state" in first and data.get("state") != first["state"])
+        ):
+            raise GitHubApiError("check metadata changed during exact-head pagination")
+        page_rows = data.get(items_key)
+        if (
+            not isinstance(page_rows, list)
+            or len(page_rows) != min(CHECK_METADATA_PAGE_SIZE, total - len(combined))
+            or not all(isinstance(row, dict) for row in page_rows)
+        ):
+            raise GitHubApiError("incomplete or malformed paginated check metadata")
+        collect_ids(page_rows)
+        combined.extend(page_rows)
+        if len(combined) == total:
+            return {**first, items_key: combined}
+    raise GitHubApiError("exact-head check metadata pagination incomplete")
+
+
 def inspect_pull_request(
     pr: dict[str, Any], repo: str, token: str, main_sha: str, main_branch: str = "main"
 ) -> dict[str, Any]:
@@ -238,8 +351,12 @@ def inspect_pull_request(
         )
         return record
     try:
-        check_data = api_get(repo, f"/commits/{sha}/check-runs?per_page=100", token)
-        status_data = api_get(repo, f"/commits/{sha}/status?per_page=100", token)
+        check_data = fetch_complete_check_metadata(
+            repo, f"/commits/{sha}/check-runs?per_page=100", token, "check_runs"
+        )
+        status_data = fetch_complete_check_metadata(
+            repo, f"/commits/{sha}/status?per_page=100", token, "statuses"
+        )
         compare = api_get(repo, f"/compare/{main_sha}...{sha}", token)
         rows = check_data.get("check_runs", []) if isinstance(check_data, dict) else []
         reported = (
@@ -325,6 +442,20 @@ def render_markdown(report: dict[str, Any]) -> str:
         "| PR | Status | Base | Behind main | Failed | Pending | Skipped/neutral |",
         "|---:|---|---|---:|---:|---:|---:|",
     ]
+    terminal = report.get("terminal_event_association")
+    if terminal:
+        lines.extend(
+            [
+                "",
+                (
+                    f"Verified merged PR #{terminal['number']} at {terminal['merged_head_sha']}; "
+                    f"failed source head {terminal['head_sha']}; "
+                    f"source run {terminal['source_run_id']} upstream failure remains a failure "
+                    "for incident triage. No open PR checks were inspected."
+                ),
+                "",
+            ]
+        )
     for row in report["pull_requests"]:
         checks = row.get("check_summary", {})
         comparison = row.get("comparison") or {}
@@ -369,8 +500,110 @@ def write_report(report: dict[str, Any], output_dir: Path) -> tuple[Path, Path]:
     return paths
 
 
+def same_repository(value: Any, repo: str) -> bool:
+    return (
+        isinstance(value, dict)
+        and isinstance(value.get("full_name"), str)
+        and value["full_name"].casefold() == repo.casefold()
+    )
+
+
+def recover_merged_event_association(
+    run: dict[str, Any], repo: str, token: str, main_branch: str
+) -> dict[str, Any]:
+    """Prove a late failed PR workflow has no open work, not that it passed."""
+    head_sha, branch, run_id = (
+        run.get("head_sha"),
+        run.get("head_branch"),
+        run.get("id"),
+    )
+    if not (
+        run.get("event") == "pull_request"
+        and run.get("status") == "completed"
+        and run.get("conclusion") == "failure"
+        and type(run_id) is int
+        and run_id > 0
+        and isinstance(head_sha, str)
+        and re.fullmatch(r"[a-f0-9]{40}", head_sha)
+        and isinstance(branch, str)
+        and branch
+        and same_repository(run.get("repository"), repo)
+        and same_repository(run.get("head_repository"), repo)
+    ):
+        raise GitHubApiError("workflow failure has no confirmed PR association")
+
+    # GitHub may empty workflow_run.pull_requests after the associated PR merges.
+    # A single bounded commit lookup is allowed; never scan all open PRs or guess.
+    rows = api_get(repo, f"/commits/{head_sha}/pulls?per_page=100", token)
+
+    def exact_association(row: Any) -> bool:
+        if not isinstance(row, dict):
+            return False
+        head, base = row.get("head"), row.get("base")
+        return (
+            type(row.get("number")) is int
+            and row["number"] > 0
+            and isinstance(head, dict)
+            and isinstance(base, dict)
+            and isinstance(head.get("sha"), str)
+            and re.fullmatch(r"[a-f0-9]{40}", head["sha"])
+            and head.get("ref") == branch
+            and base.get("ref") == main_branch
+            and same_repository(head.get("repo"), repo)
+            and same_repository(base.get("repo"), repo)
+        )
+
+    if not isinstance(rows, list) or len(rows) != 1 or not exact_association(rows[0]):
+        raise GitHubApiError("workflow failure has no unique exact PR association")
+    number = rows[0]["number"]
+    merged_head_sha = rows[0]["head"]["sha"]
+    pr = api_get(repo, f"/pulls/{number}", token)
+    if not (
+        exact_association(pr)
+        and pr["number"] == number
+        and pr["head"]["sha"] == merged_head_sha
+        and pr.get("state") == "closed"
+        and pr.get("merged") is True
+        and isinstance(pr.get("merged_at"), str)
+        and pr["merged_at"]
+        and isinstance(pr.get("merge_commit_sha"), str)
+        and re.fullmatch(r"[a-f0-9]{40}", pr["merge_commit_sha"])
+    ):
+        raise GitHubApiError("workflow failure has no verified merged exact-head PR")
+    if head_sha != merged_head_sha:
+        # Historical failure can refer to an earlier PR head. It must be
+        # independently proven an ancestor of the exact merged PR head.
+        comparison = api_get(repo, f"/compare/{head_sha}...{merged_head_sha}", token)
+        if not (
+            isinstance(comparison, dict)
+            and comparison.get("status") == "ahead"
+            and type(comparison.get("behind_by")) is int
+            and comparison["behind_by"] == 0
+            and type(comparison.get("ahead_by")) is int
+            and comparison["ahead_by"] > 0
+            and isinstance(comparison.get("base_commit"), dict)
+            and comparison["base_commit"].get("sha") == head_sha
+            and isinstance(comparison.get("merge_base_commit"), dict)
+            and comparison["merge_base_commit"].get("sha") == head_sha
+        ):
+            raise GitHubApiError("historical workflow head ancestry is not confirmed")
+    return {
+        "number": number,
+        "head_sha": head_sha,
+        "merged_head_sha": merged_head_sha,
+        "merge_commit_sha": pr["merge_commit_sha"],
+        "source_run_id": run_id,
+        "upstream_conclusion": "failure",
+    }
+
+
 def event_targets(
-    event_name: str, event_path: str | None, main_branch: str
+    event_name: str,
+    event_path: str | None,
+    main_branch: str,
+    *,
+    repo: str | None = None,
+    token: str | None = None,
 ) -> tuple[str, list[dict[str, Any]] | None]:
     """Select only event-associated PRs; unknown association never scans all open PRs."""
     if event_name in {"schedule", "workflow_dispatch"}:
@@ -395,6 +628,10 @@ def event_targets(
         ):
             # Mainline failure belongs to the incident workflow, not a PR.
             return "main_non_pr_workflow_no_association", []
+        if rows == [] and repo and token and run.get("event") == "pull_request":
+            return "merged_event_pr_no_open_work", [
+                recover_merged_event_association(run, repo, token, main_branch)
+            ]
         if not isinstance(rows, list) or not rows:
             raise GitHubApiError("workflow failure has no confirmed PR association")
     targets: dict[int, dict[str, Any]] = {}
@@ -455,19 +692,28 @@ def main() -> int:
     scope = "unverified_event_scope"
     blocker = None
     active_check_started = False
+    terminal_event_association = None
     try:
         scope, event_rows = event_targets(
             os.environ.get("GITHUB_EVENT_NAME", "workflow_dispatch"),
             os.environ.get("GITHUB_EVENT_PATH"),
             args.main_branch,
+            repo=repo,
+            token=token,
         )
+        if scope == "merged_event_pr_no_open_work":
+            terminal_event_association = event_rows[0]
+            event_rows = []
         if event_rows is not None:
             selected = event_rows
             if len(selected) > args.limit:
                 raise GitHubApiError(
                     "event PR associations exceed the configured inspection limit"
                 )
-        if scope != "main_non_pr_workflow_no_association":
+        if scope not in {
+            "main_non_pr_workflow_no_association",
+            "merged_event_pr_no_open_work",
+        }:
             main_data = api_get(
                 repo, f"/branches/{quote(args.main_branch, safe='')}", token
             )
@@ -533,7 +779,10 @@ def main() -> int:
         main_sha=main_sha,
         main_branch=args.main_branch,
     )
-    not_applicable = scope == "main_non_pr_workflow_no_association"
+    not_applicable = scope in {
+        "main_non_pr_workflow_no_association",
+        "merged_event_pr_no_open_work",
+    }
     scope_complete = (
         blocker is None
         and not not_applicable
@@ -542,6 +791,7 @@ def main() -> int:
     )
     report.update(
         selection_scope=scope,
+        terminal_event_association=terminal_event_association,
         coverage_status=(
             "NOT_APPLICABLE"
             if not_applicable

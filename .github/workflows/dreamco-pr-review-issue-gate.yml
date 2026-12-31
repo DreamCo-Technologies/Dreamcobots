@@ -40,9 +40,14 @@ jobs:
       - name: Fetch PR patch without checking out PR code
         env:
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPOSITORY: ${{ github.repository }}
+          EXPECTED_BASE_SHA: ${{ github.event.pull_request.base.sha }}
         shell: bash
         run: |
           set -euo pipefail
+          [[ "$REPOSITORY" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]
+          [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]]
+          [[ "$EXPECTED_BASE_SHA" =~ ^[a-f0-9]{40}$ ]]
           mkdir -p artifacts/pr-audit
           # The API refuses diffs over 20,000 lines, so compare the merge commit with its base locally.
           # The PR's files are read as data and never checked out.
@@ -65,6 +70,7 @@ jobs:
           exit 0
 
       - name: Update PR audit comment and deduplicated remediation issue
+        id: report_sync
         if: github.event.pull_request.head.repo.full_name == github.repository
         env:
           GH_TOKEN: ${{ github.token }}
@@ -74,14 +80,13 @@ jobs:
         run: |
           set -euo pipefail
           python - <<'PY'
-          import json, os, subprocess
+          import json, os
           from pathlib import Path
+          from scripts.github_api_retry import gh
           report = json.loads(Path("artifacts/pr-audit/report.json").read_text())
           body = "<!-- dreamco-pr-audit -->\n" + Path("artifacts/pr-audit/comment.md").read_text()
           repo = os.environ["REPOSITORY"]
           pr = os.environ["PR_NUMBER"]
-          def gh(args):
-              return subprocess.run(["gh", *args], text=True, check=True, capture_output=True).stdout
           comment_pages = json.loads(gh(["api", f"repos/{repo}/issues/{pr}/comments", "--paginate", "--slurp"]))
           comments = [item for page in comment_pages for item in page]
           existing = next((x for x in reversed(comments) if "<!-- dreamco-pr-audit -->" in x.get("body", "")), None)
@@ -114,6 +119,17 @@ jobs:
                       "api", "--method", "PATCH", f"repos/{repo}/issues/{ticket['number']}",
                       "-f", f"body={current_body}{verification_note}",
                   ])
+          PY
+
+      - name: Summarize PR audit result
+        if: always() && steps.audit.outcome == 'success'
+        env:
+          REPORT_SYNC_OUTCOME: ${{ steps.report_sync.outcome }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          report = json.loads(Path("artifacts/pr-audit/report.json").read_text())
           summary = [
               "## DreamCo PR Trust and MR Issue Gate",
               f"- Review status: **{report['review_status']}**",
@@ -122,6 +138,11 @@ jobs:
               f"- MR issues: **{len(report['mr_issues_queue'])}**",
               f"- Report SHA-256: {report['review_sha256']}",
           ]
+          if os.environ.get("REPORT_SYNC_OUTCOME") == "failure":
+              summary.extend([
+                  "",
+                  "Warning: PR comment/issue synchronization failed. The audit result above remains authoritative, but the visible PR comment or remediation issue may be stale.",
+              ])
           Path(os.environ["GITHUB_STEP_SUMMARY"]).write_text("\n".join(summary) + "\n")
           PY
 
@@ -133,7 +154,7 @@ jobs:
 
       - name: Upload audit evidence
         if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dreamco-pr-audit-${{ github.run_id }}
           path: artifacts/pr-audit/

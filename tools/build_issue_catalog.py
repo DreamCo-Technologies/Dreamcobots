@@ -714,7 +714,7 @@ def render_markdown(catalog: dict[str, Any]) -> str:
         "",
         "This index links only to canonical public GitHub issue records. Search-engine crawling and indexing are not guaranteed.",
         "",
-        "Machine-readable catalog v3 stores related-title membership once in related_issue_groups; each issue points to its related_group_key and retains the count.",
+        "Machine-readable catalog v3 (the local reports/issue-catalog.json file) is ignored by Git and retained for seven days as the dreamco-public-issue-catalog artifact of successful [catalog workflow runs](https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/issue-catalog.yml). It stores related-title membership once in related_issue_groups; each issue points to its related_group_key and retains the count.",
         "",
         "Related-title groups are triage candidates only, not proof of a shared root cause or duplicate defect. Root-cause verification remains false until exact workflow, failed step, commit, logs, and source are reviewed.",
         "",

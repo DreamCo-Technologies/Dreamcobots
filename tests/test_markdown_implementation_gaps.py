@@ -86,6 +86,67 @@ class MarkdownImplementationGapTests(unittest.TestCase):
             )
             self.assertFalse(row["execution_verified"])
 
+    def test_parent_relative_links_resolve_from_document_directory(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "docs/nested").mkdir(parents=True)
+            (root / "server").mkdir()
+            (root / "tests").mkdir()
+            (root / "server/app.ts").write_text("export const app = true")
+            (root / "tests/app.test.ts").write_text("test('app', () => {})")
+            row = analyze_document(
+                "docs/nested/plan.md",
+                "Build [app](../../server/app.ts) and test [app](../../tests/app.test.ts).",
+                POLICY,
+                root,
+            )
+            self.assertEqual(row["implementation_paths"], ["server/app.ts"])
+            self.assertEqual(row["test_paths"], ["tests/app.test.ts"])
+            self.assertEqual(row["missing_paths"], [])
+            self.assertFalse(row["execution_verified"])
+
+    def test_parent_relative_links_remain_missing_when_target_does_not_exist(self):
+        with tempfile.TemporaryDirectory() as temp:
+            row = analyze_document(
+                "docs/plan.md",
+                "See [missing](../server/missing.ts).",
+                POLICY,
+                Path(temp),
+            )
+            self.assertEqual(row["missing_paths"], ["server/missing.ts"])
+            self.assertEqual(row["gap_status"], "broken_path_references")
+
+    def test_parent_relative_reference_cannot_escape_repository(self):
+        with tempfile.TemporaryDirectory() as temp:
+            parent = Path(temp)
+            root = parent / "repo"
+            root.mkdir()
+            (parent / "outside.py").write_text("private = True")
+            row = analyze_document(
+                "docs/plan.md", "See [outside](../../outside.py).", POLICY, root
+            )
+            self.assertEqual(row["referenced_paths"], [])
+            self.assertEqual(row["missing_paths"], ["../../outside.py"])
+            self.assertEqual(row["gap_status"], "broken_path_references")
+            root_row = analyze_document(
+                "README.md", "See [outside](../outside.py).", POLICY, root
+            )
+            self.assertEqual(root_row["referenced_paths"], [])
+            self.assertEqual(root_row["missing_paths"], ["../outside.py"])
+
+    def test_repository_symlink_cannot_claim_external_evidence(self):
+        with tempfile.TemporaryDirectory() as temp:
+            parent = Path(temp)
+            root = parent / "repo"
+            (root / "server").mkdir(parents=True)
+            (parent / "outside.py").write_text("private = True")
+            (root / "server/outside.py").symlink_to(parent / "outside.py")
+            row = analyze_document(
+                "docs/plan.md", "See [outside](../server/outside.py).", POLICY, root
+            )
+            self.assertEqual(row["referenced_paths"], [])
+            self.assertEqual(row["missing_paths"], ["../server/outside.py"])
+
     def test_flags_inventory_counts_for_review(self):
         row = analyze_document(
             "README.md", "We have 1,051 bots across 45 divisions.", POLICY, ROOT

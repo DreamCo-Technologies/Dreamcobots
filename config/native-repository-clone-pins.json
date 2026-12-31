@@ -1,0 +1,785 @@
+{
+  "schema": "dreamco.native_repository_clone_pins.v1",
+  "source_scope": "authorized local clone only; no public source redistribution",
+  "repositories": [
+    {
+      "language": "c",
+      "repository": "DreamCo-Technologies/dreamco-c-embedded",
+      "url": "https://github.com/DreamCo-Technologies/dreamco-c-embedded.git",
+      "commit": "c4aa3b699cb4ce404ec3b9ea72d996c07a2543b4",
+      "tree": "cdfbb735181e941cc747b29bd8ecbb7a617de673",
+      "path": ".buddy-local/native-repositories/c",
+      "license_status": "NO_TRACKED_LICENSE_REDISTRIBUTION_UNVERIFIED",
+      "files": [
+        {
+          "path": ".dreamco/capability.json",
+          "mode": "100644",
+          "git_blob": "ce7364fef62d65a9e21213b24b87246344b48d7c",
+          "size": 2166,
+          "sha256": "adfa82bcc6b505ea317fd821b62abd160263e59bbdb89fcd26e67a6076d74709"
+        },
+        {
+          "path": ".github/workflows/buddy-repository-intake.yml",
+          "mode": "100644",
+          "git_blob": "e7d42f7e0e54bc5b9dde05642a42779b85088d80",
+          "size": 6095,
+          "sha256": "008f15529b4593cbdc70781a4366760df9f80882fb418512b63a0963e497adb3"
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "mode": "100644",
+          "git_blob": "068920d3d91bdeeed9e89f20c74fc01f513e8084",
+          "size": 978,
+          "sha256": "902aa2a869b11d7367e7c5d926ca5358dcd9cc2ddb2d2a193cec4a786b1eee41"
+        },
+        {
+          "path": ".gitignore",
+          "mode": "100644",
+          "git_blob": "b27351a099dca659e5fe42e9da576713dc34bb85",
+          "size": 174,
+          "sha256": "d04ba041eb31b6bfe2c5a99ecea4d7626b98f06c85b5d89730847f00be7c4b5e"
+        },
+        {
+          "path": "AGENTS.md",
+          "mode": "100644",
+          "git_blob": "c202ac405077fcd4f24b45285cc126d0b4ee9c09",
+          "size": 1516,
+          "sha256": "2ebb6c0a45d47c8419951e5f5c7f444c88d8023365e269b2a6e2256e2db1d792"
+        },
+        {
+          "path": "CMakeLists.txt",
+          "mode": "100644",
+          "git_blob": "59825900ce7de3f83f4a27d3cf766d86c02f66fd",
+          "size": 1804,
+          "sha256": "5f4666bb0d8f4b6dd441a17cff3d865022594d8fbee8c3bbd916f0f40b9d8a72"
+        },
+        {
+          "path": "Makefile",
+          "mode": "100644",
+          "git_blob": "21b138e5c1ece01c671e1d69012508beb21f3ffc",
+          "size": 1964,
+          "sha256": "bac03933f471b952ea8338927e253af0cb9e67a3d5f2efeee58d39040e99d6d6"
+        },
+        {
+          "path": "OPERATIONS.md",
+          "mode": "100644",
+          "git_blob": "78829e34a9ecce3f0592b1b30bc192b73c3e306a",
+          "size": 1574,
+          "sha256": "1669a7dfbd6110647caa1dc77c9c79098b65cf31c0205d6bccec1fb450cf8384"
+        },
+        {
+          "path": "README.md",
+          "mode": "100644",
+          "git_blob": "0425819ddda104ee3768cbf97b96feceb36e8bdf",
+          "size": 2177,
+          "sha256": "f198c1136a21dd3fe908ec1f78a1ab888cebb99a32d698a9805ef11a6bf9385b"
+        },
+        {
+          "path": "arena/submissions/README.md",
+          "mode": "100644",
+          "git_blob": "741e13d32e20924b9bc380aa42f77f4a84540a7a",
+          "size": 396,
+          "sha256": "d52a7fd967e447a6e6dd8d816c5f7c1babf8356f6c84d48345abd9855822ccb2"
+        },
+        {
+          "path": "arena/submissions/re-bin-001/main.c",
+          "mode": "100644",
+          "git_blob": "6c22bd222c2be9a08063b2924efb5d9830493180",
+          "size": 1092,
+          "sha256": "179ea2e7c712296b40f8d9667479b26d142552211b08e322eb2fc169c6cda299"
+        },
+        {
+          "path": "arena/submissions/re-bin-001/submission.json",
+          "mode": "100644",
+          "git_blob": "329ba6b3a53539fec32f1f98602cdfcdd9e89c61",
+          "size": 654,
+          "sha256": "ff191615bc418d21da6e719f7cef143390e593a1d20720a919d9ed5558144c1e"
+        },
+        {
+          "path": "arena/submissions/vc-index-001/main.c",
+          "mode": "100644",
+          "git_blob": "9d0bba9529e95b5cc2b126c5b581d6d679238bc2",
+          "size": 2234,
+          "sha256": "e78007a8981769625e46ca37553b08d74e05f3fa955199fe95bb2c844c884f4d"
+        },
+        {
+          "path": "arena/submissions/vc-index-001/submission.json",
+          "mode": "100644",
+          "git_blob": "ffcc94436696e5da11f78dd410b59c034ec9c5ec",
+          "size": 875,
+          "sha256": "18466dc9efeeecf22333a1e4d67f217b8b1a82776aacec5571a91dc6b2e113de"
+        },
+        {
+          "path": "arena/submissions/vc-log-001/expected.json",
+          "mode": "100644",
+          "git_blob": "cbbacf860ef3590fa601d82d21bd1c895574faf0",
+          "size": 1727,
+          "sha256": "89e7faf38a6180515b241c16f8834baeb1da4e912f0d8e5aab9174a9823238e8"
+        },
+        {
+          "path": "arena/submissions/vc-log-001/fixture.jsonl",
+          "mode": "100644",
+          "git_blob": "2d66ae2cc150873a1be269cc46ddce5c646f62b8",
+          "size": 1587,
+          "sha256": "a5266d0b5454b19aa1efe8bd29b492c784650e28bbb1856ca6a81535a7e4f58e"
+        },
+        {
+          "path": "arena/submissions/vc-log-001/main.c",
+          "mode": "100644",
+          "git_blob": "8a55d3f7cd2f404e231ffa6a47f70b414f463a3a",
+          "size": 15284,
+          "sha256": "e191006ea72eb802b1a5ed9c89b950bfe9e323ef283ad7fec330f6cbe7213305"
+        },
+        {
+          "path": "arena/submissions/vc-log-001/submission.json",
+          "mode": "100644",
+          "git_blob": "83650b1e9c21068b7511ea5a7d1cd17076f9b3a0",
+          "size": 2713,
+          "sha256": "43a7215b8f257cf2e9cc957f42f3ff0e031c42412e9f22055388cd0046d10cad"
+        },
+        {
+          "path": "contracts/buddy-integration.json",
+          "mode": "100644",
+          "git_blob": "d182ca070f4a0d84d3d48dbc7c67366dd19692c9",
+          "size": 1393,
+          "sha256": "d7d83ead93b5928a3cae786cdb5bcbe78f37f7a92ef91b515e596aacac704ec9"
+        },
+        {
+          "path": "dreamco-repo.json",
+          "mode": "100644",
+          "git_blob": "0e605db8653196ae0bb954ee170a3ffdab1311c0",
+          "size": 1880,
+          "sha256": "beb8d786e0a5275256b61bc09592dcb158598d08eba083028d3c68ab7c527a5d"
+        },
+        {
+          "path": "include/dreamco/safety.h",
+          "mode": "100644",
+          "git_blob": "040c45e37f723bda3957510f082b39feac888911",
+          "size": 686,
+          "sha256": "aec5864c19249201dce4e5a165e1e2ddee63c465d56cafc0671f100c819e8d4f"
+        },
+        {
+          "path": "include/dreamco/training_strategy.h",
+          "mode": "100644",
+          "git_blob": "f498a6d9926269530bc67b1196ddd2b97115326e",
+          "size": 2839,
+          "sha256": "a74b3314b40692c74ee78e5225a189743e8de6ace91409fe5465ed98346c6fd3"
+        },
+        {
+          "path": "include/ring_buffer.h",
+          "mode": "100644",
+          "git_blob": "ebc1191f85bcfb616ea1a00938c95062d2daa71e",
+          "size": 673,
+          "sha256": "b28aae74d6d797179c5ff73cda89515dffd54c31587a06459abed3d1222a3e17"
+        },
+        {
+          "path": "src/ngram_markov.c",
+          "mode": "100644",
+          "git_blob": "5d68f771d4a6bf4c4e5ba125a2950e25f9a6749a",
+          "size": 22842,
+          "sha256": "eff35be5879b63de60d682108a88bfbaa11b39671c9339b61b6d8d5f37c3162f"
+        },
+        {
+          "path": "src/ring_buffer.c",
+          "mode": "100644",
+          "git_blob": "a1868aea08766f46ae3d3a65e59968f2956470df",
+          "size": 1594,
+          "sha256": "b48284745cedda19dd69ad76eb086746d1f5f15d9e0123ff9d2b97005402d274"
+        },
+        {
+          "path": "src/safety.c",
+          "mode": "100644",
+          "git_blob": "027b1f96b5f2886a3d4d7925057a1b07df51e5c1",
+          "size": 1482,
+          "sha256": "e3253ea870c9e6fcb89d1cbe3f345b56e5e37c998de3f7d6b28bc7468ceeb2e4"
+        },
+        {
+          "path": "tests/test_ring_buffer.c",
+          "mode": "100644",
+          "git_blob": "d85370bae333cc69c88c94e37b090556db5e12f7",
+          "size": 1318,
+          "sha256": "aa51182dbc12e10061d9945816f4f3f0b4ddef27855eb78a4e271d1141cfb889"
+        },
+        {
+          "path": "tests/test_safety.c",
+          "mode": "100644",
+          "git_blob": "d01bd048788bd6ca4aa59423217681fad3c732b0",
+          "size": 2575,
+          "sha256": "e2846df38a9ae88577196b19039cb3e766e5b4a16c23530c2921825ba59bb3ab"
+        },
+        {
+          "path": "tests/test_training_strategy.c",
+          "mode": "100644",
+          "git_blob": "abcafdc4c31fe2d551ea902b9acedb71f916ebc2",
+          "size": 4142,
+          "sha256": "09ec51b661753d4c62c682ac258f6cd24f9cad9b9eb15354d89b7e848b6819cc"
+        },
+        {
+          "path": "tests/test_vc_log_submission.py",
+          "mode": "100644",
+          "git_blob": "dfedc50282633a5569cbf016cf5b28d501a68ecd",
+          "size": 2452,
+          "sha256": "12c232bbabd79092024cefc9cda518aa5106c839412956e8f65470507ce0c26c"
+        }
+      ]
+    },
+    {
+      "language": "cpp",
+      "repository": "DreamCo-Technologies/dreamco-cpp-inference",
+      "url": "https://github.com/DreamCo-Technologies/dreamco-cpp-inference.git",
+      "commit": "3f136ef8a394f3b383290fffb191b02464733b99",
+      "tree": "e51f229e9776198bb854ecc79849fc922a1b686e",
+      "path": ".buddy-local/native-repositories/cpp",
+      "license_status": "NO_TRACKED_LICENSE_REDISTRIBUTION_UNVERIFIED",
+      "files": [
+        {
+          "path": ".dreamco/capability.json",
+          "mode": "100644",
+          "git_blob": "cdd28a7c84f98bebb36a39276ab20dbf65a4e78f",
+          "size": 2406,
+          "sha256": "105dd38f78ac29c046ba117d6c348f1beb07d06d7db23267822973f0f3f937a6"
+        },
+        {
+          "path": ".github/workflows/buddy-repository-intake.yml",
+          "mode": "100644",
+          "git_blob": "e7d42f7e0e54bc5b9dde05642a42779b85088d80",
+          "size": 6095,
+          "sha256": "008f15529b4593cbdc70781a4366760df9f80882fb418512b63a0963e497adb3"
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "mode": "100644",
+          "git_blob": "059a093d5b03cf7a553ad7655b1239ece24532bc",
+          "size": 527,
+          "sha256": "568a9f73ccb1e2b39408e8f9793d9684c6bb19ce9b002f282d1b54304b076b67"
+        },
+        {
+          "path": ".gitignore",
+          "mode": "100644",
+          "git_blob": "b27351a099dca659e5fe42e9da576713dc34bb85",
+          "size": 174,
+          "sha256": "d04ba041eb31b6bfe2c5a99ecea4d7626b98f06c85b5d89730847f00be7c4b5e"
+        },
+        {
+          "path": "CMakeLists.txt",
+          "mode": "100644",
+          "git_blob": "e2e4f273f7aa1d60d4858b1cb7acbb82f6dcdb95",
+          "size": 928,
+          "sha256": "6095614c034f89d9d07cb128f0c500696424815f8f8ed8c457f4ff6895c613b9"
+        },
+        {
+          "path": "OPERATIONS.md",
+          "mode": "100644",
+          "git_blob": "71049f815f099f3510f399458935745711ce91ae",
+          "size": 1574,
+          "sha256": "fdda9e0e6009e7e8680cf1c623eb564177e2d0d78358087effe87bb9355621ec"
+        },
+        {
+          "path": "README.md",
+          "mode": "100644",
+          "git_blob": "4441f236226c9ba862d080cba34d25fbc81d77d1",
+          "size": 1343,
+          "sha256": "0475298c9d04035bb9a172c1b09a8c0de2d62cb9a1b4df90c80bdda06e0bb31a"
+        },
+        {
+          "path": "contracts/buddy-integration.json",
+          "mode": "100644",
+          "git_blob": "54b58679e7a5b3b1dfd33919a7af2b648b631073",
+          "size": 1376,
+          "sha256": "2ec7800ccead068ef4cd07c39ecec10ee061e9ff5b081fbcacdc45f8498ebfde"
+        },
+        {
+          "path": "dreamco-repo.json",
+          "mode": "100644",
+          "git_blob": "fbfe65a31aff84eb25cb62eb81efaed2f9c1e455",
+          "size": 1574,
+          "sha256": "1d61353db9d596a1b26ce27f232c981f6c9ddcf26a69b4b6f7b546625d4543d0"
+        },
+        {
+          "path": "include/dreamco/inference.hpp",
+          "mode": "100644",
+          "git_blob": "20962c38ae7e548df71d8a778e6197f358e05318",
+          "size": 506,
+          "sha256": "b1351cc9b08c39121378b2f19bd6d5c0fa71f9efef80aac0c24198c0d2b813eb"
+        },
+        {
+          "path": "include/dreamco/inference/manifest.hpp",
+          "mode": "100644",
+          "git_blob": "b9fcb8b18cd0b951ca408b91f0d4e882b8597f08",
+          "size": 621,
+          "sha256": "797d8708ab942f20b1b6f088ae5426b01a1ab4855a52ed3e8826229829d66ccb"
+        },
+        {
+          "path": "src/inference.cpp",
+          "mode": "100644",
+          "git_blob": "271a23e06884379085a8224a655b390877a06e6b",
+          "size": 3313,
+          "sha256": "8d6d8199dc9a0afa6c6b855ca897705c0ee418ecb99c1c697550ca537e978949"
+        },
+        {
+          "path": "src/manifest.cpp",
+          "mode": "100644",
+          "git_blob": "aef22372512bbb0249920fcfbacf94758847b745",
+          "size": 1495,
+          "sha256": "9d1cd36cf8c6175729740ad00e61495aa853530d37d9049cb589bf58e1c9d69b"
+        },
+        {
+          "path": "tests/test_inference.cpp",
+          "mode": "100644",
+          "git_blob": "51ad48990c9f4908dd2edc67f1ef3bef5fe8e159",
+          "size": 1926,
+          "sha256": "d035c33a0b0797683e7305a9acc689f65bd5979699f479e052017c2e1726d992"
+        },
+        {
+          "path": "tests/test_manifest.cpp",
+          "mode": "100644",
+          "git_blob": "b86bea208b726bcf3f851bbe523f54fdb6ee376a",
+          "size": 1212,
+          "sha256": "03977bd553112c37991ab3951f178ed4f35f8f754414370d099d0f1b5ffe4ff0"
+        }
+      ]
+    },
+    {
+      "language": "rust",
+      "repository": "DreamCo-Technologies/dreamco-rust-runtime",
+      "url": "https://github.com/DreamCo-Technologies/dreamco-rust-runtime.git",
+      "commit": "30334e0a2990b1460c90c5e02f3ea7b4d05e2ad8",
+      "tree": "cce51db21e5b0a775cd2a14133f8f0c2e9934978",
+      "path": ".buddy-local/native-repositories/rust",
+      "license_status": "NO_TRACKED_LICENSE_REDISTRIBUTION_UNVERIFIED",
+      "files": [
+        {
+          "path": ".dreamco/capability.json",
+          "mode": "100644",
+          "git_blob": "6f60b62aa3e936f3eaf5661003b01f2a89db8c51",
+          "size": 3032,
+          "sha256": "51f669f548bd21714ef97ac3bfe2a9c0710b242e1224db52ecb6bc8d50cce2e8"
+        },
+        {
+          "path": ".github/workflows/buddy-repository-intake.yml",
+          "mode": "100644",
+          "git_blob": "e1ad72beb4c318efd283498d6b35038426be3271",
+          "size": 4272,
+          "sha256": "4211f02f61e252d3faa925673b62ba3d2bced0d5f1a84956572c162cb5a6b5af"
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "mode": "100644",
+          "git_blob": "9adae0f922da0d394a6954e9f2ccfd1e281fbca9",
+          "size": 923,
+          "sha256": "9f37478be42822f31aa87579cc1d1bbc1cf1a6c1d7ba8afa7115e47f18de044d"
+        },
+        {
+          "path": ".gitignore",
+          "mode": "100644",
+          "git_blob": "b27351a099dca659e5fe42e9da576713dc34bb85",
+          "size": 174,
+          "sha256": "d04ba041eb31b6bfe2c5a99ecea4d7626b98f06c85b5d89730847f00be7c4b5e"
+        },
+        {
+          "path": "AGENTS.md",
+          "mode": "100644",
+          "git_blob": "d998be6b49b14ef437fc36a4219a8055c6663e90",
+          "size": 1438,
+          "sha256": "c567cd0f6858901e87b0622b6fe5b7151a200634e644179576430480a041d5ab"
+        },
+        {
+          "path": "Cargo.toml",
+          "mode": "100644",
+          "git_blob": "5f6624b7ecce1cedb11cc714a654bac5e0bb77fc",
+          "size": 264,
+          "sha256": "cc6dcdab13bc92270a273b4e6080fa749b25781ba6719fb99364294e68ec2c57"
+        },
+        {
+          "path": "Makefile",
+          "mode": "100644",
+          "git_blob": "727e0472ae6db49d2c6e41e471d340aa5b2684b8",
+          "size": 910,
+          "sha256": "059dbdfe957fbcfd9097a5dba68ba2e700a670b516ac396271291c14f30eb9c3"
+        },
+        {
+          "path": "OPERATIONS.md",
+          "mode": "100644",
+          "git_blob": "4cefdb0bc455c4003d05e902c76c412a3be3f33c",
+          "size": 1385,
+          "sha256": "682f66003f70c695906250765d14e994403b3e34fff0db8b5769b5f67141a19b"
+        },
+        {
+          "path": "README.md",
+          "mode": "100644",
+          "git_blob": "a328cbef367eb5348e1beb58df07572bae7e7306",
+          "size": 2501,
+          "sha256": "a6822a22a3ceb75a84fb83ce0142bddbbbe81368dd37efd251492f8e357634cc"
+        },
+        {
+          "path": "arena/submissions/README.md",
+          "mode": "100644",
+          "git_blob": "741e13d32e20924b9bc380aa42f77f4a84540a7a",
+          "size": 396,
+          "sha256": "d52a7fd967e447a6e6dd8d816c5f7c1babf8356f6c84d48345abd9855822ccb2"
+        },
+        {
+          "path": "arena/submissions/re-bin-001/main.rs",
+          "mode": "100644",
+          "git_blob": "9dee1180df16b042e9369aa9524a8ad4e75abcd5",
+          "size": 1127,
+          "sha256": "b12e1c690cd126ddf63fab5352223e6a7d35e5be0ec729e1cf301e257aa210c8"
+        },
+        {
+          "path": "arena/submissions/re-bin-001/submission.json",
+          "mode": "100644",
+          "git_blob": "bd55331d02cf026791edce4b0de2c2f9b67c2d1f",
+          "size": 630,
+          "sha256": "ed6b7760ab28b98e5e01e16ecc9a11a3b0515941616bfe5f5701dd5b10fc38fa"
+        },
+        {
+          "path": "arena/submissions/vc-index-001/main.rs",
+          "mode": "100644",
+          "git_blob": "1474e0be9c11bac0a92aaaa39385b73cf12e8222",
+          "size": 1958,
+          "sha256": "d9593772dfb56c69528204d5a42d19e23547a6beb430c7afa98a06e10f58755d"
+        },
+        {
+          "path": "arena/submissions/vc-index-001/submission.json",
+          "mode": "100644",
+          "git_blob": "d109ca277c124f8533bf4584608ac3387937dece",
+          "size": 847,
+          "sha256": "bb3922bc146c852203e3d742f83fbac2043ea536043c1fb7d2ef00607427176b"
+        },
+        {
+          "path": "arena/submissions/vc-log-001/expected.json",
+          "mode": "100644",
+          "git_blob": "cbbacf860ef3590fa601d82d21bd1c895574faf0",
+          "size": 1727,
+          "sha256": "89e7faf38a6180515b241c16f8834baeb1da4e912f0d8e5aab9174a9823238e8"
+        },
+        {
+          "path": "arena/submissions/vc-log-001/fixture.jsonl",
+          "mode": "100644",
+          "git_blob": "2d66ae2cc150873a1be269cc46ddce5c646f62b8",
+          "size": 1587,
+          "sha256": "a5266d0b5454b19aa1efe8bd29b492c784650e28bbb1856ca6a81535a7e4f58e"
+        },
+        {
+          "path": "arena/submissions/vc-log-001/main.rs",
+          "mode": "100644",
+          "git_blob": "1b95168edbf2cb3668c4b16d2c0e5408e7c4143e",
+          "size": 17002,
+          "sha256": "71db0e5461d696b5594a84e6be6a1f3a47430087437a61df20c8727b72de4d1a"
+        },
+        {
+          "path": "arena/submissions/vc-log-001/submission.json",
+          "mode": "100644",
+          "git_blob": "9d1ab95adfe44ea62022a91eb39944bca3be9d96",
+          "size": 2676,
+          "sha256": "b4ef7a6f8946a1f8b8b8787cbededf9f36822bdee2e6946e24fe9b79253829ab"
+        },
+        {
+          "path": "contracts/buddy-integration.json",
+          "mode": "100644",
+          "git_blob": "ce2da8037d719ec7d2a9bc3a9499c890d314213f",
+          "size": 1286,
+          "sha256": "1dd564efd5475c2f510cdeba579e51f30aa2b4ec8703ceecf591d20565ad869e"
+        },
+        {
+          "path": "dreamco-repo.json",
+          "mode": "100644",
+          "git_blob": "e377cfdd86b7ef6b6754dd30c754d7cc8abce7df",
+          "size": 1288,
+          "sha256": "555a78ee2613f688e1aafc479dffb2620295b0a84f00281c2ce0cd47694d525f"
+        },
+        {
+          "path": "src/lib.rs",
+          "mode": "100644",
+          "git_blob": "905baf51f23b0c09fd0e80388ae38e06a6a8ca15",
+          "size": 10813,
+          "sha256": "24617cbc7970902c6b493bda104f87ad5db4c242c8be6dc28a9d66be4bcd2e8e"
+        },
+        {
+          "path": "src/main.rs",
+          "mode": "100644",
+          "git_blob": "ab209753352c321c9c49599721a2a52ce940f6b6",
+          "size": 5850,
+          "sha256": "37e9ca6067695b4eac4a7baeb627cb2a82a0a027dee99b841f727fb43c73fa2c"
+        },
+        {
+          "path": "src/ngram_markov.rs",
+          "mode": "100644",
+          "git_blob": "0bb7c113f3026374a6e45a52d75b3f6e34c0172a",
+          "size": 15358,
+          "sha256": "f84ded7c7ae0de12927583dbf6490645aace601904871487aa65b9619ee3d789"
+        },
+        {
+          "path": "src/sqlite_queue.rs",
+          "mode": "100644",
+          "git_blob": "a73f6ac40dc08c48bf31cb28f0315b23539dfe1a",
+          "size": 12061,
+          "sha256": "84f3d40a4d9a527670faa6543ab7d5d28afee70173263754aacd010fbec4bf87"
+        },
+        {
+          "path": "src/training_strategy.rs",
+          "mode": "100644",
+          "git_blob": "1c14d55546a19bdbbaad8d17910848b1e0edf985",
+          "size": 16544,
+          "sha256": "098c61a45c71f208addb607d9db432544b3bf63004d91eb93d5c9c9bea0ba137"
+        },
+        {
+          "path": "tests/runtime_entrypoint.rs",
+          "mode": "100644",
+          "git_blob": "a4391159054e67241b54eafb1f84ea522194fb4c",
+          "size": 4190,
+          "sha256": "034dd826b89dbc8c5297c5015cfd17bd4171864fd00b7e8b9ab6d354ecef85fd"
+        },
+        {
+          "path": "tests/test_vc_log_submission.py",
+          "mode": "100644",
+          "git_blob": "dfedc50282633a5569cbf016cf5b28d501a68ecd",
+          "size": 2452,
+          "sha256": "12c232bbabd79092024cefc9cda518aa5106c839412956e8f65470507ce0c26c"
+        }
+      ]
+    },
+    {
+      "language": "swift",
+      "repository": "DreamCo-Technologies/dreamco-swift-platform",
+      "url": "https://github.com/DreamCo-Technologies/dreamco-swift-platform.git",
+      "commit": "a1dc527297e06e774bbb5ad4d7235d557e4a4b94",
+      "tree": "fdc006a06abb59b96067b7330b8a8fcd11db4b86",
+      "path": ".buddy-local/native-repositories/swift",
+      "license_status": "NO_TRACKED_LICENSE_REDISTRIBUTION_UNVERIFIED",
+      "files": [
+        {
+          "path": ".dreamco/capability.json",
+          "mode": "100644",
+          "git_blob": "7c99567442c061bca39fdd6cb715f73a524ee896",
+          "size": 3528,
+          "sha256": "7ac863030e2135121781414dae1e432907fb4e40a3085a6cde041a5b3bf8eb7c"
+        },
+        {
+          "path": ".github/workflows/buddy-repository-intake.yml",
+          "mode": "100644",
+          "git_blob": "e7d42f7e0e54bc5b9dde05642a42779b85088d80",
+          "size": 6095,
+          "sha256": "008f15529b4593cbdc70781a4366760df9f80882fb418512b63a0963e497adb3"
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "mode": "100644",
+          "git_blob": "dd8ad4c2d19fe304fd8fe3f26136e32c7e8a8b79",
+          "size": 961,
+          "sha256": "e0fe924fac739dded1b511b7498fc08009d04ac46a21c000c6936e3d1b460a72"
+        },
+        {
+          "path": ".github/workflows/repository-hygiene.yml",
+          "mode": "100644",
+          "git_blob": "3d67d86d28a20aa59fcdecb2f64addea6766b2f0",
+          "size": 734,
+          "sha256": "179c708822f5a2a39c8d09a03b520730a52416ed7813d4292c59490a1ef0a545"
+        },
+        {
+          "path": ".gitignore",
+          "mode": "100644",
+          "git_blob": "8a5901b07e85f56799e42a94b18e352dd2b9b966",
+          "size": 182,
+          "sha256": "2c79a0abe1605a2d2a4fee6bb1ab623c5a7958321e6949fdc0a9e69a6540b6c2"
+        },
+        {
+          "path": "AGENTS.md",
+          "mode": "100644",
+          "git_blob": "bdf5565df6ab189022d879f815fdc15308596409",
+          "size": 1398,
+          "sha256": "fc8a2af8fd71b60e1017407b154c5e4b026e419bcfcf230feb6802c54d395c5b"
+        },
+        {
+          "path": "CONTRIBUTING.md",
+          "mode": "100644",
+          "git_blob": "9e32ee6b23c4234b90a43c5b41e1a656a6cd73e8",
+          "size": 1636,
+          "sha256": "a9931c16ac80b6912fa6b07c0c6db9b23aa963c1a414f112c06b4eb0155353e2"
+        },
+        {
+          "path": "Makefile",
+          "mode": "100644",
+          "git_blob": "0e917c5972814d614f19009acc3137f2241bf9b9",
+          "size": 2006,
+          "sha256": "72130ebb642507cc8b926e7843fdbdfcfbbd8f5a5a63ee404b702fa8f7f577e6"
+        },
+        {
+          "path": "OPERATIONS.md",
+          "mode": "100644",
+          "git_blob": "31490fe7cf8ed44b9bd242df1668280094e74f53",
+          "size": 2169,
+          "sha256": "96786cb443fb2282649371dcbaccb32b8644cedb2ae92da884896eda187dedb6"
+        },
+        {
+          "path": "Package.swift",
+          "mode": "100644",
+          "git_blob": "4050772ee152838197d6dc75d35bf5b37a72a6b3",
+          "size": 410,
+          "sha256": "1123bebaa1e4a34fbe5f8da24f98ec4dc27832c4b8fa93bb703aa5edddf76855"
+        },
+        {
+          "path": "README.md",
+          "mode": "100644",
+          "git_blob": "b5758c5ff1698b49766d4aaeefa9da7e29b6bd82",
+          "size": 3488,
+          "sha256": "f83b0785b2259fd59ef1755f9ad134fa74e3b7c2d3e13b4e048002d4324618a5"
+        },
+        {
+          "path": "SECURITY.md",
+          "mode": "100644",
+          "git_blob": "636cc6ce2c8763a1e1b5d2c76c922caa2186667b",
+          "size": 1027,
+          "sha256": "ccc735b40bbbebf92e0327128fd976b7db17cf6c73d1586095eef038ed8714a0"
+        },
+        {
+          "path": "Sources/DreamCoSwiftPlatform/BuddyEnvelope.swift",
+          "mode": "100644",
+          "git_blob": "b27d69deb1033044aaca160a645befe6aef8e4a9",
+          "size": 3895,
+          "sha256": "f3becefff3bf4e9524b89dce0dcf01737f542da326d6f69c5b72c96194b84e0c"
+        },
+        {
+          "path": "Sources/DreamCoSwiftPlatform/ComputePreflight.swift",
+          "mode": "100644",
+          "git_blob": "87cd96ed7a7ab02ab28251a8df220c7f9b142028",
+          "size": 4561,
+          "sha256": "8878fa2b065e37e783ad0412772db5c27c5315791fdefff33999ca743426ae7d"
+        },
+        {
+          "path": "Sources/DreamCoSwiftPlatform/DeviceProbe.swift",
+          "mode": "100644",
+          "git_blob": "1b1fa25928f030cab2a0a23ef8434b00bf863020",
+          "size": 4955,
+          "sha256": "0646a17c687fce47fbc22f9aded27810b870c9e8324aca25c1cf51e78e3ec6e5"
+        },
+        {
+          "path": "Sources/DreamCoSwiftPlatform/NGramMarkovStrategy.swift",
+          "mode": "100644",
+          "git_blob": "41aa5721fdd637972b18c8d6dec2d08f5d4e8783",
+          "size": 7105,
+          "sha256": "fa3fc93a8a621c8149ea9d08df5626b10e3983edafffc93f9ce0643df07ac8d9"
+        },
+        {
+          "path": "Sources/DreamCoSwiftPlatform/TrainingStrategy.swift",
+          "mode": "100644",
+          "git_blob": "fa142c702f7e03b24cf04aef712b13f6f0d78901",
+          "size": 18192,
+          "sha256": "5cbcec680f77d03a7dda874914c3dbe187b57aa92eed00faf0480345ce9e91c6"
+        },
+        {
+          "path": "Tests/DreamCoSwiftPlatformTests/DeviceProbeTests.swift",
+          "mode": "100644",
+          "git_blob": "6a09f13cfb3435159a05059b891e610e486a56d1",
+          "size": 1422,
+          "sha256": "adaa8d7e9b3b465780f0bef249de25451c2289577d73218c7bca8b5461092884"
+        },
+        {
+          "path": "Tests/DreamCoSwiftPlatformTests/DreamCoSwiftPlatformTests.swift",
+          "mode": "100644",
+          "git_blob": "6c83e606ddf726c428af9b7d7ce8a33df2915e13",
+          "size": 9233,
+          "sha256": "33dffb04c48c5f7884b4c4cd16ea4f4a66ac07152a7fe36dd1bec6f50e5a87a7"
+        },
+        {
+          "path": "Tests/DreamCoSwiftPlatformTests/TrainingStrategyTests.swift",
+          "mode": "100644",
+          "git_blob": "d58693454980fb74a0ddb7ee216ff66397554e45",
+          "size": 9022,
+          "sha256": "a01d0a939469f03e59cf900dd0f8b9287d502fa035c98d688ab04599ea70fcef"
+        },
+        {
+          "path": "arena/submissions/README.md",
+          "mode": "100644",
+          "git_blob": "741e13d32e20924b9bc380aa42f77f4a84540a7a",
+          "size": 396,
+          "sha256": "d52a7fd967e447a6e6dd8d816c5f7c1babf8356f6c84d48345abd9855822ccb2"
+        },
+        {
+          "path": "arena/submissions/re-bin-001/main.swift",
+          "mode": "100644",
+          "git_blob": "60ab45546442b197d15d4d59818e382cc8b8ebdc",
+          "size": 744,
+          "sha256": "89eceaa2c2a39be869d93961303189617e0a9905004d4d302503ce8d9490dc0c"
+        },
+        {
+          "path": "arena/submissions/re-bin-001/submission.json",
+          "mode": "100644",
+          "git_blob": "79b8d81b7862d8046687a74ab39f10626e0b6609",
+          "size": 638,
+          "sha256": "c57cd6a1a3d6a10ce87da858aacd17c7edbee48a48a586e114e54f67117e1b96"
+        },
+        {
+          "path": "arena/submissions/vc-index-001/main.swift",
+          "mode": "100644",
+          "git_blob": "8519bd2e1f57672d65b30846800173b6df6f4845",
+          "size": 1536,
+          "sha256": "c9c9b9be1686bb5a6f37c71c76f41fc63ef39913291256b53358ac4bc83c91f0"
+        },
+        {
+          "path": "arena/submissions/vc-index-001/submission.json",
+          "mode": "100644",
+          "git_blob": "29e976586642a3b2a47115ba3f51f151c1d77d8c",
+          "size": 855,
+          "sha256": "2f3c70830ee729cff49dfb2da7611f8eac532dc10888144818be7873505ba5c1"
+        },
+        {
+          "path": "arena/submissions/vc-log-001/expected.json",
+          "mode": "100644",
+          "git_blob": "cbbacf860ef3590fa601d82d21bd1c895574faf0",
+          "size": 1727,
+          "sha256": "89e7faf38a6180515b241c16f8834baeb1da4e912f0d8e5aab9174a9823238e8"
+        },
+        {
+          "path": "arena/submissions/vc-log-001/fixture.jsonl",
+          "mode": "100644",
+          "git_blob": "2d66ae2cc150873a1be269cc46ddce5c646f62b8",
+          "size": 1587,
+          "sha256": "a5266d0b5454b19aa1efe8bd29b492c784650e28bbb1856ca6a81535a7e4f58e"
+        },
+        {
+          "path": "arena/submissions/vc-log-001/main.swift",
+          "mode": "100644",
+          "git_blob": "e5d1216af0df8a7c3006c501c8fc90c51da12f92",
+          "size": 7182,
+          "sha256": "ef1a8d05f5e2a3b41c52a2194a7bd2431ec07e28f2eefa9cd4ad00c002ae3cae"
+        },
+        {
+          "path": "arena/submissions/vc-log-001/submission.json",
+          "mode": "100644",
+          "git_blob": "816823359b0a34c8ff853ce82c1abf9ee545c697",
+          "size": 2684,
+          "sha256": "2899f7e036b4508aade98a7464fbe5ebd7b0b444b15648dfa18afedc3b973de1"
+        },
+        {
+          "path": "contracts/buddy-integration.json",
+          "mode": "100644",
+          "git_blob": "890549f7a29081ecdd6aa6d999d54b7a15b6fce1",
+          "size": 1422,
+          "sha256": "f2565c4063b5414ddc6c5027ae2b05866faac3b9d96a51316ebbe52e9bd9e7da"
+        },
+        {
+          "path": "docs/DREAMCOBOTS_UPSTREAM_INTEGRATION.md",
+          "mode": "100644",
+          "git_blob": "33ce4698396f7027d108926f2383704490135b76",
+          "size": 7064,
+          "sha256": "fea4e316566b2d1a52ed1d09d499a6ed40b33f0ebd9f8cea99652d28546e4b6b"
+        },
+        {
+          "path": "dreamco-repo.json",
+          "mode": "100644",
+          "git_blob": "eb30b668efe9b85445592d023bce452e7e622ba8",
+          "size": 1942,
+          "sha256": "25cc5d55e75a742d16a70207d4da90dd767c8f55c593fa7393404de3e4b4f59e"
+        },
+        {
+          "path": "tests/test_vc_log_submission.py",
+          "mode": "100644",
+          "git_blob": "47634cb1fc1977fa0b11ce9f837ad30ef4ba4a01",
+          "size": 3109,
+          "sha256": "62877626d5f0ada606976f6fc6bb8ed3798ae0309da043ebe3a92f9a5903ea41"
+        }
+      ]
+    }
+  ]
+}

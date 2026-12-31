@@ -7,7 +7,7 @@ System architecture, technical decisions, policies, engineering standards, and r
 
 ## Documents
 
-- [`AGENTS.md`](../../../AGENTS.md) — `agent-instructions`; lifecycle intent: `design`; 8410 bytes
+- [`AGENTS.md`](../../../AGENTS.md) — `agent-instructions`; lifecycle intent: `design`; 9180 bytes
 - [`ARCHITECTURE.md`](../../../ARCHITECTURE.md) — `architecture`; lifecycle intent: `design`; 6969 bytes
 - [`BUDDY_ENGINEERING_INDEX.md`](../../../BUDDY_ENGINEERING_INDEX.md) — `reference-document`; lifecycle intent: `design`; 15747 bytes
 - [`CONTRIBUTING.md`](../../../CONTRIBUTING.md) — `guide`; lifecycle intent: `design`; 2975 bytes
@@ -41,13 +41,13 @@ System architecture, technical decisions, policies, engineering standards, and r
 - [`docs/BUDDY_GOVERNANCE_STATUS.md`](../../BUDDY_GOVERNANCE_STATUS.md) — `policy`; lifecycle intent: `design`; 3636 bytes
 - [`docs/BUDDY_GOVERNED_AGENT_SPINE.md`](../../BUDDY_GOVERNED_AGENT_SPINE.md) — `agent-instructions`; lifecycle intent: `design`; 6638 bytes
 - [`docs/BUDDY_MARKDOWN_TO_IMPLEMENTATION_GAP_POLICY.md`](../../BUDDY_MARKDOWN_TO_IMPLEMENTATION_GAP_POLICY.md) — `policy`; lifecycle intent: `design`; 2613 bytes
-- [`docs/BUDDY_REA_REVERSE_ENGINEERING.md`](../../BUDDY_REA_REVERSE_ENGINEERING.md) — `reference-document`; lifecycle intent: `design`; 3013 bytes
+- [`docs/BUDDY_REA_REVERSE_ENGINEERING.md`](../../BUDDY_REA_REVERSE_ENGINEERING.md) — `reference-document`; lifecycle intent: `design`; 446 bytes
 - [`docs/BUDDY_TASK_AND_MARKDOWN_TAXONOMY_SYSTEMS.md`](../../BUDDY_TASK_AND_MARKDOWN_TAXONOMY_SYSTEMS.md) — `reference-document`; lifecycle intent: `design`; 438615 bytes
 - [`docs/BUDDY_VIBE_CODING_CONTRACT.md`](../../BUDDY_VIBE_CODING_CONTRACT.md) — `specification`; lifecycle intent: `design`; 2171 bytes
 - [`docs/CLEAN_ROOM_IP_AND_COMMERCIAL_RIGHTS_STANDARD.md`](../../CLEAN_ROOM_IP_AND_COMMERCIAL_RIGHTS_STANDARD.md) — `reference-document`; lifecycle intent: `design`; 6589 bytes
 - [`docs/CLEAN_ROOM_IP_ENFORCEMENT_STANDARD.md`](../../CLEAN_ROOM_IP_ENFORCEMENT_STANDARD.md) — `reference-document`; lifecycle intent: `design`; 7351 bytes
 - [`docs/DREAMCO_ENGINEERING_OPERATING_SYSTEM.md`](../../DREAMCO_ENGINEERING_OPERATING_SYSTEM.md) — `reference-document`; lifecycle intent: `design`; 7278 bytes
-- [`docs/DREAMCO_REVERSE_ENGINEERING_PLAYBOOK.md`](../../DREAMCO_REVERSE_ENGINEERING_PLAYBOOK.md) — `reference-document`; lifecycle intent: `design`; 8570 bytes
+- [`docs/DREAMCO_REVERSE_ENGINEERING_PLAYBOOK.md`](../../DREAMCO_REVERSE_ENGINEERING_PLAYBOOK.md) — `reference-document`; lifecycle intent: `design`; 10099 bytes
 - [`docs/ENGINEERING_CONVENTIONS.md`](../../ENGINEERING_CONVENTIONS.md) — `reference-document`; lifecycle intent: `design`; 2120 bytes
 - [`docs/FREE_FIRST_LEARNING_POLICY.md`](../../FREE_FIRST_LEARNING_POLICY.md) — `policy`; lifecycle intent: `design`; 2173 bytes
 - [`docs/LAPTOP_VR_ARCHITECTURE.md`](../../LAPTOP_VR_ARCHITECTURE.md) — `architecture`; lifecycle intent: `design`; 2181 bytes

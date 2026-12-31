@@ -78,7 +78,7 @@ async function fetchSource(source, env, fetchImpl, now) {
   if (source.type === 'sam_gov') {
     const key = env[source.api_key_env || 'SAM_GOV_API_KEY'];
     if (!key) throw new Error('missing ' + (source.api_key_env || 'SAM_GOV_API_KEY'));
-    const q = new URLSearchParams({ api_key: key, postedFrom: source.posted_from || new Date(Date.now() - 7 * 86400000).toLocaleDateString('en-US'), postedTo: source.posted_to || new Date().toLocaleDateString('en-US'), limit: String(source.limit || 100), offset: '0' });
+    const q = new URLSearchParams({ api_key: key, postedFrom: source.posted_from || new Date(now.getTime() - 7 * 86400000).toLocaleDateString('en-US'), postedTo: source.posted_to || now.toLocaleDateString('en-US'), limit: String(source.limit || 100), offset: '0' });
     if (source.keyword) q.set('keyword', source.keyword);
     url += '?' + q;
   } else if (source.type === 'grants_gov') {

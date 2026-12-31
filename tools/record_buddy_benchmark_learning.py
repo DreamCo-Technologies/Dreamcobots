@@ -5,13 +5,14 @@ This tool is deliberately offline and deterministic. It never executes model
 output, changes source code, or stores credentials. It records a benchmark
 outcome so a later remediation/retest can be compared with the original gap.
 """
+
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,22 +36,29 @@ def main() -> int:
         failures = item.get("failures", [])
         evidence_text = "|".join(failures) or "benchmark_passed"
         capability = item.get("task_id", "unknown")
-        records.append({
-            "capability_id": capability,
-            "benchmark_id": data.get("benchmark_id", item.get("benchmark_id")),
-            "task_id": item.get("task_id"),
-            "score": item.get("score", 0.0),
-            "threshold": item.get("threshold", 0.0),
-            "passed": bool(item.get("passed")),
-            "external_dependency": not str(item.get("model_route", "")).startswith("free-first/local"),
-            "failure_signature": normalize_signature(evidence_text),
-            "failures": failures,
-            "remediation": item.get("remediation", []),
-            "model_route": item.get("model_route", ""),
-            "commit": args.commit,
-            "run_id": args.run_id,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-        })
+        records.append(
+            {
+                "capability_id": capability,
+                "benchmark_id": data.get("benchmark_id", item.get("benchmark_id")),
+                "task_id": item.get("task_id"),
+                "score": item.get("score", 0.0),
+                "threshold": item.get("threshold", 0.0),
+                "passed": item.get("passed") is True
+                and data.get("model_executed") is True,
+                "model_executed": data.get("model_executed") is True,
+                "claimable": False,
+                "external_dependency": not str(item.get("model_route", "")).startswith(
+                    "free-first/local"
+                ),
+                "failure_signature": normalize_signature(evidence_text),
+                "failures": failures,
+                "remediation": item.get("remediation", []),
+                "model_route": item.get("model_route", ""),
+                "commit": args.commit,
+                "run_id": args.run_id,
+                "timestamp": datetime.now(UTC).isoformat(),
+            }
+        )
 
     payload = {
         "schema": "dreamco.buddy.benchmark_learning_evidence.v1",

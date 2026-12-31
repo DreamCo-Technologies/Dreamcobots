@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Reverse engineer it | DreamCo</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .study { max-width: 760px; padding-block: 24px 64px; }
+    .study input:not([type=radio]):not([type=checkbox]):not([type=file]), .study textarea, .study select { width: 100%; box-sizing: border-box; min-height: 44px; padding: 10px 12px; font: inherit; border-radius: 12px; border: 1px solid var(--border); background: var(--card); color: var(--text); }
+    .study label { display: block; margin: 12px 0 6px; font-weight: 600; }
+    .study section { margin-top: 32px; }
+    .study-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .study-row > * { min-height: 44px; }
+    .study ul { padding-left: 20px; } .study li { margin: 8px 0; overflow-wrap: anywhere; }
+    .study small { color: var(--text2); display: block; }
+    .rule { border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin: 12px 0; }
+    .rule label { margin: 6px 0; } .rule .agree { display: flex; gap: 10px; align-items: center; min-height: 44px; }
+    .rule .agree input { width: 24px; height: 24px; }
+    #next { position: sticky; bottom: 8px; background: var(--card2); border: 1px solid var(--border); border-radius: 14px; padding: 12px 16px; margin: 24px 0 0; z-index: 2; }
+    #answer, #brief { white-space: pre-wrap; overflow-wrap: anywhere; }
+    nav[aria-label="Personal and business tasks"] { position: static; } main h1, main h2 { scroll-margin-top: 96px; }
+  </style>
+</head>
+<body>
+  <div id="nav-placeholder"></div>
+  <script src="nav.js"></script>
+  <main class="container study">
+    <h1>Reverse engineer it</h1>
+    <p>Study how something works, then build your own version. Files are read on this device and are never sent anywhere or run.</p>
+
+    <section id="step-right">
+      <h2>1. What are you studying?</h2>
+      <label for="name">Name</label><input id="name" maxlength="80" placeholder="My old booking app">
+      <label for="kind">What is it?</label><select id="kind"><option value="website">Website or web app</option><option value="mobile_app">Phone app</option><option value="code_repository">Code</option><option value="game">Game</option><option value="general_api">Web service</option><option value="open_weights_model">AI model</option><option value="film_or_media">Music, video or picture</option><option value="other">Product or business</option></select>
+      <label for="right">Why may you study it?</label><select id="right"><option value="">Choose one</option></select>
+      <div id="note-box" hidden><label for="right-note" id="note-label"></label><input id="right-note" maxlength="200"></div>
+      <div class="study-row"><button id="start" class="btn btn-primary" type="button">Start</button><label class="btn btn-outline" style="margin:0">Open a saved study<input id="load" type="file" accept="application/json" hidden></label></div>
+      <p id="start-says" role="status"></p>
+    </section>
+
+    <div id="work" hidden>
+      <section>
+        <h2>2. Look at it</h2>
+        <label for="file">Open its file</label>
+        <input id="file" type="file" multiple>
+        <p><small>Apps, programs, zips of code, saved web pages, databases, web service files, AI models, pictures, sound and video.</small></p>
+        <p id="file-says" role="status"></p>
+        <label for="note">Write what you saw</label>
+        <textarea id="note" rows="2" maxlength="500" placeholder="When I pick a date, it shows the free times"></textarea>
+        <div class="study-row"><button id="add-note" class="btn btn-outline" type="button">I saw this</button><button id="add-guess" class="btn btn-outline" type="button">I'm guessing</button></div>
+        <details open><summary>What we know (<span id="fact-count">0</span>)</summary><ul id="facts"></ul></details>
+        <div id="ask-box" hidden>
+          <label for="question">Ask about the last file</label><input id="question" maxlength="300" placeholder="What does it need to run?">
+          <div class="study-row"><button id="ask" class="btn btn-outline" type="button">Ask</button></div>
+          <p id="answer" role="status"></p>
+        </div>
+      </section>
+
+      <section>
+        <h2>3. How does it work?</h2>
+        <p>Buddy drafts rules from what you know. Fix them, then tick the ones that are right.</p>
+        <div class="study-row"><button id="draft" class="btn btn-primary" type="button">Draft the rules</button></div>
+        <div id="rules"></div>
+      </section>
+
+      <section>
+        <h2>4. Make it yours</h2>
+        <label for="changes">Your changes, one per line (at least 2)</label>
+        <textarea id="changes" rows="4" placeholder="Book by talking&#10;Works with no internet"></textarea>
+        <label for="different">What makes yours different?</label>
+        <textarea id="different" rows="2" maxlength="500" placeholder="It's for barbers who work from their phone between clients."></textarea>
+      </section>
+
+      <section>
+        <h2>5. Build your version</h2>
+        <div class="study-row"><a id="build-app" class="btn btn-primary" aria-disabled="true">Send to Buddy's app builder</a><button id="copy" class="btn btn-outline" type="button">Copy the plan</button></div>
+        <details><summary>See the plan</summary><p id="brief"></p></details>
+      </section>
+
+      <section>
+        <h2>6. Prove it</h2>
+        <p>Try each rule on your version and mark it above. Then check that you didn't copy.</p>
+        <label for="original">The original code file</label><input id="original" type="file">
+        <label for="mine">Your code file</label><input id="mine" type="file">
+        <div class="study-row"><button id="compare" class="btn btn-outline" type="button">Check it isn't a copy</button><button id="no-code" class="btn btn-outline" type="button">I never had its code</button></div>
+        <p id="copy-says" role="status"></p>
+      </section>
+
+      <div class="study-row"><button id="save" class="btn btn-outline" type="button">Save the study</button><button id="report" class="btn btn-outline" type="button">Download the report</button><button id="clear" class="btn btn-outline" type="button">Start a new one</button></div>
+      <p id="next" role="status"></p>
+    </div>
+
+    <details style="margin-top:24px">
+      <summary>What it can and can't do</summary>
+      <p>It lists what's inside a file: screens, forms, requests, tables, libraries, permissions and named parts. It can't turn a finished program back into its source code, watch a running program, or open locked or copy-protected files. It isn't a lawyer.</p>
+    </details>
+  </main>
+  <script src="reverse-reader.js"></script>
+  <script src="reverse-studio.js"></script>
+  <script src="reverse-engineer.js"></script>
+</body>
+</html>

@@ -22,9 +22,9 @@
     "ai_organization_records": 296,
     "alliance_directory_members": 196,
     "dynamic_model_discovery_sources": 20,
-    "referenced_resource_hosts": 1278,
+    "referenced_resource_hosts": 1373,
     "verified_live_resource_hosts": 0,
-    "source_files_scanned_for_resources": 6923,
+    "source_files_scanned_for_resources": 7876,
     "robot_division_archetypes": 45
   },
   "questionnaire": [
@@ -5281,7 +5281,7 @@
     "secure_key_intake": "authenticated_loopback_to_macos_keychain"
   },
   "resource_inventory": {
-    "source_files_scanned": 6923,
+    "source_files_scanned": 7876,
     "resources": [
       {
         "id": "resource-12ca17b49af22894",
@@ -5340,6 +5340,15 @@
       {
         "id": "resource-d9b0e1b754abf452",
         "host": "988lifeline.org",
+        "mention_count": 2,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-762fc3672b893486",
+        "host": "a.example.gov",
         "mention_count": 2,
         "status": "reference_only",
         "verified_live": false,
@@ -5538,7 +5547,7 @@
       {
         "id": "resource-09cb6c03f26a5aa4",
         "host": "ai.google.dev",
-        "mention_count": 10,
+        "mention_count": 11,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -5583,7 +5592,7 @@
       {
         "id": "resource-c5fe3c1c295621c3",
         "host": "airflow.apache.org",
-        "mention_count": 3,
+        "mention_count": 4,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -5635,6 +5644,15 @@
         "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
       },
       {
+        "id": "resource-5960d3babe6d5ef3",
+        "host": "alphacephei.com",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
         "id": "resource-ce90ce1b5bfb8810",
         "host": "ambergrantsforwomen.com",
         "mention_count": 1,
@@ -5680,6 +5698,15 @@
         "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
       },
       {
+        "id": "resource-e4dd774cd86425f0",
+        "host": "antigravity.google",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
         "id": "resource-b7fb12ad7b4c17d5",
         "host": "aosabook.org",
         "mention_count": 1,
@@ -5691,7 +5718,7 @@
       {
         "id": "resource-5e37a657db113385",
         "host": "api-docs.deepseek.com",
-        "mention_count": 1,
+        "mention_count": 2,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -5754,7 +5781,7 @@
       {
         "id": "resource-d0c43d3885064d9a",
         "host": "api.example.com",
-        "mention_count": 5,
+        "mention_count": 6,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -5763,7 +5790,7 @@
       {
         "id": "resource-5f8bf8e9ec22bd1e",
         "host": "api.example.test",
-        "mention_count": 8,
+        "mention_count": 10,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -5790,7 +5817,7 @@
       {
         "id": "resource-5b3097c5c7bd083b",
         "host": "api.github.com",
-        "mention_count": 87,
+        "mention_count": 115,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -5808,7 +5835,7 @@
       {
         "id": "resource-76df1dbd73cf293f",
         "host": "api.grants.gov",
-        "mention_count": 6,
+        "mention_count": 121,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -5862,7 +5889,25 @@
       {
         "id": "resource-f3c1a6a4172d2cdb",
         "host": "api.sam.gov",
-        "mention_count": 3,
+        "mention_count": 118,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-20478c330c41cfd9",
+        "host": "api.semanticscholar.org",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-546905a96e6b35e0",
+        "host": "api.test",
+        "mention_count": 23,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -5878,9 +5923,18 @@
         "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
       },
       {
+        "id": "resource-b407af3897e2336e",
+        "host": "api.typesafe.ai",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
         "id": "resource-e54b98161acbd581",
         "host": "api.usaspending.gov",
-        "mention_count": 6,
+        "mention_count": 121,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -5986,9 +6040,18 @@
         "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
       },
       {
+        "id": "resource-cbde2c57f4fa1c1a",
+        "host": "argo-workflows.readthedocs.io",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
         "id": "resource-4d9a66d7a38da54e",
         "host": "arrow.apache.org",
-        "mention_count": 1,
+        "mention_count": 2,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -6078,7 +6141,16 @@
       {
         "id": "resource-00116e2ea1df5fa4",
         "host": "attacker.example",
-        "mention_count": 2,
+        "mention_count": 4,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-4a509d130e46a7f1",
+        "host": "attacker.test",
+        "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -6114,6 +6186,24 @@
       {
         "id": "resource-6fb523dfe8f39bf2",
         "host": "azuresearch-usnc.nuget.org",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-67772af4f69e8e7a",
+        "host": "b.example.gov",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-cae9cf6548b96f2c",
+        "host": "babeljs.io",
         "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
@@ -6328,15 +6418,6 @@
         "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
       },
       {
-        "id": "resource-66a8dfa0af1c50b5",
-        "host": "buddy.invalid",
-        "mention_count": 1,
-        "status": "reference_only",
-        "verified_live": false,
-        "health_check_evidence": null,
-        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
-      },
-      {
         "id": "resource-6036774a66079f31",
         "host": "build.nvidia.com",
         "mention_count": 2,
@@ -6384,6 +6465,15 @@
       {
         "id": "resource-2c662e310a025d20",
         "host": "caddyserver.com",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-d1b0d8d1b26d0522",
+        "host": "camel.apache.org",
         "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
@@ -6483,7 +6573,7 @@
       {
         "id": "resource-095fbbaf0076d564",
         "host": "central.sonatype.com",
-        "mention_count": 3,
+        "mention_count": 4,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -6520,15 +6610,6 @@
         "id": "resource-8452c2a46a1bce95",
         "host": "checkout.stripe.com",
         "mention_count": 5,
-        "status": "reference_only",
-        "verified_live": false,
-        "health_check_evidence": null,
-        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
-      },
-      {
-        "id": "resource-9c4de091c05925c1",
-        "host": "checkout.stripe.com.other.invalid",
-        "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -6618,7 +6699,7 @@
       {
         "id": "resource-a015659a8aeaeac8",
         "host": "cloud.baidu.com",
-        "mention_count": 3,
+        "mention_count": 4,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -6654,7 +6735,7 @@
       {
         "id": "resource-a1f365886d55b72c",
         "host": "code.claude.com",
-        "mention_count": 1,
+        "mention_count": 2,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -6789,7 +6870,7 @@
       {
         "id": "resource-e064352a8818eb33",
         "host": "console.groq.com",
-        "mention_count": 3,
+        "mention_count": 4,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -6861,7 +6942,7 @@
       {
         "id": "resource-789e46d79514e280",
         "host": "crates.io",
-        "mention_count": 4,
+        "mention_count": 5,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -6870,7 +6951,7 @@
       {
         "id": "resource-01ac74e6305467bf",
         "host": "creativecommons.org",
-        "mention_count": 578,
+        "mention_count": 579,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -7075,6 +7156,15 @@
         "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
       },
       {
+        "id": "resource-7a4dc0a14dd97275",
+        "host": "cursor.com",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
         "id": "resource-81010cfc97cb58b4",
         "host": "customsearch.googleapis.com",
         "mention_count": 1,
@@ -7104,7 +7194,7 @@
       {
         "id": "resource-2a6fe153b87ac546",
         "host": "cyclonedx.org",
-        "mention_count": 2,
+        "mention_count": 3,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -7122,6 +7212,15 @@
       {
         "id": "resource-ff29635f9fcb10e2",
         "host": "d3fend.mitre.org",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-944e27cd868b66d5",
+        "host": "dagster.io",
         "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
@@ -7300,6 +7399,15 @@
         "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
       },
       {
+        "id": "resource-e7cb879024762fd2",
+        "host": "debezium.io",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
         "id": "resource-35f4be9dc9d8d8a5",
         "host": "deepmind.com",
         "mention_count": 1,
@@ -7330,6 +7438,15 @@
         "id": "resource-c5cbe0b7caf311a8",
         "host": "det.wi.gov",
         "mention_count": 3,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-bf1c2adb651dacfd",
+        "host": "dev.europepmc.org",
+        "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -7374,7 +7491,7 @@
       {
         "id": "resource-040e49eeca924515",
         "host": "developer.apple.com",
-        "mention_count": 14,
+        "mention_count": 16,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -7419,7 +7536,7 @@
       {
         "id": "resource-83a1519386ccadca",
         "host": "developer.konghq.com",
-        "mention_count": 1,
+        "mention_count": 2,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -7428,7 +7545,7 @@
       {
         "id": "resource-adaafd8d68331238",
         "host": "developer.mozilla.org",
-        "mention_count": 12,
+        "mention_count": 14,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -7507,6 +7624,15 @@
         "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
       },
       {
+        "id": "resource-03c62634328103f2",
+        "host": "developerdocs.instructure.com",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
         "id": "resource-bc0bdf2d82237bc0",
         "host": "developerportal.thomsonreuters.com",
         "mention_count": 1,
@@ -7519,6 +7645,15 @@
         "id": "resource-d8ae8c564f298f36",
         "host": "developers.cloudflare.com",
         "mention_count": 2,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-785d717333050dd3",
+        "host": "developers.deepgram.com",
+        "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -7563,7 +7698,7 @@
       {
         "id": "resource-1a7d7b45412e4f31",
         "host": "developers.google.com",
-        "mention_count": 22,
+        "mention_count": 24,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -7597,6 +7732,15 @@
         "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
       },
       {
+        "id": "resource-ae4dfe320f3a97a4",
+        "host": "developers.llamaindex.ai",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
         "id": "resource-f8a0a59f23d6773b",
         "host": "developers.make.com",
         "mention_count": 1,
@@ -7617,7 +7761,7 @@
       {
         "id": "resource-0a94054f905f1d6f",
         "host": "developers.openai.com",
-        "mention_count": 2,
+        "mention_count": 3,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -7687,6 +7831,15 @@
         "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
       },
       {
+        "id": "resource-61fea6d211269c26",
+        "host": "discoveryengine.googleapis.com",
+        "mention_count": 3,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
         "id": "resource-c067b0b3a5da27f8",
         "host": "distilabel.argilla.io",
         "mention_count": 1,
@@ -7741,6 +7894,15 @@
         "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
       },
       {
+        "id": "resource-7bfc13fce2d8378e",
+        "host": "docs.",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
         "id": "resource-618a16cc4436c98b",
         "host": "docs.ahrefs.com",
         "mention_count": 1,
@@ -7750,8 +7912,26 @@
         "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
       },
       {
+        "id": "resource-bb7a11c76c670e10",
+        "host": "docs.airbyte.com",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
         "id": "resource-3dd9fcfc0ef3591e",
         "host": "docs.alpaca.markets",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-9b4e3434b20c9483",
+        "host": "docs.ankiweb.net",
         "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
@@ -7788,7 +7968,7 @@
       {
         "id": "resource-f1340828f521d041",
         "host": "docs.astral.sh",
-        "mention_count": 2,
+        "mention_count": 3,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -7797,7 +7977,7 @@
       {
         "id": "resource-7cdc0c425dbaf536",
         "host": "docs.aws.amazon.com",
-        "mention_count": 7,
+        "mention_count": 11,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -7815,7 +7995,7 @@
       {
         "id": "resource-949d288d1a03d230",
         "host": "docs.bfl.ai",
-        "mention_count": 1,
+        "mention_count": 2,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -7831,9 +8011,27 @@
         "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
       },
       {
+        "id": "resource-bf00b59487736167",
+        "host": "docs.camunda.io",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
         "id": "resource-5e255d393d676372",
         "host": "docs.cdp.coinbase.com",
         "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-50eb94f535b7f0b0",
+        "host": "docs.cloud.google.com",
+        "mention_count": 3,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -7851,7 +8049,7 @@
       {
         "id": "resource-69b846adff9e1864",
         "host": "docs.cohere.com",
-        "mention_count": 1,
+        "mention_count": 2,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -7903,6 +8101,15 @@
         "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
       },
       {
+        "id": "resource-29ccab1ff8572c5f",
+        "host": "docs.dask.org",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
         "id": "resource-0c59d8722737cee5",
         "host": "docs.databricks.com",
         "mention_count": 1,
@@ -7914,6 +8121,15 @@
       {
         "id": "resource-6d62bee5eaeb197e",
         "host": "docs.datarobot.com",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-8de4a9a7861ac224",
+        "host": "docs.delta.io",
         "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
@@ -7941,6 +8157,15 @@
       {
         "id": "resource-62ebfcc4f653e7cd",
         "host": "docs.devin.ai",
+        "mention_count": 2,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-764cb6b045035b51",
+        "host": "docs.dify.ai",
         "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
@@ -7959,7 +8184,7 @@
       {
         "id": "resource-7a2d21248b4c7d92",
         "host": "docs.docker.com",
-        "mention_count": 7,
+        "mention_count": 9,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -7977,7 +8202,7 @@
       {
         "id": "resource-dbcba97760682192",
         "host": "docs.fireworks.ai",
-        "mention_count": 1,
+        "mention_count": 2,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -8004,7 +8229,7 @@
       {
         "id": "resource-29cf34362aa62559",
         "host": "docs.getdbt.com",
-        "mention_count": 3,
+        "mention_count": 4,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -8013,7 +8238,7 @@
       {
         "id": "resource-26ca8550a0510ee2",
         "host": "docs.github.com",
-        "mention_count": 154,
+        "mention_count": 159,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -8029,9 +8254,18 @@
         "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
       },
       {
+        "id": "resource-6d5a4b66f3496569",
+        "host": "docs.greatexpectations.io",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
         "id": "resource-364605c27b3c1fa0",
         "host": "docs.haystack.deepset.ai",
-        "mention_count": 1,
+        "mention_count": 2,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -8085,7 +8319,7 @@
       {
         "id": "resource-d26e0bb3461fb661",
         "host": "docs.langchain.com",
-        "mention_count": 2,
+        "mention_count": 3,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -8139,7 +8373,25 @@
       {
         "id": "resource-5e97adbb1dcafa0a",
         "host": "docs.mistral.ai",
-        "mention_count": 9,
+        "mention_count": 10,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-9f329edfc59f58c6",
+        "host": "docs.moodle.org",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-640ac916e7b81ffe",
+        "host": "docs.n8n.io",
+        "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -8175,7 +8427,7 @@
       {
         "id": "resource-f7b0557ebb45f1b6",
         "host": "docs.nvidia.com",
-        "mention_count": 3,
+        "mention_count": 6,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -8200,9 +8452,54 @@
         "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
       },
       {
+        "id": "resource-855a8f236430abec",
+        "host": "docs.opencv.org",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-0deb85b1eba580f7",
+        "host": "docs.openedx.org",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-004bf5747ffe1af7",
+        "host": "docs.openhands.dev",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
         "id": "resource-3bac58bf5d47c8e9",
         "host": "docs.opensearch.org",
         "mention_count": 3,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-2ed65aee522124c1",
+        "host": "docs.openvino.ai",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-f28f27c344df7b7b",
+        "host": "docs.openwebui.com",
+        "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -8236,6 +8533,24 @@
         "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
       },
       {
+        "id": "resource-08e0632836b4afc6",
+        "host": "docs.podman.io",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-19018f6f05545901",
+        "host": "docs.pola.rs",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
         "id": "resource-4c54e097c21cefa5",
         "host": "docs.prefect.io",
         "mention_count": 1,
@@ -8256,7 +8571,7 @@
       {
         "id": "resource-d21cf6da2dcc65ec",
         "host": "docs.pytest.org",
-        "mention_count": 3,
+        "mention_count": 4,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -8310,7 +8625,7 @@
       {
         "id": "resource-43bef2189547c6d7",
         "host": "docs.ray.io",
-        "mention_count": 1,
+        "mention_count": 2,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -8326,8 +8641,26 @@
         "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
       },
       {
+        "id": "resource-9fc706a8a180da0b",
+        "host": "docs.rs",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
         "id": "resource-f4b8c41f331cd18d",
         "host": "docs.runpod.io",
+        "mention_count": 2,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-ad5587d37bae3d34",
+        "host": "docs.semgrep.dev",
         "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
@@ -8364,7 +8697,7 @@
       {
         "id": "resource-61de012b6989c253",
         "host": "docs.sigstore.dev",
-        "mention_count": 1,
+        "mention_count": 2,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -8391,7 +8724,7 @@
       {
         "id": "resource-e9ce6a607902725e",
         "host": "docs.sonarsource.com",
-        "mention_count": 1,
+        "mention_count": 2,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -8452,9 +8785,18 @@
         "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
       },
       {
+        "id": "resource-d03b2a549edfefbd",
+        "host": "docs.temporal.io",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
         "id": "resource-a51c1169d913031a",
         "host": "docs.together.ai",
-        "mention_count": 3,
+        "mention_count": 4,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -8463,7 +8805,16 @@
       {
         "id": "resource-860a12c39eb43509",
         "host": "docs.trychroma.com",
-        "mention_count": 2,
+        "mention_count": 3,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-50542cc03de33d17",
+        "host": "docs.ultralytics.com",
+        "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -8517,7 +8868,7 @@
       {
         "id": "resource-eb49546c6520f9c0",
         "host": "docs.vllm.ai",
-        "mention_count": 6,
+        "mention_count": 7,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -8535,7 +8886,7 @@
       {
         "id": "resource-bbbde9240d1707c6",
         "host": "docs.weaviate.io",
-        "mention_count": 2,
+        "mention_count": 3,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -8571,7 +8922,7 @@
       {
         "id": "resource-d032282c3c7e1b87",
         "host": "docs.x.ai",
-        "mention_count": 17,
+        "mention_count": 22,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -8607,7 +8958,7 @@
       {
         "id": "resource-b4047e3f2a0ec63a",
         "host": "dreamco-technologies.github.io",
-        "mention_count": 82,
+        "mention_count": 92,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -8616,7 +8967,7 @@
       {
         "id": "resource-db04b864489e8aec",
         "host": "dreamco.ai",
-        "mention_count": 7,
+        "mention_count": 9,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -8679,7 +9030,7 @@
       {
         "id": "resource-8b8b24d5ddd86947",
         "host": "duckdb.org",
-        "mention_count": 5,
+        "mention_count": 6,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -8812,6 +9163,15 @@
         "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
       },
       {
+        "id": "resource-e2d214894af79bc4",
+        "host": "elevenlabs.io",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
         "id": "resource-df610709f56c5c16",
         "host": "elicit.com",
         "mention_count": 1,
@@ -8884,6 +9244,15 @@
         "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
       },
       {
+        "id": "resource-5217a78bb3b081f8",
+        "host": "eslint.org",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
         "id": "resource-be7bfe25b572bd61",
         "host": "esta.cbp.dhs.gov",
         "mention_count": 1,
@@ -8896,6 +9265,15 @@
         "id": "resource-47503d4f929360db",
         "host": "esupplier.wi.gov",
         "mention_count": 3,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-1b9743a1e440dcc2",
+        "host": "eu-discoveryengine.googleapis.com",
+        "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -8938,6 +9316,15 @@
         "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
       },
       {
+        "id": "resource-21302bfecb8e9a02",
+        "host": "events.example.org",
+        "mention_count": 3,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
         "id": "resource-12b4a44a96fc5e0a",
         "host": "everykidoutdoors.gov",
         "mention_count": 1,
@@ -8949,7 +9336,7 @@
       {
         "id": "resource-9c180de0cd699ee7",
         "host": "evil.example",
-        "mention_count": 14,
+        "mention_count": 17,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -8985,16 +9372,7 @@
       {
         "id": "resource-0aeffb8ef23107e8",
         "host": "example.gov",
-        "mention_count": 7,
-        "status": "reference_only",
-        "verified_live": false,
-        "health_check_evidence": null,
-        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
-      },
-      {
-        "id": "resource-26789e2036611e84",
-        "host": "example.invalid",
-        "mention_count": 19,
+        "mention_count": 17,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -9003,7 +9381,7 @@
       {
         "id": "resource-bfabc37432958b06",
         "host": "example.org",
-        "mention_count": 94,
+        "mention_count": 107,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -9012,7 +9390,7 @@
       {
         "id": "resource-9b263fbcb5898531",
         "host": "example.test",
-        "mention_count": 17,
+        "mention_count": 24,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -9210,7 +9588,7 @@
       {
         "id": "resource-2d0f3c337e640d3a",
         "host": "fonts.googleapis.com",
-        "mention_count": 122,
+        "mention_count": 123,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -9229,6 +9607,15 @@
         "id": "resource-69d49dd309202e35",
         "host": "forum.freecodecamp.org",
         "mention_count": 2,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-9e881b83c5393abe",
+        "host": "foundation.wikimedia.org",
+        "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -9361,6 +9748,15 @@
         "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
       },
       {
+        "id": "resource-fbf9c37fed710e38",
+        "host": "git-lfs.github.com",
+        "mention_count": 2,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
         "id": "resource-607bd260855ea583",
         "host": "git-scm.com",
         "mention_count": 3,
@@ -9372,7 +9768,7 @@
       {
         "id": "resource-c0b0109d9439de57",
         "host": "github",
-        "mention_count": 11,
+        "mention_count": 13,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -9390,7 +9786,7 @@
       {
         "id": "resource-3aeb002460381c6f",
         "host": "github.com",
-        "mention_count": 10738,
+        "mention_count": 10816,
         "status": "configuration_required",
         "verified_live": false,
         "health_check_evidence": null,
@@ -9418,6 +9814,15 @@
         "id": "resource-5f30c88b4787216e",
         "host": "github.com.evil.example",
         "mention_count": 2,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-4009d85b504def53",
+        "host": "github.com.evil.test",
+        "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -9480,7 +9885,7 @@
       {
         "id": "resource-b1194d2aec8d6d49",
         "host": "google.github.io",
-        "mention_count": 7,
+        "mention_count": 8,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -9514,6 +9919,15 @@
         "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
       },
       {
+        "id": "resource-6134ca27e221882f",
+        "host": "grants.nih.gov",
+        "mention_count": 9,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
         "id": "resource-893c86a37689b089",
         "host": "graphql.org",
         "mention_count": 1,
@@ -9541,8 +9955,26 @@
         "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
       },
       {
+        "id": "resource-9edc3c4a723e6705",
+        "host": "grpc.io",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
         "id": "resource-083059860eda177d",
         "host": "gsa.gov",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-9cedd80e91185418",
+        "host": "gsaauctions.gov",
         "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
@@ -9561,6 +9993,15 @@
       {
         "id": "resource-3730c88829cca543",
         "host": "gymnasium.farama.org",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-03b31266e1db973b",
+        "host": "h5p.org",
         "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
@@ -9604,9 +10045,63 @@
         "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
       },
       {
+        "id": "resource-c4e21769bef1cbc5",
+        "host": "help.asana.com",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-b80580dc92e882ae",
+        "host": "help.canny.io",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-2172da9baa943e71",
+        "host": "help.figma.com",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-0bd1ae00359c7c00",
+        "host": "help.miro.com",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
         "id": "resource-ae1dbe9e5049d7bb",
         "host": "help.openai.com",
-        "mention_count": 5,
+        "mention_count": 6,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-867ffde568646ffe",
+        "host": "help.openalex.org",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-8e952174550cf49f",
+        "host": "help.osf.io",
+        "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -9616,6 +10111,24 @@
         "id": "resource-55afcf09347ab0f9",
         "host": "help.pivex.com",
         "mention_count": 3,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-d80e004825110a66",
+        "host": "help.quizlet.com",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-a6e224d7686d3252",
+        "host": "help.zenodo.org",
+        "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -9705,7 +10218,7 @@
       {
         "id": "resource-ae1f45a5b387e18d",
         "host": "huggingface.co",
-        "mention_count": 2220,
+        "mention_count": 2254,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -9750,7 +10263,7 @@
       {
         "id": "resource-aa91968908faae3f",
         "host": "iceberg.apache.org",
-        "mention_count": 2,
+        "mention_count": 3,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -9822,7 +10335,7 @@
       {
         "id": "resource-95a4326e4588c60d",
         "host": "inference-docs.cerebras.ai",
-        "mention_count": 1,
+        "mention_count": 2,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -9867,6 +10380,15 @@
       {
         "id": "resource-9d8ca940cc206c67",
         "host": "introtodeeplearning.com",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-a8d8cb8bb3002995",
+        "host": "invalid.example",
         "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
@@ -9939,7 +10461,7 @@
       {
         "id": "resource-11d6a89894efa93b",
         "host": "json-schema.org",
-        "mention_count": 112,
+        "mention_count": 115,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -10002,7 +10524,7 @@
       {
         "id": "resource-1a06fc270b85b4d7",
         "host": "kafka.apache.org",
-        "mention_count": 2,
+        "mention_count": 3,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -10020,6 +10542,15 @@
       {
         "id": "resource-4d1fb78b76dd3cce",
         "host": "khoslaventures.com",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-c8b5fa2b64df8b10",
+        "host": "kiro.dev",
         "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
@@ -10054,6 +10585,15 @@
         "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
       },
       {
+        "id": "resource-a31c39aa32290a89",
+        "host": "kolibri.readthedocs.io",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
         "id": "resource-f5e2f12e12decb7f",
         "host": "kotlinlang.org",
         "mention_count": 1,
@@ -10065,7 +10605,7 @@
       {
         "id": "resource-6c0e3bccbde2ccff",
         "host": "kubernetes.io",
-        "mention_count": 6,
+        "mention_count": 7,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -10155,7 +10695,7 @@
       {
         "id": "resource-4a6d1ad53d221a55",
         "host": "learn.microsoft.com",
-        "mention_count": 11,
+        "mention_count": 14,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -10173,7 +10713,7 @@
       {
         "id": "resource-6a6986e1e04fafc6",
         "host": "learning.postman.com",
-        "mention_count": 1,
+        "mention_count": 2,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -10290,6 +10830,15 @@
       {
         "id": "resource-698a999ab9d087bd",
         "host": "licensesearch.wi.gov",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-43987e8071340643",
+        "host": "linear.app",
         "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
@@ -10569,7 +11118,7 @@
       {
         "id": "resource-0b03075f6dbe9141",
         "host": "mlcommons.org",
-        "mention_count": 4,
+        "mention_count": 5,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -10578,7 +11127,7 @@
       {
         "id": "resource-fc4ecc70a64e201e",
         "host": "mlflow.org",
-        "mention_count": 3,
+        "mention_count": 4,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -10630,15 +11179,6 @@
         "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
       },
       {
-        "id": "resource-3ce7e2597d23dabd",
-        "host": "models.example.invalid",
-        "mention_count": 2,
-        "status": "reference_only",
-        "verified_live": false,
-        "health_check_evidence": null,
-        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
-      },
-      {
         "id": "resource-71fcd5c04acb8492",
         "host": "models.example.org",
         "mention_count": 1,
@@ -10659,6 +11199,15 @@
       {
         "id": "resource-6db38d319a7775b0",
         "host": "monica.im",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-59cb91cc2814e913",
+        "host": "mosquitto.org",
         "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
@@ -10801,6 +11350,15 @@
         "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
       },
       {
+        "id": "resource-69c14f34f5119d91",
+        "host": "nifi.apache.org",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
         "id": "resource-a71fec9351f7c7c7",
         "host": "nimble.directory",
         "mention_count": 2,
@@ -10813,6 +11371,15 @@
         "id": "resource-d05c9ca803b9119b",
         "host": "nodejs.org",
         "mention_count": 4,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-f9d9ce8b7550898b",
+        "host": "nodered.org",
+        "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -10893,7 +11460,7 @@
       {
         "id": "resource-a0d6a2953f1932fc",
         "host": "ocw.mit.edu",
-        "mention_count": 15,
+        "mention_count": 16,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -10965,7 +11532,7 @@
       {
         "id": "resource-7792c80b91e9cde9",
         "host": "ollama.com",
-        "mention_count": 14,
+        "mention_count": 15,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -11019,7 +11586,7 @@
       {
         "id": "resource-f94d9ae3871049cf",
         "host": "onnxruntime.ai",
-        "mention_count": 2,
+        "mention_count": 3,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -11055,7 +11622,7 @@
       {
         "id": "resource-8808073794d58312",
         "host": "open.gsa.gov",
-        "mention_count": 6,
+        "mention_count": 121,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -11152,9 +11719,27 @@
         "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
       },
       {
+        "id": "resource-68342c6707d0c5a1",
+        "host": "openrocket.info",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
         "id": "resource-ca864c2b0e4dc62b",
         "host": "openrouter.ai",
-        "mention_count": 10,
+        "mention_count": 13,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-5ebbab9f2af74ca4",
+        "host": "openscad.org",
+        "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -11226,7 +11811,7 @@
       {
         "id": "resource-29fa1be5d14cf400",
         "host": "opentelemetry.io",
-        "mention_count": 4,
+        "mention_count": 5,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -11269,6 +11854,15 @@
         "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
       },
       {
+        "id": "resource-44f22fbd6912ec0c",
+        "host": "oss.anchore.com",
+        "mention_count": 2,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
         "id": "resource-ce15c8f3b08958cc",
         "host": "osu-nlp-group.github.io",
         "mention_count": 2,
@@ -11287,9 +11881,9 @@
         "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
       },
       {
-        "id": "resource-8d96faec350fee88",
-        "host": "other.invalid",
-        "mention_count": 3,
+        "id": "resource-f57db50c5eef492c",
+        "host": "other.example.org",
+        "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -11334,7 +11928,7 @@
       {
         "id": "resource-43802370ec0f6fdb",
         "host": "owasp.org",
-        "mention_count": 7,
+        "mention_count": 9,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -11352,6 +11946,15 @@
       {
         "id": "resource-a7e1a7fa93d2c384",
         "host": "owner.example",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-ff1b1eb79bd13aed",
+        "host": "owner.example.test",
         "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
@@ -11397,7 +12000,7 @@
       {
         "id": "resource-bc2d702299877168",
         "host": "pandas.pydata.org",
-        "mention_count": 2,
+        "mention_count": 3,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -11541,7 +12144,7 @@
       {
         "id": "resource-e4c157c5e3afda9f",
         "host": "pkg.go.dev",
-        "mention_count": 3,
+        "mention_count": 4,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -11568,7 +12171,7 @@
       {
         "id": "resource-591ed842a1663766",
         "host": "platform.claude.com",
-        "mention_count": 1,
+        "mention_count": 2,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -11595,7 +12198,7 @@
       {
         "id": "resource-69e59cacfb05b543",
         "host": "platform.stability.ai",
-        "mention_count": 1,
+        "mention_count": 2,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -11613,7 +12216,7 @@
       {
         "id": "resource-0ef0e15b19831a37",
         "host": "playwright.dev",
-        "mention_count": 5,
+        "mention_count": 6,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -11739,7 +12342,7 @@
       {
         "id": "resource-704a0f87f53cbd8a",
         "host": "prometheus.io",
-        "mention_count": 2,
+        "mention_count": 3,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -11836,9 +12439,27 @@
         "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
       },
       {
+        "id": "resource-e67bc29d93581b80",
+        "host": "pyperf.readthedocs.io",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
         "id": "resource-a4aa2ac280bb8d1a",
         "host": "pypi.org",
-        "mention_count": 6,
+        "mention_count": 7,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-7bcbb9baa382e72e",
+        "host": "pytest-benchmark.readthedocs.io",
+        "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -11856,7 +12477,7 @@
       {
         "id": "resource-b65ae80ee366716e",
         "host": "qdrant.tech",
-        "mention_count": 5,
+        "mention_count": 6,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -11901,6 +12522,15 @@
       {
         "id": "resource-6df943dbd7b93668",
         "host": "raft.github.io",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-85ca3954fc02c853",
+        "host": "ragflow.io",
         "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
@@ -11964,7 +12594,7 @@
       {
         "id": "resource-1f6baa4a359d00da",
         "host": "raw.githubusercontent.com",
-        "mention_count": 6,
+        "mention_count": 8,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -11974,15 +12604,6 @@
         "id": "resource-3caef2ded075750e",
         "host": "rd.usda.gov",
         "mention_count": 2,
-        "status": "reference_only",
-        "verified_live": false,
-        "health_check_evidence": null,
-        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
-      },
-      {
-        "id": "resource-efa2a74ec9adee8b",
-        "host": "rea.tools",
-        "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -12001,6 +12622,15 @@
         "id": "resource-178dd48cbf99a29e",
         "host": "records.example.gov",
         "mention_count": 2,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-406ac612e51e0301",
+        "host": "redditinc.com",
+        "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -12081,7 +12711,7 @@
       {
         "id": "resource-b964f27ec6414876",
         "host": "replicate.com",
-        "mention_count": 6,
+        "mention_count": 7,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -12234,7 +12864,7 @@
       {
         "id": "resource-c34f65baf44b5e31",
         "host": "sam.gov",
-        "mention_count": 33,
+        "mention_count": 494,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -12298,6 +12928,24 @@
         "id": "resource-4d7ce163761d4dc1",
         "host": "scikit-learn.org",
         "mention_count": 2,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-b53ce5669cbd2a24",
+        "host": "scite.ai",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-1bccebaec16b43be",
+        "host": "scorecard.dev",
+        "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -12466,9 +13114,27 @@
         "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
       },
       {
+        "id": "resource-8f80f5d07131ecec",
+        "host": "signed.blob.core.windows.net",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-6815914bf38ded91",
+        "host": "signed.blob.core.windows.net.evil.example",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
         "id": "resource-f48cf2fefb7d44df",
         "host": "simpler.grants.gov",
-        "mention_count": 5,
+        "mention_count": 235,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -12538,6 +13204,15 @@
         "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
       },
       {
+        "id": "resource-2a59d59e3809f827",
+        "host": "someone",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
         "id": "resource-f1717176cb00e449",
         "host": "sp25.datastructur.es",
         "mention_count": 1,
@@ -12549,7 +13224,7 @@
       {
         "id": "resource-c6fe565c2803b067",
         "host": "spark.apache.org",
-        "mention_count": 2,
+        "mention_count": 3,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -12558,7 +13233,7 @@
       {
         "id": "resource-4a01b6709a6be0c9",
         "host": "spdx.dev",
-        "mention_count": 2,
+        "mention_count": 3,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -12664,6 +13339,15 @@
         "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
       },
       {
+        "id": "resource-2632c7e0343a95bf",
+        "host": "stable-baselines3.readthedocs.io",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
         "id": "resource-96589e5f7a71b926",
         "host": "stackoverflow.com",
         "mention_count": 1,
@@ -12729,7 +13413,7 @@
       {
         "id": "resource-c06d18d0c4d257c6",
         "host": "studentaid.gov",
-        "mention_count": 8,
+        "mention_count": 12,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -12763,6 +13447,24 @@
         "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
       },
       {
+        "id": "resource-c6c8e1b13a3c28f2",
+        "host": "support.aha.io",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-ac4f56cc7820ef02",
+        "host": "support.atlassian.com",
+        "mention_count": 2,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
         "id": "resource-e5f2078a26f8bdcb",
         "host": "support.claude.com",
         "mention_count": 4,
@@ -12774,7 +13476,34 @@
       {
         "id": "resource-d5b195c7bbccbe2d",
         "host": "support.google.com",
-        "mention_count": 2,
+        "mention_count": 3,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-57aac7b87f0306b6",
+        "host": "support.khanacademy.org",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-ebe1c97a62f4d362",
+        "host": "support.microsoft.com",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-c16028931e1748ce",
+        "host": "support.productboard.com",
+        "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -12792,7 +13521,7 @@
       {
         "id": "resource-aa100016a91ee768",
         "host": "swift.org",
-        "mention_count": 3,
+        "mention_count": 4,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -12837,6 +13566,15 @@
       {
         "id": "resource-1e4eda9850c0975a",
         "host": "techstars.com",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-f62017f70b26940d",
+        "host": "tesseract-ocr.github.io",
         "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
@@ -13006,6 +13744,15 @@
         "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
       },
       {
+        "id": "resource-a6dd98338fa14f18",
+        "host": "trivy.dev",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
         "id": "resource-0b51cc3ac232d748",
         "host": "tryhackme.com",
         "mention_count": 1,
@@ -13026,6 +13773,15 @@
       {
         "id": "resource-cdc2c0c2fd8c89c4",
         "host": "twilio.com",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-a2eb5232640c4b26",
+        "host": "tyk.io",
         "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
@@ -13114,15 +13870,6 @@
         "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
       },
       {
-        "id": "resource-2b75a9d53d70d34a",
-        "host": "updates.example",
-        "mention_count": 1,
-        "status": "reference_only",
-        "verified_live": false,
-        "health_check_evidence": null,
-        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
-      },
-      {
         "id": "resource-56d1df0e639baf5c",
         "host": "upstash.com",
         "mention_count": 1,
@@ -13135,6 +13882,15 @@
         "id": "resource-beeefbb324b48abd",
         "host": "upwork.com",
         "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-266bc4100e774681",
+        "host": "us-discoveryengine.googleapis.com",
+        "mention_count": 2,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -13170,7 +13926,7 @@
       {
         "id": "resource-04f8996da763b7a9",
         "host": "user",
-        "mention_count": 14,
+        "mention_count": 18,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -13206,6 +13962,15 @@
       {
         "id": "resource-affbdb2089fe2895",
         "host": "venture.angellist.com",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-a86b016df5b0d402",
+        "host": "venue.example.test",
         "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
@@ -13465,6 +14230,15 @@
         "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
       },
       {
+        "id": "resource-0cc57f1e0dcaa0be",
+        "host": "www.activepieces.com",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
         "id": "resource-daf0f7829299489f",
         "host": "www.ada.gov",
         "mention_count": 1,
@@ -13512,7 +14286,7 @@
       {
         "id": "resource-768ed7b9356f4013",
         "host": "www.alibabacloud.com",
-        "mention_count": 3,
+        "mention_count": 4,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -13566,7 +14340,7 @@
       {
         "id": "resource-a443021cf6b4265d",
         "host": "www.apexaccelerators.us",
-        "mention_count": 3,
+        "mention_count": 175,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -14061,7 +14835,7 @@
       {
         "id": "resource-fca80088261621dd",
         "host": "www.crossref.org",
-        "mention_count": 1,
+        "mention_count": 2,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -14142,6 +14916,15 @@
       {
         "id": "resource-e5b8ac0bd732196c",
         "host": "www.defense.gov",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-f62299e414c9faa6",
+        "host": "www.deque.com",
         "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
@@ -14313,7 +15096,7 @@
       {
         "id": "resource-753578c7f0e3c8c3",
         "host": "www.ecma-international.org",
-        "mention_count": 1,
+        "mention_count": 2,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -14367,7 +15150,7 @@
       {
         "id": "resource-a50aa5d531c5dcd0",
         "host": "www.elastic.co",
-        "mention_count": 2,
+        "mention_count": 3,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -14493,7 +15276,7 @@
       {
         "id": "resource-4822dca0d9b59735",
         "host": "www.fda.gov",
-        "mention_count": 4,
+        "mention_count": 7,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -14628,7 +15411,7 @@
       {
         "id": "resource-e284059ccd4d5142",
         "host": "www.freecad.org",
-        "mention_count": 1,
+        "mention_count": 2,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -14655,7 +15438,7 @@
       {
         "id": "resource-e8f2b6b977861805",
         "host": "www.fsa.usda.gov",
-        "mention_count": 1,
+        "mention_count": 6,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -14772,7 +15555,7 @@
       {
         "id": "resource-fd333dc2b3bdf139",
         "host": "www.govloans.gov",
-        "mention_count": 3,
+        "mention_count": 175,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -14799,7 +15582,7 @@
       {
         "id": "resource-6f8703c461d51b32",
         "host": "www.grants.gov",
-        "mention_count": 31,
+        "mention_count": 376,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -14907,7 +15690,7 @@
       {
         "id": "resource-420275488422b5a4",
         "host": "www.hud.gov",
-        "mention_count": 10,
+        "mention_count": 20,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -14979,7 +15762,7 @@
       {
         "id": "resource-53630ab6a705971d",
         "host": "www.ietf.org",
-        "mention_count": 2,
+        "mention_count": 3,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -15069,7 +15852,7 @@
       {
         "id": "resource-1cf84f953172b075",
         "host": "www.irs.gov",
-        "mention_count": 15,
+        "mention_count": 245,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -15078,7 +15861,7 @@
       {
         "id": "resource-1cf112acd8ea2d2a",
         "host": "www.iso.org",
-        "mention_count": 5,
+        "mention_count": 6,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -15106,6 +15889,15 @@
         "id": "resource-10e6586466bea41b",
         "host": "www.jenkins.io",
         "mention_count": 2,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-fc34ed039dd8b27f",
+        "host": "www.jetbrains.com",
+        "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -15159,7 +15951,7 @@
       {
         "id": "resource-f6cda3ff9205bb46",
         "host": "www.kicad.org",
-        "mention_count": 1,
+        "mention_count": 2,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -15292,6 +16084,15 @@
         "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
       },
       {
+        "id": "resource-5ddbb58bc48c27ca",
+        "host": "www.mcmaster.com",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
         "id": "resource-354e9d79eb74bc7b",
         "host": "www.medicaid.gov",
         "mention_count": 2,
@@ -15402,7 +16203,7 @@
       {
         "id": "resource-7398092be5ff62f3",
         "host": "www.ncbi.nlm.nih.gov",
-        "mention_count": 2,
+        "mention_count": 3,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -15474,7 +16275,7 @@
       {
         "id": "resource-5cd04dc6512f5c57",
         "host": "www.npmjs.com",
-        "mention_count": 7,
+        "mention_count": 8,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -15519,7 +16320,7 @@
       {
         "id": "resource-fcb9af86680af88f",
         "host": "www.nuget.org",
-        "mention_count": 3,
+        "mention_count": 4,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -15609,7 +16410,7 @@
       {
         "id": "resource-e523c2ba1716f029",
         "host": "www.openpolicyagent.org",
-        "mention_count": 1,
+        "mention_count": 2,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -15697,6 +16498,15 @@
         "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
       },
       {
+        "id": "resource-ed9289288be0b3c4",
+        "host": "www.phoronix-test-suite.com",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
         "id": "resource-55eeb6dca08cdbec",
         "host": "www.pluralsight.com",
         "mention_count": 1,
@@ -15708,7 +16518,7 @@
       {
         "id": "resource-a065b3ee60447fbf",
         "host": "www.postgresql.org",
-        "mention_count": 10,
+        "mention_count": 11,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -15718,6 +16528,15 @@
         "id": "resource-25a72dd9ccccc037",
         "host": "www.powershellgallery.com",
         "mention_count": 2,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-a2d080494bceb6a4",
+        "host": "www.prefect.io",
+        "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -15744,6 +16563,15 @@
       {
         "id": "resource-8826aaeae41d87a2",
         "host": "www.pulumi.com",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-6fdd9dd429a48ac2",
+        "host": "www.python.org",
         "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
@@ -15870,7 +16698,7 @@
       {
         "id": "resource-30370c9fde2d614f",
         "host": "www.rust-lang.org",
-        "mention_count": 1,
+        "mention_count": 2,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -15906,7 +16734,7 @@
       {
         "id": "resource-d1e53e06ea2ad737",
         "host": "www.sba.gov",
-        "mention_count": 45,
+        "mention_count": 506,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -15924,7 +16752,7 @@
       {
         "id": "resource-d84b799fb1e2e5f7",
         "host": "www.sbir.gov",
-        "mention_count": 4,
+        "mention_count": 17,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -16237,6 +17065,15 @@
         "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
       },
       {
+        "id": "resource-ccf550a5db558eac",
+        "host": "www.treasury.gov",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
         "id": "resource-c7556df7678ef909",
         "host": "www.tricare.mil",
         "mention_count": 1,
@@ -16356,7 +17193,7 @@
       {
         "id": "resource-dc758c315a6be33c",
         "host": "www.usa.gov",
-        "mention_count": 33,
+        "mention_count": 493,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -16374,7 +17211,7 @@
       {
         "id": "resource-0629f88d5a52e8aa",
         "host": "www.usaspending.gov",
-        "mention_count": 6,
+        "mention_count": 178,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -16411,6 +17248,15 @@
         "id": "resource-1d18418d41360b9c",
         "host": "www.usgs.gov",
         "mention_count": 2,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-cd30a15a6c42598e",
+        "host": "www.usmarshals.gov",
+        "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -16500,7 +17346,7 @@
       {
         "id": "resource-1a2e36cc692d119d",
         "host": "www.w3.org",
-        "mention_count": 6,
+        "mention_count": 7,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -16645,6 +17491,15 @@
         "id": "resource-6860776e5611f69c",
         "host": "www.youtube.com",
         "mention_count": 1845,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-b7abd193f21ca624",
+        "host": "www.zotero.org",
+        "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,

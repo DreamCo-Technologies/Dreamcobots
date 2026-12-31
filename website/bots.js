@@ -389,6 +389,8 @@ async function initialize() {
     if (!catalogResponse.ok) throw new Error(`Fleet catalog returned ${catalogResponse.status}`);
     if (!certificationResponse.ok) throw new Error(`Fleet certification returned ${certificationResponse.status}`);
     state.catalog = await catalogResponse.json();
+    // The published catalog lists each distinct tool set once.
+    for (const bot of state.catalog.bots) bot.tool_summary = state.catalog.tool_sets[bot.tool_set];
     const certification = await certificationResponse.json();
     state.certifications = new Map(certification.profiles.map((profile) => [profile.slug, profile]));
     state.capabilityContract = certification.capabilityTestContract;

@@ -1,4 +1,5 @@
 """Tests for tools/check_buddy_distill_gate.py. Packets here are SYNTHETIC fixtures only."""
+
 import json
 import shutil
 import sys
@@ -8,7 +9,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "tools"))
-import check_buddy_distill_gate as gate  # noqa: E402
+import check_buddy_distill_gate as gate
 
 H = "a" * 64
 
@@ -18,13 +19,49 @@ def synthetic_packet(**over):
         "schema": "dreamco.buddy_distill_evidence.v1",
         "synthetic_fixture": True,
         "adapter_id": "buddy-distill-synthetic-001",
-        "teacher": {"model_id": "SYNTHETIC-teacher", "teacher_terms_check": {"permitted": True, "reviewed_by": "synthetic", "reviewed_at_utc": "2026-01-01T00:00:00Z", "terms_url": "https://example.invalid"}},
-        "student": {"method": "lora_adapter", "base_model": "SYNTHETIC-base", "base_model_revision": "0123456789abcdef", "base_model_license_ok": True, "weight_format": "safetensors"},
-        "baseline": {"holdout_score": 0.70, "holdout_fixture_sha256": H, "evaluated_at_utc": "2026-01-01T00:00:00Z"},
-        "runs": [{"train_started_at_utc": f"2026-01-0{i + 2}T00:00:00Z", "holdout_score": 0.80, "regression": 0.01, "adapter_sha256": H, "sandbox_image_digest": "sha256:synthetic"} for i in range(3)],
+        "teacher": {
+            "model_id": "SYNTHETIC-teacher",
+            "teacher_terms_check": {
+                "permitted": True,
+                "reviewed_by": "synthetic",
+                "reviewed_at_utc": "2026-01-01T00:00:00Z",
+                "terms_url": "https://example.invalid",
+            },
+        },
+        "student": {
+            "method": "lora_adapter",
+            "base_model": "SYNTHETIC-base",
+            "base_model_revision": "0123456789abcdef",
+            "base_model_license_ok": True,
+            "weight_format": "safetensors",
+        },
+        "baseline": {
+            "holdout_score": 0.70,
+            "holdout_fixture_sha256": H,
+            "evaluated_at_utc": "2026-01-01T00:00:00Z",
+        },
+        "runs": [
+            {
+                "train_started_at_utc": f"2026-01-0{i + 2}T00:00:00Z",
+                "holdout_score": 0.80,
+                "regression": 0.01,
+                "adapter_sha256": H,
+                "sandbox_image_digest": "sha256:synthetic",
+            }
+            for i in range(3)
+        ],
         "safety_suite": {"passed": True, "suite_version": "synthetic"},
-        "provenance": {"training_data_sha256": H, "sources_approved": True},
-        "owner_approval": {"approved": True, "approved_by": "synthetic", "approved_at_utc": "2026-01-05T00:00:00Z"},
+        "provenance": {
+            "repo_commit": "a" * 40,
+            "model_sha256": H,
+            "training_data_sha256": H,
+            "sources_approved": True,
+        },
+        "owner_approval": {
+            "approved": True,
+            "approved_by": "synthetic",
+            "approved_at_utc": "2026-01-05T00:00:00Z",
+        },
         "allowlist_eligible": True,
     }
     packet.update(over)
@@ -58,7 +95,9 @@ class GateTests(unittest.TestCase):
         self.assertEqual(gate.run(self.tmp)[0], 0)
 
     def test_fail_allowlist_claim_without_evidence(self):
-        self.set_contract(lambda d: d["truth"].__setitem__("allowlisted_adapters", ["ghost-adapter"]))
+        self.set_contract(
+            lambda d: d["truth"].__setitem__("allowlisted_adapters", ["ghost-adapter"])
+        )
         code, lines = gate.run(self.tmp)
         self.assertEqual(code, 1)
         self.assertTrue(any("ghost-adapter" in l for l in lines))
@@ -97,12 +136,18 @@ class GateTests(unittest.TestCase):
 
     def test_pass_complete_synthetic_packet_with_claim(self):
         self.write_packet(synthetic_packet())
-        self.set_contract(lambda d: d["truth"].__setitem__("allowlisted_adapters", ["buddy-distill-synthetic-001"]))
+        self.set_contract(
+            lambda d: d["truth"].__setitem__(
+                "allowlisted_adapters", ["buddy-distill-synthetic-001"]
+            )
+        )
         code, lines = gate.run(self.tmp)
         self.assertEqual(code, 0, lines)
 
     def test_fail_contract_allows_ci_training(self):
-        self.set_contract(lambda d: d["ci_policy"].__setitem__("default_ci_trains", True))
+        self.set_contract(
+            lambda d: d["ci_policy"].__setitem__("default_ci_trains", True)
+        )
         self.assertEqual(gate.run(self.tmp)[0], 1)
 
 

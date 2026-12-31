@@ -1,0 +1,36 @@
+{
+  "truthBoundary": "Calculators are repository-tested arithmetic with example numbers. Steps are planning guidance. Listed bots are declared profiles; none is proven live.",
+  "steps": ["market and customer research", "business model and pricing", "entity, license and permit checklist", "startup budget and funding plan", "insurance review", "supplier and partner setup", "hiring and training", "safety and compliance calendar", "marketing and sales plan", "bookkeeping and cash flow", "tax records and deadlines", "customer service and complaints", "monthly performance review", "growth, sale or exit plan"],
+  "gates": ["contract signing", "spending or moving money", "hiring or firing", "government filing", "message sent to customers"],
+  "inputs": [
+    {"id": "revenue", "label": "Monthly revenue ($)", "value": 50000},
+    {"id": "direct", "label": "Direct costs ($)", "value": 30000},
+    {"id": "overhead", "label": "Overhead ($)", "value": 12000},
+    {"id": "debt", "label": "Debt payments ($)", "value": 4000},
+    {"id": "cash", "label": "Cash in bank ($)", "value": 36000},
+    {"id": "marketing", "label": "Marketing spend ($)", "value": 2000},
+    {"id": "customers", "label": "New customers", "value": 40},
+    {"id": "staff", "label": "Employees", "value": 5}
+  ],
+  "calculations": [
+    {"label": "Gross profit", "unit": "$", "formula": "revenue-direct"},
+    {"label": "Gross margin", "unit": "%", "formula": "(revenue-direct)/revenue*100"},
+    {"label": "Operating profit", "unit": "$", "formula": "revenue-direct-overhead"},
+    {"label": "Operating margin", "unit": "%", "formula": "(revenue-direct-overhead)/revenue*100"},
+    {"label": "Break-even revenue", "unit": "$", "formula": "overhead/((revenue-direct)/revenue)"},
+    {"label": "Debt coverage", "unit": "x", "formula": "(revenue-direct-overhead)/debt"},
+    {"label": "Overhead covered by cash", "unit": "months", "formula": "cash/overhead"},
+    {"label": "Cost to win a customer", "unit": "$", "formula": "marketing/customers"},
+    {"label": "Revenue per employee", "unit": "$", "formula": "revenue/staff"}
+  ],
+  "realEstateTools": [
+    {"href": "deals.html", "label": "Flip deal analyzer", "note": "Quick house-flip profit and grade"},
+    {"href": "buddy-command-center.html#cc-real-estate-heading", "label": "Buyer registry and deal matching", "note": "Needs sign-in and the app server"},
+    {"href": "loans.html", "label": "Loans", "note": "Loan tools"},
+    {"href": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/real_estate/BUDDY_REAL_ESTATE_DEVELOPMENT.md", "label": "Real estate development plan", "note": "Full residential and commercial scope"},
+    {"href": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/BUDDY_REAL_ESTATE_PROPERTY_TO_BUYER_WORKFLOW.md", "label": "Property-to-buyer workflow", "note": "Offline review path"},
+    {"href": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/BUDDY_REAL_ESTATE_BUYER_WORKSPACE.md", "label": "Buyer workspace guide", "note": "How the private buyer list works"},
+    {"href": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/BUDDY_REAL_ESTATE_EARNINGS_MODEL.md", "label": "Earnings model", "note": "Fee scenarios, not a forecast"},
+    {"href": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/REAL_ESTATE_MOTIVATED_SELLER_SIGNAL_POLICY.md", "label": "Seller signal policy", "note": "What property signals are allowed"}
+  ]
+}

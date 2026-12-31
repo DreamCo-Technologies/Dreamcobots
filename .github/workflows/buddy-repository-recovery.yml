@@ -1,0 +1,118 @@
+name: Buddy Repository Recovery Inventory
+
+on:
+  pull_request:
+    paths:
+      - "scripts/dreamco_recovery_metrics.py"
+      - "scripts/coding_agent_coordination.py"
+      - "scripts/recovery_controller.py"
+      - "scripts/local_lab_receipts.py"
+      - "tests/test_local_lab_receipts.py"
+      - "tests/test_recovery_controller.py"
+      - "config/coding-agent-coordination.json"
+      - "tests/test_coding_agent_coordination.py"
+      - "tests/test_claude_subscription_workflow.py"
+      - ".github/workflows/claude.yml"
+      - "scripts/dreamco_recovery_failures.py"
+      - "tests/test_dreamco_recovery_metrics.py"
+      - "tests/test_dreamco_recovery_failures.py"
+      - "website/repository-recovery-failures.js"
+      - "website/actions.html"
+      - "tests/repository-recovery-failures.test.mjs"
+      - ".github/workflows/buddy-repository-recovery.yml"
+  # Manual on purpose: an hourly run would crowd the shared runners, and this
+  # repository does not yet allow Actions to open the snapshot pull request.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: buddy-recovery-inventory-${{ github.event_name == 'pull_request' && github.event.pull_request.number || 'scheduled' }}
+  cancel-in-progress: false
+
+jobs:
+  offline-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify read-only recovery inventory contracts
+        run: python -m unittest tests.test_dreamco_recovery_metrics tests.test_dreamco_recovery_failures
+      - name: Install pinned YAML parser for workflow contract tests
+        run: python -m pip install --disable-pip-version-check "PyYAML==6.0.3"
+      - name: Validate local coding-agent coordination receipts
+        run: |
+          python -m unittest tests.test_coding_agent_coordination tests.test_claude_subscription_workflow tests.test_recovery_controller tests.test_local_lab_receipts
+          python scripts/coding_agent_coordination.py
+      - name: Verify Actions recovery panel with synthetic offline DOM
+        run: node --test tests/repository-recovery-failures.test.mjs
+
+  inventory:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'DreamCo-Technologies/Dreamcobots'
+    needs: offline-contracts
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: read
+      checks: read
+      statuses: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Collect read-only repository recovery metrics
+        env:
+          GITHUB_TOKEN: ${{ secrets.BUDDY_RECOVERY_TOKEN || secrets.GITHUB_TOKEN }}
+        run: python scripts/dreamco_recovery_metrics.py
+      - name: Advance local recovery queue from collected exact-head inventory
+        run: |
+          python -m scripts.recovery_controller --inventory website/data/recovery/repository-recovery-status.json --ledger config/coding-agent-coordination.json --state "$RUNNER_TEMP/recovery-queue.json" > "$RUNNER_TEMP/recovery-queue-summary.json"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          report = Path("website/data/recovery/repository-recovery-status.json")
+          data = json.loads(report.read_text())
+          data["recovery_controller"] = json.loads((Path(os.environ["RUNNER_TEMP"]) / "recovery-queue-summary.json").read_text())
+          report.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n")
+          PY
+      - name: Upload inspectable recovery report
+        uses: actions/upload-artifact@v4
+        with:
+          name: buddy-repository-recovery-${{ github.run_id }}
+          path: website/data/recovery/repository-recovery-status.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Propose snapshot update for Command Center
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: automation/buddy-recovery-snapshot
+          delete-branch: false
+          commit-message: "chore: refresh Buddy repository recovery snapshot"
+          title: "chore: refresh Buddy repository recovery snapshot"
+          body: |
+            Automated read-only recovery inventory snapshot.
+
+            - No PRs were merged or closed.
+            - No branches were deleted or updated.
+            - Missing check data remains unknown, not passing.
+            - Failure/run/job coverage is bounded and explicitly reports partial or unavailable metadata.
+            - No raw job logs or credential-bearing API error bodies are included.
+            - Review the generated JSON and exact workflow run before merging.
+          add-paths: website/data/recovery/repository-recovery-status.json

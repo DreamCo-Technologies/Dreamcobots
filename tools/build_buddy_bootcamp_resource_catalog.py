@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Build/check the categorized user-selectable Buddy Bootcamp resource catalog."""
+
 from __future__ import annotations
 
 import argparse
 import json
-from pathlib import Path
 import sys
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -23,7 +24,10 @@ def main() -> int:
     args = parser.parse_args()
     encoded = json.dumps(build_default_catalog(), indent=2, sort_keys=True) + "\n"
     if args.check:
-        if not args.output.exists() or args.output.read_text(encoding="utf-8") != encoded:
+        if (
+            not args.output.exists()
+            or args.output.read_text(encoding="utf-8") != encoded
+        ):
             print(f"Bootcamp resource catalog is stale: {args.output}", file=sys.stderr)
             return 1
         print(f"Bootcamp resource catalog current: {args.output}")
@@ -31,8 +35,17 @@ def main() -> int:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(encoded, encoding="utf-8")
     payload = json.loads(encoded)
-    print(json.dumps({"output": str(args.output), "resources": payload["resource_count"],
-                      "categories": payload["category_count"], "rea_included": True}, indent=2))
+    print(
+        json.dumps(
+            {
+                "output": str(args.output),
+                "resources": payload["resource_count"],
+                "categories": payload["category_count"],
+                "reverse_engineering_included": True,
+            },
+            indent=2,
+        )
+    )
     return 0
 
 

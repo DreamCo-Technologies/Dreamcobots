@@ -21,11 +21,11 @@ async function getLocalBots() {
 
 async function localApi(path, opts) {
   const bots = await getLocalBots();
-  if (path === "/api/health") return { status: "ok", host: 'pages', bots: bots.length, mode: "local" };
+  if (path === "/api/health") return { status: "backend_disconnected", host: 'pages', bots: bots.length, mode: "local" };
   if (path.startsWith("/api/bots")) return { total: bots.length, bots: bots.slice(0, 200) };
-  if (path === "/api/export/investor") return { dealsScored: 0, memoryItems: 0, revenue: "not connected" };
+  if (path === "/api/export/investor") return { dealsScored: "unavailable", memoryItems: "unavailable", revenue: "not connected" };
   if (path === "/api/vibe/build") return { status: "API_UNAVAILABLE", detail: "The project build API is unavailable in this static fallback. Connect the Buddy OS build service to create a project." };
-  if (path === "/api/capabilities") return { capabilities: [{ name: "Buddy router", status: "live" }, { name: "Voice", status: "needs_key" }] };
+  if (path === "/api/capabilities") return { capabilities: [{ name: "Buddy router", status: "local_keyword_demo_only" }, { name: "Voice", status: "needs_key" }] };
   if (path === "/api/memory") return { memory: [] };
   if (path === "/api/schedule") return { schedules: [] };
   if (path === "/api/legal/terms") return { title: "Terms", text: "Pages mode. No guaranteed revenue." };
@@ -35,7 +35,7 @@ async function localApi(path, opts) {
     const target = message.includes("deal") ? "DealAnalyzer" : message.includes("build") ? "BuildBot" : "BuddyAI";
     return { reply: `Local mode. Matched ${target}.`, engine: "local-router" };
   }
-  return { ok: true, mode: "local" };
+  return { ok: false, mode: "offline", error: "Backend unavailable; operation was not executed" };
 }
 
 function setTab(name) {
@@ -337,6 +337,7 @@ async function render() {
   if (current === "Complaints") {
     app.innerHTML = '<div class="grid">' +
       '<div class="card"><h2>Report a Buddy problem</h2><p>Submit a complaint privately to your signed-in Buddy account. Common secrets and contact identifiers are redacted before storage.</p>' +
+      '<p><a href="buddy-failure-report.html">Create a local failure report with redacted preview and explicit export approval</a>. No sign-in or external submission is required for local export.</p>' +
       '<form id="buddy-complaint-form">' +
       '<input id="complaint-title" maxlength="160" required minlength="5" placeholder="Short title" />' +
       '<textarea id="complaint-details" maxlength="4000" required minlength="10" rows="4" placeholder="What happened? Do not include passwords, API keys, payment details, or private customer data."></textarea>' +

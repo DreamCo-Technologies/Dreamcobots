@@ -112,6 +112,22 @@ def test_division_smoke_fails_when_a_smoke_bot_is_miswired():
     assert division_smoke(executor, d)["passed"] is False
 
 
+def test_division_smoke_never_ignores_unmapped_or_missing_selected_rows():
+    executor = FleetExecutor(env={}, customizations={})
+    division = dict(DIVISIONS["DreamContent"])
+    slug = division["smoke_bots"][0]
+    executor.bots["unmapped-fixture"] = {"engine": "unmapped"}
+    division["smoke_bots"] = [slug, "unmapped-fixture", "missing-fixture"]
+    report = division_smoke(executor, division)
+    assert report["ran"] == 1
+    assert report["passed"] is False
+    assert [row.get("status") for row in report["results"][1:]] == [
+        "unmapped",
+        "missing",
+    ]
+    assert all(row["passed"] is False for row in report["results"][1:])
+
+
 def test_auditor_reports_a_state_for_every_division():
     status = json.loads((ROOT / "website/data/fleet-runtime-status.json").read_text())
     states = {d["name"]: d for d in status["divisions"]}

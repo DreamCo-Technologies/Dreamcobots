@@ -58,3 +58,6 @@ evidence/manifest.json
 # Generated Markdown requirement projections; rebuild locally or in the governed Pages build.
 /build/markdown-requirement-sidecars/
 /website/data/markdown-requirement-sidecars/
+
+# Machine-readable issue inventory is a generated Actions artifact, not a Git blob.
+/reports/issue-catalog.json

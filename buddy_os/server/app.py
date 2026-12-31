@@ -4,20 +4,21 @@ The API scaffolds and exports projects and exposes read-only/sandbox fleet tasks
 It does not execute generated project code, dispatch production missions, or
 certify divisions or designs.
 """
+
 from __future__ import annotations
 
-from dataclasses import asdict
-from datetime import datetime, timezone
-from hashlib import sha256
-from io import BytesIO
 import json
 import os
-from pathlib import Path
 import re
 import sqlite3
 import time
 import uuid
 import zipfile
+from dataclasses import asdict
+from datetime import UTC, datetime
+from hashlib import sha256
+from io import BytesIO
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse, StreamingResponse
@@ -29,12 +30,11 @@ from buddy.api.model_hub_app import create_model_hub_wsgi_app
 from buddy.api.platform_routes import router as buddy_platform_router
 from buddy.fleet_runtime.executor import FleetExecutor
 from buddy.fleet_runtime.semantic_router import route_candidates
-from buddy_os.builders.vibe_engine import BuddyVibeEngine, DOMAINS, VibeBuildRequest
-from buddy_os.server.civic_navigator_api import router as civic_navigator_router
-from buddy_os.server.division_registry_api import division_router
-from buddy_os.server.duplex_gateway import duplex_router
-from buddy_os.server.governed_receipts_api import governed_receipts_router
-from buddy_cache_backends import RedisPgVectorCacheAdapter, is_actor_scoped_policy
+from buddy_cache_backends import (
+    RedisPgVectorCacheAdapter,
+    validate_pgvector_schema_state,
+)
+from buddy_cache_crypto import build_aesgcm_callbacks
 from buddy_cache_embeddings import LocalONNXEmbedder, LocalSentenceTransformerEmbedder
 from buddy_cache_fastapi import (
     BuddyCacheIdentityMiddleware,
@@ -42,7 +42,13 @@ from buddy_cache_fastapi import (
     build_cache_scope,
     create_cache_savings_router,
     run_cached_inference,
+    run_cached_provider_completion,
 )
+from buddy_os.builders.vibe_engine import DOMAINS, BuddyVibeEngine, VibeBuildRequest
+from buddy_os.server.civic_navigator_api import router as civic_navigator_router
+from buddy_os.server.division_registry_api import division_router
+from buddy_os.server.duplex_gateway import duplex_router
+from buddy_os.server.governed_receipts_api import governed_receipts_router
 from buddy_semantic_cache import IntelligentTokenCache
 from server.routes.github_branch_publisher import router as business_publisher_router
 from server.routes.vibe_studio_factory import router as business_factory_router
@@ -64,32 +70,54 @@ app.include_router(buddy_ai_law_router)
 # The local SQLite cache is the zero-cost default. An optional embedder is loaded
 # only from an already-present local model directory; no model download is attempted.
 _CACHE_MODEL_DIR = os.getenv("BUDDY_CACHE_EMBEDDING_MODEL_DIR")
+_CACHE_ENCRYPTION_KEY = os.getenv("BUDDY_CACHE_ENCRYPTION_KEY")
+_cache_protect_fn = None
+_cache_unprotect_fn = None
+if _CACHE_ENCRYPTION_KEY:
+    _cache_protect_fn, _cache_unprotect_fn = build_aesgcm_callbacks(
+        _CACHE_ENCRYPTION_KEY
+    )
 _cache_embedder = None
 if _CACHE_MODEL_DIR:
     _backend = os.getenv("BUDDY_CACHE_EMBEDDER_BACKEND", "onnx").lower()
     if _backend == "onnx":
         _cache_embedder = LocalONNXEmbedder(_CACHE_MODEL_DIR)
     elif _backend == "sentence-transformers":
-        _cache_embedder = LocalSentenceTransformerEmbedder(_CACHE_MODEL_DIR, backend="onnx")
+        _cache_embedder = LocalSentenceTransformerEmbedder(
+            _CACHE_MODEL_DIR, backend="onnx"
+        )
     else:
-        raise RuntimeError("BUDDY_CACHE_EMBEDDER_BACKEND must be onnx or sentence-transformers")
+        raise RuntimeError(
+            "BUDDY_CACHE_EMBEDDER_BACKEND must be onnx or sentence-transformers"
+        )
 
 token_cache = IntelligentTokenCache(
-    db_path=os.getenv("BUDDY_CACHE_SQLITE_PATH", "artifacts/cache/buddy_semantic_cache.sqlite3"),
+    db_path=os.getenv(
+        "BUDDY_CACHE_SQLITE_PATH", "artifacts/cache/buddy_semantic_cache.sqlite3"
+    ),
     embed_fn=_cache_embedder,
+    protect_fn=_cache_protect_fn,
+    unprotect_fn=_cache_unprotect_fn,
 )
 savings_redis = None
 if os.getenv("BUDDY_CACHE_REDIS_URL"):
     try:
         from redis.asyncio import Redis
+
         savings_redis = Redis.from_url(
-            os.environ["BUDDY_CACHE_REDIS_URL"], decode_responses=False,
-            socket_connect_timeout=2, socket_timeout=2,
+            os.environ["BUDDY_CACHE_REDIS_URL"],
+            decode_responses=False,
+            socket_connect_timeout=2,
+            socket_timeout=2,
         )
     except ImportError as exc:
-        raise RuntimeError("Install requirements-cache-optional.txt for shared Redis savings telemetry") from exc
+        raise RuntimeError(
+            "Install requirements-cache-optional.txt for shared Redis savings telemetry"
+        ) from exc
 cache_savings_ledger = CacheSavingsLedger(
-    db_path=os.getenv("BUDDY_CACHE_SAVINGS_DB", "artifacts/telemetry/buddy_cache_savings.sqlite3"),
+    db_path=os.getenv(
+        "BUDDY_CACHE_SAVINGS_DB", "artifacts/telemetry/buddy_cache_savings.sqlite3"
+    ),
     redis_client=savings_redis,
 )
 app.state.buddy_token_cache = token_cache
@@ -98,8 +126,10 @@ app.state.buddy_cache_embedder = _cache_embedder
 app.state.buddy_cache_savings_ledger = cache_savings_ledger
 app.state.buddy_cache_scope_factory = build_cache_scope
 app.state.buddy_run_cached_inference = run_cached_inference
+app.state.buddy_run_cached_provider_completion = run_cached_provider_completion
 app.add_middleware(BuddyCacheIdentityMiddleware)
 app.include_router(create_cache_savings_router(cache_savings_ledger))
+
 
 @app.on_event("startup")
 async def configure_distributed_cache_backend():
@@ -109,32 +139,51 @@ async def configure_distributed_cache_backend():
     if not postgres_dsn:
         return
     if not redis_url:
-        raise RuntimeError("BUDDY_CACHE_REDIS_URL is required when distributed PostgreSQL cache is enabled")
+        raise RuntimeError(
+            "BUDDY_CACHE_REDIS_URL is required when distributed PostgreSQL cache is enabled"
+        )
     if _cache_embedder is None:
-        raise RuntimeError("Distributed semantic cache requires a preinstalled local embedding model")
+        raise RuntimeError(
+            "Distributed semantic cache requires a preinstalled local embedding model"
+        )
     try:
         dimensions = int(os.environ["BUDDY_CACHE_EMBEDDING_DIMENSIONS"])
         pool_max = int(os.getenv("BUDDY_CACHE_POSTGRES_POOL_MAX", "10"))
         import asyncpg
     except (ImportError, KeyError, ValueError) as exc:
-        raise RuntimeError("Install optional cache dependencies and configure embedding dimensions") from exc
+        raise RuntimeError(
+            "Install optional cache dependencies and configure embedding dimensions"
+        ) from exc
     if not 1 <= pool_max <= 100:
         raise RuntimeError("BUDDY_CACHE_POSTGRES_POOL_MAX must be between 1 and 100")
     redis_async = savings_redis
     if redis_async is None:
         from redis.asyncio import Redis
-        redis_async = Redis.from_url(redis_url, decode_responses=False,
-                                     socket_connect_timeout=2, socket_timeout=2)
+
+        redis_async = Redis.from_url(
+            redis_url,
+            decode_responses=False,
+            socket_connect_timeout=2,
+            socket_timeout=2,
+        )
     postgres_pool = None
     distributed = None
     try:
-        postgres_pool = await asyncpg.create_pool(postgres_dsn, min_size=1, max_size=pool_max)
+        postgres_pool = await asyncpg.create_pool(
+            postgres_dsn, min_size=1, max_size=pool_max
+        )
         distributed = RedisPgVectorCacheAdapter(
-            redis_async, postgres_pool, embed_fn=_cache_embedder,
-            vector_dimensions=dimensions, close_clients=True,
+            redis_async,
+            postgres_pool,
+            embed_fn=_cache_embedder,
+            vector_dimensions=dimensions,
+            close_clients=True,
+            protect_fn=_cache_protect_fn,
+            unprotect_fn=_cache_unprotect_fn,
         )
         async with postgres_pool.acquire() as connection:
-            schema_state = await connection.fetchrow("""SELECT
+            schema_state = await connection.fetchrow(
+                """SELECT
                 EXISTS(SELECT 1 FROM pg_extension WHERE extname='vector') AS vector_extension,
                 relation.relrowsecurity AS rls_enabled,
                 relation.relforcerowsecurity AS rls_forced,
@@ -173,27 +222,12 @@ async def configure_distributed_cache_backend():
                       AND attribute.attname='embedding' AND NOT attribute.attisdropped) AS embedding_type,
                 EXISTS(SELECT 1 FROM pg_indexes WHERE schemaname=current_schema()
                     AND tablename='buddy_semantic_cache' AND indexname='idx_buddy_semantic_vector'
-                    AND indexdef ILIKE '%USING hnsw%') AS vector_index_ready
+                    AND indexdef ILIKE '%USING hnsw%'
+                    AND indexdef ILIKE '%vector_cosine_ops%') AS vector_index_ready
                 FROM pg_class AS relation
-                WHERE relation.oid=to_regclass('buddy_semantic_cache')""")
-        if (not schema_state or not schema_state["vector_extension"]
-                or not schema_state["rls_enabled"] or not schema_state["rls_forced"]
-                or not is_actor_scoped_policy(schema_state["actor_policy_qual"])
-                or not is_actor_scoped_policy(schema_state["actor_policy_check"])
-                or schema_state["actor_policy_permissive"] != "PERMISSIVE"
-                or schema_state["actor_policy_command"] != "ALL"
-                or "public" not in schema_state["actor_policy_roles"]
-                or schema_state["policy_count"] != 1
-                or not schema_state["can_use_schema"]
-                or not schema_state["can_select"] or not schema_state["can_insert"]
-                or not schema_state["can_update"] or not schema_state["can_delete"]
-                or not schema_state["can_use_id_sequence"]
-                or schema_state["required_column_count"] != 12
-                or schema_state["embedding_type"] != f"vector({dimensions})"
-                or not schema_state["vector_index_ready"]):
-            raise RuntimeError(
-                "Apply migrations/20261226_buddy_semantic_cache_pgvector.sql and verify pgvector RLS before enabling distributed cache"
+                WHERE relation.oid=to_regclass('buddy_semantic_cache')"""
             )
+        validate_pgvector_schema_state(schema_state, dimensions)
         # Schema creation is intentionally not automatic; reject privileged runtime roles.
         await distributed.verify_runtime_role()
     except Exception:
@@ -218,6 +252,7 @@ async def close_distributed_cache_backend():
     if savings_redis is not None and not isinstance(backend, RedisPgVectorCacheAdapter):
         await savings_redis.aclose()
 
+
 app.mount("/model-hub", WSGIMiddleware(create_model_hub_wsgi_app()))
 
 BUILDS_ROOT = Path(os.getenv("DREAMCO_VIBE_BUILDS_ROOT", "workspace/builds"))
@@ -226,15 +261,33 @@ MAX_ARCHIVE_FILES = 1000
 MAX_ARCHIVE_BYTES = 50 * 1024 * 1024
 PUBLIC_SLUG_RE = re.compile(r"^[a-z0-9_]{1,64}$")
 SECRET_NAMES = {
-    ".git", ".aws", ".ssh", ".docker", ".kube", ".azure", ".gcloud", ".terraform",
-    ".npmrc", ".pypirc", ".netrc", ".pgpass", ".my.cnf", ".vault-token",
-    "id_rsa", "id_ecdsa", "id_ed25519", "id_ed25519_sk",
-    "terraform.tfstate", "terraform.tfstate.backup",
+    ".git",
+    ".aws",
+    ".ssh",
+    ".docker",
+    ".kube",
+    ".azure",
+    ".gcloud",
+    ".terraform",
+    ".npmrc",
+    ".pypirc",
+    ".netrc",
+    ".pgpass",
+    ".my.cnf",
+    ".vault-token",
+    "id_rsa",
+    "id_ecdsa",
+    "id_ed25519",
+    "id_ed25519_sk",
+    "terraform.tfstate",
+    "terraform.tfstate.backup",
 }
 
 
 class MissionDispatchPayload(BaseModel):
-    task_id: str = Field(default_factory=lambda: f"web-{uuid.uuid4().hex}", min_length=1, max_length=128)
+    task_id: str = Field(
+        default_factory=lambda: f"web-{uuid.uuid4().hex}", min_length=1, max_length=128
+    )
     objective: str = Field(min_length=3, max_length=8000)
     target_division_id: str | None = Field(default=None, min_length=1, max_length=128)
     bot_slug: str | None = Field(default=None, min_length=1, max_length=128)
@@ -244,7 +297,9 @@ class MissionDispatchPayload(BaseModel):
 
 def _record_receipt(record: dict) -> str:
     """Persist one local runtime receipt; the digest is integrity evidence, not a signature."""
-    canonical = json.dumps(record, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str)
+    canonical = json.dumps(
+        record, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str
+    )
     receipt_sha256 = sha256(canonical.encode("utf-8")).hexdigest()
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     with sqlite3.connect(DB_PATH) as connection:
@@ -257,7 +312,10 @@ def _record_receipt(record: dict) -> str:
             )"""
         )
         existing_columns = {
-            row[1] for row in connection.execute("PRAGMA table_info(execution_receipts)").fetchall()
+            row[1]
+            for row in connection.execute(
+                "PRAGMA table_info(execution_receipts)"
+            ).fetchall()
         }
         if "receipt_json" not in existing_columns:
             connection.execute(
@@ -268,9 +326,18 @@ def _record_receipt(record: dict) -> str:
             (receipt_sha256, task_id, division_id, division_name, status,
              quality_score, latency_ms, target_repo, timestamp_utc, receipt_json)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-            (receipt_sha256, record["task_id"], record.get("division_id"),
-             record.get("division_name"), record["status"], None, record["latency_ms"],
-             "DreamCo-Technologies/Dreamcobots", record["timestamp_utc"], canonical),
+            (
+                receipt_sha256,
+                record["task_id"],
+                record.get("division_id"),
+                record.get("division_name"),
+                record["status"],
+                None,
+                record["latency_ms"],
+                "DreamCo-Technologies/Dreamcobots",
+                record["timestamp_utc"],
+                canonical,
+            ),
         )
     return receipt_sha256
 
@@ -303,13 +370,15 @@ def dispatch_mission(payload: MissionDispatchPayload) -> dict:
             candidates = [payload.bot_slug]
         elif payload.target_division_id:
             candidates = sorted(
-                slug for slug in executor.bots
+                slug
+                for slug in executor.bots
                 if executor.manifest(slug).get("division") == payload.target_division_id
             )
         else:
             ranked = route_candidates(payload.objective, top_k=10)
             candidates = [
-                row["bot_id"][6:] for row in ranked["candidates"]
+                row["bot_id"][6:]
+                for row in ranked["candidates"]
                 if row.get("source_kind") == "canonical_fleet"
                 and row.get("bot_id", "").startswith("FLEET_")
             ]
@@ -319,7 +388,10 @@ def dispatch_mission(payload: MissionDispatchPayload) -> dict:
             if slug not in executor.bots:
                 continue
             manifest = executor.manifest(slug)
-            if payload.target_division_id and manifest.get("division") != payload.target_division_id:
+            if (
+                payload.target_division_id
+                and manifest.get("division") != payload.target_division_id
+            ):
                 continue
             if manifest.get("run_policy") == "allowed":
                 selected = slug
@@ -334,34 +406,54 @@ def dispatch_mission(payload: MissionDispatchPayload) -> dict:
         started = time.perf_counter()
         result = executor.run(
             selected,
-            {"objective": payload.objective, "input": payload.context,
-             "action_level": payload.action_level, "task_id": payload.task_id},
+            {
+                "objective": payload.objective,
+                "input": payload.context,
+                "action_level": payload.action_level,
+                "task_id": payload.task_id,
+            },
             stamp=True,
         )
         latency_ms = round((time.perf_counter() - started) * 1000, 2)
-        timestamp = datetime.now(timezone.utc).isoformat()
+        timestamp = datetime.now(UTC).isoformat()
         division_id = str(result.get("division") or manifest.get("division") or "")
         record = {
-            "task_id": payload.task_id, "bot_slug": selected,
-            "division_id": division_id, "division_name": division_id,
-            "status": str(result.get("status") or "unknown"), "mode": result.get("mode"),
-            "latency_ms": latency_ms, "timestamp_utc": timestamp,
-            "live_external_action_taken": bool(result.get("live_external_action_taken", False)),
-            "output_sha256": sha256(json.dumps(result.get("result"), sort_keys=True, default=str).encode("utf-8")).hexdigest(),
+            "task_id": payload.task_id,
+            "bot_slug": selected,
+            "division_id": division_id,
+            "division_name": division_id,
+            "status": str(result.get("status") or "unknown"),
+            "mode": result.get("mode"),
+            "latency_ms": latency_ms,
+            "timestamp_utc": timestamp,
+            "live_external_action_taken": bool(
+                result.get("live_external_action_taken", False)
+            ),
+            "output_sha256": sha256(
+                json.dumps(result.get("result"), sort_keys=True, default=str).encode(
+                    "utf-8"
+                )
+            ).hexdigest(),
             "runtime_evidence_run_id": (result.get("evidence") or {}).get("run_id"),
         }
         receipt_sha256 = _record_receipt(record)
         return {
-            "routed_division": division_id, "routed_bot": selected,
-            "status": record["status"], "mode": record["mode"],
-            "latency_ms": latency_ms, "receipt_sha256": receipt_sha256,
+            "routed_division": division_id,
+            "routed_bot": selected,
+            "status": record["status"],
+            "mode": record["mode"],
+            "latency_ms": latency_ms,
+            "receipt_sha256": receipt_sha256,
             "live_external_action_taken": record["live_external_action_taken"],
-            "result": result.get("result"), "evidence": result.get("evidence"),
+            "result": result.get("result"),
+            "evidence": result.get("evidence"),
         }
     except HTTPException:
         raise
     except Exception as exc:
-        raise HTTPException(status_code=503, detail=f"Fleet runtime unavailable: {type(exc).__name__}") from exc
+        raise HTTPException(
+            status_code=503, detail=f"Fleet runtime unavailable: {type(exc).__name__}"
+        ) from exc
 
 
 class VibeBuildPayload(BaseModel):
@@ -386,7 +478,21 @@ def _is_sensitive_path(path: Path) -> bool:
         lowered = part.lower()
         if lowered in SECRET_NAMES or lowered.startswith(".env"):
             return True
-        if lowered.endswith((".pem", ".key", ".p8", ".p12", ".pfx", ".crt", ".cer", ".der", ".jks", ".keystore", ".kdbx")):
+        if lowered.endswith(
+            (
+                ".pem",
+                ".key",
+                ".p8",
+                ".p12",
+                ".pfx",
+                ".crt",
+                ".cer",
+                ".der",
+                ".jks",
+                ".keystore",
+                ".kdbx",
+            )
+        ):
             return True
         if "credential" in lowered or "secret" in lowered:
             return True
@@ -399,7 +505,7 @@ def get_system_health() -> dict:
         runtime = FleetExecutor(env={})
         runtime_state = "AVAILABLE"
         bot_count = len(runtime.bots)
-    except Exception:
+    except Exception:  # noqa: BLE001
         runtime_state = "UNAVAILABLE"
         bot_count = 0
     return {
@@ -409,7 +515,7 @@ def get_system_health() -> dict:
         "registered_bot_manifests": bot_count,
         "live_model_calls_enabled": False,
         "production_readiness": "NOT_CERTIFIED_BY_LOCAL_API",
-        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+        "timestamp_utc": datetime.now(UTC).isoformat(),
     }
 
 
@@ -445,42 +551,58 @@ def download_vibe_bundle(domain: str, project_slug: str) -> StreamingResponse:
     candidate = BUILDS_ROOT / domain / filesystem_slug
 
     if candidate.is_symlink():
-        raise HTTPException(status_code=400, detail="Project workspace cannot be a symlink.")
+        raise HTTPException(
+            status_code=400, detail="Project workspace cannot be a symlink."
+        )
     try:
         project_dir = candidate.resolve(strict=True)
         project_dir.relative_to(builds_root)
     except (FileNotFoundError, ValueError):
-        raise HTTPException(status_code=404, detail="Generated project workspace not found.")
+        raise HTTPException(
+            status_code=404, detail="Generated project workspace not found."
+        )
     if not project_dir.is_dir():
-        raise HTTPException(status_code=404, detail="Generated project workspace not found.")
+        raise HTTPException(
+            status_code=404, detail="Generated project workspace not found."
+        )
 
     files = []
     total_bytes = 0
     for path in sorted(project_dir.rglob("*")):
         if path.is_symlink():
-            raise HTTPException(status_code=400, detail="Project contains a symlink; export refused.")
+            raise HTTPException(
+                status_code=400, detail="Project contains a symlink; export refused."
+            )
         if not path.is_file() or _is_sensitive_path(path.relative_to(project_dir)):
             continue
         try:
             resolved = path.resolve(strict=True)
             relative = resolved.relative_to(project_dir)
         except (FileNotFoundError, ValueError):
-            raise HTTPException(status_code=400, detail="Project contains an unsafe file path.")
+            raise HTTPException(
+                status_code=400, detail="Project contains an unsafe file path."
+            )
         size = resolved.stat().st_size
         total_bytes += size
         files.append((resolved, relative.as_posix()))
         if len(files) > MAX_ARCHIVE_FILES or total_bytes > MAX_ARCHIVE_BYTES:
-            raise HTTPException(status_code=413, detail="Project exceeds ZIP export limits.")
+            raise HTTPException(
+                status_code=413, detail="Project exceeds ZIP export limits."
+            )
 
     if not files:
-        raise HTTPException(status_code=404, detail="No exportable project files were found.")
+        raise HTTPException(
+            status_code=404, detail="No exportable project files were found."
+        )
 
     archive = BytesIO()
     with zipfile.ZipFile(archive, mode="w", compression=zipfile.ZIP_DEFLATED) as bundle:
         for source, relative_name in files:
             # Re-check immediately before reading to fail closed on changed paths.
             if source.is_symlink():
-                raise HTTPException(status_code=400, detail="Project contains an unsafe symlink.")
+                raise HTTPException(
+                    status_code=400, detail="Project contains an unsafe symlink."
+                )
             bundle.writestr(f"{project_slug}/{relative_name}", source.read_bytes())
 
     filename = f"{domain}_{project_slug}.zip"

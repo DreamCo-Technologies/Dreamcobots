@@ -59,9 +59,11 @@
       if (next.cells[ny][nx] === "coin") next.cells[ny][nx] = "empty";
       if (next.cells[ny][nx] === "hazard") return { level: next, status: "lost" };
     }
+    const movers = [];
     for (let y = 0; y < next.rows; y += 1) {
       for (let x = next.cols - 1; x >= 0; x -= 1) {
         if (next.cells[y][x] !== "hazard") continue;
+        if (next.patrol) { movers.push([x, y]); continue; }
         const dest = x + 1;
         if (inBounds(next, dest, y) && next.cells[y][dest] === "empty") {
           next.cells[y][x] = "empty";
@@ -69,6 +71,18 @@
         }
       }
     }
+    // Patrolling hazards walk left and right and turn around when blocked.
+    const facing = next.facing || {};
+    next.facing = {};
+    movers.forEach(function (spot) {
+      const y = spot[1];
+      let way = facing[spot.join(",")] || 1;
+      if (!inBounds(next, spot[0] + way, y) || next.cells[y][spot[0] + way] !== "empty") way = -way;
+      const dest = spot[0] + way;
+      const free = inBounds(next, dest, y) && next.cells[y][dest] === "empty";
+      if (free) { next.cells[y][spot[0]] = "empty"; next.cells[y][dest] = "hazard"; }
+      next.facing[(free ? dest : spot[0]) + "," + y] = way;
+    });
     if (next.cells[next.player.y][next.player.x] === "hazard") return { level: next, status: "lost" };
     const coins = count(next, "coin");
     const goals = count(next, "goal");
@@ -127,8 +141,11 @@
     const sin = Math.sin(camera.yaw);
     const right = dx * cos - dy * sin;
     const forward = dx * sin + dy * cos;
-    if (forward < 0.15) return null;
-    return { x: right / forward, y: (point.z - camera.z) / forward, depth: forward };
+    const rise = point.z - camera.z;
+    const pitch = camera.pitch || 0;
+    const ahead = forward * Math.cos(pitch) - rise * Math.sin(pitch);
+    if (ahead < 0.15) return null;
+    return { x: right / ahead, y: (rise * Math.cos(pitch) + forward * Math.sin(pitch)) / ahead, depth: ahead };
   }
 
   function shade(hex, amount) {
@@ -170,6 +187,7 @@
     const next = blank(width, depth);
     next.title = level.title;
     next.style = styleOf(level);
+    if (level.patrol) next.patrol = true;
     for (let y = 0; y < Math.min(depth, level.rows); y += 1) {
       for (let x = 0; x < Math.min(width, level.cols); x += 1) {
         next.cells[y][x] = level.cells[y][x];
@@ -180,5 +198,26 @@
     return next;
   }
 
-  root.DreamGame = { blank: blank, paint: paint, step: step, preset: preset, count: count, project: project, shade: shade, styleOf: styleOf, resize: resize };
+  /** Read a saved or shared game. Unknown pieces become empty floor; a broken file throws. */
+  function clean(raw) {
+    const cols = raw && Number(raw.cols);
+    const rows = raw && Number(raw.rows);
+    if (!Number.isInteger(cols) || !Number.isInteger(rows) || cols < 8 || cols > 24 || rows < 6 || rows > 16 || !Array.isArray(raw.cells) || !raw.player) throw new Error("That is not a DreamCo game.");
+    const level = blank(cols, rows);
+    for (let y = 0; y < rows; y += 1) {
+      for (let x = 0; x < cols; x += 1) {
+        const cell = raw.cells[y] && raw.cells[y][x];
+        if (KINDS.indexOf(cell) !== -1) level.cells[y][x] = cell;
+        const height = raw.heights && raw.heights[y] && Number(raw.heights[y][x]);
+        if (height > 0) level.heights[y][x] = Math.min(3, Math.round(height));
+      }
+    }
+    if (Number.isInteger(raw.player.x) && Number.isInteger(raw.player.y) && inBounds(level, raw.player.x, raw.player.y)) level.player = { x: raw.player.x, y: raw.player.y };
+    level.title = String(raw.title || "Untitled").slice(0, 60);
+    level.style = styleOf(raw);
+    if (raw.patrol === true) level.patrol = true;
+    return level;
+  }
+
+  root.DreamGame = { clean: clean, blank: blank, paint: paint, step: step, preset: preset, count: count, project: project, shade: shade, styleOf: styleOf, resize: resize };
 })(typeof globalThis !== "undefined" ? globalThis : this);

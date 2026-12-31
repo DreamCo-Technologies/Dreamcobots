@@ -1,0 +1,740 @@
+{
+  "schema": "dreamco.masterbot_platform_training_profiles.v1",
+  "profile_count": 20,
+  "truth": "Proposed task profiles for shared platform MasterBots 46-65. They provide discovery routing only, not approved domain ownership, dataset rights, training authorization, or model evidence. Each profile requires owner review; all rights remain UNVERIFIED_DISCOVERY_ONLY and training_approved=false.",
+  "profiles": [
+    {
+      "masterbot_id": 46,
+      "masterbot_name": "DreamResearch",
+      "profile_id": "platform-dreamresearch",
+      "role": "Evidence-led research, literature discovery and scientific synthesis",
+      "subject_terms": [
+        "research",
+        "academic literature",
+        "scientific papers",
+        "evidence synthesis",
+        "citations"
+      ],
+      "search_queries": [
+        "academic research dataset literature review",
+        "scientific abstracts and paper question answering dataset",
+        "citation and evidence synthesis benchmark"
+      ],
+      "capability_pack_ids": [
+        "pack.instruct",
+        "pack.reason",
+        "pack.safety",
+        "pack.embed",
+        "pack.summarize"
+      ],
+      "candidate_pipeline_tags": [
+        "text-generation",
+        "text2text-generation",
+        "question-answering",
+        "summarization",
+        "sentence-similarity",
+        "feature-extraction",
+        "document-question-answering"
+      ],
+      "owner_review_required": true,
+      "owner_approval": null,
+      "rights_status": "UNVERIFIED_DISCOVERY_ONLY",
+      "training_approved": false
+    },
+    {
+      "masterbot_id": 47,
+      "masterbot_name": "DreamBenchmark",
+      "profile_id": "platform-dreambenchmark",
+      "role": "Benchmark design, evaluation methodology, metrics and reproducibility",
+      "subject_terms": [
+        "benchmarking",
+        "evaluation",
+        "metrics",
+        "test suites",
+        "reproducibility"
+      ],
+      "search_queries": [
+        "machine learning benchmark dataset evaluation metrics",
+        "software testing benchmark and test case datasets",
+        "model ranking calibration and reproducibility benchmark"
+      ],
+      "capability_pack_ids": [
+        "pack.instruct",
+        "pack.reason",
+        "pack.safety",
+        "pack.rerank",
+        "pack.embed"
+      ],
+      "candidate_pipeline_tags": [
+        "text-generation",
+        "question-answering",
+        "text-classification",
+        "zero-shot-classification",
+        "tabular-classification",
+        "tabular-regression",
+        "sentence-similarity"
+      ],
+      "owner_review_required": true,
+      "owner_approval": null,
+      "rights_status": "UNVERIFIED_DISCOVERY_ONLY",
+      "training_approved": false
+    },
+    {
+      "masterbot_id": 48,
+      "masterbot_name": "DreamKnowledge",
+      "profile_id": "platform-dreamknowledge",
+      "role": "Knowledge organization, retrieval, encyclopedia QA and document understanding",
+      "subject_terms": [
+        "knowledge management",
+        "encyclopedia",
+        "document retrieval",
+        "knowledge graphs",
+        "question answering"
+      ],
+      "search_queries": [
+        "encyclopedia knowledge retrieval question answering dataset",
+        "document understanding and knowledge graph benchmark",
+        "scientific and technical knowledge summarization dataset"
+      ],
+      "capability_pack_ids": [
+        "pack.instruct",
+        "pack.reason",
+        "pack.safety",
+        "pack.embed",
+        "pack.summarize"
+      ],
+      "candidate_pipeline_tags": [
+        "text-generation",
+        "question-answering",
+        "document-question-answering",
+        "summarization",
+        "sentence-similarity",
+        "feature-extraction"
+      ],
+      "owner_review_required": true,
+      "owner_approval": null,
+      "rights_status": "UNVERIFIED_DISCOVERY_ONLY",
+      "training_approved": false
+    },
+    {
+      "masterbot_id": 49,
+      "masterbot_name": "DreamEvolution",
+      "profile_id": "platform-dreamevolution",
+      "role": "Software evolution, change-impact analysis, version migration and lifecycle reasoning",
+      "subject_terms": [
+        "software evolution",
+        "change impact",
+        "version migration",
+        "release engineering",
+        "lifecycle"
+      ],
+      "search_queries": [
+        "software repository evolution and code change dataset",
+        "version migration and release note generation benchmark",
+        "change impact analysis dataset"
+      ],
+      "capability_pack_ids": [
+        "pack.instruct",
+        "pack.reason",
+        "pack.safety",
+        "pack.code",
+        "pack.summarize"
+      ],
+      "candidate_pipeline_tags": [
+        "text-generation",
+        "text2text-generation",
+        "fill-mask",
+        "summarization",
+        "question-answering",
+        "text-classification"
+      ],
+      "owner_review_required": true,
+      "owner_approval": null,
+      "rights_status": "UNVERIFIED_DISCOVERY_ONLY",
+      "training_approved": false
+    },
+    {
+      "masterbot_id": 50,
+      "masterbot_name": "DreamIntegration",
+      "profile_id": "platform-dreamintegration",
+      "role": "API and connector integration, schema mapping, tool contracts and interoperability",
+      "subject_terms": [
+        "API integration",
+        "connectors",
+        "schema mapping",
+        "tool calling",
+        "workflow interoperability"
+      ],
+      "search_queries": [
+        "API documentation and schema understanding dataset",
+        "software connector integration test cases",
+        "workflow interoperability and tool use benchmark"
+      ],
+      "capability_pack_ids": [
+        "pack.instruct",
+        "pack.reason",
+        "pack.safety",
+        "pack.code",
+        "pack.embed"
+      ],
+      "candidate_pipeline_tags": [
+        "text-generation",
+        "text2text-generation",
+        "question-answering",
+        "fill-mask",
+        "text-classification",
+        "sentence-similarity"
+      ],
+      "owner_review_required": true,
+      "owner_approval": null,
+      "rights_status": "UNVERIFIED_DISCOVERY_ONLY",
+      "training_approved": false
+    },
+    {
+      "masterbot_id": 51,
+      "masterbot_name": "DreamReason",
+      "profile_id": "platform-dreamreason",
+      "role": "Formal reasoning, mathematics, logic and structured problem solving",
+      "subject_terms": [
+        "reasoning",
+        "mathematics",
+        "formal logic",
+        "proof checking",
+        "structured problem solving"
+      ],
+      "search_queries": [
+        "mathematical reasoning and logic benchmark dataset",
+        "formal proof and theorem question answering dataset",
+        "multi-step reasoning evaluation suite"
+      ],
+      "capability_pack_ids": [
+        "pack.instruct",
+        "pack.reason",
+        "pack.safety"
+      ],
+      "candidate_pipeline_tags": [
+        "text-generation",
+        "text2text-generation",
+        "question-answering",
+        "table-question-answering",
+        "zero-shot-classification"
+      ],
+      "owner_review_required": true,
+      "owner_approval": null,
+      "rights_status": "UNVERIFIED_DISCOVERY_ONLY",
+      "training_approved": false
+    },
+    {
+      "masterbot_id": 52,
+      "masterbot_name": "DreamWorld",
+      "profile_id": "platform-dreamworld",
+      "role": "World knowledge, geography, multilingual information and localization",
+      "subject_terms": [
+        "world knowledge",
+        "geography",
+        "multilingual",
+        "localization",
+        "global reference"
+      ],
+      "search_queries": [
+        "multilingual translation and localization dataset",
+        "geography and world knowledge question answering benchmark",
+        "cross-lingual information retrieval dataset"
+      ],
+      "capability_pack_ids": [
+        "pack.instruct",
+        "pack.reason",
+        "pack.safety",
+        "pack.translate",
+        "pack.embed"
+      ],
+      "candidate_pipeline_tags": [
+        "translation",
+        "text2text-generation",
+        "text-generation",
+        "question-answering",
+        "summarization",
+        "sentence-similarity"
+      ],
+      "owner_review_required": true,
+      "owner_approval": null,
+      "rights_status": "UNVERIFIED_DISCOVERY_ONLY",
+      "training_approved": false
+    },
+    {
+      "masterbot_id": 53,
+      "masterbot_name": "DreamVision",
+      "profile_id": "platform-dreamvision",
+      "role": "Visual understanding, image classification, detection, segmentation and VQA",
+      "subject_terms": [
+        "computer vision",
+        "image understanding",
+        "object detection",
+        "image segmentation",
+        "visual question answering"
+      ],
+      "search_queries": [
+        "image classification object detection segmentation dataset",
+        "image captioning and visual question answering benchmark",
+        "document image understanding dataset"
+      ],
+      "capability_pack_ids": [
+        "pack.instruct",
+        "pack.reason",
+        "pack.safety",
+        "pack.vision",
+        "pack.embed"
+      ],
+      "candidate_pipeline_tags": [
+        "image-classification",
+        "object-detection",
+        "image-segmentation",
+        "image-to-text",
+        "visual-question-answering",
+        "document-question-answering",
+        "image-text-to-text"
+      ],
+      "owner_review_required": true,
+      "owner_approval": null,
+      "rights_status": "UNVERIFIED_DISCOVERY_ONLY",
+      "training_approved": false
+    },
+    {
+      "masterbot_id": 54,
+      "masterbot_name": "DreamVoice",
+      "profile_id": "platform-dreamvoice",
+      "role": "Speech recognition, synthesis, audio understanding and transcription",
+      "subject_terms": [
+        "speech recognition",
+        "speech synthesis",
+        "audio understanding",
+        "transcription",
+        "voice interaction"
+      ],
+      "search_queries": [
+        "automatic speech recognition transcription dataset",
+        "text to speech speech synthesis dataset",
+        "audio classification and speech benchmark"
+      ],
+      "capability_pack_ids": [
+        "pack.instruct",
+        "pack.reason",
+        "pack.safety",
+        "pack.speech"
+      ],
+      "candidate_pipeline_tags": [
+        "automatic-speech-recognition",
+        "text-to-speech",
+        "audio-classification",
+        "audio-to-audio",
+        "zero-shot-audio-classification"
+      ],
+      "owner_review_required": true,
+      "owner_approval": null,
+      "rights_status": "UNVERIFIED_DISCOVERY_ONLY",
+      "training_approved": false
+    },
+    {
+      "masterbot_id": 55,
+      "masterbot_name": "DreamHuman",
+      "profile_id": "platform-dreamhuman",
+      "role": "Human-centered design, accessibility, human factors, consent-aware interaction and usability",
+      "subject_terms": [
+        "human centered design",
+        "accessibility",
+        "human factors",
+        "usability",
+        "consent aware interaction"
+      ],
+      "search_queries": [
+        "accessibility and usability evaluation dataset",
+        "human factors and human computer interaction benchmark",
+        "consent aware interaction and safety classification dataset"
+      ],
+      "capability_pack_ids": [
+        "pack.instruct",
+        "pack.reason",
+        "pack.safety",
+        "pack.summarize"
+      ],
+      "candidate_pipeline_tags": [
+        "text-generation",
+        "question-answering",
+        "summarization",
+        "text-classification",
+        "zero-shot-classification"
+      ],
+      "owner_review_required": true,
+      "owner_approval": null,
+      "rights_status": "UNVERIFIED_DISCOVERY_ONLY",
+      "training_approved": false
+    },
+    {
+      "masterbot_id": 56,
+      "masterbot_name": "DreamSecurity",
+      "profile_id": "platform-dreamsecurity",
+      "role": "Defensive security, secure software engineering, threat modeling and vulnerability triage",
+      "subject_terms": [
+        "defensive security",
+        "secure coding",
+        "threat modeling",
+        "vulnerability triage",
+        "security engineering"
+      ],
+      "search_queries": [
+        "secure code vulnerability classification dataset",
+        "defensive threat modeling and security advisory corpus",
+        "software security test case benchmark"
+      ],
+      "capability_pack_ids": [
+        "pack.instruct",
+        "pack.reason",
+        "pack.safety",
+        "pack.code",
+        "pack.rerank"
+      ],
+      "candidate_pipeline_tags": [
+        "text-generation",
+        "text2text-generation",
+        "fill-mask",
+        "question-answering",
+        "text-classification",
+        "zero-shot-classification"
+      ],
+      "owner_review_required": true,
+      "owner_approval": null,
+      "rights_status": "UNVERIFIED_DISCOVERY_ONLY",
+      "training_approved": false
+    },
+    {
+      "masterbot_id": 57,
+      "masterbot_name": "DreamProduct",
+      "profile_id": "platform-dreamproduct",
+      "role": "Product discovery, requirements, feedback analysis, roadmaps and product analytics",
+      "subject_terms": [
+        "product discovery",
+        "product requirements",
+        "user feedback",
+        "roadmaps",
+        "product analytics"
+      ],
+      "search_queries": [
+        "product requirements and feature prioritization dataset",
+        "user feedback sentiment and topic classification benchmark",
+        "product analytics tabular forecasting dataset"
+      ],
+      "capability_pack_ids": [
+        "pack.instruct",
+        "pack.reason",
+        "pack.safety",
+        "pack.rerank",
+        "pack.embed",
+        "pack.summarize"
+      ],
+      "candidate_pipeline_tags": [
+        "text-generation",
+        "summarization",
+        "text-classification",
+        "question-answering",
+        "sentence-similarity",
+        "tabular-classification",
+        "tabular-regression"
+      ],
+      "owner_review_required": true,
+      "owner_approval": null,
+      "rights_status": "UNVERIFIED_DISCOVERY_ONLY",
+      "training_approved": false
+    },
+    {
+      "masterbot_id": 58,
+      "masterbot_name": "DreamOperations",
+      "profile_id": "platform-dreamoperations",
+      "role": "Operational excellence, incident management, process automation, SRE and service delivery",
+      "subject_terms": [
+        "operations",
+        "incident management",
+        "process automation",
+        "site reliability",
+        "service delivery"
+      ],
+      "search_queries": [
+        "incident management and SRE postmortem dataset",
+        "operations workflow and process classification dataset",
+        "service reliability and capacity benchmark"
+      ],
+      "capability_pack_ids": [
+        "pack.instruct",
+        "pack.reason",
+        "pack.safety",
+        "pack.code",
+        "pack.summarize"
+      ],
+      "candidate_pipeline_tags": [
+        "text-generation",
+        "text2text-generation",
+        "text-classification",
+        "table-question-answering",
+        "tabular-classification",
+        "tabular-regression"
+      ],
+      "owner_review_required": true,
+      "owner_approval": null,
+      "rights_status": "UNVERIFIED_DISCOVERY_ONLY",
+      "training_approved": false
+    },
+    {
+      "masterbot_id": 59,
+      "masterbot_name": "DreamStrategy",
+      "profile_id": "platform-dreamstrategy",
+      "role": "Strategic planning, decision analysis, scenario modeling and forecasting",
+      "subject_terms": [
+        "strategy",
+        "decision analysis",
+        "scenario planning",
+        "forecasting",
+        "business synthesis"
+      ],
+      "search_queries": [
+        "strategic planning and decision analysis dataset",
+        "business scenario planning and forecasting benchmark",
+        "management case study summarization corpus"
+      ],
+      "capability_pack_ids": [
+        "pack.instruct",
+        "pack.reason",
+        "pack.safety",
+        "pack.rerank",
+        "pack.summarize"
+      ],
+      "candidate_pipeline_tags": [
+        "text-generation",
+        "summarization",
+        "question-answering",
+        "table-question-answering",
+        "tabular-regression"
+      ],
+      "owner_review_required": true,
+      "owner_approval": null,
+      "rights_status": "UNVERIFIED_DISCOVERY_ONLY",
+      "training_approved": false
+    },
+    {
+      "masterbot_id": 60,
+      "masterbot_name": "DreamExperiment",
+      "profile_id": "platform-dreamexperiment",
+      "role": "Experimental design, statistics, causal inference, A/B testing and reproducible analysis",
+      "subject_terms": [
+        "experimental design",
+        "statistics",
+        "causal inference",
+        "A B testing",
+        "reproducible analysis"
+      ],
+      "search_queries": [
+        "experimental design and statistical reasoning dataset",
+        "causal inference and A B testing benchmark",
+        "reproducible data analysis task corpus"
+      ],
+      "capability_pack_ids": [
+        "pack.instruct",
+        "pack.reason",
+        "pack.safety",
+        "pack.embed",
+        "pack.rerank"
+      ],
+      "candidate_pipeline_tags": [
+        "text-generation",
+        "question-answering",
+        "tabular-classification",
+        "tabular-regression",
+        "table-question-answering",
+        "summarization"
+      ],
+      "owner_review_required": true,
+      "owner_approval": null,
+      "rights_status": "UNVERIFIED_DISCOVERY_ONLY",
+      "training_approved": false
+    },
+    {
+      "masterbot_id": 61,
+      "masterbot_name": "DreamSimulation",
+      "profile_id": "platform-dreamsimulation",
+      "role": "Simulation systems, reinforcement learning, synthetic environments and agent evaluation",
+      "subject_terms": [
+        "simulation",
+        "reinforcement learning",
+        "synthetic environments",
+        "agent evaluation",
+        "system dynamics"
+      ],
+      "search_queries": [
+        "reinforcement learning simulation environment dataset",
+        "agent evaluation and simulation benchmark",
+        "visual simulation and control task dataset"
+      ],
+      "capability_pack_ids": [
+        "pack.instruct",
+        "pack.reason",
+        "pack.safety",
+        "pack.code",
+        "pack.vision"
+      ],
+      "candidate_pipeline_tags": [
+        "reinforcement-learning",
+        "text-generation",
+        "image-classification",
+        "object-detection",
+        "image-segmentation"
+      ],
+      "owner_review_required": true,
+      "owner_approval": null,
+      "rights_status": "UNVERIFIED_DISCOVERY_ONLY",
+      "training_approved": false
+    },
+    {
+      "masterbot_id": 62,
+      "masterbot_name": "DreamDiscovery",
+      "profile_id": "platform-dreamdiscovery",
+      "role": "Semantic search, information retrieval, entity resolution and opportunity discovery",
+      "subject_terms": [
+        "information retrieval",
+        "semantic search",
+        "entity resolution",
+        "discovery",
+        "search relevance"
+      ],
+      "search_queries": [
+        "semantic search and sentence similarity dataset",
+        "information retrieval and search relevance benchmark",
+        "entity resolution and record linkage dataset"
+      ],
+      "capability_pack_ids": [
+        "pack.instruct",
+        "pack.reason",
+        "pack.safety",
+        "pack.embed",
+        "pack.rerank"
+      ],
+      "candidate_pipeline_tags": [
+        "sentence-similarity",
+        "feature-extraction",
+        "zero-shot-classification",
+        "text-classification",
+        "question-answering"
+      ],
+      "owner_review_required": true,
+      "owner_approval": null,
+      "rights_status": "UNVERIFIED_DISCOVERY_ONLY",
+      "training_approved": false
+    },
+    {
+      "masterbot_id": 63,
+      "masterbot_name": "DreamQuality",
+      "profile_id": "platform-dreamquality",
+      "role": "Quality assurance, software testing, defect triage, reliability and validation",
+      "subject_terms": [
+        "quality assurance",
+        "software testing",
+        "defect triage",
+        "reliability",
+        "validation"
+      ],
+      "search_queries": [
+        "software defect classification and triage dataset",
+        "quality assurance test generation benchmark",
+        "reliability and validation task corpus"
+      ],
+      "capability_pack_ids": [
+        "pack.instruct",
+        "pack.reason",
+        "pack.safety",
+        "pack.code",
+        "pack.rerank"
+      ],
+      "candidate_pipeline_tags": [
+        "text-classification",
+        "zero-shot-classification",
+        "question-answering",
+        "text-generation",
+        "tabular-classification",
+        "tabular-regression"
+      ],
+      "owner_review_required": true,
+      "owner_approval": null,
+      "rights_status": "UNVERIFIED_DISCOVERY_ONLY",
+      "training_approved": false
+    },
+    {
+      "masterbot_id": 64,
+      "masterbot_name": "DreamResource",
+      "profile_id": "platform-dreamresource",
+      "role": "Resource allocation, capacity planning, scheduling, inventory and cost optimization",
+      "subject_terms": [
+        "resource allocation",
+        "capacity planning",
+        "scheduling",
+        "inventory",
+        "cost optimization"
+      ],
+      "search_queries": [
+        "resource allocation and scheduling optimization dataset",
+        "capacity planning and inventory forecasting benchmark",
+        "cost and workload classification dataset"
+      ],
+      "capability_pack_ids": [
+        "pack.instruct",
+        "pack.reason",
+        "pack.safety",
+        "pack.embed",
+        "pack.rerank"
+      ],
+      "candidate_pipeline_tags": [
+        "tabular-classification",
+        "tabular-regression",
+        "table-question-answering",
+        "question-answering",
+        "text-generation"
+      ],
+      "owner_review_required": true,
+      "owner_approval": null,
+      "rights_status": "UNVERIFIED_DISCOVERY_ONLY",
+      "training_approved": false
+    },
+    {
+      "masterbot_id": 65,
+      "masterbot_name": "DreamFuture",
+      "profile_id": "platform-dreamfuture",
+      "role": "Futures research, trend analysis, forecasting, scenario exploration and uncertainty communication",
+      "subject_terms": [
+        "futures research",
+        "trend analysis",
+        "forecasting",
+        "scenario exploration",
+        "uncertainty"
+      ],
+      "search_queries": [
+        "time series forecasting and trend analysis dataset",
+        "scenario planning and futures research benchmark",
+        "uncertainty aware forecasting evaluation dataset"
+      ],
+      "capability_pack_ids": [
+        "pack.instruct",
+        "pack.reason",
+        "pack.safety",
+        "pack.rerank",
+        "pack.summarize"
+      ],
+      "candidate_pipeline_tags": [
+        "tabular-regression",
+        "text-generation",
+        "summarization",
+        "question-answering",
+        "table-question-answering"
+      ],
+      "owner_review_required": true,
+      "owner_approval": null,
+      "rights_status": "UNVERIFIED_DISCOVERY_ONLY",
+      "training_approved": false
+    }
+  ]
+}

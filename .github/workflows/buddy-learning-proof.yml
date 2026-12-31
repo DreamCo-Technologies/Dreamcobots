@@ -8,6 +8,8 @@ on:
     paths:
       - "buddy/learning/**"
       - "tools/prove_buddy_learning.py"
+      - "tools/verify_buddy_parameter_learning.py"
+      - "tests/test_verify_buddy_parameter_learning.py"
       - "tools/record_buddy_benchmark_learning.py"
       - "tests/test_prove_buddy_learning.py"
       - "tests/test_buddy_learning_workflow_contract.py"
@@ -16,6 +18,8 @@ on:
     paths:
       - "buddy/learning/**"
       - "tools/prove_buddy_learning.py"
+      - "tools/verify_buddy_parameter_learning.py"
+      - "tests/test_verify_buddy_parameter_learning.py"
       - "tools/record_buddy_benchmark_learning.py"
       - "tests/test_prove_buddy_learning.py"
       - "tests/test_buddy_learning_workflow_contract.py"
@@ -44,6 +48,10 @@ jobs:
           tests/test_mastery_decision.py
       - name: Generate fail-to-pass learning proof
         run: python3 tools/prove_buddy_learning.py
+      - name: Verify real tiny-model parameter updates
+        run: |
+          python3 tools/verify_buddy_parameter_learning.py
+          python3 -m unittest tests.test_verify_buddy_parameter_learning
       - name: Unit test the proof pack and workflow contract
         run: >-
           python3 -m unittest
@@ -60,6 +68,7 @@ jobs:
         with:
           name: buddy-learning-proof-${{ github.run_id }}
           path: |
+            tmp/learning-verification/learning-verification.json
             reports/BUDDY_LEARNING_PROOF.md
             config/generated/buddy-learning-proof.json
             evidence/buddy-learning-proof-history.jsonl

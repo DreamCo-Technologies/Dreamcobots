@@ -1,1 +1,60 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Buddy Vibe Game Builder</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="actions.css"></head><body><div id="nav-placeholder"></div><script src="nav.js"></script><main class="actions-shell"><header class="actions-header"><div><p class="actions-kicker">DreamCo Game Factory</p><h1>Vibe-Coding Game Builder</h1><p>Describe a game or learning simulation. Buddy converts the idea into a world, gameplay loop, learning objectives, benchmarks, and an implementation plan.</p></div><div class="actions-header-links"><a class="btn btn-outline" href="benchmark-scanner.html">Benchmarks</a><a class="btn btn-primary" href="actions.html">Actions</a></div></header><section class="actions-boundary"><strong>Free-first</strong><span>Local, free, and open tooling is preferred. Paid model/service calls require explicit approval.</span></section><section class="actions-grid"><article class="actions-card"><p class="actions-kicker">Create</p><h2>What should Buddy build?</h2><textarea id="idea" rows="7" placeholder="Example: Build a construction-management game where players read blueprints, schedule crews, estimate materials, handle inspections, and learn building science."></textarea><button id="build" class="btn btn-primary">Generate Game Plan</button><pre id="result" class="actions-command-output">Ready.</pre></article><article class="actions-card"><p class="actions-kicker">Quality target</p><h2>13 quality dimensions</h2><ul><li>Visual fidelity</li><li>Playability</li><li>Mechanics</li><li>Performance</li><li>Stability</li><li>Accessibility</li><li>Audio</li><li>World consistency</li><li>AI behavior</li><li>UX</li><li>Learning effectiveness</li><li>Originality</li><li>Technical quality</li></ul></article></section><section class="actions-device"><p class="actions-kicker">Any subject</p><h2>Subject → playable simulation</h2><p>History, mathematics, coding, real estate, construction, science, business, language, engineering, or another subject can become an environment with objectives, roles, tools, rules, consequences, feedback, scoring, difficulty progression, failure recovery, and benchmark evidence.</p></section></main><script>document.getElementById('build').onclick=()=>{const idea=document.getElementById('idea').value.trim();if(!idea){document.getElementById('result').textContent='Describe the game first.';return}document.getElementById('result').textContent=JSON.stringify({status:'planned',idea,pipeline:['subject_model','learning_objectives','gameplay_loop','world_schema','rules','assets','interaction','simulation','ui','scoring','difficulty','telemetry','benchmark','sandbox','playtest','quality_gate','export'],quality_dimensions:13,reference_lenses:['DreamCo engine','Bevy','BIM/AEC','interior_design','construction','blueprints','top-rated-games'],execution_claim:false,next:'Open game-builder.html. The DreamCo engine draws the room in 3D.'},null,2)}</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Make a game from words | DreamCo</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .vibe { max-width: 760px; padding-block: 24px 64px; }
+    .vibe textarea, .vibe input { width: 100%; box-sizing: border-box; padding: 12px; font: inherit; border-radius: 12px; border: 1px solid var(--border); background: var(--card); color: var(--text); }
+    .vibe-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .vibe-row button, .vibe-row a { min-height: 44px; }
+    .vibe canvas { width: 100%; height: auto; display: block; border-radius: 12px; touch-action: none; }
+    .vibe label { display: block; margin: 16px 0 6px; font-weight: 600; }
+    #did { padding-left: 20px; }
+    nav[aria-label="Personal and business tasks"] { position: static; } main h1, main h2, main canvas { scroll-margin-top: 96px; }
+  </style>
+</head>
+<body>
+  <div id="nav-placeholder"></div>
+  <script src="nav.js"></script>
+  <main class="container vibe">
+    <h1>Make a game from words</h1>
+    <p>Say what you want. You get a game you can play right here, then keep changing it.</p>
+    <label for="idea">Your game</label>
+    <textarea id="idea" rows="3" maxlength="2000">A space game with 8 stars and 3 aliens called Star Run</textarea>
+    <div class="vibe-row">
+      <button id="build" class="btn btn-primary" type="button">Make my game</button>
+      <button class="btn btn-outline" type="button" data-idea="An underwater maze with 10 fish and 2 sharks">Ocean maze</button>
+      <button class="btn btn-outline" type="button" data-idea="An easy candy game for kids">Easy candy</button>
+      <button class="btn btn-outline" type="button" data-idea="A huge haunted castle with 20 gems and 6 ghosts">Haunted castle</button>
+    </div>
+    <section id="game" hidden>
+      <h2 id="name"></h2>
+      <p id="status" role="status"></p>
+      <canvas id="screen" width="960" height="600" role="img" aria-label="Game board"></canvas>
+      <div id="pad"></div>
+      <div class="vibe-row">
+        <button id="again" class="btn btn-outline" type="button">Start over</button>
+        <button id="undo" class="btn btn-outline" type="button">Undo change</button>
+        <a id="edit" class="btn btn-outline" href="game-builder.html">Open in 3D builder</a>
+      </div>
+      <label for="change">Change it</label>
+      <input id="change" maxlength="300" placeholder="make the sky red, add 3 aliens, bigger">
+      <div class="vibe-row"><button id="apply" class="btn btn-primary" type="button">Change my game</button></div>
+      <h3>What I built</h3>
+      <ul id="did"></ul>
+    </section>
+    <p id="result" role="status"></p>
+    <details>
+      <summary>What it can and can't do</summary>
+      <p>It makes one kind of game: collect everything, dodge enemies, reach the exit. You choose the size, look, colors, maze, number of things and enemies, title and win message. It follows word rules inside your browser. It is not an AI model, so it can't build other kinds of games yet. A robot player wins every game once before you get it.</p>
+    </details>
+  </main>
+  <script src="game-rules.js"></script>
+  <script src="vibe-maker.js"></script>
+  <script src="game-pad.js"></script>
+  <script src="vibe-game-builder.js"></script>
+</body>
+</html>
