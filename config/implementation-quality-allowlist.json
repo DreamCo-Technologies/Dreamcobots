@@ -4,6 +4,11 @@
   "purpose": "Reviewed, path-scoped exceptions for static placeholder signals. Every exception requires a human-readable reason.",
   "entries": [
     {
+      "pattern": "website/vendor/three/OrbitControls.js",
+      "line": "1526",
+      "reason": "Unmodified third-party three.js source; its comment describes a real touch event, not unfinished code."
+    },
+    {
       "pattern": "website/industries.js",
       "line": "35",
       "reason": "This is the hint text inside the working industry search box, not unfinished code."
