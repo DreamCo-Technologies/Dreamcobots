@@ -2,7 +2,7 @@
 
 Documents whose path and title do not provide enough signal for a confident primary-domain assignment.
 
-**Documents:** 188  
+**Documents:** 189  
 **Classification:** deterministic path/title heuristic; review the catalog before treating this assignment as authoritative.
 
 ## Documents
@@ -74,7 +74,7 @@ Documents whose path and title do not provide enough signal for a confident prim
 - [`docs/DREAMPAYMENTS_WORLD_CLASS_PLAN.md`](../../DREAMPAYMENTS_WORLD_CLASS_PLAN.md) — `reference-document`; lifecycle intent: `reference`; 4458 bytes
 - [`docs/GOVERNED_ENTERPRISE_DIVISION_LAYER.md`](../../GOVERNED_ENTERPRISE_DIVISION_LAYER.md) — `reference-document`; lifecycle intent: `reference`; 7809 bytes
 - [`docs/HOLLYWOOD_AND_MUSIC_STUDIO_SETUP.md`](../../HOLLYWOOD_AND_MUSIC_STUDIO_SETUP.md) — `reference-document`; lifecycle intent: `reference`; 15274 bytes
-- [`docs/HUMAN_REVIEWED_GENERAL_INTELLIGENCE.md`](../../HUMAN_REVIEWED_GENERAL_INTELLIGENCE.md) — `reference-document`; lifecycle intent: `reference`; 9697 bytes
+- [`docs/HUMAN_REVIEWED_GENERAL_INTELLIGENCE.md`](../../HUMAN_REVIEWED_GENERAL_INTELLIGENCE.md) — `reference-document`; lifecycle intent: `reference`; 9703 bytes
 - [`docs/INDUSTRY_PARITY.md`](../../INDUSTRY_PARITY.md) — `reference-document`; lifecycle intent: `reference`; 1895 bytes
 - [`docs/MERCHANT_VALUE_REVENUE_PLAN.md`](../../MERCHANT_VALUE_REVENUE_PLAN.md) — `reference-document`; lifecycle intent: `reference`; 3059 bytes
 - [`docs/MODEL_BENCHMARK_SCORECARD.md`](../../MODEL_BENCHMARK_SCORECARD.md) — `reference-document`; lifecycle intent: `reference`; 4020 bytes
@@ -101,6 +101,7 @@ Documents whose path and title do not provide enough signal for a confident prim
 - [`docs/architecture/RESOURCE_SCALED_DYNAMIC_FLEET.md`](../../architecture/RESOURCE_SCALED_DYNAMIC_FLEET.md) — `reference-document`; lifecycle intent: `reference`; 2979 bytes
 - [`docs/architecture/UNIVERSAL_VISUAL_TASK_ASSISTANT.md`](../../architecture/UNIVERSAL_VISUAL_TASK_ASSISTANT.md) — `reference-document`; lifecycle intent: `reference`; 9285 bytes
 - [`docs/buddy-video-mastery-release.md`](../../buddy-video-mastery-release.md) — `reference-document`; lifecycle intent: `reference`; 1318 bytes
+- [`docs/completion/WORKBENCH_STATUS.md`](../../completion/WORKBENCH_STATUS.md) — `reference-document`; lifecycle intent: `reference`; 4669 bytes
 - [`docs/conversation-checklists/CHAT-01-daily-dreamco-repository-debug.md`](../../conversation-checklists/CHAT-01-daily-dreamco-repository-debug.md) — `reference-document`; lifecycle intent: `reference`; 1466 bytes
 - [`docs/conversation-checklists/CHAT-02-repository-engineering-review-1.md`](../../conversation-checklists/CHAT-02-repository-engineering-review-1.md) — `reference-document`; lifecycle intent: `reference`; 1467 bytes
 - [`docs/conversation-checklists/CHAT-03-repository-engineering-review-2.md`](../../conversation-checklists/CHAT-03-repository-engineering-review-2.md) — `reference-document`; lifecycle intent: `reference`; 1467 bytes
