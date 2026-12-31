@@ -436,3 +436,264 @@ def test_workflow_run_uses_only_listed_pr_associations(tmp_path):
         {"number": 42, "head_sha": "a" * 40},
         {"number": 43, "head_sha": "a" * 40},
     ]
+
+
+def _merged_failure_event():
+    repository = {"full_name": "DreamCo-Technologies/Dreamcobots"}
+    return {
+        "workflow_run": {
+            "id": 123456,
+            "event": "pull_request",
+            "status": "completed",
+            "conclusion": "failure",
+            "head_branch": "fix/tests",
+            "head_sha": "a" * 40,
+            "head_repository": repository,
+            "repository": repository,
+            "pull_requests": [],
+        }
+    }
+
+
+def _merged_pr_metadata():
+    repository = {"full_name": "DreamCo-Technologies/Dreamcobots"}
+    return _pr(
+        state="closed",
+        merged=True,
+        merged_at="2026-12-30T18:52:20Z",
+        merge_commit_sha="c" * 40,
+        head={"ref": "fix/tests", "sha": "a" * 40, "repo": repository},
+        base={"ref": "main", "sha": "b" * 40, "repo": repository},
+    )
+
+
+def test_late_failed_run_exact_merged_pr_is_not_open_work(tmp_path, monkeypatch):
+    pr = _merged_pr_metadata()
+    assoc_path = f"/commits/{'a' * 40}/pulls?per_page=100"
+    responses = {assoc_path: [pr], "/pulls/42": pr}
+    code, report, calls = _invoke_main(
+        tmp_path,
+        monkeypatch,
+        "workflow_run",
+        _merged_failure_event(),
+        lambda repo, path, token: responses[path],
+    )
+    assert code == 0
+    assert calls == [assoc_path, "/pulls/42"]
+    assert report["selection_scope"] == "merged_event_pr_no_open_work"
+    assert report["coverage_status"] == "NOT_APPLICABLE"
+    assert report["coverage_complete"] is False
+    assert report["pull_requests_considered"] == 0
+    assert report["pull_requests_inspected"] == 0
+    assert report["terminal_event_association"] == {
+        "number": 42,
+        "head_sha": "a" * 40,
+        "merged_head_sha": "a" * 40,
+        "merge_commit_sha": "c" * 40,
+        "source_run_id": 123456,
+        "upstream_conclusion": "failure",
+    }
+    assert "upstream failure remains" in render_markdown(report)
+
+
+@pytest.mark.parametrize(
+    "problem",
+    ["empty", "ambiguous", "capped", "stale", "unmerged", "wrong_repo", "rate_limit"],
+)
+def test_unproven_late_workflow_association_remains_incomplete(
+    tmp_path, monkeypatch, problem
+):
+    pr = _merged_pr_metadata()
+    assoc_path = f"/commits/{'a' * 40}/pulls?per_page=100"
+
+    def respond(repo, path, token):
+        if path == assoc_path:
+            if problem == "empty":
+                return []
+            if problem == "ambiguous":
+                return [pr, dict(pr, number=43)]
+            if problem == "capped":
+                return [pr] * 100
+            if problem == "rate_limit":
+                raise GitHubRateLimitError("GitHub API rate limit exhausted")
+            return [pr]
+        assert path == "/pulls/42"
+        if problem == "stale":
+            return dict(pr, head=dict(pr["head"], sha="d" * 40))
+        if problem == "unmerged":
+            return dict(pr, merged=False, merged_at=None)
+        if problem == "wrong_repo":
+            return dict(pr, base=dict(pr["base"], repo={"full_name": "other/repo"}))
+        raise AssertionError(path)
+
+    code, report, calls = _invoke_main(
+        tmp_path, monkeypatch, "workflow_run", _merged_failure_event(), respond
+    )
+    assert code == 2
+    assert report["coverage_status"] == "INCOMPLETE"
+    assert report["coverage_complete"] is False
+    assert report.get("terminal_event_association") is None
+    assert not any(path.startswith("/pulls?") for path in calls)
+
+
+def test_foreign_or_malformed_event_never_recovers_association(tmp_path, monkeypatch):
+    event = _merged_failure_event()
+    event["workflow_run"]["head_repository"] = {"full_name": "other/repo"}
+    code, report, calls = _invoke_main(
+        tmp_path,
+        monkeypatch,
+        "workflow_run",
+        event,
+        lambda *args: pytest.fail("must not look up another repository's event"),
+    )
+    assert code == 2
+    assert report["coverage_status"] == "INCOMPLETE"
+    assert calls == []
+
+
+@pytest.mark.parametrize("valid_ancestry", [True, False])
+def test_historical_failed_run_requires_verified_ancestry(
+    tmp_path, monkeypatch, valid_ancestry
+):
+    old, final = "a" * 40, "d" * 40
+    pr = _merged_pr_metadata()
+    pr["head"]["sha"] = final
+    assoc_path = f"/commits/{old}/pulls?per_page=100"
+    compare_path = f"/compare/{old}...{final}"
+    responses = {
+        assoc_path: [pr],
+        "/pulls/42": pr,
+        compare_path: {
+            "status": "ahead" if valid_ancestry else "diverged",
+            "ahead_by": 3,
+            "behind_by": 0 if valid_ancestry else 1,
+            "base_commit": {"sha": old},
+            "merge_base_commit": {"sha": old if valid_ancestry else "e" * 40},
+        },
+    }
+    code, report, calls = _invoke_main(
+        tmp_path,
+        monkeypatch,
+        "workflow_run",
+        _merged_failure_event(),
+        lambda repo, path, token: responses[path],
+    )
+    assert calls == [assoc_path, "/pulls/42", compare_path]
+    assert report["coverage_complete"] is False
+    assert report["pull_requests_inspected"] == 0
+    if valid_ancestry:
+        assert code == 0
+        assert report["coverage_status"] == "NOT_APPLICABLE"
+        assert report["terminal_event_association"]["head_sha"] == old
+        assert report["terminal_event_association"]["merged_head_sha"] == final
+    else:
+        assert code == 2
+        assert report["coverage_status"] == "INCOMPLETE"
+        assert report["terminal_event_association"] is None
+
+
+def test_inspect_exact_head_paginates_all_check_runs_and_legacy_statuses():
+    from tools.buddy_pr_triage import inspect_pull_request
+
+    def checks(start, stop):
+        return [
+            {
+                "id": i,
+                "name": f"check-{i}",
+                "status": "completed",
+                "conclusion": "success",
+            }
+            for i in range(start, stop)
+        ]
+
+    def statuses(start, stop):
+        return [
+            {"id": i, "context": f"status-{i}", "state": "success"}
+            for i in range(start, stop)
+        ]
+
+    sha, main_sha = "a" * 40, "d" * 40
+    check_path = f"/commits/{sha}/check-runs?per_page=100"
+    status_path = f"/commits/{sha}/status?per_page=100"
+    second_status_path = status_path + "&page=2"
+    second = checks(101, 177)
+    second[-1]["conclusion"] = "failure"
+    replies = {
+        check_path: {"total_count": 176, "check_runs": checks(1, 101)},
+        check_path + "&page=2": {"total_count": 176, "check_runs": second},
+        status_path: {
+            "total_count": 101,
+            "state": "success",
+            "statuses": statuses(1, 101),
+        },
+        second_status_path: {
+            "total_count": 101,
+            "state": "success",
+            "statuses": statuses(101, 102),
+        },
+        f"/compare/{main_sha}...{sha}": {
+            "behind_by": 0,
+            "ahead_by": 1,
+            "status": "ahead",
+        },
+    }
+    with patch(
+        "tools.buddy_pr_triage.api_get",
+        side_effect=lambda repo, path, token: replies[path],
+    ) as api:
+        record = inspect_pull_request(_pr(), "owner/repo", "fixture", main_sha)
+    assert record["status"] == "FAILED_CHECKS"
+    assert record["check_summary"]["returned"] == 176
+    assert record["check_summary"]["legacy_status_total"] == 101
+    assert record["check_summary"]["failed_count"] == 1
+    assert record["check_summary"]["truncated"] is False
+    assert [call.args[1] for call in api.call_args_list] == [
+        check_path,
+        check_path + "&page=2",
+        status_path,
+        status_path + "&page=2",
+        f"/compare/{main_sha}...{sha}",
+    ]
+
+
+@pytest.mark.parametrize(
+    "problem",
+    ["duplicate", "changed_count", "missing_id", "short", "over_budget", "rate_limit"],
+)
+def test_unstable_or_capped_check_run_pages_fail_closed(problem):
+    from tools.buddy_pr_triage import inspect_pull_request
+
+    sha = "a" * 40
+    path = f"/commits/{sha}/check-runs?per_page=100"
+    first = [
+        {"id": i, "status": "completed", "conclusion": "success"} for i in range(1, 101)
+    ]
+    second = [{"id": 101, "status": "completed", "conclusion": "success"}]
+    total = 501 if problem == "over_budget" else 101
+    if problem == "duplicate":
+        second[0]["id"] = 1
+    if problem == "missing_id":
+        second[0].pop("id")
+    if problem == "short":
+        second = []
+
+    def respond(repo, requested, token):
+        if requested == path:
+            return {"total_count": total, "check_runs": first}
+        if requested == path + "&page=2":
+            if problem == "rate_limit":
+                raise GitHubRateLimitError("rate limit")
+            return {
+                "total_count": 102 if problem == "changed_count" else total,
+                "check_runs": second,
+            }
+        raise AssertionError(requested)
+
+    with patch("tools.buddy_pr_triage.api_get", side_effect=respond) as api:
+        if problem == "rate_limit":
+            with pytest.raises(GitHubRateLimitError):
+                inspect_pull_request(_pr(), "owner/repo", "fixture", "d" * 40)
+        else:
+            record = inspect_pull_request(_pr(), "owner/repo", "fixture", "d" * 40)
+            assert record["status"] == "INSPECTION_INCOMPLETE"
+    assert len(api.call_args_list) <= 2
