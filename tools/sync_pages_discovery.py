@@ -8,10 +8,6 @@ those pages live under ``/website/``. This generator writes the root
 redirect stubs, root sitemap/robots copies, and a library fallback so the
 canonical URLs resolve on the live layout without changing the deploy
 artifact contract.
-
-PR #21168 owns a small set of nav/sitemap entries. Those pages still get
-root stubs here so their short paths work, but they are not added to the
-sitemap by this generator.
 """
 
 from __future__ import annotations
