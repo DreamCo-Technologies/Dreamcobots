@@ -4,6 +4,7 @@ import unittest
 
 from tools.run_system_speed_accuracy_benchmarks import (
     artifact_diagnostics,
+    summarize_failure_diagnostics,
     summarize_failures,
 )
 
@@ -63,6 +64,64 @@ ERROR: test_revocation (tests.test_persona.PersonaTests)
             ],
         )
 
+    def test_failure_diagnostics_capture_only_safe_metadata(self) -> None:
+        github_token = "ghp_" + "A" * 36
+        aws_key = "A" + "K" + "I" + "A" + "A" * 16
+        output = "\n".join(
+            [
+                "not ok 1 - governed route",
+                "  failureType: testCodeFailure",
+                "  code: ERR_ASSERTION",
+                "  location: tests/example.test.ts:12:3",
+                f"  error: Expected token={github_token} to be redacted",
+                f"  expected: {aws_key}",
+                "  actual: private response body",
+            ]
+        )
+        diagnostics = summarize_failure_diagnostics(output, "")
+        self.assertEqual(
+            diagnostics,
+            [
+                "failureType: testCodeFailure",
+                "code: ERR_ASSERTION",
+                "location: tests/example.test.ts:12:3",
+            ],
+        )
+        self.assertNotIn(github_token, " ".join(diagnostics))
+        self.assertNotIn(aws_key, " ".join(diagnostics))
+        self.assertNotIn("private response body", " ".join(diagnostics))
+
+    def test_diagnostics_ignore_multiline_payloads_and_redact_every_metadata_field(
+        self,
+    ) -> None:
+        stripe_token = "sk" + "_live_" + "A" * 16
+        aws_key = "A" + "K" + "I" + "A" + "B" * 16
+        output = "\n".join(
+            [
+                f"  failureType: {stripe_token}",
+                f"  code: {aws_key}",
+                "  location: tests/safe.test.ts:12:3",
+                "  actual: |-",
+                "    location: private-token-value",
+                "    failureType: private-response",
+                "  expected: >-",
+                "    code: ERR_SECRET_PRIVATE_VALUE",
+            ]
+        )
+        diagnostics = summarize_failure_diagnostics(output, "")
+        self.assertEqual(
+            diagnostics,
+            [
+                "failureType: [REDACTED_CREDENTIAL]",
+                "code: [REDACTED_CREDENTIAL]",
+                "location: tests/safe.test.ts:12:3",
+            ],
+        )
+        self.assertNotIn(stripe_token, " ".join(diagnostics))
+        self.assertNotIn(aws_key, " ".join(diagnostics))
+        self.assertNotIn("private-token-value", " ".join(diagnostics))
+        self.assertNotIn("ERR_SECRET_PRIVATE_VALUE", " ".join(diagnostics))
+
     def test_artifact_diagnostics_never_persist_raw_command_output(self) -> None:
         diagnostics = artifact_diagnostics(
             {
@@ -71,7 +130,10 @@ ERROR: test_revocation (tests.test_persona.PersonaTests)
                 "failure_summary": ["test_expected_failure"],
             }
         )
-        self.assertEqual(diagnostics, {"failure_summary": ["test_expected_failure"]})
+        self.assertEqual(
+            diagnostics,
+            {"failure_summary": ["test_expected_failure"], "failure_diagnostics": []},
+        )
         self.assertNotIn("stdout_tail", diagnostics)
         self.assertNotIn("stderr_tail", diagnostics)
 

@@ -8,8 +8,8 @@ def parse_openapi_json(content):
     doc = json.loads(content)
     if not isinstance(doc, dict) or not (doc.get("openapi") or doc.get("swagger")):
         raise ValueError("Not an OpenAPI JSON document")
-    info = doc.get("info") or {}
-    paths = doc.get("paths") or {}
+    info = {} if doc.get("info") is None else doc["info"]
+    paths = {} if doc.get("paths") is None else doc["paths"]
     if not isinstance(info, dict) or not isinstance(paths, dict):
         raise TypeError("OpenAPI info and paths must be mappings")
 
@@ -110,10 +110,10 @@ def parse_har(content):
     document = json.loads(content)
     if not isinstance(document, dict):
         raise TypeError("HAR document must be an object")
-    log = document.get("log") or {}
+    log = {} if document.get("log") is None else document["log"]
     if not isinstance(log, dict):
         raise TypeError("HAR log must be an object")
-    entries = log.get("entries") or []
+    entries = [] if log.get("entries") is None else log["entries"]
     if not isinstance(entries, list):
         raise TypeError("HAR log entries must be a list")
 

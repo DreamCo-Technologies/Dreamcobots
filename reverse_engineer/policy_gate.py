@@ -8,9 +8,16 @@ SECRET = [
     re.compile(
         r"""(?i)(api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|secret)\s*[:=]\s*['\"]?[^\s,'\";}]+"""
     ),
+    re.compile(r"(?i)\bauthorization\s*:\s*bearer\s+[A-Za-z0-9._~+/-]+=*"),
     re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}\b"),
+    re.compile(r"\bgithub_pat_[A-Za-z0-9_]{20,}\b"),
     re.compile(r"\bsk-[A-Za-z0-9_-]{20,}\b"),
+    re.compile(r"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b"),
 ]
+# Keeps the name and quotes, so redacted Python still parses.
+AWS_SECRET_ASSIGNMENT = re.compile(
+    r"""(?i)(\baws_secret_access_key\s*[:=]\s*)(['"]?)([^\s,'"};]+)"""
+)
 PII = [
     re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.IGNORECASE),
     re.compile(r"\b\d{3}-\d{2}-\d{4}\b"),
@@ -75,6 +82,9 @@ class PolicyGate:
                 return result
         clean = content
         findings = []
+        clean, n = AWS_SECRET_ASSIGNMENT.subn(r"\1\2[REDACTED_SECRET]", clean)
+        if n:
+            findings.append("secrets_redacted")
         for pattern in SECRET:
             clean, n = pattern.subn("[REDACTED_SECRET]", clean)
             if n:
