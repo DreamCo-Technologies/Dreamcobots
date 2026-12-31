@@ -459,6 +459,10 @@ export default function ConversationPage() {
   }
 
   useEffect(() => {
+    // A reply still streaming for the previous conversation must not touch this one.
+    abortRef.current = null;
+    setStreaming(false);
+    setStreamError(null);
     setLocalMessages(null);
     setComposer("");
     pendingTurnRef.current = null;
@@ -511,6 +515,7 @@ export default function ConversationPage() {
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
+    const isCurrent = () => abortRef.current === controller;
 
     const base = convo.data?.messages ?? [];
     const now = new Date().toISOString();
@@ -549,6 +554,7 @@ export default function ConversationPage() {
         idempotencyKey,
         signal: controller.signal,
         onEvent: (evt) => {
+          if (!isCurrent()) return;
           if (evt.type === "delta") {
             const delta = evt.content ?? "";
             setLocalMessages((prev) => {
@@ -567,13 +573,18 @@ export default function ConversationPage() {
         },
       });
 
+      try { sessionStorage.removeItem("buddy.pendingTurn:" + id); } catch {}
+      if (!isCurrent()) return;
       await convo.refetch();
+      if (!isCurrent()) return;
       setLocalMessages(null);
       pendingTurnRef.current = null;
-      try { sessionStorage.removeItem("buddy.pendingTurn:" + id); } catch {}
     } catch (e: any) {
+      // The saved pending turn restores this text when its conversation is reopened.
+      if (!isCurrent()) return;
       setComposer(content);
       await convo.refetch().catch(() => undefined);
+      if (!isCurrent()) return;
       setLocalMessages(null);
       if (e?.name === "AbortError") return;
       setStreamError(e?.message ?? "Failed to stream response");
@@ -583,7 +594,7 @@ export default function ConversationPage() {
         variant: "destructive",
       });
     } finally {
-      setStreaming(false);
+      if (isCurrent()) setStreaming(false);
     }
   }
 

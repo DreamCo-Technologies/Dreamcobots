@@ -8,12 +8,14 @@ function n(v) { const x = Number(v); return Number.isFinite(x) ? x : 0; }
 
 function scoreOption(option, context = {}) {
   const approval = n(option.approvalRate);
-  const latency = Math.max(n(option.p95LatencyMs), 1);
+  // 0 to 1, like the other terms. Unknown latency earns nothing.
+  const latencyMs = n(option.p95LatencyMs);
+  const speed = latencyMs > 0 ? 100 / (100 + latencyMs) : 0;
   const cost = Math.max(n(option.effectiveCostRate), 0);
   const health = Math.min(Math.max(n(option.healthScore ?? 1), 0), 1);
   const merchantPreference = context.preferredProvider && option.providerId === context.preferredProvider ? 0.05 : 0;
   // Merchant economics and transaction success dominate provider preference.
-  return (approval * 0.40) + (health * 0.25) + (1 / latency * 1000 * 0.10) + ((1 - Math.min(cost, 1)) * 0.20) + merchantPreference;
+  return (approval * 0.40) + (health * 0.25) + (speed * 0.10) + ((1 - Math.min(cost, 1)) * 0.20) + merchantPreference;
 }
 
 function rankOptions(options, context = {}) {

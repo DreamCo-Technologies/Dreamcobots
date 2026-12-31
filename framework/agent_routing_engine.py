@@ -92,6 +92,11 @@ class AgentRouter:
                 if not candidates:
                     plan.unresolved.setdefault(step.step_id, []).append(capability)
                     continue
+                if any(a.agent_id in selected for a in candidates):
+                    continue
+                if len(selected) >= max_agents_per_step:
+                    plan.unresolved.setdefault(step.step_id, []).append(capability)
+                    continue
                 # Prefer one agent that covers several requirements before adding specialists.
                 candidates.sort(
                     key=lambda a: (
@@ -100,23 +105,19 @@ class AgentRouter:
                     ),
                     reverse=True,
                 )
-                chosen = next(
-                    (a for a in candidates if a.agent_id not in selected), None
-                )
-                if chosen:
-                    selected.append(chosen.agent_id)
-                if len(selected) >= max_agents_per_step:
-                    break
+                selected.append(candidates[0].agent_id)
             if step.independent_verification and selected:
-                for candidate in self.agents:
-                    if candidate.agent_id in selected:
-                        continue
-                    if all(
-                        candidate.evidence_for(c)
-                        and candidate.evidence_for(c).score >= self.min_score
-                        for c in step.required_capabilities
-                    ):
-                        selected.append(candidate.agent_id)
-                        break
+                qualified = [self.rank(c) for c in sorted(step.required_capabilities)]
+                verifier = next(
+                    (
+                        agent
+                        for agent in self.agents
+                        if agent.agent_id not in selected
+                        and all(agent in ranked for ranked in qualified)
+                    ),
+                    None,
+                )
+                if verifier:
+                    selected.append(verifier.agent_id)
             plan.assignments[step.step_id] = selected
         return plan

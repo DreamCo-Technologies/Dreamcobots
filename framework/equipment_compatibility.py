@@ -42,12 +42,10 @@ class EquipmentRegistry:
             if not adapter.sandboxed or not adapter.authorized:
                 continue
             if equipment.protocols & adapter.protocols:
-                supported = (
-                    equipment.capabilities
-                    & adapter.capabilities
-                    & required_capabilities
-                )
-                if supported:
+                supported = equipment.capabilities & adapter.capabilities
+                if required_capabilities:
+                    supported &= required_capabilities
+                if supported or not required_capabilities:
                     result.adapters.append(adapter.adapter_id)
                     result.supported_capabilities.update(supported)
         result.missing_capabilities.update(

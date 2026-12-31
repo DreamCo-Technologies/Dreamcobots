@@ -13,15 +13,24 @@ function num(value) {
   return Number.isFinite(n) ? n : 0;
 }
 
+/** A missing price is unknown, not free, so it can never look like a saving. */
+function hasRate(value) {
+  return value !== null && value !== '' && typeof value !== 'boolean' && Number.isFinite(Number(value)) && Number(value) >= 0;
+}
+
 function compareOffer(current, candidate) {
+  const pricingKnown = hasRate(current.percentRate) && hasRate(candidate.percentRate);
   const currentRate = num(current.percentRate) + num(current.fixedFee) / Math.max(num(current.averageTicket), 1);
   const candidateRate = num(candidate.percentRate) + num(candidate.fixedFee) / Math.max(num(candidate.averageTicket), 1);
-  const monthlySavings = Math.max(0, num(current.monthlyVolume) * (currentRate - candidateRate));
+  const monthlySavings = pricingKnown
+    ? Math.max(0, num(current.monthlyVolume) * (currentRate - candidateRate))
+    : 0;
   return {
     monthlySavings,
     annualSavings: monthlySavings * 12,
     currentEffectiveRate: currentRate,
     candidateEffectiveRate: candidateRate,
+    pricingKnown,
     merchantBenefits: monthlySavings > 0,
     requiresMerchantApproval: true,
   };

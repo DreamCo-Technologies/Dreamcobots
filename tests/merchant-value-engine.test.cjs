@@ -16,3 +16,9 @@ assert.strictEqual(share.requiresExplicitAgreement, true);
 const event = transactionLedgerEvent({ merchantId: 'merchant-test', transactionId: 'txn-test', grossAmount: 100, processorFees: 3 });
 assert.strictEqual(event.netAmount, 97);
 console.log('merchant value engine tests passed');
+
+// An offer without a price can never look like a saving.
+const unpriced = compareOffer({ percentRate: 0.029, monthlyVolume: 100000 }, { fixedFee: 0 });
+assert.strictEqual(unpriced.pricingKnown, false);
+assert.strictEqual(unpriced.monthlySavings, 0);
+assert.strictEqual(unpriced.merchantBenefits, false);

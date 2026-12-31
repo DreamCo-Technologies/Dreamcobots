@@ -1082,8 +1082,8 @@ export async function registerRoutes(
       });
     });
 
-    app.get("/api/stripe/subscription-status", ownerReadRateLimit, (req, res) => {
-    if (!requireOwnerRead(req, res)) return;
+    // The same test entitlement is already public at /api/local-test/status, and production never enables it.
+    app.get("/api/stripe/subscription-status", publicReadRateLimit, (_req, res) => {
       res.json(localTestEntitlement);
     });
   }
@@ -4675,7 +4675,8 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/stripe/subscription-status", async (_req, res) => {
+  app.get("/api/stripe/subscription-status", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     try {
       let hasActiveSubscription = false;
       let tier: string | null = null;

@@ -21,6 +21,8 @@ async function waitForConversationTurn(opts: {
   conversationId: number;
   turnId: number;
   signal?: AbortSignal;
+  /** Waiting for someone else's turn: any finished turn frees the conversation. */
+  untilSettled?: boolean;
 }) {
   const deadline = Date.now() + 120_000;
   const url = buildUrl(api.conversations.turnStatus.path, { id: opts.conversationId, turnId: opts.turnId });
@@ -32,6 +34,7 @@ async function waitForConversationTurn(opts: {
     const result = await response.json() as { turn: { status: string; errorCode?: string | null }; userMessage: Message | null; assistantMessage: Message | null };
     if (result.turn.status === "completed" && result.userMessage && result.assistantMessage) return result;
     if (result.turn.status === "failed" || result.turn.status === "cancelled") {
+      if (opts.untilSettled) return result;
       throw new Error("Turn " + result.turn.status + ": " + (result.turn.errorCode ?? "retry this message"));
     }
     await new Promise<void>((resolve, reject) => {
@@ -154,7 +157,7 @@ export function useCreateMessage() {
           throw new Error(conflict.message ?? "Conversation turn conflict");
         }
         if (attempt === 3) throw new Error("Another conversation turn is still processing. Retry this message shortly.");
-        await waitForConversationTurn({ conversationId, turnId: conflict.turnId });
+        await waitForConversationTurn({ conversationId, turnId: conflict.turnId, untilSettled: true });
       }
       if (!res) throw new Error("Unable to submit conversation turn");
 
@@ -226,6 +229,7 @@ export async function streamAssistantReply(opts: {
         conversationId: opts.conversationId,
         turnId: conflict.turnId,
         signal: opts.signal,
+        untilSettled: true,
       });
       return streamAssistantReply({ ...opts, idempotencyKey, busyRetryCount: retryCount + 1 });
     }

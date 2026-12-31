@@ -119,7 +119,7 @@ test("sensitive data and execution routes have explicit owner guards", () => {
     ["get", "/api/metrics/bot/:botId", "ownerReadRateLimit", "requireOwnerRead"],
   ];
   for (const [method, route, limiter, guard] of routes) {
-    const marker = "app." + method + "(\"" + route + "\",";
+    const marker = "\n  app." + method + "(\"" + route + "\",";
     const start = source.indexOf(marker);
     assert.notEqual(start, -1, "missing route " + method.toUpperCase() + " " + route);
     const next = source.indexOf("\n  app.", start + marker.length);
@@ -177,7 +177,7 @@ test("private integration, governance, and repository APIs require owner guards"
     ["get", "/api/github/repo-tree", "ownerReadRateLimit", "requireOwnerRead"],
   ];
   for (const [method, route, limiter, guard] of routes) {
-    const marker = "app." + method + "(\"" + route + "\",";
+    const marker = "\n  app." + method + "(\"" + route + "\",";
     const start = source.indexOf(marker);
     assert.notEqual(start, -1, "missing route " + method.toUpperCase() + " " + route);
     const next = source.indexOf("\n  app.", start + marker.length);
@@ -213,4 +213,11 @@ test("every GitHub write endpoint is owner-authenticated, origin-checked, and ra
   }
   assert.match(source, /Only the read-only DreamCo Live Dashboard workflow is allowed/);
   assert.match(source, /inputs: \{ module: request\.module \}/);
+});
+
+test("the laptop test entitlement needs no owner credential, and the real one does", () => {
+  const source = readFileSync(new URL("../server/routes.ts", import.meta.url), "utf8");
+  const localBlock = source.slice(source.indexOf("if (localTestEntitlement) {"), source.indexOf("await ensureSeeded();"));
+  assert.match(localBlock, /app\.get\("\/api\/stripe\/subscription-status", publicReadRateLimit/);
+  assert.doesNotMatch(localBlock, /requireOwner/);
 });

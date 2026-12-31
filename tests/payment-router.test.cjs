@@ -10,3 +10,17 @@ const route = selectRoute(options);
 assert.strictEqual(route.selected.providerId, 'b');
 assert.strictEqual(route.executionRequired, true);
 console.log('payment router tests passed');
+
+// Unknown latency never earns the best speed score.
+const [first] = rankOptions([
+  { providerId: 'unknown', approvalRate: .97, effectiveCostRate: .02, healthScore: .99 },
+  { providerId: 'measured', approvalRate: .97, p95LatencyMs: 400, effectiveCostRate: .02, healthScore: .99 },
+]);
+assert.strictEqual(first.providerId, 'measured');
+
+// Speed alone cannot beat a clearly better approval rate.
+const [best] = rankOptions([
+  { providerId: 'fast', approvalRate: .70, p95LatencyMs: 5, effectiveCostRate: .02, healthScore: .99 },
+  { providerId: 'approves', approvalRate: .98, p95LatencyMs: 250, effectiveCostRate: .02, healthScore: .99 },
+]);
+assert.strictEqual(best.providerId, 'approves');

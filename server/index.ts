@@ -1,10 +1,12 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { serveStatic } from "./static";
+import { trustedProxyHops } from "./trusted-proxy";
 import { createServer } from "http";
 import { attachRequestIdToErrors, observeRequests, sendReadiness } from "./observability";
 import { buildRuntimeMode, createRouteRuntimeStatus } from "./runtime-status";
 
 const app = express();
+app.set("trust proxy", trustedProxyHops());
 const httpServer = createServer(app);
 const processStartedAt = Date.now();
 const routeRuntime = createRouteRuntimeStatus();

@@ -15,3 +15,11 @@ const [switched] = rankProviders([
 ], { monthlyVolume: 0, baselineAnnualCost: 1000 });
 assert.strictEqual(switched.annualCost, 100);
 assert.strictEqual(switched.recommendationScore, 900);
+
+// Missing or invalid pricing is unknown, not free, so it is never ranked.
+for (const effectiveRate of [undefined, null, '', 'call us', -0.01, NaN]) {
+  assert.deepStrictEqual(
+    rankProviders([{ providerId: 'x', effectiveRate, disclosedDreamcoRevenue: 0 }], { monthlyVolume: 1000 }),
+    [],
+  );
+}

@@ -95,6 +95,20 @@ test("first-party client reuses idempotency keys and polls an active turn", () =
   assert.match(conversationPage, /idempotencyKey,/);
 });
 
+test("waiting for someone else's turn continues once that turn failed or was cancelled", () => {
+  assert.equal(clientHooks.match(/turnId: conflict\.turnId,\s*(?:signal: opts\.signal,\s*)?untilSettled: true/g)?.length, 2);
+  assert.doesNotMatch(clientHooks, /turnId: pending\.turnId,[^}]*untilSettled/);
+  const settled = clientHooks.indexOf("if (opts.untilSettled) return result;");
+  assert.ok(settled > 0 && settled < clientHooks.indexOf('throw new Error("Turn " + result.turn.status'));
+});
+
+test("a reply for a conversation the person left cannot change the open one", () => {
+  assert.match(conversationPage, /const isCurrent = \(\) => abortRef\.current === controller;/);
+  assert.match(conversationPage, /onEvent: \(evt\) => \{\s*if \(!isCurrent\(\)\) return;/);
+  assert.match(conversationPage, /catch \(e: any\) \{[^\n]*\n[^\n]*\n\s*if \(!isCurrent\(\)\) return;\s*setComposer\(content\)/);
+  assert.match(conversationPage, /abortRef\.current = null;\s*setStreaming\(false\);/);
+});
+
 test("every turn query runs inside the owner-scoped transaction", () => {
   const start = storage.indexOf("  async beginConversationTurn(");
   const end = storage.indexOf("  async listTasks()", start);
