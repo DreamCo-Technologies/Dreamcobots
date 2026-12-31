@@ -1,0 +1,38 @@
+name: Pages browser test (read-only)
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'website/**'
+      - 'tools/verify_pages_browser.mjs'
+      - 'tests/pages-browser-smoke.test.mjs'
+      - '.github/workflows/pages-browser-test.yml'
+permissions:
+  contents: read
+concurrency:
+  group: pages-browser-test-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Test smoke server and network policy
+        run: node --test tests/pages-browser-smoke.test.mjs
+      - run: npm ci
+      - run: npx --no-install playwright install --with-deps chromium
+      - name: Test all source pages at desktop and mobile sizes
+        run: node tools/verify_pages_browser.mjs --site website --source website --report reports/pages-browser-smoke.json
+      - name: Retain page-by-page test evidence (including failures)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pages-browser-smoke-${{ github.sha }}
+          path: reports/pages-browser-smoke.json
+          if-no-files-found: warn

@@ -389,6 +389,26 @@ jobs:
           test -s public_site/control-tower.html
           test -s public_site/data/control-tower/github-status.json
           python3 tools/build_markdown_requirement_sidecars.py --public-only --public-output public_site/data/markdown-requirement-sidecars --check
+      - name: Refresh page-level feature audit in the published artifact
+        run: |
+          python3 tools/audit_pages_features.py
+          python3 tools/audit_pages_features.py --check --check-regressions
+          cp website/data/pages-feature-audit.json public_site/data/pages-feature-audit.json
+      - name: Install browser for explicitly requested publication
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Verify the actual final Pages artifact before explicit publication
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        run: |
+          node --test tests/pages-browser-smoke.test.mjs
+          node tools/verify_pages_browser.mjs --site public_site --source website --report reports/pages-browser-smoke.json
+      - name: Retain exact artifact browser evidence
+        if: always() && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pages-artifact-browser-smoke-${{ github.sha }}
+          path: reports/pages-browser-smoke.json
+          if-no-files-found: warn
       - name: Upload public website
         uses: actions/upload-pages-artifact@v5
         with:
