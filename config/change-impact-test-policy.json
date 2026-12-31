@@ -1988,6 +1988,24 @@
         "tests/invention-studio-3d.test.mjs"
       ],
       "reason": "The bundled three.js files load offline and drive the studio camera."
+    },
+    {
+      "sources": [
+        "website/space-4d.js"
+      ],
+      "tests": [
+        "tests/buddy-game-and-4d.test.mjs"
+      ],
+      "reason": "The 4D view is drawn and turned by the game and 4D tests."
+    },
+    {
+      "sources": [
+        "website/train/app.js"
+      ],
+      "tests": [
+        "tests/training-page-word-count.test.mjs"
+      ],
+      "reason": "The training page's word counter is run on real text."
     }
   ],
   "evidence_rules": {
