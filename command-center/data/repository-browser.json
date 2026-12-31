@@ -2149,6 +2149,12 @@
     {
       "area": ".github",
       "kind": "delivery",
+      "path": ".github/workflows/merchant-value-check.yml",
+      "protected": false
+    },
+    {
+      "area": ".github",
+      "kind": "delivery",
       "path": ".github/workflows/model-forge-pipeline-configs.yml",
       "protected": false
     },
@@ -22003,6 +22009,12 @@
     {
       "area": "docs",
       "kind": "documentation",
+      "path": "docs/AGENT_ROUTING_ENGINE.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
       "path": "docs/AGI_CAPABILITY_ARCHITECTURE.md",
       "protected": false
     },
@@ -22867,6 +22879,12 @@
     {
       "area": "docs",
       "kind": "documentation",
+      "path": "docs/BUDDY_OPEN_BANKING_BEST_DEAL_POLICY.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
       "path": "docs/BUDDY_OPEN_SOURCE_MULTIMODAL_BOOTCAMP.md",
       "protected": false
     },
@@ -23126,6 +23144,12 @@
       "area": "docs",
       "kind": "documentation",
       "path": "docs/BUDDY_UNIVERSAL_CREATION_ENGINE.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/BUDDY_UNIVERSAL_EQUIPMENT_COMPATIBILITY.md",
       "protected": false
     },
     {
@@ -23725,6 +23749,12 @@
     {
       "area": "docs",
       "kind": "documentation",
+      "path": "docs/DREAMPAYMENTS_WORLD_CLASS_PLAN.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
       "path": "docs/DREAMTRADE_PAPER_TRADING_SANDBOX.md",
       "protected": false
     },
@@ -24122,6 +24152,12 @@
       "area": "docs",
       "kind": "documentation",
       "path": "docs/MEDIA_GAME_CAPABILITY_ROADMAP.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/MERCHANT_VALUE_REVENUE_PLAN.md",
       "protected": false
     },
     {
@@ -25262,6 +25298,12 @@
       "area": "docs",
       "kind": "documentation",
       "path": "docs/engineering/BUDDY_CHAT_RUNTIME_P0_FINDINGS.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/engineering/BUDDY_CONVERSATION_TURN_LIFECYCLE.md",
       "protected": false
     },
     {
@@ -26497,6 +26539,12 @@
     {
       "area": "framework",
       "kind": "shared_implementation",
+      "path": "framework/agent_routing_engine.py",
+      "protected": false
+    },
+    {
+      "area": "framework",
+      "kind": "shared_implementation",
       "path": "framework/buddy-platform/README.md",
       "protected": false
     },
@@ -26648,6 +26696,12 @@
       "area": "framework",
       "kind": "shared_implementation",
       "path": "framework/dreamco_source_learning/pipeline.py",
+      "protected": false
+    },
+    {
+      "area": "framework",
+      "kind": "shared_implementation",
+      "path": "framework/equipment_compatibility.py",
       "protected": false
     },
     {
@@ -27901,6 +27955,12 @@
     {
       "area": "migrations",
       "kind": "supporting",
+      "path": "migrations/0009_conversation_turns.sql",
+      "protected": false
+    },
+    {
+      "area": "migrations",
+      "kind": "supporting",
       "path": "migrations/20261130_sales_processing.sql",
       "protected": false
     },
@@ -27986,6 +28046,24 @@
       "area": "money",
       "kind": "legacy_preserved",
       "path": "money/hustle_catalog.yaml",
+      "protected": false
+    },
+    {
+      "area": "money",
+      "kind": "legacy_preserved",
+      "path": "money/merchant_value_engine.cjs",
+      "protected": false
+    },
+    {
+      "area": "money",
+      "kind": "legacy_preserved",
+      "path": "money/payment_router.cjs",
+      "protected": false
+    },
+    {
+      "area": "money",
+      "kind": "legacy_preserved",
+      "path": "money/provider_comparison.cjs",
       "protected": false
     },
     {
@@ -29557,6 +29635,12 @@
     {
       "area": "schemas",
       "kind": "supporting",
+      "path": "schemas/curriculum.schema.json",
+      "protected": false
+    },
+    {
+      "area": "schemas",
+      "kind": "supporting",
       "path": "schemas/data_package.manifest.schema.json",
       "protected": false
     },
@@ -29864,6 +29948,12 @@
       "area": "scripts",
       "kind": "supporting",
       "path": "scripts/build_seo_site.py",
+      "protected": false
+    },
+    {
+      "area": "scripts",
+      "kind": "supporting",
+      "path": "scripts/build_universal_curriculum.py",
       "protected": false
     },
     {
@@ -30524,6 +30614,12 @@
       "area": "server",
       "kind": "runtime",
       "path": "server/outbound-adapters.ts",
+      "protected": false
+    },
+    {
+      "area": "server",
+      "kind": "runtime",
+      "path": "server/owner-action-auth.ts",
       "protected": false
     },
     {
@@ -36073,6 +36169,18 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/conversation-turn-idempotency.integration.test.ts",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/conversation-turn-idempotency.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/creator-show-page.test.mjs",
       "protected": false
     },
@@ -36307,6 +36415,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/merchant-value-engine.test.cjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/mobile-messaging-bridge.test.ts",
       "protected": false
     },
@@ -36427,7 +36541,19 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/owner-action-auth.test.ts",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/page-actions-all-pages.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/payment-router.test.cjs",
       "protected": false
     },
     {
@@ -36482,6 +36608,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/project-graph.test.ts",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/provider-comparison.test.cjs",
       "protected": false
     },
     {
@@ -36812,6 +36944,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_advisory_document_builder.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_agent_routing_engine.py",
       "protected": false
     },
     {
@@ -39463,6 +39601,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_equipment_compatibility.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_evidence_emitter.py",
       "protected": false
     },
@@ -41648,6 +41792,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_universal_capability_benchmark_policy.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_universal_curriculum.py",
       "protected": false
     },
     {
@@ -47179,6 +47329,12 @@
     {
       "area": "website",
       "kind": "public_ui",
+      "path": "website/data/merchant-value-prospectus.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
       "path": "website/data/model-benchmark-scorecard.json",
       "protected": false
     },
@@ -47546,6 +47702,12 @@
       "area": "website",
       "kind": "public_ui",
       "path": "website/dreamco-investigation-planner.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/dreampayments.html",
       "protected": false
     },
     {
@@ -48158,6 +48320,12 @@
       "area": "website",
       "kind": "public_ui",
       "path": "website/mastery-30.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/merchant-value.html",
       "protected": false
     },
     {
@@ -49410,6 +49578,7 @@
     "documentation-library.html",
     "downloads.html",
     "dreamco-institute.html",
+    "dreampayments.html",
     "easy-code.html",
     "ecosystem.html",
     "fail-closed-routes.html",
@@ -49474,6 +49643,7 @@
     "marketplace.html",
     "master-build.html",
     "mastery-30.html",
+    "merchant-value.html",
     "missing-features.html",
     "missing-original-bots.html",
     "model-bench.html",
@@ -49586,8 +49756,8 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 8170,
-    "pages": 250,
+    "files": 8198,
+    "pages": 252,
     "protected_paths": 4
   }
 }

@@ -3214,6 +3214,18 @@
     },
     {
       "evidence_refs": [
+        ".github/workflows/merchant-value-check.yml"
+      ],
+      "execution_status": "not_checked_by_offline_generator",
+      "id": "merchant-value-check",
+      "name": "Merchant Value Engine Check",
+      "source_refs": [
+        ".github/workflows/merchant-value-check.yml"
+      ],
+      "status": "implemented"
+    },
+    {
+      "evidence_refs": [
         ".github/workflows/model-forge-pipeline-configs.yml"
       ],
       "execution_status": "not_checked_by_offline_generator",
@@ -4030,9 +4042,9 @@
     }
   ],
   "schema": "dreamco.command_center.workflows.v1",
-  "source_sha256": "63b383e3d2cf37b0ca0d8088202059300c0fcea76dae33d7d9223e6edb6d9971",
+  "source_sha256": "97644f9db182f068786b232e95a4c9485be02ed1a7ce902fb4beb0489096a86c",
   "summary": {
     "live_runs_checked": 0,
-    "workflow_definitions": 335
+    "workflow_definitions": 336
   }
 }

@@ -7536,6 +7536,12 @@
     },
     {
       "basis": "conservative_path_rule",
+      "path": "docs/AGENT_ROUTING_ENGINE.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
       "path": "docs/AGI_CAPABILITY_ARCHITECTURE.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
@@ -8400,6 +8406,12 @@
     },
     {
       "basis": "conservative_path_rule",
+      "path": "docs/BUDDY_OPEN_BANKING_BEST_DEAL_POLICY.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
       "path": "docs/BUDDY_OPEN_SOURCE_MULTIMODAL_BOOTCAMP.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
@@ -8659,6 +8671,12 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/BUDDY_UNIVERSAL_CREATION_ENGINE.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/BUDDY_UNIVERSAL_EQUIPMENT_COMPATIBILITY.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
     },
@@ -9258,6 +9276,12 @@
     },
     {
       "basis": "conservative_path_rule",
+      "path": "docs/DREAMPAYMENTS_WORLD_CLASS_PLAN.md",
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
+    },
+    {
+      "basis": "conservative_path_rule",
       "path": "docs/DREAMTRADE_PAPER_TRADING_SANDBOX.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
@@ -9637,6 +9661,12 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/MEDIA_GAME_CAPABILITY_ROADMAP.md",
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/MERCHANT_VALUE_REVENUE_PLAN.md",
       "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
       "status": "plan"
     },
@@ -10771,6 +10801,12 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/engineering/BUDDY_CHAT_RUNTIME_P0_FINDINGS.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/engineering/BUDDY_CONVERSATION_TURN_LIFECYCLE.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
     },
@@ -12861,7 +12897,7 @@
       "path": ".githooks"
     },
     {
-      "file_count": 358,
+      "file_count": 359,
       "path": ".github"
     },
     {
@@ -12965,7 +13001,7 @@
       "path": "docker"
     },
     {
-      "file_count": 660,
+      "file_count": 666,
       "path": "docs"
     },
     {
@@ -12997,7 +13033,7 @@
       "path": "foundry"
     },
     {
-      "file_count": 27,
+      "file_count": 29,
       "path": "framework"
     },
     {
@@ -13029,7 +13065,7 @@
       "path": "media_studio"
     },
     {
-      "file_count": 17,
+      "file_count": 18,
       "path": "migrations"
     },
     {
@@ -13037,7 +13073,7 @@
       "path": "models"
     },
     {
-      "file_count": 3,
+      "file_count": 6,
       "path": "money"
     },
     {
@@ -13085,7 +13121,7 @@
       "path": "runtime"
     },
     {
-      "file_count": 43,
+      "file_count": 44,
       "path": "schemas"
     },
     {
@@ -13093,11 +13129,11 @@
       "path": "script"
     },
     {
-      "file_count": 80,
+      "file_count": 81,
       "path": "scripts"
     },
     {
-      "file_count": 91,
+      "file_count": 92,
       "path": "server"
     },
     {
@@ -13133,7 +13169,7 @@
       "path": "team"
     },
     {
-      "file_count": 1042,
+      "file_count": 1052,
       "path": "tests"
     },
     {
@@ -13149,7 +13185,7 @@
       "path": "videos"
     },
     {
-      "file_count": 704,
+      "file_count": 707,
       "path": "website"
     }
   ],
@@ -13157,12 +13193,12 @@
   "scope": "All Git-tracked Markdown files; full repository path inventory remains in repository-browser.json.",
   "summary": {
     "classification_coverage_percent_tenths": 1000,
-    "classified_markdown_count": 2137,
-    "markdown_file_count": 2137,
-    "repository_file_count": 8169,
+    "classified_markdown_count": 2143,
+    "markdown_file_count": 2143,
+    "repository_file_count": 8198,
     "status_counts": {
       "needs_testing": {
-        "count": 2063,
+        "count": 2067,
         "percent_tenths": 965
       },
       "needs_work": {
@@ -13170,8 +13206,8 @@
         "percent_tenths": 0
       },
       "plan": {
-        "count": 73,
-        "percent_tenths": 34
+        "count": 75,
+        "percent_tenths": 35
       },
       "tested": {
         "count": 0,
@@ -13181,5 +13217,5 @@
     "top_level_areas": 77,
     "verified_tested_documents": 0
   },
-  "tree_paths_sha256": "22a3f78ae7853209a6284d41cf1588dee0a0bdebc0f2876c723a34aa46ffb625"
+  "tree_paths_sha256": "f0d322e87ec44a4420f56d04653259918fd46c0ebb926d398ba09c5f2cdfe4f2"
 }
