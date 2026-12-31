@@ -19,7 +19,7 @@ This is a dated snapshot. It records what was checked and what is still open. It
 | 1.4 Certification | Blocked on live services | See F1. |
 | 1.8 Workflow fan-out | Audit only | No workflow was changed or removed. |
 | 1.9 Dependency audit | Audit only | Layout proposed below. No clean-environment installs were run. |
-| 1.10 and Phases 2–5 | Not started | Except 3.8, the Agent Warehouse, built in #21184. |
+| 1.10 and Phases 2–5 | Started | 3.8 was built in #21184. See [Build progress](#build-progress) for 2.1 and 3.5. |
 
 ## Task 1.1: findings F1–F7
 
@@ -274,3 +274,17 @@ Rerun with `python3 tools/audit_readiness_inventory.py` (add `--json` for full l
 3. Keep the Transformers 4 and Transformers 5 stacks as declared, incompatible groups.
 4. Lock each group, bound `pandas`, `snowballstemmer`, and `chatterbox-tts`, and drop the repeated `soundfile` line.
 5. Leave the old files in place as thin includes until every workflow has moved, and prove each group with a clean install in CI.
+
+## Build progress
+
+Added 2026-12-31 by Claude. "Repository-tested" means the tests pass. It does not mean the feature runs in the live app.
+
+| Task | What now exists | Label | Still needed |
+|---|---|---|---|
+| 2.1 Reasoning engine | `buddy/reasoning/local_executor.py`: 21 of the 100 strategies solve and check real problems offline, at no cost | Repository-tested | The other 79 need a model or a sensor plus an independent checker. Connect the executor to the Buddy server. |
+| 3.5 Signed updates | `buddy/updates/`: Ed25519 checks, key rotation and revocation, offline bundles, staged install, health check, automatic rollback | Repository-tested | The owner creates the real signing key and keeps it offline. Then each app needs its public key, a download step, and a settings screen. |
+| Buddy ships its own changes | `buddy/builder/verified_change.py`: tests a commit in a private copy, asks a person, then pushes that exact commit to a `buddy/` branch | Repository-tested | `BUDDY_HEALER_TOKEN` is still missing for the scheduled repair workflow. |
+
+Suggested build order: 1.9 dependency groups, 1.10 sandbox for pull request tests, 2.5 leftover stubs, 3.6 portable vault, 3.4 contribution publisher, then 3.7 test-mode payments.
+
+Code alone cannot finish 2.3, 3.1, 3.2, or 4.2, which need approved training data and computing time. It also cannot finish 1.4 or 4.4, which need the owner's live test accounts.

@@ -2,7 +2,7 @@
 
 CI/CD, workflows, deployment, build systems, runtime, hosting, and developer operations.
 
-**Documents:** 34  
+**Documents:** 35  
 **Classification:** deterministic path/title heuristic; review the catalog before treating this assignment as authoritative.
 
 ## Documents
@@ -32,6 +32,7 @@ CI/CD, workflows, deployment, build systems, runtime, hosting, and developer ope
 - [`docs/CHATBOT_RUNTIME_ENGINEERING_HANDBOOK.md`](../../CHATBOT_RUNTIME_ENGINEERING_HANDBOOK.md) — `guide`; lifecycle intent: `operate`; 12595 bytes
 - [`docs/DEPLOYMENT_COST_POLICY.md`](../../DEPLOYMENT_COST_POLICY.md) — `policy`; lifecycle intent: `operate`; 1413 bytes
 - [`docs/DREAMCO_LOCAL_MODEL_RUNTIME_AND_HUB_ARCHITECTURE.md`](../../DREAMCO_LOCAL_MODEL_RUNTIME_AND_HUB_ARCHITECTURE.md) — `architecture`; lifecycle intent: `operate`; 6559 bytes
+- [`docs/FAILURE_TRIAGE_1800.md`](../../FAILURE_TRIAGE_1800.md) — `runbook`; lifecycle intent: `operate`; 23493 bytes
 - [`docs/GITHUB_ACTIONS_CONCURRENCY_POLICY.md`](../../GITHUB_ACTIONS_CONCURRENCY_POLICY.md) — `policy`; lifecycle intent: `govern`; 1992 bytes
 - [`docs/GITHUB_ACTIONS_CONSOLIDATION.md`](../../GITHUB_ACTIONS_CONSOLIDATION.md) — `reference-document`; lifecycle intent: `operate`; 3484 bytes
 - [`docs/GITHUB_ACTIONS_CONSOLIDATION_PLAN.md`](../../GITHUB_ACTIONS_CONSOLIDATION_PLAN.md) — `runbook`; lifecycle intent: `operate`; 3336 bytes

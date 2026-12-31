@@ -51,7 +51,7 @@ Do not investigate these again unless the message changes.
 | Workers Builds: dreamcobots | Cloudflare fails, but the same build works locally | Owner: send the dashboard error |
 | supply-chain | 52 secret-scan findings; none look real | Owner: review the exceptions in #21091 |
 | certify | Needs live services | Owner: connect the accounts |
-| CPU contract and integrity audit | Truthfully reports untrained models | Nobody should force it green |
+| CPU contract and integrity audit | Fixed in #21191: the job lacked the `server` test packages, so the tests could not load | Merge `main` into the branch |
 | Seven native scratch trainer tests | Fixed in #21091 | Merge #21091 |
 | Buddy Autonomous PR Healer | The `BUDDY_HEALER_TOKEN` secret is not set, so every run stops at its first step | Owner: add the token, or turn the workflow off |
 | Daily branch health inventory | GitHub can no longer build the diffs of closed pull requests #2999 and #3564, so coverage is truthfully incomplete | Owner: decide whether to record those two as accepted exceptions |
@@ -64,7 +64,8 @@ Do not investigate these again unless the message changes.
 
 ## Traps
 
-- Generated files go stale after most changes. Run the generator; never edit the output by hand.
+- Generated files go stale after most changes. Commit your work, then run `tools/settle_generated_catalogs.sh`; never edit the output by hand.
+- The public site may not exceed 52 MiB. Make generators write compact JSON instead of raising the limit.
 - `config/implementation-quality-allowlist.json` stores line numbers, so moving code can break it.
 - Merge with a merge commit. Squashing breaks the documentation check.
 - `media_studio` tests need `cd media_studio` with `PYTHONPATH=.` and PyTorch, torchvision, torchaudio, and PyAV.

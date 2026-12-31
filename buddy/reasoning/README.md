@@ -17,6 +17,22 @@ receipt = engine.execute(ReasoningContext(task_id="task-001", objective="Investi
 
 The executor must return verified results and evidence references. Do not set `passed=True` without verification.
 
+## Offline solvers
+
+`create_local_executor()` solves 21 strategies with ordinary code: no model, network or cost. `REASONING_STRATEGIES[id].implemented` is true only for these.
+
+```python
+from buddy.reasoning.local_executor import create_local_executor
+
+engine = BuddyReasoningEngine(executor=create_local_executor(fallback=your_model_executor))
+context = ReasoningContext("plan-1", "Plan the release", evidence={"reasoning_inputs": {
+    "RS-043": {"tasks": {"build": {"duration": 5}, "ship": {"duration": 1, "after": ["build"]}}},
+}})
+receipt = engine.execute(context, ["RS-043"])
+```
+
+Input shapes are shown in `tests/test_buddy_reasoning_local_executor.py`. A pass means the calculation is right for the input it was given.
+
 ## Safety
 
 - Production-mutation classification must be supplied by a trusted host policy, never by request metadata. The optional API requires a host classifier and verifies the approval reference before the engine can dispatch any executor-backed strategy. Direct engine callers must set `metadata.mutates_production` and `human_approved` only from trusted policy and approval verification.

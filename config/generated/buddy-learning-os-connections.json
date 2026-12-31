@@ -8102,6 +8102,11 @@
     },
     {
       "from": "buddy:learning-os",
+      "to": "repo:5ea04f3b9bf434a4",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
       "to": "repo:e2bdfa8e9b520644",
       "type": "routes_to"
     },
@@ -8703,6 +8708,11 @@
     {
       "from": "buddy:learning-os",
       "to": "repo:055eb119d63f6f23",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
+      "to": "repo:ecc54ea75c70371d",
       "type": "routes_to"
     },
     {
@@ -39064,6 +39074,20 @@
     },
     {
       "categories": [
+        "resources"
+      ],
+      "evidence": [
+        "tests/test_buddy_dataset_hub_connections.py"
+      ],
+      "id": "repo:5ea04f3b9bf434a4",
+      "kind": "repository_component",
+      "name": "test_buddy_dataset_hub_connections.py",
+      "readiness": "source_verified",
+      "source_path": "tests/test_buddy_dataset_hub_connections.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
         "resources",
         "runtime_workflows"
       ],
@@ -40763,6 +40787,20 @@
       "name": "test_local_bootcamp_orchestrator.py",
       "readiness": "source_verified",
       "source_path": "tests/test_local_bootcamp_orchestrator.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "benchmarks"
+      ],
+      "evidence": [
+        "tests/test_manufacturing_platform_universal_benchmark_case_identity.py"
+      ],
+      "id": "repo:ecc54ea75c70371d",
+      "kind": "repository_component",
+      "name": "test_manufacturing_platform_universal_benchmark_case_identity.py",
+      "readiness": "source_verified",
+      "source_path": "tests/test_manufacturing_platform_universal_benchmark_case_identity.py",
       "status": "connected"
     },
     {
@@ -62001,7 +62039,7 @@
       "kind": "referenced_source_index",
       "name": "Repository study and benchmark source index",
       "readiness": "terms_and_authorization_required",
-      "reference_count": 11375,
+      "reference_count": 11381,
       "resolution": "Rebuild the graph to resolve each individual tracked URL from repository source before use.",
       "source_path": "tools/build_buddy_learning_os_connection_graph.py",
       "status": "partial"
@@ -62012,31 +62050,31 @@
   "summary": {
     "category_counts": {
       "agents": 39,
-      "benchmarks": 305,
+      "benchmarks": 306,
       "interfaces": 982,
       "learning": 273,
       "memory": 279,
       "models": 324,
       "ontology": 16,
-      "resources": 212,
+      "resources": 213,
       "runtime_workflows": 494,
       "tools": 713,
       "wrappers_adapters": 111
     },
     "competitor_or_baseline_reference_count": 2170,
-    "edge_count": 3236,
-    "external_reference_count": 11375,
-    "node_count": 3237,
+    "edge_count": 3238,
+    "external_reference_count": 11381,
+    "node_count": 3239,
     "readiness_counts": {
       "adapter_ready": 10,
       "credentials_required": 3,
       "owner_export_required": 1,
       "repository_verified": 1,
-      "source_verified": 3221,
+      "source_verified": 3223,
       "terms_and_authorization_required": 1
     },
     "status_counts": {
-      "connected": 3222,
+      "connected": 3224,
       "partial": 15
     },
     "unlinked_node_count": 0

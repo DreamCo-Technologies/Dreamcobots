@@ -12201,6 +12201,12 @@
     {
       "area": "buddy",
       "kind": "orchestration",
+      "path": "buddy/builder/verified_change.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
       "path": "buddy/capabilities/__init__.py",
       "protected": false
     },
@@ -14373,6 +14379,12 @@
     {
       "area": "buddy",
       "kind": "orchestration",
+      "path": "buddy/reasoning/local_executor.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
       "path": "buddy/reasoning/provider_executor.py",
       "protected": false
     },
@@ -14710,6 +14722,18 @@
       "area": "buddy",
       "kind": "orchestration",
       "path": "buddy/universal_assistance.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/updates/__init__.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/updates/client.py",
       "protected": false
     },
     {
@@ -26116,6 +26140,12 @@
       "area": "docs",
       "kind": "documentation",
       "path": "docs/ENGINEERING_CONVENTIONS.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/FAILURE_TRIAGE_1800.md",
       "protected": false
     },
     {
@@ -42183,6 +42213,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_buddy_dataset_hub_connections.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_buddy_dataset_hub_runtime.py",
       "protected": false
     },
@@ -42837,6 +42873,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_buddy_reasoning_local_executor.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_buddy_repair_orchestrator.py",
       "protected": false
     },
@@ -43192,6 +43234,18 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_buddy_university_daily_plan.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_buddy_updates_client.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_buddy_verified_change.py",
       "protected": false
     },
     {
@@ -45238,6 +45292,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_local_lab_receipts.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_manufacturing_platform_universal_benchmark_case_identity.py",
       "protected": false
     },
     {
@@ -50128,6 +50188,12 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/score_data_package_dataset.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/settle_generated_catalogs.sh",
       "protected": false
     },
     {
@@ -56596,7 +56662,7 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 9324,
+    "files": 9335,
     "pages": 328,
     "protected_paths": 4
   }

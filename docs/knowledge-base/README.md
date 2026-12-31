@@ -10,12 +10,12 @@ This is the navigational and analytical index for the repository's Markdown corp
 
 | Measure | Value |
 |---|---:|
-| Markdown files indexed | 2,218 |
-| Repository tracked files scanned | 9,324 |
+| Markdown files indexed | 2,219 |
+| Repository tracked files scanned | 9,335 |
 | Primary categories | 18 |
 | Duplicate-content groups flagged | 2 |
 | Documents awaiting classification review | 189 |
-| Source snapshot | `2127097f4a968570a1abfd1610f490dec05c2e79` |
+| Source snapshot | `d3428fbd00eebb41c265c083a0873dd195168ee1` |
 
 ## Browse by domain
 
@@ -27,7 +27,7 @@ This is the navigational and analytical index for the repository's Markdown corp
 - [Benchmarks & Evaluation](categories/benchmarks-evaluation.md) — 52 documents
 - [Security, Trust & Compliance](categories/security-trust-compliance.md) — 12 documents
 - [Integrations, APIs & Platform](categories/integrations-platform.md) — 14 documents
-- [Infrastructure & DevOps](categories/infrastructure-devops.md) — 34 documents
+- [Infrastructure & DevOps](categories/infrastructure-devops.md) — 35 documents
 - [Quality Engineering & Testing](categories/quality-testing.md) — 10 documents
 - [Operations & Observability](categories/operations-observability.md) — 10 documents
 - [Commercial, Finance & Payments](categories/commercial-finance.md) — 22 documents
