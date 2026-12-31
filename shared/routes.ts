@@ -4,6 +4,7 @@ import {
   insertBotProfileSchema,
   type Conversation,
   type Message,
+  type ConversationTurn,
   type BotProfile,
   type AutonomousTask,
   type TaskRun,
@@ -21,6 +22,11 @@ export const errorSchemas = {
   }),
   internal: z.object({
     message: z.string(),
+  }),
+  conflict: z.object({
+    message: z.string(),
+    code: z.string(),
+    turnId: z.number().optional(),
   }),
 };
 
@@ -127,8 +133,24 @@ export const api = {
         201: z.object({
           message: z.custom<Message>(),
           assistantMessage: z.custom<Message>(),
+          turnId: z.number(),
         }),
         400: errorSchemas.validation,
+        200: z.object({ message: z.custom<Message>(), assistantMessage: z.custom<Message>(), turnId: z.number() }),
+        202: z.object({ turnId: z.number(), status: z.literal("processing") }),
+        404: errorSchemas.notFound,
+        409: errorSchemas.conflict,
+      },
+    },
+    turnStatus: {
+      method: "GET" as const,
+      path: "/api/conversations/:id/turns/:turnId" as const,
+      responses: {
+        200: z.object({
+          turn: z.custom<Omit<ConversationTurn, "ownerId" | "idempotencyKey" | "requestHash">>(),
+          userMessage: z.custom<Message>().nullable(),
+          assistantMessage: z.custom<Message>().nullable(),
+        }),
         404: errorSchemas.notFound,
       },
     },
@@ -142,8 +164,10 @@ export const api = {
       }),
       responses: {
         200: z.unknown(),
+        202: z.object({ turnId: z.number(), status: z.literal("processing") }),
         400: errorSchemas.validation,
         404: errorSchemas.notFound,
+        409: errorSchemas.conflict,
       },
     },
   },
@@ -276,6 +300,7 @@ export const streams = {
       content: z.string().optional(),
       conversationId: z.number().optional(),
       messageId: z.number().optional(),
+      turnId: z.number().optional(),
       error: z.string().optional(),
     }),
   },

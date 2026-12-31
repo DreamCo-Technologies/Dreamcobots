@@ -77,12 +77,12 @@ test("one-shot and streaming chat share the loopback-only local model dispatcher
   assert.match(oneShotBlock, /resolveBuddyLocalModel\(routingPreferences\)/);
   assert.match(oneShotBlock, /completeBuddyLocalChat\(messagesForModel, routingPreferences/);
   assert.match(oneShotBlock, /trimBuddyLocalChatHistory/);
-  assert.ok(oneShotBlock.indexOf("trimBuddyLocalChatHistory") < oneShotBlock.indexOf('storage.createMessage(conversationId, identity.ownerId, "user", input.content)'));
+  assert.ok(oneShotBlock.indexOf("trimBuddyLocalChatHistory") < oneShotBlock.indexOf("storage.beginConversationTurn("));
 
   assert.match(streamingBlock, /resolveBuddyLocalModel\(routingPreferences\)/);
   assert.match(streamingBlock, /streamBuddyLocalChat\(/);
   assert.match(streamingBlock, /trimBuddyLocalChatHistory/);
-  assert.ok(streamingBlock.indexOf("trimBuddyLocalChatHistory") < streamingBlock.indexOf('storage.createMessage(conversationId, identity.ownerId, "user", input.content)'));
+  assert.ok(streamingBlock.indexOf("trimBuddyLocalChatHistory") < streamingBlock.indexOf("storage.beginConversationTurn("));
 
   assert.doesNotMatch(oneShotBlock, /openai\.chat\.completions\.create/);
   assert.doesNotMatch(streamingBlock, /openai\.chat\.completions\.create/);

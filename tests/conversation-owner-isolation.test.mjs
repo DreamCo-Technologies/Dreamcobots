@@ -78,8 +78,8 @@ test("every private conversation route rejects requests without a verified OAuth
   const end = routes.indexOf("  // Tasks", start);
   assert.ok(start >= 0 && end > start, "conversation route block must exist");
   const block = routes.slice(start, end);
-  assert.equal((block.match(/getAuthenticatedOAuthIdentity\(req\)/g) ?? []).length, 6);
-  assert.equal((block.match(/status\(401\)/g) ?? []).length, 6);
+  assert.equal((block.match(/getAuthenticatedOAuthIdentity\(req\)/g) ?? []).length, 7);
+  assert.equal((block.match(/status\(401\)/g) ?? []).length, 7);
   assert.doesNotMatch(block, /storage\.(?:listConversations\(\)|getConversation\(id\)|createConversation\(title\)|deleteConversation\(id\)|getMessages\(conversationId\))/);
   assert.match(block, /storage\.listConversations\(identity\.ownerId\)/);
   assert.match(block, /storage\.createConversation\(title, identity\.ownerId\)/);
@@ -195,7 +195,7 @@ test("client conversation and voice APIs preserve cookie sessions and route 401 
   assert.match(conversationAuth, /const returnTo = \`\$\{window\.location\.pathname\}\$\{window\.location\.search\}\$\{window\.location\.hash\}\`/);
   assert.match(conversationAuth, /window\.location\.assign\("\/sign-in\.html"\)/);
   assert.doesNotMatch(conversationAuth, /location\.assign\([^)]*returnTo/);
-  assert.equal((conversationHooks.match(/handleConversationUnauthorized\(/g) ?? []).length, 6);
+  assert.equal((conversationHooks.match(/handleConversationUnauthorized\(/g) ?? []).length, 7);
   assert.match(queryClient, /handleConversationUnauthorized\(url, res\)/);
   assert.match(queryClient, /handleConversationUnauthorized\(queryKey\.join\("\/"\), res\)/);
   assert.match(voiceClient, /handleConversationUnauthorized\(url, response\)/);

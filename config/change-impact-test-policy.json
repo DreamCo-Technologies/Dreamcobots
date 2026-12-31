@@ -68,7 +68,8 @@
       "security",
       "session",
       "login",
-      "conversation-owner-isolation"
+      "conversation-owner-isolation",
+      "conversation-turn-idempotency"
     ],
     "security": [
       "security",
@@ -104,14 +105,16 @@
       "schema",
       "database",
       "contract",
-      "conversation-owner-isolation"
+      "conversation-owner-isolation",
+      "conversation-turn-idempotency"
     ],
     "database": [
       "database",
       "schema",
       "storage",
       "migration",
-      "conversation-owner-isolation"
+      "conversation-owner-isolation",
+      "conversation-turn-idempotency"
     ],
     "deploy": [
       "deploy",
@@ -155,6 +158,12 @@
       "consent",
       "privacy",
       "conversation-owner-isolation"
+    ],
+    "idempotency": [
+      "conversation-turn-idempotency"
+    ],
+    "turn": [
+      "conversation-turn-idempotency"
     ]
   },
   "skip_markers": [
@@ -1803,6 +1812,22 @@
         "tests/test_buddy_training_job_evidence.py"
       ],
       "reason": "Fail-closed training job readiness and separate evaluator-only holdout enforcement"
+    },
+    {
+      "sources": [
+        "server/storage.ts",
+        "server/routes.ts",
+        "shared/schema.ts",
+        "shared/routes.ts",
+        "client/src/hooks/use-conversations.ts",
+        "client/src/pages/ConversationPage.tsx",
+        "website/buddy.js",
+        "migrations/0009_conversation_turns.sql"
+      ],
+      "tests": [
+        "tests/conversation-turn-idempotency.test.mjs",
+        "tests/conversation-turn-idempotency.integration.test.ts"
+      ]
     }
   ],
   "evidence_rules": {

@@ -999,19 +999,26 @@
     return activeConversationId;
   }
 
+  // A failed send keeps its key, so sending the same request again does not save the message twice.
+  let pendingTurn = null;
+
   async function sendBuddyConversationStream(content, botSlug) {
     const conversationId = await ensureBuddyConversation(content);
+    const body = JSON.stringify({
+      content,
+      botSlug: botSlug || undefined,
+      mode: mode === 'Plan' ? 'plan' : mode === 'Create' ? 'teach' : mode === 'Fix' ? 'execute' : 'build',
+    });
+    const turnScope = String(conversationId) + '|' + body;
+    if (!pendingTurn || pendingTurn.scope !== turnScope) pendingTurn = { scope: turnScope, key: crypto.randomUUID() };
     const response = await fetch('/api/conversations/' + encodeURIComponent(String(conversationId)) + '/stream', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
+      headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream', 'Idempotency-Key': pendingTurn.key },
       credentials: 'same-origin',
-      body: JSON.stringify({
-        content,
-        botSlug: botSlug || undefined,
-        mode: mode === 'Plan' ? 'plan' : mode === 'Create' ? 'teach' : mode === 'Fix' ? 'execute' : 'build',
-      }),
+      body,
     });
     if (!response.ok) throw await readBuddyApiError(response);
+    if (response.status === 202) throw new Error('Buddy is still answering this message. Wait a moment, then send it again to see the answer.');
     if (!response.body) throw new Error('Buddy streaming is unavailable in this browser.');
     const message = createStreamingAssistantMessage();
     const reader = response.body.getReader();
@@ -1050,6 +1057,7 @@
       message.remove();
       throw new Error('Buddy stream ended without a completed assistant message.');
     }
+    pendingTurn = null;
     message.finish();
     return receipt;
   }

@@ -3,6 +3,7 @@ import { api, buildUrl, streams } from "@shared/routes";
 import type {
   CreateConversationRequest,
   CreateMessageRequest,
+  Message,
 } from "@shared/schema";
 import { z } from "zod";
 import { handleConversationUnauthorized } from "@/lib/conversation-auth";
@@ -16,6 +17,38 @@ function parseWithLogging<T>(schema: z.ZodSchema<T>, data: unknown, label: strin
   return result.data;
 }
 
+async function waitForConversationTurn(opts: {
+  conversationId: number;
+  turnId: number;
+  signal?: AbortSignal;
+}) {
+  const deadline = Date.now() + 120_000;
+  const url = buildUrl(api.conversations.turnStatus.path, { id: opts.conversationId, turnId: opts.turnId });
+  while (Date.now() < deadline) {
+    if (opts.signal?.aborted) throw new DOMException("Turn status polling aborted", "AbortError");
+    const response = await fetch(url, { credentials: "include", signal: opts.signal });
+    if (handleConversationUnauthorized(url, response)) throw new Error("Sign-in required.");
+    if (!response.ok) throw new Error("Unable to retrieve conversation turn status");
+    const result = await response.json() as { turn: { status: string; errorCode?: string | null }; userMessage: Message | null; assistantMessage: Message | null };
+    if (result.turn.status === "completed" && result.userMessage && result.assistantMessage) return result;
+    if (result.turn.status === "failed" || result.turn.status === "cancelled") {
+      throw new Error("Turn " + result.turn.status + ": " + (result.turn.errorCode ?? "retry this message"));
+    }
+    await new Promise<void>((resolve, reject) => {
+      const onAbort = () => {
+        clearTimeout(timer);
+        opts.signal?.removeEventListener("abort", onAbort);
+        reject(new DOMException("Turn status polling aborted", "AbortError"));
+      };
+      const timer = setTimeout(() => {
+        opts.signal?.removeEventListener("abort", onAbort);
+        resolve();
+      }, 1000);
+      opts.signal?.addEventListener("abort", onAbort, { once: true });
+    });
+  }
+  throw new Error("Turn is still processing. Retry with the same idempotency key to retrieve its status.");
+}
 export function useConversations() {
   return useQuery({
     queryKey: [api.conversations.list.path],
@@ -98,20 +131,38 @@ export function useDeleteConversation() {
 export function useCreateMessage() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ conversationId, data }: { conversationId: number; data: CreateMessageRequest }) => {
+    mutationFn: async ({ conversationId, data, idempotencyKey }: { conversationId: number; data: CreateMessageRequest; idempotencyKey?: string }) => {
       const url = buildUrl(api.conversations.createMessage.path, { id: conversationId });
       const validated = api.conversations.createMessage.input.parse({
         content: data.content,
         botSlug: data.botSlug,
       });
 
-      const res = await fetch(url, {
-        method: api.conversations.createMessage.method,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(validated),
-        credentials: "include",
-      });
-      if (handleConversationUnauthorized(url, res)) throw new Error("Sign-in required.");
+      const requestKey = idempotencyKey ?? crypto.randomUUID();
+      let res: Response | undefined;
+      for (let attempt = 0; attempt < 4; attempt++) {
+        res = await fetch(url, {
+          method: api.conversations.createMessage.method,
+          headers: { "Content-Type": "application/json", "Idempotency-Key": requestKey },
+          body: JSON.stringify(validated),
+          credentials: "include",
+        });
+        if (handleConversationUnauthorized(url, res)) throw new Error("Sign-in required.");
+        if (res.status !== 409) break;
+        const conflict = await res.json().catch(() => ({})) as { code?: string; turnId?: number; message?: string };
+        if (conflict.code !== "conversation_turn_in_progress" || typeof conflict.turnId !== "number") {
+          throw new Error(conflict.message ?? "Conversation turn conflict");
+        }
+        if (attempt === 3) throw new Error("Another conversation turn is still processing. Retry this message shortly.");
+        await waitForConversationTurn({ conversationId, turnId: conflict.turnId });
+      }
+      if (!res) throw new Error("Unable to submit conversation turn");
+
+      if (res.status === 202) {
+        const pending = await res.json() as { turnId: number };
+        const completed = await waitForConversationTurn({ conversationId, turnId: pending.turnId });
+        return { message: completed.userMessage, assistantMessage: completed.assistantMessage, turnId: pending.turnId };
+      }
 
       if (!res.ok) {
         if (res.status === 400) {
@@ -126,8 +177,10 @@ export function useCreateMessage() {
       }
 
       const json = await res.json();
-      const parsed = parseWithLogging(api.conversations.createMessage.responses[201], json, "conversations.createMessage[201]");
-      return parsed;
+      const schema = res.status === 200
+        ? api.conversations.createMessage.responses[200]
+        : api.conversations.createMessage.responses[201];
+      return parseWithLogging(schema, json, "conversations.createMessage[result]");
     },
     onSuccess: async (_data, vars) => {
       await qc.invalidateQueries({ queryKey: [api.conversations.get.path, vars.conversationId] });
@@ -145,18 +198,55 @@ export async function streamAssistantReply(opts: {
   input: z.infer<typeof api.conversations.stream.input>;
   onEvent: (chunk: z.infer<typeof streams.chat.chunk>) => void;
   signal?: AbortSignal;
+  idempotencyKey?: string;
+  busyRetryCount?: number;
 }) {
+  const idempotencyKey = opts.idempotencyKey ?? crypto.randomUUID();
   const url = buildUrl(api.conversations.stream.path, { id: opts.conversationId });
   const validated = api.conversations.stream.input.parse(opts.input);
 
   const res = await fetch(url, {
     method: api.conversations.stream.method,
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      "Idempotency-Key": idempotencyKey,
+    },
     body: JSON.stringify(validated),
     credentials: "include",
     signal: opts.signal,
   });
   if (handleConversationUnauthorized(url, res)) throw new Error("Sign-in required.");
+
+  if (res.status === 409) {
+    const conflict = await res.json().catch(() => ({})) as { code?: string; turnId?: number; message?: string };
+    if (conflict.code === "conversation_turn_in_progress" && typeof conflict.turnId === "number") {
+      const retryCount = opts.busyRetryCount ?? 0;
+      if (retryCount >= 3) throw new Error("Another conversation turn is still processing. Retry this message shortly.");
+      await waitForConversationTurn({
+        conversationId: opts.conversationId,
+        turnId: conflict.turnId,
+        signal: opts.signal,
+      });
+      return streamAssistantReply({ ...opts, idempotencyKey, busyRetryCount: retryCount + 1 });
+    }
+    throw new Error(conflict.message ?? "Conversation turn conflict");
+  }
+
+  if (res.status === 202) {
+    const pending = await res.json() as { turnId: number };
+    const completed = await waitForConversationTurn({
+      conversationId: opts.conversationId,
+      turnId: pending.turnId,
+      signal: opts.signal,
+    });
+    opts.onEvent({
+      type: "done",
+      conversationId: opts.conversationId,
+      messageId: completed.assistantMessage!.id,
+      turnId: pending.turnId,
+    });
+    return;
+  }
 
   if (!res.ok) {
     if (res.status === 400) {
@@ -192,13 +282,16 @@ export async function streamAssistantReply(opts: {
         const payload = line.slice(5).trim();
         if (!payload) continue;
 
+        let evt: z.infer<typeof streams.chat.chunk>;
         try {
           const raw = JSON.parse(payload);
-          const evt = parseWithLogging(streams.chat.chunk, raw, "streams.chat.chunk");
-          opts.onEvent(evt);
+          evt = parseWithLogging(streams.chat.chunk, raw, "streams.chat.chunk");
         } catch (e) {
           console.error("[SSE] failed to parse chunk:", e);
+          continue;
         }
+        opts.onEvent(evt);
+        if (evt.type === "error") throw new Error(evt.error ?? "Stream failed");
       }
     }
   }

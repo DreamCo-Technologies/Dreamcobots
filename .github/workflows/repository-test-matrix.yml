@@ -321,6 +321,8 @@ jobs:
           SQL
       - name: Verify real PostgreSQL owner isolation and legacy quarantine
         run: npm run test:conversation-owner-integration
+      - name: Verify durable conversation turns, retries and lease recovery
+        run: npm run test:conversation-turn-integration
 
   detect-training-college-changes:
     runs-on: ubuntu-latest

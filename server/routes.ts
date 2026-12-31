@@ -356,6 +356,45 @@ function zodValidationError(err: z.ZodError) {
   };
 }
 
+const idempotencyKeySchema = z.string().min(16).max(128).regex(/^[A-Za-z0-9._:-]+$/);
+
+function getIdempotencyKey(req: Request): string | null {
+  const parsed = idempotencyKeySchema.safeParse(req.get("Idempotency-Key"));
+  return parsed.success ? parsed.data : null;
+}
+
+function hashConversationRequest(input: { content: string; botSlug?: string; mode?: string }): string {
+  return createHash("sha256").update(JSON.stringify({
+    content: input.content,
+    botSlug: input.botSlug ?? null,
+    mode: input.mode ?? "build",
+  })).digest("hex");
+}
+
+function publicConversationTurn(turn: {
+  id: number;
+  conversationId: number;
+  status: string;
+  attemptCount: number;
+  errorCode: string | null;
+  leaseExpiresAt: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+  completedAt: Date | null;
+}) {
+  return {
+    id: turn.id,
+    conversationId: turn.conversationId,
+    status: turn.status,
+    attemptCount: turn.attemptCount,
+    errorCode: turn.errorCode,
+    leaseExpiresAt: turn.leaseExpiresAt,
+    createdAt: turn.createdAt,
+    updatedAt: turn.updatedAt,
+    completedAt: turn.completedAt,
+  };
+}
+
 function loadRepositoryTestRegistry(): RepositoryTestRegistry {
   const path = resolve(process.cwd(), "config", "generated", "repository_test_registry.json");
   return JSON.parse(readFileSync(path, "utf8")) as RepositoryTestRegistry;
@@ -3168,6 +3207,23 @@ export async function registerRoutes(
     res.json({ conversation: toPublicConversation(conv), messages: msgs });
   });
 
+  app.get(api.conversations.turnStatus.path, conversationApiRateLimit, async (req, res) => {
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ message: "Authentication required" });
+    const conversationId = Number(req.params.id);
+    const turnId = Number(req.params.turnId);
+    if (!Number.isSafeInteger(conversationId) || conversationId <= 0 || !Number.isSafeInteger(turnId) || turnId <= 0) {
+      return res.status(404).json({ message: "Conversation turn not found" });
+    }
+    const result = await storage.getConversationTurn(turnId, conversationId, identity.ownerId);
+    if (!result) return res.status(404).json({ message: "Conversation turn not found" });
+    res.json({
+      turn: publicConversationTurn(result.turn),
+      userMessage: result.userMessage ?? null,
+      assistantMessage: result.assistantMessage ?? null,
+    });
+  });
+
   app.post(api.conversations.create.path, conversationApiRateLimit, async (req, res) => {
     const identity = getAuthenticatedOAuthIdentity(req);
     if (!identity) return res.status(401).json({ message: "Authentication required" });
@@ -3207,6 +3263,10 @@ export async function registerRoutes(
 
     try {
       const input = api.conversations.createMessage.input.parse(req.body);
+      const idempotencyKey = getIdempotencyKey(req);
+      if (!idempotencyKey) {
+        return res.status(400).json({ message: "A valid Idempotency-Key header is required", field: "Idempotency-Key" });
+      }
       let routingPreferences: Awaited<ReturnType<typeof getBuddyModelPreferences>>;
       try {
         routingPreferences = await getBuddyModelPreferences(identity.ownerId);
@@ -3235,17 +3295,14 @@ export async function registerRoutes(
         "Runtime boundary: this chat route is text-only. It cannot invoke tools, browse the web, execute code, access repository files, send messages, make purchases, or change external systems. Never claim an action was executed; explain what would be needed instead.",
       ].join("\n\n");
 
-      const history = await storage.getMessages(conversationId, identity.ownerId);
-      const historyMsgs: BuddyLocalChatMessage[] = history.map((m) => ({
-        role: m.role === "assistant" ? "assistant" : "user",
-        content: m.content,
-      }));
-      let messagesForModel: BuddyLocalChatMessage[];
+      const promptPrefix: BuddyLocalChatMessage[] = [
+        { role: "system" as const, content: system },
+        ...(personaPrompt ? [{ role: "user" as const, content: personaPrompt }] : []),
+      ];
       try {
-        messagesForModel = trimBuddyLocalChatHistory([
-          { role: "system" as const, content: system },
-          ...(personaPrompt ? [{ role: "user" as const, content: personaPrompt }] : []),
-          ...historyMsgs,
+        // Reject an oversized prompt before anything is saved.
+        trimBuddyLocalChatHistory([
+          ...promptPrefix,
           { role: "user" as const, content: input.content },
         ], MAX_HISTORY_MSG, localModelConfig.maxInputTokens);
       } catch (error) {
@@ -3253,7 +3310,30 @@ export async function registerRoutes(
         const message = error instanceof Error ? error.message : "The request exceeds the local model context budget.";
         return res.status(413).json({ code, message, providerCallExecuted: false });
       }
-      const userMsg = await storage.createMessage(conversationId, identity.ownerId, "user", input.content);
+
+      const begun = await storage.beginConversationTurn({
+        conversationId,
+        ownerId: identity.ownerId,
+        idempotencyKey,
+        requestHash: hashConversationRequest({ content: input.content, botSlug: input.botSlug, mode: "build" }),
+        content: input.content,
+      });
+      if (begun.kind === "not_found") return res.status(404).json({ message: "Conversation not found" });
+      if (begun.kind === "conflict") {
+        return res.status(409).json({ message: "Idempotency key was already used for a different request", code: "idempotency_key_conflict", turnId: begun.turn.id });
+      }
+      if (begun.kind === "in_progress") {
+        return res.status(202).json({ turnId: begun.turn.id, status: "processing" });
+      }
+      if (begun.kind === "busy") {
+        return res.status(409).json({ message: "Another conversation turn is still processing", code: "conversation_turn_in_progress", turnId: begun.turn.id });
+      }
+      if (begun.kind === "replay") {
+        res.setHeader("Cache-Control", "no-store");
+        return res.status(200).json({ message: begun.userMessage, assistantMessage: begun.assistantMessage, turnId: begun.turn.id });
+      }
+      const turnId = begun.turn.id;
+      const turnAttempt = begun.turn.attemptCount;
 
       const abortController = new AbortController();
       const abortOnDisconnect = () => {
@@ -3261,17 +3341,39 @@ export async function registerRoutes(
       };
       res.on("close", abortOnDisconnect);
       try {
+        if (res.destroyed) abortController.abort();
+        const history = await storage.getMessages(conversationId, identity.ownerId);
+        // The turn already saved this message. Send it once, last, even when an older turn is retried.
+        const historyMsgs: BuddyLocalChatMessage[] = history
+          .filter((m) => m.id !== begun.userMessage.id)
+          .map((m) => ({
+            role: m.role === "assistant" ? "assistant" : "user",
+            content: m.content,
+          }));
+        const messagesForModel = trimBuddyLocalChatHistory([
+          ...promptPrefix,
+          ...historyMsgs,
+          { role: "user" as const, content: input.content },
+        ], MAX_HISTORY_MSG, localModelConfig.maxInputTokens);
         const completion = await completeBuddyLocalChat(messagesForModel, routingPreferences, {
           signal: abortController.signal,
         });
 
-        if (abortController.signal.aborted || res.destroyed) return;
-        const assistantMsg = await storage.createMessage(conversationId, identity.ownerId, "assistant", completion.content);
-        if (abortController.signal.aborted || res.destroyed) return;
+        if (abortController.signal.aborted || res.destroyed) {
+          await storage.markConversationTurnCancelled(turnId, identity.ownerId, turnAttempt);
+          return;
+        }
+        const assistantText = completion.content;
+        const completed = await storage.completeConversationTurn(turnId, identity.ownerId, turnAttempt, assistantText);
+        if (!completed) {
+          return res.status(500).json({ message: "Unable to persist completed turn", code: "turn_persist_failed", turnId });
+        }
+        if (res.destroyed) return;
         res.setHeader("Cache-Control", "no-store");
         res.status(201).json({
-          message: userMsg,
-          assistantMessage: assistantMsg,
+          message: begun.userMessage,
+          assistantMessage: completed.assistantMessage,
+          turnId,
           modelReceipt: {
             provider: completion.provider,
             modelId: completion.modelId,
@@ -3287,9 +3389,13 @@ export async function registerRoutes(
           },
         });
       } catch (error) {
-        if (abortController.signal.aborted || res.destroyed) return;
+        if (abortController.signal.aborted || res.destroyed) {
+          await storage.markConversationTurnCancelled(turnId, identity.ownerId, turnAttempt).catch(() => undefined);
+          return;
+        }
+        await storage.markConversationTurnFailed(turnId, identity.ownerId, turnAttempt, "provider_failed").catch(() => undefined);
         console.error("Buddy local chat request failed:", error);
-        return res.status(502).json({ message: "Chat provider unavailable" });
+        return res.status(502).json({ message: "Chat provider unavailable", code: "provider_failed", turnId });
       } finally {
         res.off("close", abortOnDisconnect);
       }
@@ -3301,7 +3407,7 @@ export async function registerRoutes(
     }
   });
 
-  // Streaming SSE. Provider work is cancelled when the client disconnects.
+  // Streaming SSE. Durable idempotency; provider work is cancelled when the client disconnects.
   app.post(api.conversations.stream.path, conversationApiRateLimit, async (req, res) => {
     const identity = getAuthenticatedOAuthIdentity(req);
     if (!identity) return res.status(401).json({ message: "Authentication required" });
@@ -3318,6 +3424,11 @@ export async function registerRoutes(
         return res.status(400).json(zodValidationError(err));
       }
       throw err;
+    }
+
+    const idempotencyKey = getIdempotencyKey(req);
+    if (!idempotencyKey) {
+      return res.status(400).json({ message: "A valid Idempotency-Key header is required", field: "Idempotency-Key" });
     }
 
     let routingPreferences: Awaited<ReturnType<typeof getBuddyModelPreferences>>;
@@ -3361,17 +3472,14 @@ export async function registerRoutes(
       buildEnhancedSystemPrompt(basePrompt, botName, division, capabilities, mode, memories, bot?.slug ?? ""),
       "Runtime boundary: this chat route is text-only. It cannot invoke tools, browse the web, execute code, access repository files, send messages, make purchases, or change external systems. Never claim an action was executed; explain what would be needed instead.",
     ].join("\n\n");
-    const history = await storage.getMessages(conversationId, identity.ownerId);
-    const historyMsgs: BuddyLocalChatMessage[] = history.map((m) => ({
-      role: m.role === "assistant" ? "assistant" : "user",
-      content: m.content,
-    }));
-    let messagesForModel: BuddyLocalChatMessage[];
+    const promptPrefix: BuddyLocalChatMessage[] = [
+      { role: "system" as const, content: system },
+      ...(personaPrompt ? [{ role: "user" as const, content: personaPrompt }] : []),
+    ];
     try {
-      messagesForModel = trimBuddyLocalChatHistory([
-        { role: "system" as const, content: system },
-        ...(personaPrompt ? [{ role: "user" as const, content: personaPrompt }] : []),
-        ...historyMsgs,
+      // Reject an oversized prompt before anything is saved.
+      trimBuddyLocalChatHistory([
+        ...promptPrefix,
         { role: "user" as const, content: input.content },
       ], MAX_HISTORY_MSG, localModelConfig.maxInputTokens);
     } catch (error) {
@@ -3379,8 +3487,36 @@ export async function registerRoutes(
       const message = error instanceof Error ? error.message : "The request exceeds the local model context budget.";
       return res.status(413).json({ code, message, providerCallExecuted: false });
     }
-    const userMsg = await storage.createMessage(conversationId, identity.ownerId, "user", input.content);
 
+    const begun = await storage.beginConversationTurn({
+      conversationId,
+      ownerId: identity.ownerId,
+      idempotencyKey,
+      requestHash: hashConversationRequest(input),
+      content: input.content,
+    });
+    if (begun.kind === "not_found") return res.status(404).json({ message: "Conversation not found" });
+    if (begun.kind === "conflict") {
+      return res.status(409).json({ message: "Idempotency key was already used for a different request", code: "idempotency_key_conflict", turnId: begun.turn.id });
+    }
+    if (begun.kind === "in_progress") {
+      return res.status(202).json({ turnId: begun.turn.id, status: "processing" });
+    }
+    if (begun.kind === "busy") {
+      return res.status(409).json({ message: "Another conversation turn is still processing", code: "conversation_turn_in_progress", turnId: begun.turn.id });
+    }
+    if (begun.kind === "replay") {
+      res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+      res.setHeader("Cache-Control", "private, no-store, no-cache, no-transform");
+      res.setHeader("Connection", "keep-alive");
+      res.write(`data: ${JSON.stringify({ type: "delta", content: begun.assistantMessage.content, messageId: begun.userMessage.id, conversationId, turnId: begun.turn.id })}\n\n`);
+      res.write(`data: ${JSON.stringify({ type: "done", conversationId, messageId: begun.assistantMessage.id, turnId: begun.turn.id })}\n\n`);
+      return res.end();
+    }
+
+    const turnId = begun.turn.id;
+    const turnAttempt = begun.turn.attemptCount;
+    const userMsg = begun.userMessage;
     const abortController = new AbortController();
     let clientDisconnected = false;
     let streamCompleted = false;
@@ -3392,8 +3528,30 @@ export async function registerRoutes(
     };
     res.on("close", abortOnDisconnect);
 
+    let messagesForModel: BuddyLocalChatMessage[];
+    try {
+      const history = await storage.getMessages(conversationId, identity.ownerId);
+      // The turn already saved this message. Send it once, last, even when an older turn is retried.
+      const historyMsgs: BuddyLocalChatMessage[] = history
+        .filter((m) => m.id !== begun.userMessage.id)
+        .map((m) => ({
+          role: m.role === "assistant" ? "assistant" : "user",
+          content: m.content,
+        }));
+      messagesForModel = trimBuddyLocalChatHistory([
+        ...promptPrefix,
+        ...historyMsgs,
+        { role: "user" as const, content: input.content },
+      ], MAX_HISTORY_MSG, localModelConfig.maxInputTokens);
+    } catch (error) {
+      res.off("close", abortOnDisconnect);
+      await storage.markConversationTurnFailed(turnId, identity.ownerId, turnAttempt, "history_load_failed").catch(() => undefined);
+      throw error;
+    }
+
     if (clientDisconnected || res.destroyed) {
       res.off("close", abortOnDisconnect);
+      await storage.markConversationTurnCancelled(turnId, identity.ownerId, turnAttempt);
       return;
     }
 
@@ -3408,18 +3566,28 @@ export async function registerRoutes(
         routingPreferences,
         (delta) => {
           if (abortController.signal.aborted || res.destroyed) return;
-          res.write(`data: ${JSON.stringify({ type: "delta", content: delta, messageId: userMsg.id, conversationId })}\n\n`);
+          res.write(`data: ${JSON.stringify({ type: "delta", content: delta, messageId: userMsg.id, conversationId, turnId })}\n\n`);
         },
         { signal: abortController.signal },
       );
 
       if (clientDisconnected || abortController.signal.aborted || res.destroyed) return;
-      const assistantMsg = await storage.createMessage(conversationId, identity.ownerId, "assistant", completion.content);
+      const assistantText = completion.content;
+      const completed = await storage.completeConversationTurn(turnId, identity.ownerId, turnAttempt, assistantText);
       streamCompleted = true;
+      if (!completed) {
+        if (!res.destroyed) {
+          res.write(`data: ${JSON.stringify({ type: "error", code: "turn_persist_failed", error: "Unable to persist completed turn", turnId })}\n\n`);
+          res.end();
+        }
+        return;
+      }
+      if (res.destroyed) return;
       res.write(`data: ${JSON.stringify({
         type: "done",
         conversationId,
-        messageId: assistantMsg.id,
+        messageId: completed.assistantMessage.id,
+        turnId,
         modelReceipt: {
           provider: completion.provider,
           modelId: completion.modelId,
@@ -3436,11 +3604,15 @@ export async function registerRoutes(
     } catch (error) {
       if (clientDisconnected || abortController.signal.aborted || res.destroyed) return;
       const code = error instanceof BuddyLocalModelError ? error.code : "local_model_stream_failed";
+      await storage.markConversationTurnFailed(turnId, identity.ownerId, turnAttempt, code).catch(() => undefined);
       streamCompleted = true;
-      res.write(`data: ${JSON.stringify({ type: "error", code, error: error instanceof Error ? error.message : "Local model stream failed." })}\n\n`);
+      res.write(`data: ${JSON.stringify({ type: "error", code, turnId, error: error instanceof Error ? error.message : "Local model stream failed." })}\n\n`);
       res.end();
     } finally {
       res.off("close", abortOnDisconnect);
+      if (clientDisconnected && !streamCompleted) {
+        await storage.markConversationTurnCancelled(turnId, identity.ownerId, turnAttempt).catch(() => undefined);
+      }
       if (!res.writableEnded && !res.destroyed && (clientDisconnected || abortController.signal.aborted)) {
         res.end();
       }
