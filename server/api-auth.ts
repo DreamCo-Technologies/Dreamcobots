@@ -58,7 +58,7 @@ const PUBLIC_CATALOGS = [
   "/api/voice/voices",
 ] as const;
 
-const exact = (path: string) => new RegExp(`^${path.replace(/[/-]/g, "\\$&")}$`);
+const exact = (path: string) => new RegExp(`^${path.replace(/[.*+?^${}()|[\]\\/-]/g, "\\$&")}$`);
 
 /** Matching is exact and case-sensitive, so look-alike paths need a credential. */
 export const API_PUBLIC_ALLOWLIST: readonly PublicApiRoute[] = [

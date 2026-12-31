@@ -2006,6 +2006,16 @@
         "tests/training-page-word-count.test.mjs"
       ],
       "reason": "The training page's word counter is run on real text."
+    },
+    {
+      "sources": [
+        "client/src/App.tsx",
+        "client/src/components/AppShell.tsx",
+        "client/src/pages/SignInPage.tsx"
+      ],
+      "tests": [
+        "tests/signinpage-appshell-app.test.ts"
+      ]
     }
   ],
   "evidence_rules": {

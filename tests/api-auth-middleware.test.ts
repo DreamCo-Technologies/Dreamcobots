@@ -5,6 +5,7 @@ import http from "node:http";
 import type { AddressInfo } from "node:net";
 import { after, afterEach, before, test } from "node:test";
 import express from "express";
+import { rateLimit } from "express-rate-limit";
 
 import { API_PUBLIC_ALLOWLIST, requireApiAuth } from "../server/api-auth.ts";
 import { safeReturnTo } from "../client/src/lib/conversation-auth.ts";
@@ -70,6 +71,8 @@ const PUBLIC_ROUTES = [
 
 before(async () => {
   const app = express();
+  // Generous limit: this test calls every route once without a credential.
+  app.use(rateLimit({ windowMs: 60_000, limit: 10_000, standardHeaders: true, legacyHeaders: false }));
   app.use("/api", requireApiAuth());
   app.use((_req, res) => res.sendStatus(200));
   server = app.listen(0, "127.0.0.1");
