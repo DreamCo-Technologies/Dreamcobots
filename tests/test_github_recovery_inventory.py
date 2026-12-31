@@ -91,9 +91,11 @@ class GitHubRecoveryInventoryTests(unittest.TestCase):
                 )
             return ([], True, 1)
 
-        with patch.object(inventory, "_paginate", side_effect=fake_paginate):
-            with self.assertRaisesRegex(inventory.GitHubApiError, "non-exact head SHA"):
-                inventory.collect("a/b", "token", "https://api.test", 90)
+        with (
+            patch.object(inventory, "_paginate", side_effect=fake_paginate),
+            self.assertRaisesRegex(inventory.GitHubApiError, "non-exact head SHA"),
+        ):
+            inventory.collect("a/b", "token", "https://api.test", 90)
 
     def test_collect_records_exact_source_commit_head_and_tree(self):
         def fake_paginate(endpoint, token, api):

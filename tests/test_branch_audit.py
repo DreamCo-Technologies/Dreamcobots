@@ -115,13 +115,11 @@ class BranchAuditTests(unittest.TestCase):
         with (
             patch.object(branch_audit, "request", return_value=(ref, {})),
             patch.object(branch_audit, "paginate", side_effect=[first, second]),
+            self.assertRaisesRegex(RuntimeError, "changed during inventory capture"),
         ):
-            with self.assertRaisesRegex(
-                RuntimeError, "changed during inventory capture"
-            ):
-                branch_audit.capture_initial_state(
-                    "owner/repo", "main", "token", api="https://api.test"
-                )
+            branch_audit.capture_initial_state(
+                "owner/repo", "main", "token", api="https://api.test"
+            )
 
     def test_capture_initial_state_rejects_default_branch_movement(self):
         branches = [{"name": "feature/a", "commit": {"sha": "b" * 40}}]
@@ -133,11 +131,11 @@ class BranchAuditTests(unittest.TestCase):
         with (
             patch.object(branch_audit, "request", side_effect=refs),
             patch.object(branch_audit, "paginate", side_effect=[branches, branches]),
+            self.assertRaisesRegex(RuntimeError, "Default branch moved"),
         ):
-            with self.assertRaisesRegex(RuntimeError, "Default branch moved"):
-                branch_audit.capture_initial_state(
-                    "owner/repo", "main", "token", api="https://api.test"
-                )
+            branch_audit.capture_initial_state(
+                "owner/repo", "main", "token", api="https://api.test"
+            )
 
     def test_rate_limit_pauses_batch_without_marking_unseen_branches_failed(self):
         state = {

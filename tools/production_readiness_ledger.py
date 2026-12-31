@@ -120,9 +120,8 @@ def build_entry(
         raise ValueError("manifest tracked_file_count must be a non-negative integer")
     collection = github.get("collection")
     if not isinstance(collection, dict):
-        raise ValueError(
-            "GitHub inventory omitted collection completeness metadata"
-        )  # noqa: TRY004
+        message = "GitHub inventory omitted collection completeness metadata"
+        raise ValueError(message)  # noqa: TRY004
     required_collections = (
         "branches",
         "open_pull_requests",

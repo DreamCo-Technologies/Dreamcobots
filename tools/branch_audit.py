@@ -191,9 +191,8 @@ def run_batch(repo, token, state, batch_size, api=API):
             ahead = data.get("ahead_by")
             behind = data.get("behind_by")
             if not isinstance(ahead, int) or not isinstance(behind, int):
-                raise RuntimeError(
-                    "Compare response omitted ahead_by/behind_by"
-                )  # noqa: TRY004
+                message = "Compare response omitted ahead_by/behind_by"
+                raise RuntimeError(message)  # noqa: TRY004
             reported_head = (data.get("head_commit") or {}).get("sha")
             if reported_head and reported_head != expected_head_sha:
                 raise RuntimeError(

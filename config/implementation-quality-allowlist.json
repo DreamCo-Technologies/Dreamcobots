@@ -72,6 +72,11 @@
       "pattern": "eval/edu_benchmark/gen_packets.py",
       "line": "651",
       "reason": "Labels example data and private stores that are not provisioned, so a packet cannot be mistaken for real evidence."
+    },
+    {
+      "pattern": "tools/production_readiness_registry.py",
+      "line": "65",
+      "reason": "Literal signature in the readiness scanner's detection table; it is a pattern, not an unfinished implementation."
     }
   ]
 }
