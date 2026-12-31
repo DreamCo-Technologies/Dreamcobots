@@ -316,6 +316,7 @@ document.addEventListener('click', function(e) {
   const bar = document.createElement("nav");
   bar.setAttribute("aria-label", "Personal and business tasks");
   const links = [
+    ['general-intelligence.html', 'Evidence & Review'],
     ["https://github.com/DreamCo-Technologies/Dreamcobots/settings/secrets/actions", "Add host secrets"],
     ["https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/.env.example", "Secret names"],
     ["https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/reports/DAILY_PRODUCTION_SCAN.md", "Production scan"],

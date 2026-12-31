@@ -23,6 +23,10 @@
     "tests/test_120_target_training_recipes.py",
     "money_os/backend/test/"
   ],
+  "protected_source_paths": [
+    "website/divisions.html",
+    "website/bots.html"
+  ],
   "high_risk_path_keywords": [
     "stripe",
     "payment",
@@ -195,6 +199,15 @@
     "app"
   ],
   "focused_test_mappings": [
+    {
+      "sources": [
+        "website/bots.html",
+        "website/divisions.html"
+      ],
+      "tests": [
+        "tests/specialist-prospectus-page.test.mjs"
+      ]
+    },
     {
       "sources": [
         "media_studio/web/app.js",

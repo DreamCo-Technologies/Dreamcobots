@@ -399,7 +399,7 @@ class DualTeacherEngine:
                 )
             if backend is None:
                 raise MediaBackendError(
-                    f"no real {asset_type} synthesis backend is configured; no placeholder media was created"
+                    f"no real {asset_type} synthesis backend is configured; nothing was created"
                 )
             target = self.output_dir / f"{lesson_id}_{asset_type}{suffix}"
             produced = Path(backend(script_text, target, source_asset))
