@@ -120,7 +120,6 @@ class GameAdapter(Protocol):
 
     def validate_observation(self, payload: dict[str, Any]) -> dict[str, Any]:
         """Validate and normalize one game observation."""
-        raise NotImplementedError
 
 
 class GameAdapterRegistry:
