@@ -8487,6 +8487,11 @@
     },
     {
       "from": "buddy:learning-os",
+      "to": "repo:57492c4e43751b75",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
       "to": "repo:e8a8f1e2422d78dc",
       "type": "routes_to"
     },
@@ -8833,6 +8838,11 @@
     {
       "from": "buddy:learning-os",
       "to": "repo:f1bcbe10de4a69f9",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
+      "to": "repo:2acf4222d95e1346",
       "type": "routes_to"
     },
     {
@@ -11343,6 +11353,11 @@
     {
       "from": "buddy:learning-os",
       "to": "repo:3c5972a9eeecb6b5",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
+      "to": "repo:03eb3259e26a4a9b",
       "type": "routes_to"
     },
     {
@@ -38722,6 +38737,20 @@
     },
     {
       "categories": [
+        "agents"
+      ],
+      "evidence": [
+        "tests/test_nav_agent_warehouse.py"
+      ],
+      "id": "repo:57492c4e43751b75",
+      "kind": "repository_component",
+      "name": "test_nav_agent_warehouse.py",
+      "readiness": "source_verified",
+      "source_path": "tests/test_nav_agent_warehouse.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
         "tools",
         "runtime_workflows"
       ],
@@ -39708,6 +39737,20 @@
       "name": "audit_pages_features.py",
       "readiness": "source_verified",
       "source_path": "tools/audit_pages_features.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "tools"
+      ],
+      "evidence": [
+        "tools/audit_readiness_inventory.py"
+      ],
+      "id": "repo:2acf4222d95e1346",
+      "kind": "repository_component",
+      "name": "audit_readiness_inventory.py",
+      "readiness": "source_verified",
+      "source_path": "tools/audit_readiness_inventory.py",
       "status": "connected"
     },
     {
@@ -46863,6 +46906,21 @@
       "name": "advice.js",
       "readiness": "source_verified",
       "source_path": "website/advice.js",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "agents",
+        "interfaces"
+      ],
+      "evidence": [
+        "website/agent-warehouse.html"
+      ],
+      "id": "repo:03eb3259e26a4a9b",
+      "kind": "repository_component",
+      "name": "agent-warehouse.html",
+      "readiness": "source_verified",
+      "source_path": "website/agent-warehouse.html",
       "status": "connected"
     },
     {
@@ -56554,7 +56612,7 @@
       "kind": "referenced_source_index",
       "name": "Repository study and benchmark source index",
       "readiness": "terms_and_authorization_required",
-      "reference_count": 11120,
+      "reference_count": 11131,
       "resolution": "Rebuild the graph to resolve each individual tracked URL from repository source before use.",
       "source_path": "tools/build_buddy_learning_os_connection_graph.py",
       "status": "partial"
@@ -56564,32 +56622,32 @@
   "schema": "dreamco.buddy_learning_os_connections.v1",
   "summary": {
     "category_counts": {
-      "agents": 26,
+      "agents": 28,
       "benchmarks": 287,
-      "interfaces": 802,
+      "interfaces": 803,
       "learning": 260,
       "memory": 277,
       "models": 309,
       "ontology": 15,
       "resources": 206,
       "runtime_workflows": 484,
-      "tools": 677,
+      "tools": 678,
       "wrappers_adapters": 106
     },
     "competitor_or_baseline_reference_count": 2151,
-    "edge_count": 2950,
-    "external_reference_count": 11120,
-    "node_count": 2951,
+    "edge_count": 2953,
+    "external_reference_count": 11131,
+    "node_count": 2954,
     "readiness_counts": {
       "adapter_ready": 10,
       "credentials_required": 3,
       "owner_export_required": 1,
       "repository_verified": 1,
-      "source_verified": 2935,
+      "source_verified": 2938,
       "terms_and_authorization_required": 1
     },
     "status_counts": {
-      "connected": 2936,
+      "connected": 2939,
       "partial": 15
     },
     "unlinked_node_count": 0
