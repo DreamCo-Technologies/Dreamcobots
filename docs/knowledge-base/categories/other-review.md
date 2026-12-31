@@ -2,7 +2,7 @@
 
 Documents whose path and title do not provide enough signal for a confident primary-domain assignment.
 
-**Documents:** 99  
+**Documents:** 101  
 **Classification:** deterministic path/title heuristic; review the catalog before treating this assignment as authoritative.
 
 ## Documents
@@ -59,6 +59,8 @@ Documents whose path and title do not provide enough signal for a confident prim
 - [`docs/HOLLYWOOD_AND_MUSIC_STUDIO_SETUP.md`](../../HOLLYWOOD_AND_MUSIC_STUDIO_SETUP.md) — `reference-document`; lifecycle intent: `reference`; 15274 bytes
 - [`docs/MERCHANT_VALUE_REVENUE_PLAN.md`](../../MERCHANT_VALUE_REVENUE_PLAN.md) — `reference-document`; lifecycle intent: `reference`; 3059 bytes
 - [`docs/MODEL_BENCHMARK_SCORECARD.md`](../../MODEL_BENCHMARK_SCORECARD.md) — `reference-document`; lifecycle intent: `reference`; 4020 bytes
+- [`docs/PRODUCTION_READINESS_KICKOFF.md`](../../PRODUCTION_READINESS_KICKOFF.md) — `reference-document`; lifecycle intent: `reference`; 25463 bytes
+- [`docs/PRODUCTION_READINESS_PLAN.md`](../../PRODUCTION_READINESS_PLAN.md) — `reference-document`; lifecycle intent: `reference`; 27488 bytes
 - [`docs/PROJECT_FINISH_PLAN.md`](../../PROJECT_FINISH_PLAN.md) — `reference-document`; lifecycle intent: `reference`; 3956 bytes
 - [`docs/PR_SENTINEL_AND_SELF_HEALING.md`](../../PR_SENTINEL_AND_SELF_HEALING.md) — `reference-document`; lifecycle intent: `reference`; 2718 bytes
 - [`docs/PUBLIC_TELEMETRY_AND_RADAR_CONTRACT.md`](../../PUBLIC_TELEMETRY_AND_RADAR_CONTRACT.md) — `reference-document`; lifecycle intent: `reference`; 4079 bytes
