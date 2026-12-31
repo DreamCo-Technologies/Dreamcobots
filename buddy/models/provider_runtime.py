@@ -1,6 +1,6 @@
 """Credential-safe, allowlisted OpenAI-compatible model serving."""
 from __future__ import annotations
-import json, os, re, time, uuid
+import json, math, os, re, time, uuid
 from dataclasses import dataclass
 from typing import Any, Callable
 from urllib.error import HTTPError, URLError
@@ -59,6 +59,7 @@ def available_providers() -> list[dict[str, Any]]:
 def chat_completion(provider_id: str, model: str, messages: list[dict[str, str]], *,
                     paid_approval_id: str = "", max_tokens: int = 512,
                     timeout_seconds: int = 30, data_classification: str = "public",
+                    temperature: float | None = None,
                     opener: Callable[..., Any] | None = None) -> dict[str, Any]:
     """Call a configured provider only after explicit paid-use approval."""
     provider = PROVIDERS.get(provider_id)
@@ -91,10 +92,18 @@ def chat_completion(provider_id: str, model: str, messages: list[dict[str, str]]
         raise ModelServingError("max_tokens_out_of_range")
     if isinstance(timeout_seconds, bool) or not isinstance(timeout_seconds, int) or not 1 <= timeout_seconds <= 120:
         raise ModelServingError("timeout_out_of_range")
+    if temperature is not None and (
+        isinstance(temperature, bool) or not isinstance(temperature, (int, float))
+        or not math.isfinite(temperature) or not 0 <= temperature <= 2
+    ):
+        raise ModelServingError("temperature_out_of_range")
     secret = os.environ.get(provider.secret_env, "").strip()
     if not secret:
         raise ModelServingError("provider_credential_not_configured")
-    body = json.dumps({"model": model, "messages": clean, "max_tokens": max_tokens}).encode()
+    request_body = {"model": model, "messages": clean, "max_tokens": max_tokens}
+    if temperature is not None:
+        request_body["temperature"] = float(temperature)
+    body = json.dumps(request_body).encode()
     request_id = "infer-" + uuid.uuid4().hex[:16]
     request = Request(provider.endpoint, data=body, method="POST", headers={
         "Authorization": f"Bearer {secret}", "Content-Type": "application/json",
