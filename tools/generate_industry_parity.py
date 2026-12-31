@@ -447,20 +447,6 @@ def generate() -> dict:
         (WEB / page_name).write_text(page_for(spec), encoding="utf-8")
         pages.append(page_name)
     (WEB / "industries.html").write_text(index_page(INDUSTRY_SPECS), encoding="utf-8")
-    catalog = {
-        "schema": "dreamco.industry_catalog.v1",
-        "count": len(INDUSTRY_SPECS),
-        "industries": [
-            {
-                "id": spec["id"],
-                "name": spec["name"],
-                "page": f"industry-{spec['id']}.html",
-            }
-            for spec in INDUSTRY_SPECS
-        ],
-        "production_ready": False,
-    }
-    (DATA / "catalog.json").write_text(dump(catalog), encoding="utf-8")
     (DATA / "funding.json").write_text(
         dump(
             {
