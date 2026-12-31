@@ -257,12 +257,14 @@ def recommend(
         "collaborating_masterbot_ids": route_masterbots(kind)[1:],
         "recurrence_count": int(prior.get("occurrence_count", 0)) + 1 if prior else 1,
         "prior_verified_lesson": verified,
-        "recommended_action": "reapply_verified_lesson_in_isolated_branch"
-        if verified and auto
-        else (
-            "run_read_only_diagnostics_and_open_repair_pr"
-            if auto
-            else "escalate_for_human_approval_before_changes"
+        "recommended_action": (
+            "reapply_verified_lesson_in_isolated_branch"
+            if verified and auto
+            else (
+                "run_read_only_diagnostics_and_open_repair_pr"
+                if auto
+                else "escalate_for_human_approval_before_changes"
+            )
         ),
         "automatic_code_change_allowed": bool(auto),
         "requires_human_approval": bool(gated or not auto),

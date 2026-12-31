@@ -76,7 +76,8 @@ def paginate(url, token):
         seen.add(url)
         data, headers = request(url, token)
         if not isinstance(data, list):
-            raise RuntimeError("Unexpected branch-list response")  # noqa: TRY004
+            message = "Unexpected branch-list response"
+            raise RuntimeError(message)  # noqa: TRY004
         rows.extend(data)
         link = headers.get("Link", "")
         url = None
@@ -191,7 +192,8 @@ def run_batch(repo, token, state, batch_size, api=API):
             ahead = data.get("ahead_by")
             behind = data.get("behind_by")
             if not isinstance(ahead, int) or not isinstance(behind, int):
-                raise RuntimeError("Compare response omitted ahead_by/behind_by")  # noqa: TRY004
+                message = "Compare response omitted ahead_by/behind_by"
+                raise RuntimeError(message)  # noqa: TRY004
             reported_head = (data.get("head_commit") or {}).get("sha")
             if reported_head and reported_head != expected_head_sha:
                 raise RuntimeError(
@@ -205,11 +207,15 @@ def run_batch(repo, token, state, batch_size, api=API):
             status = (
                 "UP_TO_DATE"
                 if ahead == 0 and behind == 0
-                else "BEHIND_ONLY_NO_UNIQUE_COMMITS"
-                if ahead == 0 and behind > 0
-                else "AHEAD_OF_MAIN"
-                if ahead > 0 and behind == 0
-                else "DIVERGED_WITH_UNIQUE_WORK"
+                else (
+                    "BEHIND_ONLY_NO_UNIQUE_COMMITS"
+                    if ahead == 0 and behind > 0
+                    else (
+                        "AHEAD_OF_MAIN"
+                        if ahead > 0 and behind == 0
+                        else "DIVERGED_WITH_UNIQUE_WORK"
+                    )
+                )
             )
             results[branch] = {
                 "name": branch,

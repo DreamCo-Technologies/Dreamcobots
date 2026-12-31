@@ -43,12 +43,15 @@ def build_queue(snapshot: dict[str, Any]) -> dict[str, Any]:
             {
                 "id": _task_id("issue", number),
                 "kind": "existing_issue",
-                "priority": "high"
-                if any(
-                    "security" in str(x).lower() or "ci-root-cause" in str(x).lower()
-                    for x in issue.get("labels", [])
-                )
-                else "normal",
+                "priority": (
+                    "high"
+                    if any(
+                        "security" in str(x).lower()
+                        or "ci-root-cause" in str(x).lower()
+                        for x in issue.get("labels", [])
+                    )
+                    else "normal"
+                ),
                 "status": "OPEN_NEEDS_TRIAGE",
                 "title": issue.get("title") or f"Open issue #{number}",
                 "source": {
@@ -110,9 +113,11 @@ def build_queue(snapshot: dict[str, Any]) -> dict[str, Any]:
             "ci_root_cause_status": (
                 "LINKED_TO_CANONICAL_INCIDENT"
                 if canonical_incidents
-                else "NEEDS_ROOT_CAUSE"
-                if failure_occurrences
-                else "NO_FAILURES_IN_WINDOW"
+                else (
+                    "NEEDS_ROOT_CAUSE"
+                    if failure_occurrences
+                    else "NO_FAILURES_IN_WINDOW"
+                )
             ),
             "ci_incident_authority": ".github/workflows/dreamco-ci-incident-triage.yml + tools/buddy_failure_learning.py",
             "branch_count": collection.get("branches", {}).get("count", 0),
