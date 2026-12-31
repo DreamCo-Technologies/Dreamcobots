@@ -182,3 +182,91 @@ scripts, not grinding.
 - Merging drafts, or merging on "tests passed locally" instead of exact-head CI
 - One agent silently absorbing another lane's work (usage blow-up + conflicts)
 - Pasting huge logs/tracebacks into issues/PRs/prompts (counts and top-20 only)
+
+---
+
+## 9. Update 2026-12-31 ~00:11 CST — final GitHub tallies & deduped roots
+
+Re-verified after the owner approved executing this lane plan. #21186 **merged**;
+open PRs fell 54 → **37 (18 draft)**.
+
+| PR | State | Checks | Success | Skipped | Failed | Pending |
+|---|---|---|---|---|---|---|
+| #21186 merge 17 PRs | **merged** | 175 | 150 | 20 | **4** | 1 (supply-chain) |
+| #21187 offline reasoning + signed updates | open, ready | 68 | 49 | 13 | **5** | 1 (supply-chain) |
+| #21188 this triage (draft) | open, draft | 42 | 28 | 10 | **3** | 1 (supply-chain) |
+
+**GitHub's final verdict vs Claude's local ~1,800:** GitHub shows **12 failing check jobs
+across 3 PRs, deduping to 7 distinct checks** — not 1,800 failures. The 1,800 was a local
+full-suite test count; it never appeared in GitHub evidence. Do not budget six hours against it.
+
+### Deduped failing checks → root causes
+
+| Failing check | Where | Root cause (evidence) | Lane |
+|---|---|---|---|
+| Workers Builds: dreamcobots | #21186, #21187, #21188 | Cloudflare "Deployment skipped" on every PR incl. a 1-file docs PR → account/site-level, not PR code. Site 51.71/52 MiB per #21187 notes (R4) | Grok (D) |
+| CPU contract and integrity audit | #21186, #21187, #21188 | `buddy-daily-audit.yml` job running `scripts/buddy_daily_audit.py` (Python 3.11 + media_studio deps); fails identically on a docs-only PR → pre-existing on main, not caused by these PRs (R7) | Codex (B) |
+| certify | #21186, #21187 | Full System Certification regenerates catalogs/registries then certifies; drift breaks it (R1+R5) | Claude (A), after Lane F settle |
+| trusted-code | #21187 only | Code Trust Gate: change-coverage audit + generated-registry refresh; #21187's 40 files need test evidence / settled registries (R1+R5) | Claude (A) |
+| Claim surfaces require all four gates | #21186 (merged) | `frontier-claim-trust-gate.yml`; gates not all green at merge → now a main-branch debt (R5) | Claude (A) |
+| format-check | #21187 only | `dreamco-safe-formatter.yml`: ruff 0.17.8 + black 25.11.0 `--check` on changed `.py` only. **Mechanical:** dispatch that workflow (`workflow_dispatch`, pr_number=21187, from main) — its `format-fix` job formats the PR branch itself. Zero agent tokens | Owner/Claude dispatch |
+| documentation-catalog | #21188 only | Adding any `.md` triggers it; committed catalog snapshots don't include the new file until generators run (R1). Fix = run `scripts/build_markdown_knowledge_base.py`, `tools/refresh_markdown_requirements_audit.py`, `tools/build_documentation_catalog.py`, commit generated snapshots — Lane F, never hand-edit | Script (F) |
+
+Key pattern: **3 of 7 distinct failures (Workers, CPU audit, certify) fail on a docs-only
+PR too** — they are main-branch debts, not defects in Claude's build. Fixing them once on
+main clears them everywhere; no agent should chase them per-PR.
+
+### What Muse did / did not do in this pass
+
+- Did: re-verified tallies, deduped roots from workflow definitions + bot comments,
+  updated this plan. Check-run **logs/output summaries are not exposed** via the connector,
+  so per-job error text is unverified — lane owners read their own job log first (one log each).
+- Did not: run repo formatters/generators locally (repo content failed an execution-risk
+  check in Muse's environment; also generated-catalog commits conflict across open PRs —
+  Lane F runs once, last, per §5), touch #21187's branch, merge anything, or weaken any gate.
+
+### Final paste-ready lane prompts
+
+```text
+LANE A — Claude (gates/certify/RLS): Read docs/FAILURE_TRIAGE_1800.md §9 only. Own:
+code-trust-gate, full-system-certification, frontier-claim-trust-gate failures + RLS test
+from #20020. First dispatch DreamCo Safe Formatter (workflow_dispatch, pr_number=21187)
+to clear format-check mechanically. Then merge main into #21187 (post-#21186), run
+tools/settle_generated_catalogs.sh ONCE, push, and read only the trusted-code + certify
+job logs. Fix roots, never weaken gates. STOP if a failure is outside gates/catalogs.
+Done when: trusted-code + certify green on #21187 exact head; claim-gates debt on main
+has its own PR. Report counts before/after. Do not do other lanes' work.
+```
+
+```text
+LANE B — Codex (CPU audit + clock pattern): Read docs/FAILURE_TRIAGE_1800.md §9 only.
+Own: buddy-daily-audit.yml "CPU contract and integrity audit" (scripts/buddy_daily_audit.py)
+— it fails on docs-only PRs, so fix on main, not per-PR. Read that one job log, fix the
+root, targeted tests only. Then grep tests for real-clock vs fixed-deadline comparisons
+(R2) and codemod the pattern. STOP if scope exceeds audit script + clock tests.
+Done when: CPU audit job green on your PR; clock tests pass with date faked ±30 days.
+```
+
+```text
+LANE C — Antigravity (dependencies): Read docs/FAILURE_TRIAGE_1800.md §9 + #21185 task 1.9.
+Own: requirements*.txt, requirements/, CI install steps. One documented install command
+that makes fresh-env `pytest --collect-only` report 0 import errors (FastAPI etc.).
+Do not fix test logic. STOP if a dependency needs a version decision from the owner.
+Done when: collect-only clean in fresh env, command documented in PR body.
+```
+
+```text
+LANE D — Grok (Workers Builds / site size): Read docs/FAILURE_TRIAGE_1800.md §9 only.
+Own: website/ assets + Workers config. Workers Builds fails/skips on every PR incl.
+docs-only; site was 51.71/52 MiB. Get site ≤50 MiB with headroom, confirm Cloudflare
+build settings, report size before/after. STOP if the block is account/billing-side —
+report evidence instead of changing code. Done when: Workers Builds green on a PR.
+```
+
+```text
+LANE E — Muse (integration/review): Own docs/plans + merge order only. Verify each
+lane PR's exact-head gates, reviewer ≠ author, no batch/draft merges. Lane F catalog
+settle runs once after A–D merge. Full suite once at integration via CI; report final
+failure total vs the local ~1,800. STOP and re-plan with owner if Step 0 counts show
+failures are not concentrated in the §9 roots.
+```
