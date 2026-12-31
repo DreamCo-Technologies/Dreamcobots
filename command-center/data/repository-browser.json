@@ -29589,6 +29589,12 @@
     {
       "area": "framework",
       "kind": "shared_implementation",
+      "path": "framework/buddy_navigation_policy.py",
+      "protected": false
+    },
+    {
+      "area": "framework",
+      "kind": "shared_implementation",
       "path": "framework/custom_page/capability_planner.py",
       "protected": false
     },
@@ -29602,6 +29608,12 @@
       "area": "framework",
       "kind": "shared_implementation",
       "path": "framework/custom_page/superbot_selector.py",
+      "protected": false
+    },
+    {
+      "area": "framework",
+      "kind": "shared_implementation",
+      "path": "framework/device_control_policy.py",
       "protected": false
     },
     {
@@ -34677,6 +34689,12 @@
     {
       "area": "server",
       "kind": "runtime",
+      "path": "server/model-protocol-compiler.ts",
+      "protected": false
+    },
+    {
+      "area": "server",
+      "kind": "runtime",
       "path": "server/model-source-connection-policy.ts",
       "protected": false
     },
@@ -34738,6 +34756,12 @@
       "area": "server",
       "kind": "runtime",
       "path": "server/persona-studio.ts",
+      "protected": false
+    },
+    {
+      "area": "server",
+      "kind": "runtime",
+      "path": "server/personal-data-fabric.ts",
       "protected": false
     },
     {
@@ -40827,6 +40851,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/model-protocol-compiler.test.ts",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/model-source-connection-policy.test.ts",
       "protected": false
     },
@@ -40966,6 +40996,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/persona-studio.test.ts",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/personal-data-fabric.test.ts",
       "protected": false
     },
     {
@@ -41829,6 +41865,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_buddy_adaptive_curriculum.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_buddy_additional_taxonomy_registry.py",
       "protected": false
     },
@@ -42555,7 +42597,19 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_buddy_knowledge_synthesis.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_buddy_laptop_app.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_buddy_learning_economics.py",
       "protected": false
     },
     {
@@ -42568,6 +42622,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_buddy_learning_income_engine.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_buddy_learning_memory.py",
       "protected": false
     },
     {
@@ -42700,6 +42760,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_buddy_native_provider_runtime.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_buddy_navigation_policy.py",
       "protected": false
     },
     {
@@ -42976,6 +43042,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_buddy_social_manager.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_buddy_source_learning_engine.py",
       "protected": false
     },
     {
@@ -43876,6 +43948,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_deploy_buddy_pages_manual_gate.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_device_control_policy.py",
       "protected": false
     },
     {
@@ -47613,6 +47691,12 @@
     {
       "area": "tools",
       "kind": "tooling",
+      "path": "tools/buddy_adaptive_curriculum.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
       "path": "tools/buddy_bootcamp_engine.py",
       "protected": false
     },
@@ -47751,7 +47835,25 @@
     {
       "area": "tools",
       "kind": "tooling",
+      "path": "tools/buddy_knowledge_synthesis.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/buddy_learning_economics.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
       "path": "tools/buddy_learning_income_engine.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/buddy_learning_memory.py",
       "protected": false
     },
     {
@@ -47872,6 +47974,12 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/buddy_source_bootcamp_planner.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/buddy_source_learning_engine.py",
       "protected": false
     },
     {
@@ -56662,7 +56770,7 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 9335,
+    "files": 9353,
     "pages": 328,
     "protected_paths": 4
   }
