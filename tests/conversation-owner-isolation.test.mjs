@@ -206,7 +206,9 @@ function assertAdapterBoundsProviderWork(functionName) {
   const next = localChatAdapter.indexOf("\nexport ", start + 1);
   const block = localChatAdapter.slice(start, next < 0 ? undefined : next);
   assert.match(localChatAdapter, /timeoutMs: 90_000/);
-  assert.match(block, /setTimeout\(\(\) => controller\.abort\(\), config\.timeoutMs\)/);
+  // A caller may shorten the configured limit but never extend it.
+  assert.match(block, /const timeoutMs = [^;]*Math\.min\(config\.timeoutMs, Math\.floor\(options\.timeout\)\)\s*: config\.timeoutMs;/);
+  assert.match(block, /setTimeout\(\(\) => controller\.abort\(\), timeoutMs\)/);
   assert.match(block, /options\.signal\?\.addEventListener\("abort", abort, \{ once: true \}\)/);
   assert.match(block, /signal: controller\.signal/);
   assert.match(block, /clearTimeout\(timeout\)/);
