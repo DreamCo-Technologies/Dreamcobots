@@ -289,6 +289,10 @@ export default function AppShell(props: {
                       Retry
                     </Button>
                   </div>
+                ) : conversations.data === null ? (
+                  <Link href="/sign-in.html" className="text-sm font-medium underline" data-testid="menu-sign-in">
+                    Sign in to see your chats
+                  </Link>
                 ) : (conversations.data ?? []).length === 0 ? (
                   <div className="text-sm text-muted-foreground">
                     No conversations yet. Create one to start.

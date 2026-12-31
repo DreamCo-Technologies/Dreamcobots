@@ -52,12 +52,13 @@ async function waitForConversationTurn(opts: {
   }
   throw new Error("Turn is still processing. Retry with the same idempotency key to retrieve its status.");
 }
+/** The chat list sits in the menu of every page, so a visitor gets `null` instead of being sent away. */
 export function useConversations() {
   return useQuery({
     queryKey: [api.conversations.list.path],
     queryFn: async () => {
       const res = await fetch(api.conversations.list.path, { credentials: "include" });
-      if (handleConversationUnauthorized(api.conversations.list.path, res)) throw new Error("Sign-in required.");
+      if (res.status === 401) return null;
       if (!res.ok) throw new Error("Failed to fetch conversations");
       return parseWithLogging(api.conversations.list.responses[200], await res.json(), "conversations.list");
     },

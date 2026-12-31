@@ -16725,6 +16725,12 @@
     {
       "area": "client",
       "kind": "product_ui",
+      "path": "client/src/pages/SignInPage.tsx",
+      "protected": false
+    },
+    {
+      "area": "client",
+      "kind": "product_ui",
       "path": "client/src/pages/TimeCapsulePage.tsx",
       "protected": false
     },
@@ -27237,12 +27243,6 @@
     {
       "area": "docs",
       "kind": "documentation",
-      "path": "docs/architecture/CANONICAL_120_MODEL_FLEET_54342144.md",
-      "protected": false
-    },
-    {
-      "area": "docs",
-      "kind": "documentation",
       "path": "docs/architecture/CANONICAL_65_INDEPENDENT_45M_MASTERBOT_ARCHITECTURE.md",
       "protected": false
     },
@@ -34431,6 +34431,12 @@
     {
       "area": "server",
       "kind": "runtime",
+      "path": "server/api-auth.ts",
+      "protected": false
+    },
+    {
+      "area": "server",
+      "kind": "runtime",
       "path": "server/approval-notifications.ts",
       "protected": false
     },
@@ -40095,6 +40101,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/api-auth-middleware.test.ts",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/apply-sql-migrations.test.mjs",
       "protected": false
     },
@@ -41206,6 +41218,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/shared-schema-communication-twin-contract.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/signinpage-appshell-app.test.ts",
       "protected": false
     },
     {
@@ -44427,12 +44445,6 @@
     {
       "area": "tests",
       "kind": "verification",
-      "path": "tests/test_execute_production_closure.py",
-      "protected": false
-    },
-    {
-      "area": "tests",
-      "kind": "verification",
       "path": "tests/test_experiment_design.py",
       "protected": false
     },
@@ -46654,12 +46666,6 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_site_nav.py",
-      "protected": false
-    },
-    {
-      "area": "tests",
-      "kind": "verification",
-      "path": "tests/test_smoke_commandcore_bootcamp.py",
       "protected": false
     },
     {
@@ -56692,7 +56698,7 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 9340,
+    "files": 9341,
     "pages": 328,
     "protected_paths": 4
   }
