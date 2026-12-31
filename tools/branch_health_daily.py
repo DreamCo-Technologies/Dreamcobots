@@ -5,11 +5,12 @@ Prefers local git (Actions checks out with fetch-depth: 0) so this finishes
 in minutes, not an API compare per branch. Does not merge to main.
 Does not print secrets.
 """
+
 from __future__ import annotations
 
-import json
 import copy
 import hashlib
+import json
 import os
 import re
 import subprocess
@@ -17,10 +18,12 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 OWNER = os.environ.get("GITHUB_REPOSITORY_OWNER", "DreamCo-Technologies")
-REPO = os.environ.get("GITHUB_REPOSITORY", "DreamCo-Technologies/Dreamcobots").split("/")[-1]
+REPO = os.environ.get("GITHUB_REPOSITORY", "DreamCo-Technologies/Dreamcobots").split(
+    "/"
+)[-1]
 API = "https://api.github.com"
 TOKEN = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
 DEFAULT = "main"
@@ -35,7 +38,7 @@ REQUIRED = [
     "AGENTS.md",
     "README.md",
 ]
-MONEY_RE = re.compile(r"stripe|payment|money os|dreampayments|payout", re.I)
+MONEY_RE = re.compile(r"stripe|payment|money os|dreampayments|payout", re.IGNORECASE)
 
 
 def gh(path: str, method: str = "GET", body: dict | None = None) -> object:
@@ -79,7 +82,9 @@ def local_git_ready() -> bool:
     inside = git(["rev-parse", "--is-inside-work-tree"], check=False)
     if inside.returncode != 0 or inside.stdout.strip() != "true":
         return False
-    main_ref = git(["show-ref", "--verify", f"refs/remotes/origin/{DEFAULT}"], check=False)
+    main_ref = git(
+        ["show-ref", "--verify", f"refs/remotes/origin/{DEFAULT}"], check=False
+    )
     return main_ref.returncode == 0
 
 
@@ -93,7 +98,9 @@ def local_branches() -> list[dict]:
     ).stdout
     protection_by_name = {}
     try:
-        protection_by_name = {row["name"]: row.get("protected") for row in api_branches()}
+        protection_by_name = {
+            row["name"]: row.get("protected") for row in api_branches()
+        }
     except RuntimeError as exc:
         print(f"branch protection flags unavailable: {exc}", file=sys.stderr)
     rows = []
@@ -104,16 +111,20 @@ def local_branches() -> list[dict]:
         short, sha, date = parts[0], parts[1], parts[2]
         if short.endswith("/HEAD") or short == "origin":
             continue
-        name = short[7:] if short.startswith("origin/") else short
+        name = short.removeprefix("origin/")
         if name == DEFAULT:
             continue
-        rows.append({
-            "name": name,
-            "sha": sha,
-            "updated": date,
-            "protected": protection_by_name.get(name),
-            "protectionStatus": "api_flag" if name in protection_by_name else "unavailable",
-        })
+        rows.append(
+            {
+                "name": name,
+                "sha": sha,
+                "updated": date,
+                "protected": protection_by_name.get(name),
+                "protectionStatus": (
+                    "api_flag" if name in protection_by_name else "unavailable"
+                ),
+            }
+        )
     return rows
 
 
@@ -122,7 +133,10 @@ def local_ahead_behind(name: str, base: str = DEFAULT) -> tuple[int, int]:
     if merge_base.returncode != 0 or not merge_base.stdout.strip():
         detail = merge_base.stderr.strip() or "branches have no common ancestor"
         raise RuntimeError(detail)
-    proc = git(["rev-list", "--left-right", "--count", f"origin/{base}...origin/{name}"], check=False)
+    proc = git(
+        ["rev-list", "--left-right", "--count", f"origin/{base}...origin/{name}"],
+        check=False,
+    )
     if proc.returncode != 0:
         detail = proc.stderr.strip() or "git rev-list failed"
         raise RuntimeError(detail)
@@ -175,11 +189,20 @@ def vote_merge(pr: dict | None) -> tuple[str, str]:
         return "block", "Conflicts with its base branch. Human resolution required."
     evidence = pr.get("_evidence") or {}
     if evidence.get("baseComparisonStatus") != "verified":
-        return "block", "PR head/base comparison is unavailable; cannot verify the actual target branch."
+        return (
+            "block",
+            "PR head/base comparison is unavailable; cannot verify the actual target branch.",
+        )
     if evidence.get("baseBehind") != 0:
-        return "block", f"PR head is {evidence.get('baseBehind')} commits behind its actual base."
+        return (
+            "block",
+            f"PR head is {evidence.get('baseBehind')} commits behind its actual base.",
+        )
     if evidence.get("baseMissingRequired"):
-        return "block", "PR removes or renames required Buddy files from its actual base."
+        return (
+            "block",
+            "PR removes or renames required Buddy files from its actual base.",
+        )
     if not evidence.get("baseAhead"):
         return "block", "PR has no verified commits ahead of its actual base."
     check_state = evidence.get("checkState", "unavailable")
@@ -206,7 +229,9 @@ def score_votes(votes: list[dict]) -> tuple[int, str]:
     return max(0, score), status
 
 
-def review(behind: int | None, missing: list[str] | None, pr: dict | None) -> tuple[list[dict], int, str]:
+def review(
+    behind: int | None, missing: list[str] | None, pr: dict | None
+) -> tuple[list[dict], int, str]:
     votes = []
     f_v, f_n = vote_freshness(behind)
     votes.append({"reviewer": "freshness", "vote": f_v, "note": f_n})
@@ -216,23 +241,59 @@ def review(behind: int | None, missing: list[str] | None, pr: dict | None) -> tu
     votes.append({"reviewer": "merge", "vote": m_v, "note": m_n})
     title = (pr or {}).get("title") or ""
     if MONEY_RE.search(title):
-        votes.append({"reviewer": "safety", "vote": "block", "note": "Money/Stripe path. No auto-edit."})
+        votes.append(
+            {
+                "reviewer": "safety",
+                "vote": "block",
+                "note": "Money/Stripe path. No auto-edit.",
+            }
+        )
     else:
-        votes.append({"reviewer": "safety", "vote": "pass", "note": "No payment-surface auto-edit."})
+        votes.append(
+            {
+                "reviewer": "safety",
+                "vote": "pass",
+                "note": "No payment-surface auto-edit.",
+            }
+        )
     if missing is None:
-        votes.append({"reviewer": "scope", "vote": "block", "note": "Could not verify required Buddy files; comparison unavailable."})
+        votes.append(
+            {
+                "reviewer": "scope",
+                "vote": "block",
+                "note": "Could not verify required Buddy files; comparison unavailable.",
+            }
+        )
     elif "website/buddy.html" in missing:
-        votes.append({"reviewer": "scope", "vote": "block", "note": "Would drop original Buddy chat."})
+        votes.append(
+            {
+                "reviewer": "scope",
+                "vote": "block",
+                "note": "Would drop original Buddy chat.",
+            }
+        )
     elif "website/wiring.html" in missing:
-        votes.append({"reviewer": "scope", "vote": "warn", "note": "Predates the wiring map."})
+        votes.append(
+            {"reviewer": "scope", "vote": "warn", "note": "Predates the wiring map."}
+        )
     else:
-        votes.append({"reviewer": "scope", "vote": "pass", "note": "Original Buddy home is intact."})
+        votes.append(
+            {
+                "reviewer": "scope",
+                "vote": "pass",
+                "note": "Original Buddy home is intact.",
+            }
+        )
     score, status = score_votes(votes)
     return votes, score, status
 
 
 def missing_from(files: list | None) -> list[str]:
-    added = {f.get("filename") for f in files or [] if f.get("status") in ("added", "renamed")}
+    added = {
+        f.get("filename")
+        for f in files or []
+        if f.get("status") in ("added", "renamed")
+    }
     return [p for p in REQUIRED if p in added]
 
 
@@ -249,7 +310,11 @@ def markdown_report(report: dict) -> str:
         "|---|---:|---|---:|---:|---|---|",
     ]
     for b in report["branches"]:
-        missing = "unverified (comparison unavailable)" if b.get("missingRequired") is None else ", ".join(b["missingRequired"]) or "—"
+        missing = (
+            "unverified (comparison unavailable)"
+            if b.get("missingRequired") is None
+            else ", ".join(b["missingRequired"]) or "—"
+        )
         pr = f"#{b['prNumber']}" if b.get("prNumber") else "—"
         lines.append(
             f"| `{b['name']}` | {b['score']} | {b['status']} | {b['ahead']} | {b['behind']} | {pr} | {missing} |"
@@ -257,7 +322,9 @@ def markdown_report(report: dict) -> str:
     if report.get("conflictActions"):
         lines += ["", "## Conflict queue", ""]
         for c in report["conflictActions"]:
-            lines.append(f"- #{c['prNumber']} {c['title']} — `{c['action']}`: {c['detail']}")
+            lines.append(
+                f"- #{c['prNumber']} {c['title']} — `{c['action']}`: {c['detail']}"
+            )
     lines += ["", report.get("note", "")]
     return "\n".join(lines) + "\n"
 
@@ -265,14 +332,24 @@ def markdown_report(report: dict) -> str:
 def upsert_issue(body: str, title: str = "Daily branch health") -> None:
     found = gh(
         "/search/issues?q="
-        + urllib.parse.quote(f"repo:{OWNER}/{REPO} is:issue is:open in:title Daily branch health")
+        + urllib.parse.quote(
+            f"repo:{OWNER}/{REPO} is:issue is:open in:title Daily branch health"
+        )
     )
     items = found.get("items") if isinstance(found, dict) else []
     existing = next((i for i in items or [] if i.get("title") == title), None)
     if existing:
-        gh(f"/repos/{OWNER}/{REPO}/issues/{existing['number']}", method="PATCH", body={"body": body})
+        gh(
+            f"/repos/{OWNER}/{REPO}/issues/{existing['number']}",
+            method="PATCH",
+            body={"body": body},
+        )
         return
-    gh(f"/repos/{OWNER}/{REPO}/issues", method="POST", body={"title": title, "body": body})
+    gh(
+        f"/repos/{OWNER}/{REPO}/issues",
+        method="POST",
+        body={"title": title, "body": body},
+    )
 
 
 def api_branches() -> list[dict]:
@@ -291,52 +368,100 @@ def api_branches() -> list[dict]:
     return rows
 
 
-def api_ahead_behind_missing(name: str, base: str = DEFAULT) -> tuple[int, int, list[str]]:
-    cmp = gh(f"/repos/{OWNER}/{REPO}/compare/{urllib.parse.quote(base, safe='')}...{urllib.parse.quote(name, safe='')}")
+def api_ahead_behind_missing(
+    name: str, base: str = DEFAULT
+) -> tuple[int, int, list[str]]:
+    cmp = gh(
+        f"/repos/{OWNER}/{REPO}/compare/{urllib.parse.quote(base, safe='')}...{urllib.parse.quote(name, safe='')}"
+    )
     ahead = int(cmp.get("ahead_by") or 0)
     behind = int(cmp.get("behind_by") or 0)
     return ahead, behind, missing_from(cmp.get("files") or [])
-
 
 
 def pr_evidence(pr: dict) -> dict:
     """Collect real CI and review evidence; missing/unreadable evidence is never green."""
     number = pr.get("number")
     sha = (pr.get("head") or {}).get("sha")
-    checks = {"checkState": "unavailable", "checkSummary": {}, "reviewState": "unavailable",
-              "approvedReviews": 0, "changesRequestedReviews": 0, "reviewCount": 0}
+    checks = {
+        "checkState": "unavailable",
+        "checkSummary": {},
+        "reviewState": "unavailable",
+        "approvedReviews": 0,
+        "changesRequestedReviews": 0,
+        "reviewCount": 0,
+    }
     if not number or not sha:
         return checks
     try:
-        check_payload = gh(f"/repos/{OWNER}/{REPO}/commits/{sha}/check-runs?per_page=100")
+        check_payload = gh(
+            f"/repos/{OWNER}/{REPO}/commits/{sha}/check-runs?per_page=100"
+        )
         status_payload = gh(f"/repos/{OWNER}/{REPO}/commits/{sha}/status")
-        check_runs = check_payload.get("check_runs") if isinstance(check_payload, dict) else None
+        check_runs = (
+            check_payload.get("check_runs") if isinstance(check_payload, dict) else None
+        )
         if not isinstance(check_runs, list):
-            raise RuntimeError("GitHub check-runs response was unavailable")
+            raise RuntimeError(  # noqa: TRY004 - the scan treats this as an outage
+                "GitHub check-runs response was unavailable"
+            )
         conclusions = [row.get("conclusion") for row in check_runs]
         statuses = [row.get("status") for row in check_runs]
-        status_contexts = (status_payload or {}).get("statuses", []) if isinstance(status_payload, dict) else []
+        status_contexts = (
+            (status_payload or {}).get("statuses", [])
+            if isinstance(status_payload, dict)
+            else []
+        )
         context_states = [row.get("state") for row in status_contexts]
-        failed = sum(1 for value in conclusions if value in {"failure", "timed_out", "cancelled", "action_required", "startup_failure", "stale"})
-        pending = sum(1 for value in statuses if value in {"queued", "in_progress", "pending"})
+        failed = sum(
+            1
+            for value in conclusions
+            if value
+            in {
+                "failure",
+                "timed_out",
+                "cancelled",
+                "action_required",
+                "startup_failure",
+                "stale",
+            }
+        )
+        pending = sum(
+            1 for value in statuses if value in {"queued", "in_progress", "pending"}
+        )
         skipped = sum(1 for value in conclusions if value in {"skipped", "neutral"})
-        combined = (status_payload or {}).get("state") if isinstance(status_payload, dict) else None
+        combined = (
+            (status_payload or {}).get("state")
+            if isinstance(status_payload, dict)
+            else None
+        )
         if failed or combined in {"failure", "error"}:
             check_state = "failure"
         elif pending or combined == "pending":
             check_state = "pending"
-        elif check_runs and all(value in {"success", "neutral"} for value in conclusions) and combined in {None, "success"}:
-            check_state = "success"
-        elif not check_runs and context_states and all(value == "success" for value in context_states):
+        elif (
+            check_runs
+            and all(value in {"success", "neutral"} for value in conclusions)
+            and combined in {None, "success"}
+        ) or (
+            not check_runs
+            and context_states
+            and all(value == "success" for value in context_states)
+        ):
             check_state = "success"
         elif skipped:
             check_state = "incomplete"
         else:
             check_state = "unknown"
         checks["checkState"] = check_state
-        checks["checkSummary"] = {"total": len(check_runs), "failed": failed, "pending": pending,
-                                  "skipped_or_neutral": skipped, "status_contexts": len(context_states),
-                                  "combined_status": combined}
+        checks["checkSummary"] = {
+            "total": len(check_runs),
+            "failed": failed,
+            "pending": pending,
+            "skipped_or_neutral": skipped,
+            "status_contexts": len(context_states),
+            "combined_status": combined,
+        }
     except RuntimeError as exc:
         checks["checkSummary"] = {"error": str(exc)[:240]}
     try:
@@ -346,7 +471,9 @@ def pr_evidence(pr: dict) -> dict:
             login = (row.get("user") or {}).get("login")
             if not login or not row.get("submitted_at"):
                 continue
-            if login not in latest or row["submitted_at"] > latest[login].get("submitted_at", ""):
+            if login not in latest or row["submitted_at"] > latest[login].get(
+                "submitted_at", ""
+            ):
                 latest[login] = row
         states = [row.get("state") for row in latest.values()]
         approvals = states.count("APPROVED")
@@ -354,20 +481,27 @@ def pr_evidence(pr: dict) -> dict:
         checks["reviewCount"] = len(latest)
         checks["approvedReviews"] = approvals
         checks["changesRequestedReviews"] = changes
-        checks["reviewState"] = "changes_requested" if changes else ("approved" if approvals else "unreviewed")
+        checks["reviewState"] = (
+            "changes_requested"
+            if changes
+            else ("approved" if approvals else "unreviewed")
+        )
     except RuntimeError as exc:
         checks["reviewState"] = "unavailable"
         checks["reviewError"] = str(exc)[:240]
     return checks
 
 
-
 def pr_base_comparison(pr: dict, use_git: bool) -> dict:
     """Compare a PR head with its own base branch, never assume main."""
     head = (pr.get("head") or {}).get("ref")
     base = (pr.get("base") or {}).get("ref")
-    result = {"baseComparisonStatus": "unavailable", "baseAhead": None, "baseBehind": None,
-              "baseMissingRequired": None}
+    result = {
+        "baseComparisonStatus": "unavailable",
+        "baseAhead": None,
+        "baseBehind": None,
+        "baseMissingRequired": None,
+    }
     if not head or not base:
         result["baseComparisonError"] = "PR head/base refs missing"
         return result
@@ -376,16 +510,30 @@ def pr_base_comparison(pr: dict, use_git: bool) -> dict:
             ahead, behind = local_ahead_behind(head, base)
             missing = local_missing(head, base)
         else:
-            comparison = gh(f"/repos/{OWNER}/{REPO}/compare/{urllib.parse.quote(base, safe='')}...{urllib.parse.quote(head, safe='')}")
+            comparison = gh(
+                f"/repos/{OWNER}/{REPO}/compare/{urllib.parse.quote(base, safe='')}...{urllib.parse.quote(head, safe='')}"
+            )
             files = comparison.get("files") or []
             if len(files) >= 300:
-                raise RuntimeError("GitHub compare file list may be truncated at 300 entries")
+                raise RuntimeError(
+                    "GitHub compare file list may be truncated at 300 entries"
+                )
             ahead = int(comparison.get("ahead_by") or 0)
             behind = int(comparison.get("behind_by") or 0)
-            missing_set = {row.get("filename") for row in files if row.get("status") in {"removed", "renamed"}}
+            missing_set = {
+                row.get("filename")
+                for row in files
+                if row.get("status") in {"removed", "renamed"}
+            }
             missing = [path for path in REQUIRED if path in missing_set]
-        result.update({"baseComparisonStatus": "verified", "baseAhead": ahead,
-                       "baseBehind": behind, "baseMissingRequired": missing})
+        result.update(
+            {
+                "baseComparisonStatus": "verified",
+                "baseAhead": ahead,
+                "baseBehind": behind,
+                "baseMissingRequired": missing,
+            }
+        )
     except RuntimeError as exc:
         result["baseComparisonError"] = str(exc)[:240]
     return result
@@ -394,24 +542,32 @@ def pr_base_comparison(pr: dict, use_git: bool) -> dict:
 def public_report(report: dict) -> dict:
     """Normalize legacy platform labels without changing health evidence or source SHAs."""
     projected = copy.deepcopy(report)
-    forbidden = re.compile(r"(?:r[e]plit|\bi[b]m\b|w[a]tson)", re.I)
+    forbidden = re.compile(r"(?:r[e]plit|\bi[b]m\b|w[a]tson)", re.IGNORECASE)
     changes = 0
     for branch in projected.get("branches", []):
         original = branch.get("name", "")
         if forbidden.search(original):
             branch["name"] = forbidden.sub("legacy-platform", original)
             branch["nameIsDisplayLabel"] = True
-            branch["sourceBranchNameSha256"] = hashlib.sha256(original.encode()).hexdigest()
+            branch["sourceBranchNameSha256"] = hashlib.sha256(
+                original.encode()
+            ).hexdigest()
             if branch.get("sha"):
-                branch["sourceCommitUrl"] = f"https://github.com/{OWNER}/{REPO}/commit/{branch['sha']}"
+                branch["sourceCommitUrl"] = (
+                    f"https://github.com/{OWNER}/{REPO}/commit/{branch['sha']}"
+                )
             changes += 1
         if isinstance(branch.get("prTitle"), str):
             branch["prTitle"] = forbidden.sub("legacy platform", branch["prTitle"])
     for conflict in projected.get("conflictActions", []):
         if isinstance(conflict.get("title"), str):
             conflict["title"] = forbidden.sub("legacy platform", conflict["title"])
-    projected["publicLabelPolicy"] = "Legacy platform names use neutral display labels. Commit SHAs, PR references, counts, scores and statuses are preserved. Display labels must not be used as Git refs."
-    projected["normalizedBranchLabels"] = sum(bool(b.get("nameIsDisplayLabel")) for b in projected.get("branches", []))
+    projected["publicLabelPolicy"] = (
+        "Legacy platform names use neutral display labels. Commit SHAs, PR references, counts, scores and statuses are preserved. Display labels must not be used as Git refs."
+    )
+    projected["normalizedBranchLabels"] = sum(
+        bool(b.get("nameIsDisplayLabel")) for b in projected.get("branches", [])
+    )
     return projected
 
 
@@ -479,7 +635,9 @@ def main() -> int:
             "updated": br.get("updated") or (pr or {}).get("updated_at"),
             "ahead": ahead,
             "behind": behind,
-            "comparisonStatus": "verified" if comparison_error is None else "unavailable",
+            "comparisonStatus": (
+                "verified" if comparison_error is None else "unavailable"
+            ),
             "comparisonError": comparison_error,
             "missingRequired": missing,
             "prNumber": (pr or {}).get("number"),
@@ -490,9 +648,15 @@ def main() -> int:
             "checkState": ((pr or {}).get("_evidence") or {}).get("checkState"),
             "checkSummary": ((pr or {}).get("_evidence") or {}).get("checkSummary"),
             "reviewState": ((pr or {}).get("_evidence") or {}).get("reviewState"),
-            "approvedReviews": ((pr or {}).get("_evidence") or {}).get("approvedReviews", 0),
-            "changesRequestedReviews": ((pr or {}).get("_evidence") or {}).get("changesRequestedReviews", 0),
-            "prBaseComparisonStatus": ((pr or {}).get("_evidence") or {}).get("baseComparisonStatus"),
+            "approvedReviews": ((pr or {}).get("_evidence") or {}).get(
+                "approvedReviews", 0
+            ),
+            "changesRequestedReviews": ((pr or {}).get("_evidence") or {}).get(
+                "changesRequestedReviews", 0
+            ),
+            "prBaseComparisonStatus": ((pr or {}).get("_evidence") or {}).get(
+                "baseComparisonStatus"
+            ),
             "prBaseAhead": ((pr or {}).get("_evidence") or {}).get("baseAhead"),
             "prBaseBehind": ((pr or {}).get("_evidence") or {}).get("baseBehind"),
             "moneySensitive": bool(MONEY_RE.search((pr or {}).get("title") or "")),
@@ -501,7 +665,12 @@ def main() -> int:
             "status": status,
         }
         records.append(rec)
-        if pr and (pr.get("mergeable_state") == "dirty" or (pr.get("_evidence") or {}).get("checkState") != "success" or (pr.get("_evidence") or {}).get("reviewState") != "approved" or pr.get("draft")):
+        if pr and (
+            pr.get("mergeable_state") == "dirty"
+            or (pr.get("_evidence") or {}).get("checkState") != "success"
+            or (pr.get("_evidence") or {}).get("reviewState") != "approved"
+            or pr.get("draft")
+        ):
             money = rec["moneySensitive"]
             conflicts.append(
                 {
@@ -510,15 +679,17 @@ def main() -> int:
                     "url": pr["html_url"],
                     "state": pr.get("mergeable_state"),
                     "action": "skipped_money" if money else "needs_human",
-                    "detail": "Money path. No auto-edit."
-                    if money
-                    else "Conflicts. Conflict team may update-from-main or open a resolution PR.",
+                    "detail": (
+                        "Money path. No auto-edit."
+                        if money
+                        else "Conflicts. Conflict team may update-from-main or open a resolution PR."
+                    ),
                 }
             )
 
     records.sort(key=lambda r: (r["score"], r["name"]))
     report = {
-        "scannedAt": datetime.now(timezone.utc).isoformat(),
+        "scannedAt": datetime.now(UTC).isoformat(),
         "owner": OWNER,
         "repo": REPO,
         "defaultBranch": DEFAULT,
@@ -531,19 +702,29 @@ def main() -> int:
         "branches": records,
         "pullRequests": [
             {
-                "number": pr.get("number"), "title": pr.get("title"), "url": pr.get("html_url"),
-                "draft": pr.get("draft"), "baseRef": (pr.get("base") or {}).get("ref"),
-                "headRef": (pr.get("head") or {}).get("ref"), "headSha": (pr.get("head") or {}).get("sha"),
-                "mergeable": pr.get("mergeable"), "mergeableState": pr.get("mergeable_state"),
+                "number": pr.get("number"),
+                "title": pr.get("title"),
+                "url": pr.get("html_url"),
+                "draft": pr.get("draft"),
+                "baseRef": (pr.get("base") or {}).get("ref"),
+                "headRef": (pr.get("head") or {}).get("ref"),
+                "headSha": (pr.get("head") or {}).get("sha"),
+                "mergeable": pr.get("mergeable"),
+                "mergeableState": pr.get("mergeable_state"),
                 **(pr.get("_evidence") or {}),
-                "mergeReady": (not pr.get("draft") and pr.get("mergeable_state") == "clean"
-                               and (pr.get("_evidence") or {}).get("baseComparisonStatus") == "verified"
-                               and (pr.get("_evidence") or {}).get("baseBehind") == 0
-                               and not (pr.get("_evidence") or {}).get("baseMissingRequired")
-                               and bool((pr.get("_evidence") or {}).get("baseAhead"))
-                               and (pr.get("_evidence") or {}).get("checkState") == "success"
-                               and (pr.get("_evidence") or {}).get("reviewState") == "approved"),
-            } for pr in prs
+                "mergeReady": (
+                    not pr.get("draft")
+                    and pr.get("mergeable_state") == "clean"
+                    and (pr.get("_evidence") or {}).get("baseComparisonStatus")
+                    == "verified"
+                    and (pr.get("_evidence") or {}).get("baseBehind") == 0
+                    and not (pr.get("_evidence") or {}).get("baseMissingRequired")
+                    and bool((pr.get("_evidence") or {}).get("baseAhead"))
+                    and (pr.get("_evidence") or {}).get("checkState") == "success"
+                    and (pr.get("_evidence") or {}).get("reviewState") == "approved"
+                ),
+            }
+            for pr in prs
         ],
         "conflictActions": conflicts,
         "note": "Inventory is not mastery. Auto-merge to main is off. Review team votes; conflict team never force-merges main.",
