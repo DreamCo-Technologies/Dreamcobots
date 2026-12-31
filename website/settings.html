@@ -37,11 +37,12 @@
       <div id="general" class="card card-lg">
         <h3 style="margin-bottom:20px">👤 Profile</h3>
         <div class="grid-2" style="gap:16px;margin-bottom:16px">
-          <div><label style="font-size:.8rem;color:var(--text3);display:block;margin-bottom:6px">Display Name</label><input type="text" value="DreamCo Owner" style="width:100%;padding:10px 14px;background:var(--card2);border:1px solid var(--border);border-radius:8px;color:var(--text)" /></div>
-          <div><label style="font-size:.8rem;color:var(--text3);display:block;margin-bottom:6px">Email (optional)</label><input type="email" placeholder="you@example.com" style="width:100%;padding:10px 14px;background:var(--card2);border:1px solid var(--border);border-radius:8px;color:var(--text)" /></div>
+          <div><label style="font-size:.8rem;color:var(--text3);display:block;margin-bottom:6px">Display Name</label><input id="settings-display-name" type="text" value="DreamCo Owner" style="width:100%;padding:10px 14px;background:var(--card2);border:1px solid var(--border);border-radius:8px;color:var(--text)" /></div>
+          <div><label style="font-size:.8rem;color:var(--text3);display:block;margin-bottom:6px">Email (optional)</label><input id="settings-email" type="email" placeholder="you@example.com" style="width:100%;padding:10px 14px;background:var(--card2);border:1px solid var(--border);border-radius:8px;color:var(--text)" /></div>
         </div>
-        <div style="margin-bottom:20px"><label style="font-size:.8rem;color:var(--text3);display:block;margin-bottom:6px">Timezone</label><select style="width:100%;max-width:300px;padding:10px 14px;background:var(--card2);border:1px solid var(--border);border-radius:8px;color:var(--text)"><option>UTC</option><option>America/New_York</option><option>America/Los_Angeles</option><option>Europe/London</option><option>Asia/Tokyo</option></select></div>
-        <button class="btn btn-primary btn-sm">Save Profile</button>
+        <div style="margin-bottom:20px"><label style="font-size:.8rem;color:var(--text3);display:block;margin-bottom:6px">Timezone</label><select id="settings-timezone" style="width:100%;max-width:300px;padding:10px 14px;background:var(--card2);border:1px solid var(--border);border-radius:8px;color:var(--text)"><option>UTC</option><option>America/New_York</option><option>America/Los_Angeles</option><option>Europe/London</option><option>Asia/Tokyo</option></select></div>
+        <button class="btn btn-primary btn-sm" type="button" onclick="saveProfile()">Save Profile</button>
+        <p id="settings-profile-status" class="studio-form-status" aria-live="polite"></p>
         <div style="margin-top:28px;padding-top:24px;border-top:1px solid var(--border)">
           <h3 style="margin-bottom:16px">⚙️ System Info</h3>
           <div class="grid-3" style="gap:16px">
@@ -89,21 +90,23 @@
       <!-- International -->
       <div id="international" class="card card-lg" style="display:none">
         <h3 style="margin-bottom:16px">💱 Currency</h3>
+        <p id="settings-currency-status" class="studio-form-status" aria-live="polite">Currency preference is stored in this browser only.</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px">
-          <button class="btn btn-primary btn-sm">$ USD</button>
-          <button class="btn btn-outline btn-sm">€ EUR</button><button class="btn btn-outline btn-sm">£ GBP</button><button class="btn btn-outline btn-sm">¥ JPY</button>
-          <button class="btn btn-outline btn-sm">₿ BTC</button><button class="btn btn-outline btn-sm">Ξ ETH</button><button class="btn btn-outline btn-sm">₮ USDT</button><button class="btn btn-outline btn-sm">◎ SOL</button>
-          <button class="btn btn-outline btn-sm">BNB</button><button class="btn btn-outline btn-sm">CA$</button><button class="btn btn-outline btn-sm">A$</button><button class="btn btn-outline btn-sm">₹ INR</button>
-          <button class="btn btn-outline btn-sm">¥ CNY</button><button class="btn btn-outline btn-sm">MX$</button><button class="btn btn-outline btn-sm">R$ BRL</button>
+          <button class="btn btn-outline btn-sm" type="button" data-currency="USD" onclick="selectCurrency('USD', this)">$ USD</button>
+          <button class="btn btn-outline btn-sm" type="button" data-currency="EUR" onclick="selectCurrency('EUR', this)">€ EUR</button><button class="btn btn-outline btn-sm" type="button" data-currency="GBP" onclick="selectCurrency('GBP', this)">£ GBP</button><button class="btn btn-outline btn-sm" type="button" data-currency="JPY" onclick="selectCurrency('JPY', this)">¥ JPY</button>
+          <button class="btn btn-outline btn-sm" type="button" data-currency="BTC" onclick="selectCurrency('BTC', this)">₿ BTC</button><button class="btn btn-outline btn-sm" type="button" data-currency="ETH" onclick="selectCurrency('ETH', this)">Ξ ETH</button><button class="btn btn-outline btn-sm" type="button" data-currency="USDT" onclick="selectCurrency('USDT', this)">₮ USDT</button><button class="btn btn-outline btn-sm" type="button" data-currency="SOL" onclick="selectCurrency('SOL', this)">◎ SOL</button>
+          <button class="btn btn-outline btn-sm" type="button" data-currency="BNB" onclick="selectCurrency('BNB', this)">BNB</button><button class="btn btn-outline btn-sm" type="button" data-currency="CAD" onclick="selectCurrency('CAD', this)">CA$</button><button class="btn btn-outline btn-sm" type="button" data-currency="AUD" onclick="selectCurrency('AUD', this)">A$</button><button class="btn btn-outline btn-sm" type="button" data-currency="INR" onclick="selectCurrency('INR', this)">₹ INR</button>
+          <button class="btn btn-outline btn-sm" type="button" data-currency="CNY" onclick="selectCurrency('CNY', this)">¥ CNY</button><button class="btn btn-outline btn-sm" type="button" data-currency="MXN" onclick="selectCurrency('MXN', this)">MX$</button><button class="btn btn-outline btn-sm" type="button" data-currency="BRL" onclick="selectCurrency('BRL', this)">R$ BRL</button>
         </div>
         <h3 style="margin-bottom:16px">🌐 Language</h3>
+        <p id="settings-language-status" class="studio-form-status" aria-live="polite">Language preference is stored in this browser. Page text is not translated on this static preview.</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn btn-primary btn-sm">English</button>
-          <button class="btn btn-outline btn-sm">Español</button><button class="btn btn-outline btn-sm">Français</button><button class="btn btn-outline btn-sm">Deutsch</button>
-          <button class="btn btn-outline btn-sm">Português</button><button class="btn btn-outline btn-sm">日本語</button><button class="btn btn-outline btn-sm">中文</button>
-          <button class="btn btn-outline btn-sm">한국어</button><button class="btn btn-outline btn-sm">العربية</button><button class="btn btn-outline btn-sm">हिन्दी</button>
-          <button class="btn btn-outline btn-sm">Italiano</button><button class="btn btn-outline btn-sm">Русский</button><button class="btn btn-outline btn-sm">Nederlands</button>
-          <button class="btn btn-outline btn-sm">Türkçe</button><button class="btn btn-outline btn-sm">Svenska</button>
+          <button class="btn btn-outline btn-sm" type="button" data-language="en" onclick="selectLanguage('en', this)">English</button>
+          <button class="btn btn-outline btn-sm" type="button" data-language="es" onclick="selectLanguage('es', this)">Español</button><button class="btn btn-outline btn-sm" type="button" data-language="fr" onclick="selectLanguage('fr', this)">Français</button><button class="btn btn-outline btn-sm" type="button" data-language="de" onclick="selectLanguage('de', this)">Deutsch</button>
+          <button class="btn btn-outline btn-sm" type="button" data-language="pt" onclick="selectLanguage('pt', this)">Português</button><button class="btn btn-outline btn-sm" type="button" data-language="ja" onclick="selectLanguage('ja', this)">日本語</button><button class="btn btn-outline btn-sm" type="button" data-language="zh" onclick="selectLanguage('zh', this)">中文</button>
+          <button class="btn btn-outline btn-sm" type="button" data-language="ko" onclick="selectLanguage('ko', this)">한국어</button><button class="btn btn-outline btn-sm" type="button" data-language="ar" onclick="selectLanguage('ar', this)">العربية</button><button class="btn btn-outline btn-sm" type="button" data-language="hi" onclick="selectLanguage('hi', this)">हिन्दी</button>
+          <button class="btn btn-outline btn-sm" type="button" data-language="it" onclick="selectLanguage('it', this)">Italiano</button><button class="btn btn-outline btn-sm" type="button" data-language="ru" onclick="selectLanguage('ru', this)">Русский</button><button class="btn btn-outline btn-sm" type="button" data-language="nl" onclick="selectLanguage('nl', this)">Nederlands</button>
+          <button class="btn btn-outline btn-sm" type="button" data-language="tr" onclick="selectLanguage('tr', this)">Türkçe</button><button class="btn btn-outline btn-sm" type="button" data-language="sv" onclick="selectLanguage('sv', this)">Svenska</button>
         </div>
       </div>
 
@@ -158,6 +161,55 @@
   </div>
 </div>
 <script>
+
+function markChoice(selector, active) {
+  document.querySelectorAll(selector).forEach(btn => {
+    btn.classList.remove('btn-primary');
+    btn.classList.add('btn-outline');
+  });
+  if (active) {
+    active.classList.remove('btn-outline');
+    active.classList.add('btn-primary');
+  }
+}
+function saveProfile() {
+  const profile = {
+    displayName: document.getElementById('settings-display-name').value,
+    email: document.getElementById('settings-email').value,
+    timezone: document.getElementById('settings-timezone').value,
+  };
+  localStorage.setItem('dreamco-settings-profile', JSON.stringify(profile));
+  document.getElementById('settings-profile-status').textContent = 'Profile saved in this browser only. Nothing was sent to a server.';
+}
+function selectCurrency(code, btn) {
+  localStorage.setItem('dreamco-settings-currency', code);
+  markChoice('[data-currency]', btn);
+  document.getElementById('settings-currency-status').textContent = 'Currency preference saved in this browser: ' + code + '. Prices on other pages are not converted.';
+}
+function selectLanguage(code, btn) {
+  localStorage.setItem('dreamco-settings-language', code);
+  markChoice('[data-language]', btn);
+  document.documentElement.lang = code;
+  document.getElementById('settings-language-status').textContent = 'Language preference saved in this browser: ' + code + '. Page text is not translated on this static preview.';
+}
+function restoreLocalSettings() {
+  try {
+    const profile = JSON.parse(localStorage.getItem('dreamco-settings-profile') || 'null');
+    if (profile) {
+      if (profile.displayName) document.getElementById('settings-display-name').value = profile.displayName;
+      if (profile.email) document.getElementById('settings-email').value = profile.email;
+      if (profile.timezone) document.getElementById('settings-timezone').value = profile.timezone;
+    }
+    const currency = localStorage.getItem('dreamco-settings-currency');
+    if (currency) markChoice('[data-currency]', document.querySelector('[data-currency="' + currency + '"]'));
+    const language = localStorage.getItem('dreamco-settings-language');
+    if (language) {
+      markChoice('[data-language]', document.querySelector('[data-language="' + language + '"]'));
+      document.documentElement.lang = language;
+    }
+  } catch (error) {}
+}
+restoreLocalSettings();
 function switchTab(id, btn) {
   ['general','autonomy','appearance','integrations','international','notifications','privacy','data'].forEach(t => document.getElementById(t).style.display = 'none');
   document.querySelectorAll('.settings-tab').forEach(b => b.classList.remove('active'));

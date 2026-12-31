@@ -1,17 +1,17 @@
 {
   "schema": "dreamco.buddy.markdown_implementation_gap_audit.v1",
-  "generated_at": "2026-12-31T02:15:44Z",
+  "generated_at": "2026-12-31T02:19:17Z",
   "inventory_mode": "all_tracked_markdown_files",
   "document_count": 2173,
   "actionable_claim_lines": 17753,
   "documents_with_count_claims": 238,
   "numeric_inventory_claim_count": 686,
   "gap_status_counts": {
-    "broken_path_references": 127,
-    "implementation_and_test_paths_referenced_not_verified": 28,
-    "implementation_reference_missing": 1773,
-    "reference_only": 99,
-    "test_reference_missing": 146
+    "broken_path_references": 107,
+    "implementation_and_test_paths_referenced_not_verified": 29,
+    "implementation_reference_missing": 1779,
+    "reference_only": 104,
+    "test_reference_missing": 154
   },
   "structured_capability_compilation": {
     "schema": "dreamco.markdown_capability_compilation.v1",
@@ -27,13 +27,13 @@
     "mastery_claimed": false,
     "release_authorized": false
   },
-  "documents_with_missing_paths": 127,
+  "documents_with_missing_paths": 107,
   "documents_with_path_templates": 28,
   "path_template_reference_count": 48,
   "documents_with_external_paths": 6,
   "external_path_reference_count": 110,
-  "documents_without_implementation_references": 1963,
-  "documents_without_test_references": 168,
+  "documents_without_implementation_references": 1957,
+  "documents_without_test_references": 174,
   "documents": [
     {
       "path": ".agents/memory/MEMORY.md",
@@ -26104,12 +26104,11 @@
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
       "referenced_paths": [
-        "data/dreamco_training/catalog.json"
+        "data/dreamco_training/catalog.json",
+        "data/dreamco_training/courses/universal_task_mastery_v1.json",
+        "data/dreamco_training/lessons/universal_task_mastery_lessons_v1.json"
       ],
-      "missing_paths": [
-        "../courses/universal_task_mastery_v1.json",
-        "../lessons/universal_task_mastery_lessons_v1.json"
-      ],
+      "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
       "implementation_paths": [],
@@ -26117,8 +26116,8 @@
       "workflow_paths": [],
       "configuration_paths": [],
       "documentation_paths": [],
-      "gap_status": "broken_path_references",
-      "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
       "execution_verified": false
     },
     {
@@ -31114,11 +31113,7 @@
         "tools/generate_resource_connection_catalog.py",
         "website/data/buddy-resource-connection-catalog.json"
       ],
-      "missing_paths": [
-        "../config/buddy-open-model-coding-lab.json",
-        "../config/buddy/resource-registry.json",
-        "../config/model-hub-scan-targets.json"
-      ],
+      "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
       "implementation_paths": [
@@ -31135,8 +31130,8 @@
         "config/model-hub-scan-targets.json"
       ],
       "documentation_paths": [],
-      "gap_status": "broken_path_references",
-      "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
       "execution_verified": false
     },
     {
@@ -31469,22 +31464,22 @@
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
       "referenced_paths": [
+        "config/buddy-25m-cpu-llm-course.json",
         "config/buddy-tokenizer-training-curriculum.json"
       ],
-      "missing_paths": [
-        "../config/buddy-25m-cpu-llm-course.json"
-      ],
+      "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
       "implementation_paths": [],
       "test_paths": [],
       "workflow_paths": [],
       "configuration_paths": [
+        "config/buddy-25m-cpu-llm-course.json",
         "config/buddy-tokenizer-training-curriculum.json"
       ],
       "documentation_paths": [],
-      "gap_status": "broken_path_references",
-      "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
       "execution_verified": false
     },
     {
@@ -32669,19 +32664,21 @@
       "actionable_claim_lines": 3,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
-      "referenced_paths": [],
-      "missing_paths": [
-        "../website/documentation-library.html"
+      "referenced_paths": [
+        "website/documentation-library.html"
       ],
+      "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
-      "implementation_paths": [],
+      "implementation_paths": [
+        "website/documentation-library.html"
+      ],
       "test_paths": [],
       "workflow_paths": [],
       "configuration_paths": [],
       "documentation_paths": [],
-      "gap_status": "broken_path_references",
-      "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
       "execution_verified": false
     },
     {
@@ -34328,9 +34325,7 @@
       "referenced_paths": [
         "config/dreamco-investigation-profiles.json"
       ],
-      "missing_paths": [
-        "../config/dreamco-investigation-profiles.json"
-      ],
+      "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
       "implementation_paths": [],
@@ -34340,8 +34335,8 @@
         "config/dreamco-investigation-profiles.json"
       ],
       "documentation_paths": [],
-      "gap_status": "broken_path_references",
-      "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
       "execution_verified": false
     },
     {
@@ -35784,19 +35779,21 @@
         }
       ],
       "count_claim_review_required": true,
-      "referenced_paths": [],
-      "missing_paths": [
-        "../tools/generate_dreamco_search_index.ts"
+      "referenced_paths": [
+        "tools/generate_dreamco_search_index.ts"
       ],
+      "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
-      "implementation_paths": [],
+      "implementation_paths": [
+        "tools/generate_dreamco_search_index.ts"
+      ],
       "test_paths": [],
       "workflow_paths": [],
       "configuration_paths": [],
       "documentation_paths": [],
-      "gap_status": "broken_path_references",
-      "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
       "execution_verified": false
     },
     {
@@ -36008,9 +36005,7 @@
       "referenced_paths": [
         "config/markdown-requirements-audit.json"
       ],
-      "missing_paths": [
-        "../config/markdown-requirements-audit.json"
-      ],
+      "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
       "implementation_paths": [],
@@ -36020,8 +36015,8 @@
         "config/markdown-requirements-audit.json"
       ],
       "documentation_paths": [],
-      "gap_status": "broken_path_references",
-      "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
       "execution_verified": false
     },
     {
@@ -37006,20 +37001,24 @@
         }
       ],
       "count_claim_review_required": true,
-      "referenced_paths": [],
-      "missing_paths": [
-        "../config/generated/markdown-implementation-gap-audit.json",
-        "../website/dreamco-institute.html"
+      "referenced_paths": [
+        "config/generated/markdown-implementation-gap-audit.json",
+        "website/dreamco-institute.html"
       ],
+      "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
-      "implementation_paths": [],
+      "implementation_paths": [
+        "website/dreamco-institute.html"
+      ],
       "test_paths": [],
       "workflow_paths": [],
-      "configuration_paths": [],
+      "configuration_paths": [
+        "config/generated/markdown-implementation-gap-audit.json"
+      ],
       "documentation_paths": [],
-      "gap_status": "broken_path_references",
-      "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
       "execution_verified": false
     },
     {
@@ -38332,10 +38331,7 @@
         "tools/generate_bot_manifests.py",
         "website/data/fleet-runtime-status.json"
       ],
-      "missing_paths": [
-        "../config/bots/bot-manifests.generated.json",
-        "../config/bots/bot-runtime-contract.schema.json"
-      ],
+      "missing_paths": [],
       "path_templates": [
         "App_bots/<Division>.json",
         "evidence/fleet-runtime/<slug>.json"
@@ -38359,8 +38355,8 @@
         "config/bots/smoke-fixtures.json"
       ],
       "documentation_paths": [],
-      "gap_status": "broken_path_references",
-      "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "gap_status": "implementation_and_test_paths_referenced_not_verified",
+      "next_action": "Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.",
       "execution_verified": false
     },
     {
@@ -41650,24 +41646,32 @@
       "actionable_claim_lines": 10,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
-      "referenced_paths": [],
-      "missing_paths": [
-        "../../.github/workflows/buddy-repository-recovery.yml",
-        "../../.github/workflows/claude.yml",
-        "../../config/coding-agent-coordination.json",
-        "../../config/engineering-gap-closure-team.json",
-        "../../scripts/coding_agent_coordination.py",
-        "../../tests/test_coding_agent_coordination.py"
+      "referenced_paths": [
+        ".github/workflows/buddy-repository-recovery.yml",
+        ".github/workflows/claude.yml",
+        "config/coding-agent-coordination.json",
+        "config/engineering-gap-closure-team.json",
+        "scripts/coding_agent_coordination.py",
+        "tests/test_coding_agent_coordination.py"
       ],
+      "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
       "implementation_paths": [],
-      "test_paths": [],
-      "workflow_paths": [],
-      "configuration_paths": [],
+      "test_paths": [
+        "tests/test_coding_agent_coordination.py"
+      ],
+      "workflow_paths": [
+        ".github/workflows/buddy-repository-recovery.yml",
+        ".github/workflows/claude.yml"
+      ],
+      "configuration_paths": [
+        "config/coding-agent-coordination.json",
+        "config/engineering-gap-closure-team.json"
+      ],
       "documentation_paths": [],
-      "gap_status": "broken_path_references",
-      "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
       "execution_verified": false
     },
     {
@@ -43080,50 +43084,83 @@
         }
       ],
       "count_claim_review_required": true,
-      "referenced_paths": [],
-      "missing_paths": [
-        "../../buddy/easy_github/buddy_easy_github.py",
-        "../../website/actions.html",
-        "../../website/autonomy.html",
-        "../../website/bootcamp-wrappers.html",
-        "../../website/bots.html",
-        "../../website/buddy.html",
-        "../../website/build.html",
-        "../../website/capability-workbench.html",
-        "../../website/category-systems.html",
-        "../../website/chat-sync.html",
-        "../../website/connections.html",
-        "../../website/devices.html",
-        "../../website/divisions.html",
-        "../../website/documentation-library.html",
-        "../../website/goals.html",
-        "../../website/hf-bootcamp.html",
-        "../../website/hub.html",
-        "../../website/learn-hf.html",
-        "../../website/learn.html",
-        "../../website/markdown-gap-audit.html",
-        "../../website/marketplace.html",
-        "../../website/models.html",
-        "../../website/open-model-lab.html",
-        "../../website/os.html",
-        "../../website/own-bootcamp.html",
-        "../../website/pretrained-model-store.html",
-        "../../website/professional-bootcamp.html",
-        "../../website/recover.html",
-        "../../website/sources.html",
-        "../../website/technology-radar.html",
-        "../../website/test-center.html",
-        "../../website/work.html"
+      "referenced_paths": [
+        "buddy/easy_github/buddy_easy_github.py",
+        "website/actions.html",
+        "website/autonomy.html",
+        "website/bootcamp-wrappers.html",
+        "website/bots.html",
+        "website/buddy.html",
+        "website/build.html",
+        "website/capability-workbench.html",
+        "website/category-systems.html",
+        "website/chat-sync.html",
+        "website/connections.html",
+        "website/devices.html",
+        "website/divisions.html",
+        "website/documentation-library.html",
+        "website/goals.html",
+        "website/hf-bootcamp.html",
+        "website/hub.html",
+        "website/learn-hf.html",
+        "website/learn.html",
+        "website/markdown-gap-audit.html",
+        "website/marketplace.html",
+        "website/models.html",
+        "website/open-model-lab.html",
+        "website/os.html",
+        "website/own-bootcamp.html",
+        "website/pretrained-model-store.html",
+        "website/professional-bootcamp.html",
+        "website/recover.html",
+        "website/sources.html",
+        "website/technology-radar.html",
+        "website/test-center.html",
+        "website/work.html"
       ],
+      "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
-      "implementation_paths": [],
+      "implementation_paths": [
+        "buddy/easy_github/buddy_easy_github.py",
+        "website/actions.html",
+        "website/autonomy.html",
+        "website/bootcamp-wrappers.html",
+        "website/bots.html",
+        "website/buddy.html",
+        "website/build.html",
+        "website/capability-workbench.html",
+        "website/category-systems.html",
+        "website/chat-sync.html",
+        "website/connections.html",
+        "website/devices.html",
+        "website/divisions.html",
+        "website/documentation-library.html",
+        "website/goals.html",
+        "website/hf-bootcamp.html",
+        "website/hub.html",
+        "website/learn-hf.html",
+        "website/learn.html",
+        "website/markdown-gap-audit.html",
+        "website/marketplace.html",
+        "website/models.html",
+        "website/open-model-lab.html",
+        "website/os.html",
+        "website/own-bootcamp.html",
+        "website/pretrained-model-store.html",
+        "website/professional-bootcamp.html",
+        "website/recover.html",
+        "website/sources.html",
+        "website/technology-radar.html",
+        "website/test-center.html",
+        "website/work.html"
+      ],
       "test_paths": [],
       "workflow_paths": [],
       "configuration_paths": [],
       "documentation_paths": [],
-      "gap_status": "broken_path_references",
-      "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
       "execution_verified": false
     },
     {
@@ -43133,29 +43170,37 @@
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
-      "referenced_paths": [],
-      "missing_paths": [
-        "../../config/generated/markdown_documentation_search.json",
-        "../../tools/generate_dreamco_search_index.ts",
-        "../../website/documentation-library.html",
-        "../../website/search.html",
-        "../KNOWLEDGE_CATALOG.json"
+      "referenced_paths": [
+        "config/generated/markdown_documentation_search.json",
+        "docs/KNOWLEDGE_CATALOG.json",
+        "tools/generate_dreamco_search_index.ts",
+        "website/documentation-library.html",
+        "website/search.html"
       ],
+      "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
-      "implementation_paths": [],
+      "implementation_paths": [
+        "tools/generate_dreamco_search_index.ts",
+        "website/documentation-library.html",
+        "website/search.html"
+      ],
       "test_paths": [],
       "workflow_paths": [],
-      "configuration_paths": [],
-      "documentation_paths": [],
-      "gap_status": "broken_path_references",
-      "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "configuration_paths": [
+        "config/generated/markdown_documentation_search.json"
+      ],
+      "documentation_paths": [
+        "docs/KNOWLEDGE_CATALOG.json"
+      ],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
       "execution_verified": false
     },
     {
       "path": "docs/knowledge-base/QUALITY_REPORT.md",
       "title": "Markdown Knowledge-Base Quality Report",
-      "sha256": "f69613e3387da4d49b975bd93e0e4f96fc74421846ccf6ca4cc77ba51d5cc4af",
+      "sha256": "485f7d057906154d0197cba38fd72315e22af66e37fe1ec63204ef5a660d853c",
       "actionable_claim_lines": 2,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -43175,7 +43220,7 @@
     {
       "path": "docs/knowledge-base/README.md",
       "title": "DreamCo Markdown Knowledge Base",
-      "sha256": "9f50f162421637387b45ab6cb7a64fd0a56956a390c978db49534cea83f17efc",
+      "sha256": "29a7f02d4804219b06625ab4c07f0fc3f4b7494ad89c94292575f1340292dd0a",
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -44784,20 +44829,23 @@
       "actionable_claim_lines": 2,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
-      "referenced_paths": [],
-      "missing_paths": [
-        "../../website/documentation-library.html",
-        "../../website/markdown-gap-audit.html"
+      "referenced_paths": [
+        "website/documentation-library.html",
+        "website/markdown-gap-audit.html"
       ],
+      "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
-      "implementation_paths": [],
+      "implementation_paths": [
+        "website/documentation-library.html",
+        "website/markdown-gap-audit.html"
+      ],
       "test_paths": [],
       "workflow_paths": [],
       "configuration_paths": [],
       "documentation_paths": [],
-      "gap_status": "broken_path_references",
-      "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
       "execution_verified": false
     },
     {
@@ -48400,9 +48448,7 @@
         "website/nav.js",
         "website/work-desk.html"
       ],
-      "missing_paths": [
-        "../website/fleet-status.html"
-      ],
+      "missing_paths": [],
       "path_templates": [],
       "external_paths": [
         "/home/box/os-scheduler",
@@ -48509,8 +48555,8 @@
       "workflow_paths": [],
       "configuration_paths": [],
       "documentation_paths": [],
-      "gap_status": "broken_path_references",
-      "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
       "execution_verified": false
     },
     {
@@ -49728,10 +49774,10 @@
       "actionable_claim_lines": 2,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
-      "referenced_paths": [],
-      "missing_paths": [
-        "../shot-list.example.json"
+      "referenced_paths": [
+        "stages/08_media_studio/shot-list.example.json"
       ],
+      "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
       "implementation_paths": [],
@@ -49739,8 +49785,8 @@
       "workflow_paths": [],
       "configuration_paths": [],
       "documentation_paths": [],
-      "gap_status": "broken_path_references",
-      "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
       "execution_verified": false
     },
     {
@@ -51541,10 +51587,10 @@
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
-      "referenced_paths": [],
-      "missing_paths": [
-        "../drill_runner.py"
+      "referenced_paths": [
+        "study_packs/nlp-tasks/drill_runner.py"
       ],
+      "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
       "implementation_paths": [],
@@ -51552,8 +51598,8 @@
       "workflow_paths": [],
       "configuration_paths": [],
       "documentation_paths": [],
-      "gap_status": "broken_path_references",
-      "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "gap_status": "reference_only",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
       "execution_verified": false
     },
     {
@@ -51563,10 +51609,10 @@
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
-      "referenced_paths": [],
-      "missing_paths": [
-        "../drill_runner.py"
+      "referenced_paths": [
+        "study_packs/nlp-tasks/drill_runner.py"
       ],
+      "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
       "implementation_paths": [],
@@ -51574,8 +51620,8 @@
       "workflow_paths": [],
       "configuration_paths": [],
       "documentation_paths": [],
-      "gap_status": "broken_path_references",
-      "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "gap_status": "reference_only",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
       "execution_verified": false
     },
     {
@@ -51585,10 +51631,10 @@
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
-      "referenced_paths": [],
-      "missing_paths": [
-        "../drill_runner.py"
+      "referenced_paths": [
+        "study_packs/nlp-tasks/drill_runner.py"
       ],
+      "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
       "implementation_paths": [],
@@ -51596,8 +51642,8 @@
       "workflow_paths": [],
       "configuration_paths": [],
       "documentation_paths": [],
-      "gap_status": "broken_path_references",
-      "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "gap_status": "reference_only",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
       "execution_verified": false
     },
     {
@@ -51607,10 +51653,10 @@
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
-      "referenced_paths": [],
-      "missing_paths": [
-        "../drill_runner.py"
+      "referenced_paths": [
+        "study_packs/nlp-tasks/drill_runner.py"
       ],
+      "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
       "implementation_paths": [],
@@ -51618,8 +51664,8 @@
       "workflow_paths": [],
       "configuration_paths": [],
       "documentation_paths": [],
-      "gap_status": "broken_path_references",
-      "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "gap_status": "reference_only",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
       "execution_verified": false
     },
     {
@@ -51629,10 +51675,10 @@
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
-      "referenced_paths": [],
-      "missing_paths": [
-        "../drill_runner.py"
+      "referenced_paths": [
+        "study_packs/nlp-tasks/drill_runner.py"
       ],
+      "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
       "implementation_paths": [],
@@ -51640,8 +51686,8 @@
       "workflow_paths": [],
       "configuration_paths": [],
       "documentation_paths": [],
-      "gap_status": "broken_path_references",
-      "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "gap_status": "reference_only",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
       "execution_verified": false
     },
     {

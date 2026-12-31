@@ -13,7 +13,7 @@
     "runtime_unknown_workflows": 346,
     "possible_duplicate_groups": 5,
     "possible_duplicate_workflows": 14,
-    "workflows_with_benchmark_commands": 87,
+    "workflows_with_benchmark_commands": 88,
     "goal_counts": {
       "Buddy automation": 84,
       "benchmarks": 28,
@@ -37,7 +37,7 @@
       "security",
       "verification"
     ],
-    "benchmarked_workflows": 87
+    "benchmarked_workflows": 88
   },
   "controls": [
     {
@@ -5547,12 +5547,15 @@
         "Set up Python",
         "Generate public engineering scan catalog",
         "Public-site preflight (internal links, titles, secret patterns)",
+        "Sitemap, canonical, and button discovery check",
         "Buddy control-plane registry, router tests, public copy"
       ],
       "outputs": [
         "GitHub Actions run log"
       ],
-      "benchmark_commands": [],
+      "benchmark_commands": [
+        "tools/check_pages_discovery.py"
+      ],
       "triggers": [
         "manual",
         "pull request"
@@ -8298,6 +8301,7 @@
         "tools/check_buddy_model_benchmarks.mjs",
         "tools/check_deployment_cost_policy.py",
         "tools/check_frontier_claim_trust_gates.py",
+        "tools/check_pages_discovery.py",
         "tools/generate_buddy_benchmark_index.py",
         "tools/generate_repository_test_registry.py",
         "tools/verify_pages_browser.mjs"
