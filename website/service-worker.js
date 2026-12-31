@@ -1,5 +1,5 @@
-const SHELL_CACHE = 'buddy-shell-v76';
-const RUNTIME_CACHE = 'buddy-runtime-v76';
+const SHELL_CACHE = 'buddy-shell-v76-public-compute-v1';
+const RUNTIME_CACHE = 'buddy-runtime-v76-public-compute-v1';
 const APP_SHELL = [
   './',
   './buddy.html',
@@ -11,7 +11,9 @@ const APP_SHELL = [
   './buddy.js?v=37',
   './actions.html',
   './actions.css?v=4',
-  './actions.js?v=7',
+  './actions.js?v=8',
+  './buddy-local-compute.js?v=1',
+  './buddy-local-compute-worker.js?v=1',
   './data/actions-health-report.json',
   './system-map.html',
   './system-map.js?v=2',
@@ -159,7 +161,9 @@ async function networkFirst(request) {
     if (response.ok) await cache.put(request, response.clone());
     return response;
   } catch (error) {
+    const isActionsPage = new URL(request.url).pathname === new URL('./actions.html', self.location.href).pathname;
     return (await cache.match(request, { ignoreSearch: true }))
+      || (isActionsPage && await caches.match('./actions.html'))
       || (await caches.match('./buddy.html'))
       || Response.error();
   }
