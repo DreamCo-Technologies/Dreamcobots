@@ -1,22 +1,22 @@
 {
   "schema": "dreamco.buddy.markdown_implementation_gap_audit.v1",
-  "generated_at": "2026-12-31T05:15:59Z",
+  "generated_at": "2026-12-31T06:07:09Z",
   "inventory_mode": "all_tracked_markdown_files",
-  "document_count": 2166,
-  "actionable_claim_lines": 17740,
-  "documents_with_count_claims": 237,
-  "numeric_inventory_claim_count": 699,
+  "document_count": 2176,
+  "actionable_claim_lines": 17815,
+  "documents_with_count_claims": 240,
+  "numeric_inventory_claim_count": 703,
   "gap_status_counts": {
-    "broken_path_references": 127,
+    "broken_path_references": 128,
     "implementation_and_test_paths_referenced_not_verified": 29,
-    "implementation_reference_missing": 1769,
-    "reference_only": 98,
-    "test_reference_missing": 143
+    "implementation_reference_missing": 1773,
+    "reference_only": 99,
+    "test_reference_missing": 147
   },
   "structured_capability_compilation": {
     "schema": "dreamco.markdown_capability_compilation.v1",
     "canonical_lane_count": 65,
-    "markdown_documents_scanned": 2089,
+    "markdown_documents_scanned": 2099,
     "specifications_found": 0,
     "valid_specifications": 0,
     "candidate_ready": 0,
@@ -27,13 +27,13 @@
     "mastery_claimed": false,
     "release_authorized": false
   },
-  "documents_with_missing_paths": 127,
+  "documents_with_missing_paths": 128,
   "documents_with_path_templates": 28,
   "path_template_reference_count": 48,
   "documents_with_external_paths": 6,
   "external_path_reference_count": 110,
-  "documents_without_implementation_references": 1957,
-  "documents_without_test_references": 166,
+  "documents_without_implementation_references": 1963,
+  "documents_without_test_references": 170,
   "documents": [
     {
       "path": ".agents/memory/MEMORY.md",
@@ -651,7 +651,7 @@
     {
       "path": ".github/copilot-instructions.md",
       "title": "DreamCo Copilot Instructions",
-      "sha256": "25da819d4cbbf3fb2cc54c5e8de529ccc5da306e868cfd4e6d13f0d86d439046",
+      "sha256": "495a8fb31e10d920a518784cd0b01d02a19e2b056c250f1217714c6e427e43a5",
       "actionable_claim_lines": 10,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -722,8 +722,8 @@
     {
       "path": "AGENTS.md",
       "title": "DreamCo Agent Instructions",
-      "sha256": "e4320ba02116e9bfba835238ab5a270db05a9fb6afd55164604b79b29934d957",
-      "actionable_claim_lines": 13,
+      "sha256": "e875343968fdeb77cbd2f4d67818de23961b7e9f8cc553007f2919ba1fd9b70c",
+      "actionable_claim_lines": 14,
       "numeric_inventory_claims": [
         {
           "line": 9,
@@ -734,8 +734,10 @@
       ],
       "count_claim_review_required": true,
       "referenced_paths": [
+        "config/coding-agent-coordination.json",
         "config/generated/markdown_documentation_search.json",
-        "docs/KNOWLEDGE_CATALOG.json"
+        "docs/KNOWLEDGE_CATALOG.json",
+        "scripts/coding_agent_coordination.py"
       ],
       "missing_paths": [],
       "path_templates": [],
@@ -744,6 +746,7 @@
       "test_paths": [],
       "workflow_paths": [],
       "configuration_paths": [
+        "config/coding-agent-coordination.json",
         "config/generated/markdown_documentation_search.json"
       ],
       "documentation_paths": [
@@ -1169,6 +1172,26 @@
       "configuration_paths": [],
       "documentation_paths": [],
       "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
+      "execution_verified": false
+    },
+    {
+      "path": "GEMINI.md",
+      "title": "DreamCo Google coding-agent guidance",
+      "sha256": "73f580bad84239d5227f84ab6fd1b387be973dcc2623252afe9aa04a5ddf2e16",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "reference_only",
       "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
       "execution_verified": false
     },
@@ -26528,6 +26551,71 @@
       "execution_verified": false
     },
     {
+      "path": "docs/AI_OS_COMPETITIVE_GAP_AUDIT_2026-12-27.md",
+      "title": "Buddy Operating System Completeness Audit",
+      "sha256": "278a0e7c500ee64ccec9e88e01f2f4f6bef55dc1fb18011e53c8d1c7916fb398",
+      "actionable_claim_lines": 10,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "baselines/competitor_registry.json",
+        "website/actions.html",
+        "website/bots.html",
+        "website/buddy-command-center.html",
+        "website/buddy-learning-lab.html",
+        "website/buddy-model-lab.html",
+        "website/buddy-operating-system.html",
+        "website/buddy.html",
+        "website/costs.html",
+        "website/data-control.html",
+        "website/divisions.html",
+        "website/documentation-library.html",
+        "website/goals.html",
+        "website/leads.html",
+        "website/model-hub.html",
+        "website/models.html",
+        "website/ops.html",
+        "website/resource-connection-center.html",
+        "website/studio.html",
+        "website/test-center.html",
+        "website/timecapsule.html",
+        "website/world-map.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/actions.html",
+        "website/bots.html",
+        "website/buddy-command-center.html",
+        "website/buddy-learning-lab.html",
+        "website/buddy-model-lab.html",
+        "website/buddy-operating-system.html",
+        "website/buddy.html",
+        "website/costs.html",
+        "website/data-control.html",
+        "website/divisions.html",
+        "website/documentation-library.html",
+        "website/goals.html",
+        "website/leads.html",
+        "website/model-hub.html",
+        "website/models.html",
+        "website/ops.html",
+        "website/resource-connection-center.html",
+        "website/studio.html",
+        "website/test-center.html",
+        "website/timecapsule.html",
+        "website/world-map.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
       "path": "docs/AI_RESEARCH_OBSERVATORY.md",
       "title": "Global AI Research Observatory",
       "sha256": "57a40bcd4c6ae0352512a9e986d70e48b82435ca1b9d8f6fbe153648cbbb03c7",
@@ -29435,6 +29523,33 @@
       "execution_verified": false
     },
     {
+      "path": "docs/BUDDY_GLOBAL_PROGRAMMING_LANGUAGE_BOOTCAMP.md",
+      "title": "Buddy Global Programming Languages & Execution Intelligence",
+      "sha256": "26f1b450446dd7727fa655f14f619dcd88823e1423ecac4fc660aa8513df5a91",
+      "actionable_claim_lines": 4,
+      "numeric_inventory_claims": [
+        {
+          "line": 74,
+          "match": "28 task",
+          "excerpt": "The 121 language profiles and 28 task/repository planning rows are draft review records available through `load_course_lessons`; the five-unit manifest builder emits 633 queued units, not trained weights or mastery. All 55 domains and 65 lanes are intended shared scope, not appro",
+          "review_required": true
+        }
+      ],
+      "count_claim_review_required": true,
+      "referenced_paths": [],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
+      "execution_verified": false
+    },
+    {
       "path": "docs/BUDDY_GMAIL_PRODUCTIVITY_AND_OMNICHANNEL.md",
       "title": "Buddy Gmail productivity and omnichannel communications",
       "sha256": "48b228185d7f2feddc7d48c66095fad5a2beb2be02c681cea5685a34809f3259",
@@ -30405,6 +30520,34 @@
       "execution_verified": false
     },
     {
+      "path": "docs/BUDDY_PERSONAL_SETUP_AND_LEARNING.md",
+      "title": "Personal Buddy setup, evidence and remaining delivery",
+      "sha256": "007e1c08829d845353487e2ea58302665f9e6b8737fd4c065e96e3e156bf9ee5",
+      "actionable_claim_lines": 11,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "tools/prove_buddy_learning.py",
+        "website/buddy-learning-evidence.html",
+        "website/buddy-setup-guide.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "tools/prove_buddy_learning.py",
+        "website/buddy-learning-evidence.html",
+        "website/buddy-setup-guide.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
       "path": "docs/BUDDY_PLATFORM_READINESS_SCORECARD.md",
       "title": "Buddy Platform Readiness Scorecard",
       "sha256": "c8560123cf37ca71ca518643897e740ba17c3096350efc6f506b0c55e457a1a1",
@@ -30761,6 +30904,31 @@
       "documentation_paths": [],
       "gap_status": "implementation_reference_missing",
       "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/BUDDY_REPOSITORY_RECOVERY_CONTROL_PLANE.md",
+      "title": "Buddy Repository Recovery Control Plane",
+      "sha256": "8bf03305f688eef35b5161c0f5e7456e0264e9475faeb8f829bb8d7456e4a6df",
+      "actionable_claim_lines": 5,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "scripts/dreamco_recovery_metrics.py",
+        "website/data/recovery/repository-recovery-status.json"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/data/recovery/repository-recovery-status.json"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
       "execution_verified": false
     },
     {
@@ -31763,6 +31931,26 @@
       "documentation_paths": [],
       "gap_status": "implementation_and_test_paths_referenced_not_verified",
       "next_action": "Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/BUDDY_WEB_LEARNING_CURRICULUM.md",
+      "title": "WEB-101, WEB-102 and WEB-103",
+      "sha256": "0bc3b67825a4d1f7971d2e0426cafb192b1ffe3b05744db7cc185dc574280cbc",
+      "actionable_claim_lines": 3,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
       "execution_verified": false
     },
     {
@@ -33164,6 +33352,33 @@
       "actionable_claim_lines": 4,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
+      "referenced_paths": [],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/DREAMCO_DUAL_TEACHER_STUDIO_AND_LEARNING_STANDARD.md",
+      "title": "DreamCo Dual Teacher Studio and Learning Standard",
+      "sha256": "e03b8fe9a74f8ba7e49ecca8ab840bffef02445c2e5fcf87a3492e0bd9375616",
+      "actionable_claim_lines": 10,
+      "numeric_inventory_claims": [
+        {
+          "line": 51,
+          "match": "0 source",
+          "excerpt": "Candidate projects and licenses must be checked against the exact pinned version, model weights, dependencies, and commercial terms before use. MIT/Apache-2.0 source code does not automatically make every checkpoint, dataset, portrait, voice sample, or generated asset commerciall",
+          "review_required": true
+        }
+      ],
+      "count_claim_review_required": true,
       "referenced_paths": [],
       "missing_paths": [],
       "path_templates": [],
@@ -34999,6 +35214,26 @@
       "execution_verified": false
     },
     {
+      "path": "docs/GITHUB_ACTIONS_CONSOLIDATION_PLAN.md",
+      "title": "GitHub Actions Consolidation Plan",
+      "sha256": "1a5d708bcb5a735b5260eea4e3ffad2674bea79652ea1fb04e2e58990fdea59d",
+      "actionable_claim_lines": 11,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
+      "execution_verified": false
+    },
+    {
       "path": "docs/GITHUB_FIRST_PERSONAL_AI_SETUP.md",
       "title": "GitHub-First Personal AI Setup",
       "sha256": "35ee898093254c047fe52e030f390570a40692116c961164e59d52cb88a52bd0",
@@ -35360,6 +35595,61 @@
       "documentation_paths": [],
       "gap_status": "broken_path_references",
       "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/HUMAN_REVIEWED_GENERAL_INTELLIGENCE.md",
+      "title": "Human-Reviewed General Intelligence Evaluation",
+      "sha256": "8bf60f695b96d47602cd1b6ccba3f57331b1e9e50ccd9fe3072bcffbfed10502",
+      "actionable_claim_lines": 10,
+      "numeric_inventory_claims": [
+        {
+          "line": 3,
+          "match": "33 capability",
+          "excerpt": "This framework measures bounded capabilities under human review. It does not certify AGI, frontier status, independent learning, production readiness, or changes to proprietary weights. Initial evidence is deliberately empty: 33 capability areas are **untested**.",
+          "review_required": true
+        },
+        {
+          "line": 9,
+          "match": "33 capability",
+          "excerpt": "| Model benchmarks | `server/model-benchmark-policy.ts` | Versioned evidence across 33 capability areas |",
+          "review_required": true
+        }
+      ],
+      "count_claim_review_required": true,
+      "referenced_paths": [
+        "buddy_os/actions/autonomy_guardrails.yaml",
+        "buddy_os/debate/debate_protocol.yaml",
+        "buddy_os/governance/approval_policy.yaml",
+        "dreamco_platform/automation/task_runner.py",
+        "server/buddy-model-policy.ts",
+        "server/fleet-runtime.ts",
+        "server/model-benchmark-policy.ts",
+        "server/model-progress-policy.ts",
+        "tools/buddy_local_bridge.py",
+        "tools/verify_frontier_evidence.py"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "buddy_os/actions/autonomy_guardrails.yaml",
+        "buddy_os/debate/debate_protocol.yaml",
+        "buddy_os/governance/approval_policy.yaml",
+        "dreamco_platform/automation/task_runner.py",
+        "server/buddy-model-policy.ts",
+        "server/fleet-runtime.ts",
+        "server/model-benchmark-policy.ts",
+        "server/model-progress-policy.ts",
+        "tools/buddy_local_bridge.py",
+        "tools/verify_frontier_evidence.py"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
       "execution_verified": false
     },
     {
@@ -41587,6 +41877,33 @@
       "execution_verified": false
     },
     {
+      "path": "docs/engineering/CODING_AGENT_COORDINATION.md",
+      "title": "Coding-agent coordination through GitHub",
+      "sha256": "4ee1e0e7644757f34d59b356c2ac345182640a8eb0e9568fa3ae7cbd34ffc985",
+      "actionable_claim_lines": 10,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [],
+      "missing_paths": [
+        "../../.github/workflows/buddy-repository-recovery.yml",
+        "../../.github/workflows/claude.yml",
+        "../../config/coding-agent-coordination.json",
+        "../../config/engineering-gap-closure-team.json",
+        "../../scripts/coding_agent_coordination.py",
+        "../../tests/test_coding_agent_coordination.py"
+      ],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "broken_path_references",
+      "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "execution_verified": false
+    },
+    {
       "path": "docs/engineering/COMMITTED_TREE_PRE_PUSH.md",
       "title": "Verify the committed tree before every push",
       "sha256": "2af798d5d36296e453c240cfc74d51b0e4c7853c7502ee0bb57133d4565016fe",
@@ -43071,7 +43388,7 @@
     {
       "path": "docs/knowledge-base/QUALITY_REPORT.md",
       "title": "Markdown Knowledge-Base Quality Report",
-      "sha256": "3ad95f156f04f4d5fe0f0beb567f6d41cbc5e0181ac64c4657ca659ca3b094c4",
+      "sha256": "b4b7c853cf88c6c8b23b16a313cadedbf9d495377304a924f24b215f2aae4383",
       "actionable_claim_lines": 2,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -43091,7 +43408,7 @@
     {
       "path": "docs/knowledge-base/README.md",
       "title": "DreamCo Markdown Knowledge Base",
-      "sha256": "7c50eb43435272b2f386977cd4730bc57040d8e56801a755b23f6f9e5a1db0ea",
+      "sha256": "a0192cec546bb85d87b933448316ee963a85d35337b4094e5501d9a2a823a464",
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -43111,7 +43428,7 @@
     {
       "path": "docs/knowledge-base/TAXONOMY.md",
       "title": "Markdown Knowledge Taxonomy",
-      "sha256": "0862e452d7a05a7cfbdfbdf67c7fbd8996c53cf9e45ecb902a12fd2208193d6a",
+      "sha256": "e9c4917c6b2c6f440a7b87f218d914d1f6c17fd015cbcfb26d8b6c665d18262b",
       "actionable_claim_lines": 9,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -43151,7 +43468,7 @@
     {
       "path": "docs/knowledge-base/categories/architecture-governance.md",
       "title": "Architecture & Governance",
-      "sha256": "a672cd99b2960bc551ec007ff65700160df09674b71512f0d28ebe1891ee802a",
+      "sha256": "18f9a886460b33cbf62d0ff8b4561112a2485fe7cbde7fe2ce69a5dd9da1b56b",
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -43231,7 +43548,7 @@
     {
       "path": "docs/knowledge-base/categories/infrastructure-devops.md",
       "title": "Infrastructure & DevOps",
-      "sha256": "9aaebd8e2bd966d191704c9b93d176d95fff68ae7a9774b45381a6f9d2b393f4",
+      "sha256": "cbac64068aae0f5368cdc299f971ffb0fca98dfcd8a101b4c9205aa6e1312a2a",
       "actionable_claim_lines": 1,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -43331,7 +43648,7 @@
     {
       "path": "docs/knowledge-base/categories/other-review.md",
       "title": "Needs Classification Review",
-      "sha256": "e6ac0ff3a5c7ef1549e0cb4f78b107b8d9e1de40222267b982805096c7138123",
+      "sha256": "1fd27bf8445ea6ba77748e554fdc07a31a445a29472966c29ab5bc80473695f9",
       "actionable_claim_lines": 1,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -43411,7 +43728,7 @@
     {
       "path": "docs/knowledge-base/categories/reports-evidence.md",
       "title": "Reports, Audits & Evidence",
-      "sha256": "36e93277b24102fe47b7930f953dae61949be3df3f6d44909ad2a32b6681022b",
+      "sha256": "199e78e4ed9ec7d3be1112fdce1bfbb23a08adcb43b6105dacd9f3347b1ffd16",
       "actionable_claim_lines": 1,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -43471,7 +43788,7 @@
     {
       "path": "docs/knowledge-base/categories/training-education.md",
       "title": "Training, Curriculum & Learning",
-      "sha256": "3bb23cf320dfd2adcb0e84d4ff7494ce75b744379c0390c13f1faca3ddcdf96d",
+      "sha256": "965e56b48fce30d37a1764b8407392626498b9d54f61a4e0893b153cf3f5bd9d",
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -47449,7 +47766,7 @@
     {
       "path": "reports/BUDDY_SUCCESS_PROGRAM.md",
       "title": "Buddy Success Program",
-      "sha256": "3566770ced8d14befe4a7a301f1f1c70d878fcd206f78d9a097314e25f480157",
+      "sha256": "fe8960bfee68840b2a58bc5c22ca05a046682d7e7780f4bb0f7ba8904de20de0",
       "actionable_claim_lines": 2,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -49011,7 +49328,7 @@
     {
       "path": "reports/PAGES_FEATURE_AUDIT.md",
       "title": "Pages Feature Audit",
-      "sha256": "ab1e3a0af19f85599e7778c4f56158afd9a0adf8abe67a729d6a1af58e784742",
+      "sha256": "0c76b17f37064c4eab9b0a6ff2ba611094a361c5210908ab692b6ab75ec5d6b6",
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,

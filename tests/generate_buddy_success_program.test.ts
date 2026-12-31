@@ -35,6 +35,7 @@ test("generated and transient build folders do not enter the public resource inv
   ]) {
     assert.equal(isResourceInventoryDirectory(name), false, name);
   }
+  assert.equal(isResourceInventoryDirectory(".buddy-local"), false);
   assert.equal(isResourceInventoryDirectory("docs"), true);
   assert.equal(isResourceInventoryDirectory("foundry"), true);
 });

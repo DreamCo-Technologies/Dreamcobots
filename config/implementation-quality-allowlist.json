@@ -4,33 +4,38 @@
   "purpose": "Reviewed, path-scoped exceptions for static placeholder signals. Every exception requires a human-readable reason.",
   "entries": [
     {
+      "pattern": "website/vendor/three/OrbitControls.js",
+      "line": "1526",
+      "reason": "Unmodified third-party three.js source; its comment describes a real touch event, not unfinished code."
+    },
+    {
       "pattern": "website/industries.js",
       "line": "35",
       "reason": "This is the hint text inside the working industry search box, not unfinished code."
     },
     {
       "pattern": "website/nav.js",
-      "line": "227",
+      "line": "229",
       "reason": "nav-placeholder is the id of the page element that the finished navigation replaces, not unfinished code."
     },
     {
       "pattern": "website/nav.js",
-      "line": "228",
+      "line": "230",
       "reason": "The variable holds the page element that the finished navigation replaces, not unfinished code."
     },
     {
       "pattern": "tools/implementation_quality_gate.py",
-      "line": 13,
+      "line": 41,
       "reason": "Literal placeholder signature in the scanner's detection table; it is a pattern, not an unfinished implementation."
     },
     {
       "pattern": "tools/implementation_quality_gate.py",
-      "line": 15,
+      "line": 57,
       "reason": "Literal unfinished-implementation signature in the scanner's detection table; it is a pattern, not an unfinished implementation."
     },
     {
       "pattern": "tools/implementation_quality_gate.py",
-      "line": 17,
+      "line": 64,
       "reason": "Literal generic TODO/FIXME signature in the scanner's detection table; it is a pattern, not an unfinished implementation."
     },
     {

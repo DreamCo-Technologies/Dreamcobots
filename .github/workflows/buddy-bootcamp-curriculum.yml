@@ -133,6 +133,9 @@ on:
       - "tools/create_buddy_library_guide_draft.py"
       - "tests/test_buddy_library_guide_draft.py"
       - "tests/test_buddy_universal_library_registry.py"
+      - "tests/test_first_bootcamp_pass.py"
+      - "buddy/learning/first_bootcamp_pass.py"
+      - "buddy/learning/bootcamp_readiness.py"
       - "tests/test_freecodecamp_learning_inventory.py"
       - "tools/sync_freecodecamp_learning_inventory.py"
       - "config/buddy-continuous-study-policy.json"
@@ -264,6 +267,9 @@ on:
       - "tools/build_buddy_library_seed_catalog.py"
       - "tests/test_buddy_universal_library_curriculum.py"
       - "tests/test_buddy_universal_library_registry.py"
+      - "tests/test_first_bootcamp_pass.py"
+      - "buddy/learning/first_bootcamp_pass.py"
+      - "buddy/learning/bootcamp_readiness.py"
       - "tests/test_buddy_library_registry_discovery.py"
       - "tests/test_buddy_library_guide_draft.py"
       - "tests/test_buddy_library_seed_catalog.py"
@@ -392,6 +398,7 @@ jobs:
           python -m unittest discover -s tests -p 'test_buddy_25m_cpu_llm_course.py' -v
           python -m unittest discover -s tests -p 'test_buddy_course_track_registry.py' -v
           python -m unittest discover -s tests -p 'test_buddy_universal_library_registry.py' -v
+          python -m unittest tests.test_first_bootcamp_pass -v
           python -m unittest discover -s tests -p 'test_buddy_internal_first_learning_router.py' -v
           python -m unittest discover -s tests -p 'test_buddy_knowledge_router.py' -v
           python -m unittest discover -s tests -p 'test_buddy_onet_task_index.py' -v
@@ -443,6 +450,7 @@ jobs:
           python -m unittest discover -s tests -p 'test_buddy_25m_cpu_llm_course.py' -v
           python -m unittest discover -s tests -p 'test_buddy_course_track_registry.py' -v
           python -m unittest discover -s tests -p 'test_buddy_universal_library_registry.py' -v
+          python -m unittest tests.test_first_bootcamp_pass -v
           python -m unittest discover -s tests -p 'test_buddy_internal_first_learning_router.py' -v
           python -m unittest discover -s tests -p 'test_buddy_knowledge_router.py' -v
           python -m unittest discover -s tests -p 'test_buddy_onet_task_index.py' -v
@@ -468,6 +476,10 @@ jobs:
           python tools/build_division_learning_model_kits.py --check
           python -m unittest tests.test_division_learning_model_kits -v
 
+      - name: Audit actual first-pass readiness (no learner execution)
+        if: always()
+        run: python -m buddy.learning.bootcamp_readiness --output "${{ runner.temp }}/bootcamp-first-pass-readiness.json"
+
       - name: Upload generated study artifacts for review
         if: always()
         uses: actions/upload-artifact@v4
@@ -485,6 +497,7 @@ jobs:
             data/dreamco_training/division_curricula/
             config/dreamco-division-curricula-manifest.json
             config/generated/commandcore-bootcamp-smoke.json
+            ${{ runner.temp }}/bootcamp-first-pass-readiness.json
           if-no-files-found: warn
           retention-days: 14
 

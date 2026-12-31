@@ -24,6 +24,7 @@ on:
       - "schemas/division-resource-readiness-map.schema.json"
       - "tools/build_division_resource_readiness_map.py"
       - "tests/test_division_resource_readiness.py"
+      - "tests/test_division_resource_readiness_workflow.py"
       - "tests/test_division_resource_router.py"
       - "buddy/resources/**"
       - "config/review/masterbot-domain-crosswalk-owner-review.json"
@@ -147,10 +148,13 @@ jobs:
           python tools/validate_dreamco_mastery_registry.py
           python tools/build_division_model_fleet.py --check
           python tools/build_division_model_fleet.py
+          python tools/build_division_huggingface_taxonomy_map.py
           python tools/build_division_huggingface_taxonomy_map.py --check
           python -m unittest tests.test_division_huggingface_taxonomy_map
+          # The readiness map fingerprints the taxonomy output, so regenerate it after the taxonomy changes.
+          python tools/build_division_resource_readiness_map.py
           python tools/build_division_resource_readiness_map.py --check
-          python -m unittest tests.test_division_resource_readiness tests.test_division_resource_router
+          python -m unittest tests.test_division_resource_readiness tests.test_division_resource_router tests.test_division_resource_readiness_workflow
           python tools/build_buddy_dataset_routes.py
           python tools/build_division_learning_model_kits.py --write
           python -m unittest tests.test_division_learning_model_kits

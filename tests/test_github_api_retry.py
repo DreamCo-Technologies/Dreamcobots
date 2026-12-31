@@ -1,10 +1,17 @@
 from __future__ import annotations
 
+import re
 import subprocess
 import unittest
+from pathlib import Path
 from unittest.mock import Mock
 
 from scripts.github_api_retry import gh
+
+PR_AUDIT_WORKFLOW = (
+    Path(__file__).resolve().parents[1]
+    / ".github/workflows/dreamco-pr-review-issue-gate.yml"
+)
 
 
 class GitHubApiRetryTests(unittest.TestCase):
@@ -66,6 +73,19 @@ class GitHubApiRetryTests(unittest.TestCase):
 
         self.assertNotIn(token, str(raised.exception))
         self.assertIn("[REDACTED]", str(raised.exception))
+
+    def test_pr_audit_workflow_uses_shared_retry_helper(self):
+        workflow = PR_AUDIT_WORKFLOW.read_text(encoding="utf-8")
+        self.assertIn("from scripts.github_api_retry import gh", workflow)
+        self.assertIn("--paginate", workflow)
+        self.assertNotIn("check=True, capture_output=True", workflow)
+
+    def test_patch_step_receives_every_value_it_checks(self):
+        workflow = PR_AUDIT_WORKFLOW.read_text(encoding="utf-8")
+        step = workflow.split("- name: Fetch PR patch", 1)[1].split("- name:", 1)[0]
+        settings, script = step.split("run: |", 1)
+        for name in re.findall(r"\[\[ \"\$([A-Z_]+)\"", script):
+            self.assertIn(f"{name}: ${{{{", settings)
 
     def test_rejects_empty_retry_budget(self):
         with self.assertRaisesRegex(ValueError, "at least one"):

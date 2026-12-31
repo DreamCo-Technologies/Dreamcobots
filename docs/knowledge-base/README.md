@@ -10,12 +10,12 @@ This is the navigational and analytical index for the repository's Markdown corp
 
 | Measure | Value |
 |---|---:|
-| Markdown files indexed | 2,146 |
-| Repository tracked files scanned | 8,346 |
+| Markdown files indexed | 2,156 |
+| Repository tracked files scanned | 8,494 |
 | Primary categories | 18 |
 | Duplicate-content groups flagged | 2 |
-| Documents awaiting classification review | 120 |
-| Source snapshot | `06fb534b925caab2a3cc5b0d47e40b58e5313db3` |
+| Documents awaiting classification review | 127 |
+| Source snapshot | `33b037d9855a628ab6f15fb46f61a2ad900f4031` |
 
 ## Browse by domain
 
@@ -23,11 +23,11 @@ This is the navigational and analytical index for the repository's Markdown corp
 - [Agents & Specialist Fleet](categories/agents-bot-fleet.md) — 1,174 documents
 - [Data Engineering & Analytics](categories/data-analytics.md) — 37 documents
 - [AI Models & Research](categories/models-ai-research.md) — 51 documents
-- [Training, Curriculum & Learning](categories/training-education.md) — 191 documents
+- [Training, Curriculum & Learning](categories/training-education.md) — 193 documents
 - [Benchmarks & Evaluation](categories/benchmarks-evaluation.md) — 52 documents
 - [Security, Trust & Compliance](categories/security-trust-compliance.md) — 12 documents
 - [Integrations, APIs & Platform](categories/integrations-platform.md) — 14 documents
-- [Infrastructure & DevOps](categories/infrastructure-devops.md) — 33 documents
+- [Infrastructure & DevOps](categories/infrastructure-devops.md) — 34 documents
 - [Quality Engineering & Testing](categories/quality-testing.md) — 10 documents
 - [Operations & Observability](categories/operations-observability.md) — 10 documents
 - [Commercial, Finance & Payments](categories/commercial-finance.md) — 22 documents
@@ -36,7 +36,7 @@ This is the navigational and analytical index for the repository's Markdown corp
 - [Strategy, Roadmaps & Delivery](categories/strategy-planning.md) — 24 documents
 - [Reports, Audits & Evidence](categories/reports-evidence.md) — 76 documents
 - [Reference & Knowledge Library](categories/reference-knowledge.md) — 172 documents
-- [Needs Classification Review](categories/other-review.md) — 120 documents
+- [Needs Classification Review](categories/other-review.md) — 127 documents
 
 ## Important interpretation
 

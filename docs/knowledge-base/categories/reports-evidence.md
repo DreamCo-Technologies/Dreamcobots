@@ -60,14 +60,14 @@ Generated reports, audit findings, evidence records, status summaries, and decis
 - [`reports/HF_TOMORROW_SWARM_STATUS.md`](../../../reports/HF_TOMORROW_SWARM_STATUS.md) — `reference-document`; lifecycle intent: `report`; 22072 bytes
 - [`reports/HUGGINGFACE_CAPABILITY_PACKS.md`](../../../reports/HUGGINGFACE_CAPABILITY_PACKS.md) — `reference-document`; lifecycle intent: `report`; 835 bytes
 - [`reports/ISSUES_KERNEL_TRIAGE_2026-09-28.md`](../../../reports/ISSUES_KERNEL_TRIAGE_2026-09-28.md) — `reference-document`; lifecycle intent: `report`; 1053 bytes
-- [`reports/MARKDOWN_IMPLEMENTATION_GAP_AUDIT.md`](../../../reports/MARKDOWN_IMPLEMENTATION_GAP_AUDIT.md) — `report-or-audit`; lifecycle intent: `report`; 1151224 bytes
+- [`reports/MARKDOWN_IMPLEMENTATION_GAP_AUDIT.md`](../../../reports/MARKDOWN_IMPLEMENTATION_GAP_AUDIT.md) — `report-or-audit`; lifecycle intent: `report`; 1158078 bytes
 - [`reports/MASSIVE_GOAL_LIST.md`](../../../reports/MASSIVE_GOAL_LIST.md) — `reference-document`; lifecycle intent: `report`; 1861 bytes
 - [`reports/MASTERBOT_FLEET_RECONCILIATION.md`](../../../reports/MASTERBOT_FLEET_RECONCILIATION.md) — `report`; lifecycle intent: `report`; 3585 bytes
 - [`reports/MASTERBOT_ROLE_ASSIGNMENT_STATUS.md`](../../../reports/MASTERBOT_ROLE_ASSIGNMENT_STATUS.md) — `report`; lifecycle intent: `report`; 929 bytes
 - [`reports/MASTER_ROADMAP_CROSSWALK.md`](../../../reports/MASTER_ROADMAP_CROSSWALK.md) — `plan-or-roadmap`; lifecycle intent: `report`; 15430 bytes
 - [`reports/OS_OBSERVABILITY.md`](../../../reports/OS_OBSERVABILITY.md) — `reference-document`; lifecycle intent: `report`; 1212 bytes
 - [`reports/P0_PLAN_GAP_QUEUE.md`](../../../reports/P0_PLAN_GAP_QUEUE.md) — `plan-or-roadmap`; lifecycle intent: `report`; 19763 bytes
-- [`reports/PAGES_FEATURE_AUDIT.md`](../../../reports/PAGES_FEATURE_AUDIT.md) — `report-or-audit`; lifecycle intent: `report`; 2612 bytes
+- [`reports/PAGES_FEATURE_AUDIT.md`](../../../reports/PAGES_FEATURE_AUDIT.md) — `report-or-audit`; lifecycle intent: `report`; 2772 bytes
 - [`reports/PLAN_SHELF.md`](../../../reports/PLAN_SHELF.md) — `plan-or-roadmap`; lifecycle intent: `report`; 1072 bytes
 - [`reports/PRODUCTION_CERT_GATE.md`](../../../reports/PRODUCTION_CERT_GATE.md) — `reference-document`; lifecycle intent: `report`; 4438 bytes
 - [`reports/PRODUCTION_EVIDENCE_LEDGER.md`](../../../reports/PRODUCTION_EVIDENCE_LEDGER.md) — `report-or-audit`; lifecycle intent: `report`; 4502 bytes

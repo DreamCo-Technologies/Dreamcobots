@@ -6,6 +6,7 @@
   const NAV_BASE = new URL('.', (document.currentScript && document.currentScript.src) || location.href).href;
   const abs = (h) => /^(#|[a-z]+:|\/)/i.test(h) ? h : new URL(h, NAV_BASE).href;
   const links = [
+    { href: 'mission-control.html', label: 'Mission Control' },
     { href: 'real-estate.html', label: '🏠 Real Estate' },
     { href: 'industries.html', label: '🏭 Industries' },
     { href: 'capability-workbench.html', label: 'Build & Prove' },
@@ -39,6 +40,7 @@
     { href: 'dashboard.html', label: '📊 Dashboard' },
     { href: 'buddy-expert-mode.html', label: '🎓 Expert Mode' },
     { href: 'buddy-invention-lab.html', label: '💡 Idea-to-Store' },
+    { href: 'invention-studio-3d.html', label: '🧊 3D Invention Studio' },
     { href: 'actions.html', label: '⚙️ Actions' },
     { href: 'self-training.html', label: '🧪 Self-training' },
     { href: 'model-hub.html', label: '📦 Model hub' },
@@ -316,6 +318,7 @@ document.addEventListener('click', function(e) {
   const bar = document.createElement("nav");
   bar.setAttribute("aria-label", "Personal and business tasks");
   const links = [
+    ['general-intelligence.html', 'Evidence & Review'],
     ["https://github.com/DreamCo-Technologies/Dreamcobots/settings/secrets/actions", "Add host secrets"],
     ["https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/.env.example", "Secret names"],
     ["https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/reports/DAILY_PRODUCTION_SCAN.md", "Production scan"],
