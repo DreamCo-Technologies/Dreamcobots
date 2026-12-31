@@ -22033,6 +22033,12 @@
     {
       "area": "docs",
       "kind": "documentation",
+      "path": "docs/AGENT_WAREHOUSE_SPEC.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
       "path": "docs/AGI_CAPABILITY_ARCHITECTURE.md",
       "protected": false
     },
@@ -40897,6 +40903,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_nav_agent_warehouse.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_nl_script_writer.py",
       "protected": false
     },
@@ -45505,6 +45517,12 @@
     {
       "area": "website",
       "kind": "public_ui",
+      "path": "website/agent-warehouse.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
       "path": "website/ai-course.html",
       "protected": false
     },
@@ -49683,6 +49701,7 @@
     "404.html",
     "account-permission-center.html",
     "actions.html",
+    "agent-warehouse.html",
     "ai-course.html",
     "ai-terms.html",
     "app-shop.html",
@@ -49936,8 +49955,8 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 8228,
-    "pages": 252,
+    "files": 8231,
+    "pages": 253,
     "protected_paths": 4
   }
 }
