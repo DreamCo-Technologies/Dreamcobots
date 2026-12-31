@@ -1,6 +1,6 @@
 # Markdown-to-Implementation Gap Audit
 
-Generated: 2026-12-31T01:34:01Z
+Generated: 2026-12-31T02:45:05Z
 
 This is a live inventory of Git-tracked Markdown requirements and their linked repository paths. Counts are computed from the current Git tree; no document, claim, or reference count is a fixed ceiling.
 
@@ -24935,7 +24935,7 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 - Status: test_reference_missing
 - Actionable claim lines: 4
-- Implementation paths: buddy/fleet_runtime/divisions.py, buddy/fleet_runtime/fixtures.py, tools/fleet_runtime_audit.py, tools/generate_bot_manifests.py
+- Implementation paths: buddy/fleet_runtime/divisions.py, tools/fleet_runtime_audit.py, tools/generate_bot_manifests.py
 - Test paths: None detected
 - Missing paths: None detected
 - Path templates: None detected
