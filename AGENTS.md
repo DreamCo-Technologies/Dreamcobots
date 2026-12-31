@@ -20,6 +20,20 @@ Before any implementation or readiness claim, read `docs/PRODUCTION_READY_DEFINI
 - Use `docs/KNOWLEDGE_CATALOG.json` and the generated `config/generated/markdown_documentation_search.json` for path/title/category lookup; open the original Markdown before acting.
 - Keep documentation, plans, generated reports, implementation evidence, and production readiness as separate states. A search result is not proof that a capability exists or works.
 
+## Team rules for coding agents
+
+These come from the [production-readiness plan](docs/PRODUCTION_READINESS_PLAN.md) and the [Agent Warehouse specification](docs/AGENT_WAREHOUSE_SPEC.md). The latest checked status is in the [kickoff results](docs/PRODUCTION_READINESS_KICKOFF.md).
+
+1. One issue, one owner, one branch, one pull request. Two agents never share a branch or own the same issue.
+2. Do not open overlapping batch merges. Run one batch at a time with a stated merge order, or none.
+3. The reviewer is not the author.
+4. Work in the existing tracking issue. Do not open a duplicate.
+5. Regenerate generated files with their generator. Never edit them by hand.
+6. Quote the exact commit SHA and workflow run ID for every claim. Pending, cancelled, skipped, or older runs are not passes. Merge only with Code Trust Gate and Full System Certification passing on the exact head, unless the owner explicitly directs otherwise.
+7. Never merge a draft. Its owner finishes it or hands it off in a comment that names the new owner.
+8. Merging, deploying, spending, signing, contacting people, and transacting need the owner's approval.
+9. Raise a status label only with a receipt, and keep the failure history.
+
 ## Finish plan and care playbook
 
 - Read `CLAUDE.md` first. It maps the repository and lists failures that are already explained.
