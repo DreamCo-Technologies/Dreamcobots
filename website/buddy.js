@@ -1093,6 +1093,21 @@
     if (/^(?:(?:open|show|start|run|play)\b.*)?\b4d\b.*\bsimulat(?:ion|or)\W*$/i.test(objective)) {
       return { text: 'The 4D simulation is ready. You can move through time, or turn shapes through a real fourth direction.', page: 'simulation-4d.html', label: 'Open the 4D simulation' };
     }
+    if (/\b(?:app|site|website|page|calculator|tracker|list|dashboard|portfolio|quiz)\b/i.test(objective) && !/\bgame\b/i.test(objective)) {
+      try {
+        await import(new URL('app-builder-core.js', document.baseURI).href);
+        if (window.DreamApp.wants(objective)) {
+          return {
+            text: 'I can build that in the app builder. A coding model writes it, you try it there, and you can keep changing it. The first time, you connect a free model.',
+            page: 'app-builder.html#idea=' + encodeURIComponent(objective),
+            label: 'Open the app builder',
+            status: 'Ready to build. Nothing has been sent to a model yet.',
+          };
+        }
+      } catch (error) {
+        console.warn('App builder unavailable; using normal routing.', error);
+      }
+    }
     if (!/\bgame\b/i.test(objective)) return null;
     try {
       await import(new URL('game-rules.js', document.baseURI).href);
@@ -1127,7 +1142,7 @@
       link.href = built.page;
       link.textContent = built.label;
       row.querySelector('.buddy-chat-bubble').append(link);
-      routeStatus.textContent = 'Made in your browser · no model call · no cost.';
+      routeStatus.textContent = built.status || 'Made in your browser · no model call · no cost.';
       input.focus();
       row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       return;
