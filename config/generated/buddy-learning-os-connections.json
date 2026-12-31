@@ -712,6 +712,11 @@
     },
     {
       "from": "buddy:learning-os",
+      "to": "repo:d23ac5f5d6a6b582",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
       "to": "repo:ae51176d6c4d9d83",
       "type": "routes_to"
     },
@@ -1128,6 +1133,11 @@
     {
       "from": "buddy:learning-os",
       "to": "repo:42f84575056d2881",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
+      "to": "repo:72602dd1a081516d",
       "type": "routes_to"
     },
     {
@@ -9932,6 +9942,11 @@
     },
     {
       "from": "buddy:learning-os",
+      "to": "repo:bc48783f631e8f5d",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
       "to": "repo:e404b466f2976fea",
       "type": "routes_to"
     },
@@ -10083,6 +10098,11 @@
     {
       "from": "buddy:learning-os",
       "to": "repo:e01beb9332e06127",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
+      "to": "repo:9302b4e280931d54",
       "type": "routes_to"
     },
     {
@@ -10288,6 +10308,11 @@
     {
       "from": "buddy:learning-os",
       "to": "repo:c01956f98ffe86f2",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
+      "to": "repo:4c4264112d346e51",
       "type": "routes_to"
     },
     {
@@ -10523,6 +10548,11 @@
     {
       "from": "buddy:learning-os",
       "to": "repo:5ec6d6ffa9c523fb",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
+      "to": "repo:525fc6c16b258ab4",
       "type": "routes_to"
     },
     {
@@ -11027,6 +11057,11 @@
     },
     {
       "from": "buddy:learning-os",
+      "to": "repo:92812e8c6b869311",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
       "to": "repo:1adf96fe7fce6a53",
       "type": "routes_to"
     },
@@ -11288,6 +11323,11 @@
     {
       "from": "buddy:learning-os",
       "to": "repo:e50629f124b6713c",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
+      "to": "repo:f3ea8c8cdfd4d1fd",
       "type": "routes_to"
     },
     {
@@ -15672,6 +15712,16 @@
     },
     {
       "from": "buddy:learning-os",
+      "to": "repo:e4c82c47090cbaf2",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
+      "to": "repo:5473c956a3888439",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
       "to": "repo:2f977f4f70cae5c8",
       "type": "routes_to"
     },
@@ -18070,6 +18120,20 @@
         "runtime_workflows"
       ],
       "evidence": [
+        ".github/workflows/codex-scan-only.yml"
+      ],
+      "id": "repo:d23ac5f5d6a6b582",
+      "kind": "repository_component",
+      "name": "codex-scan-only.yml",
+      "readiness": "source_verified",
+      "source_path": ".github/workflows/codex-scan-only.yml",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "runtime_workflows"
+      ],
+      "evidence": [
         ".github/workflows/command-center-index.yml"
       ],
       "id": "repo:ae51176d6c4d9d83",
@@ -19257,6 +19321,20 @@
       "name": "fleet-catalog-refresh-proposal.yml",
       "readiness": "source_verified",
       "source_path": ".github/workflows/fleet-catalog-refresh-proposal.yml",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "runtime_workflows"
+      ],
+      "evidence": [
+        ".github/workflows/fleet-daily-factory.yml"
+      ],
+      "id": "repo:72602dd1a081516d",
+      "kind": "repository_component",
+      "name": "fleet-daily-factory.yml",
+      "readiness": "source_verified",
+      "source_path": ".github/workflows/fleet-daily-factory.yml",
       "status": "connected"
     },
     {
@@ -44110,6 +44188,20 @@
         "tools"
       ],
       "evidence": [
+        "tools/build_grok_package.py"
+      ],
+      "id": "repo:bc48783f631e8f5d",
+      "kind": "repository_component",
+      "name": "build_grok_package.py",
+      "readiness": "source_verified",
+      "source_path": "tools/build_grok_package.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "tools"
+      ],
+      "evidence": [
         "tools/build_hf_capability_packs.py"
       ],
       "id": "repo:e404b466f2976fea",
@@ -44545,6 +44637,20 @@
       "name": "build_sellable_data_package.py",
       "readiness": "source_verified",
       "source_path": "tools/build_sellable_data_package.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "tools"
+      ],
+      "evidence": [
+        "tools/build_superbot_crosswalk.py"
+      ],
+      "id": "repo:9302b4e280931d54",
+      "kind": "repository_component",
+      "name": "build_superbot_crosswalk.py",
+      "readiness": "source_verified",
+      "source_path": "tools/build_superbot_crosswalk.py",
       "status": "connected"
     },
     {
@@ -45130,6 +45236,20 @@
       "name": "cleanup_stale_branches.py",
       "readiness": "source_verified",
       "source_path": "tools/cleanup_stale_branches.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "tools"
+      ],
+      "evidence": [
+        "tools/codex_scan.py"
+      ],
+      "id": "repo:4c4264112d346e51",
+      "kind": "repository_component",
+      "name": "codex_scan.py",
+      "readiness": "source_verified",
+      "source_path": "tools/codex_scan.py",
       "status": "connected"
     },
     {
@@ -45797,6 +45917,20 @@
       "name": "fleet_builder.py",
       "readiness": "source_verified",
       "source_path": "tools/fleet_builder.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "tools"
+      ],
+      "evidence": [
+        "tools/fleet_daily_factory.py"
+      ],
+      "id": "repo:525fc6c16b258ab4",
+      "kind": "repository_component",
+      "name": "fleet_daily_factory.py",
+      "readiness": "source_verified",
+      "source_path": "tools/fleet_daily_factory.py",
       "status": "connected"
     },
     {
@@ -47225,6 +47359,20 @@
         "tools"
       ],
       "evidence": [
+        "tools/proposal_registry.py"
+      ],
+      "id": "repo:92812e8c6b869311",
+      "kind": "repository_component",
+      "name": "proposal_registry.py",
+      "readiness": "source_verified",
+      "source_path": "tools/proposal_registry.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "tools"
+      ],
+      "evidence": [
         "tools/prove_buddy_learning.py"
       ],
       "id": "repo:1adf96fe7fce6a53",
@@ -47975,6 +48123,20 @@
       "name": "scan_frontier_readiness.py",
       "readiness": "source_verified",
       "source_path": "tools/scan_frontier_readiness.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "tools"
+      ],
+      "evidence": [
+        "tools/scan_node_imports.mjs"
+      ],
+      "id": "repo:f3ea8c8cdfd4d1fd",
+      "kind": "repository_component",
+      "name": "scan_node_imports.mjs",
+      "readiness": "source_verified",
+      "source_path": "tools/scan_node_imports.mjs",
       "status": "connected"
     },
     {
@@ -60403,6 +60565,34 @@
         "interfaces"
       ],
       "evidence": [
+        "website/superbot-systems.html"
+      ],
+      "id": "repo:e4c82c47090cbaf2",
+      "kind": "repository_component",
+      "name": "superbot-systems.html",
+      "readiness": "source_verified",
+      "source_path": "website/superbot-systems.html",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "interfaces"
+      ],
+      "evidence": [
+        "website/superbot-systems.js"
+      ],
+      "id": "repo:5473c956a3888439",
+      "kind": "repository_component",
+      "name": "superbot-systems.js",
+      "readiness": "source_verified",
+      "source_path": "website/superbot-systems.js",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "interfaces"
+      ],
+      "evidence": [
         "website/system-map.html"
       ],
       "id": "repo:2f977f4f70cae5c8",
@@ -61426,7 +61616,7 @@
       "kind": "referenced_source_index",
       "name": "Repository study and benchmark source index",
       "readiness": "terms_and_authorization_required",
-      "reference_count": 11351,
+      "reference_count": 11370,
       "resolution": "Rebuild the graph to resolve each individual tracked URL from repository source before use.",
       "source_path": "tools/build_buddy_learning_os_connection_graph.py",
       "status": "partial"
@@ -61438,30 +61628,30 @@
     "category_counts": {
       "agents": 39,
       "benchmarks": 296,
-      "interfaces": 976,
+      "interfaces": 978,
       "learning": 270,
       "memory": 279,
       "models": 323,
       "ontology": 16,
       "resources": 212,
-      "runtime_workflows": 491,
-      "tools": 702,
+      "runtime_workflows": 493,
+      "tools": 708,
       "wrappers_adapters": 109
     },
     "competitor_or_baseline_reference_count": 2169,
-    "edge_count": 3206,
-    "external_reference_count": 11351,
-    "node_count": 3207,
+    "edge_count": 3216,
+    "external_reference_count": 11370,
+    "node_count": 3217,
     "readiness_counts": {
       "adapter_ready": 10,
       "credentials_required": 3,
       "owner_export_required": 1,
       "repository_verified": 1,
-      "source_verified": 3191,
+      "source_verified": 3201,
       "terms_and_authorization_required": 1
     },
     "status_counts": {
-      "connected": 3192,
+      "connected": 3202,
       "partial": 15
     },
     "unlinked_node_count": 0
