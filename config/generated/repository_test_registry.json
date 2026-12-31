@@ -91,7 +91,7 @@
     ".npz": 2,
     ".png": 7,
     ".ps1": 1,
-    ".py": 2473,
+    ".py": 2474,
     ".selfplay": 1,
     ".sh": 10,
     ".sql": 21,
@@ -122,7 +122,7 @@
     "reference_asset": 153,
     "server_source": 55,
     "shared_contract": 45,
-    "test": 1224,
+    "test": 1225,
     "web_asset": 245,
     "web_page": 327,
     "workflow": 348
@@ -15387,7 +15387,7 @@
       "suite_id": "task-automation"
     },
     {
-      "bytes": 22883,
+      "bytes": 23021,
       "kind": "project_file",
       "path": "buddy_semantic_cache.py",
       "suite_id": "repository-contracts"
@@ -20775,7 +20775,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1214420,
+      "bytes": 1214658,
       "kind": "configuration",
       "path": "config/markdown-requirements-audit.json",
       "suite_id": "repository-contracts"
@@ -41289,6 +41289,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 2473,
+      "kind": "test",
+      "path": "tests/test_build_maximum_sandbox_matrix.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 1958,
       "kind": "test",
       "path": "tests/test_build_ontology_snapshot.py",
@@ -42369,7 +42375,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 5785,
+      "bytes": 6016,
       "kind": "test",
       "path": "tests/test_file_prospectus.py",
       "suite_id": "repository-contracts"
@@ -55469,7 +55475,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "993d30d9166c4df0d56c77cb",
+  "scan_id": "6faf19e53358a9a7f8d7e403",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -56128,13 +56134,13 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 14,
-    "files_scanned": 8662,
+    "files_scanned": 8663,
     "literal_api_routes": 312,
     "locally_testable_suites": 26,
     "platform_modules": 33,
     "provider_adapters": 17,
     "shared_route_contracts": 23,
-    "test_files": 1224,
+    "test_files": 1225,
     "test_suites": 28,
     "web_pages": 327,
     "workflows": 348
