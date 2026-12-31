@@ -1515,7 +1515,8 @@
         "tests/stripe-checkout-policy.test.ts",
         "tests/stripe-catalog-seed-policy.test.ts",
         "tests/public-sales-safety.test.mjs",
-        "tests/money-os-proxy.test.ts"
+        "tests/money-os-proxy.test.ts",
+        "tests/buddy-model-route-gate.test.ts"
       ]
     },
     {
@@ -1546,7 +1547,9 @@
         "tests/stripe-checkout-policy.test.ts",
         "tests/stripe-catalog-seed-policy.test.ts",
         "tests/public-sales-safety.test.mjs",
-        "tests/oauth-verified-email.test.ts"
+        "tests/oauth-verified-email.test.ts",
+        "tests/buddy-model-route-gate.test.ts",
+        "tests/buddy-model-auth-notice.test.mjs"
       ]
     },
     {
@@ -1781,6 +1784,14 @@
       ],
       "tests": [
         "tests/money-os-server.test.mjs"
+      ]
+    },
+    {
+      "sources": [
+        "website/buddy.js"
+      ],
+      "tests": [
+        "tests/buddy-model-auth-notice.test.mjs"
       ]
     }
   ],
