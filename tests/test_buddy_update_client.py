@@ -6,7 +6,7 @@ import io
 import json
 import stat
 import zipfile
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -21,7 +21,7 @@ from buddy.updates import (
 )
 from buddy.updates.client import version_key
 
-NOW = datetime(2026, 12, 31, tzinfo=timezone.utc)
+NOW = datetime(2026, 12, 31, tzinfo=UTC)
 
 
 def b64(raw: bytes) -> str:

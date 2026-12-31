@@ -306,9 +306,8 @@ def test_provider_executor_blocks_provider_dispatch_without_verified_paid_approv
 
 def test_api_ignores_caller_mutation_flag_and_uses_host_classifier(tmp_path: Path):
     fastapi = pytest.importorskip("fastapi")
-    from fastapi.testclient import TestClient
-
     from buddy.reasoning.api import create_reasoning_router
+    from fastapi.testclient import TestClient
 
     engine = BuddyReasoningEngine(tmp_path / "api.sqlite", passing_executor)
     app = fastapi.FastAPI()
@@ -334,9 +333,8 @@ def test_api_ignores_caller_mutation_flag_and_uses_host_classifier(tmp_path: Pat
 
 def test_api_requires_verified_production_approval_before_execution(tmp_path: Path):
     fastapi = pytest.importorskip("fastapi")
-    from fastapi.testclient import TestClient
-
     from buddy.reasoning.api import create_reasoning_router
+    from fastapi.testclient import TestClient
 
     calls = []
 
@@ -371,9 +369,8 @@ def test_api_fails_closed_when_host_policy_classification_is_unavailable(
     tmp_path: Path,
 ):
     fastapi = pytest.importorskip("fastapi")
-    from fastapi.testclient import TestClient
-
     from buddy.reasoning.api import create_reasoning_router
+    from fastapi.testclient import TestClient
 
     engine = BuddyReasoningEngine(tmp_path / "api.sqlite", passing_executor)
 

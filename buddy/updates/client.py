@@ -20,7 +20,7 @@ import tempfile
 import zipfile
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -70,14 +70,14 @@ def canonical_trust_bytes(document: dict[str, Any]) -> bytes:
 
 def _time(value: Any) -> datetime:
     try:
-        parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+        parsed = datetime.fromisoformat(str(value))
     except ValueError as exc:
         raise UpdateRejected(
             "INVALID_TIME", "A timestamp is not valid ISO 8601."
         ) from exc
     if parsed.tzinfo is None:
         raise UpdateRejected("INVALID_TIME", "Timestamps must include a time zone.")
-    return parsed.astimezone(timezone.utc)
+    return parsed.astimezone(UTC)
 
 
 def _decode(value: Any, length: int, code: str) -> bytes:
@@ -210,7 +210,7 @@ class TrustStore:
 
     def rotate(self, document: dict[str, Any], *, now: datetime | None = None) -> None:
         """Apply a signed key set. Old sets cannot be replayed and revocation is permanent."""
-        now = now or datetime.now(timezone.utc)
+        now = now or datetime.now(UTC)
         if not isinstance(document, dict) or not isinstance(
             document.get("signature"), dict
         ):
@@ -254,7 +254,7 @@ def verify_manifest(
     now: datetime | None = None,
 ) -> None:
     """Refuse a manifest unless it is signed, fresh, compatible and newer."""
-    now = now or datetime.now(timezone.utc)
+    now = now or datetime.now(UTC)
     schema = json.loads(MANIFEST_SCHEMA.read_text(encoding="utf-8"))
     if next(Draft202012Validator(schema).iter_errors(manifest), None) is not None:
         raise UpdateRejected(
@@ -427,7 +427,7 @@ class UpdateClient:
     def _save(self, state: dict[str, Any], event: str, version: str) -> None:
         state["history"].append(
             {
-                "at": datetime.now(timezone.utc).isoformat(),
+                "at": datetime.now(UTC).isoformat(),
                 "event": event,
                 "version": version,
             }
