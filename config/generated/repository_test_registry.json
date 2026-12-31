@@ -91,7 +91,7 @@
     ".npz": 2,
     ".png": 7,
     ".ps1": 1,
-    ".py": 2426,
+    ".py": 2428,
     ".selfplay": 1,
     ".sh": 10,
     ".sql": 21,
@@ -122,7 +122,7 @@
     "reference_asset": 153,
     "server_source": 54,
     "shared_contract": 45,
-    "test": 1189,
+    "test": 1191,
     "web_asset": 222,
     "web_page": 263,
     "workflow": 346
@@ -19071,7 +19071,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1170587,
+      "bytes": 1170944,
       "kind": "configuration",
       "path": "config/markdown-requirements-audit.json",
       "suite_id": "repository-contracts"
@@ -39171,6 +39171,18 @@
       "suite_id": "bot-fleet"
     },
     {
+      "bytes": 1177,
+      "kind": "test",
+      "path": "tests/test_generate_connection_indexes.py",
+      "suite_id": "connections"
+    },
+    {
+      "bytes": 1654,
+      "kind": "test",
+      "path": "tests/test_generate_master_directive_status.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 1625,
       "kind": "test",
       "path": "tests/test_generate_self_play_rollouts.py",
@@ -41769,7 +41781,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 25333,
+      "bytes": 27693,
       "kind": "generator_or_tool",
       "path": "tools/branch_health_daily.py",
       "suite_id": "repository-contracts"
@@ -42171,7 +42183,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1479,
+      "bytes": 1659,
       "kind": "generator_or_tool",
       "path": "tools/build_buddy_bootcamp_resource_catalog.py",
       "suite_id": "repository-contracts"
@@ -43533,7 +43545,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 3029,
+      "bytes": 3618,
       "kind": "generator_or_tool",
       "path": "tools/generate_connection_indexes.py",
       "suite_id": "connections"
@@ -43581,7 +43593,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 11623,
+      "bytes": 13398,
       "kind": "generator_or_tool",
       "path": "tools/generate_master_directive_status.py",
       "suite_id": "repository-contracts"
@@ -44073,7 +44085,7 @@
       "suite_id": "model-routing"
     },
     {
-      "bytes": 5973,
+      "bytes": 5955,
       "kind": "generator_or_tool",
       "path": "tools/run_bot_fleet_e2e.ts",
       "suite_id": "bot-fleet"
@@ -51107,7 +51119,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "e49cb1d7b420b70d0b0a1559",
+  "scan_id": "83d476f30f83739cade4f35d",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -51766,13 +51778,13 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 14,
-    "files_scanned": 7935,
+    "files_scanned": 7937,
     "literal_api_routes": 312,
     "locally_testable_suites": 26,
     "platform_modules": 33,
     "provider_adapters": 17,
     "shared_route_contracts": 23,
-    "test_files": 1189,
+    "test_files": 1191,
     "test_suites": 28,
     "web_pages": 263,
     "workflows": 346
