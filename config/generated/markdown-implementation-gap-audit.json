@@ -1,8 +1,8 @@
 {
   "schema": "dreamco.buddy.markdown_implementation_gap_audit.v1",
-  "generated_at": "2026-12-31T05:56:09Z",
+  "generated_at": "2026-12-31T05:58:32Z",
   "inventory_mode": "all_tracked_markdown_files",
-  "document_count": 2177,
+  "document_count": 2176,
   "actionable_claim_lines": 17815,
   "documents_with_count_claims": 240,
   "numeric_inventory_claim_count": 703,
@@ -10,13 +10,13 @@
     "broken_path_references": 128,
     "implementation_and_test_paths_referenced_not_verified": 29,
     "implementation_reference_missing": 1773,
-    "reference_only": 100,
+    "reference_only": 99,
     "test_reference_missing": 147
   },
   "structured_capability_compilation": {
     "schema": "dreamco.markdown_capability_compilation.v1",
     "canonical_lane_count": 65,
-    "markdown_documents_scanned": 2100,
+    "markdown_documents_scanned": 2099,
     "specifications_found": 0,
     "valid_specifications": 0,
     "candidate_ready": 0,
@@ -32,7 +32,7 @@
   "path_template_reference_count": 48,
   "documents_with_external_paths": 6,
   "external_path_reference_count": 110,
-  "documents_without_implementation_references": 1964,
+  "documents_without_implementation_references": 1963,
   "documents_without_test_references": 170,
   "documents": [
     {
@@ -43388,7 +43388,7 @@
     {
       "path": "docs/knowledge-base/QUALITY_REPORT.md",
       "title": "Markdown Knowledge-Base Quality Report",
-      "sha256": "d32ea68c974ada3e81a353f91b263836e8d053838209153407c65f463c5a2814",
+      "sha256": "1135734d14b5a3af6ce8bed58338fedd7b13463d16e97fb029604cac1244de04",
       "actionable_claim_lines": 2,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -43408,7 +43408,7 @@
     {
       "path": "docs/knowledge-base/README.md",
       "title": "DreamCo Markdown Knowledge Base",
-      "sha256": "265fa25dee57d30afbd704d830ca545b3236a31058160391cc3735a91082074d",
+      "sha256": "34212e41695db45616587b0e17f776d84e6fd84e694ef1f7583f01332235c2e4",
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -43428,7 +43428,7 @@
     {
       "path": "docs/knowledge-base/TAXONOMY.md",
       "title": "Markdown Knowledge Taxonomy",
-      "sha256": "e9c4917c6b2c6f440a7b87f218d914d1f6c17fd015cbcfb26d8b6c665d18262b",
+      "sha256": "508abb1c16240be862644642cbba9e30c0aba10360251c1604dc921cd56c5e60",
       "actionable_claim_lines": 9,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -43728,7 +43728,7 @@
     {
       "path": "docs/knowledge-base/categories/reports-evidence.md",
       "title": "Reports, Audits & Evidence",
-      "sha256": "199e78e4ed9ec7d3be1112fdce1bfbb23a08adcb43b6105dacd9f3347b1ffd16",
+      "sha256": "0fd174e284748246aba8cbc144be7f051c753c2f0c439e688413c6af45c1e379",
       "actionable_claim_lines": 1,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -49693,26 +49693,6 @@
       "configuration_paths": [],
       "documentation_paths": [],
       "gap_status": "implementation_reference_missing",
-      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
-      "execution_verified": false
-    },
-    {
-      "path": "reports/SUPERBOT_REPOSITORY_INVENTORY.md",
-      "title": "Superbot Repository Inventory",
-      "sha256": "7497e38f2200dd251926fd02f346f9b2db3052e11bd392fc1357cc1988ce5039",
-      "actionable_claim_lines": 0,
-      "numeric_inventory_claims": [],
-      "count_claim_review_required": false,
-      "referenced_paths": [],
-      "missing_paths": [],
-      "path_templates": [],
-      "external_paths": [],
-      "implementation_paths": [],
-      "test_paths": [],
-      "workflow_paths": [],
-      "configuration_paths": [],
-      "documentation_paths": [],
-      "gap_status": "reference_only",
       "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
       "execution_verified": false
     },
