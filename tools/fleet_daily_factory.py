@@ -205,6 +205,19 @@ def reduce_results(build_plan, reports):
             for r in report["results"]
         ):
             raise ValueError("Invalid result or unsupported promotion")
+        if report.get("counts") != dict(
+            Counter(r["status"] for r in report["results"])
+        ):
+            raise ValueError("Shard counts do not match bot evidence")
+        for row in report["results"]:
+            if row["status"] != "shared_engine_bundle_tested":
+                continue
+            for key in ("generic_smoke", "fixture_smoke"):
+                smoke = row.get(key)
+                if not isinstance(smoke, dict) or smoke.get("passed") is not True:
+                    raise ValueError(
+                        "Tested bundle requires both passing smoke results"
+                    )
         seen.add(shard)
         rows.extend(report["results"])
     missing = sorted(set(expected) - seen)

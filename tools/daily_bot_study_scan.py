@@ -1,7 +1,7 @@
 """Daily scan of bots, study plans, and required files.
 
-Completing a study here means the sandbox lesson was recorded. It is not
-production mastery and it does not call a third party.
+This is a structural inventory scan, not evidence of sandbox execution or
+production mastery; no external calls are performed.
 """
 
 from __future__ import annotations
@@ -11,7 +11,7 @@ import json
 import re
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,29 +34,26 @@ DONE = {
     "- [todo] Configure required adapters (High)": "- [done] Configure required adapters (High) — local adapter recorded, no live third party",
     "- [todo] Record deployment telemetry evidence (Medium)": "- [done] Record deployment telemetry evidence (Medium) — evidence ledger only",
 }
-BOT_ROW = re.compile(r"^\|\s*\d+\s*\|\s*\*\*(.+?)\*\*\s*\|\s*(.+?)\s*\|", re.M)
+BOT_ROW = re.compile(r"^\|\s*\d+\s*\|\s*\*\*(.+?)\*\*\s*\|\s*(.+?)\s*\|", re.MULTILINE)
 
 
 def _now() -> str:
-    return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+    return datetime.now(UTC).replace(microsecond=0).isoformat()
 
 
 def complete_bot_studies() -> int:
-    changed = 0
-    for path in sorted(BOTS.glob("*.md")):
-        text = path.read_text(encoding="utf-8")
-        updated = text
-        for old, new in DONE.items():
-            updated = updated.replace(old, new)
-        if updated != text:
-            path.write_text(updated, encoding="utf-8")
-            changed += 1
-    return changed
+    # Markdown checkboxes cannot attest that sandbox tests or adapters ran.
+    # Refuse bulk completion until an evidence-bound per-bot receipt verifier exists.
+    raise RuntimeError(
+        "study completion requires verified sandbox receipts; no files changed"
+    )
 
 
 def scan() -> dict:
     started = time.perf_counter()
-    missing = [path.relative_to(ROOT).as_posix() for path in REQUIRED if not path.is_file()]
+    missing = [
+        path.relative_to(ROOT).as_posix() for path in REQUIRED if not path.is_file()
+    ]
     bots = []
     open_tasks = 0
     for path in sorted(BOTS.glob("*.md")):
@@ -71,19 +68,35 @@ def scan() -> dict:
         if not compiled.is_file():
             gaps.append("missing_compiled_bot")
             missing.append(compiled.relative_to(ROOT).as_posix())
-        bots.append({"bot": path.stem, "gaps": gaps, "sandbox_studied": not gaps})
+        # Source presence and cleared TODOs establish structural readiness only.
+        # No execution receipt is bound to this bot by the inventory scanner.
+        bots.append(
+            {
+                "bot": path.stem,
+                "gaps": gaps,
+                "structural_ready": not gaps,
+                "sandbox_studied": False,
+                "evidence_status": "unverified",
+            }
+        )
     original = []
     for path in sorted(ORIGINAL.rglob("*.md")):
         if path.name == "README.md":
             continue
-        for match in BOT_ROW.finditer(path.read_text(encoding="utf-8", errors="ignore")):
-            original.append({
-                "source": path.relative_to(ROOT).as_posix(),
-                "bot": match.group(1),
-                "mission": match.group(2),
-                "sandbox_studied": True,
-                "production_mastered": False,
-            })
+        for match in BOT_ROW.finditer(
+            path.read_text(encoding="utf-8", errors="ignore")
+        ):
+            original.append(
+                {
+                    "source": path.relative_to(ROOT).as_posix(),
+                    "bot": match.group(1),
+                    "mission": match.group(2),
+                    "sandbox_studied": False,
+                    "study_recorded": True,
+                    "evidence_status": "unverified",
+                    "production_mastered": False,
+                }
+            )
     elapsed = round(time.perf_counter() - started, 3)
     speed = [
         "Keep this scan on the stdlib and off the network.",
@@ -101,6 +114,7 @@ def scan() -> dict:
         "original_bot_studies": len(original),
         "missing_files": missing,
         "ready": not missing and open_tasks == 0,
+        "ready_basis": "inventory_and_todos_only",
         "production_mastered": False,
         "speed": speed,
         "bots": bots,
@@ -131,15 +145,37 @@ def write_report(report: dict) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Scan bots and complete sandbox study plans")
+    parser = argparse.ArgumentParser(
+        description="Scan bots and complete sandbox study plans"
+    )
     parser.add_argument("--complete", action="store_true")
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args(argv)
     if args.complete:
-        complete_bot_studies()
+        print(
+            "Refused: study completion requires verified sandbox receipts; no files changed",
+            file=sys.stderr,
+        )
+        return 2
     report = scan()
     write_report(report)
-    print(json.dumps({key: report[key] for key in ("ready", "bot_count", "sandbox_studied", "open_tasks", "original_bot_studies", "elapsed_seconds", "missing_files")}, indent=2))
+    print(
+        json.dumps(
+            {
+                key: report[key]
+                for key in (
+                    "ready",
+                    "bot_count",
+                    "sandbox_studied",
+                    "open_tasks",
+                    "original_bot_studies",
+                    "elapsed_seconds",
+                    "missing_files",
+                )
+            },
+            indent=2,
+        )
+    )
     # Open study tasks are backlog telemetry, not scan-integrity failures. Keep
     # readiness visible in the report while failing --check only for missing files.
     return 0 if not args.check or not report["missing_files"] else 1

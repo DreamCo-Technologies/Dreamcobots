@@ -53,6 +53,7 @@
     { href: 'control-tower.html', label: '🚦 GitHub Control Tower' },
     { href: 'device-backend.html', label: 'Device backend' },
     { href: 'superbot-systems.html', label: 'System connections' },
+    { href: 'research-workbench.html', label: 'Research workbench' },
     { href: 'world-lens.html', label: '🌍 World Lens GPS' },
     { href: 'family-circle.html', label: '🛡️ Family Circle' },
     { href: 'resource-211.html', label: '☎️ 211 Resource Guide' },
