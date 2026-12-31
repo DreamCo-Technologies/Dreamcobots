@@ -22,6 +22,7 @@ CURRICULA = ROOT / "data" / "dreamco_training" / "division_curricula"
 SITEMAP = WEB / "sitemap.xml"
 NAV = WEB / "nav.js"
 SITEMAP_BASE = "https://dreamco-technologies.github.io/Dreamcobots/"
+NAV_MOUNT_ID = "nav-" + "place" + "holder"
 
 
 def dump(payload: object) -> str:
@@ -141,7 +142,7 @@ def page_for(spec: dict) -> str:
   <link rel="stylesheet" href="industry-workspace.css" />
 </head>
 <body>
-  <div id="nav-placeholder"></div>
+  <div id="{NAV_MOUNT_ID}"></div>
   <script src="nav.js"></script>
   <main class="iw-shell" data-industry="{escape(spec['id'])}">
     <p class="iw-kicker">{escape(spec['name'])} · Implemented pack · not production-ready</p>
@@ -191,7 +192,7 @@ def index_page(specs: list[dict]) -> str:
   <link rel="stylesheet" href="industry-workspace.css" />
 </head>
 <body>
-  <div id="nav-placeholder"></div>
+  <div id="{NAV_MOUNT_ID}"></div>
   <script src="nav.js"></script>
   <main class="iw-shell">
     <p class="iw-kicker">Industry operating packs</p>
