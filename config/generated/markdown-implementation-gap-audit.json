@@ -1,6 +1,6 @@
 {
   "schema": "dreamco.buddy.markdown_implementation_gap_audit.v1",
-  "generated_at": "2026-12-31T07:15:37Z",
+  "generated_at": "2026-12-31T08:00:42Z",
   "inventory_mode": "all_tracked_markdown_files",
   "document_count": 2238,
   "actionable_claim_lines": 17873,
@@ -45052,7 +45052,7 @@
     {
       "path": "docs/knowledge-base/QUALITY_REPORT.md",
       "title": "Markdown Knowledge-Base Quality Report",
-      "sha256": "1b285ef3f6a0e1a0fa62cb592fd65d68974915b9fcc24c07f1f25937af39d92f",
+      "sha256": "61655df5bf387dacfdf74050408c3abcec2c5bd40ae04880c53b1efb9e95ed98",
       "actionable_claim_lines": 2,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -45072,7 +45072,7 @@
     {
       "path": "docs/knowledge-base/README.md",
       "title": "DreamCo Markdown Knowledge Base",
-      "sha256": "4ddf389bfa6a1bd4a7c9e9cfff1d9c9543f2496e0c0456a5b6aeffdf11e17a01",
+      "sha256": "cf1b39baffb2265b37a61a52bff686d4126f57291234eac80621fa453e316b96",
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -45132,7 +45132,7 @@
     {
       "path": "docs/knowledge-base/categories/architecture-governance.md",
       "title": "Architecture & Governance",
-      "sha256": "134357f064032b9d31afa0d0d2e4812a70a3a8a735cc98126461c126c5514aa4",
+      "sha256": "9d6cf24139def3412c63d05f311014ca75c46f9fad9d4f795ff109435a05adb2",
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -50435,13 +50435,12 @@
     {
       "path": "reports/FLEET_RUNTIME_AUDIT.md",
       "title": "Fleet Runtime Truth Audit",
-      "sha256": "cf21d9e0f21f3f25c3d2d75804fa8ff07dae965d4c4463359c221af8b54e2ed1",
+      "sha256": "4ae6ab108b10730ff4b21009e897779f443a392f7334c35c1fcdedc8462a2259",
       "actionable_claim_lines": 4,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
       "referenced_paths": [
         "buddy/fleet_runtime/divisions.py",
-        "buddy/fleet_runtime/fixtures.py",
         "config/bots/bot-manifests.generated.json",
         "config/bots/division-manifests.generated.json",
         "eval/edu_benchmark/bootcamp/BC-universal-1000-smoke.packet.json",
@@ -50454,7 +50453,6 @@
       "external_paths": [],
       "implementation_paths": [
         "buddy/fleet_runtime/divisions.py",
-        "buddy/fleet_runtime/fixtures.py",
         "tools/fleet_runtime_audit.py",
         "tools/generate_bot_manifests.py"
       ],
