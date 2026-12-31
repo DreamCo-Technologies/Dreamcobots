@@ -67,7 +67,7 @@ Public benchmarks are discoverable but disabled by default. HumanEval, SWE-bench
 
 Assisted and unassisted results must remain distinct. Calibration reports Brier score, expected calibration error, answer coverage, selective accuracy and abstention error. No samples means unknown, never zero. The help policy abstains on unsupported capabilities, missing evidence, invalid/low confidence or high-impact decisions.
 
-A marketing claim is a separate exact-text, evidence-hash-bound review action. There is no automatic AGI/frontier label or scalar “AGI achieved” threshold.
+A marketing claim is a separate exact-text, evidence-hash-bound review action. There is no automatic AGI or frontier label, and no single score that would award one.
 
 ## Long horizon and recovery
 
