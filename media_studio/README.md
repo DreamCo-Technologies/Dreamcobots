@@ -262,7 +262,7 @@ cp /secure/path/identity-public.pem media_studio/secrets/identity-public.pem
 sudo chown 10001:10001 media_studio/secrets/vault-key media_studio/secrets/identity-public.pem
 sudo chmod 400 media_studio/secrets/vault-key media_studio/secrets/identity-public.pem
 sudo chown -R 10001:10001 media_studio/data
-chmod 700 media_studio/data
+sudo chmod 700 media_studio/data
 
 export DREAMCO_VAULT_KEY_FILE_HOST="$PWD/media_studio/secrets/vault-key"
 export DREAMCO_AUTH_PUBLIC_KEY_FILE_HOST="$PWD/media_studio/secrets/identity-public.pem"

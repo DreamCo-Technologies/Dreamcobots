@@ -97,7 +97,8 @@ jobs:
             DREAMCO_AUTH_PUBLIC_KEY_FILE_HOST="$tmp_dir/identity-public.pem" \
             DREAMCO_TOKEN_ISSUER="https://issuer.example.invalid" \
             docker compose -p "$project_name" -f media_studio/docker-compose.yml down --volumes --remove-orphans || true
-            rm -rf "$tmp_dir" media_studio/data
+            # The data folder belongs to the container user, so removing it needs sudo.
+            sudo rm -rf "$tmp_dir" media_studio/data
           }
           trap cleanup EXIT
           openssl rand -hex 32 > "$tmp_dir/vault-key"
@@ -105,13 +106,13 @@ jobs:
           openssl pkey -in "$tmp_dir/identity-private.pem" -pubout -out "$tmp_dir/identity-public.pem"
           mkdir -p media_studio/data
           sudo chown -R 10001:10001 media_studio/data
-          chmod 700 media_studio/data
+          sudo chmod 700 media_studio/data
           export DREAMCO_VAULT_KEY_FILE_HOST="$tmp_dir/vault-key"
           export DREAMCO_AUTH_PUBLIC_KEY_FILE_HOST="$tmp_dir/identity-public.pem"
           export DREAMCO_TOKEN_ISSUER="https://issuer.example.invalid"
           DREAMCO_VAULT_KEY_FILE_HOST="$tmp_dir/vault-key" DREAMCO_AUTH_PUBLIC_KEY_FILE_HOST="$tmp_dir/identity-public.pem" DREAMCO_TOKEN_ISSUER="https://issuer.example.invalid" docker compose -p "$project_name" -f media_studio/docker-compose.yml down --volumes --remove-orphans || true
           docker compose -p "$project_name" -f media_studio/docker-compose.yml up --build -d
-          curl --fail --silent --show-error --retry 30 --retry-connrefused --retry-delay 2 "http://127.0.0.1:${host_port}/readyz"
+          curl --fail --silent --show-error --retry 30 --retry-all-errors --retry-delay 2 "http://127.0.0.1:${host_port}/readyz"
           curl --fail --silent --show-error "http://127.0.0.1:${host_port}/" | grep -q "consent-ledger operations only"
 
       - name: Run CAP-11 audit and generate evidence
