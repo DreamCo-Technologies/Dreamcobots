@@ -18,6 +18,7 @@ r python3 tools/generate_repository_test_registry.py
 r python3 tools/generate_command_center_data.py
 r python3 tools/build_command_center_data_observability.py
 r python3 tools/build_documentation_catalog.py
+r npx tsx tools/generate_buddy_success_program.ts
 r npx tsx tools/generate_dreamco_search_index.ts
 r python3 tools/build_buddy_learning_os_connection_graph.py
 r python3 tools/build_pages_connection_index.py
