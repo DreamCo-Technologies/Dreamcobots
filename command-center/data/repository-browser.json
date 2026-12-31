@@ -13911,6 +13911,12 @@
     {
       "area": "buddy",
       "kind": "orchestration",
+      "path": "buddy/learning/strategy_policy.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
       "path": "buddy/learning/study_artifact_cleanup.py",
       "protected": false
     },
@@ -14782,6 +14788,30 @@
       "area": "buddy",
       "kind": "orchestration",
       "path": "buddy/weights/weight_control.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/workbench/__init__.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/workbench/core.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/workbench/finance.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/workbench/readiness.py",
       "protected": false
     },
     {
@@ -27537,6 +27567,12 @@
     {
       "area": "docs",
       "kind": "documentation",
+      "path": "docs/completion/WORKBENCH_STATUS.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
       "path": "docs/conversation-checklists/CHAT-01-daily-dreamco-repository-debug.md",
       "protected": false
     },
@@ -33333,6 +33369,12 @@
     {
       "area": "(root)",
       "kind": "supporting",
+      "path": "research-workbench.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
       "path": "resource-211.html",
       "protected": false
     },
@@ -34390,6 +34432,12 @@
       "area": "server",
       "kind": "runtime",
       "path": "server/buddy-cost-optimizer.ts",
+      "protected": false
+    },
+    {
+      "area": "server",
+      "kind": "runtime",
+      "path": "server/buddy-kill-switch-policy.ts",
       "protected": false
     },
     {
@@ -40161,6 +40209,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/buddy-kill-switch-policy.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/buddy-knowledge-core.test.cjs",
       "protected": false
     },
@@ -40456,6 +40510,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/device-action-policy.test.ts",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/device-backend-security.test.mjs",
       "protected": false
     },
     {
@@ -40971,6 +41031,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/research-workbench.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/resource-211-page.test.mjs",
       "protected": false
     },
@@ -41122,6 +41188,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/sql-migration-runner-contract.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/static-backend-truth.test.mjs",
       "protected": false
     },
     {
@@ -41475,13 +41547,37 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_benchmark_gap_before_after.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_benchmark_gap_closure.py",
       "protected": false
     },
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_benchmark_gap_reviewer_integrity.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_benchmark_learning_progress.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_benchmark_measurement_identity.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_benchmark_receipt_division_binding.py",
       "protected": false
     },
     {
@@ -41494,6 +41590,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_benchmark_scope_contract.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_benchmark_upstream_run_binding.py",
       "protected": false
     },
     {
@@ -43647,6 +43749,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_daily_bot_study_integrity.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_daily_bot_study_scan.py",
       "protected": false
     },
@@ -45441,6 +45549,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_model_route_integrity.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_monte_carlo_planner.py",
       "protected": false
     },
@@ -45639,6 +45753,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_parallel_benchmark_gap_registry_integrity.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_permissioned_study_worker.py",
       "protected": false
     },
@@ -45664,6 +45784,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_place_original_bots.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_plan_parallel_benchmark_gaps.py",
       "protected": false
     },
     {
@@ -45808,6 +45934,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_promote_buddy_verified_incident.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_promotion_gate_finite_evidence.py",
       "protected": false
     },
     {
@@ -46263,7 +46395,19 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_review_gap_integrity.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_review_gitleaks_findings.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_review_runtime_integrity.py",
       "protected": false
     },
     {
@@ -46474,6 +46618,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_state_engine.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_strategy_policy.py",
       "protected": false
     },
     {
@@ -46785,6 +46935,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_validate_repository_json.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_vc_log_arena_demo.py",
       "protected": false
     },
@@ -46888,6 +47044,30 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_wikipedia_learning_bridge.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_workbench.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_workbench_bridge.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_workbench_finance.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_workbench_readiness.py",
       "protected": false
     },
     {
@@ -47308,6 +47488,12 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/benchmark_runtime_report.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/benchmark_suite_contracts.py",
       "protected": false
     },
     {
@@ -48484,6 +48670,12 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/build_work_platform_benchmarks.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/build_workbench_curriculum.py",
       "protected": false
     },
     {
@@ -50031,6 +50223,12 @@
     {
       "area": "tools",
       "kind": "tooling",
+      "path": "tools/validate_benchmark_upstream_run.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
       "path": "tools/validate_bot_capability_memory.py",
       "protected": false
     },
@@ -50253,6 +50451,12 @@
     {
       "area": "tools",
       "kind": "tooling",
+      "path": "tools/validate_repository_json.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
       "path": "tools/validate_revenue_lane_learning_playbooks.py",
       "protected": false
     },
@@ -50362,6 +50566,12 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/video_scan_manifest.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/workbench_bridge.py",
       "protected": false
     },
     {
@@ -53361,6 +53571,18 @@
     {
       "area": "website",
       "kind": "public_ui",
+      "path": "website/data/workbench-commands.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/workbench-curriculum.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
       "path": "website/data/worker-rules.json",
       "protected": false
     },
@@ -55209,6 +55431,24 @@
     {
       "area": "website",
       "kind": "public_ui",
+      "path": "website/research-workbench.css",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/research-workbench.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/research-workbench.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
       "path": "website/resource-211.html",
       "protected": false
     },
@@ -56273,6 +56513,7 @@
     "repo-live.html",
     "repositories.html",
     "repository-guide.html",
+    "research-workbench.html",
     "resource-211.html",
     "resource-connection-center.html",
     "resource-efficiency.html",
@@ -56343,8 +56584,8 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 9282,
-    "pages": 327,
+    "files": 9322,
+    "pages": 328,
     "protected_paths": 4
   }
 }

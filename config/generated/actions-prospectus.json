@@ -13,7 +13,7 @@
     "runtime_unknown_workflows": 348,
     "possible_duplicate_groups": 5,
     "possible_duplicate_workflows": 14,
-    "workflows_with_benchmark_commands": 88,
+    "workflows_with_benchmark_commands": 89,
     "goal_counts": {
       "Buddy automation": 84,
       "benchmarks": 28,
@@ -37,7 +37,7 @@
       "security",
       "verification"
     ],
-    "benchmarked_workflows": 88
+    "benchmarked_workflows": 89
   },
   "controls": [
     {
@@ -1373,13 +1373,16 @@
       "purpose": "Measure Buddy capability with reproducible evidence",
       "what_happens": [
         "Generate existing sandbox curriculum",
+        "Validate upstream benchmark evidence provenance",
         "Build executable training manifest"
       ],
       "outputs": [
         "GitHub Actions run log",
         "declared downloadable or deployment artifact"
       ],
-      "benchmark_commands": [],
+      "benchmark_commands": [
+        "tools/validate_benchmark_upstream_run.py"
+      ],
       "triggers": [
         "manual",
         "workflow completion"
@@ -1513,6 +1516,7 @@
       "goal": "benchmarks",
       "purpose": "Measure Buddy capability with reproducible evidence",
       "what_happens": [
+        "Validate upstream benchmark evidence provenance",
         "Build training queue from measured evidence"
       ],
       "outputs": [
@@ -1520,7 +1524,8 @@
         "declared downloadable or deployment artifact"
       ],
       "benchmark_commands": [
-        "tools/build_benchmark_training_queue.py"
+        "tools/build_benchmark_training_queue.py",
+        "tools/validate_benchmark_upstream_run.py"
       ],
       "triggers": [
         "manual",
@@ -1535,7 +1540,7 @@
       "controls": {
         "permissions_declared": true,
         "concurrency_declared": false,
-        "job_timeouts_declared": 0,
+        "job_timeouts_declared": 1,
         "runner_jobs": 1,
         "artifacts_declared": true
       },
@@ -2596,7 +2601,7 @@
       "goal": "benchmarks",
       "purpose": "Measure Buddy capability with reproducible evidence",
       "what_happens": [
-        "Run deterministic benchmark",
+        "Validate benchmark input (no model execution)",
         "Record Buddy learning evidence",
         "Validate result shape",
         "Upload Buddy learning evidence"

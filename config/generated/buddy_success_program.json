@@ -22,9 +22,9 @@
     "ai_organization_records": 296,
     "alliance_directory_members": 196,
     "dynamic_model_discovery_sources": 20,
-    "referenced_resource_hosts": 1370,
+    "referenced_resource_hosts": 1373,
     "verified_live_resource_hosts": 0,
-    "source_files_scanned_for_resources": 7841,
+    "source_files_scanned_for_resources": 7875,
     "robot_division_archetypes": 45
   },
   "questionnaire": [
@@ -5281,7 +5281,7 @@
     "secure_key_intake": "authenticated_loopback_to_macos_keychain"
   },
   "resource_inventory": {
-    "source_files_scanned": 7841,
+    "source_files_scanned": 7875,
     "resources": [
       {
         "id": "resource-12ca17b49af22894",
@@ -5817,7 +5817,7 @@
       {
         "id": "resource-5b3097c5c7bd083b",
         "host": "api.github.com",
-        "mention_count": 114,
+        "mention_count": 115,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -5916,6 +5916,15 @@
       {
         "id": "resource-d24e6bc7d9af3094",
         "host": "api.together.xyz",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-b407af3897e2336e",
+        "host": "api.typesafe.ai",
         "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
@@ -8229,7 +8238,7 @@
       {
         "id": "resource-26ca8550a0510ee2",
         "host": "docs.github.com",
-        "mention_count": 158,
+        "mention_count": 159,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -9327,7 +9336,7 @@
       {
         "id": "resource-9c180de0cd699ee7",
         "host": "evil.example",
-        "mention_count": 16,
+        "mention_count": 17,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -9733,6 +9742,15 @@
         "id": "resource-bcc81a9af57399e7",
         "host": "git-lfs.com",
         "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-fbf9c37fed710e38",
+        "host": "git-lfs.github.com",
+        "mention_count": 2,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -10200,7 +10218,7 @@
       {
         "id": "resource-ae1f45a5b387e18d",
         "host": "huggingface.co",
-        "mention_count": 2251,
+        "mention_count": 2254,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -13314,6 +13332,15 @@
       {
         "id": "resource-1863df2e9bdf6d58",
         "host": "ssl-config.mozilla.org",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-2632c7e0343a95bf",
+        "host": "stable-baselines3.readthedocs.io",
         "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,

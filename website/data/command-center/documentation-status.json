@@ -10854,6 +10854,12 @@
     },
     {
       "basis": "conservative_path_rule",
+      "path": "docs/completion/WORKBENCH_STATUS.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
       "path": "docs/conversation-checklists/CHAT-01-daily-dreamco-repository-debug.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
@@ -13451,7 +13457,7 @@
   },
   "repository_areas": [
     {
-      "file_count": 408,
+      "file_count": 409,
       "path": "(root)"
     },
     {
@@ -13511,7 +13517,7 @@
       "path": "bots"
     },
     {
-      "file_count": 564,
+      "file_count": 569,
       "path": "buddy"
     },
     {
@@ -13571,7 +13577,7 @@
       "path": "docker"
     },
     {
-      "file_count": 751,
+      "file_count": 752,
       "path": "docs"
     },
     {
@@ -13711,7 +13717,7 @@
       "path": "scripts"
     },
     {
-      "file_count": 94,
+      "file_count": 95,
       "path": "server"
     },
     {
@@ -13747,11 +13753,11 @@
       "path": "team"
     },
     {
-      "file_count": 1176,
+      "file_count": 1198,
       "path": "tests"
     },
     {
-      "file_count": 549,
+      "file_count": 554,
       "path": "tools"
     },
     {
@@ -13763,7 +13769,7 @@
       "path": "videos"
     },
     {
-      "file_count": 904,
+      "file_count": 909,
       "path": "website"
     }
   ],
@@ -13771,12 +13777,12 @@
   "scope": "All Git-tracked Markdown files; full repository path inventory remains in repository-browser.json.",
   "summary": {
     "classification_coverage_percent_tenths": 1000,
-    "classified_markdown_count": 2238,
-    "markdown_file_count": 2238,
-    "repository_file_count": 9282,
+    "classified_markdown_count": 2239,
+    "markdown_file_count": 2239,
+    "repository_file_count": 9322,
     "status_counts": {
       "needs_testing": {
-        "count": 2158,
+        "count": 2159,
         "percent_tenths": 964
       },
       "needs_work": {
@@ -13795,5 +13801,5 @@
     "top_level_areas": 79,
     "verified_tested_documents": 0
   },
-  "tree_paths_sha256": "bbbe41152d35df7c44b9d052a2f088408825845e7a27e74145b847b309b0daa1"
+  "tree_paths_sha256": "21e1ba8a08deb6a3d3e1041ab702338f0ad6414d710f990f2c4942d6432613c5"
 }

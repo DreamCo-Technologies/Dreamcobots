@@ -306,10 +306,11 @@
    "workflow": "benchmark-sandbox-manifest.yml",
    "risk_tier": "read_only",
    "requires_owner_approval": false,
-   "triggerable": true,
+   "triggerable": false,
    "inputs": {},
    "generated": true,
-   "notes": "Generated from .github/workflows/benchmark-sandbox-manifest.yml."
+   "notes": "required free-text input(s) source_run_id need an anchored pattern in the registry",
+   "blocked_reason": "required free-text input(s) source_run_id need an anchored pattern in the registry"
   },
   {
    "id": "benchmark_tracker",
@@ -343,10 +344,11 @@
    "workflow": "benchmark-training-queue.yml",
    "risk_tier": "read_only",
    "requires_owner_approval": false,
-   "triggerable": true,
+   "triggerable": false,
    "inputs": {},
    "generated": true,
-   "notes": "Generated from .github/workflows/benchmark-training-queue.yml."
+   "notes": "required free-text input(s) source_run_id need an anchored pattern in the registry",
+   "blocked_reason": "required free-text input(s) source_run_id need an anchored pattern in the registry"
   },
   {
    "id": "wf_benchmark_500_matrix",
