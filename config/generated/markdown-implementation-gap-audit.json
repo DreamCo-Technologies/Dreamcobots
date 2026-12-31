@@ -1,6 +1,6 @@
 {
   "schema": "dreamco.buddy.markdown_implementation_gap_audit.v1",
-  "generated_at": "2026-12-31T06:07:09Z",
+  "generated_at": "2026-12-31T06:52:45Z",
   "inventory_mode": "all_tracked_markdown_files",
   "document_count": 2176,
   "actionable_claim_lines": 17815,
@@ -43388,7 +43388,7 @@
     {
       "path": "docs/knowledge-base/QUALITY_REPORT.md",
       "title": "Markdown Knowledge-Base Quality Report",
-      "sha256": "b4b7c853cf88c6c8b23b16a313cadedbf9d495377304a924f24b215f2aae4383",
+      "sha256": "2591df58eea848332fb03e43a51d0dea81b63e07126d1a4845756652c9aad205",
       "actionable_claim_lines": 2,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -43408,7 +43408,7 @@
     {
       "path": "docs/knowledge-base/README.md",
       "title": "DreamCo Markdown Knowledge Base",
-      "sha256": "a0192cec546bb85d87b933448316ee963a85d35337b4094e5501d9a2a823a464",
+      "sha256": "71833b946d159ccbb5d211afcfadc1d997148a93d40e3dc6091787b0456367bb",
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -43648,7 +43648,7 @@
     {
       "path": "docs/knowledge-base/categories/other-review.md",
       "title": "Needs Classification Review",
-      "sha256": "1fd27bf8445ea6ba77748e554fdc07a31a445a29472966c29ab5bc80473695f9",
+      "sha256": "4b99d4ce7b1bdfd51e80a94de41de7a2a47f6961da0a2c87516b04133f10dd1b",
       "actionable_claim_lines": 1,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -47575,7 +47575,7 @@
     {
       "path": "reports/BUDDY_BENCHMARK_INDEX.md",
       "title": "Buddy Benchmark Index",
-      "sha256": "24089f88ee8bd90d2b7aea05e4e52687c7deca09b2b1ea74964592ec942ed12e",
+      "sha256": "2ce8aaf33ebff7c21a0a557ad285be933ccbe3096431bfd850d3f5cba4c4cc83",
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [
         {
@@ -48749,13 +48749,12 @@
     {
       "path": "reports/FLEET_RUNTIME_AUDIT.md",
       "title": "Fleet Runtime Truth Audit",
-      "sha256": "cf21d9e0f21f3f25c3d2d75804fa8ff07dae965d4c4463359c221af8b54e2ed1",
+      "sha256": "4ca9bf77c82884cd7fd67e9ee958157c21c7184ac4367d579dd02f8d3dcd13ef",
       "actionable_claim_lines": 4,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
       "referenced_paths": [
         "buddy/fleet_runtime/divisions.py",
-        "buddy/fleet_runtime/fixtures.py",
         "config/bots/bot-manifests.generated.json",
         "config/bots/division-manifests.generated.json",
         "eval/edu_benchmark/bootcamp/BC-universal-1000-smoke.packet.json",
@@ -48768,7 +48767,6 @@
       "external_paths": [],
       "implementation_paths": [
         "buddy/fleet_runtime/divisions.py",
-        "buddy/fleet_runtime/fixtures.py",
         "tools/fleet_runtime_audit.py",
         "tools/generate_bot_manifests.py"
       ],
