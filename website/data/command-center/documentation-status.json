@@ -12288,6 +12288,12 @@
     },
     {
       "basis": "conservative_path_rule",
+      "path": "offline-bench/README.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
       "path": "original-bots/README.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
@@ -13527,7 +13533,7 @@
       "path": "command-center"
     },
     {
-      "file_count": 1025,
+      "file_count": 1026,
       "path": "config"
     },
     {
@@ -13643,6 +13649,10 @@
       "path": "money_os"
     },
     {
+      "file_count": 8,
+      "path": "offline-bench"
+    },
+    {
       "file_count": 24,
       "path": "original-bots"
     },
@@ -13731,11 +13741,11 @@
       "path": "team"
     },
     {
-      "file_count": 1157,
+      "file_count": 1167,
       "path": "tests"
     },
     {
-      "file_count": 538,
+      "file_count": 543,
       "path": "tools"
     },
     {
@@ -13747,7 +13757,7 @@
       "path": "videos"
     },
     {
-      "file_count": 899,
+      "file_count": 902,
       "path": "website"
     }
   ],
@@ -13755,12 +13765,12 @@
   "scope": "All Git-tracked Markdown files; full repository path inventory remains in repository-browser.json.",
   "summary": {
     "classification_coverage_percent_tenths": 1000,
-    "classified_markdown_count": 2236,
-    "markdown_file_count": 2236,
-    "repository_file_count": 9225,
+    "classified_markdown_count": 2237,
+    "markdown_file_count": 2237,
+    "repository_file_count": 9252,
     "status_counts": {
       "needs_testing": {
-        "count": 2157,
+        "count": 2158,
         "percent_tenths": 965
       },
       "needs_work": {
@@ -13776,8 +13786,8 @@
         "percent_tenths": 0
       }
     },
-    "top_level_areas": 78,
+    "top_level_areas": 79,
     "verified_tested_documents": 0
   },
-  "tree_paths_sha256": "2602d37823f8b4fe6cec5cf34b00aac5d30df014fcd5bf6687b7a36e6308a003"
+  "tree_paths_sha256": "91476eafa66a31bdb3074c9823f568952412a636b0c57a690478a777b38c1db0"
 }

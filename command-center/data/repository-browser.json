@@ -205,6 +205,10 @@
       "id": "money_os"
     },
     {
+      "description": "Supporting repository files",
+      "id": "offline-bench"
+    },
+    {
       "description": "historical bot sources retained for provenance and recovery",
       "id": "original-bots"
     },
@@ -20165,6 +20169,12 @@
     {
       "area": "config",
       "kind": "configuration",
+      "path": "config/generated/file-prospectus/offline-bench.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
       "path": "config/generated/file-prospectus/original-bots.json",
       "protected": false
     },
@@ -31875,6 +31885,54 @@
       "protected": false
     },
     {
+      "area": "offline-bench",
+      "kind": "supporting",
+      "path": "offline-bench/.gitignore",
+      "protected": false
+    },
+    {
+      "area": "offline-bench",
+      "kind": "supporting",
+      "path": "offline-bench/README.md",
+      "protected": false
+    },
+    {
+      "area": "offline-bench",
+      "kind": "supporting",
+      "path": "offline-bench/dashboard.py",
+      "protected": false
+    },
+    {
+      "area": "offline-bench",
+      "kind": "supporting",
+      "path": "offline-bench/harness.py",
+      "protected": false
+    },
+    {
+      "area": "offline-bench",
+      "kind": "supporting",
+      "path": "offline-bench/targets.json",
+      "protected": false
+    },
+    {
+      "area": "offline-bench",
+      "kind": "supporting",
+      "path": "offline-bench/test_harness.py",
+      "protected": false
+    },
+    {
+      "area": "offline-bench",
+      "kind": "supporting",
+      "path": "offline-bench/workloads/rust-healthcheck.json",
+      "protected": false
+    },
+    {
+      "area": "offline-bench",
+      "kind": "supporting",
+      "path": "offline-bench/workloads/sample_input.txt",
+      "protected": false
+    },
+    {
       "area": "(root)",
       "kind": "supporting",
       "path": "one-shop.html",
@@ -39989,6 +40047,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/buddy-failure-report.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/buddy-game-and-4d.test.mjs",
       "protected": false
     },
@@ -41087,6 +41151,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_actions_failure_sweep.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_actions_failure_sweep_safety.py",
       "protected": false
     },
@@ -41502,6 +41572,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_buddy_211_and_universal_app_benchmarks.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_buddy_24h_sandbox_soak_workflow.py",
       "protected": false
     },
     {
@@ -43757,6 +43833,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_dreamco_ci_incident_triage_workflow.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_dreamco_control_plane_audit.py",
       "protected": false
     },
@@ -44813,6 +44895,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_intake_router.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_issue_catalog.py",
       "protected": false
     },
@@ -45305,7 +45393,19 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_offline_bench_contract.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_offline_bootcamp_ip_audit_workflow.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_offline_component_lab.py",
       "protected": false
     },
     {
@@ -45887,6 +45987,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_repository_health_audit_pagination.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_repository_master_map.py",
       "protected": false
     },
@@ -45953,6 +46059,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_reverse_engineer_api_parser.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_reverse_engineer_api_parsers.py",
       "protected": false
     },
@@ -45960,6 +46072,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_reverse_engineer_generator_code_data.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_reverse_engineer_generator_code_data_treesitter_policy_gate_service_builder_inspect.py",
       "protected": false
     },
     {
@@ -46829,6 +46947,12 @@
     {
       "area": "tools",
       "kind": "tooling",
+      "path": "tools/actions_failure_sweep.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
       "path": "tools/actions_recovery_dashboard.py",
       "protected": false
     },
@@ -47208,6 +47332,12 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/buddy_failure_receipts.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/buddy_failure_report.mjs",
       "protected": false
     },
     {
@@ -49151,6 +49281,12 @@
     {
       "area": "tools",
       "kind": "tooling",
+      "path": "tools/offline_component_lab.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
       "path": "tools/organize_buddy_learning_assets.py",
       "protected": false
     },
@@ -49362,6 +49498,12 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/register_grok_team.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/release-gitleaks.toml",
       "protected": false
     },
     {
@@ -50027,6 +50169,12 @@
     {
       "area": "tools",
       "kind": "tooling",
+      "path": "tools/verify_release_scanner.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
       "path": "tools/video_evidence_validator.py",
       "protected": false
     },
@@ -50580,6 +50728,24 @@
       "area": "website",
       "kind": "public_ui",
       "path": "website/buddy-expert-mode.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/buddy-failure-report-contract.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/buddy-failure-report.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/buddy-failure-report.js",
       "protected": false
     },
     {
@@ -55697,6 +55863,7 @@
     "buddy-control.html",
     "buddy-desk.html",
     "buddy-expert-mode.html",
+    "buddy-failure-report.html",
     "buddy-interface-studio.html",
     "buddy-invention-lab.html",
     "buddy-learning-evidence.html",
@@ -55995,8 +56162,8 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 9225,
-    "pages": 325,
+    "files": 9252,
+    "pages": 326,
     "protected_paths": 4
   }
 }

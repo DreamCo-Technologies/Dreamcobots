@@ -1,17 +1,17 @@
 # Markdown-to-Implementation Gap Audit
 
-Generated: 2026-12-31T05:21:53Z
+Generated: 2026-12-31T05:31:10Z
 
 This is a live inventory of Git-tracked Markdown requirements and their linked repository paths. Counts are computed from the current Git tree; no document, claim, or reference count is a fixed ceiling.
 
 ## Current derived summary
 
-- Markdown documents scanned: 2235
-- Actionable claim lines detected: 17851
+- Markdown documents scanned: 2236
+- Actionable claim lines detected: 17859
 - Documents with missing path references: 109
 - Path-template references (not concrete repository paths): 48 across 28 documents
 - Machine-local absolute paths (not repository paths): 110 across 6 documents
-- Documents without implementation references: 1956
+- Documents without implementation references: 1957
 - Documents with implementation references but no test references: 235
 - Documents with inventory count claims: 241
 - Inventory count claims requiring review: 710
@@ -18519,7 +18519,7 @@ These are candidate count claims, not automatically incorrect values. Convert li
 ### docs/CAPABILITY_RELEASE_VALIDATION.md
 
 - Status: implementation_reference_missing
-- Actionable claim lines: 3
+- Actionable claim lines: 4
 - Implementation paths: None detected
 - Test paths: None detected
 - Missing paths: None detected
@@ -25276,6 +25276,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 - Status: implementation_reference_missing
 - Actionable claim lines: 2
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### offline-bench/README.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 7
 - Implementation paths: None detected
 - Test paths: None detected
 - Missing paths: None detected

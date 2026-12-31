@@ -654,10 +654,13 @@
       "goal": "repository operations",
       "purpose": "Operate Actions Failure Sweep as a bounded DreamCo repository workflow",
       "what_happens": [
-        "Check out repository context",
-        "Scan recent runs from every workflow with pagination",
-        "Open repair issues for uncovered failures",
-        "Save sweep evidence"
+        "Check out trusted main repository context",
+        "Find latest verified checkpoint",
+        "Restore previous bounded cursor and unresolved run queue",
+        "Scan bounded closed time slices and classify exact failures",
+        "Save checkpoint and evidence together",
+        "Save incomplete discovery or restore evidence",
+        "Publish scoped sweep status"
       ],
       "outputs": [
         "GitHub Actions run log",
@@ -667,8 +670,7 @@
       "triggers": [
         "manual",
         "push",
-        "schedule",
-        "issues"
+        "schedule"
       ],
       "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/actions-failure-sweep.yml",
       "static_status": "static_checks_passed",
@@ -2044,7 +2046,9 @@
       "goal": "Buddy automation",
       "purpose": "Operate one governed Buddy capability",
       "what_happens": [
-        "Restore the latest rolling soak history"
+        "Restore rolling sandbox history from Actions cache",
+        "Record one sandbox tick",
+        "Save updated rolling sandbox history"
       ],
       "outputs": [
         "GitHub Actions run log",
@@ -2063,7 +2067,7 @@
       "runner_jobs": 1,
       "controls": {
         "permissions_declared": true,
-        "concurrency_declared": false,
+        "concurrency_declared": true,
         "job_timeouts_declared": 1,
         "runner_jobs": 1,
         "artifacts_declared": true
@@ -3192,7 +3196,9 @@
       "goal": "verification",
       "purpose": "Catch regressions before release",
       "what_happens": [
+        "Verify trusted repair source before checkout",
         "Check out trusted default branch for generated-evidence repairs",
+        "Reuse the exact-SHA generated repair branch",
         "Install Node for canonical fleet regeneration",
         "Install locked Node dependencies for fleet regeneration",
         "Install pinned workflow parser dependency",

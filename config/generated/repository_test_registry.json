@@ -78,53 +78,53 @@
     ".dockerignore": 1,
     ".env": 1,
     ".example": 5,
-    ".html": 659,
+    ".html": 660,
     ".ini": 1,
-    ".js": 203,
-    ".json": 1762,
+    ".js": 205,
+    ".json": 1764,
     ".jsonc": 1,
     ".jsonl": 20,
     ".log": 13,
-    ".md": 2162,
-    ".mjs": 116,
+    ".md": 2163,
+    ".mjs": 118,
     ".nix": 1,
     ".npz": 2,
     ".png": 7,
     ".ps1": 1,
-    ".py": 2448,
+    ".py": 2463,
     ".selfplay": 1,
     ".sh": 10,
     ".sql": 21,
     ".svg": 2,
     ".swift": 1,
-    ".toml": 4,
+    ".toml": 5,
     ".ts": 284,
     ".tsv": 2,
     ".tsx": 100,
-    ".txt": 202,
+    ".txt": 203,
     ".wav": 1,
     ".webmanifest": 1,
     ".xml": 3,
     ".yaml": 118,
     ".yml": 352,
-    "[none]": 43
+    "[none]": 44
   },
   "file_kinds": {
     "bot_source": 1207,
     "client_source": 113,
     "configuration": 886,
-    "documentation": 1026,
-    "generator_or_tool": 536,
+    "documentation": 1027,
+    "generator_or_tool": 541,
     "platform_module": 33,
     "policy": 28,
-    "project_file": 2393,
+    "project_file": 2399,
     "provider_adapter": 17,
     "reference_asset": 153,
     "server_source": 54,
     "shared_contract": 45,
-    "test": 1205,
-    "web_asset": 242,
-    "web_page": 325,
+    "test": 1216,
+    "web_asset": 244,
+    "web_page": 326,
     "workflow": 346
   },
   "files": [
@@ -393,7 +393,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 5953,
+      "bytes": 3377,
       "kind": "workflow",
       "path": ".github/workflows/actions-failure-sweep.yml",
       "suite_id": "github"
@@ -567,7 +567,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 1669,
+      "bytes": 1626,
       "kind": "workflow",
       "path": ".github/workflows/buddy-24h-sandbox-soak.yml",
       "suite_id": "github"
@@ -705,7 +705,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 16781,
+      "bytes": 19857,
       "kind": "workflow",
       "path": ".github/workflows/buddy-ci-safe-repair.yml",
       "suite_id": "github"
@@ -1413,7 +1413,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 10392,
+      "bytes": 19913,
       "kind": "workflow",
       "path": ".github/workflows/dreamco-ci-incident-triage.yml",
       "suite_id": "github"
@@ -2175,7 +2175,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 4324,
+      "bytes": 4395,
       "kind": "workflow",
       "path": ".github/workflows/production-readiness.yml",
       "suite_id": "github"
@@ -12453,7 +12453,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 6144,
+      "bytes": 7479,
       "kind": "project_file",
       "path": "buddy/fleet_runtime/divisions.py",
       "suite_id": "bot-fleet"
@@ -17979,7 +17979,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 144645,
+      "bytes": 144641,
       "kind": "configuration",
       "path": "config/buddy/run-with-buddy.generated.json",
       "suite_id": "repository-contracts"
@@ -20751,7 +20751,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1208993,
+      "bytes": 1210183,
       "kind": "configuration",
       "path": "config/markdown-requirements-audit.json",
       "suite_id": "repository-contracts"
@@ -24711,7 +24711,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 5341,
+      "bytes": 5766,
       "kind": "documentation",
       "path": "docs/CAPABILITY_RELEASE_VALIDATION.md",
       "suite_id": "repository-contracts"
@@ -30681,6 +30681,54 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 22,
+      "kind": "project_file",
+      "path": "offline-bench/.gitignore",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 6068,
+      "kind": "project_file",
+      "path": "offline-bench/dashboard.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 23314,
+      "kind": "project_file",
+      "path": "offline-bench/harness.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 6458,
+      "kind": "documentation",
+      "path": "offline-bench/README.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 6636,
+      "kind": "project_file",
+      "path": "offline-bench/targets.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 10506,
+      "kind": "test",
+      "path": "offline-bench/test_harness.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 268,
+      "kind": "project_file",
+      "path": "offline-bench/workloads/rust-healthcheck.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 26,
+      "kind": "project_file",
+      "path": "offline-bench/workloads/sample_input.txt",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 249,
       "kind": "project_file",
       "path": "one-shop.html",
@@ -32421,7 +32469,7 @@
       "suite_id": "client-build"
     },
     {
-      "bytes": 6342,
+      "bytes": 6618,
       "kind": "policy",
       "path": "server/connection-policy.ts",
       "suite_id": "connections"
@@ -38091,6 +38139,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 19555,
+      "kind": "test",
+      "path": "tests/buddy-failure-report.test.mjs",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 5506,
       "kind": "test",
       "path": "tests/buddy-game-and-4d.test.mjs",
@@ -38271,7 +38325,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1255,
+      "bytes": 1875,
       "kind": "test",
       "path": "tests/command-center-complaints.test.mjs",
       "suite_id": "repository-contracts"
@@ -38331,7 +38385,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 8688,
+      "bytes": 9122,
       "kind": "test",
       "path": "tests/connection-policy.test.ts",
       "suite_id": "connections"
@@ -38529,7 +38583,7 @@
       "suite_id": "human-reviewed-evaluation"
     },
     {
-      "bytes": 2194,
+      "bytes": 3688,
       "kind": "test",
       "path": "tests/generate_buddy_success_program.test.ts",
       "suite_id": "repository-contracts"
@@ -39189,7 +39243,13 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 959,
+      "bytes": 11849,
+      "kind": "test",
+      "path": "tests/test_actions_failure_sweep.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1475,
       "kind": "test",
       "path": "tests/test_actions_failure_sweep_safety.py",
       "suite_id": "repository-contracts"
@@ -39609,6 +39669,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 690,
+      "kind": "test",
+      "path": "tests/test_buddy_24h_sandbox_soak_workflow.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 4660,
       "kind": "test",
       "path": "tests/test_buddy_25m_cpu_llm_course.py",
@@ -39837,7 +39903,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 3906,
+      "bytes": 5580,
       "kind": "test",
       "path": "tests/test_buddy_ci_safe_repair_workflow.py",
       "suite_id": "repository-contracts"
@@ -40707,13 +40773,13 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 8644,
+      "bytes": 11936,
       "kind": "test",
       "path": "tests/test_buddy_safe_repair.py",
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 4419,
+      "bytes": 6864,
       "kind": "test",
       "path": "tests/test_buddy_safe_repair_workflow_safety.py",
       "suite_id": "repository-contracts"
@@ -40731,7 +40797,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 705,
+      "bytes": 3923,
       "kind": "test",
       "path": "tests/test_buddy_scan_hubs.py",
       "suite_id": "repository-contracts"
@@ -41817,7 +41883,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 2101,
+      "bytes": 2871,
       "kind": "test",
       "path": "tests/test_dreamco_automation_workflows.py",
       "suite_id": "task-automation"
@@ -41856,6 +41922,12 @@
       "bytes": 1510,
       "kind": "test",
       "path": "tests/test_dreamco_business_engines.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 9323,
+      "kind": "test",
+      "path": "tests/test_dreamco_ci_incident_triage_workflow.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -42231,7 +42303,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 8811,
+      "bytes": 9467,
       "kind": "test",
       "path": "tests/test_fleet_divisions.py",
       "suite_id": "bot-fleet"
@@ -42915,6 +42987,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 602,
+      "kind": "test",
+      "path": "tests/test_intake_router.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 26181,
       "kind": "test",
       "path": "tests/test_issue_catalog.py",
@@ -43407,9 +43485,21 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 1229,
+      "kind": "test",
+      "path": "tests/test_offline_bench_contract.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 1036,
       "kind": "test",
       "path": "tests/test_offline_bootcamp_ip_audit_workflow.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 2693,
+      "kind": "test",
+      "path": "tests/test_offline_component_lab.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -43653,7 +43743,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 3964,
+      "bytes": 9675,
       "kind": "test",
       "path": "tests/test_production_readiness_evidence_manifest.py",
       "suite_id": "repository-contracts"
@@ -43677,7 +43767,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 3271,
+      "bytes": 4053,
       "kind": "test",
       "path": "tests/test_production_readiness_workflow.py",
       "suite_id": "repository-contracts"
@@ -43989,6 +44079,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 3562,
+      "kind": "test",
+      "path": "tests/test_repository_health_audit_pagination.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 5837,
       "kind": "test",
       "path": "tests/test_repository_master_map.py",
@@ -44055,6 +44151,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 1925,
+      "kind": "test",
+      "path": "tests/test_reverse_engineer_api_parser.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 789,
       "kind": "test",
       "path": "tests/test_reverse_engineer_api_parsers.py",
@@ -44064,6 +44166,12 @@
       "bytes": 1279,
       "kind": "test",
       "path": "tests/test_reverse_engineer_generator_code_data.py",
+      "suite_id": "code-lab"
+    },
+    {
+      "bytes": 3796,
+      "kind": "test",
+      "path": "tests/test_reverse_engineer_generator_code_data_treesitter_policy_gate_service_builder_inspect.py",
       "suite_id": "code-lab"
     },
     {
@@ -44937,6 +45045,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 22420,
+      "kind": "generator_or_tool",
+      "path": "tools/actions_failure_sweep.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 2233,
       "kind": "generator_or_tool",
       "path": "tools/actions_recovery_dashboard.py",
@@ -45321,6 +45435,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 6583,
+      "kind": "generator_or_tool",
+      "path": "tools/buddy_failure_report.mjs",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 2599,
       "kind": "generator_or_tool",
       "path": "tools/buddy_feature_reconstruction.py",
@@ -45399,7 +45519,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 30267,
+      "bytes": 32472,
       "kind": "generator_or_tool",
       "path": "tools/buddy_pr_triage.py",
       "suite_id": "repository-contracts"
@@ -45453,7 +45573,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 4880,
+      "bytes": 7236,
       "kind": "generator_or_tool",
       "path": "tools/buddy_scan_hubs.py",
       "suite_id": "repository-contracts"
@@ -46185,7 +46305,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 6226,
+      "bytes": 9262,
       "kind": "generator_or_tool",
       "path": "tools/build_production_readiness_evidence_manifest.py",
       "suite_id": "repository-contracts"
@@ -46959,7 +47079,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 22459,
+      "bytes": 23441,
       "kind": "generator_or_tool",
       "path": "tools/generate_buddy_success_program.ts",
       "suite_id": "repository-contracts"
@@ -47259,6 +47379,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 4888,
+      "kind": "generator_or_tool",
+      "path": "tools/offline_component_lab.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 18211,
       "kind": "generator_or_tool",
       "path": "tools/organize_buddy_learning_assets.py",
@@ -47475,6 +47601,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 170,
+      "kind": "generator_or_tool",
+      "path": "tools/release-gitleaks.toml",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 14115,
       "kind": "generator_or_tool",
       "path": "tools/render_buddy_training_readiness.py",
@@ -47487,7 +47619,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 10021,
+      "bytes": 14236,
       "kind": "generator_or_tool",
       "path": "tools/repository_health_audit.py",
       "suite_id": "repository-contracts"
@@ -48135,6 +48267,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 2664,
+      "kind": "generator_or_tool",
+      "path": "tools/verify_release_scanner.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 1239,
       "kind": "generator_or_tool",
       "path": "tools/video_evidence_validator.py",
@@ -48693,6 +48831,24 @@
       "suite_id": "public-site"
     },
     {
+      "bytes": 14777,
+      "kind": "web_asset",
+      "path": "website/buddy-failure-report-contract.js",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 6237,
+      "kind": "web_page",
+      "path": "website/buddy-failure-report.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 4207,
+      "kind": "web_asset",
+      "path": "website/buddy-failure-report.js",
+      "suite_id": "public-site"
+    },
+    {
       "bytes": 7110,
       "kind": "web_asset",
       "path": "website/buddy-interface-studio.css",
@@ -49017,7 +49173,7 @@
       "suite_id": "public-site"
     },
     {
-      "bytes": 31177,
+      "bytes": 31380,
       "kind": "web_asset",
       "path": "website/command-center/app.js",
       "suite_id": "public-site"
@@ -50955,7 +51111,7 @@
       "suite_id": "public-site"
     },
     {
-      "bytes": 5041,
+      "bytes": 5457,
       "kind": "web_asset",
       "path": "website/repository-actions.js",
       "suite_id": "public-site"
@@ -55151,7 +55307,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "364d5fdc456401913c38272c",
+  "scan_id": "da8ef2dd40ccea5a2101d8ed",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -55810,15 +55966,15 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 14,
-    "files_scanned": 8609,
+    "files_scanned": 8635,
     "literal_api_routes": 312,
     "locally_testable_suites": 26,
     "platform_modules": 33,
     "provider_adapters": 17,
     "shared_route_contracts": 23,
-    "test_files": 1205,
+    "test_files": 1216,
     "test_suites": 28,
-    "web_pages": 325,
+    "web_pages": 326,
     "workflows": 346
   }
 }
