@@ -18,7 +18,7 @@
     { href: 'buddy-personality-studio.html', label: 'Personality & Culture Studio' },
     { href: 'buddy-capabilities.html', label: 'Public Buddy overview' },
     { href: 'hollywood-studio.html', label: 'Hollywood Studio' },
-    { href: 'music-studio.html', label: 'Music Studio' },
+    { href: 'music-studio.html', label: 'Music Studio' }, { href: 'my-studio.html', label: 'My studio: beats, videos, movies' },
     { href: 'own-bootcamp.html', label: '🥾 Bootcamp' },
     { href: 'distill-course.html', label: 'Distill course' },
     { href: 'mastery-30.html', label: '30-day mastery' },

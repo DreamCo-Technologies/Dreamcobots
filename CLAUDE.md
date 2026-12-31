@@ -24,6 +24,7 @@ Buddy is the assistant people talk to. Behind Buddy are 65 MasterBots (trainers)
 | App server and screens | `server/`, `client/` |
 | Money OS | `money_os/` |
 | Reverse engineering | `reverse_engineer/` (our own code), `docs/DREAMCO_REVERSE_ENGINEERING_PLAYBOOK.md` (our method) |
+| Beats, music videos, movies, playlists, taste | `website/my-studio.js` with `beat-engine.js`, `movie-engine.js`, `film-export.js`, `taste.js` (all our own, no model) |
 | Games and 4D | `website/vibe-maker.js` (words to game), `website/game-rules.js`, `website/game-builder.js`, `website/space-4d.js` |
 | Document search | `docs/KNOWLEDGE_CATALOG.json`, `docs/MARKDOWN_CATEGORY_INDEX.md` |
 | Which documents lack code or tests | `config/generated/markdown-implementation-gap-audit.json` |
