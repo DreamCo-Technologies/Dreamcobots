@@ -2,7 +2,7 @@
 
 Documents whose path and title do not provide enough signal for a confident primary-domain assignment.
 
-**Documents:** 190  
+**Documents:** 191  
 **Classification:** deterministic path/title heuristic; review the catalog before treating this assignment as authoritative.
 
 ## Documents
@@ -189,6 +189,7 @@ Documents whose path and title do not provide enough signal for a confident prim
 - [`docs/industries/gametitan.md`](../../industries/gametitan.md) — `reference-document`; lifecycle intent: `reference`; 1734 bytes
 - [`docs/industries/government.md`](../../industries/government.md) — `reference-document`; lifecycle intent: `reference`; 1731 bytes
 - [`docs/production/PRODUCTION_READINESS_GATE.md`](../../production/PRODUCTION_READINESS_GATE.md) — `reference-document`; lifecycle intent: `reference`; 2269 bytes
+- [`docs/security/LOCAL_FILE_INSPECTION.md`](../../security/LOCAL_FILE_INSPECTION.md) — `reference-document`; lifecycle intent: `reference`; 4338 bytes
 - [`media_studio/docs/API_SERVER.md`](../../../media_studio/docs/API_SERVER.md) — `reference-document`; lifecycle intent: `reference`; 6704 bytes
 - [`media_studio/docs/BUDDY_PERSONA_CONSENT_INTEGRATION.md`](../../../media_studio/docs/BUDDY_PERSONA_CONSENT_INTEGRATION.md) — `reference-document`; lifecycle intent: `reference`; 2712 bytes
 - [`money_os/docs/REVENUE_CAPABILITY_RESEARCH.md`](../../../money_os/docs/REVENUE_CAPABILITY_RESEARCH.md) — `reference-document`; lifecycle intent: `reference`; 7535 bytes

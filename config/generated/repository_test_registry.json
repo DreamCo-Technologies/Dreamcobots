@@ -85,13 +85,13 @@
     ".jsonc": 1,
     ".jsonl": 20,
     ".log": 13,
-    ".md": 2167,
+    ".md": 2168,
     ".mjs": 126,
     ".nix": 1,
     ".npz": 2,
     ".png": 7,
     ".ps1": 1,
-    ".py": 2531,
+    ".py": 2533,
     ".selfplay": 1,
     ".sh": 11,
     ".sql": 21,
@@ -113,16 +113,16 @@
     "bot_source": 1207,
     "client_source": 114,
     "configuration": 890,
-    "documentation": 1031,
+    "documentation": 1032,
     "generator_or_tool": 558,
     "platform_module": 33,
     "policy": 29,
-    "project_file": 2414,
+    "project_file": 2415,
     "provider_adapter": 17,
     "reference_asset": 153,
     "server_source": 58,
     "shared_contract": 45,
-    "test": 1271,
+    "test": 1272,
     "web_asset": 247,
     "web_page": 328,
     "workflow": 348
@@ -14127,6 +14127,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 15424,
+      "kind": "project_file",
+      "path": "buddy/security/local_file_inspection.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 1009,
       "kind": "project_file",
       "path": "buddy/security/production_checklist.py",
@@ -20835,7 +20841,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1251218,
+      "bytes": 1253009,
       "kind": "configuration",
       "path": "config/markdown-requirements-audit.json",
       "suite_id": "repository-contracts"
@@ -26367,7 +26373,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1109917,
+      "bytes": 1110424,
       "kind": "documentation",
       "path": "docs/knowledge-base/catalog.json",
       "suite_id": "repository-contracts"
@@ -26433,7 +26439,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 30045,
+      "bytes": 30199,
       "kind": "documentation",
       "path": "docs/knowledge-base/categories/other-review.md",
       "suite_id": "repository-contracts"
@@ -27108,6 +27114,12 @@
       "bytes": 1215,
       "kind": "documentation",
       "path": "docs/security/FULL_SYSTEM_CERTIFICATION_EVIDENCE_GATES.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4338,
+      "kind": "documentation",
+      "path": "docs/security/LOCAL_FILE_INSPECTION.md",
       "suite_id": "repository-contracts"
     },
     {
@@ -41136,6 +41148,12 @@
       "bytes": 3923,
       "kind": "test",
       "path": "tests/test_buddy_scan_hubs.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 9199,
+      "kind": "test",
+      "path": "tests/test_buddy_security_local_file_inspection.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -55955,7 +55973,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "49f5a4eb61bfe2d5341aeb17",
+  "scan_id": "7f84d409826055a27a6b3c79",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -56614,13 +56632,13 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 14,
-    "files_scanned": 8743,
+    "files_scanned": 8746,
     "literal_api_routes": 312,
     "locally_testable_suites": 26,
     "platform_modules": 33,
     "provider_adapters": 17,
     "shared_route_contracts": 23,
-    "test_files": 1271,
+    "test_files": 1272,
     "test_suites": 28,
     "web_pages": 328,
     "workflows": 348

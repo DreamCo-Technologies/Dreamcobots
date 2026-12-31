@@ -14523,6 +14523,12 @@
     {
       "area": "buddy",
       "kind": "orchestration",
+      "path": "buddy/security/local_file_inspection.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
       "path": "buddy/security/production_checklist.py",
       "protected": false
     },
@@ -28600,6 +28606,12 @@
       "area": "docs",
       "kind": "documentation",
       "path": "docs/security/FULL_SYSTEM_CERTIFICATION_EVIDENCE_GATES.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/security/LOCAL_FILE_INSPECTION.md",
       "protected": false
     },
     {
@@ -43053,6 +43065,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_buddy_security_local_file_inspection.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_buddy_self_bootcamp.py",
       "protected": false
     },
@@ -56830,7 +56848,7 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 9363,
+    "files": 9366,
     "pages": 328,
     "protected_paths": 4
   }
