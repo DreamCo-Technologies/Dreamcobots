@@ -9002,6 +9002,11 @@
     },
     {
       "from": "buddy:learning-os",
+      "to": "repo:4447a345093eac8c",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
       "to": "repo:087c1775bb71f73f",
       "type": "routes_to"
     },
@@ -9318,6 +9323,11 @@
     {
       "from": "buddy:learning-os",
       "to": "repo:c8a2cbb2a493844c",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
+      "to": "repo:b7a3d212cf5cdf57",
       "type": "routes_to"
     },
     {
@@ -10927,6 +10937,11 @@
     },
     {
       "from": "buddy:learning-os",
+      "to": "repo:f14fe3500128472b",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
       "to": "repo:a42eabc21ba901cd",
       "type": "trained_by"
     },
@@ -11647,6 +11662,11 @@
     },
     {
       "from": "buddy:learning-os",
+      "to": "repo:bff9a62d4fb106e6",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
       "to": "repo:2829ff830577c7ed",
       "type": "routes_to"
     },
@@ -11943,6 +11963,21 @@
     {
       "from": "buddy:learning-os",
       "to": "repo:7122899e498b633b",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
+      "to": "repo:9b656a71808c7fd8",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
+      "to": "repo:9f3c1f5d3f6cfbba",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
+      "to": "repo:0ca82ed1ad3fc8f7",
       "type": "routes_to"
     },
     {
@@ -41421,6 +41456,20 @@
         "tools"
       ],
       "evidence": [
+        "tools/actions_failure_sweep.py"
+      ],
+      "id": "repo:4447a345093eac8c",
+      "kind": "repository_component",
+      "name": "actions_failure_sweep.py",
+      "readiness": "source_verified",
+      "source_path": "tools/actions_failure_sweep.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "tools"
+      ],
+      "evidence": [
         "tools/actions_recovery_dashboard.py"
       ],
       "id": "repo:087c1775bb71f73f",
@@ -42323,6 +42372,20 @@
       "name": "buddy_failure_receipts.py",
       "readiness": "source_verified",
       "source_path": "tools/buddy_failure_receipts.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "tools"
+      ],
+      "evidence": [
+        "tools/buddy_failure_report.mjs"
+      ],
+      "id": "repo:b7a3d212cf5cdf57",
+      "kind": "repository_component",
+      "name": "buddy_failure_report.mjs",
+      "readiness": "source_verified",
+      "source_path": "tools/buddy_failure_report.mjs",
       "status": "connected"
     },
     {
@@ -46904,6 +46967,20 @@
     },
     {
       "categories": [
+        "tools"
+      ],
+      "evidence": [
+        "tools/offline_component_lab.py"
+      ],
+      "id": "repo:f14fe3500128472b",
+      "kind": "repository_component",
+      "name": "offline_component_lab.py",
+      "readiness": "source_verified",
+      "source_path": "tools/offline_component_lab.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
         "learning",
         "tools"
       ],
@@ -48959,6 +49036,20 @@
         "tools"
       ],
       "evidence": [
+        "tools/verify_release_scanner.py"
+      ],
+      "id": "repo:bff9a62d4fb106e6",
+      "kind": "repository_component",
+      "name": "verify_release_scanner.py",
+      "readiness": "source_verified",
+      "source_path": "tools/verify_release_scanner.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "tools"
+      ],
+      "evidence": [
         "tools/video_evidence_validator.py"
       ],
       "id": "repo:2829ff830577c7ed",
@@ -49805,6 +49896,48 @@
       "name": "buddy-expert-mode.js",
       "readiness": "source_verified",
       "source_path": "website/buddy-expert-mode.js",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "interfaces"
+      ],
+      "evidence": [
+        "website/buddy-failure-report-contract.js"
+      ],
+      "id": "repo:9b656a71808c7fd8",
+      "kind": "repository_component",
+      "name": "buddy-failure-report-contract.js",
+      "readiness": "source_verified",
+      "source_path": "website/buddy-failure-report-contract.js",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "interfaces"
+      ],
+      "evidence": [
+        "website/buddy-failure-report.html"
+      ],
+      "id": "repo:9f3c1f5d3f6cfbba",
+      "kind": "repository_component",
+      "name": "buddy-failure-report.html",
+      "readiness": "source_verified",
+      "source_path": "website/buddy-failure-report.html",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "interfaces"
+      ],
+      "evidence": [
+        "website/buddy-failure-report.js"
+      ],
+      "id": "repo:0ca82ed1ad3fc8f7",
+      "kind": "repository_component",
+      "name": "buddy-failure-report.js",
+      "readiness": "source_verified",
+      "source_path": "website/buddy-failure-report.js",
       "status": "connected"
     },
     {
@@ -61293,7 +61426,7 @@
       "kind": "referenced_source_index",
       "name": "Repository study and benchmark source index",
       "readiness": "terms_and_authorization_required",
-      "reference_count": 11345,
+      "reference_count": 11351,
       "resolution": "Rebuild the graph to resolve each individual tracked URL from repository source before use.",
       "source_path": "tools/build_buddy_learning_os_connection_graph.py",
       "status": "partial"
@@ -61305,30 +61438,30 @@
     "category_counts": {
       "agents": 39,
       "benchmarks": 296,
-      "interfaces": 973,
+      "interfaces": 976,
       "learning": 270,
       "memory": 279,
       "models": 323,
       "ontology": 16,
       "resources": 212,
       "runtime_workflows": 491,
-      "tools": 698,
+      "tools": 702,
       "wrappers_adapters": 109
     },
     "competitor_or_baseline_reference_count": 2169,
-    "edge_count": 3199,
-    "external_reference_count": 11345,
-    "node_count": 3200,
+    "edge_count": 3206,
+    "external_reference_count": 11351,
+    "node_count": 3207,
     "readiness_counts": {
       "adapter_ready": 10,
       "credentials_required": 3,
       "owner_export_required": 1,
       "repository_verified": 1,
-      "source_verified": 3184,
+      "source_verified": 3191,
       "terms_and_authorization_required": 1
     },
     "status_counts": {
-      "connected": 3185,
+      "connected": 3192,
       "partial": 15
     },
     "unlinked_node_count": 0
