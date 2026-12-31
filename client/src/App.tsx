@@ -9,6 +9,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 const NotFound = lazy(() => import("@/pages/not-found"));
 const ChatIndexPage = lazy(() => import("@/pages/ChatIndexPage"));
 const ConversationPage = lazy(() => import("@/pages/ConversationPage"));
+const SignInPage = lazy(() => import("@/pages/SignInPage"));
 const AutonomyPage = lazy(() => import("@/pages/AutonomyPage"));
 const BotsPage = lazy(() => import("@/pages/BotsPage"));
 const DashboardPage = lazy(() => import("@/pages/DashboardPage"));
@@ -60,6 +61,7 @@ function Router() {
     <Switch>
       <Route path="/" component={wrap(ChatIndexPage, "Chat")} />
       <Route path="/c/:id" component={wrap(ConversationPage, "Conversation")} />
+      <Route path="/sign-in.html" component={wrap(SignInPage, "Sign in")} />
       <Route path="/autonomy" component={wrap(AutonomyPage, "Autonomy")} />
       <Route path="/bots" component={wrap(BotsPage, "Bots")} />
       <Route path="/bot/:id" component={wrap(BotDetailPage, "Bot Detail")} />

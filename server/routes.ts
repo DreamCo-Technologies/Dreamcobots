@@ -20,6 +20,7 @@ import { calculateRealEstate, calculateCarFlip, type RealEstateInputs, type CarF
 import { FORMULA_LIBRARY } from "@shared/formula-library";
 import { buildEnhancedSystemPrompt } from "@shared/tool-belt";
 import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
+import { apiRequestAuthenticated, isLocalTestRequest } from "./api-auth";
 import { billingOwnerAuthorized } from "./billing-auth";
 import { createBuddyExecutionGuard } from "./buddy-kill-switch-policy";
 import { isOwnerEmail, ownerActionAuthorized } from "./owner-action-auth";
@@ -570,6 +571,13 @@ export async function registerRoutes(
     standardHeaders: "draft-8",
     legacyHeaders: false,
   });
+  // Every page loads the bot catalog, and many visitors can share one address.
+  const publicCatalogRateLimit = rateLimit({
+    windowMs: 60 * 1000,
+    limit: 600,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+  });
   const publicTelemetryRateLimit = rateLimit({
     windowMs: 60 * 1000,
     limit: 60,
@@ -609,6 +617,14 @@ export async function registerRoutes(
   const ownerActionMiddleware = (req: Request, res: Response, next: NextFunction) => {
     if (requireOwnerAction(req, res)) next();
   };
+  // Bots, tasks, and settings are shared by everyone, so only the owner may change them.
+  // The laptop app's local test mode has no sign-in provider and keeps working on its own computer.
+  const sharedStateMiddleware = (req: Request, res: Response, next: NextFunction) => {
+    if (isLocalTestRequest(req) || requireOwnerAction(req, res)) next();
+  };
+  // Visitors see the public bot catalog without the instructions behind each bot.
+  const toVisibleBots = <T extends { systemPrompt: string }>(req: Request, bots: T[]): T[] =>
+    apiRequestAuthenticated(req) ? bots : bots.map((bot) => ({ ...bot, systemPrompt: "" }));
   const commandCenterRecordSchema = z.object({
     recordType: z.string().min(1).max(80).regex(/^[a-z0-9][a-z0-9._-]*$/),
     recordKey: z.string().min(1).max(180),
@@ -3087,20 +3103,20 @@ export async function registerRoutes(
   });
 
   // Bots
-  app.get(api.bots.list.path, async (req, res) => {
+  app.get(api.bots.list.path, publicCatalogRateLimit, async (req, res) => {
     const division = req.query.division as string | undefined;
     if (division) {
       const bots = await storage.listBotsByDivision(division);
-      return res.json(bots);
+      return res.json(toVisibleBots(req, bots));
     }
     const bots = await storage.listBotProfiles();
-    res.json(bots);
+    res.json(toVisibleBots(req, bots));
   });
 
-  app.get(api.bots.byDivision.path, async (req, res) => {
-    const division = req.params.division;
+  app.get(api.bots.byDivision.path, publicCatalogRateLimit, async (req, res) => {
+    const division = req.params.division as string;
     const bots = await storage.listBotsByDivision(division);
-    res.json(bots);
+    res.json(toVisibleBots(req, bots));
   });
 
   app.get("/api/bots/:id", ownerReadRateLimit, async (req, res) => {
@@ -3152,7 +3168,7 @@ export async function registerRoutes(
     }
   });
 
-  app.post(api.bots.create.path, async (req, res) => {
+  app.post(api.bots.create.path, ownerMutationRateLimit, sharedStateMiddleware, async (req, res) => {
     try {
       const input = api.bots.create.input.parse(req.body);
       const created = await storage.createBotProfile(input);
@@ -3165,7 +3181,7 @@ export async function registerRoutes(
     }
   });
 
-  app.put(api.bots.update.path, async (req, res) => {
+  app.put(api.bots.update.path, ownerMutationRateLimit, sharedStateMiddleware, async (req, res) => {
     const id = Number(req.params.id);
     try {
       const updates = api.bots.update.input.parse(req.body);
@@ -3180,14 +3196,14 @@ export async function registerRoutes(
     }
   });
 
-  app.post(api.bots.setDefault.path, async (req, res) => {
+  app.post(api.bots.setDefault.path, ownerMutationRateLimit, sharedStateMiddleware, async (req, res) => {
     const id = Number(req.params.id);
     const updated = await storage.setDefaultBotProfile(id);
     if (!updated) return res.status(404).json({ message: "Bot not found" });
     res.json(updated);
   });
 
-  app.post("/api/bots/normalize", async (req, res) => {
+  app.post("/api/bots/normalize", ownerMutationRateLimit, sharedStateMiddleware, async (req, res) => {
     const allBots = await storage.listBotProfiles();
     let fixed = 0;
     const issues: string[] = [];
@@ -3742,7 +3758,7 @@ export async function registerRoutes(
     res.json(tasks);
   });
 
-  app.post(api.tasks.create.path, async (req, res) => {
+  app.post(api.tasks.create.path, ownerMutationRateLimit, sharedStateMiddleware, async (req, res) => {
     try {
       const input = api.tasks.create.input.parse(req.body);
       const task = await storage.createTask(input as any);
@@ -3755,7 +3771,7 @@ export async function registerRoutes(
     }
   });
 
-  app.put(api.tasks.update.path, async (req, res) => {
+  app.put(api.tasks.update.path, ownerMutationRateLimit, sharedStateMiddleware, async (req, res) => {
     const id = Number(req.params.id);
     try {
       const updates = api.tasks.update.input.parse(req.body);
@@ -3770,7 +3786,7 @@ export async function registerRoutes(
     }
   });
 
-  app.delete(api.tasks.delete.path, async (req, res) => {
+  app.delete(api.tasks.delete.path, ownerMutationRateLimit, sharedStateMiddleware, async (req, res) => {
     const id = Number(req.params.id);
     const tasks = await storage.listTasks();
     const exists = tasks.some((t) => t.id === id);
@@ -3779,7 +3795,7 @@ export async function registerRoutes(
     res.status(204).send();
   });
 
-  app.post(api.tasks.run.path, async (req, res) => {
+  app.post(api.tasks.run.path, ownerMutationRateLimit, sharedStateMiddleware, async (req, res) => {
     const id = Number(req.params.id);
     const body = api.tasks.run.input?.safeParse(req.body);
     const dryRun = body?.success ? Boolean(body.data?.dryRun) : false;
@@ -3844,8 +3860,8 @@ export async function registerRoutes(
     res.json(setting);
   });
 
-  app.put(api.empire.settings.set.path, async (req, res) => {
-    const key = req.params.key;
+  app.put(api.empire.settings.set.path, ownerMutationRateLimit, sharedStateMiddleware, async (req, res) => {
+    const key = req.params.key as string;
     const { value } = req.body;
     const setting = await storage.upsertSetting(key, value);
     res.json(setting);

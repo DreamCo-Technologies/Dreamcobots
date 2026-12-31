@@ -195,7 +195,9 @@ test("client conversation and voice APIs preserve cookie sessions and route 401 
   assert.match(conversationAuth, /const returnTo = \`\$\{window\.location\.pathname\}\$\{window\.location\.search\}\$\{window\.location\.hash\}\`/);
   assert.match(conversationAuth, /window\.location\.assign\("\/sign-in\.html"\)/);
   assert.doesNotMatch(conversationAuth, /location\.assign\([^)]*returnTo/);
-  assert.equal((conversationHooks.match(/handleConversationUnauthorized\(/g) ?? []).length, 7);
+  assert.equal((conversationHooks.match(/handleConversationUnauthorized\(/g) ?? []).length, 6);
+  // The chat list is in the menu of every page, so a signed-out visitor sees a sign-in link there instead of being redirected.
+  assert.match(conversationHooks, /export function useConversations\(\)[\s\S]{0,260}if \(res\.status === 401\) return null;/);
   assert.match(queryClient, /handleConversationUnauthorized\(url, res\)/);
   assert.match(queryClient, /handleConversationUnauthorized\(queryKey\.join\("\/"\), res\)/);
   assert.match(voiceClient, /handleConversationUnauthorized\(url, response\)/);

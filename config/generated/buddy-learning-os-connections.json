@@ -4117,6 +4117,11 @@
     },
     {
       "from": "buddy:learning-os",
+      "to": "repo:ca9c66065db57587",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
       "to": "repo:41f0f5328caed8de",
       "type": "routes_to"
     },
@@ -6237,11 +6242,6 @@
     },
     {
       "from": "buddy:learning-os",
-      "to": "repo:10a4b575bf08d615",
-      "type": "routes_to"
-    },
-    {
-      "from": "buddy:learning-os",
       "to": "repo:59d09f7307998d36",
       "type": "routes_to"
     },
@@ -7812,11 +7812,6 @@
     },
     {
       "from": "buddy:learning-os",
-      "to": "repo:2de5d6a2d466ba70",
-      "type": "routes_to"
-    },
-    {
-      "from": "buddy:learning-os",
       "to": "repo:b80d4d50bb764669",
       "type": "routes_to"
     },
@@ -8027,11 +8022,6 @@
     },
     {
       "from": "buddy:learning-os",
-      "to": "repo:d61c3e8bcb33673c",
-      "type": "trained_by"
-    },
-    {
-      "from": "buddy:learning-os",
       "to": "repo:2dee5034ff40149e",
       "type": "routes_to"
     },
@@ -8207,27 +8197,12 @@
     },
     {
       "from": "buddy:learning-os",
-      "to": "repo:508c209291ac1706",
-      "type": "routes_to"
-    },
-    {
-      "from": "buddy:learning-os",
-      "to": "repo:ea6074bf4cfa2ba5",
-      "type": "trained_by"
-    },
-    {
-      "from": "buddy:learning-os",
       "to": "repo:fcbbf1e3af26e118",
       "type": "trained_by"
     },
     {
       "from": "buddy:learning-os",
       "to": "repo:8fbb912c69881978",
-      "type": "trained_by"
-    },
-    {
-      "from": "buddy:learning-os",
-      "to": "repo:d4838e998cc902ff",
       "type": "trained_by"
     },
     {
@@ -8319,11 +8294,6 @@
       "from": "buddy:learning-os",
       "to": "repo:57e2b0d7162304dd",
       "type": "routes_to"
-    },
-    {
-      "from": "buddy:learning-os",
-      "to": "repo:9dc4310fe96e7738",
-      "type": "trained_by"
     },
     {
       "from": "buddy:learning-os",
@@ -9347,11 +9317,6 @@
     },
     {
       "from": "buddy:learning-os",
-      "to": "repo:69d1599dfc08f604",
-      "type": "trained_by"
-    },
-    {
-      "from": "buddy:learning-os",
       "to": "repo:889327002a7cc1d2",
       "type": "routes_to"
     },
@@ -9467,22 +9432,7 @@
     },
     {
       "from": "buddy:learning-os",
-      "to": "repo:a35aed9f353dd78a",
-      "type": "routes_to"
-    },
-    {
-      "from": "buddy:learning-os",
-      "to": "repo:54699b00e9b42028",
-      "type": "trained_by"
-    },
-    {
-      "from": "buddy:learning-os",
       "to": "repo:d343a6323b0d52dd",
-      "type": "trained_by"
-    },
-    {
-      "from": "buddy:learning-os",
-      "to": "repo:5902bb5fa8951a06",
       "type": "trained_by"
     },
     {
@@ -9584,11 +9534,6 @@
       "from": "buddy:learning-os",
       "to": "repo:6c6cdd749be48cc8",
       "type": "routes_to"
-    },
-    {
-      "from": "buddy:learning-os",
-      "to": "repo:9f36321fcc5d7052",
-      "type": "trained_by"
     },
     {
       "from": "buddy:learning-os",
@@ -27931,6 +27876,20 @@
         "interfaces"
       ],
       "evidence": [
+        "client/src/pages/SignInPage.tsx"
+      ],
+      "id": "repo:ca9c66065db57587",
+      "kind": "repository_component",
+      "name": "SignInPage.tsx",
+      "readiness": "source_verified",
+      "source_path": "client/src/pages/SignInPage.tsx",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "interfaces"
+      ],
+      "evidence": [
         "client/src/pages/TimeCapsulePage.tsx"
       ],
       "id": "repo:41f0f5328caed8de",
@@ -33900,20 +33859,6 @@
         "models"
       ],
       "evidence": [
-        "server/model-protocol-compiler.ts"
-      ],
-      "id": "repo:10a4b575bf08d615",
-      "kind": "repository_component",
-      "name": "model-protocol-compiler.ts",
-      "readiness": "source_verified",
-      "source_path": "server/model-protocol-compiler.ts",
-      "status": "connected"
-    },
-    {
-      "categories": [
-        "models"
-      ],
-      "evidence": [
         "server/model-source-connection-policy.ts"
       ],
       "id": "repo:59d09f7307998d36",
@@ -38319,20 +38264,6 @@
         "models"
       ],
       "evidence": [
-        "tests/model-protocol-compiler.test.ts"
-      ],
-      "id": "repo:2de5d6a2d466ba70",
-      "kind": "repository_component",
-      "name": "model-protocol-compiler.test.ts",
-      "readiness": "source_verified",
-      "source_path": "tests/model-protocol-compiler.test.ts",
-      "status": "connected"
-    },
-    {
-      "categories": [
-        "models"
-      ],
-      "evidence": [
         "tests/model-source-connection-policy.test.ts"
       ],
       "id": "repo:b80d4d50bb764669",
@@ -38922,20 +38853,6 @@
     },
     {
       "categories": [
-        "learning"
-      ],
-      "evidence": [
-        "tests/test_buddy_adaptive_curriculum.py"
-      ],
-      "id": "repo:d61c3e8bcb33673c",
-      "kind": "repository_component",
-      "name": "test_buddy_adaptive_curriculum.py",
-      "readiness": "source_verified",
-      "source_path": "tests/test_buddy_adaptive_curriculum.py",
-      "status": "connected"
-    },
-    {
-      "categories": [
         "benchmarks"
       ],
       "evidence": [
@@ -39430,34 +39347,6 @@
     },
     {
       "categories": [
-        "memory"
-      ],
-      "evidence": [
-        "tests/test_buddy_knowledge_synthesis.py"
-      ],
-      "id": "repo:508c209291ac1706",
-      "kind": "repository_component",
-      "name": "test_buddy_knowledge_synthesis.py",
-      "readiness": "source_verified",
-      "source_path": "tests/test_buddy_knowledge_synthesis.py",
-      "status": "connected"
-    },
-    {
-      "categories": [
-        "learning"
-      ],
-      "evidence": [
-        "tests/test_buddy_learning_economics.py"
-      ],
-      "id": "repo:ea6074bf4cfa2ba5",
-      "kind": "repository_component",
-      "name": "test_buddy_learning_economics.py",
-      "readiness": "source_verified",
-      "source_path": "tests/test_buddy_learning_economics.py",
-      "status": "connected"
-    },
-    {
-      "categories": [
         "learning"
       ],
       "evidence": [
@@ -39482,20 +39371,6 @@
       "name": "test_buddy_learning_income_engine.py",
       "readiness": "source_verified",
       "source_path": "tests/test_buddy_learning_income_engine.py",
-      "status": "connected"
-    },
-    {
-      "categories": [
-        "learning"
-      ],
-      "evidence": [
-        "tests/test_buddy_learning_memory.py"
-      ],
-      "id": "repo:d4838e998cc902ff",
-      "kind": "repository_component",
-      "name": "test_buddy_learning_memory.py",
-      "readiness": "source_verified",
-      "source_path": "tests/test_buddy_learning_memory.py",
       "status": "connected"
     },
     {
@@ -39752,20 +39627,6 @@
       "name": "test_buddy_resource_registry.py",
       "readiness": "source_verified",
       "source_path": "tests/test_buddy_resource_registry.py",
-      "status": "connected"
-    },
-    {
-      "categories": [
-        "learning"
-      ],
-      "evidence": [
-        "tests/test_buddy_source_learning_engine.py"
-      ],
-      "id": "repo:9dc4310fe96e7738",
-      "kind": "repository_component",
-      "name": "test_buddy_source_learning_engine.py",
-      "readiness": "source_verified",
-      "source_path": "tests/test_buddy_source_learning_engine.py",
       "status": "connected"
     },
     {
@@ -42650,21 +42511,6 @@
     },
     {
       "categories": [
-        "learning",
-        "tools"
-      ],
-      "evidence": [
-        "tools/buddy_adaptive_curriculum.py"
-      ],
-      "id": "repo:69d1599dfc08f604",
-      "kind": "repository_component",
-      "name": "buddy_adaptive_curriculum.py",
-      "readiness": "source_verified",
-      "source_path": "tools/buddy_adaptive_curriculum.py",
-      "status": "connected"
-    },
-    {
-      "categories": [
         "tools"
       ],
       "evidence": [
@@ -42990,36 +42836,6 @@
     },
     {
       "categories": [
-        "memory",
-        "tools"
-      ],
-      "evidence": [
-        "tools/buddy_knowledge_synthesis.py"
-      ],
-      "id": "repo:a35aed9f353dd78a",
-      "kind": "repository_component",
-      "name": "buddy_knowledge_synthesis.py",
-      "readiness": "source_verified",
-      "source_path": "tools/buddy_knowledge_synthesis.py",
-      "status": "connected"
-    },
-    {
-      "categories": [
-        "learning",
-        "tools"
-      ],
-      "evidence": [
-        "tools/buddy_learning_economics.py"
-      ],
-      "id": "repo:54699b00e9b42028",
-      "kind": "repository_component",
-      "name": "buddy_learning_economics.py",
-      "readiness": "source_verified",
-      "source_path": "tools/buddy_learning_economics.py",
-      "status": "connected"
-    },
-    {
-      "categories": [
         "learning",
         "tools"
       ],
@@ -43031,21 +42847,6 @@
       "name": "buddy_learning_income_engine.py",
       "readiness": "source_verified",
       "source_path": "tools/buddy_learning_income_engine.py",
-      "status": "connected"
-    },
-    {
-      "categories": [
-        "learning",
-        "tools"
-      ],
-      "evidence": [
-        "tools/buddy_learning_memory.py"
-      ],
-      "id": "repo:5902bb5fa8951a06",
-      "kind": "repository_component",
-      "name": "buddy_learning_memory.py",
-      "readiness": "source_verified",
-      "source_path": "tools/buddy_learning_memory.py",
       "status": "connected"
     },
     {
@@ -43332,21 +43133,6 @@
       "name": "buddy_source_bootcamp_planner.py",
       "readiness": "source_verified",
       "source_path": "tools/buddy_source_bootcamp_planner.py",
-      "status": "connected"
-    },
-    {
-      "categories": [
-        "learning",
-        "tools"
-      ],
-      "evidence": [
-        "tools/buddy_source_learning_engine.py"
-      ],
-      "id": "repo:9f36321fcc5d7052",
-      "kind": "repository_component",
-      "name": "buddy_source_learning_engine.py",
-      "readiness": "source_verified",
-      "source_path": "tools/buddy_source_learning_engine.py",
       "status": "connected"
     },
     {
@@ -62272,7 +62058,7 @@
       "kind": "referenced_source_index",
       "name": "Repository study and benchmark source index",
       "readiness": "terms_and_authorization_required",
-      "reference_count": 11387,
+      "reference_count": 11384,
       "resolution": "Rebuild the graph to resolve each individual tracked URL from repository source before use.",
       "source_path": "tools/build_buddy_learning_os_connection_graph.py",
       "status": "partial"
@@ -62284,30 +62070,30 @@
     "category_counts": {
       "agents": 39,
       "benchmarks": 306,
-      "interfaces": 982,
-      "learning": 281,
-      "memory": 281,
-      "models": 326,
+      "interfaces": 983,
+      "learning": 273,
+      "memory": 279,
+      "models": 324,
       "ontology": 16,
       "resources": 213,
       "runtime_workflows": 494,
-      "tools": 718,
+      "tools": 713,
       "wrappers_adapters": 111
     },
     "competitor_or_baseline_reference_count": 2170,
-    "edge_count": 3250,
-    "external_reference_count": 11387,
-    "node_count": 3251,
+    "edge_count": 3239,
+    "external_reference_count": 11384,
+    "node_count": 3240,
     "readiness_counts": {
       "adapter_ready": 10,
       "credentials_required": 3,
       "owner_export_required": 1,
       "repository_verified": 1,
-      "source_verified": 3235,
+      "source_verified": 3224,
       "terms_and_authorization_required": 1
     },
     "status_counts": {
-      "connected": 3236,
+      "connected": 3225,
       "partial": 15
     },
     "unlinked_node_count": 0
