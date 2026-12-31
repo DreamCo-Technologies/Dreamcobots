@@ -26481,6 +26481,12 @@
     {
       "area": "docs",
       "kind": "documentation",
+      "path": "docs/MAKE_ANYTHING.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
       "path": "docs/MARKDOWN_CATEGORY_INDEX.md",
       "protected": false
     },
@@ -28792,6 +28798,12 @@
       "area": "(root)",
       "kind": "supporting",
       "path": "downloads.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "dream-maker.html",
       "protected": false
     },
     {
@@ -33478,6 +33490,12 @@
       "area": "reverse_engineer",
       "kind": "supporting",
       "path": "reverse_engineer/contract_gap.py",
+      "protected": false
+    },
+    {
+      "area": "reverse_engineer",
+      "kind": "supporting",
+      "path": "reverse_engineer/deep.py",
       "protected": false
     },
     {
@@ -40605,6 +40623,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/dream-maker.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/dream-search-page.test.mjs",
       "protected": false
     },
@@ -46516,6 +46540,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_reverse_engineer_api_parsers.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_reverse_engineer_deep.py",
       "protected": false
     },
     {
@@ -53949,6 +53979,18 @@
     {
       "area": "website",
       "kind": "public_ui",
+      "path": "website/dream-maker.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/dream-maker.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
       "path": "website/dream-search.css",
       "protected": false
     },
@@ -54999,6 +55041,42 @@
     {
       "area": "website",
       "kind": "public_ui",
+      "path": "website/maker-invent.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/maker-lesson.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/maker-people.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/maker-share.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/maker-study.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/maker-words.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
       "path": "website/manifest.html",
       "protected": false
     },
@@ -55755,6 +55833,12 @@
     {
       "area": "website",
       "kind": "public_ui",
+      "path": "website/reverse-deep.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
       "path": "website/reverse-engineer.html",
       "protected": false
     },
@@ -56373,6 +56457,12 @@
     {
       "area": "website",
       "kind": "public_ui",
+      "path": "website/world-engine.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
       "path": "website/world-lens.html",
       "protected": false
     },
@@ -56397,6 +56487,18 @@
     {
       "area": "website",
       "kind": "public_ui",
+      "path": "website/world-play.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/world-sims.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
       "path": "website/world-source-center.html",
       "protected": false
     },
@@ -56404,6 +56506,12 @@
       "area": "website",
       "kind": "public_ui",
       "path": "website/world-source-center.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/world-view.js",
       "protected": false
     },
     {
@@ -56580,6 +56688,7 @@
     "divisions.html",
     "documentation-library.html",
     "downloads.html",
+    "dream-maker.html",
     "dreamco-institute.html",
     "dreampayments.html",
     "dual-teacher.html",
@@ -56830,8 +56939,8 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 9363,
-    "pages": 328,
+    "files": 9381,
+    "pages": 329,
     "protected_paths": 4
   }
 }

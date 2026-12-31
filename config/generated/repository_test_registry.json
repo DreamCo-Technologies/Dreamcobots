@@ -78,20 +78,20 @@
     ".dockerignore": 1,
     ".env": 1,
     ".example": 5,
-    ".html": 665,
+    ".html": 667,
     ".ini": 1,
-    ".js": 208,
+    ".js": 220,
     ".json": 1769,
     ".jsonc": 1,
     ".jsonl": 20,
     ".log": 13,
-    ".md": 2167,
-    ".mjs": 126,
+    ".md": 2168,
+    ".mjs": 127,
     ".nix": 1,
     ".npz": 2,
     ".png": 7,
     ".ps1": 1,
-    ".py": 2531,
+    ".py": 2533,
     ".selfplay": 1,
     ".sh": 11,
     ".sql": 21,
@@ -113,18 +113,18 @@
     "bot_source": 1207,
     "client_source": 114,
     "configuration": 890,
-    "documentation": 1031,
+    "documentation": 1032,
     "generator_or_tool": 558,
     "platform_module": 33,
     "policy": 29,
-    "project_file": 2414,
+    "project_file": 2416,
     "provider_adapter": 17,
     "reference_asset": 153,
     "server_source": 58,
     "shared_contract": 45,
-    "test": 1271,
-    "web_asset": 247,
-    "web_page": 328,
+    "test": 1273,
+    "web_asset": 259,
+    "web_page": 329,
     "workflow": 348
   },
   "files": [
@@ -15609,7 +15609,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 7150,
+      "bytes": 7607,
       "kind": "documentation",
       "path": "CLAUDE.md",
       "suite_id": "repository-contracts"
@@ -26571,6 +26571,12 @@
       "suite_id": "model-routing"
     },
     {
+      "bytes": 4273,
+      "kind": "documentation",
+      "path": "docs/MAKE_ANYTHING.md",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 238405,
       "kind": "documentation",
       "path": "docs/MARKDOWN_CATEGORY_INDEX.md",
@@ -27492,6 +27498,12 @@
       "bytes": 253,
       "kind": "project_file",
       "path": "downloads.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 261,
+      "kind": "project_file",
+      "path": "dream-maker.html",
       "suite_id": "repository-contracts"
     },
     {
@@ -31431,7 +31443,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 380,
+      "bytes": 464,
       "kind": "project_file",
       "path": "requirements-reverse-engineer.txt",
       "suite_id": "repository-contracts"
@@ -31515,7 +31527,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1506,
+      "bytes": 2639,
       "kind": "project_file",
       "path": "reverse_engineer/__main__.py",
       "suite_id": "repository-contracts"
@@ -31530,6 +31542,12 @@
       "bytes": 6374,
       "kind": "project_file",
       "path": "reverse_engineer/contract_gap.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 18779,
+      "kind": "project_file",
+      "path": "reverse_engineer/deep.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -38691,6 +38709,12 @@
       "suite_id": "bot-fleet"
     },
     {
+      "bytes": 14775,
+      "kind": "test",
+      "path": "tests/dream-maker.test.mjs",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 6051,
       "kind": "test",
       "path": "tests/dream-search-page.test.mjs",
@@ -44607,6 +44631,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 3113,
+      "kind": "test",
+      "path": "tests/test_reverse_engineer_deep.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 1279,
       "kind": "test",
       "path": "tests/test_reverse_engineer_generator_code_data.py",
@@ -49659,7 +49689,7 @@
       "suite_id": "public-site"
     },
     {
-      "bytes": 99767,
+      "bytes": 101404,
       "kind": "web_asset",
       "path": "website/buddy.js",
       "suite_id": "public-site"
@@ -50037,6 +50067,18 @@
       "suite_id": "public-site"
     },
     {
+      "bytes": 7910,
+      "kind": "web_page",
+      "path": "website/dream-maker.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 54477,
+      "kind": "web_asset",
+      "path": "website/dream-maker.js",
+      "suite_id": "public-site"
+    },
+    {
       "bytes": 10815,
       "kind": "web_asset",
       "path": "website/dream-search.css",
@@ -50145,7 +50187,7 @@
       "suite_id": "public-site"
     },
     {
-      "bytes": 8428,
+      "bytes": 8740,
       "kind": "web_asset",
       "path": "website/film-export.js",
       "suite_id": "public-site"
@@ -50211,7 +50253,7 @@
       "suite_id": "public-site"
     },
     {
-      "bytes": 3522,
+      "bytes": 3608,
       "kind": "web_page",
       "path": "website/game-builder.html",
       "suite_id": "games-education"
@@ -51087,6 +51129,42 @@
       "suite_id": "public-site"
     },
     {
+      "bytes": 24649,
+      "kind": "web_asset",
+      "path": "website/maker-invent.js",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 3274,
+      "kind": "web_asset",
+      "path": "website/maker-lesson.js",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 3624,
+      "kind": "web_asset",
+      "path": "website/maker-people.js",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 9751,
+      "kind": "web_asset",
+      "path": "website/maker-share.js",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 13730,
+      "kind": "web_asset",
+      "path": "website/maker-study.js",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 26895,
+      "kind": "web_asset",
+      "path": "website/maker-words.js",
+      "suite_id": "public-site"
+    },
+    {
       "bytes": 1104,
       "kind": "web_page",
       "path": "website/manifest.html",
@@ -51261,7 +51339,7 @@
       "suite_id": "model-routing"
     },
     {
-      "bytes": 29751,
+      "bytes": 30022,
       "kind": "web_asset",
       "path": "website/movie-engine.js",
       "suite_id": "public-site"
@@ -51339,7 +51417,7 @@
       "suite_id": "model-routing"
     },
     {
-      "bytes": 12813,
+      "bytes": 12854,
       "kind": "web_page",
       "path": "website/my-studio.html",
       "suite_id": "creative-media"
@@ -51363,7 +51441,7 @@
       "suite_id": "public-site"
     },
     {
-      "bytes": 26297,
+      "bytes": 26390,
       "kind": "web_asset",
       "path": "website/nav.js",
       "suite_id": "public-site"
@@ -51843,6 +51921,12 @@
       "suite_id": "public-site"
     },
     {
+      "bytes": 24297,
+      "kind": "web_asset",
+      "path": "website/reverse-deep.js",
+      "suite_id": "public-site"
+    },
+    {
       "bytes": 6890,
       "kind": "web_page",
       "path": "website/reverse-engineer.html",
@@ -51969,7 +52053,7 @@
       "suite_id": "public-site"
     },
     {
-      "bytes": 6682,
+      "bytes": 6972,
       "kind": "web_asset",
       "path": "website/service-worker.js",
       "suite_id": "public-site"
@@ -52461,6 +52545,12 @@
       "suite_id": "public-site"
     },
     {
+      "bytes": 41804,
+      "kind": "web_asset",
+      "path": "website/world-engine.js",
+      "suite_id": "public-site"
+    },
+    {
       "bytes": 12799,
       "kind": "web_page",
       "path": "website/world-lens.html",
@@ -52485,6 +52575,18 @@
       "suite_id": "public-site"
     },
     {
+      "bytes": 19814,
+      "kind": "web_asset",
+      "path": "website/world-play.js",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 9987,
+      "kind": "web_asset",
+      "path": "website/world-sims.js",
+      "suite_id": "public-site"
+    },
+    {
       "bytes": 1890,
       "kind": "web_page",
       "path": "website/world-source-center.html",
@@ -52494,6 +52596,12 @@
       "bytes": 2144,
       "kind": "web_asset",
       "path": "website/world-source-center.js",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 33978,
+      "kind": "web_asset",
+      "path": "website/world-view.js",
       "suite_id": "public-site"
     },
     {
@@ -55955,7 +56063,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "49f5a4eb61bfe2d5341aeb17",
+  "scan_id": "45217d56ee18833b49a74d11",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -56614,15 +56722,15 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 14,
-    "files_scanned": 8743,
+    "files_scanned": 8761,
     "literal_api_routes": 312,
     "locally_testable_suites": 26,
     "platform_modules": 33,
     "provider_adapters": 17,
     "shared_route_contracts": 23,
-    "test_files": 1271,
+    "test_files": 1273,
     "test_suites": 28,
-    "web_pages": 328,
+    "web_pages": 329,
     "workflows": 348
   }
 }
