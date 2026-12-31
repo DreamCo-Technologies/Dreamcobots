@@ -2,7 +2,7 @@
 
 Documents whose path and title do not provide enough signal for a confident primary-domain assignment.
 
-**Documents:** 187  
+**Documents:** 188  
 **Classification:** deterministic path/title heuristic; review the catalog before treating this assignment as authoritative.
 
 ## Documents
@@ -81,6 +81,7 @@ Documents whose path and title do not provide enough signal for a confident prim
 - [`docs/PRODUCTION_READINESS_KICKOFF.md`](../../PRODUCTION_READINESS_KICKOFF.md) — `reference-document`; lifecycle intent: `reference`; 25463 bytes
 - [`docs/PRODUCTION_READINESS_PLAN.md`](../../PRODUCTION_READINESS_PLAN.md) — `reference-document`; lifecycle intent: `reference`; 27488 bytes
 - [`docs/PROJECT_FINISH_PLAN.md`](../../PROJECT_FINISH_PLAN.md) — `reference-document`; lifecycle intent: `reference`; 3956 bytes
+- [`docs/PROPOSAL_REGISTRY_AND_GROK_HANDOFF.md`](../../PROPOSAL_REGISTRY_AND_GROK_HANDOFF.md) — `reference-document`; lifecycle intent: `reference`; 9119 bytes
 - [`docs/PR_SENTINEL_AND_SELF_HEALING.md`](../../PR_SENTINEL_AND_SELF_HEALING.md) — `reference-document`; lifecycle intent: `reference`; 2718 bytes
 - [`docs/PUBLIC_TELEMETRY_AND_RADAR_CONTRACT.md`](../../PUBLIC_TELEMETRY_AND_RADAR_CONTRACT.md) — `reference-document`; lifecycle intent: `reference`; 4079 bytes
 - [`docs/REPOSITORY_FUTURE_PLAN_AND_RECOVERY_LEDGER_2026-12-16.md`](../../REPOSITORY_FUTURE_PLAN_AND_RECOVERY_LEDGER_2026-12-16.md) — `reference-document`; lifecycle intent: `reference`; 24642 bytes
