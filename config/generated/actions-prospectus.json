@@ -5636,7 +5636,7 @@
       "goal": "Buddy automation",
       "purpose": "Operate one governed Buddy capability",
       "what_happens": [
-        "Skip successful or self-triggered workflow completion",
+        "Skip successful or self-triggered workflow completion or non-PR event",
         "Check out trusted main",
         "Set up Python",
         "Inspect open PR heads without executing their code",
@@ -13016,10 +13016,12 @@
         "Set up Python",
         "Test catalog pagination, privacy and grouping",
         "Build public issue catalog and report private coverage",
+        "Retain complete machine-readable public catalog as a CI artifact",
         "Publish catalog updates as a reviewable pull request"
       ],
       "outputs": [
-        "GitHub Actions run log"
+        "GitHub Actions run log",
+        "declared downloadable or deployment artifact"
       ],
       "benchmark_commands": [],
       "triggers": [
@@ -13039,12 +13041,13 @@
         "concurrency_declared": true,
         "job_timeouts_declared": 1,
         "runner_jobs": 1,
-        "artifacts_declared": false
+        "artifacts_declared": true
       },
       "upgrades": [
         "Publish machine-readable evidence for every run.",
         "Keep external writes behind explicit authorization and bounded policy.",
-        "Preserve failures and regressions instead of converting unknown states into passes."
+        "Preserve failures and regressions instead of converting unknown states into passes.",
+        "upgrade recommendation: actions/upload-artifact@v4 -> v6"
       ],
       "possible_duplicate": false,
       "duplicate_candidate_group": null,

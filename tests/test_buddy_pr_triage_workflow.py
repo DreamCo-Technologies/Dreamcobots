@@ -64,6 +64,7 @@ def test_triage_workflow_is_read_only_and_checks_out_trusted_main():
     assert "pytest" not in source
     assert "pip install" not in source
 
+
 def test_non_pr_workflow_runs_do_not_start_api_inspection():
     source = WORKFLOW.read_text(encoding="utf-8")
     positive = (

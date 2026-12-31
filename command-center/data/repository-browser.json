@@ -11501,6 +11501,12 @@
     {
       "area": "buddy",
       "kind": "orchestration",
+      "path": "buddy/advisory/case_research.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
       "path": "buddy/advisory/document_builder.py",
       "protected": false
     },
@@ -24185,6 +24191,12 @@
     {
       "area": "docs",
       "kind": "documentation",
+      "path": "docs/AGENT_WAREHOUSE_SPEC.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
       "path": "docs/AGI_CAPABILITY_ARCHITECTURE.md",
       "protected": false
     },
@@ -26555,7 +26567,19 @@
     {
       "area": "docs",
       "kind": "documentation",
+      "path": "docs/PRODUCTION_READINESS_KICKOFF.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
       "path": "docs/PRODUCTION_READINESS_MASTER_PLAN.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/PRODUCTION_READINESS_PLAN.md",
       "protected": false
     },
     {
@@ -41111,6 +41135,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_advisory_router_case_research.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_agent_routing_engine.py",
       "protected": false
     },
@@ -41232,6 +41262,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_audit_expandable_task_catalog.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_audit_readiness_inventory.py",
       "protected": false
     },
     {
@@ -43121,6 +43157,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_case_research.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_causal_counterfactual.py",
       "protected": false
     },
@@ -44717,6 +44759,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_industries_engine_funding_specs.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_industry_parity.py",
       "protected": false
     },
@@ -45198,6 +45246,18 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_native_repository_workspace.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_nav_agent_warehouse.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_nav_seo_site.py",
       "protected": false
     },
     {
@@ -46908,6 +46968,12 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/audit_pages_features.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/audit_readiness_inventory.py",
       "protected": false
     },
     {
@@ -50201,6 +50267,12 @@
     {
       "area": "website",
       "kind": "public_ui",
+      "path": "website/agent-warehouse.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
       "path": "website/ai-course.html",
       "protected": false
     },
@@ -52265,12 +52337,6 @@
     {
       "area": "website",
       "kind": "public_ui",
-      "path": "website/data/industries/catalog.json",
-      "protected": false
-    },
-    {
-      "area": "website",
-      "kind": "public_ui",
       "path": "website/data/industries/commandcore.json",
       "protected": false
     },
@@ -52596,6 +52662,12 @@
       "area": "website",
       "kind": "public_ui",
       "path": "website/data/industries/dreamtravel.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/funding.json",
       "protected": false
     },
     {
@@ -55579,6 +55651,7 @@
     "404.html",
     "account-permission-center.html",
     "actions.html",
+    "agent-warehouse.html",
     "ai-course.html",
     "ai-terms.html",
     "app-builder.html",
@@ -55904,8 +55977,8 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 9210,
-    "pages": 324,
+    "files": 9222,
+    "pages": 325,
     "protected_paths": 4
   }
 }
