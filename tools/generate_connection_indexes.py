@@ -39,7 +39,7 @@ def main():
     if args.refresh_repositories:
         config=json.loads((ROOT/'config/repository-connections.json').read_text())
         payload={'schema':config['schema'],'updated_at':datetime.now(timezone.utc).isoformat(),'scope':'Public metadata only. New files can also be loaded directly from GitHub on each repository page.','repositories':[collect(r) for r in config['repositories']]}
-        (ROOT/'website/data/repository-connections.json').write_text(json.dumps(payload,indent=2)+'\n')
+        (ROOT/'website/data/repository-connections.json').write_text(json.dumps(payload,separators=(',',':'))+'\n')
     data=json.loads((ROOT/'website/data/repository-connections.json').read_text())
     names={r['name'] for r in json.loads((ROOT/'config/repository-connections.json').read_text())['repositories']}
     if {r['name'] for r in data['repositories']}!=names:raise SystemExit('Repository snapshot does not match configured public connections')
