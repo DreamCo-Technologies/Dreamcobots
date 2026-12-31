@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Make anything | DreamCo</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .mk { max-width: 1000px; padding-block: 24px 80px; }
+    .mk textarea, .mk input:not([type=checkbox]):not([type=radio]):not([type=range]), .mk select { width: 100%; box-sizing: border-box; padding: 12px; font: inherit; min-height: 44px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); color: var(--text); }
+    .mk .dw input, .mk .dw select { width: auto; }
+    .mk .dw input[type=range] { width: 100%; }
+    .mk-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; align-items: center; }
+    .mk-row .btn { min-height: 44px; }
+    .mk [aria-pressed=true] { background: #2f6bff; border-color: #2f6bff; color: #fff; }
+    .mk fieldset { border: 0; padding: 0; margin: 20px 0 0; min-width: 0; }
+    .mk legend, .mk-label { font-weight: 700; margin: 16px 0 8px; display: block; }
+    .mk-card { border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin: 16px 0; background: var(--card); }
+    .mk-two { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+    .mk canvas, .mk video { max-width: 100%; border-radius: 14px; display: block; background: #0b1020; }
+    .mk-film { max-height: 70vh; margin: auto; }
+    .mk table { width: 100%; border-collapse: collapse; } .mk th, .mk td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .mk td input { min-width: 80px; } .mk-scroll { overflow-x: auto; }
+    .mk ul, .mk ol { padding-left: 22px; } .mk-check { display: flex; gap: 10px; align-items: flex-start; margin: 8px 0; } .mk-check input { width: 22px; height: 22px; flex: none; }
+    .mk [hidden] { display: none !important; } .mk pre { white-space: pre-wrap; font: inherit; } .mk progress { width: 100%; }
+    nav[aria-label="Personal and business tasks"] { position: static; } .mk h1, .mk h2, .mk-card { scroll-margin-top: 96px; }
+  </style>
+</head>
+<body>
+  <div id="nav-placeholder"></div>
+  <script src="nav.js"></script>
+  <main class="container mk">
+    <h1>Make anything</h1>
+    <p>Games, songs, simulations, ads, movies, hustles, inventions and lessons. It all runs on this device, and what you make can be used in the other makers.</p>
+    <fieldset><legend>What do you want to make?</legend><div class="mk-row" id="types"></div></fieldset>
+    <fieldset><legend>How do you want to make it?</legend>
+      <div class="mk-row" id="modes">
+        <button class="btn btn-outline" type="button" data-mode="vibe" aria-pressed="true">Vibe code it</button>
+        <button class="btn btn-outline" type="button" data-mode="reverse" aria-pressed="false">Reverse engineer it</button>
+        <button class="btn btn-outline" type="button" data-mode="both" aria-pressed="false">Do both</button>
+      </div>
+      <p id="mode-says"></p>
+    </fieldset>
+    <div id="study" hidden>
+      <div class="mk-two">
+        <label class="mk-label">Why may you study it?<select id="right"><option value="">Choose one</option></select></label>
+        <label class="mk-label"><span id="right-ask">Who said yes, or which license?</span><input id="right-note" maxlength="200"></label>
+      </div>
+      <label class="mk-label"><span id="file-says">Open a file</span><input id="file" type="file"></label>
+      <p>Files are read on this device. They are never run and never sent anywhere.</p>
+      <div id="learned" role="status"></div>
+    </div>
+    <div id="say">
+      <label class="mk-label" for="idea" id="idea-says">Say what you want</label>
+      <textarea id="idea" rows="4" maxlength="6000"></textarea>
+      <div class="mk-row" id="examples"></div>
+    </div>
+    <details class="mk-card" id="people-box"><summary>Voices and pictures I may use (<span id="people-count">0</span>)</summary>
+      <p>Add your own voice or picture, or one from an adult who said yes. Each one can only be used for what its owner agreed to.</p>
+      <div id="people"></div>
+      <h3>Add one</h3>
+      <div class="mk-row"><button class="btn btn-primary" type="button" id="record">Record my voice</button><label class="btn btn-outline">Choose a voice or picture file<input id="person-file" type="file" accept="audio/*,image/*" hidden></label></div>
+      <p id="person-says" role="status"></p>
+      <div id="person-form" hidden>
+        <div class="mk-two">
+          <label class="mk-label">Whose is it?<input id="person-name" maxlength="60"></label>
+          <label class="mk-label">Who is that?<select id="person-who"><option value="me">Me</option><option value="other">Someone who said yes</option></select></label>
+        </div>
+        <label class="mk-label" id="person-said-box" hidden>How did they say yes?<input id="person-said" maxlength="240" placeholder="Signed form, December 31"></label>
+        <p class="mk-label">It may be used for</p><div class="mk-row" id="person-uses"></div>
+        <label class="mk-check" id="person-clone-box"><input id="person-clone" type="checkbox"><span>This is an AI-made copy of the voice</span></label>
+        <label class="mk-check"><input id="person-adult" type="checkbox"><span>This person is an adult and agrees to the uses above</span></label>
+        <div class="mk-row"><button class="btn btn-primary" type="button" id="person-save">Keep it</button></div>
+      </div>
+      <p>Making a new voice copy needs a voice model, which is not connected on this page. Voice files you already have work now. <a href="dual-teacher.html">Voice Studio</a> is where a connected model will make them.</p>
+    </details>
+    <div class="mk-two" id="use-people" hidden>
+      <label class="mk-label">Voice<select id="use-voice"><option value="">No voice</option></select></label>
+      <label class="mk-label">Picture<select id="use-picture"><option value="">No picture</option></select></label>
+    </div>
+    <div class="mk-row"><button class="btn btn-primary" type="button" id="make">Make it</button><a class="btn btn-outline" id="model" href="app-builder.html">Have a coding model build it</a></div>
+    <p id="status" role="status"></p><progress id="busy" max="1" value="0" aria-label="Working" hidden></progress>
+    <section id="result" class="mk-card" hidden aria-live="off"></section>
+    <details><summary>What it can and can't do</summary>
+      <p>It follows DreamCo's own rules and drawing code. It is not an AI model, so it makes the kinds of games and simulations listed here, animated movies, instrumental songs and first-draft inventions. For anything else, use the coding model button.</p>
+      <p>The picture can be a real 3840 by 2160. How smooth it is depends on your device. It does not match the realism of Unreal Engine or Unity. You can download the 3D model and open it in those programs.</p>
+      <p>"4D" means two real things here: worlds with a fourth direction you can move through, and time you can slide forward and back.</p>
+      <p>Hustle numbers and invention costs are examples to check, not promises.</p>
+    </details>
+  </main>
+  <script src="world-sims.js"></script><script src="world-engine.js"></script><script src="world-view.js"></script><script src="world-play.js"></script>
+  <script src="beat-engine.js"></script><script src="movie-engine.js"></script><script src="mp4-writer.js"></script><script src="film-export.js"></script>
+  <script src="reverse-reader.js"></script><script src="reverse-studio.js"></script><script src="reverse-deep.js"></script>
+  <script src="maker-words.js"></script><script src="maker-invent.js"></script><script src="maker-people.js"></script><script src="maker-study.js"></script><script src="maker-share.js"></script><script src="maker-lesson.js"></script>
+  <script src="dream-maker.js"></script>
+</body>
+</html>

@@ -4,7 +4,9 @@
 
   async function pictureSetup(width, height, fps, bitrate) {
     if (typeof VideoEncoder === "undefined") return null;
-    for (const codec of ["avc1.640028", "avc1.4d0028", "avc1.42e028", "avc1.42e01f"]) {
+    // Pictures larger than Full HD need the higher levels.
+    const big = width * height > 1920 * 1088;
+    for (const codec of big ? ["avc1.640033", "avc1.640034", "avc1.4d0033", "avc1.42e033"] : ["avc1.640028", "avc1.4d0028", "avc1.42e028", "avc1.42e01f"]) {
       const config = { codec: codec, width: width, height: height, framerate: fps, bitrate: bitrate, avc: { format: "avc" }, latencyMode: "quality" };
       try { if ((await VideoEncoder.isConfigSupported(config)).supported) return config; } catch (error) { /* try the next kind */ }
     }
@@ -49,7 +51,7 @@
    * Returns { blob, type, seconds, frames, way }.
    */
   async function make(film, beat, options) {
-    const set = Object.assign({ width: 1080, height: 1920, fps: 30, media: [], progress: function () {}, stopped: function () { return false; } }, options);
+    const set = Object.assign({ width: 1080, height: 1920, fps: 30, media: [], paint: null, progress: function () {}, stopped: function () { return false; } }, options);
     const canvas = document.createElement("canvas");
     canvas.width = set.width;
     canvas.height = set.height;
@@ -70,7 +72,7 @@
       const scene = film.scenes.find(function (s) { return t < s.end; });
       const clip = scene && scene.media !== null ? set.media[scene.media] : null;
       if (clip && clips.indexOf(clip) !== -1 && clip.duration) { clip.currentTime = Math.min(clip.duration - 0.05, (t - scene.start + (scene.from || 0)) % clip.duration); await wait(clip, "seeked", 1500); }
-      root.DreamMovie.draw(pen, set.width, set.height, film, t, set.media);
+      if (set.paint) set.paint(pen, set.width, set.height, t); else root.DreamMovie.draw(pen, set.width, set.height, film, t, set.media);
       const frame = new VideoFrame(canvas, { timestamp: Math.round(i * 1e6 / set.fps), duration: Math.round(1e6 / set.fps) });
       encoder.encode(frame, { keyFrame: i % (set.fps * 2) === 0 });
       frame.close();
@@ -110,7 +112,7 @@
     const start = audio.currentTime + 0.05;
     source.start(start);
     let count = 0;
-    await new Promise(function (done) { const step = function () { const t = Math.max(0, audio.currentTime - start); root.DreamMovie.draw(pen, set.width, set.height, film, t, set.media); count += 1; set.progress(Math.min(1, t / film.seconds)); if (t >= film.seconds || set.stopped()) done(); else requestAnimationFrame(step); }; step(); });
+    await new Promise(function (done) { const step = function () { const t = Math.max(0, audio.currentTime - start); if (set.paint) set.paint(pen, set.width, set.height, t); else root.DreamMovie.draw(pen, set.width, set.height, film, t, set.media); count += 1; set.progress(Math.min(1, t / film.seconds)); if (t >= film.seconds || set.stopped()) done(); else requestAnimationFrame(step); }; step(); });
     recorder.stop();
     await ended;
     set.media.forEach(function (m) { if (m.tagName === "VIDEO") m.pause(); });
