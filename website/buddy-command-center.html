@@ -7,6 +7,19 @@
 <body><div id="nav-placeholder"></div><script src="nav.js"></script><main class="actions-shell">
 <header class="actions-header"><div><p class="actions-kicker">Local-first DreamCo</p><h1>Buddy Command Center</h1><p>Owner workspace: repositories, bot specifications, approvals, evidence and releases. Private administration requires authenticated backend controls.</p><p>Build, test, benchmark and inspect Buddy from your own dashboard. The browser UI does not require a paid AI provider and never pretends that a local simulation executed a real command.</p></div><div class="actions-header-links"><a class="btn btn-outline" href="actions.html">Actions Control Tower</a><a class="btn btn-outline" href="test-center.html">Benchmark Center</a><a class="btn btn-outline" href="control-tower.html">GitHub Control Tower</a></div></header>
 <div class="cc-note"><strong>Local-first boundary:</strong> this dashboard is an orchestration and test surface. Real code execution happens only through an explicitly configured local runner. No API key is embedded here, and no paid cloud call is required for the planning, task decomposition, benchmark registry, or evidence journal.</div>
+<section class="cc-panel" style="margin-top:16px" aria-labelledby="cc-gmail-heading">
+  <p class="actions-kicker">Connected inbox · owner-controlled</p>
+  <h2 id="cc-gmail-heading">Gmail connection</h2>
+  <p>Connect one Gmail mailbox so Buddy can sort mail and prepare drafts. This works on the Buddy app server after you sign in, not on the public website.</p>
+  <div class="cc-note"><strong>What Google will ask:</strong> the permission is <code>gmail.modify</code>, which lets an app read, label, draft and send mail. Buddy has sending switched off and does not keep raw messages. Buddy stores an encrypted access key that you can remove here at any time.</div>
+  <form id="gmail-connect-form" class="cc-controls" method="post" action="/api/gmail/connect/start">
+    <label><input id="gmail-content-consent" type="checkbox" required> I allow Buddy to read and process this mailbox. It must not be used to train models.</label>
+    <button class="btn btn-primary" id="gmail-connect" type="submit" disabled>Connect Gmail</button>
+    <button class="btn btn-outline" id="gmail-disconnect" type="button" disabled>Disconnect Gmail</button>
+    <button class="btn btn-outline" id="gmail-refresh" type="button">Refresh status</button>
+  </form>
+  <p id="gmail-connection-status" class="cc-status" aria-live="polite">Checking Gmail connection…</p>
+</section>
 <section aria-labelledby="cc-inventory-heading"><p class="actions-kicker">Generated repository truth</p><h2 id="cc-inventory-heading">Generated Command Center index</h2><div class="cc-metrics" id="cc-metrics"><article class="cc-metric"><strong>—</strong><span>Loading generated data</span></article></div><p id="cc-data-status" class="cc-status">Loading deterministic data from this deployed revision…</p></section>
 <section class="cc-panel" style="margin-top:16px" aria-labelledby="cc-explorer-heading">
   <p class="actions-kicker">DreamCo data library</p><h2 id="cc-explorer-heading">Universal Data Explorer</h2>

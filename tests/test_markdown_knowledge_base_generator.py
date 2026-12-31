@@ -97,19 +97,34 @@ class MarkdownKnowledgeBaseGeneratorTests(unittest.TestCase):
         self.assertEqual(old["category"], "training-education")
         self.assertEqual(old["artifact_type"], "curriculum")
         self.assertEqual(old["source_blob_sha"], "2" * 40)
+        self.assertEqual(new["path"], "reports/new-status.md")
         self.assertEqual(new["category"], "reports-evidence")
+        self.assertEqual(new["artifact_type"], "report")
+        self.assertEqual(new["documentation_lifecycle_intent"], "report")
         self.assertEqual(new["evidence_status"], "not_assessed")
+        self.assertEqual(new["source_blob_sha"], "3" * 40)
+        self.assertEqual(new["size_bytes"], 30)
         self.assertEqual(catalog["categories"][2]["count"], 1)
 
     def test_new_documents_carry_every_required_field(self):
         existing = base_catalog()
-        entries = {item["path"]: {"sha": "a" * 40, "size_bytes": 1} for item in existing["documents"]}
+        entries = {
+            item["path"]: {"sha": "a" * 40, "size_bytes": 1}
+            for item in existing["documents"]
+        }
         entries["docs/brand-new-guide.md"] = {"sha": "b" * 40, "size_bytes": 7}
         catalog = build_catalog(existing, entries, "c" * 40, "d" * 40, "2026-12-17")
-        document = next(d for d in catalog["documents"] if d["path"] == "docs/brand-new-guide.md")
+        document = next(
+            d for d in catalog["documents"] if d["path"] == "docs/brand-new-guide.md"
+        )
         self.assertEqual(document["source_blob_sha"], "b" * 40)
         self.assertEqual(document["evidence_status"], "not_assessed")
-        for field in ("category", "artifact_type", "documentation_lifecycle_intent", "classification_method"):
+        for field in (
+            "category",
+            "artifact_type",
+            "documentation_lifecycle_intent",
+            "classification_method",
+        ):
             self.assertTrue(document[field], field)
 
     def test_catalog_refuses_to_drop_existing_source_paths(self):

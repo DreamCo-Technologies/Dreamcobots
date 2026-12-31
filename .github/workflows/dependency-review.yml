@@ -38,7 +38,7 @@ on:
 
 permissions:
   contents: read
-  pull-requests: write
+  pull-requests: read
 
 concurrency:
   group: dependency-review-${{ github.event.pull_request.number || github.ref }}
@@ -80,7 +80,6 @@ jobs:
         uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec
         with:
           fail-on-severity: high
-          comment-summary-in-pr: always
           repo-token: ${{ github.token }}
       - name: Verify dependency review evidence or explicit not-applicable state
         if: always()

@@ -107,6 +107,7 @@
             "tools/build_documentation_catalog.py",
             "tools/verify_documentation_evidence.py",
             "scripts/validate_markdown_knowledge_base.py",
+            "scripts/build_markdown_knowledge_base.py",
             "tests/test_markdown_requirements_audit*.py",
             "tests/test_documentation_catalog.py",
             "tests/test_documentation_evidence.py",
@@ -123,7 +124,7 @@
             "group": "documentation-catalog-${{ github.event.pull_request.number || github.ref_name }}-${{ github.event_name }}",
             "cancel-in-progress": true
           },
-          "non_pr_events_sha256": "045ad6aa17c4a024bd8f054b48c9931e6317ab92047e54bd0d229c4cf72eaf29"
+          "non_pr_events_sha256": "b8287b5fb4b8fd1fc125172dfe422374cac9eb6d3720ed8c5268d3e6c4209089"
         },
         "command": {
           "workflow": "command-center-index.yml",
@@ -280,7 +281,7 @@
             "tools/generate_bot_fleet_catalog.ts"
           ],
           "branches": [],
-          "job_sha256": "20295e4f5c6410ec4bd154a3c3a697f52f4969deadb9e0dcc2ae93687c3ca79e",
+          "job_sha256": "f9113f8229dd9c81a2b8913b80f0f7c83b47a2c25d3a1e42740d98fa71c86614",
           "permissions": {
             "contents": "read"
           },

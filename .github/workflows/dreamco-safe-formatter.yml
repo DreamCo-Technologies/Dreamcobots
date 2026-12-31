@@ -95,7 +95,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: Install pinned formatters
-        run: python -m pip install --disable-pip-version-check ruff==0.14.0 black==25.11.0
+        run: python -m pip install --disable-pip-version-check ruff==0.17.8 black==25.11.0
       - name: Format changed Python files only
         env:
           BASE_SHA: ${{ steps.target.outputs.base_sha }}

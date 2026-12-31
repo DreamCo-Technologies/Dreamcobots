@@ -88,6 +88,7 @@ jobs:
           python3 tools/generate_bot_manifests.py
           # Refresh the canonical fleet before search indexing and repository verification.
           node --import tsx tools/generate_bot_fleet_catalog.ts
+          node --import tsx tools/generate_buddy_fleet_quality_program.ts
           node --import tsx tools/generate_dreamco_search_index.ts
           node --import tsx tools/generate_buddy_success_program.ts
           python3 tools/audit_actions_health.py
