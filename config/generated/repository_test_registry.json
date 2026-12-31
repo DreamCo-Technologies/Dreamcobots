@@ -86,7 +86,7 @@
     ".jsonl": 20,
     ".log": 13,
     ".md": 2168,
-    ".mjs": 127,
+    ".mjs": 131,
     ".nix": 1,
     ".npz": 2,
     ".png": 7,
@@ -122,7 +122,7 @@
     "reference_asset": 153,
     "server_source": 58,
     "shared_contract": 45,
-    "test": 1273,
+    "test": 1277,
     "web_asset": 259,
     "web_page": 329,
     "workflow": 348
@@ -18645,7 +18645,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 247865,
+      "bytes": 247992,
       "kind": "configuration",
       "path": "config/divisions/dreamautomation.json",
       "suite_id": "task-automation"
@@ -18657,7 +18657,7 @@
       "suite_id": "distribution"
     },
     {
-      "bytes": 1101328,
+      "bytes": 1101455,
       "kind": "configuration",
       "path": "config/divisions/dreamcodelab.json",
       "suite_id": "code-lab"
@@ -18705,7 +18705,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 177969,
+      "bytes": 178033,
       "kind": "configuration",
       "path": "config/divisions/dreameducation.json",
       "suite_id": "games-education"
@@ -18729,13 +18729,13 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 148034,
+      "bytes": 148161,
       "kind": "configuration",
       "path": "config/divisions/dreamflow.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 174958,
+      "bytes": 175022,
       "kind": "configuration",
       "path": "config/divisions/dreamfood.json",
       "suite_id": "bot-fleet"
@@ -18747,7 +18747,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 177073,
+      "bytes": 177137,
       "kind": "configuration",
       "path": "config/divisions/dreamhealth.json",
       "suite_id": "bot-fleet"
@@ -18789,7 +18789,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 276403,
+      "bytes": 276530,
       "kind": "configuration",
       "path": "config/divisions/dreamops.json",
       "suite_id": "bot-fleet"
@@ -18801,13 +18801,13 @@
       "suite_id": "payments"
     },
     {
-      "bytes": 240823,
+      "bytes": 240887,
       "kind": "configuration",
       "path": "config/divisions/dreampersonalcare.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 211307,
+      "bytes": 211371,
       "kind": "configuration",
       "path": "config/divisions/dreamplanetary.json",
       "suite_id": "bot-fleet"
@@ -18819,7 +18819,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 209256,
+      "bytes": 209320,
       "kind": "configuration",
       "path": "config/divisions/dreamproservices.json",
       "suite_id": "bot-fleet"
@@ -33513,7 +33513,7 @@
       "suite_id": "games-education"
     },
     {
-      "bytes": 31070,
+      "bytes": 31162,
       "kind": "project_file",
       "path": "sitemap.xml",
       "suite_id": "public-site"
@@ -38421,6 +38421,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 2147,
+      "kind": "test",
+      "path": "tests/buddy-maker-routing.test.mjs",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 2969,
       "kind": "test",
       "path": "tests/buddy-model-auth-notice.test.mjs",
@@ -38727,6 +38733,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 982,
+      "kind": "test",
+      "path": "tests/dreamco-search-nav-service-worker-maker.test.mjs",
+      "suite_id": "public-site"
+    },
+    {
       "bytes": 11948,
       "kind": "test",
       "path": "tests/dreamco-search.test.ts",
@@ -38766,6 +38778,12 @@
       "bytes": 1268,
       "kind": "test",
       "path": "tests/family-circle-page.test.mjs",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 2182,
+      "kind": "test",
+      "path": "tests/film-export-4k.test.mjs",
       "suite_id": "repository-contracts"
     },
     {
@@ -44631,7 +44649,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 3113,
+      "bytes": 3077,
       "kind": "test",
       "path": "tests/test_reverse_engineer_deep.py",
       "suite_id": "repository-contracts"
@@ -45552,6 +45570,12 @@
       "bytes": 1929,
       "kind": "test",
       "path": "tests/world-source-center.test.mjs",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 2244,
+      "kind": "test",
+      "path": "tests/world-view-and-play.test.mjs",
       "suite_id": "repository-contracts"
     },
     {
@@ -51921,7 +51945,7 @@
       "suite_id": "public-site"
     },
     {
-      "bytes": 24297,
+      "bytes": 24313,
       "kind": "web_asset",
       "path": "website/reverse-deep.js",
       "suite_id": "public-site"
@@ -52113,7 +52137,7 @@
       "suite_id": "public-site"
     },
     {
-      "bytes": 31070,
+      "bytes": 31162,
       "kind": "web_asset",
       "path": "website/sitemap.xml",
       "suite_id": "public-site"
@@ -56063,7 +56087,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "a66938f890f009811c90008a",
+  "scan_id": "039775a9f36c631e34e50a03",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -56722,13 +56746,13 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 14,
-    "files_scanned": 8761,
+    "files_scanned": 8765,
     "literal_api_routes": 312,
     "locally_testable_suites": 26,
     "platform_modules": 33,
     "provider_adapters": 17,
     "shared_route_contracts": 23,
-    "test_files": 1273,
+    "test_files": 1277,
     "test_suites": 28,
     "web_pages": 329,
     "workflows": 348
