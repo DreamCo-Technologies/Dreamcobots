@@ -80,7 +80,7 @@ def main() -> int:
                 f"{source}: no executable benchmark cases; preserve as a blocked source"
             )
         if not arrays:
-            # Keep a visible planning placeholder, but never certify a source
+            # Keep a visible planning entry, but never certify a source
             # with no executable case collection as registry-complete.
             errors.append(
                 f"{source}: no executable benchmark case collection; definition required"

@@ -326,7 +326,8 @@
         "tools/compile_md_bots.py"
       ],
       "tests": [
-        "tests/test_compile_md_bots.py"
+        "tests/test_compile_md_bots.py",
+        "tests/test_review_runtime_integrity.py"
       ]
     },
     {
@@ -1582,6 +1583,7 @@
         "server/routes.ts"
       ],
       "tests": [
+        "tests/buddy-kill-switch-policy.test.mjs",
         "tests/buddy-bot-seeding.test.ts",
         "tests/buddy-expert-mode-page.test.mjs",
         "tests/conversation-owner-isolation.integration.test.ts",

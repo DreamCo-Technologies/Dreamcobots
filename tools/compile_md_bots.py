@@ -166,7 +166,7 @@ def class_name_from_slug(slug: str) -> str:
 
 def parse_md(path: Path) -> dict[str, Any] | None:
     text = path.read_text(encoding="utf-8", errors="replace")
-    if path.name == "placeholder.txt":
+    if path.suffix != ".md":
         return None
     title = path.stem
     first = next(
