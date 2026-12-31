@@ -13,7 +13,7 @@ Bootcamp materials, courses, study packs, curricula, learning paths, and knowled
 - [`buddy/bootcamp/prompts/buddy-university-teacher-authoring.md`](../../../buddy/bootcamp/prompts/buddy-university-teacher-authoring.md) — `reference-document`; lifecycle intent: `learn`; 8431 bytes
 - [`buddy/bootcamp/prompts/freecodecamp-video-study-guide-authoring.md`](../../../buddy/bootcamp/prompts/freecodecamp-video-study-guide-authoring.md) — `curriculum`; lifecycle intent: `learn`; 3576 bytes
 - [`buddy/bootcamp/prompts/open-source-study-guide-authoring.md`](../../../buddy/bootcamp/prompts/open-source-study-guide-authoring.md) — `curriculum`; lifecycle intent: `learn`; 5470 bytes
-- [`buddy/bootcamp/sources/DREAMCO_MODEL_FOUNDRY_ROADMAP.md`](../../../buddy/bootcamp/sources/DREAMCO_MODEL_FOUNDRY_ROADMAP.md) — `plan-or-roadmap`; lifecycle intent: `learn`; 8073 bytes
+- [`buddy/bootcamp/sources/DREAMCO_MODEL_FOUNDRY_ROADMAP.md`](../../../buddy/bootcamp/sources/DREAMCO_MODEL_FOUNDRY_ROADMAP.md) — `plan-or-roadmap`; lifecycle intent: `learn`; 8077 bytes
 - [`buddy/bootcamp/sources/MULTI_SOURCE_STUDY_AND_MODEL_BUILD.md`](../../../buddy/bootcamp/sources/MULTI_SOURCE_STUDY_AND_MODEL_BUILD.md) — `curriculum`; lifecycle intent: `learn`; 17105 bytes
 - [`buddy/bootcamp/sources/TRANSCRIPT_EVALUATION.md`](../../../buddy/bootcamp/sources/TRANSCRIPT_EVALUATION.md) — `benchmark-or-evaluation`; lifecycle intent: `learn`; 2194 bytes
 - [`buddy/bootcamp/sources/freecodecamp/README.md`](../../../buddy/bootcamp/sources/freecodecamp/README.md) — `readme`; lifecycle intent: `learn`; 4622 bytes
@@ -24,7 +24,7 @@ Bootcamp materials, courses, study packs, curricula, learning paths, and knowled
 - [`courses/dream_ai_401/README.md`](../../../courses/dream_ai_401/README.md) — `readme`; lifecycle intent: `learn`; 3575 bytes
 - [`data/dreamco_training/README.md`](../../../data/dreamco_training/README.md) — `readme`; lifecycle intent: `learn`; 5691 bytes
 - [`data/dreamco_training/catalog/README.md`](../../../data/dreamco_training/catalog/README.md) — `readme`; lifecycle intent: `learn`; 3288 bytes
-- [`docs/65_INDEPENDENT_45M_OFFLINE_TRAINING.md`](../../65_INDEPENDENT_45M_OFFLINE_TRAINING.md) — `curriculum`; lifecycle intent: `learn`; 4913 bytes
+- [`docs/65_INDEPENDENT_45M_OFFLINE_TRAINING.md`](../../65_INDEPENDENT_45M_OFFLINE_TRAINING.md) — `curriculum`; lifecycle intent: `learn`; 4915 bytes
 - [`docs/BOOTCAMP_120_TARGET_CANDIDATE_PIPELINE.md`](../../BOOTCAMP_120_TARGET_CANDIDATE_PIPELINE.md) — `curriculum`; lifecycle intent: `learn`; 4887 bytes
 - [`docs/BOOTCAMP_COMMERCIAL_RIGHTS_AND_PROVENANCE_POLICY.md`](../../BOOTCAMP_COMMERCIAL_RIGHTS_AND_PROVENANCE_POLICY.md) — `policy`; lifecycle intent: `learn`; 14259 bytes
 - [`docs/BOOTCAMP_GLOBAL_KNOWLEDGE_STUDY_ARCHITECTURE.md`](../../BOOTCAMP_GLOBAL_KNOWLEDGE_STUDY_ARCHITECTURE.md) — `architecture`; lifecycle intent: `learn`; 6401 bytes
@@ -38,7 +38,7 @@ Bootcamp materials, courses, study packs, curricula, learning paths, and knowled
 - [`docs/BUDDY_1000_SOURCE_BOOTCAMP.md`](../../BUDDY_1000_SOURCE_BOOTCAMP.md) — `curriculum`; lifecycle intent: `learn`; 4349 bytes
 - [`docs/BUDDY_1000_SOURCE_BOT_TRAINING_GROUND.md`](../../BUDDY_1000_SOURCE_BOT_TRAINING_GROUND.md) — `curriculum`; lifecycle intent: `learn`; 7694 bytes
 - [`docs/BUDDY_55_DIVISION_SPECIALIST_COURSES.md`](../../BUDDY_55_DIVISION_SPECIALIST_COURSES.md) — `curriculum`; lifecycle intent: `learn`; 1528 bytes
-- [`docs/BUDDY_AI_COLLEGE_TRAINING_STANDARD.md`](../../BUDDY_AI_COLLEGE_TRAINING_STANDARD.md) — `curriculum`; lifecycle intent: `learn`; 15644 bytes
+- [`docs/BUDDY_AI_COLLEGE_TRAINING_STANDARD.md`](../../BUDDY_AI_COLLEGE_TRAINING_STANDARD.md) — `curriculum`; lifecycle intent: `learn`; 15646 bytes
 - [`docs/BUDDY_BOOTCAMP_65_DIVISION_CURRICULUM.md`](../../BUDDY_BOOTCAMP_65_DIVISION_CURRICULUM.md) — `curriculum`; lifecycle intent: `learn`; 2961 bytes
 - [`docs/BUDDY_BOOTCAMP_AND_TRUST_FRAMEWORK.md`](../../BUDDY_BOOTCAMP_AND_TRUST_FRAMEWORK.md) — `curriculum`; lifecycle intent: `learn`; 5056 bytes
 - [`docs/BUDDY_BOOTCAMP_COMPLETE_IMPLEMENTATION.md`](../../BUDDY_BOOTCAMP_COMPLETE_IMPLEMENTATION.md) — `curriculum`; lifecycle intent: `learn`; 12981 bytes
@@ -52,7 +52,7 @@ Bootcamp materials, courses, study packs, curricula, learning paths, and knowled
 - [`docs/BUDDY_GITHUB_CPU_TRAINING_PROOF.md`](../../BUDDY_GITHUB_CPU_TRAINING_PROOF.md) — `curriculum`; lifecycle intent: `learn`; 6444 bytes
 - [`docs/BUDDY_GLOBAL_PROGRAMMING_LANGUAGE_BOOTCAMP.md`](../../BUDDY_GLOBAL_PROGRAMMING_LANGUAGE_BOOTCAMP.md) — `implementation-guide`; lifecycle intent: `learn`; 8762 bytes
 - [`docs/BUDDY_GPT_STYLE_MODEL_BOOTCAMP.md`](../../BUDDY_GPT_STYLE_MODEL_BOOTCAMP.md) — `curriculum`; lifecycle intent: `learn`; 12865 bytes
-- [`docs/BUDDY_MASTER_BOOTCAMP_DATA_PIPELINE.md`](../../BUDDY_MASTER_BOOTCAMP_DATA_PIPELINE.md) — `guide`; lifecycle intent: `learn`; 5745 bytes
+- [`docs/BUDDY_MASTER_BOOTCAMP_DATA_PIPELINE.md`](../../BUDDY_MASTER_BOOTCAMP_DATA_PIPELINE.md) — `guide`; lifecycle intent: `learn`; 5747 bytes
 - [`docs/BUDDY_ONET_31_TASK_SNAPSHOT_IMPORT.md`](../../BUDDY_ONET_31_TASK_SNAPSHOT_IMPORT.md) — `implementation-guide`; lifecycle intent: `learn`; 1464 bytes
 - [`docs/BUDDY_OPEN_SOURCE_MULTIMODAL_BOOTCAMP.md`](../../BUDDY_OPEN_SOURCE_MULTIMODAL_BOOTCAMP.md) — `curriculum`; lifecycle intent: `learn`; 29943 bytes
 - [`docs/BUDDY_SANDBOX_BOOTCAMP_DATA_PACKAGE.md`](../../BUDDY_SANDBOX_BOOTCAMP_DATA_PACKAGE.md) — `curriculum`; lifecycle intent: `learn`; 3057 bytes
