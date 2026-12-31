@@ -7542,6 +7542,12 @@
     },
     {
       "basis": "conservative_path_rule",
+      "path": "docs/AGENT_WAREHOUSE_SPEC.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
       "path": "docs/AGI_CAPABILITY_ARCHITECTURE.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
@@ -13013,7 +13019,7 @@
       "path": "docker"
     },
     {
-      "file_count": 667,
+      "file_count": 668,
       "path": "docs"
     },
     {
@@ -13181,7 +13187,7 @@
       "path": "team"
     },
     {
-      "file_count": 1058,
+      "file_count": 1059,
       "path": "tests"
     },
     {
@@ -13197,7 +13203,7 @@
       "path": "videos"
     },
     {
-      "file_count": 708,
+      "file_count": 709,
       "path": "website"
     }
   ],
@@ -13205,12 +13211,12 @@
   "scope": "All Git-tracked Markdown files; full repository path inventory remains in repository-browser.json.",
   "summary": {
     "classification_coverage_percent_tenths": 1000,
-    "classified_markdown_count": 2145,
-    "markdown_file_count": 2145,
-    "repository_file_count": 8228,
+    "classified_markdown_count": 2146,
+    "markdown_file_count": 2146,
+    "repository_file_count": 8231,
     "status_counts": {
       "needs_testing": {
-        "count": 2069,
+        "count": 2070,
         "percent_tenths": 965
       },
       "needs_work": {
@@ -13229,5 +13235,5 @@
     "top_level_areas": 77,
     "verified_tested_documents": 0
   },
-  "tree_paths_sha256": "e1f2ea4269cdbe85aa591af72ac8d430cb1f867c3bb7770c12a5a28b2a61d746"
+  "tree_paths_sha256": "7fe34077a0c8bb9b0f356340471da343e9a6adff38b8203150f3c393df0ad855"
 }
