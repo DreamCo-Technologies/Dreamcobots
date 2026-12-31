@@ -11,7 +11,7 @@ This register does not delete or replace any architecture document. It separates
 |---|---|---|
 | [Root architecture](../ARCHITECTURE.md) | Current concise repository architecture overview | Shared layers, ownership boundaries, evidence-first engineering rules |
 | [System architecture](../SYSTEM_ARCHITECTURE.md) | Preserved historical snapshot; warning added | Provenance and historical product direction only until claims are reconciled |
-| [Canonical 120-model fleet](architecture/CANONICAL_120_MODEL_FLEET_45038208.md) | Owner-approved target contract; runtime migration required | Exact target population, independent model identity, parameter count and training/release gates |
+| [Canonical 120-model fleet](architecture/CANONICAL_120_MODEL_FLEET_54342144.md) | Owner-approved target contract; runtime migration required | Exact target population, independent model identity, parameter count and training/release gates |
 | [Repository owner guide](REPOSITORY_OWNER_GUIDE.md) | Operational inventory and caveats | Existing repository boundaries and explicit unknowns |
 | [Repository status/testing guide](REPOSITORY_STATUS_AND_TESTING_GUIDE.md) | Evidence lifecycle standard | Definitions for working, failing, needs work, test/sandbox/integration/live and production states |
 

@@ -12,7 +12,7 @@ from pathlib import Path
 SCHEMA = "dreamco.buddy.daily_distillation_events.v1"
 REPORT_SCHEMA = "dreamco.buddy.daily_distillation_report.v1"
 CATEGORIES = ("study_learning_completed", "coding_exercise_completed", "full_weight_update_completed", "image_distillation_completed")
-TARGET_PARAMETERS = 45_038_208
+TARGET_PARAMETERS = 54_342_144
 
 
 def canonical(value: object) -> bytes:

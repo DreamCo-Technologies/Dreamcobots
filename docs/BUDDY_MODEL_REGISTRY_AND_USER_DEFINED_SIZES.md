@@ -2,7 +2,7 @@
 
 ## User-defined model sizes
 
-DreamCo model sizing is not limited to the preset parameter buckets. A user may request any positive integer parameter count. The registry's 25M, 45M, 100M, 500M, 1B, 7B, 13B, and 70B values are planning presets, not a maximum-size catalog.
+DreamCo model sizing is not limited to the preset parameter buckets. A user may request any positive integer parameter count. The registry's 25M, 54M, 100M, 500M, 1B, 7B, 13B, and 70B values are planning presets, not a maximum-size catalog.
 
 Before training, Buddy must estimate feasibility from the selected architecture and declared compute environment, including:
 - CPU/GPU type and count, accelerator memory, system RAM, and available concurrency

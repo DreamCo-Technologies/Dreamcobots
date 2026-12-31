@@ -24,7 +24,7 @@ Missing benchmark score/target remains UNMEASURED, not a fabricated failure. Inv
 
 The repository already contains `training_college/college_2_supervised_peft/dora_aft.py`, a real DoRA/AFT strategy with optimizer updates, assistant-only label masking, verified dataset/record-set binding, frozen-base checks, private-holdout evaluation, and checkpoint/optimizer/scheduler restore. Its focused CPU contract is `tests/test_dora_aft.py`. This priority queue does not dispatch that strategy: a concrete model loader, authorized dataset manifest and record set, model identity resolution, compute authorization, and run receipt must be supplied by the existing Foundry/Training College lifecycle before a worker can execute.
 
-The canonical 120-model architecture is separately blocked by the recorded parameter-count/topology conflict. Do not route the legacy noncanonical 45M fixture or an unresolved canonical recipe into a training worker.
+The canonical 120-model architecture is separately blocked by the recorded parameter-count/topology conflict. Do not route the legacy noncanonical 54M fixture or an unresolved canonical recipe into a training worker.
 
 ## Safety invariants
 1. No model update or checkpoint promotion occurs.

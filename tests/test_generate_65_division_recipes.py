@@ -41,14 +41,14 @@ def fixture_policy():
         },
         "architecture": {
             "family": "decoder_only_transformer",
-            "parameter_target": 45038208,
+            "parameter_target": 54342144,
             "parameter_tolerance_fraction": 0.0,
-            "estimated_parameters": 45038208,
-            "vocab_size": 512,
-            "hidden_size": 384,
-            "layers": 19,
+            "estimated_parameters": 54342144,
+            "vocab_size": 32000,
+            "hidden_size": 512,
+            "layers": 12,
             "attention_heads": 8,
-            "intermediate_size": 1536,
+            "intermediate_size": 1376,
             "sequence_length": 1024,
             "tie_word_embeddings": True,
             "attention_bias": False,
@@ -62,8 +62,8 @@ def fixture_policy():
         },
         "tokenizer": {
             "implementation": "DreamCo native byte-level BPE tokenizer with full UTF-8 byte fallback",
-            "vocab_size": 512,
-            "learned_merges": 244,
+            "vocab_size": 32000,
+            "learned_merges": 31732,
             "requires_corpus_learned_tokenizer": True,
             "fit_method": "train_split_only",
             "special_tokens": [
@@ -93,9 +93,9 @@ def fixture_policy():
 class DivisionRecipeTests(unittest.TestCase):
     def test_architecture_formula_resolves_to_exactly_45m(self):
         architecture = fixture_policy()["architecture"]
-        self.assertEqual(estimate_parameter_count(architecture), 45_038_208)
+        self.assertEqual(estimate_parameter_count(architecture), 54_342_144)
         architecture["intermediate_size"] += 1
-        self.assertNotEqual(estimate_parameter_count(architecture), 45_038_208)
+        self.assertNotEqual(estimate_parameter_count(architecture), 54_342_144)
 
     def test_rejects_odd_rope_head_dimension(self):
         architecture = fixture_policy()["architecture"]
@@ -120,10 +120,10 @@ class DivisionRecipeTests(unittest.TestCase):
                 "data/clean_room/authorization_manifest.json",
             )
             self.assertEqual(recipe["dataset"]["division_scope"], recipe["division_id"])
-            self.assertEqual(recipe["architecture"]["parameters_target"], 45_038_208)
-            self.assertEqual(recipe["architecture"]["estimated_parameters"], 45_038_208)
+            self.assertEqual(recipe["architecture"]["parameters_target"], 54_342_144)
+            self.assertEqual(recipe["architecture"]["estimated_parameters"], 54_342_144)
             self.assertEqual(
-                recipe["architecture"]["formula_parameter_count"], 45_038_208
+                recipe["architecture"]["formula_parameter_count"], 54_342_144
             )
             self.assertEqual(
                 recipe["architecture"]["vocab_size"], recipe["tokenizer"]["vocab_size"]
@@ -171,7 +171,7 @@ class DivisionRecipeTests(unittest.TestCase):
         self.assertTrue(
             all(
                 row["model_id"].startswith("dreamco/masterbot/")
-                and row["model_id"].endswith("-45038208")
+                and row["model_id"].endswith("-54342144")
                 for row in recipes
             )
         )
@@ -181,7 +181,7 @@ class DivisionRecipeTests(unittest.TestCase):
                 path.write_text(json.dumps(recipe), encoding="utf-8")
                 with self.subTest(division_id=recipe["division_id"]):
                     self.assertEqual(
-                        recipe["architecture"]["parameters_target"], 45_038_208
+                        recipe["architecture"]["parameters_target"], 54_342_144
                     )
                     self.assertEqual(
                         recipe["tokenizer"]["tokenizer_fit_method"],
@@ -189,7 +189,7 @@ class DivisionRecipeTests(unittest.TestCase):
                     )
                     for allow_test_fixture in (False, True):
                         with self.assertRaisesRegex(
-                            PermissionError, "noncanonical 45M fixture format"
+                            PermissionError, "noncanonical 54M fixture format"
                         ):
                             weights_module.load_recipe(
                                 path, allow_test_fixture=allow_test_fixture

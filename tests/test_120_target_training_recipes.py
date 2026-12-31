@@ -84,14 +84,23 @@ class Independent120TargetRecipeTests(unittest.TestCase):
                     tokenizer["learned_merges"],
                     tokenizer["vocab_size"] - 256 - len(tokenizer["special_tokens"]),
                 )
-                # The current specification conflict must still block actual training.
+                # APR-022 settles the architecture, but training stays off
+                # until the owner authorizes it with rights-cleared data.
                 self.assertFalse(recipe["architecture"]["training_execution_allowed"])
                 self.assertFalse(
                     recipe["independent_model_contract"]["training_execution_allowed"]
                 )
                 self.assertEqual(
                     recipe["architecture"]["architecture_resolution_status"],
-                    "OWNER_DECISION_REQUIRED",
+                    "OWNER_APPROVED",
+                )
+                self.assertEqual(
+                    recipe["architecture"]["architecture_decision_id"], "APR-022"
+                )
+                self.assertNotIn("parameter_count_conflict", recipe["architecture"])
+                self.assertEqual(
+                    recipe["offline_runtime"]["training_status"],
+                    "OWNER_APPROVED_ARCHITECTURE_TRAINING_NOT_AUTHORIZED",
                 )
                 self.assertTrue(tokenizer["requires_corpus_learned_tokenizer"])
                 self.assertEqual(
@@ -147,7 +156,7 @@ class Independent120TargetRecipeTests(unittest.TestCase):
         self.assertEqual(recipe["training_target_id"], "001")
         self.assertEqual(recipe["division_id"], "masterbot:001")
         self.assertEqual(
-            recipe["model_id"], "dreamco/masterbot/001-dreamfinance-45038208"
+            recipe["model_id"], "dreamco/masterbot/001-dreamfinance-54342144"
         )
         self.assertEqual(
             recipe["artifact_dir"],
@@ -161,7 +170,7 @@ class Independent120TargetRecipeTests(unittest.TestCase):
         self.assertEqual(recipe["training_target_kind"], "domain_model")
         self.assertEqual(recipe["training_target_id"], "commandcore")
         self.assertEqual(recipe["division_id"], "domain_model:commandcore")
-        self.assertEqual(recipe["model_id"], "dreamco/domain/commandcore-45038208")
+        self.assertEqual(recipe["model_id"], "dreamco/domain/commandcore-54342144")
         self.assertEqual(recipe["seed"], 52001)
 
     def test_bundle_requires_explicit_target_selector(self):

@@ -1,14 +1,13 @@
 {
   "schema": "dreamco.model_architecture_decision.v1",
-  "status": "OWNER_DECISION_REQUIRED",
+  "status": "RESOLVED",
   "training_execution_allowed": false,
   "parameter_count_formula": "vocab_size*hidden_size + layers*(4*hidden_size^2 + 3*hidden_size*intermediate_size + 2*hidden_size) + final_norm*hidden_size",
-  "parameter_count_target_currently_registered": 45038208,
   "alternatives": [
     {
       "id": "APR-020",
       "source": "docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md",
-      "status": "LEGACY_NONCANONICAL_45M_TEST_FIXTURE_ONLY",
+      "status": "SUPERSEDED_BY_APR_022_NOT_USED",
       "architecture": {
         "vocab_size": 512,
         "hidden_size": 384,
@@ -30,7 +29,7 @@
     {
       "id": "LATER_PROJECT_REQUIREMENT",
       "source": "later project requirement: vocabulary 32,000; hidden 512; 12 layers; 8 heads; FFN 1,376",
-      "status": "USER_SPECIFIED_CANONICAL_TOPOLOGY_CONFLICTS_WITH_45M_TARGET",
+      "status": "APPROVED_AS_APR_022",
       "architecture": {
         "vocab_size": 32000,
         "hidden_size": 512,
@@ -50,13 +49,42 @@
       "derived_parameter_count": 54342144
     }
   ],
-  "conflict": {
-    "parameter_count_target": 45038208,
-    "requested_topology_derived_parameter_count": 54342144,
-    "absolute_difference": 9303936,
-    "reason": "The user-specified canonical MasterBot topology (vocab 32,000; hidden 512; 12 layers; 8 heads; FFN 1,376) evaluates to 54,342,144 under the same declared formula, which conflicts with the registered 45,038,208 target. APR-020's 512/384/19/1536 topology is retained only as a legacy noncanonical test fixture. Neither target nor canonical topology may be silently changed; optimizer execution remains blocked pending explicit owner resolution."
+  "resolution": {
+    "decision_id": "APR-022",
+    "supersedes": [
+      "APR-020",
+      "APR-021"
+    ],
+    "status": "OWNER_APPROVED",
+    "decided_on": "2026-12-31",
+    "decided_by": "project owner",
+    "owner_statement": "54 m is for all the models and masterbots",
+    "scope": "all 120 independent models: 65 MasterBots and 55 domain models",
+    "architecture": {
+      "vocab_size": 32000,
+      "hidden_size": 512,
+      "layers": 12,
+      "attention_heads": 8,
+      "intermediate_size": 1376,
+      "norms_per_layer": 2,
+      "tie_word_embeddings": true,
+      "attention_bias": false,
+      "mlp_bias": false,
+      "normalization": "rmsnorm",
+      "final_norm": true,
+      "positional_embedding": "rotary_parameter_free",
+      "key_value_heads": 8,
+      "hidden_activation": "silu"
+    },
+    "parameter_count_target": 54342144,
+    "derived_parameter_count": 54342144,
+    "tokenizer": {
+      "vocab_size": 32000,
+      "learned_merges": 31732
+    },
+    "training_authorized": false,
+    "provenance": "Owner chat instruction; conversational approval, not a cryptographic signature."
   },
-  "resolution": null,
   "policy": {
     "never_change_dimensions_silently": true,
     "never_claim_formula_count_as_measured_runtime_count": true,
@@ -80,5 +108,14 @@
     "checkpoint_sha": null,
     "evidence_ref": null
   },
-  "canonical_topology_source": "User's explicit MasterBot topology correction in the 2026-12-16/17 engineering conversation"
+  "canonical_topology_source": "APR-022 owner decision, 2026-12-31",
+  "training_execution_blocked_because": "No training is authorized: every model still needs rights-cleared data, a private holdout, approved compute and a signed run ticket. Turning training on is a separate owner decision.",
+  "parameter_count_target": 54342144,
+  "resolved_conflict": {
+    "parameter_count_target": 45038208,
+    "requested_topology_derived_parameter_count": 54342144,
+    "absolute_difference": 9303936,
+    "reason": "The user-specified canonical MasterBot topology (vocab 32,000; hidden 512; 12 layers; 8 heads; FFN 1,376) evaluates to 54,342,144 under the same declared formula, which conflicts with the registered 45,038,208 target. APR-020's 512/384/19/1536 topology is retained only as a legacy noncanonical test fixture. Neither target nor canonical topology may be silently changed; optimizer execution remains blocked pending explicit owner resolution.",
+    "status": "RESOLVED_BY_APR_022"
+  }
 }

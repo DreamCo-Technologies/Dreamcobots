@@ -110,8 +110,8 @@ def build_catalog(masterbot_doc: dict[str, Any], domain_doc: dict[str, Any],
     if domain_doc.get("independent_models") is not True:
         raise ValueError("55-domain registry must declare independent model identities")
     target_parameters = masterbot_doc.get("parameter_count_target")
-    if target_parameters != 45038208:
-        raise ValueError("120-model fleet must use the canonical 45,038,208-parameter target")
+    if target_parameters != 54342144:
+        raise ValueError("120-model fleet must use the canonical 54,342,144-parameter target")
 
     model_ids_seen: set[str] = set()
     artifact_roots_seen: set[str] = set()

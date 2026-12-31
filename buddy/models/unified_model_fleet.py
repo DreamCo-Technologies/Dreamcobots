@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 MASTERBOT_MODULE = ROOT / "buddy" / "models" / "division_model_registry.py"
 DOMAIN_REGISTRY = ROOT / "config" / "domain-55-training-registry.json"
 CROSSWALK = ROOT / "config" / "generated" / "masterbot-55-domain-crosswalk.json"
-TARGET_PARAMETERS = 45_038_208
+TARGET_PARAMETERS = 54_342_144
 
 
 def _load_json(path: Path) -> dict[str, Any]:
@@ -123,7 +123,7 @@ def validate_unified_model_fleet(models: list[dict[str, Any]]) -> None:
         raise ValueError("all 120 artifact roots must be unique and non-empty")
     for row in models:
         if row.get("parameter_count_target") != TARGET_PARAMETERS:
-            raise ValueError("every model must target exactly 45,038,208 parameters")
+            raise ValueError("every model must target exactly 54,342,144 parameters")
         if row.get("training_scope") != "all_model_parameters_full_weight":
             raise ValueError("all models must require full-weight training")
         if row.get("adapter_only_qualifies") is not False:

@@ -109,4 +109,4 @@ The `TACTIC_ADAPTERS` map connects only the RSN-201 modules that currently have 
 
 `tests/test_reasoning_method_adapters.py` uses fake backends to test call counts, deterministic seeds, tie handling, output and rationale token budgets, verifier requirements, and fail-closed behavior. `tests/test_reasoning_method_benchmark.py` compares direct and plan-and-solve on identical deterministic arithmetic fixtures through the existing benchmark harness.
 
-These are orchestration/reference-fixture tests only. They do not establish live LLM accuracy, real tokenizer performance, model-tier capability, latency/cost, or production readiness. Those require a connected model adapter and separately recorded benchmark runs on the actual 45M, 350M, and 1B checkpoints.
+These are orchestration/reference-fixture tests only. They do not establish live LLM accuracy, real tokenizer performance, model-tier capability, latency/cost, or production readiness. Those require a connected model adapter and separately recorded benchmark runs on the actual 54M, 350M, and 1B checkpoints.

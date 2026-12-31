@@ -201,7 +201,7 @@ def build_manifest(lane: dict[str, Any], assignments: dict[str, Any], domain_cro
                 "required": True,
                 "training_rights_required": True,
                 "separate_run_authorization_required": True,
-                "target_profile": "45M-parameter-specialist-aspirational"
+                "target_profile": "54M-parameter-specialist-aspirational"
             },
             "vibe_coding": {
                 "required": True,

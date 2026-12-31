@@ -86,10 +86,10 @@ class Canonical120DivisionCatalogTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "model_id must be non-empty and unique across all 120 targets"):
             build_catalog(*docs)
 
-    def test_parameter_count_target_is_exactly_45038208(self):
+    def test_parameter_count_target_is_exactly_54342144(self):
         docs = copy.deepcopy(self.documents)
         docs[0]["parameter_count_target"] = 45038209
-        with self.assertRaisesRegex(ValueError, "canonical 45,038,208-parameter target"):
+        with self.assertRaisesRegex(ValueError, "canonical 54,342,144-parameter target"):
             build_catalog(*docs)
 
     def test_every_model_requires_lineage_optimizer_checkpoint_and_holdout_paths(self):

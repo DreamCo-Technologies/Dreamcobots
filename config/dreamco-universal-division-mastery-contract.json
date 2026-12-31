@@ -157,7 +157,7 @@
   },
   "model_tier_separation": {
     "learning_lane_kits": "The 18M Nano, 120M Core and Master Teacher kits are learning/training blueprints for 65 MasterBot lanes.",
-    "commercial_foundry": "Existing commercial buyer SKU families, including any separately approved 45M/350M/1B kits, remain governed by their own manifests and are not silently overwritten.",
+    "commercial_foundry": "Existing commercial buyer SKU families, including any separately approved 54M/350M/1B kits, remain governed by their own manifests and are not silently overwritten.",
     "parameter_truth": "A parameter target is not a verified model size until instantiated tensor counts are measured.",
     "training_truth": "A manifest, generated dataset, queued job or successful workflow is not proof that weights were trained."
   },
@@ -271,7 +271,7 @@
     "no_external_model_routing": true
   },
   "model_training": {
-    "parameter_count_target": 45038208,
+    "parameter_count_target": 54342144,
     "parameter_count_tolerance": 0,
     "masterbot_model_count": 65,
     "domain_model_count": 55,

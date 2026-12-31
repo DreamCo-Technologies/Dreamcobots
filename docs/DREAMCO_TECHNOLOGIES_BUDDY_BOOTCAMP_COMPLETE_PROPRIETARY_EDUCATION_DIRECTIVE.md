@@ -91,9 +91,9 @@ Each image record needs item-level permission, provenance, preprocessing history
 
 ## 9. DreamCo model weights
 
-Preserve the 45M Edge, 350M Workstation, and 1B Sovereign tiers. Each model needs architecture, tokenizer, rights-cleared dataset manifest, training configuration, compute authorization, verified worker, checkpoint lineage, full-weight training, evaluation, model card, SHA-256 artifact verification, and release approval.
+Preserve the 54M Edge, 350M Workstation, and 1B Sovereign tiers. Each model needs architecture, tokenizer, rights-cleared dataset manifest, training configuration, compute authorization, verified worker, checkpoint lineage, full-weight training, evaluation, model card, SHA-256 artifact verification, and release approval.
 
-Distinguish original DreamCo architectures, third-party base dependencies, adapters, fine-tuned checkpoints, independently trained full weights, and quantized distributions. An adapter is not an independently owned full model. The canonical 45M parameter target and exact parameter-count checks remain mandatory.
+Distinguish original DreamCo architectures, third-party base dependencies, adapters, fine-tuned checkpoints, independently trained full weights, and quantized distributions. An adapter is not an independently owned full model. The canonical 54M parameter target and exact parameter-count checks remain mandatory.
 
 ## 10. Local model distribution
 

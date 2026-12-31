@@ -282,7 +282,7 @@ def inspect_canonical_targets()->dict[str,Any]:
         raise ValueError("canonical Domain Model registry must contain 55 unique model IDs")
     if domains.get("canonical_count")!=55 or domains.get("independent_models") is not True:
         raise ValueError("Domain Model registry contract is inconsistent")
-    if any(row.get("parameter_count_target")!=45038208 or row.get("parameter_count_tolerance")!=0 for row in domain_rows):
+    if any(row.get("parameter_count_target")!=54342144 or row.get("parameter_count_tolerance")!=0 for row in domain_rows):
         raise ValueError("Domain Model parameter target mismatch")
     if any(row.get("training_scope")!="all_model_parameters_full_weight"
            or row.get("independent_initialization") is not True
@@ -310,11 +310,11 @@ def inspect_canonical_targets()->dict[str,Any]:
     if any(independence.get(flag) is not True for flag in required_independence) or independence.get("shared_trainable_weights_allowed") is not False:
         raise ValueError("model fleet independence contract is incomplete")
     architecture=fleet.get("architecture",{})
-    if architecture.get("formula_parameter_count")!=45038208 or fleet.get("parameter_count_target")!=45038208:
-        raise ValueError("canonical 45,038,208-parameter architecture formula mismatch")
+    if architecture.get("formula_parameter_count")!=54342144 or fleet.get("parameter_count_target")!=54342144:
+        raise ValueError("canonical 54,342,144-parameter architecture formula mismatch")
     measured_parameters=architecture.get("measured_runtime_parameter_count")
-    if measured_parameters is not None and measured_parameters!=45038208:
-        raise ValueError("measured runtime parameter count does not match the exact 45,038,208 architecture")
+    if measured_parameters is not None and measured_parameters!=54342144:
+        raise ValueError("measured runtime parameter count does not match the exact 54,342,144 architecture")
     fleet_master_ids=[row.get("masterbot_id") for row in fleet_master]
     fleet_domain_ids=[row.get("domain_id") for row in fleet_domains]
     if sorted(fleet_master_ids)!=list(range(1,66)) or set(fleet_domain_ids)!={row["domain_id"] for row in domain_rows}:
@@ -334,7 +334,7 @@ def inspect_canonical_targets()->dict[str,Any]:
     if any(not isinstance(value,str) or not value for value in all_model_ids) or len(set(all_model_ids))!=120:
         raise ValueError("all 120 model IDs must be unique and independently named")
     for row in fleet_master+fleet_domains:
-        if (row.get("parameter_count_target")!=45038208
+        if (row.get("parameter_count_target")!=54342144
             or row.get("parameter_count_tolerance")!=0
             or row.get("training_scope")!="all_model_parameters_full_weight"
             or row.get("independent_initialization") is not True
@@ -372,7 +372,7 @@ def inspect_canonical_targets()->dict[str,Any]:
       "masterbot_count":len(master_rows),"masterbot_ids":sorted(master_ids),
       "domain_model_count":len(domain_rows),"domain_model_ids":sorted(model_ids),
       "total_independent_targets":len(master_rows)+len(domain_rows),
-      "domain_parameter_target":45038208,"fleet_parameter_formula_count":architecture["formula_parameter_count"],
+      "domain_parameter_target":54342144,"fleet_parameter_formula_count":architecture["formula_parameter_count"],
       "measured_runtime_parameter_count":measured_parameters,
       "crosswalk_counts":expected_crosswalk,
       "domain_model_status_counts":dict(sorted(Counter(str(row.get("model_status","UNKNOWN")) for row in domain_rows).items())),

@@ -84,7 +84,7 @@ Every AI/ML lane must learn the complete model lifecycle; adjacent lanes must le
 - Model retirement, deprecation, reproducibility, archival, and rollback to the last known-good release.
 
 ### DreamCo-specific independence and truth requirements
-- Follow the owner-approved 120-model contract: 65 independent MasterBots plus 55 independent domain-specialist models, each with its own full-weight training lineage and exact target defined in `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`.
+- Follow the owner-approved 120-model contract: 65 independent MasterBots plus 55 independent domain-specialist models, each with its own full-weight training lineage and exact target defined in `docs/architecture/CANONICAL_120_MODEL_FLEET_54342144.md`.
 - Shared infrastructure is allowed; shared trainable weights, adapter-only substitutions, shared optimizer/checkpoint lineage, or hosted provider endpoints do not qualify as independent DreamCo models.
 - A model is not trained because a workflow ran, a dataset was catalogued, a loss curve was generated, or a checkpoint-shaped file exists. Verify tensor count, checkpoint integrity, tokenizer, dataset rights and hashes, run lineage, independent holdout results, and release attestation.
 - Training and deployment must be separate, explicitly authorized workflows. Ordinary pull-request CI must never start expensive training or production deployment as a side effect.

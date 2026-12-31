@@ -11,7 +11,7 @@ def make_inputs(root: Path):
     domain_caps = []
     for i in range(65):
         name = f"Master{i}"
-        master.append({"model_id":f"master/{i}","masterbot_name":name,"parameter_count_target":45038208,
+        master.append({"model_id":f"master/{i}","masterbot_name":name,"parameter_count_target":54342144,
             "model_status":"architecture_runtime_blocked","training_status":"NOT_STARTED",
             "base_model_license_status":"UNKNOWN",
             "artifacts":{"root":f"artifacts/master/{i}","weights":"weights.safetensors","tokenizer":"tokenizer.json",
@@ -23,7 +23,7 @@ def make_inputs(root: Path):
             "benchmark":{"result_status":"not_measured"},"mastery_status":"not_claimed"}})
     for i in range(55):
         name=f"Domain{i}"
-        domains.append({"model_id":f"domain/{i}","domain_name":name,"domain_id":f"d{i}","parameter_count_target":45038208,
+        domains.append({"model_id":f"domain/{i}","domain_name":name,"domain_id":f"d{i}","parameter_count_target":54342144,
             "model_status":"architecture_runtime_blocked","training_status":"NOT_STARTED",
             "base_model_license_status":"UNKNOWN",
             "artifacts":{"root":f"artifacts/domain/{i}","weights":"weights.safetensors","tokenizer":"tokenizer.json",

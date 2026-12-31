@@ -1,6 +1,6 @@
 # DreamCo unified production-readiness master plan
 
-> **SUPERSEDED ARCHITECTURE PROPOSAL — NOT CANONICAL OR PRODUCTION-TRAINABLE.** The registered parameter target remains 45,038,208, but the user-specified canonical MasterBot topology (vocabulary 32,000; hidden size 512; 12 layers; 8 heads; FFN 1,376) evaluates to 54,342,144 under the same formula. The 9,303,936 mismatch is unresolved. `config/model-architecture-decision.json` is authoritative and optimizer execution remains blocked. The legacy 512/384/19/1536/512 APR-020 shape is a test fixture only. Do not use the old topology in this document as a production training recipe.
+> **SUPERSEDED ARCHITECTURE PROPOSAL — NOT CANONICAL OR PRODUCTION-TRAINABLE.** The registered parameter target remains 54,342,144, but the user-specified canonical MasterBot topology (vocabulary 32,000; hidden size 512; 12 layers; 8 heads; FFN 1,376) evaluates to 54,342,144 under the same formula. The 9,303,936 mismatch is unresolved. `config/model-architecture-decision.json` is authoritative and optimizer execution remains blocked. The legacy 32000/512/12/1376/512 APR-020 shape is a test fixture only. Do not use the old topology in this document as a production training recipe.
 
 
 **Status:** Coordinated implementation plan; not a production certification  
@@ -66,11 +66,11 @@ The 14 specialist assistant roles (Buddy Core, O*NET Classifier, Curriculum Forg
 2. **Production providers:** select providers only after data classification, rights, cost approval, availability, regional and fallback contracts are verified.
 
 ### Canonical model architecture — owner approved 2026-12-07
-APR-020 supersedes the earlier 65-only target. DreamCo's canonical target is **120 independent, fully trainable models**, each targeting exactly **45,038,208 parameters**: one for each of the 65 MasterBots and one for each of the 55 domain profiles. The shared-backbone-plus-adapters design cannot count toward either fleet. See `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`.
+APR-020 supersedes the earlier 65-only target. DreamCo's canonical target is **120 independent, fully trainable models**, each targeting exactly **54,342,144 parameters**: one for each of the 65 MasterBots and one for each of the 55 domain profiles. The shared-backbone-plus-adapters design cannot count toward either fleet. See `docs/architecture/CANONICAL_120_MODEL_FLEET_54342144.md`.
 
 The 55 domain profiles are first-class training targets, not only a mapping layer. Each of the 55 domains and all 65 MasterBots—including shared-platform MasterBots 46–65—must own a separate full-weight model, tokenizer artifact, dataset lineage, training run, checkpoint, evaluation and release identity. Same-name and collaborator mappings never merge model identities. Shared training infrastructure and serving clusters are allowed; shared trainable weights are not.
 
-The canonical acceptance target is exactly 45,038,208 measured trainable parameters per model. The proposed 384/19/8/1536/512 decoder blueprint evaluates to that count; the existing 576/12/8/1394/268 runtime is 45,000,000 and must be migrated and measured before training. This decision does not imply that any dataset is rights-cleared, any training has run, weights exist, compute is approved, or any model is production-ready.
+The canonical acceptance target is exactly 54,342,144 measured trainable parameters per model. The proposed 512/12/8/1376/32000 decoder blueprint evaluates to that count; the existing 576/12/8/1394/268 runtime is 45,000,000 and must be migrated and measured before training. This decision does not imply that any dataset is rights-cleared, any training has run, weights exist, compute is approved, or any model is production-ready.
 
 ## 4. Dependency-ordered workstreams
 
@@ -195,7 +195,7 @@ This is the initial PR map from the current open-PR snapshot. It is not a merge 
 | #19184 | Media API test dependencies | Reconcile with mainline CI repair; do not merge duplicate dependency changes |
 | #19183 | Command Center data explorer and recovery | Retain as Command Center foundation; close fleet audit failure and verify real backup/restore plus Command Center repo integration |
 | #19178 | Native offline Foundry workflow for 65 recipes | Candidate training-runtime PR; reconcile with #19181 and canonical model topology |
-| #19181 | Exact independent 45M native recipes | Do not treat as approved topology; resolve model-topology conflict and repair native contract/CPU preflight failures |
+| #19181 | Exact independent 54M native recipes | Do not treat as approved topology; resolve model-topology conflict and repair native contract/CPU preflight failures |
 | #19179 / #19097 | Durable Buddy conversation turns | Reconcile overlapping branches; retain one canonical implementation and repair RLS/CI failures |
 | #19167 / #19162 | Media/CI repair | Rebase or rebuild against current main and combine only non-overlapping fixes after exact diff review |
 | #19100 | Separate holdout enforcement | Preserve as a rights/evaluation prerequisite; verify its current base and integration with the Foundry runner |

@@ -109,7 +109,7 @@ class DailyDistillationMeasurementsTest(unittest.TestCase):
         training = {
             "model_id": "masterbot-001", "model_class": "masterbot",
             "training": {
-                "parameter_count": 45038208, "trainable_parameter_count": 45038208,
+                "parameter_count": 54342144, "trainable_parameter_count": 54342144,
                 "training_scope": "all_model_parameters", "optimizer_steps": 5,
                 "before_weights_sha256": "1" * 64, "after_weights_sha256": "2" * 64,
                 "checkpoint_path": checkpoint.name,

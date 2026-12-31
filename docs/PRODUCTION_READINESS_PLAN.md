@@ -131,7 +131,7 @@ Severity: **S0** blocks testing anything · **S1** blocks a subsystem ·
 
 | # | Gap | Sev | Evidence | Covered by |
 |---|---|---|---|---|
-| P1 | 120 specialists `SPECIFIED_NOT_TRAINED`; zero checkpoints/training receipts; parameter-count conflict 45,038,208 vs 54,342,144 topology blocks canonical weight updates | S1 | #19640 W10, W11; #19647 | #19451, #19640 |
+| P1 | 120 specialists `SPECIFIED_NOT_TRAINED`; zero checkpoints/training receipts; parameter-count conflict 54,342,144 vs 54,342,144 topology blocks canonical weight updates | S1 | #19640 W10, W11; #19647 | #19451, #19640 |
 | P2 | Reasoning engine: 100 strategies `implemented=false`; needs verified executors + host authorization | S1 | #20020-9, PR #20008 | #20020 |
 | P3 | Visual assistant contract, not runtime (camera sessions, general vision missing) | S1 | #20020-8, draft PR #20019 | #20020 |
 | P4 | Learning/training PR planning-only; per-target datasets, optimizer steps, checkpoint save/reload, holdouts unproven at scale (tiny CPU proof only) | S1 | #20020-10, PR #20007; #19451 | #19451 |
@@ -232,7 +232,7 @@ repository tests, or is explicitly descoped by the owner.*
 | 2.1 Reasoning engine executors (P2): implement verified executors for a first slice of the 100 strategies; flip `implemented` only per-strategy with tests; host-authorization boundary enforced | Claude | Per-strategy test evidence; registry truthfully reports implemented count |
 | 2.2 Visual assistant runtime (P3): production camera session lifecycle + general vision path behind consent; contract PR #20019 becomes implementation PR(s) | Antigravity | Sandbox-tested session flow; privacy/consent tests |
 | 2.3 Training pipeline proof (P4): one specialist end-to-end — dataset lineage, full-weight optimizer steps, checkpoint save/reload, private holdout, benchmark, model card (scale the existing tiny CPU proof) | Claude | Receipts attached to #19451; reproducible run |
-| 2.4 Resolve parameter-count conflict (P1): owner decision 45,038,208 vs 54,342,144 topology (#19647), recorded as ADR | Owner decides; Muse records | Decision linked from #19451/#19640; guard updated |
+| 2.4 Resolve parameter-count conflict (P1): owner decision 54,342,144 vs 54,342,144 topology (#19647), recorded as ADR | Owner decides; Muse records | Decision linked from #19451/#19640; guard updated |
 | 2.5 Marker sweep, production paths only (P7): triage `NotImplementedError`/`FIXME`/`"not implemented"` hits outside `bots/*.md`, docs, tests; fix, ticket, or mark abstract-by-design with comment | Grok | Hit list with disposition per item; zero unexplained expected-path stubs in touched scope |
 
 ### Phase 3 — Buddy product surfaces

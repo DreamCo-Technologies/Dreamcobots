@@ -490,7 +490,7 @@ def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, An
     independent_contract = recipe.get("independent_model_contract", {})
     resolved_parameter_count = int(resolved["parameter_count"])
     if (recipe.get("schema") != "dreamco.foundry.recipe.v3"
-            or recipe.get("status") != "RECIPE_ONLY_NATIVE_RUNTIME_IMPLEMENTED"
+            or recipe.get("status") != "OWNER_APPROVED_ARCHITECTURE_NOT_TRAINED"
             or recipe.get("mode") != "scratch"
             or runtime_contract.get("backend") != "native_pytorch"
             or runtime_contract.get("native_runtime_implementation_required") is not False
@@ -537,7 +537,7 @@ def _train_local_stage_impl(stage: str, recipe: dict[str, Any], manifest: dict[s
     trainable_parameters = sum(parameter.numel() for parameter in model.parameters() if parameter.requires_grad)
     if trainable_parameters != actual_parameters:
         raise ValueError(f"full-weight training requires every parameter to be trainable; {trainable_parameters:,}/{actual_parameters:,} are trainable")
-    target_parameters = int(recipe.get("architecture", {}).get("parameters_target", 45_038_208))
+    target_parameters = int(recipe.get("architecture", {}).get("parameters_target", 54_342_144))
     architecture = recipe.get("architecture", {})
     tolerance = float(architecture.get("parameter_tolerance_fraction", 0.0))
     if target_parameters <= 0 or not math.isfinite(tolerance) or tolerance != 0.0:

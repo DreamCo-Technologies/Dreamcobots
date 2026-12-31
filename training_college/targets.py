@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any, Mapping
 from training_college.core import TrainingContractError
 
-CANONICAL_PARAMETER_TARGET = 45_038_208
+CANONICAL_PARAMETER_TARGET = 54_342_144
 
 
 def validate_canonical_catalog(document: Mapping[str, Any]) -> tuple[dict[str, Any], ...]:
@@ -38,7 +38,7 @@ def validate_canonical_catalog(document: Mapping[str, Any]) -> tuple[dict[str, A
         if row.get("model_status") != "SPECIFIED_NOT_TRAINED":
             raise TrainingContractError(f"{division_id}: catalog must not claim trained weights")
         if row.get("parameter_count_target") != CANONICAL_PARAMETER_TARGET:
-            raise TrainingContractError(f"{division_id}: incorrect 45,038,208 parameter target")
+            raise TrainingContractError(f"{division_id}: incorrect 54,342,144 parameter target")
         if row.get("training_scope") != "all_model_parameters_full_weight":
             raise TrainingContractError(f"{division_id}: full-weight training is required")
         if row.get("independent_initialization") is not True:

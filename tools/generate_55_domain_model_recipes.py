@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DOMAIN_REGISTRY = ROOT / "config/domain-55-training-registry.json"
 FLEET_REGISTRY = ROOT / "config/model-fleet-120-registry.json"
 OUTPUT = ROOT / "config/generated/domain-55-model-recipes.json"
-TARGET = 45_038_208
+TARGET = 54_342_144
 
 
 def count_parameters(architecture: dict[str, Any]) -> int:
@@ -31,7 +31,7 @@ def build(domain_registry: dict[str, Any], fleet: dict[str, Any]) -> dict[str, A
     if fleet.get("canonical_model_count") != 120 or len(fleet.get("masterbot_models", [])) != 65:
         raise ValueError("canonical model fleet must contain 65 MasterBots and 55 domains")
     if count_parameters(architecture) != TARGET or architecture.get("formula_parameter_count") != TARGET:
-        raise ValueError("architecture formula must resolve to exactly 45,038,208 parameters")
+        raise ValueError("architecture formula must resolve to exactly 54,342,144 parameters")
     seen_ids: set[str] = set()
     seen_roots: set[str] = set()
     recipes = []
@@ -62,9 +62,9 @@ def build(domain_registry: dict[str, Any], fleet: dict[str, Any]) -> dict[str, A
             "adapter_only_qualifies": False,
             "tokenizer": {
                 "schema": "dreamco.local_byte_tokenizer.v3",
-                "vocab_size": 512,
+                "vocab_size": 32000,
                 "algorithm": "deterministic_byte_level_bpe_with_byte_fallback",
-                "learned_merges": 244,
+                "learned_merges": 31732,
                 "requires_corpus_learned_tokenizer": True,
                 "fit_method": "train_split_only",
                 "artifact_path": str(Path(root) / domain["artifacts"]["tokenizer"]),

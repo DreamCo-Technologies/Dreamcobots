@@ -94,12 +94,12 @@ def make_slots(bot_id: str, name: str, division: str, focus: list[str], source_r
 def model_profile(capability_count: int, source_kind: str) -> dict[str, Any]:
     target = 45_000_000 if capability_count >= 12 else 18_500_000
     return {
-        "family": "45M-edge-agent" if target==45_000_000 else "18.5M-domain-micro-model",
+        "family": "54M-edge-agent" if target==45_000_000 else "18.5M-domain-micro-model",
         "target_parameters": target,
         "parameter_count_status": "TARGET_NOT_VERIFIED_BY_INSTANTIATED_TENSORS",
         "weights_included": False,
         "weights_status": "UNTRAINED_BLUEPRINT_READY_FOR_TRAINING",
-        "selection_reason": "Broad capability surface; 45M target requires benchmark confirmation." if target==45_000_000 else "Focused specialist scope; 18.5M target is the initial efficiency hypothesis.",
+        "selection_reason": "Broad capability surface; 54M target requires benchmark confirmation." if target==45_000_000 else "Focused specialist scope; 18.5M target is the initial efficiency hypothesis.",
         "source_kind": source_kind
     }
 
@@ -168,7 +168,7 @@ def build() -> tuple[dict[str,Any], list[dict[str,Any]], list[dict[str,Any]]]:
     for item in master["divisions"]:
         division_records.append({"masterbot_id":int(item["id"]),"division":item["name"],"learning_division":True,
             "curriculum_status":"SEVEN_STAGE_PATH_PRESERVED_AND_EXTENDED_BY_100_SLOT_TEMPLATE",
-            "model_family_target":"45M-edge-agent","model_status":"BLUEPRINT_TARGET_NOT_TRAINED",
+            "model_family_target":"54M-edge-agent","model_status":"BLUEPRINT_TARGET_NOT_TRAINED",
             "resource_slot_template":"shared 100-slot learning template; division-personalized at materialization"})
         division_manifests.append(build_bot_manifest({"bot_id":"MASTERBOT_"+str(int(item["id"])).zfill(2),"name":item["name"],"division":item["name"],
             "capability_count":12,"focus_tags":["masterbot","division-orchestration"],"source_refs":["config/masterbot-65-registry.json"]},"masterbot_learning_division"))

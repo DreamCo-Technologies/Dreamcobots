@@ -19,7 +19,7 @@ from tools.verify_45m_checkpoints import safetensors_parameter_count
 
 ROOT = Path(__file__).resolve().parents[1]
 FLEET = ROOT / "config" / "model-fleet-120-registry.json"
-TARGET_PARAMETERS = 45_038_208
+TARGET_PARAMETERS = 54_342_144
 
 
 def sha256(path: Path) -> str:
@@ -55,28 +55,28 @@ def verify_one(model: dict[str, Any], scope: str) -> dict[str, Any]:
     schema = tokenizer_data.get("schema")
     if schema == "dreamco.local_byte_tokenizer.v2":
         valid_tokenizer = (
-            tokenizer_data.get("vocab_size") == 512
+            tokenizer_data.get("vocab_size") == 32000
             and tokenizer_data.get("byte_offset") == 12
             and len(tokenizer_data.get("special_tokens", {})) == 12
-            and len(tokenizer_data.get("reserved_tokens", {})) == 244
+            and len(tokenizer_data.get("reserved_tokens", {})) == 31732
         )
     elif schema == "dreamco.local_byte_tokenizer.v3":
         learned = tokenizer_data.get("learned_tokens", {})
         learned_ids = set(learned.values()) if isinstance(learned, dict) else set()
         valid_tokenizer = (
-            tokenizer_data.get("vocab_size") == 512
+            tokenizer_data.get("vocab_size") == 32000
             and tokenizer_data.get("byte_offset") == 12
             and len(tokenizer_data.get("special_tokens", {})) == 12
-            and len(tokenizer_data.get("merges", [])) == 244
-            and len(learned) == 244
-            and learned_ids == set(range(268, 512))
+            and len(tokenizer_data.get("merges", [])) == 31732
+            and len(learned) == 31732
+            and learned_ids == set(range(268, 32000))
             and tokenizer_data.get("tokenizer_learned_from_corpus") is True
             and tokenizer_data.get("byte_fallback") is True
         )
     else:
         valid_tokenizer = False
     if not valid_tokenizer:
-        raise ValueError("tokenizer does not satisfy the complete 512-token byte-fallback/BPE contract")
+        raise ValueError("tokenizer does not satisfy the complete 32,000-token byte-fallback/BPE contract")
     if schema == "dreamco.local_byte_tokenizer.v3":
         import sys
         native_path = str(ROOT / "stages" / "05_model_foundry")
@@ -84,7 +84,7 @@ def verify_one(model: dict[str, Any], scope: str) -> dict[str, Any]:
             sys.path.insert(0, native_path)
         from local_byte_tokenizer import LocalByteTokenizer
         loaded_tokenizer = LocalByteTokenizer.from_pretrained(tokenizer.parent)
-        if len(loaded_tokenizer) != 512 or len(loaded_tokenizer.merges) != 244:
+        if len(loaded_tokenizer) != 32000 or len(loaded_tokenizer.merges) != 31732:
             raise ValueError("native byte-BPE tokenizer merge sequence failed runtime validation")
 
     evidence = json.loads(receipt.read_text(encoding="utf-8"))

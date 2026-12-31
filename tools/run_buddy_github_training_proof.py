@@ -2,7 +2,7 @@
 """Run a tiny, real CPU next-token training proof for Buddy Bootcamp.
 
 This is an educational CI smoke model only. It is NOT one of the canonical
-120 models, is not the 45,038,208-parameter architecture, and is not sellable.
+120 models, is not the 54,342,144-parameter architecture, and is not sellable.
 Production division training must use the signed Foundry manifest/ticket path.
 """
 from __future__ import annotations
@@ -195,7 +195,7 @@ def run_training_proof(output_dir: Path, *, epochs: int = 60, seed: int = 202612
         "created_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "limitations": [
             "This proves GitHub-hosted CPU execution can perform a real optimizer update on a tiny educational model.",
-            "It does not prove the canonical 45,038,208-parameter model has trained.",
+            "It does not prove the canonical 54,342,144-parameter model has trained.",
             "It does not train, certify, or change any of the 120 independent division targets.",
             "It is not a commercially releasable model; the synthetic task is only a pipeline smoke test.",
             "This SHA-256 receipt is integrity evidence, not an Ed25519 signature or independent certification.",

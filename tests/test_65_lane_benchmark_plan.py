@@ -20,10 +20,10 @@ class BenchmarkPlanTests(unittest.TestCase):
         (root / "config/model-architecture-decision.json").write_text(
             json.dumps(
                 {
-                    "status": "OWNER_APPROVED_CANONICAL_MASTERBOT_ARCHITECTURE",
+                    "status": "RESOLVED",
                     "training_execution_allowed": False,
                     "resolution": {
-                        "decision_id": "APR-021",
+                        "decision_id": "APR-022",
                         "status": "OWNER_APPROVED",
                         "derived_parameter_count": 54342144,
                         "training_authorized": False,
@@ -43,26 +43,23 @@ class BenchmarkPlanTests(unittest.TestCase):
             json.dumps(
                 {
                     "student_size": {
-                        "initial_parameter_target": 45038208,
-                        "scope": "55_domain_models_only",
+                        "initial_parameter_target": 54342144,
                         "parameter_targets_by_family": {
                             "masterbot": 54342144,
-                            "domain_model": 45038208,
+                            "domain_model": 54342144,
                         },
                     },
                     "tokenizer": {
                         "default_mode": "division_owned_native_byte_fallback",
-                        "vocab_size": 512,
+                        "vocab_size": 32000,
                         "fit_split": "train",
                         "shared_across_divisions": False,
-                        "scope": "55_domain_models_only",
                     },
                     "training": {
-                        "qualifying_parameter_count": 45038208,
-                        "qualifying_parameter_count_scope": "domain_models_only",
+                        "qualifying_parameter_count": 54342144,
                         "qualifying_parameter_counts_by_family": {
                             "masterbot": 54342144,
-                            "domain_model": 45038208,
+                            "domain_model": 54342144,
                         },
                         "qualifying_training_scope": "all_model_parameters_full_weight",
                         "strategy": "Full-weight SFT or full-weight continued pretraining only",
@@ -78,7 +75,7 @@ class BenchmarkPlanTests(unittest.TestCase):
             json.dumps(
                 {
                     "resource_contract": {
-                        "model_strategy": "65 canonical MasterBots use a 54,342,144-parameter full-weight model under APR-021. 55 Domain Models remain a separate 45,038,208-parameter target family. No shared trainable weights or adapter-only substitutes count toward the 65 MasterBots. Each MasterBot has an APR-021 32,000-token tokenizer; Domain Models retain a separately scoped 512-token tokenizer."
+                        "model_strategy": "Under APR-022 each of the 65 canonical MasterBots and each of the 55 Domain Models has its own 54,342,144-parameter full-weight model with a distinct model identity, its own 32,000-token tokenizer, complete trainable parameter set. No shared trainable weights or adapter-only substitutes count toward the 120."
                     }
                 }
             ),
@@ -130,19 +127,19 @@ class BenchmarkPlanTests(unittest.TestCase):
             self.assertEqual(result["independent_holdout_verified_lane_count"], 0)
             self.assertEqual(result["frontier_comparison_verified_lane_count"], 0)
 
-    def test_masterbot_apr021_architecture_mismatch_blocks_every_lane(self):
+    def test_apr022_architecture_mismatch_blocks_every_lane(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self.fixture_root(root)
             path = root / "config/model-architecture-decision.json"
             decision = json.loads(path.read_text(encoding="utf-8"))
-            decision["resolution"]["derived_parameter_count"] = 45038208
+            decision["resolution"]["derived_parameter_count"] = 54342144
             decision["resolution"]["architecture"]["vocab_size"] = 512
             path.write_text(json.dumps(decision), encoding="utf-8")
             result = build_plan(root)
             self.assertFalse(result["model_training_policy_verified"])
             self.assertIn(
-                "model_training_policy_not_65_apr021_full_weight",
+                "model_training_policy_not_120_apr022_full_weight",
                 result["lanes"][0]["blockers"],
             )
 
@@ -157,7 +154,7 @@ class BenchmarkPlanTests(unittest.TestCase):
             result = build_plan(root)
             self.assertFalse(result["model_training_policy_verified"])
             self.assertIn(
-                "model_training_policy_not_65_apr021_full_weight",
+                "model_training_policy_not_120_apr022_full_weight",
                 result["lanes"][0]["blockers"],
             )
 
@@ -170,7 +167,7 @@ class BenchmarkPlanTests(unittest.TestCase):
                 json.dumps(
                     {
                         "resource_contract": {
-                            "model_strategy": "65 independent 45M full-weight models, no shared trainable weights"
+                            "model_strategy": "120 independent 54M full-weight models, no shared trainable weights"
                         }
                     }
                 ),
@@ -179,7 +176,7 @@ class BenchmarkPlanTests(unittest.TestCase):
             result = build_plan(root)
             self.assertFalse(result["division_resource_strategy_verified"])
             self.assertIn(
-                "division_resource_strategy_not_65_apr021_full_weight",
+                "division_resource_strategy_not_120_apr022_full_weight",
                 result["lanes"][0]["blockers"],
             )
 
@@ -201,7 +198,7 @@ class BenchmarkPlanTests(unittest.TestCase):
             result = build_plan(root)
             self.assertFalse(result["division_resource_strategy_verified"])
             self.assertIn(
-                "division_resource_strategy_not_65_apr021_full_weight",
+                "division_resource_strategy_not_120_apr022_full_weight",
                 result["lanes"][0]["blockers"],
             )
 

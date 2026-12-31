@@ -16,7 +16,7 @@ from buddy.datasets.hub import DatasetHub, DatasetPolicyError
 
 ROOT = Path(__file__).resolve().parents[2]
 DOMAIN_REGISTRY = ROOT / "config" / "domain-55-training-registry.json"
-TARGET_PARAMETERS = 45_038_208
+TARGET_PARAMETERS = 54_342_144
 
 
 def get_domain_model_identity(domain_id: str) -> dict[str, Any]:
@@ -33,7 +33,7 @@ def get_domain_model_identity(domain_id: str) -> dict[str, Any]:
             or identity.get("training_scope") != "all_model_parameters_full_weight"
             or identity.get("shared_trainable_weights") is not False
             or identity.get("adapter_only_qualifies") is not False):
-        raise DatasetPolicyError("Domain model does not satisfy the independent 45,038,208 full-weight contract")
+        raise DatasetPolicyError("Domain model does not satisfy the independent 54,342,144 full-weight contract")
     return identity
 
 

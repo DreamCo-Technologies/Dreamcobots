@@ -75,7 +75,7 @@ A capability may remain intentionally blocked at any stage. The status must say 
 
 ### 3. Model Foundry and training pipeline
 
-- Reconcile 45M recipe contracts (PR #18994), full-weight job enforcement (PR #19005), and native scratch training/holdout inference (PR #19003) as a single staged implementation chain.
+- Reconcile 54M recipe contracts (PR #18994), full-weight job enforcement (PR #19005), and native scratch training/holdout inference (PR #19003) as a single staged implementation chain.
 - Preserve the distinction between 65 independent full-weight models and the separate research-only shared-backbone/adapter approach.
 - Require parameter-count measurement, all-parameter trainability checks, immutable dataset and split hashes, run tickets, resumable checkpoints, optimizer state, and lineage receipts.
 - Keep CPU/MPS/CUDA capability detection honest; do not schedule work on hardware that cannot support it.
@@ -139,8 +139,8 @@ These are existing proposals to reconcile, not an instruction to merge them all.
 | PR | Existing title | Initial workstream |
 |---:|---|---|
 | #19048 | Integrate Google and freeCodeCamp Bootcamp readiness | Learning / Bootcamp |
-| #18994 | Define 65 independent offline 45M division model recipes | Model Foundry |
-| #19005 | Enforce full-weight 45M training jobs for all 65 divisions | Model Foundry |
+| #18994 | Define 65 independent offline 54M division model recipes | Model Foundry |
+| #19005 | Enforce full-weight 54M training jobs for all 65 divisions | Model Foundry |
 | #19003 | Run scratch training and holdout inference natively without Hugging Face | Model Foundry |
 | #18992 | Add hardened offline executor for generated capability candidates | Sandbox / capability execution; compare with #18997 |
 | #18996 | Add repository-wide implementation quality gate on current main | CI / quality |
@@ -183,7 +183,7 @@ These are existing proposals to reconcile, not an instruction to merge them all.
 - #18978 is the secure media/CAP-11 foundation for #18975.
 - #18938, #13176, and #13195 must be reconciled into one caller-identity and model/API access policy.
 - #18937 must not introduce a competing registry beside the canonical 65-division registry.
-- The 45M/model PRs have concrete shared-file collisions: #18994 and #19005 both change `buddy/datasets/training_jobs.py`, `buddy/datasets/transformers_runner.py`, `buddy/models/division_model_registry.py`, `config/division-model-training-policy.json`, and `config/generated/division-model-manifest.json`. #18994 and #19003 both change `config/division-model-45m-offline-policy.json`, `docs/65_INDEPENDENT_45M_OFFLINE_TRAINING.md`, `tools/generate_65_division_recipes.py`, and recipe/generated-program tests. These branches must be merged/rebuilt as one coordinated series, not independently stacked without conflict review.
+- The 54M/model PRs have concrete shared-file collisions: #18994 and #19005 both change `buddy/datasets/training_jobs.py`, `buddy/datasets/transformers_runner.py`, `buddy/models/division_model_registry.py`, `config/division-model-training-policy.json`, and `config/generated/division-model-manifest.json`. #18994 and #19003 both change `config/division-model-45m-offline-policy.json`, `docs/65_INDEPENDENT_45M_OFFLINE_TRAINING.md`, `tools/generate_65_division_recipes.py`, and recipe/generated-program tests. These branches must be merged/rebuilt as one coordinated series, not independently stacked without conflict review.
 - #19005 and #18887 both change `stages/05_model_foundry/train_weights.py` and `stages/05_model_foundry/benchmark_runner.py`; #19003 and #18887 both change the Foundry ticketed training workflow. Resolve the native-training versus Transformers/QLoRA executor boundary before integrating the scheduler.
 - #18992 and #18997 overlap in the workflow, executor, docs, tests, and CLI files. #18992's stated pytest-based test discovery addresses a known gap in the earlier unittest-only executor; prefer that behavior if it survives current-base security review. Split any still-needed Pages audit changes out of #18997 rather than merging a second executor.
 - #18948 and #18951 share the Golden Division foundation by design; verify the runtime PR is rebased on the merged contract PR before merging it.
@@ -298,7 +298,7 @@ This is a source-diff-based ownership decision, not a claim that #18992 is curre
 ### Model Foundry clean replacement #19057
 
 - **#19057** (`rebuild/65-independent-45m-recipes-current-main-20261203`) is the clean current-main replacement for the recipe/policy portion of stale #18994. It is 8 commits ahead / 0 behind current main at head `be119e11cda24ce48311e747bc2b4319d6b40712`.
-- It ports the exact-45M policy, deterministic 65-recipe generator, generator tests, focused workflow with 30-day generated artifact retention, lifecycle manifest generator, and regenerated lifecycle manifest. Existing main registry already enforces 65 unique identities, exact 45M target, zero tolerance, full-weight scope, and adapter exclusion, so it was not duplicated.
+- It ports the exact-45M policy, deterministic 65-recipe generator, generator tests, focused workflow with 30-day generated artifact retention, lifecycle manifest generator, and regenerated lifecycle manifest. Existing main registry already enforces 65 unique identities, exact 54M target, zero tolerance, full-weight scope, and adapter exclusion, so it was not duplicated.
 - The old #18994 combines recipe generation with training job and Transformers runner changes. #19057 intentionally isolates the recipe contract; native trainer and full-weight job orchestration will be separate replacements to avoid overlapping file ownership.
 - At first inspection, no PR-event workflow runs had yet been returned for #19057. Keep it draft until focused recipe checks and exact-head repository checks complete.
 
@@ -336,8 +336,8 @@ This is a source-diff-based ownership decision, not a claim that #18992 is curre
 
 - **#19066 — Buddy Success generated artifacts:** generated JSON, published JS, and report refreshed from the canonical generator output. Repository Test Matrix passed on the initial generated-output head. A narrow, expiring change-impact exemption now covers only the generated JS file while the canonical generator check and repository test matrix remain mandatory. The exact-head rerun after the exemption update is pending.
 - **#19067 — cryptography 50.x security floor:** upgrades every current-main declared Python install path from 49.x to `cryptography>=50.0.0,<51` and strengthens the repository regression test. This addresses GHSA-g6cj-pr64-35w5 / CVE-2026-69247; the reviewed advisory states versions below 50.0.0 are affected and 50.0.0 is patched. Exact-head checks are pending.
-- **#19065 — resource-map strategy alignment:** stacked on #19057. It updates the generator, generated resource map, schema, tests, and architecture docs so the 65 target models are independently trained 45M full-weight models; shared trainable weights and adapter-only substitutes do not count. It also clarifies the 20 shared-platform MasterBots versus the 45 domain crosswalk proposals and 10 unassigned domain profiles.
-- **#19064 — benchmark readiness:** now blocks all lanes unless both the canonical training policy and generated resource map match the 65 independent 45M full-weight requirement. It also requires verified model identity/revision, rights, suite hashes, per-lane adapter contracts, distinct repetitions, holdout rights, and independent evaluator/attestation evidence. It never promotes mastery.
+- **#19065 — resource-map strategy alignment:** stacked on #19057. It updates the generator, generated resource map, schema, tests, and architecture docs so the 65 target models are independently trained 54M full-weight models; shared trainable weights and adapter-only substitutes do not count. It also clarifies the 20 shared-platform MasterBots versus the 45 domain crosswalk proposals and 10 unassigned domain profiles.
+- **#19064 — benchmark readiness:** now blocks all lanes unless both the canonical training policy and generated resource map match the 65 independent 54M full-weight requirement. It also requires verified model identity/revision, rights, suite hashes, per-lane adapter contracts, distinct repetitions, holdout rights, and independent evaluator/attestation evidence. It never promotes mastery.
 - **#19060 — native Foundry runtime:** first contract run exposed two fixture issues (missing checkpoint lane provenance and unmocked network namespace in a unit test); both were repaired. The new local Foundry requirements were upgraded to cryptography 50.x. Corrected exact-head checks are pending. Runtime remains Linux-isolated-host only; direct Apple M5 training is not enabled.
 
 ### Recommended owner merge order
@@ -358,4 +358,4 @@ This sequence is a dependency plan, not a request for automatic merges. The owne
 
 The Full System Certification workflow passed its core checks on this exact executor-replacement commit. Its generated report status is `core_certified_external_connection_gaps`: core operational certification true, fully-operational-and-connected claim disallowed. The artifact records 30/30 verification checks passed, 8/8 speed checks, 4/4 accuracy checks, 0 blockers in the internal reference inventory, 64 sandbox overlays, and 3 declared external connections with **0 runtime-verified**. This is an exact-commit workflow artifact, not proof that all integrations are live. It explicitly forbids claiming the whole repository is fully connected without current runtime evidence.
 
-Separately, the 65-lane readiness plan on #19064 produced 65/65 blocked lanes, 10 mapped benchmark lanes, 0 verified adapters, 0 verified frontier models/runs, and 0 holdout attestations. The two results are not contradictory: the system-wide catalog/benchmark certification is distinct from the specific 65 independent 45M model mastery evidence gate.
+Separately, the 65-lane readiness plan on #19064 produced 65/65 blocked lanes, 10 mapped benchmark lanes, 0 verified adapters, 0 verified frontier models/runs, and 0 holdout attestations. The two results are not contradictory: the system-wide catalog/benchmark certification is distinct from the specific 65 independent 54M model mastery evidence gate.

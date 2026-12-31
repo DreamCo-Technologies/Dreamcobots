@@ -85,7 +85,7 @@ The shard signer checks the signed source manifest, its raw SHA-256, the train-o
 
 ## Weight training
 
-The 45M scratch recipe uses a small Llama-compatible causal LM initialized from random weights. The open-weight recipe uses a pinned, signed-authorized base checkpoint and LoRA. Both support pretraining/CPT, SFT and DPO.
+The 54M scratch recipe uses a small Llama-compatible causal LM initialized from random weights. The open-weight recipe uses a pinned, signed-authorized base checkpoint and LoRA. Both support pretraining/CPT, SFT and DPO.
 
 Run preflight first; it verifies signed source data and the signed shard manifest but performs no optimizer steps:
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate auditable 45.038M-class architecture blueprints for the 65 MasterBots.
+"""Generate auditable 54.342M-class architecture blueprints for the 65 MasterBots.
 
 This produces configuration metadata only. It does not train weights or approve
 any dataset. Parameter counts are calculated from the explicit architecture.
@@ -16,12 +16,12 @@ REGISTRY = ROOT / "config/masterbot-65-registry.json"
 
 ARCHITECTURE = {
     "family": "decoder_only_transformer",
-    "hidden_size": 384,
-    "layers": 19,
+    "hidden_size": 512,
+    "layers": 12,
     "attention_heads": 8,
-    "head_dimension": 48,
-    "intermediate_size": 1536,
-    "vocabulary_size": 512,
+    "head_dimension": 64,
+    "intermediate_size": 1376,
+    "vocabulary_size": 32000,
     "max_sequence_length": 1024,
     "attention": "fused_qkv_multi_head_self_attention_with_rope",
     "feed_forward": "swiglu",
@@ -93,7 +93,7 @@ def build(registry: dict, registry_bytes: bytes) -> dict:
         "schema": "dreamco.division_45m_model_blueprints.v1",
         "status": "architecture_blueprints_only",
         "source_registry_sha256": hashlib.sha256(registry_bytes).hexdigest(),
-        "target_parameter_count": 45_038_208,
+        "target_parameter_count": 54_342_144,
         "actual_parameter_count": parameters,
         "actual_parameter_count_millions": round(parameters / 1_000_000, 6),
         "division_count": len(rows),
@@ -102,7 +102,7 @@ def build(registry: dict, registry_bytes: bytes) -> dict:
         "truth_boundary": (
             "These are architecture blueprints only. No model weights, tokenizer, "
             "authorized training corpus, training run, or mastery result is implied. "
-            "A 45,038,208-parameter count does not imply frontier-model capability."
+            "A 54,342,144-parameter count does not imply frontier-model capability."
         ),
     }
 
@@ -117,7 +117,7 @@ def main() -> int:
     rendered = json.dumps(output, indent=2, ensure_ascii=False) + "\n"
     if args.check:
         if not args.out.exists() or args.out.read_text(encoding="utf-8") != rendered:
-            raise SystemExit("45.038M model blueprint output is stale; regenerate it")
+            raise SystemExit("54.342M model blueprint output is stale; regenerate it")
         print(f"Validated {output['division_count']} blueprints at {output['actual_parameter_count']:,} parameters each.")
         return 0
     args.out.parent.mkdir(parents=True, exist_ok=True)

@@ -301,7 +301,7 @@ This is a complete issue/PR index from the GitHub open-state listing at the snap
 - **Mainline CI failure: cbab55e** (1): #18794
 - **Mainline CI failure: 2b8f7d4** (1): #18788
 - **Actions run <run> failed: DreamCo Five-Stage Reverse Engineering Gate** (1): #18782
-- **Actions run <run> failed: DreamCo 45M Artifact Contract** (1): #18677
+- **Actions run <run> failed: DreamCo 54M Artifact Contract** (1): #18677
 - **Actions run <run> failed: Benchmark Gap Planner** (1): #18545
 - **Actions run <run> failed: Benchmark Evidence Loop** (1): #18544
 - **Actions run <run> failed: DreamCo Production Readiness Master List** (1): #18397
@@ -372,7 +372,7 @@ This is a complete issue/PR index from the GitHub open-state listing at the snap
 - #18995 — Connect 65-lane benchmark readiness to mastery orchestrator on current main — `feat/65-lane-benchmark-evidence-v2-20261202` → `main`
 - #18996 — Add repository-wide implementation quality gate on current main — `feat/repository-implementation-quality-gate-v2-20261202` → `main`
 - #18997 — Add isolated network-disabled capability execution on current main — `feat/isolated-capability-executor-v2-20261202` → `main`
-- #19005 — Enforce full-weight 45M training jobs for all 65 divisions — `fix/enforce-independent-45m-training-runs-20261202` → `main` (draft)
+- #19005 — Enforce full-weight 54M training jobs for all 65 divisions — `fix/enforce-independent-45m-training-runs-20261202` → `main` (draft)
 - #19092 — docs: correct Buddy chat runtime audit after security merge — `docs/buddy-chat-runtime-audit-correction-20261203` → `main` (draft)
 - #19096 — security: add redacted fingerprinted Gitleaks triage — `security/gitleaks-redacted-triage-20261203` → `main` (draft)
 - #19097 — Buddy: add durable idempotent conversation turns — `sync/buddy-durable-turn-idempotency-mainline-20261203` → `main` (draft)

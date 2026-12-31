@@ -43,7 +43,7 @@ def fixture():
             "evaluation_permission_separate_from_training_permission": True,
         },
         "model_build": {
-            "target_parameters_per_division": 45038208,
+            "target_parameters_per_division": 54342144,
             "no_claim_of_gpt5_equivalence": True,
             "division_specific_data_and_evaluation": True,
         },
@@ -51,7 +51,7 @@ def fixture():
             "canonical_model_count": 120,
             "masterbot_models": 65,
             "domain_specialist_models": 55,
-            "parameter_count_target": 45038208,
+            "parameter_count_target": 54342144,
             "parameter_count_tolerance": 0,
             "full_weight_training_required": True,
             "shared_trainable_weights_allowed": False,
@@ -102,7 +102,7 @@ class ContinuousStudyPolicyTests(unittest.TestCase):
     def test_rejects_superseded_45m_parameter_target(self):
         policy = fixture()
         policy["model_build"]["target_parameters_per_division"] = 45000000
-        self.assertIn("per-division parameter target must be exactly 45,038,208", validate(policy, crosswalk_fixture()))
+        self.assertIn("per-division parameter target must be exactly 54,342,144", validate(policy, crosswalk_fixture()))
 
     def test_rejects_missing_holdout_even_when_regression_is_enabled(self):
         policy = fixture()

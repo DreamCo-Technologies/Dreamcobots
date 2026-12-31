@@ -7,7 +7,7 @@ Let customers run authorized Buddy models on sufficiently capable computers whil
 ## Model tiers
 
 These are product targets, not claims that artifacts already exist:
-- 45M Edge: low-resource CPU/Apple Silicon/edge use after actual RAM and latency benchmarks.
+- 54M Edge: low-resource CPU/Apple Silicon/edge use after actual RAM and latency benchmarks.
 - 350M Workstation: local workstation tier.
 - 1B Sovereign: higher-capability local tier where hardware and runtime benchmarks permit.
 

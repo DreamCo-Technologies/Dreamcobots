@@ -256,13 +256,13 @@ def test_requested_biomedical_division_ids_are_authorized_in_separate_domain_nam
     by_name = {row["domain_name"]: row for row in domains["domains"]}
     assert by_name["DreamHealth"]["division_number"] == 48
     assert by_name["DreamScience"]["division_number"] == 47
-    assert all(by_name[name]["parameter_count_target"] == 45038208 for name in ("DreamHealth", "DreamScience"))
+    assert all(by_name[name]["parameter_count_target"] == 54342144 for name in ("DreamHealth", "DreamScience"))
     assert all(by_name[name]["model_status"] == "SPECIFIED_NOT_TRAINED" for name in ("DreamHealth", "DreamScience"))
 
     categories = json.loads((root / "config/biomed-45m-specialist-category-registry.json").read_text())
     biotech = next(row for row in categories["categories"] if row["division_name"] == "DreamBiotech")
     assert biotech["division_id"] == 23
-    assert biotech["model_id"] == "dreamco/category/dreambiotech-45038208"
+    assert biotech["model_id"] == "dreamco/category/dreambiotech-54342144"
     assert biotech["target_type"] == "45m_specialist_model_category"
     assert biotech["training_status"] == "SPECIFIED_NOT_TRAINED"
 

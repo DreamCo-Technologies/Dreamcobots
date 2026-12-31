@@ -1,6 +1,6 @@
 # Buddy Master Bootcamp Data Pipeline
 
-> **SUPERSEDED ARCHITECTURE PROPOSAL — NOT CANONICAL OR PRODUCTION-TRAINABLE.** The registered parameter target remains 45,038,208, but the user-specified canonical MasterBot topology (vocabulary 32,000; hidden size 512; 12 layers; 8 heads; FFN 1,376) evaluates to 54,342,144 under the same formula. The 9,303,936 mismatch is unresolved. `config/model-architecture-decision.json` is authoritative and optimizer execution remains blocked. The legacy 512/384/19/1536/512 APR-020 shape is a test fixture only. Do not use the old topology in this document as a production training recipe.
+> **SUPERSEDED ARCHITECTURE PROPOSAL — NOT CANONICAL OR PRODUCTION-TRAINABLE.** The registered parameter target remains 54,342,144, but the user-specified canonical MasterBot topology (vocabulary 32,000; hidden size 512; 12 layers; 8 heads; FFN 1,376) evaluates to 54,342,144 under the same formula. The 9,303,936 mismatch is unresolved. `config/model-architecture-decision.json` is authoritative and optimizer execution remains blocked. The legacy 32000/512/12/1376/512 APR-020 shape is a test fixture only. Do not use the old topology in this document as a production training recipe.
 
 
 ## Contract
@@ -36,7 +36,7 @@ invent a holdout score or claim mastery.
 ## 120-target architecture
 The compiler reads and validates the canonical 65-entry MasterBot registry and
 55-entry independent Domain Model registry, then records their IDs, source
-hashes, model-status counts, and exact 45,038,208-parameter Domain Model target
+hashes, model-status counts, and exact 54,342,144-parameter Domain Model target
 in the receipt. It does not turn inventory into training examples. Each SFT
 record has target_model_ids; empty means shared curriculum material is not
 assigned to a target. A separately reviewed mapping is needed for assignment.

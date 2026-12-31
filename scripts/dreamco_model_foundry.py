@@ -11,7 +11,7 @@ DIVISION_REGISTRY = ROOT / "config/masterbot-65-registry.json"
 BUSINESS_PROFILE_CATALOG = ROOT / "config/buddy-55-division-specialist-course-drafts.json"
 OUTPUT_ROOT = ROOT / "commercial_kits"
 MODEL_BLUEPRINTS: dict[str, dict[str, Any]] = {
- "45m-edge": {"display_name":"DreamCo 45M Edge Execution Agent","parameter_target":45040128,"parameter_label":"45,040,128 parameters (computed from the declared Llama-style config)","training_hardware":"CPU experimentation or 4GB+ VRAM GPU; full training is workload-dependent","inference_q4_estimate":"approximately 22.5 MB raw 4-bit weight payload; quantization metadata and runtime overhead are additional","config":{"architectures":["LlamaForCausalLM"],"model_type":"llama","vocab_size":32000,"hidden_size":512,"intermediate_size":1042,"num_hidden_layers":12,"num_attention_heads":8,"num_key_value_heads":4,"max_position_embeddings":2048,"rms_norm_eps":1e-6,"tie_word_embeddings":True,"torch_dtype":"bfloat16"},"curriculum":["tokenizer design","causal language modeling","SFT","JSON contract tasks","routing and safety holdouts"]},
+ "45m-edge": {"display_name":"DreamCo 54M Edge Execution Agent","parameter_target":45040128,"parameter_label":"45,040,128 parameters (computed from the declared Llama-style config)","training_hardware":"CPU experimentation or 4GB+ VRAM GPU; full training is workload-dependent","inference_q4_estimate":"approximately 22.5 MB raw 4-bit weight payload; quantization metadata and runtime overhead are additional","config":{"architectures":["LlamaForCausalLM"],"model_type":"llama","vocab_size":32000,"hidden_size":512,"intermediate_size":1042,"num_hidden_layers":12,"num_attention_heads":8,"num_key_value_heads":4,"max_position_embeddings":2048,"rms_norm_eps":1e-6,"tie_word_embeddings":True,"torch_dtype":"bfloat16"},"curriculum":["tokenizer design","causal language modeling","SFT","JSON contract tasks","routing and safety holdouts"]},
  "350m-workstation": {"display_name":"DreamCo 350M Workstation Synthesis Agent","parameter_target":349996032,"parameter_label":"349,996,032 parameters (computed from the declared Llama-style config)","training_hardware":"8GB-12GB VRAM class for constrained/parameter-efficient workflows; full pretraining needs more","inference_q4_estimate":"approximately 175 MB raw 4-bit weight payload; quantization metadata and runtime overhead are additional","config":{"architectures":["LlamaForCausalLM"],"model_type":"llama","vocab_size":32000,"hidden_size":1024,"intermediate_size":3278,"num_hidden_layers":24,"num_attention_heads":16,"num_key_value_heads":8,"max_position_embeddings":4096,"rms_norm_eps":1e-6,"tie_word_embeddings":True,"torch_dtype":"bfloat16"},"curriculum":["tokenizer design","multi-division synthesis","sequence packing","SFT","DPO","GGUF packaging"]},
  "1b-sovereign": {"display_name":"DreamCo 1B Sovereign Flagship Agent","parameter_target":1020086272,"parameter_label":"1,020,086,272 parameters (computed from the declared Llama-style config)","training_hardware":"24GB+ VRAM or 32GB+ unified memory for constrained workflows; full pretraining may require multi-GPU","inference_q4_estimate":"approximately 510 MB raw 4-bit weight payload; quantization metadata and runtime overhead are additional","config":{"architectures":["LlamaForCausalLM"],"model_type":"llama","vocab_size":32000,"hidden_size":2048,"intermediate_size":5990,"num_hidden_layers":18,"num_attention_heads":16,"num_key_value_heads":8,"max_position_embeddings":4096,"rms_norm_eps":1e-6,"tie_word_embeddings":False,"torch_dtype":"bfloat16"},"curriculum":["tokenizer design","sequence-packed pretraining","multi-stage SFT","preference alignment","Buddy routing","65-division independent holdouts"]}
 }
@@ -62,7 +62,7 @@ def build_business_profile_foundry_kit(profile,output_root=OUTPUT_ROOT):
  profile_id=str(profile["division_id"]); name=str(profile["division_name"])
  computed_count=estimate_llama_parameters(s["config"])
  if computed_count != s["parameter_target"]:
-  raise ValueError(f"45M parameter target mismatch: {computed_count} != {s['parameter_target']}")
+  raise ValueError(f"54M parameter target mismatch: {computed_count} != {s['parameter_target']}")
  kit=Path(output_root)/"business_profiles"/f"dreamco_{slugify(name)}_45m-edge_kit"
  for sub in ("blueprint","curriculum","gates"): (kit/sub).mkdir(parents=True,exist_ok=True)
  cfg=dict(s["config"]); cfg.update({
@@ -77,7 +77,7 @@ def build_business_profile_foundry_kit(profile,output_root=OUTPUT_ROOT):
  manifest={
   "schema":"dreamco.business_profile_foundry_manifest.v1",
   "sku":f"DCI-BIZ-{slugify(name).upper()}-45M",
-  "product":f"DreamCo 45M {name} Domain Agent Blueprint",
+  "product":f"DreamCo 54M {name} Domain Agent Blueprint",
   "business_profile_id":profile_id,"business_profile":name,
   "purpose":profile["purpose"],"serves":profile.get("serves",[]),
   "outcome":profile["outcome"],"boundary":profile["boundary"],
@@ -109,7 +109,7 @@ def build_catalog():
    kits.append({"sku":f"DCI-{int(d['id']):03d}-{tier.upper()}","catalog_family":"masterbot_division","division_id":int(d["id"]),"division":d["name"],"tier":tier,"product":spec["display_name"],"parameter_target":spec["parameter_target"],"computed_parameter_count":estimate_llama_parameters(spec["config"]),"weights_included":False,"weights_status":"UNTRAINED_BLUEPRINT_READY_FOR_TRAINING","commercial_position":"architecture_blueprint_and_training_curriculum_license","buyer_owns_resulting_weights":True,"royalty_on_buyer_trained_weights":0,"benchmark_status":"NOT_RUN","availability_status":"BLUEPRINT_SPECIFICATION"})
  for profile in load_business_profiles():
   spec=MODEL_BLUEPRINTS["45m-edge"]
-  kits.append({"sku":f"DCI-BIZ-{slugify(profile['division_name']).upper()}-45M","catalog_family":"business_profile_domain_model","business_profile_id":profile["division_id"],"business_profile":profile["division_name"],"tier":"45m-edge","product":f"DreamCo 45M {profile['division_name']} Domain Agent Blueprint","parameter_target":spec["parameter_target"],"computed_parameter_count":estimate_llama_parameters(spec["config"]),"weights_included":False,"weights_status":"UNTRAINED_BLUEPRINT_READY_FOR_TRAINING","domain_weights_status":"NOT_TRAINED","commercial_position":"domain_architecture_blueprint_and_training_curriculum_license","buyer_owns_resulting_weights":True,"royalty_on_buyer_trained_weights":0,"benchmark_status":"NOT_RUN","availability_status":"BLUEPRINT_SPECIFICATION"})
+  kits.append({"sku":f"DCI-BIZ-{slugify(profile['division_name']).upper()}-45M","catalog_family":"business_profile_domain_model","business_profile_id":profile["division_id"],"business_profile":profile["division_name"],"tier":"45m-edge","product":f"DreamCo 54M {profile['division_name']} Domain Agent Blueprint","parameter_target":spec["parameter_target"],"computed_parameter_count":estimate_llama_parameters(spec["config"]),"weights_included":False,"weights_status":"UNTRAINED_BLUEPRINT_READY_FOR_TRAINING","domain_weights_status":"NOT_TRAINED","commercial_position":"domain_architecture_blueprint_and_training_curriculum_license","buyer_owns_resulting_weights":True,"royalty_on_buyer_trained_weights":0,"benchmark_status":"NOT_RUN","availability_status":"BLUEPRINT_SPECIFICATION"})
  return {"schema":"dreamco.institute_model_foundry_catalog.v1","catalog_version":"1.1.0","brand":"DreamCo Institute — Turnkey AI Model Foundry & Curriculum-in-a-Box","masterbot_division_count":65,"business_profile_count":55,"masterbot_tier_count":3,"business_profile_tier":"45m-edge","masterbot_kit_count":195,"business_profile_kit_count":55,"kit_count":len(kits),"weights_policy":"No pretrained weights are included in DIY blueprint kits.","benchmark_policy":"No score may be advertised until a trained artifact passes independent holdouts.","kits":kits}
 def build_buyer_foundry_kit(tier_key,division,output_root=OUTPUT_ROOT):
  if tier_key not in MODEL_BLUEPRINTS: raise ValueError(f"Unknown tier: {tier_key}")
@@ -131,8 +131,8 @@ def main():
  p.add_argument("--catalog-only",action="store_true")
  p.add_argument("--tier",choices=sorted(MODEL_BLUEPRINTS))
  p.add_argument("--division-id",type=int,help="Select one of the 65 MasterBot divisions")
- p.add_argument("--business-profiles-only",action="store_true",help="Generate the 55 business-profile 45M kits only")
- p.add_argument("--business-profile-id",help="Generate one business-profile 45M kit by profile ID")
+ p.add_argument("--business-profiles-only",action="store_true",help="Generate the 55 business-profile 54M kits only")
+ p.add_argument("--business-profile-id",help="Generate one business-profile 54M kit by profile ID")
  p.add_argument("--output",type=Path,default=OUTPUT_ROOT)
  a=p.parse_args()
  ds=load_divisions(); profiles=load_business_profiles(); cat=build_catalog(); a.output.mkdir(parents=True,exist_ok=True)

@@ -59,7 +59,7 @@ class DomainTrainingJobTests(unittest.TestCase):
 
 
 class DomainModelTrainingTests(DomainTrainingJobTests):
-    def test_all_55_domains_have_independent_45038208_targets(self):
+    def test_all_55_domains_have_independent_54342144_targets(self):
         from buddy.datasets.domain_training_jobs import DOMAIN_REGISTRY
         import json
         payload = json.loads(DOMAIN_REGISTRY.read_text(encoding="utf-8"))
@@ -78,7 +78,7 @@ class DomainModelTrainingTests(DomainTrainingJobTests):
                 compute_approval_id="budget-approval-001",
                 output_dir=temp,
             )
-            self.assertEqual(job["target_parameter_count"], 45_038_208)
+            self.assertEqual(job["target_parameter_count"], 54_342_144)
             self.assertEqual(job["training_scope"], "all_model_parameters_full_weight")
             self.assertEqual(job["execution_status"], "NOT_EXECUTED")
             self.assertFalse(job["weights_updated"])

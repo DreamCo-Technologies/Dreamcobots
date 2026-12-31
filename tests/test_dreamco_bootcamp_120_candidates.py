@@ -65,7 +65,7 @@ def registries():
             "division_name": row["masterbot_name"],
             "model_id": row["model_id"],
             "model_status": "SPECIFIED_NOT_TRAINED",
-            "parameter_count_target": 45038208,
+            "parameter_count_target": 54342144,
             "shared_trainable_weights": False,
             "adapter_only_qualifies": False,
             "independent_initialization": True,
@@ -77,7 +77,7 @@ def registries():
             "division_name": row["domain_name"],
             "model_id": row["model_id"],
             "model_status": "SPECIFIED_NOT_TRAINED",
-            "parameter_count_target": 45038208,
+            "parameter_count_target": 54342144,
             "shared_trainable_weights": False,
             "adapter_only_qualifies": False,
             "independent_initialization": True,
@@ -127,7 +127,7 @@ class Bootcamp120CandidateTests(unittest.TestCase):
             self.assertEqual(card["specialization_status"], expected_specialization)
             self.assertEqual(card["dataset_quality_status"], "SEED_ONLY_INSUFFICIENT_FOR_MODEL_TRAINING")
             self.assertEqual(card["training_readiness_status"], "BLOCKED_INSUFFICIENT_SPECIALIST_DATA_AND_PENDING_REVIEW")
-            self.assertEqual(manifest["parameter_count_target"], 45038208)
+            self.assertEqual(manifest["parameter_count_target"], 54342144)
             self.assertFalse(card["ai_training_allowed"])
             self.assertFalse(card["training_approved"])
             self.assertFalse(card["content_rights_verified"])

@@ -17,7 +17,7 @@ class ProductionClosureContractTests(unittest.TestCase):
         intermediate = arch["intermediate_size"]
         vocab = arch["vocab_size"]
         count = vocab * h + layers * (4 * h * h + 3 * h * intermediate + arch["norms_per_layer"] * h) + h
-        self.assertEqual(count, 45_038_208)
+        self.assertEqual(count, 54_342_144)
         self.assertEqual(arch["formula_parameter_count"], count)
         self.assertIsNone(arch["measured_runtime_parameter_count"])
 
@@ -30,7 +30,7 @@ class ProductionClosureContractTests(unittest.TestCase):
         self.assertEqual(by_name["DreamScience"]["division_number"], 47)
         self.assertEqual(len({row["model_id"] for row in domains["domains"]}), 55)
         self.assertEqual(len({row["artifacts"]["root"] for row in domains["domains"]}), 55)
-        self.assertTrue(all(row["parameter_count_target"] == 45_038_208 for row in domains["domains"]))
+        self.assertTrue(all(row["parameter_count_target"] == 54_342_144 for row in domains["domains"]))
         self.assertTrue(all(row["shared_trainable_weights"] is False for row in domains["domains"]))
 
     def test_approved_crosswalk_has_no_unresolved_mappings(self):

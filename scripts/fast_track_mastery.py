@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Deterministic knowledge indexing and a fail-closed lexical routing baseline.
 
-This is not a 45M neural trainer. Only explicitly labelled, rights-eligible
+This is not a 54M neural trainer. Only explicitly labelled, rights-eligible
 train records fit the router; holdout records are evaluation-only.
 """
 from __future__ import annotations

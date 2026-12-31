@@ -258,10 +258,10 @@ learning_sources:
     model_training: external_training_pipeline_only
     runtime_evidence_required: [model_digest, modelfile_hash, runtime_version, hardware, latency, memory, benchmark]
   - id: division_45m_model_research
-    name: Division-specific 45M parameter model research
+    name: Division-specific 54M parameter model research
     policy: config/buddy-continuous-study-policy.json
     applies_to: all_65_divisions
-    parameter_target: 45038208
+    parameter_target: 54342144
     training_status: design_blueprints_generated_by_tools_build_division_45m_model_blueprints
     blueprint_path: config/generated/division-45m-model-blueprints.json
     blueprint_generator: tools/build_division_45m_model_blueprints.py
@@ -330,7 +330,7 @@ model_fleet:
   total_independent_models: 120
   domain_specialist_models: 55
   masterbot_models: 65
-  parameters_per_model: 45038208
+  parameters_per_model: 54342144
   training_requires_independent_rights_and_run_ticket: true
   shared_trainable_weights_allowed: false
   adapter_only_models_count: false

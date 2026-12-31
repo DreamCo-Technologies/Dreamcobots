@@ -142,10 +142,9 @@ def build_plan(root: Path = ROOT) -> dict[str, Any]:
         training_section.get("qualifying_parameter_counts_by_family") or {}
     )
     training_policy_ok = (
-        architecture_decision.get("status")
-        == "OWNER_APPROVED_CANONICAL_MASTERBOT_ARCHITECTURE"
+        architecture_decision.get("status") == "RESOLVED"
         and architecture_decision.get("training_execution_allowed") is False
-        and resolution.get("decision_id") == "APR-021"
+        and resolution.get("decision_id") == "APR-022"
         and resolution.get("status") == "OWNER_APPROVED"
         and resolution.get("derived_parameter_count") == 54342144
         and resolution.get("training_authorized") is False
@@ -155,14 +154,10 @@ def build_plan(root: Path = ROOT) -> dict[str, Any]:
         and architecture.get("attention_heads") == 8
         and architecture.get("intermediate_size") == 1376
         and family_targets.get("masterbot") == 54342144
-        and family_targets.get("domain_model") == 45038208
+        and family_targets.get("domain_model") == 54342144
         and qualifying_targets.get("masterbot") == 54342144
-        and qualifying_targets.get("domain_model") == 45038208
-        and student_section.get("scope") == "55_domain_models_only"
-        and training_section.get("qualifying_parameter_count_scope")
-        == "domain_models_only"
-        and tokenizer_section.get("scope") == "55_domain_models_only"
-        and tokenizer_section.get("vocab_size") == 512
+        and qualifying_targets.get("domain_model") == 54342144
+        and tokenizer_section.get("vocab_size") == 32000
         and training_section.get("qualifying_training_scope")
         == "all_model_parameters_full_weight"
         and adapter_section.get("qualifies_as_independent_45m_model") is False
@@ -179,21 +174,17 @@ def build_plan(root: Path = ROOT) -> dict[str, Any]:
         (resource_map.get("resource_contract") or {}).get("model_strategy", "")
     )
     resource_strategy_ok = (
-        "65 canonical MasterBots" in resource_strategy
-        and "54,342,144-parameter full-weight model under APR-021" in resource_strategy
-        and "55 Domain Models remain a separate 45,038,208-parameter target family"
-        in resource_strategy
+        "Under APR-022 each of the 65 canonical MasterBots and each of the 55 Domain Models" in resource_strategy
+        and "54,342,144-parameter full-weight model" in resource_strategy
+        and "32,000-token tokenizer" in resource_strategy
         and "No shared trainable weights" in resource_strategy
-        and "adapter-only substitutes count toward the 65 MasterBots"
-        in resource_strategy
-        and "APR-021 32,000-token tokenizer" in resource_strategy
-        and "separately scoped 512-token tokenizer" in resource_strategy
+        and "adapter-only substitutes count toward the 120" in resource_strategy
     )
     global_blockers = []
     if not training_policy_ok:
-        global_blockers.append("model_training_policy_not_65_apr021_full_weight")
+        global_blockers.append("model_training_policy_not_120_apr022_full_weight")
     if not resource_strategy_ok:
-        global_blockers.append("division_resource_strategy_not_65_apr021_full_weight")
+        global_blockers.append("division_resource_strategy_not_120_apr022_full_weight")
     registry = read_json(root, "config/masterbot-65-registry.json")
     adapter_map = read_json(root, "config/benchmark-adapter-map.json")
     model_inventory = read_json(root, "config/verified-model-inventory.json")

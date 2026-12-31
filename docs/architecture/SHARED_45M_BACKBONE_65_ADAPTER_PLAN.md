@@ -1,21 +1,21 @@
-> **SUPERSEDED — NON-CANONICAL RESEARCH ONLY (owner decision APR-020, 2026-12-07).** Do not implement this as DreamCo's product/training architecture or count it toward the 120 independent 45,038,208-parameter models. The current user-specified canonical topology and unresolved 54,342,144-versus-45,038,208 parameter conflict are recorded in `config/model-architecture-decision.json` and `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`. The legacy APR-020 topology in that file is not canonical. This file is retained only as historical research context; any comparison experiment requires separate approval and must remain isolated from canonical model identities and releases.
+> **SUPERSEDED — NON-CANONICAL RESEARCH ONLY (owner decision APR-020, 2026-12-07).** Do not implement this as DreamCo's product/training architecture or count it toward the 120 independent 54,342,144-parameter models. The current user-specified canonical topology and unresolved 54,342,144-versus-54,342,144 parameter conflict are recorded in `config/model-architecture-decision.json` and `docs/architecture/CANONICAL_120_MODEL_FLEET_54342144.md`. The legacy APR-020 topology in that file is not canonical. This file is retained only as historical research context; any comparison experiment requires separate approval and must remain isolated from canonical model identities and releases.
 
-# Research-Only: Shared 45M Backbone + 65 Division Adapters
+# Research-Only: Shared 54M Backbone + 65 Division Adapters
 
-**Status:** research-only alternative; explicitly NOT accepted as satisfying DreamCo's 65 independent 45M full-weight model requirement. No training run is claimed.  
+**Status:** research-only alternative; explicitly NOT accepted as satisfying DreamCo's 65 independent 54M full-weight model requirement. No training run is claimed.  
 **Canonical identity source:** `config/masterbot-65-registry.json`  
 **Topic source:** `config/dreamco-100-topic-curriculum.json`  
 **Generated routing:** `config/generated/65-division-100-topic-matrix.json`
 
 ## Acceptance boundary
 
-This experiment is one shared trainable 45M backbone with 65 adapters. It is **not 65 independently trainable 45M models** and must never be counted toward the required 65-model deliverable. Each canonical division must instead have its own independently trainable full-weight 45M tensor set, unique checkpoint digest, training run, optimizer state or documented resume policy, dataset lineage, and independent evaluation. Shared orchestration, hardware, evaluation code, and storage remain permitted. Adapters may be supplemental experiments only.
+This experiment is one shared trainable 54M backbone with 65 adapters. It is **not 65 independently trainable 54M models** and must never be counted toward the required 65-model deliverable. Each canonical division must instead have its own independently trainable full-weight 54M tensor set, unique checkpoint digest, training run, optimizer state or documented resume policy, dataset lineage, and independent evaluation. Shared orchestration, hardware, evaluation code, and storage remain permitted. Adapters may be supplemental experiments only.
 
 ## Research experiment architecture
 
-The proposed cost-efficient experiment is one randomly initialized, shared 45,000,000-parameter text/code backbone followed by 65 independently versioned division adapters. It is a separate architecture option alongside the existing independent division-model lifecycle; it does not overwrite existing model identities, 45,038,208-parameter checkpoint contracts, commercial model SKUs, or per-division ownership and release requirements.
+The proposed cost-efficient experiment is one randomly initialized, shared 45,000,000-parameter text/code backbone followed by 65 independently versioned division adapters. It is a separate architecture option alongside the existing independent division-model lifecycle; it does not overwrite existing model identities, 54,342,144-parameter checkpoint contracts, commercial model SKUs, or per-division ownership and release requirements.
 
-A division specialist is the **shared backbone plus its active adapter and isolated retrieval/tool resources**. A 45M backbone plus a LoRA adapter is not exactly a 45M total-parameter model. Every run must report base parameter count, adapter parameter count, active parameter count, and total stored parameter count separately. Adapter size is measured from actual tensors, never assumed.
+A division specialist is the **shared backbone plus its active adapter and isolated retrieval/tool resources**. A 54M backbone plus a LoRA adapter is not exactly a 54M total-parameter model. Every run must report base parameter count, adapter parameter count, active parameter count, and total stored parameter count separately. Adapter size is measured from actual tensors, never assumed.
 
 ## Curriculum mapping
 
@@ -52,7 +52,7 @@ Reuse the existing `config/authorized-training-datasets/manifest.json`, Stage 01
 
 ## Training stages and evidence
 
-1. **Backbone preflight:** owner selects the tokenizer, architecture, exact target parameter count, data mix, seed, compute hardware, and budget. The 45M target remains unverified until instantiated tensor counts are measured.
+1. **Backbone preflight:** owner selects the tokenizer, architecture, exact target parameter count, data mix, seed, compute hardware, and budget. The 54M target remains unverified until instantiated tensor counts are measured.
 2. **Shared-core training:** train only on records explicitly approved for shared-core reuse. Preserve train/validation/private-holdout separation and exact dataset/split hashes. Checkpoint and resume safely.
 3. **Adapter preparation:** create 65 isolated adapter configurations and dataset scopes. Cross-division reuse of raw data requires destination-owner approval and a new rights-reviewed dataset version.
 4. **Adapter fine-tuning:** use SFT/LoRA or QLoRA only after hardware benchmarking and rights/compute approvals. Keep per-division optimizer/config/seed/checkpoint lineage separate.

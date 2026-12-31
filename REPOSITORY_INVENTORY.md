@@ -113,7 +113,7 @@ The tracked tree contains 20 files across `.jsonl`, `.csv`, and `.npz` dataset-o
 
 ## 120-target model registry snapshot
 
-The live registries contain 65 unique MasterBot IDs and 55 unique Domain Model IDs (120 total). Both registries specify a 45,038,208-parameter target and currently mark every row `SPECIFIED_NOT_TRAINED`.
+The live registries contain 65 unique MasterBot IDs and 55 unique Domain Model IDs (120 total). Both registries specify a 54,342,144-parameter target and currently mark every row `SPECIFIED_NOT_TRAINED`.
 
 The approved crosswalk records:
 - 45 primary domain mappings;

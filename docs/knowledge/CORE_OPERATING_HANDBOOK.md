@@ -240,7 +240,7 @@ Before any implementation or readiness claim, read `docs/PRODUCTION_READY_DEFINI
 
 - Treat the canonical registry and approved taxonomy crosswalk as the authority. The current 55-domain-route versus 65-MasterBot-lane distinction must be reconciled by its owner; do not silently relabel or fabricate 65 division records.
 - For the requested curriculum milestone, validate 65 approved division records, four canonical bot assignments per division, and goals/course Markdown for every division and bot (260 assignments total).
-- Follow APR-020: 120 independent full-weight models (65 MasterBots plus 55 domain-specialist models), exactly 45,038,208 measured trainable parameters each. Domain-to-MasterBot mappings never merge model identities, weights, tokenizers, datasets, optimizer state, checkpoints, run IDs, or evaluation lineage. Never substitute a shared backbone or adapter-only model; see `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`.
+- Follow APR-020: 120 independent full-weight models (65 MasterBots plus 55 domain-specialist models), exactly 54,342,144 measured trainable parameters each. Domain-to-MasterBot mappings never merge model identities, weights, tokenizers, datasets, optimizer state, checkpoints, run IDs, or evaluation lineage. Never substitute a shared backbone or adapter-only model; see `docs/architecture/CANONICAL_120_MODEL_FLEET_54342144.md`.
 - Map existing goals into G0–G6 without discarding domain outcomes: G0 orientation/prerequisites; G1 foundations; G2 guided practice; G3 independent execution; G4 integrated projects; G5 specialization/optimization; G6 mastery/teach-back/independent assessment.
 - Never describe docs, curriculum, generated catalogs, mocks, plans, or green static CI as proof of real datasets, trained weights, continuous training, model mastery, live integrations, or deployed services.
 - Use precise lifecycle labels: Planned, Documented, Implemented, Repository-tested, Sandbox-tested, Integration-tested, Live-verified, Production-ready. State the exact scope and evidence.
@@ -285,7 +285,7 @@ Keep external network access, paid services, real outreach, publishing, account 
 
 For CI/debugging tasks, use the repository custom agent `.github/agents/buddy-debugger.agent.md` when available. Preserve the failing command, root cause, focused fix, verification evidence, and residual risk in the task/PR summary.
 
-- Model-factory and Bootcamp changes must target 120 independently trained models: 65 MasterBots plus all 55 domain profiles, each with exactly 45,038,208 measured trainable parameters. Do not treat domain profiles as routing-only labels or merge same-name domain and MasterBot models. See `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`.
+- Model-factory and Bootcamp changes must target 120 independently trained models: 65 MasterBots plus all 55 domain profiles, each with exactly 54,342,144 measured trainable parameters. Do not treat domain profiles as routing-only labels or merge same-name domain and MasterBot models. See `docs/architecture/CANONICAL_120_MODEL_FLEET_54342144.md`.
 
 ---
 
@@ -355,7 +355,7 @@ For CI/debugging tasks, use the repository custom agent `.github/agents/buddy-de
 - Central repository: DreamCo-Technologies/Dreamcobots
 - Organization: DreamCo-Technologies
 - Canonical training population: 120 independent targets = 65 MasterBots + 55 separate domain models.
-- Per-model full-weight target: 45,038,208 parameters.
+- Per-model full-weight target: 54,342,144 parameters.
 - Daily Bootcamp output target: 120 packages, 10 new exercises per package, 1,200 exercises, G0–G6, 120 SVG learning maps.
 - Daily workflow: .github/workflows/buddy-trusted-daily-distillation.yml
 - [Daily run history and generated package/report artifacts](https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/buddy-trusted-daily-distillation.yml)
@@ -376,7 +376,7 @@ For CI/debugging tasks, use the repository custom agent `.github/agents/buddy-de
 | Signed event verifier and 120-target rollup | buddy/learning/daily_distillation_measurements.py |
 | Event inbox | buddy/learning/daily_distillation_events.json |
 | 65 + 55 model registries | config/model-fleet-120-registry.json, config/domain-55-training-registry.json |
-| Legacy 45M proposal (noncanonical fixture; training blocked) | docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md, config/model-architecture-decision.json |
+| Legacy 54M proposal (noncanonical fixture; training blocked) | docs/architecture/CANONICAL_120_MODEL_FLEET_54342144.md, config/model-architecture-decision.json |
 | Bootcamp task router | buddy/bootcamp/task_learning_router.py |
 | Canonical MasterBot missions | config/masterbot-65-mission-contracts.json |
 | Domain learning paths and crosswalk | config/buddy-division-masterbot-learning-paths.json, config/generated/masterbot-55-domain-crosswalk.json |
@@ -532,7 +532,7 @@ Read `AGENTS.md` and `docs/PRODUCTION_READY_DEFINITION_AND_CONTRIBUTOR_CONTRACT.
 - Do not call curriculum documentation readiness proof of real datasets, trained model weights, continuous training, model mastery, live integrations or deployment.
 - For curriculum work, preserve the canonical 55-domain-route/65-MasterBot-lane distinction until the registry owner approves a reconciled taxonomy; never invent or duplicate IDs.
 - Map existing goals to the shared G0–G6 ladder without losing division-specific learning outcomes.
-- Model-foundry changes must implement APR-020: 120 independent, fully trainable models (65 MasterBots plus 55 domain profiles), each with exactly 45,038,208 measured parameters. Shared infrastructure is allowed; shared trainable weights, optimizer state, checkpoints, or adapter-only substitutes are not. See `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`.
+- Model-foundry changes must implement APR-020: 120 independent, fully trainable models (65 MasterBots plus 55 domain profiles), each with exactly 54,342,144 measured parameters. Shared infrastructure is allowed; shared trainable weights, optimizer state, checkpoints, or adapter-only substitutes are not. See `docs/architecture/CANONICAL_120_MODEL_FLEET_54342144.md`.
 - Keep consequential external actions behind approval gates.
 - Prefer shared infrastructure improvements over copying the same fix into many bots.
 - Add regression coverage when fixing a real bug.
@@ -543,7 +543,7 @@ Read `AGENTS.md` and `docs/PRODUCTION_READY_DEFINITION_AND_CONTRIBUTOR_CONTRACT.
 
 Open the failed run, inspect its logs/artifacts, then use **Agents → Buddy Debugger**. Give it the run URL and ask it to fix the first root cause and rerun the affected suite.
 
-- Model-foundry changes must implement 120 independent, fully trainable models: 65 MasterBots plus 55 domain profiles, each with exactly 45,038,208 measured parameters. Shared training infrastructure is allowed; shared trainable weights and adapter-only substitutes are not.
+- Model-foundry changes must implement 120 independent, fully trainable models: 65 MasterBots plus 55 domain profiles, each with exactly 54,342,144 measured parameters. Shared training infrastructure is allowed; shared trainable weights and adapter-only substitutes are not.
 
 ---
 

@@ -71,7 +71,7 @@ Official references: [Ollama model import](https://ollama.readthedocs.io/en/impo
 
 ## 45-million-parameter division-model track
 
-The freeCodeCamp tutorial currently located for small-model construction is titled **Build and Train a 25M Parameter LLM From Scratch on Your CPU** (October 8, 2026), not 45M. Use its educational sequence as the baseline, then scale the configuration to a measured 45,038,208-parameter target. The tutorial describes a compact byte-level vocabulary, modern decoder architecture, pretraining, and a code-execution reward loop. A separate freeCodeCamp course on training an LLM covers data loading, BPE tokenization, transformer architecture, pretraining, supervised fine-tuning and LoRA.
+The freeCodeCamp tutorial currently located for small-model construction is titled **Build and Train a 25M Parameter LLM From Scratch on Your CPU** (October 8, 2026), not 54M. Use its educational sequence as the baseline, then scale the configuration to a measured 54,342,144-parameter target. The tutorial describes a compact byte-level vocabulary, modern decoder architecture, pretraining, and a code-execution reward loop. A separate freeCodeCamp course on training an LLM covers data loading, BPE tokenization, transformer architecture, pretraining, supervised fine-tuning and LoRA.
 
 Per division, the proposed research path is:
 
@@ -79,7 +79,7 @@ Per division, the proposed research path is:
 2. **Build the data inventory** — only authorized, high-quality and diverse corpora; remove duplicates and contamination; document provenance.
 3. **Train tokenizer** — compare byte-level and BPE approaches; freeze and hash tokenizer before training.
 4. **Specify model** — decoder-only transformer configuration with explicit context length, vocabulary, layers, attention heads, hidden width, normalization, positional encoding and tied/untied embeddings.
-5. **Count parameters** — calculate exact trainable parameter count from the instantiated model; tune architecture until the measured count is near 45M, and record the exact count rather than assuming a label.
+5. **Count parameters** — calculate exact trainable parameter count from the instantiated model; tune architecture until the measured count is near 54M, and record the exact count rather than assuming a label.
 6. **Pretrain** — causal next-token objective, AdamW or justified optimizer, learning-rate schedule, gradient clipping, checkpointing, train/validation loss and reproducible seeds.
 7. **Instruction tune** — use separately authorized instruction-response data; keep a clean evaluation holdout.
 8. **Preference/reward experiments** — begin with deterministic unit-test rewards for code and task completion; only add RL methods after stable supervised baselines and reward-hacking tests exist.
@@ -87,7 +87,7 @@ Per division, the proposed research path is:
 10. **Package for Ollama** — export supported weights/adapters, validate conversion, create a Modelfile, run smoke tests and preserve hashes.
 11. **Promote cautiously** — no division model becomes production default without holdout and regression passes, owner approval, model card and rollback checkpoint.
 
-A 45,038,208-parameter model is a useful compact research model, not a frontier GPT-5 system. Reaching similar behavior cannot be inferred from parameter count. It requires independent evidence across capability, reliability, safety and scale.
+A 54,342,144-parameter model is a useful compact research model, not a frontier GPT-5 system. Reaching similar behavior cannot be inferred from parameter count. It requires independent evidence across capability, reliability, safety and scale.
 
 ### One shared engine, 120 independent model targets
 
@@ -116,7 +116,7 @@ Never copy a full transcript or course lesson into a DreamCo course. Preserve at
 - Buddy transcript inference adapter: not yet registered.
 - Hugging Face: existing taxonomy/capability discovery map covers 65 MasterBots, but entries are discovery-only and training approval is false by default.
 - Ollama: this plan specifies local inference/import workflow; it does not claim Ollama is installed, connected or running on a user's machine.
-- Training: no 45M model weights have been trained by this change. Compute, dataset rights, training runtime and measured evaluation are still prerequisites.
+- Training: no 54M model weights have been trained by this change. Compute, dataset rights, training runtime and measured evaluation are still prerequisites.
 
 ## Source curriculum references
 
@@ -132,7 +132,7 @@ The technology radar now includes a Hugging Face Datasets API discovery source i
 
 The Ollama adapter is `buddy.learning.ollama_runtime.OllamaLocalRuntime`. It accepts only local loopback HTTP endpoints, lists models, inspects model metadata and runs non-streaming chat inference. It deliberately does not expose pull, create, delete or push operations. Its output records prompt/response hashes, latency and token counters without claiming training. Tests use a mocked local API; a green test is not proof that Ollama is installed or running on the user's device.
 
-### Reference 45M-class architecture blueprint
+### Reference 54M-class architecture blueprint
 
 The architecture generator `tools/build_division_45m_model_blueprints.py` builds one design-only configuration per canonical MasterBot. The reference configuration is:
 - 384 hidden width, 19 decoder blocks, 6 attention heads (64 dimensions/head)
@@ -144,7 +144,7 @@ For this explicit no-bias architecture, the count is:
 
 `vocab × hidden + layers × (4 × hidden² + 3 × hidden × intermediate + 2 × hidden) + hidden`
 
-The canonical native recipe is defined in `config/division-model-45m-offline-policy.json` and must instantiate exactly 45,038,208 trainable parameters per MasterBot. The MasterBot generator validates all 65 MasterBot IDs; `tools/generate_55_domain_model_recipes.py` generates a separate recipe for every one of the 55 domain profiles. Together they cover 120 independent model identities. This is an architecture calculation—not a trained model, not a 45M weight file, and not evidence of GPT-5-level capability. The output intentionally leaves tokenizer/weight hashes and authorized dataset manifests empty and sets training approval false.
+The canonical native recipe is defined in `config/division-model-45m-offline-policy.json` and must instantiate exactly 54,342,144 trainable parameters per MasterBot. The MasterBot generator validates all 65 MasterBot IDs; `tools/generate_55_domain_model_recipes.py` generates a separate recipe for every one of the 55 domain profiles. Together they cover 120 independent model identities. This is an architecture calculation—not a trained model, not a 54M weight file, and not evidence of GPT-5-level capability. The output intentionally leaves tokenizer/weight hashes and authorized dataset manifests empty and sets training approval false.
 
 The separate Ollama and blueprint workflows validate the adapter contract and exact parameter arithmetic. They do not incur GPU charges or start a training run.
 

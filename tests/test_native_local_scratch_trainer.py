@@ -33,28 +33,28 @@ def noncanonical_45m_test_fixture():
         "test_fixture_only": True,
         "canonical_masterbot": False,
         "production_eligible": False,
-        "run_name": "test-fixture/noncanonical-45m-vocab512-hidden384-layers19-ffn1536",
-        "model_id": "test-fixture/noncanonical-45m-vocab512-hidden384-layers19-ffn1536",
+        "run_name": "test-fixture/fixture-54m-vocab32000-hidden512-layers12-ffn1376",
+        "model_id": "test-fixture/fixture-54m-vocab32000-hidden512-layers12-ffn1376",
         "model_version": "test-fixture-only",
         "division_number": 0,
-        "division_name": "NONCANONICAL_45M_TEST_FIXTURE",
-        "division_id": "DIV-TEST-NONCANONICAL-45M",
+        "division_name": "NONCANONICAL_54M_TEST_FIXTURE",
+        "division_id": "DIV-TEST-NONCANONICAL-54M",
         "seed": 42001,
         "mode": "scratch",
-        "artifact_dir": "artifacts/test-fixtures/noncanonical-45m-vocab512-hidden384-layers19-ffn1536",
+        "artifact_dir": "artifacts/test-fixtures/fixture-54m-vocab32000-hidden512-layers12-ffn1376",
         "architecture": {
             "family": "decoder_only_transformer",
-            "parameters_target": 45038208,
+            "parameters_target": 54342144,
             "parameter_tolerance_fraction": 0.0,
-            "estimated_parameters": 45038208,
-            "formula_parameter_count": 45038208,
+            "estimated_parameters": 54342144,
+            "formula_parameter_count": 54342144,
             "parameter_count_method": "formula_plus_runtime_tensor_count",
             "parameter_count_formula": "vocab_size*hidden_size + layers*(4*hidden_size^2 + 3*hidden_size*intermediate_size + norms_per_layer*hidden_size) + (final_norm ? hidden_size : 0)",
-            "vocab_size": 512,
-            "hidden_size": 384,
-            "layers": 19,
+            "vocab_size": 32000,
+            "hidden_size": 512,
+            "layers": 12,
             "attention_heads": 8,
-            "intermediate_size": 1536,
+            "intermediate_size": 1376,
             "norms_per_layer": 2,
             "tie_word_embeddings": True,
             "attention_bias": False,
@@ -65,8 +65,8 @@ def noncanonical_45m_test_fixture():
         },
         "tokenizer": {
             "algorithm": "DreamCo native byte-level BPE tokenizer with full UTF-8 byte fallback",
-            "vocab_size": 512,
-            "learned_merges": 244,
+            "vocab_size": 32000,
+            "learned_merges": 31732,
             "requires_corpus_learned_tokenizer": True,
             "tokenizer_fit_method": "deterministic_byte_level_bpe_train_split_only",
             "division_owned": True,
@@ -87,7 +87,7 @@ def noncanonical_45m_test_fixture():
         "dpo": {"enabled": False},
         "dataset": {
             "manifest_path": "data/test_fixtures/noncanonical_45m/authorization_manifest.json",
-            "division_scope": "DIV-TEST-NONCANONICAL-45M",
+            "division_scope": "DIV-TEST-NONCANONICAL-54M",
             "required_splits": ["train", "validation", "holdout"],
             "holdout_used_for_training": False,
             "rights_review_required": True,
@@ -100,7 +100,7 @@ def noncanonical_45m_test_fixture():
             "training_status": "TEST_FIXTURE_ONLY_NOT_PRODUCTION",
         },
         "independent_model_contract": {
-            "full_parameter_target": 45038208,
+            "full_parameter_target": 54342144,
             "parameter_tolerance_fraction": 0.0,
             "independent_initialization": True,
             "independent_full_weights": True,
@@ -309,8 +309,8 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             path.write_text(json.dumps(recipe), encoding="utf-8")
             loaded = weights_module.load_recipe(path, allow_test_fixture=True)
             self.assertEqual(loaded["model_id"], loaded["run_name"])
-            self.assertEqual(loaded["architecture"]["parameters_target"], 45038208)
-            self.assertEqual(loaded["tokenizer"]["vocab_size"], 512)
+            self.assertEqual(loaded["architecture"]["parameters_target"], 54342144)
+            self.assertEqual(loaded["tokenizer"]["vocab_size"], 32000)
 
     def test_recipe_v2_rejects_legacy_268_token_vocabulary(self):
         recipe = noncanonical_45m_test_fixture()
@@ -319,7 +319,7 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "wrong-vocab.json"
             path.write_text(json.dumps(recipe), encoding="utf-8")
-            with self.assertRaisesRegex(PermissionError, "vocabulary size 512"):
+            with self.assertRaisesRegex(PermissionError, "vocabulary size 32000"):
                 weights_module.load_recipe(path, allow_test_fixture=True)
 
     def test_native_loader_accepts_only_explicit_noncanonical_test_fixture(self):
@@ -390,7 +390,7 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             for parameter in model.parameters()
             if parameter.requires_grad
         )
-        self.assertEqual(measured, 45038208)
+        self.assertEqual(measured, 54342144)
         self.assertEqual(trainable, measured)
 
     def test_forward_logits_and_causal_loss(self):
@@ -734,9 +734,9 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             loaded = weights_module.load_recipe(path, allow_test_fixture=True)
         self.assertEqual(
             loaded["model_id"],
-            "test-fixture/noncanonical-45m-vocab512-hidden384-layers19-ffn1536",
+            "test-fixture/fixture-54m-vocab32000-hidden512-layers12-ffn1376",
         )
-        self.assertEqual(loaded["division_id"], "DIV-TEST-NONCANONICAL-45M")
+        self.assertEqual(loaded["division_id"], "DIV-TEST-NONCANONICAL-54M")
         self.assertFalse(loaded["production_eligible"])
 
     def test_holdout_evaluator_has_native_backend_path(self):

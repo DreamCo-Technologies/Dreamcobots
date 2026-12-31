@@ -62,11 +62,16 @@ def inspect_decision(path: Path = DEFAULT_DECISION) -> dict[str, Any]:
 def require_resolved_architecture(path: Path = DEFAULT_DECISION) -> dict[str, Any]:
     report = inspect_decision(path)
     decision = report["decision"]
-    if decision.get("status") != "RESOLVED" or decision.get("training_execution_allowed") is not True:
+    if decision.get("status") != "RESOLVED":
         counts = ", ".join(f"{x['id']}={x['derived_parameter_count']:,}" for x in report["evaluated_alternatives"])
         raise PermissionError(
             "model architecture decision is unresolved; optimizer execution is blocked. "
             f"Conflicting formula counts: {counts}. Owner resolution is required."
+        )
+    if decision.get("training_execution_allowed") is not True:
+        raise PermissionError(
+            "the architecture is decided, but the owner has not turned training on; optimizer execution is blocked. "
+            + str(decision.get("training_execution_blocked_because", ""))
         )
     resolution = decision.get("resolution") or {}
     architecture = resolution.get("architecture") or {}

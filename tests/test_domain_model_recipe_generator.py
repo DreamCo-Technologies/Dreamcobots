@@ -6,14 +6,14 @@ from tools.generate_55_domain_model_recipes import build, DOMAIN_REGISTRY, FLEET
 
 
 class DomainModelRecipeGeneratorTests(unittest.TestCase):
-    def test_builds_55_independent_45038208_domain_recipes(self):
+    def test_builds_55_independent_54342144_domain_recipes(self):
         domains = json.loads(DOMAIN_REGISTRY.read_text(encoding="utf-8"))
         fleet = json.loads(FLEET_REGISTRY.read_text(encoding="utf-8"))
         catalog = build(domains, fleet)
         self.assertEqual(catalog["domain_model_count"], 55)
         self.assertEqual(len(catalog["recipes"]), 55)
         self.assertEqual(len({row["model_id"] for row in catalog["recipes"]}), 55)
-        self.assertTrue(all(row["parameter_count_target"] == 45_038_208 for row in catalog["recipes"]))
+        self.assertTrue(all(row["parameter_count_target"] == 54_342_144 for row in catalog["recipes"]))
         self.assertTrue(all(row["training"]["training_status"] == "NOT_STARTED" for row in catalog["recipes"]))
 
     def test_generated_catalog_matches_generator(self):

@@ -150,9 +150,9 @@ def load_targets(path):
             mid = row.get("model_id")
             if not isinstance(name, str) or not isinstance(mid, str):
                 raise ValueError("invalid target identity")  # noqa: TRY004
-            if row.get("parameter_count_target") != 45038208:
+            if row.get("parameter_count_target") != 54342144:
                 raise ValueError(
-                    f"{mid}: target parameter count must be exactly 45,038,208"
+                    f"{mid}: target parameter count must be exactly 54,342,144"
                 )
             if (
                 row.get("shared_trainable_weights") is not False
@@ -421,7 +421,7 @@ def build(
                 prompt += f" Guided practice: {stage['practice']}."
             source_refs = [
                 f"https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/{target['source_registry']}",
-                "https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md",
+                "https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/architecture/CANONICAL_120_MODEL_FLEET_54342144.md",
             ] + [
                 f"https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/{path}"
                 for path in target.get("mission_source_refs", [])

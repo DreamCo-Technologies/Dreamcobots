@@ -205,7 +205,7 @@ class RecoveryCheckStateTests(unittest.TestCase):
                 "domains": [
                     {
                         "model_status": "SPECIFIED_NOT_TRAINED",
-                        "parameter_count_target": 45038208,
+                        "parameter_count_target": 54342144,
                         "artifacts": {
                             "status": "PLANNED_PATHS_NOT_CREATED",
                             "training_receipt": "training/training_receipt.json",
@@ -237,7 +237,7 @@ class RecoveryCheckStateTests(unittest.TestCase):
         self.assertEqual(summary["total_independent_targets"], 2)
         self.assertEqual(summary["specified_not_trained"], 2)
         self.assertEqual(summary["masterbot_parameter_targets"], {"54342144": 1})
-        self.assertEqual(summary["domain_parameter_targets"], {"45038208": 1})
+        self.assertEqual(summary["domain_parameter_targets"], {"54342144": 1})
         self.assertEqual(summary["planned_artifact_roots_not_created"], 2)
         self.assertEqual(summary["trained_weight_artifacts"], 0)
         self.assertFalse(summary["training_execution_allowed"])
@@ -271,36 +271,45 @@ class RecoveryCheckStateTests(unittest.TestCase):
         self.assertEqual(summary["verified_live_resource_hosts"], 0)
         self.assertIsNone(summary["event_runtime_evidence_records"])
 
-    def test_owner_approved_architecture_mismatch_is_visible(self):
-        summary = summarize_model_evidence(
+    def _summary_for_registered_target(self, registered_target):
+        return summarize_model_evidence(
             {
                 "masterbot_models": [
                     {
                         "model_status": "SPECIFIED_NOT_TRAINED",
-                        "parameter_count_target": 45038208,
+                        "parameter_count_target": registered_target,
                         "artifacts": {"status": "PLANNED_PATHS_NOT_CREATED"},
                     }
                 ]
             },
             {"domains": []},
             {
-                "status": "OWNER_DECISION_REQUIRED",
-                "parameter_count_target_currently_registered": 45038208,
+                "status": "RESOLVED",
+                "parameter_count_target": 54342144,
                 "training_execution_allowed": False,
             },
             {"summary": {}, "global_gates": []},
             {"evidence": []},
             {
-                "pr_number": 20057,
-                "pr_state": "open",
+                "pr_number": None,
+                "pr_state": "recorded_on_main",
+                "decision_id": "APR-022",
                 "resolution_status": "OWNER_APPROVED",
                 "approved_parameter_target": 54342144,
                 "training_authorized": False,
             },
         )
+
+    def test_owner_approved_architecture_mismatch_is_visible(self):
+        summary = self._summary_for_registered_target(45038208)
         self.assertTrue(summary["architecture_registry_conflict"])
         self.assertEqual(summary["owner_approved_masterbot_parameter_target"], 54342144)
         self.assertFalse(summary["architecture_approval_training_authorized"])
+
+    def test_registry_matching_apr022_reports_no_conflict(self):
+        summary = self._summary_for_registered_target(54342144)
+        self.assertFalse(summary["architecture_registry_conflict"])
+        self.assertEqual(summary["architecture_approval_pr_state"], "recorded_on_main")
 
     def test_success_still_requires_review(self):
         state, _ = check_state(

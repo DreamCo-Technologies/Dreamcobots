@@ -136,7 +136,7 @@ def build_cycle(portfolio: dict[str, Any], catalog: dict[str, Any], *,
                     "full_weight_training_runtime_verified",
                 ]
                 item["required_receipts"].extend([
-                    "exact_trainable_parameter_count_45038208",
+                    "exact_trainable_parameter_count_54342144",
                     "optimizer_steps_greater_than_zero",
                     "measured_weight_tensor_delta",
                     "checkpoint_sha256_and_reload",
