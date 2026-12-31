@@ -108,3 +108,32 @@ test('unavailable generated data retains usable fallback capability buttons', as
   card.handlers.click();
   assert.match(nodes.get('cc-task').value, /understand Research/);
 });
+
+test('Gmail panel uses the existing owner routes and is truthful about the permission', async () => {
+  assert.match(html, /id="gmail-connect-form"[^>]+method="post"[^>]+action="\/api\/gmail\/connect\/start"/);
+  assert.match(html, /id="gmail-content-consent"[^>]+required/);
+  assert.match(html, /gmail\.modify/);
+  assert.match(html, /lets an app read, label, draft and send mail/);
+
+  const calls = [];
+  const { nodes } = commandCenterDom(async (url, options = {}) => {
+    calls.push([options.method || 'GET', url]);
+    if (url === '/api/gmail/connection') {
+      return { ok: true, status: 200, json: async () => ({ connected: true, connectedAt: null, sendEnabled: false }) };
+    }
+    return { ok: false, status: 503, json: async () => ({}) };
+  });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.ok(calls.some(([method, url]) => method === 'GET' && url === '/api/gmail/connection'));
+  assert.match(nodes.get('gmail-connection-status').textContent, /Gmail is connected\. Sending is off\./);
+  assert.equal(nodes.get('gmail-connect').disabled, false);
+  assert.equal(nodes.get('gmail-disconnect').disabled, false);
+});
+
+test('Gmail panel stays disabled when the visitor is signed out', async () => {
+  const { nodes } = commandCenterDom(async () => ({ ok: false, status: 401, json: async () => ({}) }));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.match(nodes.get('gmail-connection-status').textContent, /Sign in to Buddy/);
+  assert.equal(nodes.get('gmail-connect').disabled, true);
+  assert.equal(nodes.get('gmail-disconnect').disabled, true);
+});

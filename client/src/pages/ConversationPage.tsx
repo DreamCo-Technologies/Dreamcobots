@@ -446,6 +446,7 @@ export default function ConversationPage() {
 
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const pendingTurnRef = useRef<{ content: string; scope: string; key: string } | null>(null);
 
   const title = convo.data?.conversation?.title ?? `Conversation #${id}`;
 
@@ -458,7 +459,25 @@ export default function ConversationPage() {
   }
 
   useEffect(() => {
+    // A reply still streaming for the previous conversation must not touch this one.
+    abortRef.current = null;
+    setStreaming(false);
+    setStreamError(null);
     setLocalMessages(null);
+    setComposer("");
+    pendingTurnRef.current = null;
+    try {
+      const saved = sessionStorage.getItem("buddy.pendingTurn:" + id);
+      if (saved) {
+        const parsed = JSON.parse(saved) as { content?: string; scope?: string; key?: string };
+        if (parsed.content && parsed.scope && parsed.key) {
+          pendingTurnRef.current = { content: parsed.content, scope: parsed.scope, key: parsed.key };
+          setComposer(parsed.content);
+        }
+      }
+    } catch {
+      // The pending message remains recoverable from the conversation history.
+    }
   }, [id]);
 
   useEffect(() => {
@@ -486,10 +505,17 @@ export default function ConversationPage() {
 
     setStreamError(null);
     setStreaming(true);
+    const pending = pendingTurnRef.current;
+    // Reuse the key only for the same message, bot and mode. The server rejects a reused key otherwise.
+    const scope = `${effectiveBotSlug ?? ""}|${mode === "vibe" ? "build" : mode}`;
+    const idempotencyKey = pending?.content === content && pending.scope === scope ? pending.key : crypto.randomUUID();
+    pendingTurnRef.current = { content, scope, key: idempotencyKey };
+    try { sessionStorage.setItem("buddy.pendingTurn:" + id, JSON.stringify(pendingTurnRef.current)); } catch {}
 
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
+    const isCurrent = () => abortRef.current === controller;
 
     const base = convo.data?.messages ?? [];
     const now = new Date().toISOString();
@@ -525,8 +551,10 @@ export default function ConversationPage() {
       await streamAssistantReply({
         conversationId: id,
         input,
+        idempotencyKey,
         signal: controller.signal,
         onEvent: (evt) => {
+          if (!isCurrent()) return;
           if (evt.type === "delta") {
             const delta = evt.content ?? "";
             setLocalMessages((prev) => {
@@ -545,9 +573,19 @@ export default function ConversationPage() {
         },
       });
 
+      try { sessionStorage.removeItem("buddy.pendingTurn:" + id); } catch {}
+      if (!isCurrent()) return;
       await convo.refetch();
+      if (!isCurrent()) return;
       setLocalMessages(null);
+      pendingTurnRef.current = null;
     } catch (e: any) {
+      // The saved pending turn restores this text when its conversation is reopened.
+      if (!isCurrent()) return;
+      setComposer(content);
+      await convo.refetch().catch(() => undefined);
+      if (!isCurrent()) return;
+      setLocalMessages(null);
       if (e?.name === "AbortError") return;
       setStreamError(e?.message ?? "Failed to stream response");
       toast({
@@ -556,7 +594,7 @@ export default function ConversationPage() {
         variant: "destructive",
       });
     } finally {
-      setStreaming(false);
+      if (isCurrent()) setStreaming(false);
     }
   }
 

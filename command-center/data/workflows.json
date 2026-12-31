@@ -1570,6 +1570,18 @@
     },
     {
       "evidence_refs": [
+        ".github/workflows/cap11-daily-gate.yml"
+      ],
+      "execution_status": "not_checked_by_offline_generator",
+      "id": "cap11-daily-gate",
+      "name": "CAP-11 Media Studio Daily Verification Gate",
+      "source_refs": [
+        ".github/workflows/cap11-daily-gate.yml"
+      ],
+      "status": "implemented"
+    },
+    {
+      "evidence_refs": [
         ".github/workflows/cap11-media-studio-phase1.yml"
       ],
       "execution_status": "not_checked_by_offline_generator",
@@ -3214,6 +3226,18 @@
     },
     {
       "evidence_refs": [
+        ".github/workflows/merchant-value-check.yml"
+      ],
+      "execution_status": "not_checked_by_offline_generator",
+      "id": "merchant-value-check",
+      "name": "Merchant Value Engine Check",
+      "source_refs": [
+        ".github/workflows/merchant-value-check.yml"
+      ],
+      "status": "implemented"
+    },
+    {
+      "evidence_refs": [
         ".github/workflows/model-forge-pipeline-configs.yml"
       ],
       "execution_status": "not_checked_by_offline_generator",
@@ -4030,9 +4054,9 @@
     }
   ],
   "schema": "dreamco.command_center.workflows.v1",
-  "source_sha256": "63b383e3d2cf37b0ca0d8088202059300c0fcea76dae33d7d9223e6edb6d9971",
+  "source_sha256": "e77ad516b926fc2dcbd772a3ac6e8965f2ea0a22efcbfc928e4d6d98d61de919",
   "summary": {
     "live_runs_checked": 0,
-    "workflow_definitions": 335
+    "workflow_definitions": 337
   }
 }

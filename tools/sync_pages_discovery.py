@@ -8,15 +8,11 @@ those pages live under ``/website/``. This generator writes the root
 redirect stubs, root sitemap/robots copies, and a library fallback so the
 canonical URLs resolve on the live layout without changing the deploy
 artifact contract.
-
-PR #21168 owns a small set of nav/sitemap entries. Those pages still get
-root stubs here so their short paths work, but they are not added to the
-sitemap by this generator.
 """
+
 from __future__ import annotations
 
 import argparse
-import re
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -93,7 +89,11 @@ def current_sitemap_urls() -> list[str]:
     if not SITEMAP.is_file():
         return []
     root = ET.parse(SITEMAP).getroot()
-    return [node.text.strip() for node in root.findall(f"{{{NS}}}url/{{{NS}}}loc") if node.text]
+    return [
+        node.text.strip()
+        for node in root.findall(f"{{{NS}}}url/{{{NS}}}loc")
+        if node.text
+    ]
 
 
 def planned_files() -> dict[Path, str]:
@@ -108,12 +108,17 @@ def planned_files() -> dict[Path, str]:
         if name == "index.html":
             continue
         stub = ROOT / name
-        if stub.exists() and stub.read_text(encoding="utf-8", errors="replace").find(f"website/{name}") == -1:
+        if (
+            stub.exists()
+            and stub.read_text(encoding="utf-8", errors="replace").find(
+                f"website/{name}"
+            )
+            == -1
+        ):
             # Keep richer existing stubs (models.html and similar).
             continue
-        if not stub.exists() or "http-equiv=\"refresh\"" in stub.read_text(encoding="utf-8", errors="replace"):
-            if not stub.exists():
-                files[stub] = STUB.format(name=name)
+        if not stub.exists():
+            files[stub] = STUB.format(name=name)
     return files
 
 
@@ -146,7 +151,10 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     robots = ROBOTS.read_text(encoding="utf-8")
     if f"Sitemap: {BASE}/sitemap.xml" not in robots:
-        print("website/robots.txt must keep the deploy-layout sitemap URL", file=sys.stderr)
+        print(
+            "website/robots.txt must keep the deploy-layout sitemap URL",
+            file=sys.stderr,
+        )
         return 1
     return write_all(check=args.check)
 

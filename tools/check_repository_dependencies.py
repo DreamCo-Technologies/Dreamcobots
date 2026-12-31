@@ -43,6 +43,7 @@ IMPORT_ALIASES = {
     "chatterbox_tts": {"chatterbox"},
     "pyyaml": {"yaml"},
     "markdown_it_py": {"markdown_it"},
+    "pyjwt": {"jwt"},
 }
 
 

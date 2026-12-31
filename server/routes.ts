@@ -1,4 +1,4 @@
-import express, { type Express, type Request, type Response } from "express";
+import express, { type Express, type NextFunction, type Request, type Response } from "express";
 import type { Server } from "http";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -21,6 +21,7 @@ import { FORMULA_LIBRARY } from "@shared/formula-library";
 import { buildEnhancedSystemPrompt } from "@shared/tool-belt";
 import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
 import { billingOwnerAuthorized } from "./billing-auth";
+import { isOwnerEmail, ownerActionAuthorized } from "./owner-action-auth";
 import {
   createSalesActionPacket,
   assertSalesPacketApproval,
@@ -356,6 +357,45 @@ function zodValidationError(err: z.ZodError) {
   };
 }
 
+const idempotencyKeySchema = z.string().min(16).max(128).regex(/^[A-Za-z0-9._:-]+$/);
+
+function getIdempotencyKey(req: Request): string | null {
+  const parsed = idempotencyKeySchema.safeParse(req.get("Idempotency-Key"));
+  return parsed.success ? parsed.data : null;
+}
+
+function hashConversationRequest(input: { content: string; botSlug?: string; mode?: string }): string {
+  return createHash("sha256").update(JSON.stringify({
+    content: input.content,
+    botSlug: input.botSlug ?? null,
+    mode: input.mode ?? "build",
+  })).digest("hex");
+}
+
+function publicConversationTurn(turn: {
+  id: number;
+  conversationId: number;
+  status: string;
+  attemptCount: number;
+  errorCode: string | null;
+  leaseExpiresAt: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+  completedAt: Date | null;
+}) {
+  return {
+    id: turn.id,
+    conversationId: turn.conversationId,
+    status: turn.status,
+    attemptCount: turn.attemptCount,
+    errorCode: turn.errorCode,
+    leaseExpiresAt: turn.leaseExpiresAt,
+    createdAt: turn.createdAt,
+    updatedAt: turn.updatedAt,
+    completedAt: turn.completedAt,
+  };
+}
+
 function loadRepositoryTestRegistry(): RepositoryTestRegistry {
   const path = resolve(process.cwd(), "config", "generated", "repository_test_registry.json");
   return JSON.parse(readFileSync(path, "utf8")) as RepositoryTestRegistry;
@@ -505,6 +545,69 @@ export async function registerRoutes(
   httpServer: Server,
   app: Express,
 ): Promise<Server> {
+  const ownerActionRateLimit = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+  });
+  const ownerReadRateLimit = rateLimit({
+    windowMs: 60 * 1000,
+    limit: 120,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+  });
+  const ownerMutationRateLimit = rateLimit({
+    windowMs: 60 * 1000,
+    limit: 30,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+  });
+  const publicReadRateLimit = rateLimit({
+    windowMs: 60 * 1000,
+    limit: 120,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+  });
+  const publicTelemetryRateLimit = rateLimit({
+    windowMs: 60 * 1000,
+    limit: 60,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+  });
+  const publicSignupRateLimit = rateLimit({
+    windowMs: 60 * 60 * 1000,
+    limit: 5,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+  });
+  const ownerCredentialAuthorized = (req: Request): boolean => {
+    const identity = getAuthenticatedOAuthIdentity(req);
+    return isOwnerEmail(identity?.email, process.env.OWNER_EMAIL) || ownerActionAuthorized(req) || billingOwnerAuthorized(req);
+  };
+  const requireOwnerRead = (req: Request, res: Response): boolean => {
+    if (!ownerCredentialAuthorized(req)) {
+      res.status(401).json({ error: "Configured owner sign-in or owner action token required." });
+      return false;
+    }
+    return true;
+  };
+  const requireOwnerAction = (req: Request, res: Response): boolean => {
+    if (!requireOwnerRead(req, res)) return false;
+    const origin = req.get("origin");
+    const serviceTokenAuthorized = ownerActionAuthorized(req) || billingOwnerAuthorized(req);
+    if (origin ? !isSameOriginRequest(req) : !serviceTokenAuthorized) {
+      res.status(403).json({ error: "Same-origin owner session or owner service token required." });
+      return false;
+    }
+    return true;
+  };
+  const ownerReadMiddleware = (req: Request, res: Response, next: NextFunction) => {
+    if (requireOwnerRead(req, res)) next();
+  };
+  const ownerActionMiddleware = (req: Request, res: Response, next: NextFunction) => {
+    if (requireOwnerAction(req, res)) next();
+  };
   const commandCenterRecordSchema = z.object({
     recordType: z.string().min(1).max(80).regex(/^[a-z0-9][a-z0-9._-]*$/),
     recordKey: z.string().min(1).max(180),
@@ -979,7 +1082,8 @@ export async function registerRoutes(
       });
     });
 
-    app.get("/api/stripe/subscription-status", (_req, res) => {
+    // The same test entitlement is already public at /api/local-test/status, and production never enables it.
+    app.get("/api/stripe/subscription-status", publicReadRateLimit, (_req, res) => {
       res.json(localTestEntitlement);
     });
   }
@@ -993,7 +1097,8 @@ export async function registerRoutes(
   }
 
   // ===== LOCAL-FIRST VOICE AND LIKENESS =====
-  app.post("/api/voice/clone", async (req, res) => {
+  app.post("/api/voice/clone", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     try {
       const request = mediaRenderPlanRequestSchema.parse(req.body);
       if (request.mediaType !== "voice_replication") {
@@ -1186,7 +1291,8 @@ export async function registerRoutes(
   });
 
   // ===== WEB SEARCH =====
-  app.post("/api/search/web", async (req, res) => {
+  app.post("/api/search/web", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     try {
       const { query, numResults = 5 } = req.body ?? {};
       if (!query || !String(query).trim()) return res.status(400).json({ error: "Query is required" });
@@ -1269,7 +1375,8 @@ export async function registerRoutes(
   });
 
   // Search GitHub for specific tools/code patterns
-  app.post("/api/github-intel/search", async (req, res) => {
+  app.post("/api/github-intel/search", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     try {
       const { query, type = "repositories" } = req.body ?? {};
       if (!query) return res.status(400).json({ error: "Query required" });
@@ -1300,7 +1407,8 @@ export async function registerRoutes(
     });
   });
 
-  app.post("/api/approval-notifications/plan", (req, res) => {
+  app.post("/api/approval-notifications/plan", ownerMutationRateLimit, (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     try {
       const request = approvalNotificationRequestSchema.parse(req.body?.request);
       const preferences = notificationPreferencesSchema.parse(req.body?.preferences);
@@ -1335,9 +1443,10 @@ export async function registerRoutes(
     res.json(runtime.health());
   });
 
-  app.post("/api/fleet/runtime/:slug/execute", (req, res) => {
+  app.post("/api/fleet/runtime/:slug/execute", ownerMutationRateLimit, (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     try {
-      const runtime = getFleetRuntimeRegistry().get(req.params.slug);
+      const runtime = getFleetRuntimeRegistry().get(req.params.slug as string);
       if (!runtime) return res.status(404).json({ message: "Bot runtime not found" });
       const request = fleetExecutionRequestSchema.parse(req.body);
       const result = runtime.execute(request);
@@ -1348,9 +1457,10 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/fleet/runtime/:slug/test-capability", (req, res) => {
+  app.post("/api/fleet/runtime/:slug/test-capability", ownerMutationRateLimit, (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     try {
-      const runtime = getFleetRuntimeRegistry().get(req.params.slug);
+      const runtime = getFleetRuntimeRegistry().get(req.params.slug as string);
       if (!runtime) return res.status(404).json({ message: "Bot runtime not found" });
       const request = capabilityTestRequestSchema.parse(req.body);
       const result = runtime.testCapability(request.capability);
@@ -1374,11 +1484,13 @@ export async function registerRoutes(
     { id: "c3", botSlug: "security-compliance-bot", division: "DreamCyber", type: "security", title: "Rotate all API keys every 90 days", description: "Implement automatic key rotation scheduler for all registered platform connections.", priority: "critical", status: "pending", submittedAt: new Date().toISOString() },
   ];
 
-  app.get("/api/council/proposals", async (_req, res) => {
+  app.get("/api/council/proposals", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     res.json({ proposals: councilProposals, total: councilProposals.length });
   });
 
-  app.post("/api/council/report", async (req, res) => {
+  app.post("/api/council/report", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     try {
       const { botSlug, division, type, title, description, priority = "medium" } = req.body ?? {};
       if (!botSlug || !title || !description) return res.status(400).json({ error: "botSlug, title, description required" });
@@ -1396,7 +1508,8 @@ export async function registerRoutes(
     }
   });
 
-  app.patch("/api/council/proposals/:id", async (req, res) => {
+  app.patch("/api/council/proposals/:id", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     const { id } = req.params;
     const { status } = req.body ?? {};
     const idx = councilProposals.findIndex(p => p.id === id);
@@ -1422,7 +1535,17 @@ export async function registerRoutes(
         ],
         max_tokens: 1500,
       });
-      res.json({ topic, difficulty, format, content: result.choices[0]?.message?.content ?? "", generatedAt: new Date().toISOString() });
+      res.json({
+        topic,
+        difficulty,
+        format,
+        content: result.choices[0]?.message?.content ?? "",
+        training_state: "curriculum_draft",
+        weights_updated: false,
+        checkpoint_created: false,
+        evaluation_run: false,
+        generatedAt: new Date().toISOString(),
+      });
     } catch (e: any) {
       res.status(500).json({ error: e.message || "Training generation failed" });
     }
@@ -1520,7 +1643,8 @@ export async function registerRoutes(
   });
 
   // ===== COMPETITIVE INTELLIGENCE =====
-  app.post("/api/intel/competitive", async (req, res) => {
+  app.post("/api/intel/competitive", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     try {
       const { competitor, category = "ai-tools" } = req.body ?? {};
       if (!competitor) return res.status(400).json({ error: "Competitor name required" });
@@ -1583,11 +1707,13 @@ export async function registerRoutes(
     createdAt: string;
   }> = [];
 
-  app.get("/api/harness/suites", (_req, res) => {
+  app.get("/api/harness/suites", ownerReadRateLimit, (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     res.json({ suites: harnessSuites });
   });
 
-  app.post("/api/harness/suites", (req, res) => {
+  app.post("/api/harness/suites", ownerMutationRateLimit, (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     const { name, botSlug, cases } = req.body ?? {};
     if (!name || !botSlug || !Array.isArray(cases) || cases.length === 0)
       return res.status(400).json({ error: "name, botSlug, and at least one case required" });
@@ -1596,14 +1722,16 @@ export async function registerRoutes(
     res.json({ success: true, suite });
   });
 
-  app.delete("/api/harness/suites/:id", (req, res) => {
+  app.delete("/api/harness/suites/:id", ownerMutationRateLimit, (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     const idx = harnessSuites.findIndex(s => s.id === req.params.id);
     if (idx === -1) return res.status(404).json({ error: "Suite not found" });
     harnessSuites.splice(idx, 1);
     res.json({ success: true });
   });
 
-  app.post("/api/harness/run-suite", async (req, res) => {
+  app.post("/api/harness/run-suite", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     const { suiteId } = req.body ?? {};
     const suite = harnessSuites.find(s => s.id === suiteId);
     if (!suite) return res.status(404).json({ error: "Suite not found" });
@@ -1683,11 +1811,13 @@ export async function registerRoutes(
     { id: "gr3", name: "Autonomous Action Throttle", description: "Rate limit bots in full autonomy mode", trigger: "Bot initiates external API call", condition: "More than 100 external calls in 60 minutes from one bot", action: "Pause bot, submit council proposal for review, notify admin", severity: "warning", scope: "all-bots", scopeTarget: "", enabled: true, createdAt: new Date().toISOString() },
   ];
 
-  app.get("/api/governance/rules", (_req, res) => {
+  app.get("/api/governance/rules", ownerReadRateLimit, (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     res.json({ rules: governanceRules });
   });
 
-  app.post("/api/governance/rules", (req, res) => {
+  app.post("/api/governance/rules", ownerMutationRateLimit, (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     const { name, description, trigger, condition, action, severity = "warning", scope = "all-bots", scopeTarget = "" } = req.body ?? {};
     if (!name || !trigger || !condition || !action)
       return res.status(400).json({ error: "name, trigger, condition, and action are required" });
@@ -1702,7 +1832,8 @@ export async function registerRoutes(
     res.json({ success: true, rule });
   });
 
-  app.patch("/api/governance/rules/:id", (req, res) => {
+  app.patch("/api/governance/rules/:id", ownerMutationRateLimit, (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     const idx = governanceRules.findIndex(r => r.id === req.params.id);
     if (idx === -1) return res.status(404).json({ error: "Rule not found" });
     const { enabled } = req.body ?? {};
@@ -1710,14 +1841,16 @@ export async function registerRoutes(
     res.json({ success: true, rule: governanceRules[idx] });
   });
 
-  app.delete("/api/governance/rules/:id", (req, res) => {
+  app.delete("/api/governance/rules/:id", ownerMutationRateLimit, (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     const idx = governanceRules.findIndex(r => r.id === req.params.id);
     if (idx === -1) return res.status(404).json({ error: "Rule not found" });
     governanceRules.splice(idx, 1);
     res.json({ success: true });
   });
 
-  app.post("/api/governance/test", async (req, res) => {
+  app.post("/api/governance/test", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     try {
       const { scenario, ruleId } = req.body ?? {};
       if (!scenario) return res.status(400).json({ error: "scenario required" });
@@ -1754,7 +1887,14 @@ export async function registerRoutes(
   });
 
   // ===== REVOLUTIONARY: CODE EXECUTION ENGINE =====
-  app.post("/api/buddy/execute-code", async (req, res) => {
+  app.post("/api/buddy/execute-code", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
+    if (process.env.NODE_ENV === "production") {
+      return res.status(503).json({
+        error: "In-process VM execution is disabled in production. Configure a governed external sandbox executor before enabling code execution.",
+        code: "sandbox_runtime_not_configured",
+      });
+    }
     const { code, language = "javascript" } = req.body ?? {};
     if (!code) return res.status(400).json({ error: "code required" });
     const start = Date.now();
@@ -1881,25 +2021,25 @@ export async function registerRoutes(
         const stepRes = await openai.chat.completions.create({
           model: "gpt-4o-mini",
           messages: [
-            { role: "system", content: "You are Buddy Bot executing one step of an autonomous plan. Execute completely. Show all code, calculations, or content needed. Be thorough and production-ready." },
+            { role: "system", content: "You are Buddy Bot drafting the proposed result for one plan step. Do not claim to execute tools, change files, or cause side effects. Return a reviewable draft and clearly state any assumptions." },
             { role: "user", content: `Goal: ${goal}\nStep ${step.id}: ${step.title}\n${step.description}\nExpected: ${step.expectedOutput}` },
           ],
           max_tokens: 1500,
         });
-        executedSteps.push({ id: step.id, title: step.title, result: stepRes.choices[0]?.message?.content ?? "", status: "completed" });
+        executedSteps.push({ id: step.id, title: step.title, result: stepRes.choices[0]?.message?.content ?? "", status: "drafted" });
       }
 
       // Phase 3: Synthesize final deliverable
       const synthRes = await openai.chat.completions.create({
         model: "gpt-4o-mini",
         messages: [
-          { role: "system", content: "You are Buddy Bot delivering the final result of an autonomous multi-step execution. Synthesize all steps into one complete, polished deliverable. Include all code, skip nothing. End with a SKILL CREATED entry." },
+          { role: "system", content: "You are Buddy Bot synthesizing a reviewable multi-step draft. Do not claim execution or side effects. State that the output is a proposal until an authorized executor verifies it." },
           { role: "user", content: `Goal: ${goal}\n\nCompleted steps:\n${executedSteps.map(s => `## Step ${s.id}: ${s.title}\n${s.result}`).join("\n\n")}` },
         ],
         max_tokens: 3000,
       });
 
-      res.json({ goal, plan: planData.plan, steps: executedSteps, finalDeliverable: synthRes.choices[0]?.message?.content ?? "", completedAt: new Date().toISOString() });
+      res.json({ goal, plan: planData.plan, steps: executedSteps, finalDeliverable: synthRes.choices[0]?.message?.content ?? "", executionMode: "model_simulation", sideEffectsPerformed: false, requiresApproval: true, draftedAt: new Date().toISOString() });
     } catch (e: any) {
       res.status(500).json({ error: e.message });
     }
@@ -2023,7 +2163,7 @@ export async function registerRoutes(
       });
       const pr = JSON.parse(result.choices[0]?.message?.content ?? "{}") as Record<string, unknown>;
       toCache(ck, pr);
-      res.json({ ...pr, generatedAt: new Date().toISOString() });
+      res.json({ ...pr, pullRequestCreated: false, generatedAt: new Date().toISOString() });
     } catch (e: any) {
       res.status(500).json({ error: e.message });
     }
@@ -2048,7 +2188,7 @@ export async function registerRoutes(
       });
       const config = JSON.parse(result.choices[0]?.message?.content ?? "{}") as Record<string, unknown>;
       toCache(ck, config);
-      res.json({ ...config, generatedAt: new Date().toISOString() });
+      res.json({ ...config, deploymentPerformed: false, generatedAt: new Date().toISOString() });
     } catch (e: any) {
       res.status(500).json({ error: e.message });
     }
@@ -2954,7 +3094,8 @@ export async function registerRoutes(
     res.json(bots);
   });
 
-  app.get("/api/bots/:id", async (req, res) => {
+  app.get("/api/bots/:id", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     const id = Number(req.params.id);
     if (isNaN(id)) return res.status(400).json({ message: "Invalid bot ID" });
     const bot = await storage.getBotProfileById(id);
@@ -2974,7 +3115,8 @@ export async function registerRoutes(
     elite: ["guided", "semi-autonomous", "full-autonomy"],
   };
 
-  app.patch("/api/bots/:id/controls", async (req, res) => {
+  app.patch("/api/bots/:id/controls", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     const id = Number(req.params.id);
     if (isNaN(id)) return res.status(400).json({ message: "Invalid bot ID" });
     try {
@@ -3168,6 +3310,23 @@ export async function registerRoutes(
     res.json({ conversation: toPublicConversation(conv), messages: msgs });
   });
 
+  app.get(api.conversations.turnStatus.path, conversationApiRateLimit, async (req, res) => {
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ message: "Authentication required" });
+    const conversationId = Number(req.params.id);
+    const turnId = Number(req.params.turnId);
+    if (!Number.isSafeInteger(conversationId) || conversationId <= 0 || !Number.isSafeInteger(turnId) || turnId <= 0) {
+      return res.status(404).json({ message: "Conversation turn not found" });
+    }
+    const result = await storage.getConversationTurn(turnId, conversationId, identity.ownerId);
+    if (!result) return res.status(404).json({ message: "Conversation turn not found" });
+    res.json({
+      turn: publicConversationTurn(result.turn),
+      userMessage: result.userMessage ?? null,
+      assistantMessage: result.assistantMessage ?? null,
+    });
+  });
+
   app.post(api.conversations.create.path, conversationApiRateLimit, async (req, res) => {
     const identity = getAuthenticatedOAuthIdentity(req);
     if (!identity) return res.status(401).json({ message: "Authentication required" });
@@ -3207,6 +3366,10 @@ export async function registerRoutes(
 
     try {
       const input = api.conversations.createMessage.input.parse(req.body);
+      const idempotencyKey = getIdempotencyKey(req);
+      if (!idempotencyKey) {
+        return res.status(400).json({ message: "A valid Idempotency-Key header is required", field: "Idempotency-Key" });
+      }
       let routingPreferences: Awaited<ReturnType<typeof getBuddyModelPreferences>>;
       try {
         routingPreferences = await getBuddyModelPreferences(identity.ownerId);
@@ -3235,17 +3398,14 @@ export async function registerRoutes(
         "Runtime boundary: this chat route is text-only. It cannot invoke tools, browse the web, execute code, access repository files, send messages, make purchases, or change external systems. Never claim an action was executed; explain what would be needed instead.",
       ].join("\n\n");
 
-      const history = await storage.getMessages(conversationId, identity.ownerId);
-      const historyMsgs: BuddyLocalChatMessage[] = history.map((m) => ({
-        role: m.role === "assistant" ? "assistant" : "user",
-        content: m.content,
-      }));
-      let messagesForModel: BuddyLocalChatMessage[];
+      const promptPrefix: BuddyLocalChatMessage[] = [
+        { role: "system" as const, content: system },
+        ...(personaPrompt ? [{ role: "user" as const, content: personaPrompt }] : []),
+      ];
       try {
-        messagesForModel = trimBuddyLocalChatHistory([
-          { role: "system" as const, content: system },
-          ...(personaPrompt ? [{ role: "user" as const, content: personaPrompt }] : []),
-          ...historyMsgs,
+        // Reject an oversized prompt before anything is saved.
+        trimBuddyLocalChatHistory([
+          ...promptPrefix,
           { role: "user" as const, content: input.content },
         ], MAX_HISTORY_MSG, localModelConfig.maxInputTokens);
       } catch (error) {
@@ -3253,7 +3413,30 @@ export async function registerRoutes(
         const message = error instanceof Error ? error.message : "The request exceeds the local model context budget.";
         return res.status(413).json({ code, message, providerCallExecuted: false });
       }
-      const userMsg = await storage.createMessage(conversationId, identity.ownerId, "user", input.content);
+
+      const begun = await storage.beginConversationTurn({
+        conversationId,
+        ownerId: identity.ownerId,
+        idempotencyKey,
+        requestHash: hashConversationRequest({ content: input.content, botSlug: input.botSlug, mode: "build" }),
+        content: input.content,
+      });
+      if (begun.kind === "not_found") return res.status(404).json({ message: "Conversation not found" });
+      if (begun.kind === "conflict") {
+        return res.status(409).json({ message: "Idempotency key was already used for a different request", code: "idempotency_key_conflict", turnId: begun.turn.id });
+      }
+      if (begun.kind === "in_progress") {
+        return res.status(202).json({ turnId: begun.turn.id, status: "processing" });
+      }
+      if (begun.kind === "busy") {
+        return res.status(409).json({ message: "Another conversation turn is still processing", code: "conversation_turn_in_progress", turnId: begun.turn.id });
+      }
+      if (begun.kind === "replay") {
+        res.setHeader("Cache-Control", "no-store");
+        return res.status(200).json({ message: begun.userMessage, assistantMessage: begun.assistantMessage, turnId: begun.turn.id });
+      }
+      const turnId = begun.turn.id;
+      const turnAttempt = begun.turn.attemptCount;
 
       const abortController = new AbortController();
       const abortOnDisconnect = () => {
@@ -3261,17 +3444,39 @@ export async function registerRoutes(
       };
       res.on("close", abortOnDisconnect);
       try {
+        if (res.destroyed) abortController.abort();
+        const history = await storage.getMessages(conversationId, identity.ownerId);
+        // The turn already saved this message. Send it once, last, even when an older turn is retried.
+        const historyMsgs: BuddyLocalChatMessage[] = history
+          .filter((m) => m.id !== begun.userMessage.id)
+          .map((m) => ({
+            role: m.role === "assistant" ? "assistant" : "user",
+            content: m.content,
+          }));
+        const messagesForModel = trimBuddyLocalChatHistory([
+          ...promptPrefix,
+          ...historyMsgs,
+          { role: "user" as const, content: input.content },
+        ], MAX_HISTORY_MSG, localModelConfig.maxInputTokens);
         const completion = await completeBuddyLocalChat(messagesForModel, routingPreferences, {
           signal: abortController.signal,
         });
 
-        if (abortController.signal.aborted || res.destroyed) return;
-        const assistantMsg = await storage.createMessage(conversationId, identity.ownerId, "assistant", completion.content);
-        if (abortController.signal.aborted || res.destroyed) return;
+        if (abortController.signal.aborted || res.destroyed) {
+          await storage.markConversationTurnCancelled(turnId, identity.ownerId, turnAttempt);
+          return;
+        }
+        const assistantText = completion.content;
+        const completed = await storage.completeConversationTurn(turnId, identity.ownerId, turnAttempt, assistantText);
+        if (!completed) {
+          return res.status(500).json({ message: "Unable to persist completed turn", code: "turn_persist_failed", turnId });
+        }
+        if (res.destroyed) return;
         res.setHeader("Cache-Control", "no-store");
         res.status(201).json({
-          message: userMsg,
-          assistantMessage: assistantMsg,
+          message: begun.userMessage,
+          assistantMessage: completed.assistantMessage,
+          turnId,
           modelReceipt: {
             provider: completion.provider,
             modelId: completion.modelId,
@@ -3287,9 +3492,13 @@ export async function registerRoutes(
           },
         });
       } catch (error) {
-        if (abortController.signal.aborted || res.destroyed) return;
+        if (abortController.signal.aborted || res.destroyed) {
+          await storage.markConversationTurnCancelled(turnId, identity.ownerId, turnAttempt).catch(() => undefined);
+          return;
+        }
+        await storage.markConversationTurnFailed(turnId, identity.ownerId, turnAttempt, "provider_failed").catch(() => undefined);
         console.error("Buddy local chat request failed:", error);
-        return res.status(502).json({ message: "Chat provider unavailable" });
+        return res.status(502).json({ message: "Chat provider unavailable", code: "provider_failed", turnId });
       } finally {
         res.off("close", abortOnDisconnect);
       }
@@ -3301,7 +3510,7 @@ export async function registerRoutes(
     }
   });
 
-  // Streaming SSE. Provider work is cancelled when the client disconnects.
+  // Streaming SSE. Durable idempotency; provider work is cancelled when the client disconnects.
   app.post(api.conversations.stream.path, conversationApiRateLimit, async (req, res) => {
     const identity = getAuthenticatedOAuthIdentity(req);
     if (!identity) return res.status(401).json({ message: "Authentication required" });
@@ -3318,6 +3527,11 @@ export async function registerRoutes(
         return res.status(400).json(zodValidationError(err));
       }
       throw err;
+    }
+
+    const idempotencyKey = getIdempotencyKey(req);
+    if (!idempotencyKey) {
+      return res.status(400).json({ message: "A valid Idempotency-Key header is required", field: "Idempotency-Key" });
     }
 
     let routingPreferences: Awaited<ReturnType<typeof getBuddyModelPreferences>>;
@@ -3361,17 +3575,14 @@ export async function registerRoutes(
       buildEnhancedSystemPrompt(basePrompt, botName, division, capabilities, mode, memories, bot?.slug ?? ""),
       "Runtime boundary: this chat route is text-only. It cannot invoke tools, browse the web, execute code, access repository files, send messages, make purchases, or change external systems. Never claim an action was executed; explain what would be needed instead.",
     ].join("\n\n");
-    const history = await storage.getMessages(conversationId, identity.ownerId);
-    const historyMsgs: BuddyLocalChatMessage[] = history.map((m) => ({
-      role: m.role === "assistant" ? "assistant" : "user",
-      content: m.content,
-    }));
-    let messagesForModel: BuddyLocalChatMessage[];
+    const promptPrefix: BuddyLocalChatMessage[] = [
+      { role: "system" as const, content: system },
+      ...(personaPrompt ? [{ role: "user" as const, content: personaPrompt }] : []),
+    ];
     try {
-      messagesForModel = trimBuddyLocalChatHistory([
-        { role: "system" as const, content: system },
-        ...(personaPrompt ? [{ role: "user" as const, content: personaPrompt }] : []),
-        ...historyMsgs,
+      // Reject an oversized prompt before anything is saved.
+      trimBuddyLocalChatHistory([
+        ...promptPrefix,
         { role: "user" as const, content: input.content },
       ], MAX_HISTORY_MSG, localModelConfig.maxInputTokens);
     } catch (error) {
@@ -3379,8 +3590,36 @@ export async function registerRoutes(
       const message = error instanceof Error ? error.message : "The request exceeds the local model context budget.";
       return res.status(413).json({ code, message, providerCallExecuted: false });
     }
-    const userMsg = await storage.createMessage(conversationId, identity.ownerId, "user", input.content);
 
+    const begun = await storage.beginConversationTurn({
+      conversationId,
+      ownerId: identity.ownerId,
+      idempotencyKey,
+      requestHash: hashConversationRequest(input),
+      content: input.content,
+    });
+    if (begun.kind === "not_found") return res.status(404).json({ message: "Conversation not found" });
+    if (begun.kind === "conflict") {
+      return res.status(409).json({ message: "Idempotency key was already used for a different request", code: "idempotency_key_conflict", turnId: begun.turn.id });
+    }
+    if (begun.kind === "in_progress") {
+      return res.status(202).json({ turnId: begun.turn.id, status: "processing" });
+    }
+    if (begun.kind === "busy") {
+      return res.status(409).json({ message: "Another conversation turn is still processing", code: "conversation_turn_in_progress", turnId: begun.turn.id });
+    }
+    if (begun.kind === "replay") {
+      res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+      res.setHeader("Cache-Control", "private, no-store, no-cache, no-transform");
+      res.setHeader("Connection", "keep-alive");
+      res.write(`data: ${JSON.stringify({ type: "delta", content: begun.assistantMessage.content, messageId: begun.userMessage.id, conversationId, turnId: begun.turn.id })}\n\n`);
+      res.write(`data: ${JSON.stringify({ type: "done", conversationId, messageId: begun.assistantMessage.id, turnId: begun.turn.id })}\n\n`);
+      return res.end();
+    }
+
+    const turnId = begun.turn.id;
+    const turnAttempt = begun.turn.attemptCount;
+    const userMsg = begun.userMessage;
     const abortController = new AbortController();
     let clientDisconnected = false;
     let streamCompleted = false;
@@ -3392,8 +3631,30 @@ export async function registerRoutes(
     };
     res.on("close", abortOnDisconnect);
 
+    let messagesForModel: BuddyLocalChatMessage[];
+    try {
+      const history = await storage.getMessages(conversationId, identity.ownerId);
+      // The turn already saved this message. Send it once, last, even when an older turn is retried.
+      const historyMsgs: BuddyLocalChatMessage[] = history
+        .filter((m) => m.id !== begun.userMessage.id)
+        .map((m) => ({
+          role: m.role === "assistant" ? "assistant" : "user",
+          content: m.content,
+        }));
+      messagesForModel = trimBuddyLocalChatHistory([
+        ...promptPrefix,
+        ...historyMsgs,
+        { role: "user" as const, content: input.content },
+      ], MAX_HISTORY_MSG, localModelConfig.maxInputTokens);
+    } catch (error) {
+      res.off("close", abortOnDisconnect);
+      await storage.markConversationTurnFailed(turnId, identity.ownerId, turnAttempt, "history_load_failed").catch(() => undefined);
+      throw error;
+    }
+
     if (clientDisconnected || res.destroyed) {
       res.off("close", abortOnDisconnect);
+      await storage.markConversationTurnCancelled(turnId, identity.ownerId, turnAttempt);
       return;
     }
 
@@ -3408,18 +3669,28 @@ export async function registerRoutes(
         routingPreferences,
         (delta) => {
           if (abortController.signal.aborted || res.destroyed) return;
-          res.write(`data: ${JSON.stringify({ type: "delta", content: delta, messageId: userMsg.id, conversationId })}\n\n`);
+          res.write(`data: ${JSON.stringify({ type: "delta", content: delta, messageId: userMsg.id, conversationId, turnId })}\n\n`);
         },
         { signal: abortController.signal },
       );
 
       if (clientDisconnected || abortController.signal.aborted || res.destroyed) return;
-      const assistantMsg = await storage.createMessage(conversationId, identity.ownerId, "assistant", completion.content);
+      const assistantText = completion.content;
+      const completed = await storage.completeConversationTurn(turnId, identity.ownerId, turnAttempt, assistantText);
       streamCompleted = true;
+      if (!completed) {
+        if (!res.destroyed) {
+          res.write(`data: ${JSON.stringify({ type: "error", code: "turn_persist_failed", error: "Unable to persist completed turn", turnId })}\n\n`);
+          res.end();
+        }
+        return;
+      }
+      if (res.destroyed) return;
       res.write(`data: ${JSON.stringify({
         type: "done",
         conversationId,
-        messageId: assistantMsg.id,
+        messageId: completed.assistantMessage.id,
+        turnId,
         modelReceipt: {
           provider: completion.provider,
           modelId: completion.modelId,
@@ -3436,11 +3707,15 @@ export async function registerRoutes(
     } catch (error) {
       if (clientDisconnected || abortController.signal.aborted || res.destroyed) return;
       const code = error instanceof BuddyLocalModelError ? error.code : "local_model_stream_failed";
+      await storage.markConversationTurnFailed(turnId, identity.ownerId, turnAttempt, code).catch(() => undefined);
       streamCompleted = true;
-      res.write(`data: ${JSON.stringify({ type: "error", code, error: error instanceof Error ? error.message : "Local model stream failed." })}\n\n`);
+      res.write(`data: ${JSON.stringify({ type: "error", code, turnId, error: error instanceof Error ? error.message : "Local model stream failed." })}\n\n`);
       res.end();
     } finally {
       res.off("close", abortOnDisconnect);
+      if (clientDisconnected && !streamCompleted) {
+        await storage.markConversationTurnCancelled(turnId, identity.ownerId, turnAttempt).catch(() => undefined);
+      }
       if (!res.writableEnded && !res.destroyed && (clientDisconnected || abortController.signal.aborted)) {
         res.end();
       }
@@ -3568,18 +3843,19 @@ export async function registerRoutes(
   });
 
   // Bot Metrics & Tracking
-  app.get("/api/metrics/health", async (_req, res) => {
+  app.get("/api/metrics/health", publicReadRateLimit, async (_req, res) => {
     const summary = await storage.getBotHealthSummary();
     res.json(summary);
   });
 
-  app.get("/api/metrics/bot/:botId", async (req, res) => {
+  app.get("/api/metrics/bot/:botId", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     const botId = Number(req.params.botId);
     const metrics = await storage.listBotMetrics(botId);
     res.json(metrics);
   });
 
-  app.post("/api/metrics", async (req, res) => {
+  app.post("/api/metrics", publicTelemetryRateLimit, async (req, res) => {
     try {
       const input = insertBotMetricSchema.parse(req.body);
       const metric = await storage.createBotMetric(input);
@@ -3590,13 +3866,14 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/errors", async (req, res) => {
+  app.get("/api/errors", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     const botId = req.query.botId ? Number(req.query.botId) : undefined;
     const errors = await storage.listBotErrors(botId);
     res.json(errors);
   });
 
-  app.post("/api/errors", async (req, res) => {
+  app.post("/api/errors", publicTelemetryRateLimit, async (req, res) => {
     try {
       const input = insertBotErrorSchema.parse(req.body);
       const error = await storage.createBotError(input);
@@ -3607,27 +3884,31 @@ export async function registerRoutes(
     }
   });
 
-  app.put("/api/errors/:id/resolve", async (req, res) => {
+  app.put("/api/errors/:id/resolve", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     const id = Number(req.params.id);
     const resolved = await storage.resolveError(id);
     if (!resolved) return res.status(404).json({ message: "Error not found" });
     res.json(resolved);
   });
 
-  app.get("/api/interactions", async (req, res) => {
+  app.get("/api/interactions", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     const botId = req.query.botId ? Number(req.query.botId) : undefined;
     const limit = req.query.limit ? Number(req.query.limit) : 50;
     const interactions = await storage.listBotInteractions(botId, limit);
     res.json(interactions);
   });
 
-  app.get("/api/financials", async (req, res) => {
+  app.get("/api/financials", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     const botId = req.query.botId ? Number(req.query.botId) : undefined;
     const financials = await storage.listBotFinancials(botId);
     res.json(financials);
   });
 
-  app.post("/api/financials", async (req, res) => {
+  app.post("/api/financials", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     try {
       const input = insertBotFinancialSchema.parse(req.body);
       const financial = await storage.createBotFinancial(input);
@@ -3638,12 +3919,14 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/alerts", async (_req, res) => {
+  app.get("/api/alerts", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     const rules = await storage.listAlertRules();
     res.json(rules);
   });
 
-  app.post("/api/alerts", async (req, res) => {
+  app.post("/api/alerts", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     try {
       const input = insertAlertRuleSchema.parse(req.body);
       const rule = await storage.createAlertRule(input);
@@ -3654,7 +3937,8 @@ export async function registerRoutes(
     }
   });
 
-  app.put("/api/alerts/:id/toggle", async (req, res) => {
+  app.put("/api/alerts/:id/toggle", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     const id = Number(req.params.id);
     const { enabled } = req.body;
     const rule = await storage.toggleAlertRule(id, enabled);
@@ -3687,17 +3971,20 @@ export async function registerRoutes(
 
   // ─── Deal Analyzer Routes ──────────────────────────────────────────
 
-  app.get("/api/deals", async (_req, res) => {
+  app.get("/api/deals", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     const allDeals = await storage.listDeals();
     res.json(allDeals);
   });
 
-  app.get("/api/deals/kpis", async (_req, res) => {
+  app.get("/api/deals/kpis", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     const kpis = await storage.getDealKpis();
     res.json(kpis);
   });
 
-  app.get("/api/deals/:id", async (req, res) => {
+  app.get("/api/deals/:id", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     const id = Number(req.params.id);
     if (isNaN(id)) return res.status(400).json({ message: "Invalid deal ID" });
     const deal = await storage.getDeal(id);
@@ -3705,7 +3992,8 @@ export async function registerRoutes(
     res.json(deal);
   });
 
-  app.post("/api/deals", async (req, res) => {
+  app.post("/api/deals", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     try {
       const { name, dealType, inputs: rawInputs } = req.body;
       if (!name || !dealType || !rawInputs) {
@@ -3758,7 +4046,8 @@ export async function registerRoutes(
     }
   });
 
-  app.delete("/api/deals/:id", async (req, res) => {
+  app.delete("/api/deals/:id", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     const id = Number(req.params.id);
     if (isNaN(id)) return res.status(400).json({ message: "Invalid deal ID" });
     const deal = await storage.getDeal(id);
@@ -3769,19 +4058,22 @@ export async function registerRoutes(
 
   // ─── Debug Intelligence System Routes ──────────────────────────────────
 
-  app.get("/api/debug/overview", async (_req, res) => {
+  app.get("/api/debug/overview", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     const overview = await storage.getDebugOverview();
     res.json(overview);
   });
 
-  app.get("/api/debug/events", async (req, res) => {
+  app.get("/api/debug/events", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     const status = req.query.status as string | undefined;
     const botId = req.query.botId ? Number(req.query.botId) : undefined;
     const events = await storage.listDebugEvents(status, botId);
     res.json(events);
   });
 
-  app.post("/api/debug/events", async (req, res) => {
+  app.post("/api/debug/events", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     try {
       const input = insertDebugEventSchema.parse(req.body);
       const event = await storage.createDebugEvent(input);
@@ -3792,7 +4084,8 @@ export async function registerRoutes(
     }
   });
 
-  app.patch("/api/debug/events/:id/resolve", async (req, res) => {
+  app.patch("/api/debug/events/:id/resolve", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     const id = Number(req.params.id);
     const { resolution } = req.body;
     const updated = await storage.resolveDebugEvent(id, resolution || "Resolved");
@@ -3800,13 +4093,15 @@ export async function registerRoutes(
     res.json(updated);
   });
 
-  app.get("/api/debug/auto-fixes", async (req, res) => {
+  app.get("/api/debug/auto-fixes", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     const status = req.query.status as string | undefined;
     const fixes = await storage.listAutoFixes(status);
     res.json(fixes);
   });
 
-  app.post("/api/debug/auto-fixes", async (req, res) => {
+  app.post("/api/debug/auto-fixes", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     try {
       const input = insertAutoFixSchema.parse(req.body);
       const fix = await storage.createAutoFix(input);
@@ -3821,27 +4116,31 @@ export async function registerRoutes(
     }
   });
 
-  app.patch("/api/debug/auto-fixes/:id/apply", async (req, res) => {
+  app.patch("/api/debug/auto-fixes/:id/apply", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     const id = Number(req.params.id);
     const applied = await storage.applyAutoFix(id);
     if (!applied) return res.status(404).json({ message: "Fix not found" });
     res.json(applied);
   });
 
-  app.patch("/api/debug/auto-fixes/:id/reject", async (req, res) => {
+  app.patch("/api/debug/auto-fixes/:id/reject", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     const id = Number(req.params.id);
     const rejected = await storage.rejectAutoFix(id);
     if (!rejected) return res.status(404).json({ message: "Fix not found" });
     res.json(rejected);
   });
 
-  app.get("/api/debug/revenue-leaks", async (req, res) => {
+  app.get("/api/debug/revenue-leaks", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     const status = req.query.status as string | undefined;
     const leaks = await storage.listRevenueLeaks(status);
     res.json(leaks);
   });
 
-  app.post("/api/debug/revenue-leaks", async (req, res) => {
+  app.post("/api/debug/revenue-leaks", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     try {
       const input = insertRevenueLeakSchema.parse(req.body);
       const leak = await storage.createRevenueLeak(input);
@@ -3852,7 +4151,8 @@ export async function registerRoutes(
     }
   });
 
-  app.patch("/api/debug/revenue-leaks/:id/resolve", async (req, res) => {
+  app.patch("/api/debug/revenue-leaks/:id/resolve", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     const id = Number(req.params.id);
     const { notes } = req.body;
     const resolved = await storage.resolveRevenueLeak(id, notes || "Resolved");
@@ -3860,13 +4160,15 @@ export async function registerRoutes(
     res.json(resolved);
   });
 
-  app.get("/api/debug/security-scans", async (req, res) => {
+  app.get("/api/debug/security-scans", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     const status = req.query.status as string | undefined;
     const scans = await storage.listSecurityScans(status);
     res.json(scans);
   });
 
-  app.post("/api/debug/security-scans", async (req, res) => {
+  app.post("/api/debug/security-scans", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     try {
       const input = insertSecurityScanSchema.parse(req.body);
       const scan = await storage.createSecurityScan(input);
@@ -3877,7 +4179,8 @@ export async function registerRoutes(
     }
   });
 
-  app.patch("/api/debug/security-scans/:id/remediate", async (req, res) => {
+  app.patch("/api/debug/security-scans/:id/remediate", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     const id = Number(req.params.id);
     const { mitigation } = req.body;
     const remediated = await storage.remediateSecurityScan(id, mitigation || "Remediated");
@@ -3885,7 +4188,8 @@ export async function registerRoutes(
     res.json(remediated);
   });
 
-  app.post("/api/debug/seed", async (_req, res) => {
+  app.post("/api/debug/seed", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     const existing = await storage.listDebugEvents();
     if (existing.length > 0) {
       return res.json({ message: "Demo data already seeded", count: existing.length });
@@ -3989,12 +4293,14 @@ export async function registerRoutes(
 
   // ─── Formula Vault Routes ────────────────────────────────────────────
 
-  app.get("/api/formulas", async (_req, res) => {
+  app.get("/api/formulas", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     const list = await storage.listFormulas();
     res.json(list);
   });
 
-  app.get("/api/formulas/:id", async (req, res) => {
+  app.get("/api/formulas/:id", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     const id = Number(req.params.id);
     if (isNaN(id)) return res.status(400).json({ message: "Invalid formula ID" });
     const formula = await storage.getFormula(id);
@@ -4002,7 +4308,8 @@ export async function registerRoutes(
     res.json(formula);
   });
 
-  app.post("/api/formulas", async (req, res) => {
+  app.post("/api/formulas", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     try {
       const input = insertFormulaSchema.parse(req.body);
       const formula = await storage.createFormula(input);
@@ -4013,7 +4320,8 @@ export async function registerRoutes(
     }
   });
 
-  app.patch("/api/formulas/:id", async (req, res) => {
+  app.patch("/api/formulas/:id", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     const id = Number(req.params.id);
     if (isNaN(id)) return res.status(400).json({ message: "Invalid formula ID" });
     const existing = await storage.getFormula(id);
@@ -4022,7 +4330,8 @@ export async function registerRoutes(
     res.json(updated);
   });
 
-  app.delete("/api/formulas/:id", async (req, res) => {
+  app.delete("/api/formulas/:id", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     const id = Number(req.params.id);
     if (isNaN(id)) return res.status(400).json({ message: "Invalid formula ID" });
     const existing = await storage.getFormula(id);
@@ -4366,7 +4675,8 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/stripe/subscription-status", async (_req, res) => {
+  app.get("/api/stripe/subscription-status", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     try {
       let hasActiveSubscription = false;
       let tier: string | null = null;
@@ -4449,11 +4759,9 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/stripe/restore-subscription", async (req, res) => {
+  app.post("/api/stripe/restore-subscription", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     try {
-      if (!billingOwnerAuthorized(req)) {
-        return res.status(401).json({ error: "Owner billing token required" });
-      }
       const { email } = req.body;
       if (!email || typeof email !== "string" || !email.includes("@")) {
         return res.status(400).json({ error: "A valid email address is required" });
@@ -4523,10 +4831,27 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/stripe/portal", async (req, res) => {
+  app.post("/api/stripe/portal", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     try {
-      if (!billingOwnerAuthorized(req)) {
-        return res.status(401).json({ error: "Owner billing token required" });
+      let publicOrigin: string;
+      try {
+        const configured = new URL(process.env.PUBLIC_APP_URL ?? "");
+        if (
+          configured.protocol !== "https:" ||
+          !configured.host ||
+          configured.pathname !== "/" ||
+          configured.search ||
+          configured.hash ||
+          configured.username ||
+          configured.password
+        ) throw new Error("invalid public origin");
+        publicOrigin = configured.origin;
+      } catch {
+        return res.status(503).json({
+          error: "Billing portal is unavailable until PUBLIC_APP_URL is configured as the canonical HTTPS origin.",
+          code: "public_app_url_not_configured",
+        });
       }
       let customerId: string | null = null;
 
@@ -4542,11 +4867,9 @@ export async function registerRoutes(
       }
 
       const stripe = await getUncachableStripeClient();
-      const baseUrl = `${req.protocol}://${req.get("host")}`;
-
       const session = await stripe.billingPortal.sessions.create({
         customer: customerId,
-        return_url: `${baseUrl}/pricing`,
+        return_url: `${publicOrigin}/pricing`,
       });
 
       res.json({ url: session.url });
@@ -4599,7 +4922,8 @@ export async function registerRoutes(
     limits: { fileSize: 500 * 1024, files: 20 },
   });
 
-  app.post("/api/batch/process", upload.array("files", 20), async (req, res) => {
+  app.post("/api/batch/process", ownerMutationRateLimit, upload.array("files", 20), async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     try {
       const files = req.files as Express.Multer.File[] | undefined;
       const { instruction, language, mode } = req.body;
@@ -4708,7 +5032,8 @@ export async function registerRoutes(
   const PROMPT_MAX_LENGTH = 1000;
   const RATE_LIMIT_MS = 3000;
 
-  app.post("/api/code/run", async (req, res) => {
+  app.post("/api/code/run", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     try {
       const { code, language, prompt } = req.body;
       if (!code && !prompt) {
@@ -4777,7 +5102,7 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
   });
 
   // ===== PLATFORM CONNECTIONS =====
-  app.get("/api/platform-connections", async (_req, res) => {
+  app.get("/api/platform-connections", ownerReadRateLimit, ownerReadMiddleware, async (_req, res) => {
     const connections = await storage.listPlatformConnections();
     res.json(connections.map(toPublicConnection));
   });
@@ -4793,8 +5118,8 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     return res.status(201).json(toPublicConnection(connection));
   };
 
-  app.post("/api/platform-connections", createConnectionPlan);
-  app.post("/api/connections", createConnectionPlan);
+  app.post("/api/platform-connections", ownerMutationRateLimit, ownerActionMiddleware, createConnectionPlan);
+  app.post("/api/connections", ownerMutationRateLimit, ownerActionMiddleware, createConnectionPlan);
 
   app.post("/api/buddy/device-actions/plan", async (req, res) => {
     const killSwitch = await storage.getSetting("kill_switch");
@@ -5509,8 +5834,9 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     return res.status(201).json(createGovernmentResourcePlan(parsed.data));
   });
 
-  app.patch("/api/platform-connections/:id", async (req, res) => {
-    const id = parseInt(req.params.id);
+  app.patch("/api/platform-connections/:id", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
+    const id = parseInt(req.params.id as string);
     if (!Number.isInteger(id) || id < 1) return res.status(400).json({ error: "Invalid connection id" });
     const parsed = connectionStatusUpdateSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json(zodValidationError(parsed.error));
@@ -5519,14 +5845,16 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     res.json(toPublicConnection(conn));
   });
 
-  app.delete("/api/platform-connections/:id", async (req, res) => {
-    const id = parseInt(req.params.id);
+  app.delete("/api/platform-connections/:id", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
+    const id = parseInt(req.params.id as string);
     if (!Number.isInteger(id) || id < 1) return res.status(400).json({ error: "Invalid connection id" });
     await storage.deletePlatformConnection(id);
     res.json({ success: true, providerRevocationRequired: true });
   });
 
-  app.post("/api/platform-connections/disconnect-all", async (_req, res) => {
+  app.post("/api/platform-connections/disconnect-all", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     const connections = await storage.listPlatformConnections();
     for (const conn of connections) {
       await storage.deletePlatformConnection(conn.id);
@@ -5538,7 +5866,7 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     });
   });
 
-  app.post("/api/signup-handoffs", async (req, res) => {
+  app.post("/api/signup-handoffs", publicSignupRateLimit, async (req, res) => {
     const killSwitch = await storage.getSetting("kill_switch");
     if ((killSwitch?.value as { enabled?: boolean } | undefined)?.enabled) {
       return res.status(423).json({ message: "Signup handoffs are locked by the kill switch" });
@@ -5548,7 +5876,8 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     res.status(201).json(createSignupHandoff(parsed.data));
   });
 
-  app.post("/api/token-transfer-plans", async (req, res) => {
+  app.post("/api/token-transfer-plans", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     const killSwitch = await storage.getSetting("kill_switch");
     if ((killSwitch?.value as { enabled?: boolean } | undefined)?.enabled) {
       return res.status(423).json({ message: "Token transfers are locked by the kill switch" });
@@ -5560,19 +5889,22 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
   });
 
   // ===== KILL SWITCH =====
-  app.get("/api/kill-switch", async (_req, res) => {
+  app.get("/api/kill-switch", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     const setting = await storage.getSetting("kill_switch");
     res.json({ enabled: (setting?.value as any)?.enabled ?? false, updatedAt: setting?.updatedAt });
   });
 
-  app.post("/api/kill-switch", async (req, res) => {
+  app.post("/api/kill-switch", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     const { enabled } = req.body;
     const setting = await storage.upsertSetting("kill_switch", { enabled: !!enabled, triggeredAt: new Date().toISOString() });
     res.json({ enabled: (setting.value as any)?.enabled ?? false, updatedAt: setting.updatedAt });
   });
 
   // ===== PLUGINS =====
-  app.get("/api/plugins", async (req, res) => {
+  app.get("/api/plugins", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     const allPlugins = await storage.listPlugins();
     const search = (req.query.search as string)?.toLowerCase();
     const category = req.query.category as string;
@@ -5582,75 +5914,86 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     res.json(filtered);
   });
 
-  app.post("/api/plugins", async (req, res) => {
+  app.post("/api/plugins", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     const parsed = insertPluginSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json(zodValidationError(parsed.error));
     const plugin = await storage.createPlugin(parsed.data);
     res.json(plugin);
   });
 
-  app.patch("/api/plugins/:id", async (req, res) => {
-    const id = parseInt(req.params.id);
+  app.patch("/api/plugins/:id", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
+    const id = parseInt(req.params.id as string);
     const plugin = await storage.updatePlugin(id, req.body);
     if (!plugin) return res.status(404).json({ error: "Plugin not found" });
     res.json(plugin);
   });
 
-  app.post("/api/plugins/:id/download", async (req, res) => {
-    const id = parseInt(req.params.id);
+  app.post("/api/plugins/:id/download", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
+    const id = parseInt(req.params.id as string);
     const plugin = await storage.incrementPluginDownloads(id);
     if (!plugin) return res.status(404).json({ error: "Plugin not found" });
     res.json(plugin);
   });
 
-  app.post("/api/plugins/:id/install", async (req, res) => {
-    const id = parseInt(req.params.id);
+  app.post("/api/plugins/:id/install", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
+    const id = parseInt(req.params.id as string);
     const plugin = await storage.updatePlugin(id, { installed: true });
     if (!plugin) return res.status(404).json({ error: "Plugin not found" });
     res.json(plugin);
   });
 
-  app.post("/api/plugins/:id/uninstall", async (req, res) => {
-    const id = parseInt(req.params.id);
+  app.post("/api/plugins/:id/uninstall", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
+    const id = parseInt(req.params.id as string);
     const plugin = await storage.updatePlugin(id, { installed: false });
     if (!plugin) return res.status(404).json({ error: "Plugin not found" });
     res.json(plugin);
   });
 
-  app.delete("/api/plugins/:id", async (req, res) => {
-    const id = parseInt(req.params.id);
+  app.delete("/api/plugins/:id", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
+    const id = parseInt(req.params.id as string);
     await storage.deletePlugin(id);
     res.json({ success: true });
   });
 
   // ===== BOT MEMORY =====
-  app.get("/api/bots/:botId/memory", async (req, res) => {
-    const botId = parseInt(req.params.botId);
+  app.get("/api/bots/:botId/memory", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
+    const botId = parseInt(req.params.botId as string);
     const memories = await storage.listBotMemory(botId);
     res.json(memories);
   });
 
-  app.post("/api/bots/:botId/memory", async (req, res) => {
-    const botId = parseInt(req.params.botId);
+  app.post("/api/bots/:botId/memory", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
+    const botId = parseInt(req.params.botId as string);
     const parsed = insertBotMemorySchema.safeParse({ ...req.body, botId });
     if (!parsed.success) return res.status(400).json(zodValidationError(parsed.error));
     const mem = await storage.createBotMemory(parsed.data);
     res.json(mem);
   });
 
-  app.delete("/api/bots/:botId/memory/:memId", async (req, res) => {
-    const memId = parseInt(req.params.memId);
+  app.delete("/api/bots/:botId/memory/:memId", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
+    const memId = parseInt(req.params.memId as string);
     await storage.deleteBotMemory(memId);
     res.json({ success: true });
   });
 
   // ===== SYSTEM SNAPSHOTS (TIME CAPSULE) =====
-  app.get("/api/snapshots", async (_req, res) => {
+  app.get("/api/snapshots", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     const snapshots = await storage.listSystemSnapshots();
     res.json(snapshots);
   });
 
-  app.post("/api/snapshots", async (req, res) => {
+  app.post("/api/snapshots", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     try {
       const bots = await storage.listBotProfiles();
       const tasks = await storage.listTasks();
@@ -5673,25 +6016,29 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     }
   });
 
-  app.delete("/api/snapshots/:id", async (req, res) => {
-    const id = parseInt(req.params.id);
+  app.delete("/api/snapshots/:id", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
+    const id = parseInt(req.params.id as string);
     await storage.deleteSystemSnapshot(id);
     res.json({ success: true });
   });
 
   // ===== COST TRACKING =====
-  app.get("/api/costs", async (_req, res) => {
+  app.get("/api/costs", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     const events = await storage.listCostEvents(100);
     res.json(events);
   });
 
-  app.get("/api/costs/summary", async (_req, res) => {
+  app.get("/api/costs/summary", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     const summary = await storage.getCostSummary();
     res.json(summary);
   });
 
   // ===== GITHUB SYNC =====
-  app.get("/api/github/status", async (_req, res) => {
+  app.get("/api/github/status", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     try {
       const { getRepoInfo, getPullRequests } = await import("./github-sync");
       const [repo, prs] = await Promise.all([getRepoInfo(), getPullRequests()]);
@@ -5715,7 +6062,8 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     }
   });
 
-  app.post("/api/github/sync", async (_req, res) => {
+  app.post("/api/github/sync", ownerActionRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     try {
       const { getSyncBranch, runAutoSync } = await import("./github-sync");
       const result = await runAutoSync();
@@ -5733,7 +6081,8 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     }
   });
 
-  app.post("/api/github/push-all", async (_req, res) => {
+  app.post("/api/github/push-all", ownerActionRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     try {
       const { pushAllBotsToGitHub, pushFile, buildMasterReadme } = await import("./github-sync");
       const bots = await storage.listBotProfiles();
@@ -5752,7 +6101,8 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     }
   });
 
-  app.post("/api/github/push-source", async (_req, res) => {
+  app.post("/api/github/push-source", ownerActionRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     try {
       const { pushSourceCode } = await import("./github-sync");
       const result = await pushSourceCode();
@@ -5763,7 +6113,8 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
   });
 
   // Auto-sync status + manual trigger
-  app.get("/api/github/auto-sync", async (_req, res) => {
+  app.get("/api/github/auto-sync", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     try {
       const { getAutoSyncStatus } = await import("./github-sync");
       res.json(getAutoSyncStatus());
@@ -5772,7 +6123,8 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     }
   });
 
-  app.post("/api/github/auto-sync", async (_req, res) => {
+  app.post("/api/github/auto-sync", ownerActionRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     try {
       const { runAutoSync } = await import("./github-sync");
       const result = await runAutoSync();
@@ -5782,7 +6134,8 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     }
   });
 
-  app.get("/api/github/contents", async (req, res) => {
+  app.get("/api/github/contents", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     try {
       const { getRepoContents } = await import("./github-sync");
       const path = (req.query.path as string) ?? "";
@@ -5793,7 +6146,8 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     }
   });
 
-  app.get("/api/github/classify", async (_req, res) => {
+  app.get("/api/github/classify", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     const { classifyBotLanguage } = await import("./github-sync");
     const bots = await storage.listBotProfiles();
     const classified = bots.map(b => ({ id: b.id, slug: b.slug, displayName: b.displayName, division: b.division, language: classifyBotLanguage(b) }));
@@ -5802,7 +6156,8 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
   });
 
   // List workflows + recent runs for Live Dashboard tab
-  app.get("/api/github/workflows", async (_req, res) => {
+  app.get("/api/github/workflows", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     try {
       const { getToken } = await import("./github-sync");
       const token = getToken();
@@ -5823,7 +6178,8 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
   });
 
   // Get last completed Live Dashboard run with job results
-  app.get("/api/github/last-dashboard-run", async (_req, res) => {
+  app.get("/api/github/last-dashboard-run", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     try {
       const { getToken } = await import("./github-sync");
       const token = getToken();
@@ -5853,19 +6209,24 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
   });
 
   // Trigger a workflow dispatch (Live Dashboard) — uses numeric ID for reliability
-  app.post("/api/github/trigger-workflow", async (req, res) => {
+  app.post("/api/github/trigger-workflow", ownerActionRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     try {
+      const request = z.object({
+        workflow: z.string().optional(),
+        module: z.enum(["all", "buddy", "fleet", "resources", "website", "actions"]).default("all"),
+      }).strict().parse(req.body ?? {});
+      if (request.workflow && request.workflow !== "dreamco-live-dashboard.yml") {
+        return res.status(403).json({ error: "Only the read-only DreamCo Live Dashboard workflow is allowed." });
+      }
       const { getToken } = await import("./github-sync");
       const token = getToken();
       const REPO = "DreamCo-Technologies/Dreamcobots";
       const DASHBOARD_WF_ID = 284581909;
-      const { workflow } = req.body;
-      // Use numeric workflow ID for dreamco-live-dashboard, filename for others
-      const wfRef = (!workflow || workflow === "dreamco-live-dashboard.yml") ? String(DASHBOARD_WF_ID) : workflow;
-      const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/${wfRef}/dispatches`, {
+      const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/${DASHBOARD_WF_ID}/dispatches`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "Content-Type": "application/json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "DreamCo-Empire-OS" },
-        body: JSON.stringify({ ref: "main", inputs: { era: "all", mode: "all", deep_buddy: "true" } }),
+        body: JSON.stringify({ ref: "main", inputs: { module: request.module } }),
       });
       if (r.status === 204) {
         res.json({ success: true, message: "Workflow triggered — check GitHub Actions in ~2 minutes" });
@@ -5939,7 +6300,8 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
   });
 
   // ===== BOT BUILDER =====
-  app.post("/api/bot-builder/generate", async (req, res) => {
+  app.post("/api/bot-builder/generate", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     const { libraries = [], name, division = "DreamCodeLab", description = "" } = req.body;
     if (!name) return res.status(400).json({ error: "name is required" });
     try {
@@ -5969,7 +6331,8 @@ Return ONLY valid JSON with this exact shape:
     }
   });
 
-  app.post("/api/bot-builder/save", async (req, res) => {
+  app.post("/api/bot-builder/save", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     const { bot } = req.body;
     if (!bot?.slug) return res.status(400).json({ error: "bot with slug required" });
     try {
@@ -5986,7 +6349,8 @@ Return ONLY valid JSON with this exact shape:
   });
 
   // ===== TASK RESTART ENDPOINTS =====
-  app.post("/api/tasks/restart-all", async (_req, res) => {
+  app.post("/api/tasks/restart-all", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     try {
       const tasks = await storage.listTasks();
       let restarted = 0;
@@ -6000,7 +6364,8 @@ Return ONLY valid JSON with this exact shape:
     }
   });
 
-  app.post("/api/tasks/restart-failed", async (_req, res) => {
+  app.post("/api/tasks/restart-failed", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     try {
       const restarted = await storage.restartFailedTasks();
       res.json({ success: true, restarted: restarted.length, taskIds: restarted.map((task) => task.id) });
@@ -6009,7 +6374,8 @@ Return ONLY valid JSON with this exact shape:
     }
   });
 
-  app.post("/api/tasks/:id/restart", async (req, res) => {
+  app.post("/api/tasks/:id/restart", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     try {
       const id = Number(req.params.id);
       const updated = await storage.updateTask(id, { status: "pending" });
@@ -6021,7 +6387,8 @@ Return ONLY valid JSON with this exact shape:
   });
 
   // ===== GITHUB PULLS =====
-  app.get("/api/github/pulls", async (_req, res) => {
+  app.get("/api/github/pulls", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     try {
       const { getPullRequests, getRepoInfo } = await import("./github-sync");
       const [prs, repo] = await Promise.all([getPullRequests(), getRepoInfo()]);
@@ -6053,7 +6420,8 @@ Return ONLY valid JSON with this exact shape:
   });
 
   // ===== GITHUB REPO TREE =====
-  app.get("/api/github/repo-tree", async (_req, res) => {
+  app.get("/api/github/repo-tree", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     try {
       const { getToken } = await import("./github-sync");
       const token = getToken();

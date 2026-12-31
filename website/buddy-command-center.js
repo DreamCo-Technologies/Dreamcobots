@@ -662,6 +662,56 @@
     }
   });
 
+  function showGmailStatus(message, tone) {
+    const status = $("gmail-connection-status");
+    status.textContent = message;
+    status.className = "cc-status" + (tone ? " " + tone : "");
+  }
+
+  async function refreshGmailConnection() {
+    $("gmail-connect").disabled = true;
+    $("gmail-disconnect").disabled = true;
+    showGmailStatus("Checking Gmail connection…");
+    try {
+      const response = await fetch("/api/gmail/connection", { credentials: "same-origin", cache: "no-store" });
+      if (response.status === 401) throw new Error("Sign in to Buddy before connecting Gmail.");
+      if (response.status === 404) throw new Error("Gmail can be connected only on the Buddy app server.");
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || typeof result.connected !== "boolean") throw new Error(result.error || "Gmail status is unavailable.");
+      $("gmail-connect").disabled = false;
+      $("gmail-disconnect").disabled = !result.connected;
+      if (result.connected) {
+        const since = result.connectedAt ? " since " + new Date(result.connectedAt).toLocaleString() : "";
+        showGmailStatus("Gmail is connected" + since + ". Sending is " + (result.sendEnabled ? "on." : "off."), "good");
+      } else {
+        showGmailStatus("No Gmail mailbox is connected.");
+      }
+    } catch (error) {
+      showGmailStatus(error.message, "warn");
+    }
+  }
+
+  $('gmail-disconnect').addEventListener("click", async () => {
+    if (!window.confirm("Disconnect Gmail and delete Buddy's stored access key?")) return;
+    $("gmail-disconnect").disabled = true;
+    showGmailStatus("Disconnecting Gmail…");
+    try {
+      const response = await fetch("/api/gmail/disconnect", { method: "POST", credentials: "same-origin" });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || result.disconnected !== true) throw new Error(result.error || "Gmail could not be disconnected.");
+      $("gmail-content-consent").checked = false;
+      showGmailStatus("Gmail is disconnected and the stored access key is deleted.", "good");
+    } catch (error) {
+      $("gmail-disconnect").disabled = false;
+      showGmailStatus(error.message, "warn");
+    }
+  });
+  $('gmail-connect').addEventListener("click", () => {
+    if ($("gmail-content-consent").checked) showGmailStatus("Opening Google's permission screen…");
+  });
+  $('gmail-refresh').addEventListener("click", refreshGmailConnection);
+  refreshGmailConnection();
+
   renderCaps();
   loadCommandCenterData();
   loadSelectedCatalog();

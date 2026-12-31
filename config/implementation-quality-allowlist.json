@@ -5,13 +5,23 @@
   "entries": [
     {
       "pattern": "website/nav.js",
-      "line": "220",
+      "line": "309",
       "reason": "nav-placeholder is the id of the page element that the finished navigation replaces, not unfinished code."
     },
     {
       "pattern": "website/nav.js",
-      "line": "221",
+      "line": "310",
       "reason": "The variable holds the page element that the finished navigation replaces, not unfinished code."
+    },
+    {
+      "pattern": "scripts/build_seo_site.py",
+      "line": "158",
+      "reason": "nav-placeholder is the id of the page element that the finished navigation replaces, not unfinished code."
+    },
+    {
+      "pattern": "scripts/build_seo_site.py",
+      "line": "265",
+      "reason": "nav-placeholder is the id of the page element that the finished navigation replaces, not unfinished code."
     },
     {
       "pattern": "tools/implementation_quality_gate.py",

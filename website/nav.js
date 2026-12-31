@@ -254,6 +254,8 @@
     { href: 'production-checklist.html', label: '✅ Production Checklist' },
     { href: 'fail-closed-routes.html', label: '🚦 Fail-closed Routes' },
     { href: 'division-status.html', label: '🏢 Division Status' },
+    { href: 'dreampayments.html', label: 'DreamPayments' },
+    { href: 'merchant-value.html', label: 'Merchant Value' },
   ];
   const groupFor = (href) => {
     const n = href.toLowerCase();

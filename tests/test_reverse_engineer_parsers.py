@@ -27,6 +27,25 @@ def test_har_with_wrong_types_raises_type_error(document):
         parse_har(json.dumps(document))
 
 
+@pytest.mark.parametrize("document", [{"log": []}, {"log": {"entries": {}}}])
+def test_har_with_empty_wrong_types_raises_type_error(document):
+    with pytest.raises(TypeError):
+        parse_har(json.dumps(document))
+
+
+@pytest.mark.parametrize("field", [{"info": []}, {"paths": []}])
+def test_openapi_with_empty_wrong_types_raises_type_error(field):
+    with pytest.raises(TypeError):
+        parse_openapi_json(json.dumps({"openapi": "3.1.0", **field}))
+
+
+def test_null_containers_are_treated_as_missing():
+    openapi = {"openapi": "3.1.0", "info": None, "paths": None}
+    assert parse_openapi_json(json.dumps(openapi))["artifact_type"] == "api"
+    har = {"log": {"entries": None}}
+    assert parse_har(json.dumps(har))["artifact_type"] == "api"
+
+
 def test_openapi_with_wrong_types_raises_type_error():
     with pytest.raises(TypeError):
         parse_openapi_json(
