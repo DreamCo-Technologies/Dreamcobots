@@ -2,7 +2,7 @@
 
 Documents whose path and title do not provide enough signal for a confident primary-domain assignment.
 
-**Documents:** 110  
+**Documents:** 111  
 **Classification:** deterministic path/title heuristic; review the catalog before treating this assignment as authoritative.
 
 ## Documents
@@ -57,6 +57,7 @@ Documents whose path and title do not provide enough signal for a confident prim
 - [`docs/BUDDY_UNIVERSAL_OPPORTUNITY_NETWORK.md`](../../BUDDY_UNIVERSAL_OPPORTUNITY_NETWORK.md) — `reference-document`; lifecycle intent: `reference`; 2929 bytes
 - [`docs/BUDDY_USER_CONTROLLED_MODEL_ROUTING.md`](../../BUDDY_USER_CONTROLLED_MODEL_ROUTING.md) — `reference-document`; lifecycle intent: `reference`; 2852 bytes
 - [`docs/BUDDY_WORLD_KNOWLEDGE_CULTURE_PERSONALITY.md`](../../BUDDY_WORLD_KNOWLEDGE_CULTURE_PERSONALITY.md) — `reference-document`; lifecycle intent: `reference`; 4814 bytes
+- [`docs/BUDDY_XBOX_CROSS_GAME_INTEGRATION.md`](../../BUDDY_XBOX_CROSS_GAME_INTEGRATION.md) — `reference-document`; lifecycle intent: `reference`; 5998 bytes
 - [`docs/COMPETITOR_COMPARISON.md`](../../COMPETITOR_COMPARISON.md) — `reference-document`; lifecycle intent: `reference`; 3244 bytes
 - [`docs/DREAMCO-RSN-201.md`](../../DREAMCO-RSN-201.md) — `reference-document`; lifecycle intent: `reference`; 11815 bytes
 - [`docs/DREAMCO_CONVERSATION_CHECKLISTS.md`](../../DREAMCO_CONVERSATION_CHECKLISTS.md) — `reference-document`; lifecycle intent: `reference`; 15396 bytes

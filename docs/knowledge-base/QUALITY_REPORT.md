@@ -4,21 +4,21 @@
 
 | Measure | Result |
 |---|---:|
-| Tracked source Markdown documents | 2,136 |
+| Tracked source Markdown documents | 2,137 |
 | Primary categories | 18 |
 | Exact duplicate-content groups | 2 |
-| Documents in classification review | 110 (5.1%) |
-| Documents with evidence status `not_assessed` | 2,136 (100%) |
-| Source snapshot | `0bc9c5599b29afd7e9f43b9e74ab94cfdd01736c` |
+| Documents in classification review | 111 (5.2%) |
+| Documents with evidence status `not_assessed` | 2,137 (100%) |
+| Source snapshot | `aee73ed8373957481b28ad721284b73a60908da7` |
 
 ## Category distribution
 
 | Domain | Documents | Share |
 |---|---:|---:|
-| Agents & Specialist Fleet | 1,174 | 55.0% |
+| Agents & Specialist Fleet | 1,174 | 54.9% |
 | Training, Curriculum & Learning | 191 | 8.9% |
-| Reference & Knowledge Library | 172 | 8.1% |
-| Needs Classification Review | 110 | 5.1% |
+| Reference & Knowledge Library | 172 | 8.0% |
+| Needs Classification Review | 111 | 5.2% |
 | Architecture & Governance | 85 | 4.0% |
 | Reports, Audits & Evidence | 76 | 3.6% |
 | Benchmarks & Evaluation | 52 | 2.4% |
@@ -38,7 +38,7 @@ Percentages are rounded to one decimal place and may not sum to exactly 100%.
 
 ## Data-quality interpretation
 
-1. **High class imbalance:** the largest category contains 1,174 of 2,136 documents (55.0%). This is a review signal, not proof that the distribution is wrong.
+1. **High class imbalance:** the largest category contains 1,174 of 2,137 documents (54.9%). This is a review signal, not proof that the distribution is wrong.
 2. **Artifact type is separate from subject domain:** a bot profile or agent instruction describes document form/ownership, not necessarily subject matter. Data science, analytics, model evaluation, trading, or education content should remain discoverable by subject-domain tags even when its artifact type is a profile.
 3. **Data-science coverage requires content review:** the Data Engineering & Analytics category currently contains 37 documents (1.7%). This is a path/title-derived first pass; dataset cards, feature engineering, metrics, experiment design, statistical methods, telemetry, and analytics material may be classified elsewhere.
 4. **Evidence is intentionally unassessed:** 100% of records remain `not_assessed`. A document's presence, title, or profile text does not prove that a capability, dataset, model, test, or deployment exists.
