@@ -88,7 +88,7 @@ class BuddyCourseTrackRegistryTests(unittest.TestCase):
         expected_count = (
             len(language_catalog["languages"])
             + len(language_tasks["task_families"])
-            + 1  # the pinned native-repository lab
+            + 1  # the repository cloning and benchmark lab
             + len(tol["curriculum"])
             + len(tol["extended_study_path"])
             + len(tok["lessons"])
@@ -165,6 +165,7 @@ class BuddyCourseTrackRegistryTests(unittest.TestCase):
             "biomedical-genomics",
             "autonomous-money",
             "web-learning-foundations",
+            "global-programming-languages",
         }
         self.assertEqual({lesson.track_id for lesson in lessons}, expected)
 
