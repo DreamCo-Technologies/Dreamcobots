@@ -6,6 +6,7 @@ on:
     - cron: "11 * * * *"
 
 permissions:
+  actions: read
   contents: read
 
 concurrency:
@@ -29,6 +30,29 @@ jobs:
           key: buddy-24h-soak-${{ github.run_id }}
           restore-keys: |
             buddy-24h-soak-
+      # The cache can be evicted, which once erased 226 recorded ticks. Only when
+      # the restored history is incomplete, merge the ticks kept in recent artifacts.
+      # A failed lookup leaves the shorter history in place and never invents ticks.
+      - name: Recover sandbox history from retained artifacts
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          history=config/generated/sandbox-24h-history.json
+          if [[ -f "$history" ]] && jq -e '.summary.complete == true' "$history" > /dev/null; then
+            echo "Cached history is complete; no recovery needed."
+            exit 0
+          fi
+          mkdir -p "$RUNNER_TEMP/previous-soak"
+          gh run list --workflow buddy-24h-sandbox-soak.yml --branch main --status success \
+            --limit 10 --json databaseId --jq '.[].databaseId' > "$RUNNER_TEMP/soak-runs.txt"
+          while IFS= read -r run_id; do
+            gh run download "$run_id" --name "buddy-24h-soak-$run_id" \
+              --dir "$RUNNER_TEMP/previous-soak/$run_id" \
+              || echo "::warning::No retained soak artifact could be read for run $run_id."
+          done < "$RUNNER_TEMP/soak-runs.txt"
+          python3 tools/run_24h_sandbox_soak.py --recover-from "$RUNNER_TEMP/previous-soak"
       - name: Record one sandbox tick
         id: record_soak
         run: python3 tools/run_24h_sandbox_soak.py
