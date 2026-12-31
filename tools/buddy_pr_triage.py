@@ -7,8 +7,10 @@ import json
 import os
 import re
 import sys
+import time
 from collections import Counter
 from datetime import UTC, datetime
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 from typing import Any
 from urllib.error import HTTPError, URLError
@@ -35,6 +37,57 @@ class GitHubApiError(RuntimeError):
 
 class GitHubRateLimitError(GitHubApiError):
     """Stop this inspection rather than repeatedly spending exhausted quota."""
+
+    def __init__(self, message: str, evidence: dict[str, Any] | None = None):
+        super().__init__(message)
+        self.evidence = evidence or {}
+
+
+def rate_limit_evidence(headers: Any, now: float) -> tuple[dict[str, Any], bool]:
+    normalized = {
+        str(key).lower(): str(value).strip() for key, value in headers.items()
+    }
+
+    def integer(name: str) -> int | None:
+        value = normalized.get(name, "")
+        return int(value) if value.isdigit() and len(value) <= 12 else None
+
+    remaining = integer("x-ratelimit-remaining")
+    reset = integer("x-ratelimit-reset")
+    retry = integer("retry-after")
+    retry_at = max(int(now) + 1, int(now) + retry) if retry is not None else None
+    if retry_at is None and normalized.get("retry-after"):
+        try:
+            retry_date = parsedate_to_datetime(normalized["retry-after"])
+            if retry_date.tzinfo is not None:
+                retry_at = max(int(now) + 1, int(retry_date.timestamp()) + 1)
+        except (TypeError, ValueError, OverflowError, OSError):
+            pass
+    if reset is not None and (remaining == 0 or retry_at is None):
+        retry_at = max(retry_at or 0, reset + 1, int(now) + 1)
+    known = retry_at is not None
+    retry_at = retry_at if known else int(now) + 60
+    # Avoid overflow from malformed HTTP header values.
+    try:
+        retry_iso = datetime.fromtimestamp(retry_at, UTC).isoformat()
+        reset_iso = (
+            datetime.fromtimestamp(reset, UTC).isoformat()
+            if reset is not None
+            else None
+        )
+    except (ValueError, OverflowError, OSError):
+        retry_at = int(now) + 60
+        retry_iso = datetime.fromtimestamp(retry_at, UTC).isoformat()
+        reset_iso = None
+        known = False
+    retry_schedule_source = "response_headers" if known else "conservative_backoff"
+    return {
+        "remaining": remaining,
+        "reset_at": reset_iso,
+        "retry_at": retry_iso,
+        "retry_delay_seconds": max(1, retry_at - int(now)),
+        "retry_schedule_source": retry_schedule_source,
+    }, known
 
 
 def redact_label(value: Any, limit: int = 180) -> str:
@@ -70,7 +123,8 @@ def api_get(repo: str, path: str, token: str) -> dict[str, Any] | list[Any]:
             )
         ):
             raise GitHubRateLimitError(
-                "GitHub API rate limit exhausted; inspection remains incomplete"
+                "GitHub API rate limit exhausted; inspection remains incomplete",
+                rate_limit_evidence(exc.headers or {}, time.time())[0],
             ) from exc
         raise GitHubApiError(f"GitHub API {exc.code}: {detail}") from exc
     except (URLError, TimeoutError, json.JSONDecodeError) as exc:

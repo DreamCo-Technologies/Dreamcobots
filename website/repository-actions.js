@@ -18,6 +18,11 @@
   function init(){
     const dock=el('nav');dock.className='rw-page-dock';dock.setAttribute('aria-label','Buddy repository controls');
     const controls=el('div');controls.className='rw-controls';let selected='';let infoMode=false;
+    // The local failure report must never expose selected text or drafts to query-string exploration.
+    if(document.body.hasAttribute('data-private-local-report')){
+      controls.append(link('Command center',site('buddy-command-center.html')),link('All pages',site('buddy-command-center.html?view=pages')));
+      dock.append(controls);(document.querySelector('main')||document.body).prepend(dock);return;
+    }
     document.addEventListener('click',event=>{
       if(!infoMode||event.target.closest('a,button,input,textarea,select,.rw-dialog,.rw-shell,.rw-page-dock'))return;
       const target=event.target.closest('p,li,dt,dd,td,th,pre,code,span,strong,h1,h2,h3,h4,h5,h6');
