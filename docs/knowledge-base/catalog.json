@@ -2,10 +2,10 @@
   "schema_version": "1.0.0",
   "repository": "DreamCo-Technologies/Dreamcobots",
   "source_branch": "main",
-  "source_commit": "003c0738535043e592de0caf55a0ee959edb5c75",
-  "source_tree_sha": "d4e2b9accf7a731d1c337f909ea0f74f7a83bdb5",
+  "source_commit": "f3390d4e38cabfc57148cff9cef5e11dada18caf",
+  "source_tree_sha": "7ff58ed5abb348085894ad9c02e1852c707b56e4",
   "generated_at": "2026-12-30",
-  "total_markdown_documents": 2116,
+  "total_markdown_documents": 2136,
   "classification_method": "repository_path_and_filename_rules_v1",
   "categories": [
     {
@@ -131,7 +131,7 @@
       "key": "other-review",
       "name": "Needs Classification Review",
       "description": "Documents whose path and title do not provide enough signal for a confident primary-domain assignment.",
-      "count": 90,
+      "count": 110,
       "index_path": "docs/knowledge-base/categories/other-review.md"
     }
   ],
@@ -794,6 +794,21 @@
       ]
     },
     {
+      "path": "DAILY_SCAN_HISTORY.md",
+      "category": "other-review",
+      "artifact_type": "reference-document",
+      "documentation_lifecycle_intent": "reference",
+      "evidence_status": "not_assessed",
+      "classification_method": "repository_path_and_filename_rules_v1",
+      "source_blob_sha": "8d5a5c31c121270367691cf0d97898d9e4be4280",
+      "size_bytes": 5615,
+      "tags": [
+        "daily",
+        "scan",
+        "history"
+      ]
+    },
+    {
       "path": "DreamPayments/README.md",
       "category": "commercial-finance",
       "artifact_type": "readme",
@@ -836,6 +851,66 @@
       ]
     },
     {
+      "path": "FALSE_READINESS_AUDIT.md",
+      "category": "other-review",
+      "artifact_type": "reference-document",
+      "documentation_lifecycle_intent": "reference",
+      "evidence_status": "not_assessed",
+      "classification_method": "repository_path_and_filename_rules_v1",
+      "source_blob_sha": "0322ef718b31b2e06c77c5efaa8ea915db81d69b",
+      "size_bytes": 2290,
+      "tags": [
+        "false",
+        "readiness",
+        "audit"
+      ]
+    },
+    {
+      "path": "MASTER_IMPLEMENTATION_PLAN.md",
+      "category": "other-review",
+      "artifact_type": "reference-document",
+      "documentation_lifecycle_intent": "reference",
+      "evidence_status": "not_assessed",
+      "classification_method": "repository_path_and_filename_rules_v1",
+      "source_blob_sha": "bcc17bed2944e249189dbf1d7d22d17fe430476a",
+      "size_bytes": 36490,
+      "tags": [
+        "master",
+        "implementation",
+        "plan"
+      ]
+    },
+    {
+      "path": "MASTER_SCAN_CATALOG.md",
+      "category": "other-review",
+      "artifact_type": "reference-document",
+      "documentation_lifecycle_intent": "reference",
+      "evidence_status": "not_assessed",
+      "classification_method": "repository_path_and_filename_rules_v1",
+      "source_blob_sha": "13e6030f26f94f62fc26d2f16e3c6a266ce8deb8",
+      "size_bytes": 11503,
+      "tags": [
+        "master",
+        "scan",
+        "catalog"
+      ]
+    },
+    {
+      "path": "PRODUCTION_READINESS_REGISTRY.md",
+      "category": "other-review",
+      "artifact_type": "reference-document",
+      "documentation_lifecycle_intent": "reference",
+      "evidence_status": "not_assessed",
+      "classification_method": "repository_path_and_filename_rules_v1",
+      "source_blob_sha": "cf9ec16bbb42192b6f78251c172211b15f4ec858",
+      "size_bytes": 9125,
+      "tags": [
+        "production",
+        "readiness",
+        "registry"
+      ]
+    },
+    {
       "path": "README.md",
       "category": "architecture-governance",
       "artifact_type": "readme",
@@ -863,6 +938,22 @@
       ]
     },
     {
+      "path": "REPOSITORY_RECOVERY_CONTROL_PLANE.md",
+      "category": "other-review",
+      "artifact_type": "reference-document",
+      "documentation_lifecycle_intent": "reference",
+      "evidence_status": "not_assessed",
+      "classification_method": "repository_path_and_filename_rules_v1",
+      "source_blob_sha": "4f5d8286c90f0fe904f5c1df77c26c05d8a6c435",
+      "size_bytes": 9527,
+      "tags": [
+        "repository",
+        "recovery",
+        "control",
+        "plane"
+      ]
+    },
+    {
       "path": "REPOSITORY_REMEDIATION_PLAN.md",
       "category": "other-review",
       "artifact_type": "reference-document",
@@ -875,6 +966,51 @@
         "repository",
         "remediation",
         "plan"
+      ]
+    },
+    {
+      "path": "SCAN_COVERAGE_MATRIX.md",
+      "category": "other-review",
+      "artifact_type": "reference-document",
+      "documentation_lifecycle_intent": "reference",
+      "evidence_status": "not_assessed",
+      "classification_method": "repository_path_and_filename_rules_v1",
+      "source_blob_sha": "32fd7dd7aad6a888fbcb69a837be6f2eb2938953",
+      "size_bytes": 2376,
+      "tags": [
+        "scan",
+        "coverage",
+        "matrix"
+      ]
+    },
+    {
+      "path": "SCAN_REGRESSION_TRACKER.md",
+      "category": "other-review",
+      "artifact_type": "reference-document",
+      "documentation_lifecycle_intent": "reference",
+      "evidence_status": "not_assessed",
+      "classification_method": "repository_path_and_filename_rules_v1",
+      "source_blob_sha": "9084e24e35749ee49266425fedf7f6ee83505ee2",
+      "size_bytes": 14642,
+      "tags": [
+        "scan",
+        "regression",
+        "tracker"
+      ]
+    },
+    {
+      "path": "SCAN_SOURCE_REGISTER.md",
+      "category": "other-review",
+      "artifact_type": "reference-document",
+      "documentation_lifecycle_intent": "reference",
+      "evidence_status": "not_assessed",
+      "classification_method": "repository_path_and_filename_rules_v1",
+      "source_blob_sha": "6bf704a188bd79daab0858887bb28a3583bce217",
+      "size_bytes": 2673,
+      "tags": [
+        "scan",
+        "source",
+        "register"
       ]
     },
     {
@@ -20513,6 +20649,21 @@
       ]
     },
     {
+      "path": "docs/BUDDY_BRANCH_RECOVERY_SYSTEM.md",
+      "category": "other-review",
+      "artifact_type": "reference-document",
+      "documentation_lifecycle_intent": "reference",
+      "evidence_status": "not_assessed",
+      "classification_method": "repository_path_and_filename_rules_v1",
+      "source_blob_sha": "93b73720e0b11454c90e3a7d9df3d89ae39dcc85",
+      "size_bytes": 3482,
+      "tags": [
+        "branch",
+        "recovery",
+        "system"
+      ]
+    },
+    {
       "path": "docs/BUDDY_BUILD_RUNTIME.md",
       "category": "infrastructure-devops",
       "artifact_type": "reference-document",
@@ -20734,6 +20885,22 @@
         "conversation",
         "postgres",
         "rls"
+      ]
+    },
+    {
+      "path": "docs/BUDDY_CROSS_DEVICE_PRODUCTION_READINESS.md",
+      "category": "other-review",
+      "artifact_type": "reference-document",
+      "documentation_lifecycle_intent": "reference",
+      "evidence_status": "not_assessed",
+      "classification_method": "repository_path_and_filename_rules_v1",
+      "source_blob_sha": "5555231b779d74f18edabd800972e8a15ee65609",
+      "size_bytes": 12303,
+      "tags": [
+        "cross",
+        "device",
+        "production",
+        "readiness"
       ]
     },
     {
@@ -22755,6 +22922,21 @@
         "study",
         "guide",
         "standard"
+      ]
+    },
+    {
+      "path": "docs/BUDDY_UNIVERSAL_OPPORTUNITY_NETWORK.md",
+      "category": "other-review",
+      "artifact_type": "reference-document",
+      "documentation_lifecycle_intent": "reference",
+      "evidence_status": "not_assessed",
+      "classification_method": "repository_path_and_filename_rules_v1",
+      "source_blob_sha": "bad8e36c8fc10e4ba5b31c03700fe78391b5c464",
+      "size_bytes": 2929,
+      "tags": [
+        "universal",
+        "opportunity",
+        "network"
       ]
     },
     {
@@ -26942,6 +27124,71 @@
       ]
     },
     {
+      "path": "docs/actions/ACTIONS_10_CONTROL_PLANE.md",
+      "category": "other-review",
+      "artifact_type": "reference-document",
+      "documentation_lifecycle_intent": "reference",
+      "evidence_status": "not_assessed",
+      "classification_method": "repository_path_and_filename_rules_v1",
+      "source_blob_sha": "f40604190cc0b6470a1f2ce16a4989442742804c",
+      "size_bytes": 3166,
+      "tags": [
+        "actions",
+        "10",
+        "control",
+        "plane"
+      ]
+    },
+    {
+      "path": "docs/actions/ACTIONS_CAPABILITY_MAPPING.md",
+      "category": "other-review",
+      "artifact_type": "reference-document",
+      "documentation_lifecycle_intent": "reference",
+      "evidence_status": "not_assessed",
+      "classification_method": "repository_path_and_filename_rules_v1",
+      "source_blob_sha": "eb567a7e20ea5c8e8868bb2c625fc50d722ce627",
+      "size_bytes": 1896,
+      "tags": [
+        "actions",
+        "capability",
+        "mapping"
+      ]
+    },
+    {
+      "path": "docs/actions/SUPERBOT_10_ACTION_ROUTING_CONTRACT.md",
+      "category": "other-review",
+      "artifact_type": "reference-document",
+      "documentation_lifecycle_intent": "reference",
+      "evidence_status": "not_assessed",
+      "classification_method": "repository_path_and_filename_rules_v1",
+      "source_blob_sha": "916845a1250be8be5eb5ef2375e0770597ec7ba3",
+      "size_bytes": 2477,
+      "tags": [
+        "actions",
+        "superbot",
+        "10",
+        "action",
+        "routing",
+        "contract"
+      ]
+    },
+    {
+      "path": "docs/actions/SUPERBOT_BATCH_VERIFICATION.md",
+      "category": "other-review",
+      "artifact_type": "reference-document",
+      "documentation_lifecycle_intent": "reference",
+      "evidence_status": "not_assessed",
+      "classification_method": "repository_path_and_filename_rules_v1",
+      "source_blob_sha": "0c3c58ebd887cc5a790a29633edb70bf398a0f65",
+      "size_bytes": 1534,
+      "tags": [
+        "actions",
+        "superbot",
+        "batch",
+        "verification"
+      ]
+    },
+    {
       "path": "docs/adr/0001-superbot-operating-model.md",
       "category": "models-ai-research",
       "artifact_type": "reference-document",
@@ -27399,6 +27646,40 @@
       ]
     },
     {
+      "path": "docs/architecture/DYNAMIC_RESOURCE_FLEET_RULES.md",
+      "category": "other-review",
+      "artifact_type": "reference-document",
+      "documentation_lifecycle_intent": "reference",
+      "evidence_status": "not_assessed",
+      "classification_method": "repository_path_and_filename_rules_v1",
+      "source_blob_sha": "f244eedfa35bbefd3cd708d6a0dabd2e79eb931b",
+      "size_bytes": 2863,
+      "tags": [
+        "architecture",
+        "dynamic",
+        "resource",
+        "fleet",
+        "rules"
+      ]
+    },
+    {
+      "path": "docs/architecture/NO_FIXED_COUNTS_POLICY.md",
+      "category": "other-review",
+      "artifact_type": "reference-document",
+      "documentation_lifecycle_intent": "reference",
+      "evidence_status": "not_assessed",
+      "classification_method": "repository_path_and_filename_rules_v1",
+      "source_blob_sha": "b9d86f008fa8ec72749ff47cb325ec9e3bd7d940",
+      "size_bytes": 932,
+      "tags": [
+        "architecture",
+        "no",
+        "fixed",
+        "counts",
+        "policy"
+      ]
+    },
+    {
       "path": "docs/architecture/PROPRIETARY_DIVISION_MODEL_PROGRAM.md",
       "category": "models-ai-research",
       "artifact_type": "reference-document",
@@ -27414,6 +27695,23 @@
         "division",
         "model",
         "program"
+      ]
+    },
+    {
+      "path": "docs/architecture/RESOURCE_SCALED_DYNAMIC_FLEET.md",
+      "category": "other-review",
+      "artifact_type": "reference-document",
+      "documentation_lifecycle_intent": "reference",
+      "evidence_status": "not_assessed",
+      "classification_method": "repository_path_and_filename_rules_v1",
+      "source_blob_sha": "aaa47cbe6ec3140c8e6e3cf9177310a753af6fae",
+      "size_bytes": 2979,
+      "tags": [
+        "architecture",
+        "resource",
+        "scaled",
+        "dynamic",
+        "fleet"
       ]
     },
     {
@@ -29532,6 +29830,21 @@
         "chats",
         "closure",
         "plan"
+      ]
+    },
+    {
+      "path": "docs/production/PRODUCTION_READINESS_GATE.md",
+      "category": "other-review",
+      "artifact_type": "reference-document",
+      "documentation_lifecycle_intent": "reference",
+      "evidence_status": "not_assessed",
+      "classification_method": "repository_path_and_filename_rules_v1",
+      "source_blob_sha": "290a12bcd70b71e082168acb48770f39782c37a0",
+      "size_bytes": 2269,
+      "tags": [
+        "production",
+        "readiness",
+        "gate"
       ]
     },
     {
