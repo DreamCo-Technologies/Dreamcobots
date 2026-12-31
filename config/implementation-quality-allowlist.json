@@ -5,12 +5,12 @@
   "entries": [
     {
       "pattern": "website/nav.js",
-      "line": "213",
+      "line": "216",
       "reason": "nav-placeholder is the id of the page element that the finished navigation replaces, not unfinished code."
     },
     {
       "pattern": "website/nav.js",
-      "line": "214",
+      "line": "217",
       "reason": "The variable holds the page element that the finished navigation replaces, not unfinished code."
     },
     {
@@ -72,6 +72,11 @@
       "pattern": "eval/edu_benchmark/gen_packets.py",
       "line": "651",
       "reason": "Labels example data and private stores that are not provisioned, so a packet cannot be mistaken for real evidence."
+    },
+    {
+      "pattern": "website/reverse-reader.js",
+      "line": "421",
+      "reason": "\"placeholder\" is the name of an HTML input attribute the reader looks for, not unfinished code."
     }
   ]
 }
