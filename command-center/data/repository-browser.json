@@ -16725,12 +16725,6 @@
     {
       "area": "client",
       "kind": "product_ui",
-      "path": "client/src/pages/SignInPage.tsx",
-      "protected": false
-    },
-    {
-      "area": "client",
-      "kind": "product_ui",
       "path": "client/src/pages/TimeCapsulePage.tsx",
       "protected": false
     },
@@ -34431,12 +34425,6 @@
     {
       "area": "server",
       "kind": "runtime",
-      "path": "server/api-auth.ts",
-      "protected": false
-    },
-    {
-      "area": "server",
-      "kind": "runtime",
       "path": "server/approval-notifications.ts",
       "protected": false
     },
@@ -40101,12 +40089,6 @@
     {
       "area": "tests",
       "kind": "verification",
-      "path": "tests/api-auth-middleware.test.ts",
-      "protected": false
-    },
-    {
-      "area": "tests",
-      "kind": "verification",
       "path": "tests/apply-sql-migrations.test.mjs",
       "protected": false
     },
@@ -41223,12 +41205,6 @@
     {
       "area": "tests",
       "kind": "verification",
-      "path": "tests/signinpage-appshell-app.test.ts",
-      "protected": false
-    },
-    {
-      "area": "tests",
-      "kind": "verification",
       "path": "tests/specialist-prospectus-page.test.mjs",
       "protected": false
     },
@@ -42208,6 +42184,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_buddy_daily_package_builder.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_buddy_daily_summary_workflow.py",
       "protected": false
     },
     {
@@ -45958,6 +45940,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_pretrained_model_catalog.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_problem_registry_workflow.py",
       "protected": false
     },
     {
@@ -56686,7 +56674,7 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 9339,
+    "files": 9337,
     "pages": 328,
     "protected_paths": 4
   }
