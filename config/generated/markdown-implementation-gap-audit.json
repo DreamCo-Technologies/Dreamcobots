@@ -1,9 +1,9 @@
 {
   "schema": "dreamco.buddy.markdown_implementation_gap_audit.v1",
-  "generated_at": "2026-12-31T01:34:01Z",
+  "generated_at": "2026-12-31T03:51:53Z",
   "inventory_mode": "all_tracked_markdown_files",
-  "document_count": 2144,
-  "actionable_claim_lines": 17530,
+  "document_count": 2145,
+  "actionable_claim_lines": 17541,
   "documents_with_count_claims": 234,
   "numeric_inventory_claim_count": 681,
   "gap_status_counts": {
@@ -11,12 +11,12 @@
     "implementation_and_test_paths_referenced_not_verified": 27,
     "implementation_reference_missing": 1754,
     "reference_only": 98,
-    "test_reference_missing": 139
+    "test_reference_missing": 140
   },
   "structured_capability_compilation": {
     "schema": "dreamco.markdown_capability_compilation.v1",
     "canonical_lane_count": 65,
-    "markdown_documents_scanned": 2067,
+    "markdown_documents_scanned": 2068,
     "specifications_found": 0,
     "valid_specifications": 0,
     "candidate_ready": 0,
@@ -33,7 +33,7 @@
   "documents_with_external_paths": 6,
   "external_path_reference_count": 110,
   "documents_without_implementation_references": 1942,
-  "documents_without_test_references": 161,
+  "documents_without_test_references": 162,
   "documents": [
     {
       "path": ".agents/memory/MEMORY.md",
@@ -26213,6 +26213,32 @@
       "execution_verified": false
     },
     {
+      "path": "docs/AGENT_WAREHOUSE_SPEC.md",
+      "title": "DreamCo Agent Warehouse — Build Specification",
+      "sha256": "5e6e8ff584bd9080fbde472ae73a01153870ef4550e961677ee776224d24b08c",
+      "actionable_claim_lines": 11,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/agent-warehouse.html",
+        "website/buddy-command-center.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/agent-warehouse.html",
+        "website/buddy-command-center.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
       "path": "docs/AGI_CAPABILITY_ARCHITECTURE.md",
       "title": "DreamCo AGI-Like Capability Architecture",
       "sha256": "abe7113b517212ad6aec0144622985643d24cea6defd7967ff3077c108fe32c4",
@@ -42422,7 +42448,7 @@
     {
       "path": "docs/knowledge-base/QUALITY_REPORT.md",
       "title": "Markdown Knowledge-Base Quality Report",
-      "sha256": "722029de6a98ca18ef19f23b14dd1fb9a1d32d4be229b71d62e1ae3c0bd51ed9",
+      "sha256": "cf5e209a144c16868c6c100f32f174403b5411e5eb161ac2f0a0fe029960de28",
       "actionable_claim_lines": 2,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -42442,7 +42468,7 @@
     {
       "path": "docs/knowledge-base/README.md",
       "title": "DreamCo Markdown Knowledge Base",
-      "sha256": "3678ec4ef480e3fd826e137b805f34f7f2ab34711a1e85374b549415c3b78d60",
+      "sha256": "c2534d365975e7d0ddd341eb1050efc19a3da98ebd116def6296443f5ea4584e",
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -42462,7 +42488,7 @@
     {
       "path": "docs/knowledge-base/TAXONOMY.md",
       "title": "Markdown Knowledge Taxonomy",
-      "sha256": "07d1dd16294f3dd76c7bdf1bc7c13aa814ba24ec782541a5713ca1b929427dc3",
+      "sha256": "d60e718564a2c0c4d9ba0938ddaf16dab38cef851c7a8b98caa5957ad4be255d",
       "actionable_claim_lines": 9,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -42682,7 +42708,7 @@
     {
       "path": "docs/knowledge-base/categories/other-review.md",
       "title": "Needs Classification Review",
-      "sha256": "ef43577b299ea49464ccac0cb9ad3c9c34c4b0bff2c17ea5b91071dddadc8846",
+      "sha256": "8c6fe43126dca7092fc266483299321aeab31c67760a08f923b54b72f6f4f28f",
       "actionable_claim_lines": 1,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -48342,7 +48368,7 @@
     {
       "path": "reports/PAGES_FEATURE_AUDIT.md",
       "title": "Pages Feature Audit",
-      "sha256": "9c8f3c1804ac7ae98d4452dc3e56c99a0e94635f5739baa02393c199bd1bed24",
+      "sha256": "764c741955ced7f254e5c54a7277a0a698f821ab722508512bf449eaedcc7c40",
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
