@@ -30967,6 +30967,12 @@
     {
       "area": "server",
       "kind": "runtime",
+      "path": "server/trusted-proxy.ts",
+      "protected": false
+    },
+    {
+      "area": "server",
+      "kind": "runtime",
       "path": "server/unified-worker-runtime.ts",
       "protected": false
     },
@@ -42193,6 +42199,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/trusted-proxy.test.ts",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/ui-library-compatibility.test.mjs",
       "protected": false
     },
@@ -49924,7 +49936,7 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 8226,
+    "files": 8228,
     "pages": 252,
     "protected_paths": 4
   }

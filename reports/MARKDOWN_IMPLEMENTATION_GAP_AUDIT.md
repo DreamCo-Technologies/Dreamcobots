@@ -1,13 +1,13 @@
 # Markdown-to-Implementation Gap Audit
 
-Generated: 2026-12-31T00:57:50Z
+Generated: 2026-12-31T01:01:19Z
 
 This is a live inventory of Git-tracked Markdown requirements and their linked repository paths. Counts are computed from the current Git tree; no document, claim, or reference count is a fixed ceiling.
 
 ## Current derived summary
 
 - Markdown documents scanned: 2144
-- Actionable claim lines detected: 17529
+- Actionable claim lines detected: 17530
 - Documents with missing path references: 126
 - Path-template references (not concrete repository paths): 48 across 28 documents
 - Machine-local absolute paths (not repository paths): 110 across 6 documents
@@ -20698,7 +20698,7 @@ These are candidate count claims, not automatically incorrect values. Convert li
 ### docs/RUNTIME_HEALTH_AND_READINESS.md
 
 - Status: implementation_reference_missing
-- Actionable claim lines: 3
+- Actionable claim lines: 4
 - Implementation paths: None detected
 - Test paths: None detected
 - Missing paths: None detected
