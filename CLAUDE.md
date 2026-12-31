@@ -35,7 +35,7 @@ Buddy is the assistant people talk to. Behind Buddy are 65 MasterBots (trainers)
 ## What is real today
 
 - **Models:** all 120 are specified and none is trained. No trained model weights were found in the repository.
-- **Model size:** the owner chose the 54M design (54,342,144 parameters). `AGENTS.md` and the configuration still say 54,342,144. Do not change either without the owner.
+- **Model size:** APR-022 (2026-12-31): all 120 models use one 54,342,144-parameter shape (vocab 32,000, hidden 512, 12 layers, 8 heads, FFN 1,376). It is recorded in `config/model-architecture-decision.json` and [the fleet page](docs/architecture/CANONICAL_120_MODEL_FLEET_54342144.md). Training is still off until the owner turns it on. Do not change the shape without the owner.
 - **Training rights:** `data/training/source_registry.json` lists no approved sources, so training is blocked by design.
 - **Lessons:** the 330 division lessons are outlines built from one pattern. DreamLegal and DreamFood lessons were about 80% the same text in a sampled comparison. They need real teaching, examples, and answers.
 - **Voice and image:** see [the status page](docs/VOICE_AND_IMAGE_STATUS.md).
