@@ -2,6 +2,7 @@ import json
 import re
 import subprocess
 import sys
+from itertools import chain
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -9,13 +10,20 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def _build(tmp_path):
     subprocess.run(
-        [sys.executable, str(ROOT / "scripts/build_universal_curriculum.py"), "--output", str(tmp_path)],
+        [
+            sys.executable,
+            str(ROOT / "scripts/build_universal_curriculum.py"),
+            "--output",
+            str(tmp_path),
+        ],
         check=True,
     )
     return {
         split: [
             json.loads(line)
-            for line in (tmp_path / f"universal_{split}.jsonl").read_text(encoding="utf-8").splitlines()
+            for line in (tmp_path / f"universal_{split}.jsonl")
+            .read_text(encoding="utf-8")
+            .splitlines()
         ]
         for split in ("train", "holdout")
     }
@@ -33,9 +41,11 @@ def test_curriculum_has_1560_records_and_disjoint_holdout(tmp_path):
 
 
 def test_every_record_follows_the_schema(tmp_path):
-    schema = json.loads((ROOT / "schemas/curriculum.schema.json").read_text(encoding="utf-8"))
+    schema = json.loads(
+        (ROOT / "schemas/curriculum.schema.json").read_text(encoding="utf-8")
+    )
     fields = schema["properties"]
-    for row in sum(_build(tmp_path).values(), []):
+    for row in chain.from_iterable(_build(tmp_path).values()):
         assert set(row) == set(schema["required"]) == set(fields)
         assert re.fullmatch(fields["id"]["pattern"], row["id"])
         assert row["execution_mode"] in fields["execution_mode"]["enum"]
