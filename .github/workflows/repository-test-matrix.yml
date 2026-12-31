@@ -116,6 +116,9 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements-buddy-os.txt -r requirements-buddy-learning.txt -r requirements-reverse-engineer.txt
           python -m pip check
+      - name: Verify tenant-isolated cache and encryption contracts
+        run: |
+          python -m unittest tests.test_buddy_semantic_cache tests.test_buddy_cache_crypto tests.test_buddy_cache_backends tests.test_buddy_cache_fastapi tests.test_buddy_cache_embeddings tests.test_buddy_model_provider_runtime -v
       - name: Test DREAMCO RSN-201 and existing reasoning subsystem
         run: |
           python -m pytest -q tests/test_universal_reasoning_course.py tests/test_rsn201_contracts.py tests/test_reasoning_fabric.py tests/test_reasoning_benchmark.py tests/test_reasoning_evaluation.py tests/test_reasoning_router_feedback.py tests/test_reasoning_fusion.py tests/test_reasoning_method_adapters.py tests/test_reasoning_method_benchmark.py
@@ -173,7 +176,9 @@ jobs:
           GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO buddy_app;
           SQL
       - name: Verify governed RLS workflow contract
-        run: python -m unittest tests.test_repository_test_matrix_rls -v
+        run: |
+          python -m unittest tests.test_repository_test_matrix_rls -v
+          node --test tests/sql-migration-extension-policy.test.mjs
       - name: Verify Buddy conversation RLS on PostgreSQL
         run: npm run test:oauth-login
       - name: Verify Buddy model progress center
