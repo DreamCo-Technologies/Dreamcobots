@@ -9057,6 +9057,11 @@
     },
     {
       "from": "buddy:learning-os",
+      "to": "repo:8ac0cf346c3cca04",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
       "to": "repo:a87d5565ba7c8d74",
       "type": "routes_to"
     },
@@ -41762,6 +41767,20 @@
     },
     {
       "categories": [
+        "benchmarks"
+      ],
+      "evidence": [
+        "tests/test_work_platform_benchmark_case_identity.py"
+      ],
+      "id": "repo:8ac0cf346c3cca04",
+      "kind": "repository_component",
+      "name": "test_work_platform_benchmark_case_identity.py",
+      "readiness": "source_verified",
+      "source_path": "tests/test_work_platform_benchmark_case_identity.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
         "wrappers_adapters"
       ],
       "evidence": [
@@ -62031,7 +62050,7 @@
   "summary": {
     "category_counts": {
       "agents": 39,
-      "benchmarks": 305,
+      "benchmarks": 306,
       "interfaces": 982,
       "learning": 273,
       "memory": 279,
@@ -62043,19 +62062,19 @@
       "wrappers_adapters": 111
     },
     "competitor_or_baseline_reference_count": 2170,
-    "edge_count": 3237,
+    "edge_count": 3238,
     "external_reference_count": 11381,
-    "node_count": 3238,
+    "node_count": 3239,
     "readiness_counts": {
       "adapter_ready": 10,
       "credentials_required": 3,
       "owner_export_required": 1,
       "repository_verified": 1,
-      "source_verified": 3222,
+      "source_verified": 3223,
       "terms_and_authorization_required": 1
     },
     "status_counts": {
-      "connected": 3223,
+      "connected": 3224,
       "partial": 15
     },
     "unlinked_node_count": 0

@@ -91,7 +91,7 @@
     ".npz": 2,
     ".png": 7,
     ".ps1": 1,
-    ".py": 2511,
+    ".py": 2512,
     ".selfplay": 1,
     ".sh": 11,
     ".sql": 21,
@@ -122,7 +122,7 @@
     "reference_asset": 153,
     "server_source": 55,
     "shared_contract": 45,
-    "test": 1254,
+    "test": 1255,
     "web_asset": 247,
     "web_page": 328,
     "workflow": 348
@@ -12105,7 +12105,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 28813,
+      "bytes": 28889,
       "kind": "project_file",
       "path": "buddy/datasets/hub.py",
       "suite_id": "repository-contracts"
@@ -45195,6 +45195,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 1441,
+      "kind": "test",
+      "path": "tests/test_work_platform_benchmark_case_identity.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 2400,
       "kind": "test",
       "path": "tests/test_workbench.py",
@@ -46827,7 +46833,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 4154,
+      "bytes": 6413,
       "kind": "generator_or_tool",
       "path": "tools/build_work_platform_benchmarks.py",
       "suite_id": "repository-contracts"
@@ -55781,7 +55787,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "c9bb5e2d174d18946bdcd3ad",
+  "scan_id": "1b04402f86eb63cc8329f4f1",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -56440,13 +56446,13 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 14,
-    "files_scanned": 8714,
+    "files_scanned": 8715,
     "literal_api_routes": 312,
     "locally_testable_suites": 26,
     "platform_modules": 33,
     "provider_adapters": 17,
     "shared_route_contracts": 23,
-    "test_files": 1254,
+    "test_files": 1255,
     "test_suites": 28,
     "web_pages": 328,
     "workflows": 348
