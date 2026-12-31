@@ -1,551 +1,803 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Agent Warehouse</title>
-  <meta name="description" content="DreamCo Agent Warehouse: five coding-agent stations, live public GitHub status, and owner task assignment.">
-  <style>
-    :root {
-      --ink: #f4ecdf;
-      --muted: #cbbba6;
-      --bg: #14110e;
-      --floor: #231c16;
-      --bay: #3a2f25;
-      --bay-edge: #6a5340;
-      --amber: #e3a23b;
-      --pass: #8dcea8;
-      --fail: #e07a6a;
-      --pending: #e3a23b;
-      --unknown: #a8a29a;
-      --sample: #d7c4a8;
-      --line: rgba(244, 236, 223, 0.16);
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      color: var(--ink);
-      background:
-        radial-gradient(circle at 12% 0%, rgba(227, 162, 59, 0.16), transparent 28%),
-        linear-gradient(180deg, #1c1713 0%, var(--bg) 40%);
-      font: 16px/1.45 "Segoe UI", system-ui, sans-serif;
-    }
-    a { color: #f0c27a; }
-    header, main { width: min(1120px, calc(100% - 28px)); margin: 0 auto; }
-    header { padding: 28px 0 8px; }
-    .kicker { letter-spacing: 0.14em; text-transform: uppercase; color: var(--amber); font-size: 0.78rem; margin: 0 0 6px; }
-    h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 0.95; margin: 0 0 8px; }
-    h2 { font-size: 1.15rem; margin: 0 0 8px; }
-    .lede { max-width: 68ch; color: var(--muted); margin: 0 0 14px; }
-    .banner {
-      border: 1px solid var(--line);
-      background: rgba(0, 0, 0, 0.28);
-      padding: 10px 12px;
-      border-radius: 10px;
-    }
-    .banner[data-mode="live"] { border-color: rgba(141, 206, 168, 0.45); }
-    .banner[data-mode="stale"], .banner[data-mode="sample"] { border-color: rgba(227, 162, 59, 0.7); }
-    .metrics { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
-    .metric, .rule, .station, .detail-block {
-      border: 1px solid var(--line);
-      background: rgba(255, 255, 255, 0.03);
-      border-radius: 12px;
-    }
-    .metric { min-width: 120px; padding: 8px 12px; }
-    .metric span { display: block; color: var(--muted); font-size: 0.78rem; }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 18px; }
-    button, .toolbar a {
-      font: inherit;
-      color: var(--ink);
-      background: #2c241c;
-      border: 1px solid var(--bay-edge);
-      border-radius: 999px;
-      padding: 8px 14px;
-      text-decoration: none;
-      cursor: pointer;
-    }
-    button:focus-visible, a:focus-visible, .station:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
-    button.primary { background: #6a4314; border-color: var(--amber); }
-    .rules { display: grid; gap: 8px; margin: 0 0 18px; }
-    .rule { padding: 10px 12px; }
-    .rule strong { color: var(--amber); }
-    .floor {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px;
-      padding: 16px;
-      margin-bottom: 28px;
-      background:
-        repeating-linear-gradient(90deg, transparent, transparent 46px, rgba(255,255,255,0.03) 47px),
-        var(--floor);
-      border-radius: 18px;
-      border: 1px solid var(--line);
-    }
-    .station {
-      text-align: left;
-      color: inherit;
-      padding: 12px;
-      background: linear-gradient(180deg, #4a3b2d, var(--bay));
-      min-height: 210px;
-    }
-    .monitor {
-      height: 72px;
-      border-radius: 8px 8px 2px 2px;
-      background: #10140f;
-      border: 3px solid #1b140f;
-      box-shadow: 0 8px 0 #241910;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #b7f7c8;
-      font-family: ui-monospace, monospace;
-      font-size: 0.78rem;
-    }
-    .station-name { font-size: 1.15rem; margin: 0; }
-    .role { color: var(--amber); font-size: 0.85rem; margin: 2px 0 8px; }
-    .summary { color: var(--muted); font-size: 0.92rem; margin: 0; }
-    .light { display: inline-flex; gap: 6px; align-items: center; font-size: 0.82rem; margin-top: 10px; }
-    .dot { width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--unknown); }
-    .light[data-state="passing"] .dot { background: var(--pass); }
-    .light[data-state="failing"] .dot { background: var(--fail); }
-    .light[data-state="pending"] .dot { background: var(--pending); }
-    .light[data-state="sample"] .dot { background: var(--sample); }
-    dialog {
-      width: min(720px, calc(100% - 24px));
-      border: 1px solid var(--bay-edge);
-      border-radius: 16px;
-      background: #1b1612;
-      color: var(--ink);
-      padding: 16px;
-    }
-    dialog::backdrop { background: rgba(0, 0, 0, 0.62); }
-    .detail-grid { display: grid; gap: 8px; margin: 10px 0; }
-    .detail-block { padding: 8px 10px; }
-    .detail-block span { display: block; color: var(--muted); font-size: 0.78rem; }
-    label { display: block; margin-top: 8px; color: var(--muted); }
-    input, textarea {
-      width: 100%;
-      font: inherit;
-      color: var(--ink);
-      background: #100e0c;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 8px;
-    }
-    textarea { min-height: 140px; }
-    #assignment-results { display: grid; gap: 6px; max-height: 180px; overflow: auto; margin: 8px 0; }
-    #assignment-results button { text-align: left; border-radius: 8px; }
-    .noscript { padding: 16px; }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Agent Warehouse | DreamCo</title>
+<meta name="description" content="See which coding agent owns which Dreamcobots issue or pull request, and switch assignments." />
+<link rel="stylesheet" href="styles.css?v=41" />
+<style>
+  .aw { --aw-ink:#eef1f8; --aw-muted:#a9b3c9; --aw-line:#34405c; --aw-panel:#151c2e; --aw-panel2:#1d2740; --aw-ok:#4ade80; --aw-bad:#f87171; --aw-warn:#fbbf24; --aw-info:#7cb4ff; --aw-idle:#94a3b8;
+    max-width:1240px; margin:0 auto; padding:24px 16px 64px; color:var(--aw-ink); line-height:1.5; }
+  .aw *, .aw *::before, .aw *::after { box-sizing:border-box; }
+  .aw h1 { margin:0 0 6px; font-size:clamp(28px,5vw,42px); line-height:1.1; }
+  .aw h2 { margin:0 0 12px; font-size:22px; }
+  .aw h3 { margin:20px 0 8px; font-size:16px; }
+  .aw p { margin:0 0 10px; }
+  .aw a { color:var(--aw-info); overflow-wrap:anywhere; }
+  .aw code { overflow-wrap:anywhere; font-size:.92em; }
+  .aw [hidden] { display:none !important; }
+  .aw-muted { color:var(--aw-muted); }
+  .aw-top { display:flex; flex-wrap:wrap; gap:16px; justify-content:space-between; align-items:flex-end; margin-bottom:16px; }
+  .aw-top > div:first-child { max-width:680px; }
+  .aw-kicker { color:var(--aw-warn); font-weight:700; letter-spacing:.08em; text-transform:uppercase; font-size:13px; }
+  .aw-bar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .aw button, .aw .aw-btn { font:inherit; color:var(--aw-ink); background:var(--aw-panel2); border:1px solid var(--aw-line); border-radius:10px; padding:9px 14px; min-height:44px; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; }
+  .aw button:hover, .aw .aw-btn:hover { border-color:var(--aw-info); }
+  .aw button:disabled { opacity:.55; cursor:not-allowed; }
+  .aw .aw-primary { background:#2563eb; border-color:#2563eb; color:#fff; font-weight:600; }
+  .aw :focus-visible { outline:3px solid var(--aw-warn); outline-offset:2px; }
+  .aw input, .aw textarea, .aw select { font:inherit; width:100%; color:var(--aw-ink); background:#0d1322; border:1px solid var(--aw-line); border-radius:8px; padding:9px 10px; min-height:44px; }
+  .aw textarea { resize:vertical; }
+  .aw label { display:block; font-weight:600; margin:12px 0 4px; }
+  .aw-notice { border:1px solid var(--aw-line); border-left:5px solid var(--aw-info); background:var(--aw-panel); border-radius:10px; padding:12px 14px; margin-bottom:12px; }
+  .aw-notice.warn { border-left-color:var(--aw-warn); }
+  .aw-notice.ok { border-left-color:var(--aw-ok); }
+  .aw-notice.bad { border-left-color:var(--aw-bad); }
+  .aw-counts { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:16px 0; }
+  .aw-count { background:var(--aw-panel); border:1px solid var(--aw-line); border-radius:12px; padding:10px 14px; }
+  .aw-count strong { display:block; font-size:26px; line-height:1.2; }
+  .aw-count span { color:var(--aw-muted); font-size:14px; }
+
+  /* Warehouse floor */
+  .aw-floor { position:relative; border:2px solid var(--aw-line); border-radius:18px; padding:44px 16px 56px; margin:16px 0 24px;
+    background-color:#111726;
+    background-image:linear-gradient(rgba(148,163,184,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.07) 1px,transparent 1px);
+    background-size:32px 32px; overflow:hidden; }
+  .aw-floor::before { content:""; position:absolute; left:0; right:0; top:0; height:10px; background:repeating-linear-gradient(135deg,#fbbf24 0 14px,#111726 14px 28px); opacity:.75; }
+  .aw-floor-label { position:absolute; top:16px; left:18px; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--aw-muted); font-weight:700; }
+  .aw-floor::after { content:""; position:absolute; left:18px; right:18px; bottom:24px; border-top:3px dashed rgba(251,191,36,.45); }
+  .aw-aisle { position:absolute; bottom:14px; left:50%; transform:translateX(-50%); background:#111726; padding:0 10px; z-index:1; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--aw-muted); }
+  .aw-bays { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; }
+  .aw .aw-station { --tone:var(--aw-idle); --hue:#7cb4ff; display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start; gap:8px; text-align:left; padding:14px; border-radius:14px 14px 6px 6px; background:linear-gradient(#1b2439,#141b2c); border:2px solid var(--aw-line); border-top:5px solid var(--hue); min-width:0; }
+  .aw .aw-station[aria-expanded="true"] { border-color:var(--hue); box-shadow:0 0 0 3px color-mix(in srgb,var(--hue) 30%,transparent); }
+  .aw-desk { position:relative; display:block; height:74px; }
+  .aw-desk::after { content:""; position:absolute; left:0; right:0; bottom:0; height:8px; border-radius:4px; background:#6b5a45; }
+  .aw-screen { position:absolute; left:50%; top:0; width:92px; height:54px; transform:translateX(-50%); border:4px solid #3b4766; border-radius:7px; background:#0a0f1c; display:flex; align-items:center; justify-content:center; color:var(--hue); font:700 18px ui-monospace,Menlo,monospace; }
+  .aw-screen::after { content:""; position:absolute; bottom:-16px; left:50%; width:12px; height:12px; transform:translateX(-50%); background:#3b4766; }
+  .aw-light { position:absolute; right:4px; top:4px; width:14px; height:14px; border-radius:50%; background:var(--tone); box-shadow:0 0 12px var(--tone); }
+  .aw-name { font-weight:700; font-size:17px; line-height:1.25; }
+  .aw-badge { align-self:flex-start; display:inline-block; font-size:12px; font-weight:700; padding:2px 9px; border-radius:999px; border:1px solid var(--hue,var(--aw-info)); color:var(--hue,var(--aw-info)); overflow-wrap:anywhere; }
+  .aw-task { font-size:14px; color:var(--aw-muted); display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
+  .aw-status { margin-top:auto; font-size:13px; font-weight:700; color:var(--tone); }
+  .aw-status::before { content:""; display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--tone); margin-right:6px; }
+  .tone-ok { --tone:var(--aw-ok) !important; } .tone-bad { --tone:var(--aw-bad) !important; } .tone-warn { --tone:var(--aw-warn) !important; } .tone-info { --tone:var(--aw-info) !important; } .tone-idle { --tone:var(--aw-idle) !important; }
+  .aw-tag { display:inline-block; font-size:12px; font-weight:600; border-radius:6px; padding:1px 7px; background:#2a3552; color:var(--aw-ink); align-self:flex-start; }
+  .aw-tag.sample { background:#4a3610; color:#fde68a; }
+
+  .aw-panel { background:var(--aw-panel); border:1px solid var(--aw-line); border-radius:16px; padding:18px; margin-bottom:20px; min-width:0; }
+  .aw-panel-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px; }
+  .aw-panel-head h2 { margin:0; }
+  .aw-cols { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:24px; }
+  .aw dl { display:grid; grid-template-columns:130px minmax(0,1fr); gap:10px 14px; margin:0 0 12px; }
+  .aw dt { color:var(--aw-muted); font-weight:600; }
+  .aw dd { margin:0; overflow-wrap:anywhere; white-space:pre-line; }
+  .aw-list { list-style:none; margin:8px 0; padding:0; max-height:320px; overflow:auto; border:1px solid var(--aw-line); border-radius:10px; }
+  .aw-list li { padding:8px 12px; border-bottom:1px solid var(--aw-line); overflow-wrap:anywhere; }
+  .aw-list li:last-child { border-bottom:0; }
+  .aw-list button { display:block; width:100%; text-align:left; border:0; border-radius:0; background:transparent; padding:10px 12px; }
+  .aw-list button:hover, .aw-list button[aria-pressed="true"] { background:#26345a; }
+  .aw-list li.pick { padding:0; }
+  .aw-rules { margin:0; padding-left:22px; }
+  .aw-rules li { margin-bottom:8px; }
+  .aw-filters { display:grid; grid-template-columns:minmax(0,1fr) 180px; gap:10px; }
+  #aw-prompt { font:13px/1.45 ui-monospace,Menlo,monospace; min-height:260px; }
+  .aw-msg:empty { display:none; }
+  .aw-msg { margin:10px 0 0; color:var(--aw-warn); }
+  @media (max-width:1050px) { .aw-bays { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+  @media (max-width:760px) {
+    .aw-bays, .aw-counts { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .aw-cols, .aw-filters { grid-template-columns:minmax(0,1fr); }
+    .aw dl { grid-template-columns:minmax(0,1fr); gap:2px; }
+    .aw dd { margin-bottom:10px; }
+  }
+  @media (max-width:400px) { .aw-bays { grid-template-columns:minmax(0,1fr); } }
+</style>
 </head>
 <body>
-  <header>
-    <p class="kicker">DreamCo · Dreamcobots</p>
-    <h1>Agent Warehouse</h1>
-    <p class="lede">A floor of stations for Muse, ChatGPT / Codex, Claude, Google Antigravity, and Grok. Status comes from the public GitHub API or is labeled as a seed assignment. This page does not press anyone's buttons.</p>
-    <p id="data-banner" class="banner" data-mode="sample" role="status">Loading public GitHub state…</p>
-    <div id="metrics" class="metrics" aria-label="Repository counts"></div>
-    <div class="toolbar">
-      <button type="button" id="refresh-btn">Refresh GitHub data</button>
-      <button type="button" id="reset-btn">Reset to seed assignments</button>
-      <a href="buddy-command-center.html">Buddy Command Center</a>
-      <a href="https://github.com/DreamCo-Technologies/Dreamcobots/pulls">Pull requests on GitHub</a>
+<div id="nav-placeholder"></div>
+<script src="nav.js"></script>
+<main class="aw" id="aw-main">
+  <header class="aw-top">
+    <div>
+      <p class="aw-kicker">Dreamcobots coordination floor</p>
+      <h1>Agent Warehouse</h1>
+      <p class="aw-muted">Each coding agent has a station. Pick one to see what it owns in <a href="https://github.com/DreamCo-Technologies/Dreamcobots">DreamCo-Technologies/Dreamcobots</a> or to switch its task.</p>
+    </div>
+    <div class="aw-bar">
+      <button type="button" id="aw-refresh" class="aw-primary">Refresh</button>
+      <button type="button" id="aw-reset">Reset to seed assignments</button>
     </div>
   </header>
-  <main>
-    <section aria-labelledby="rules-title">
-      <h2 id="rules-title">Team rules</h2>
-      <div id="rules" class="rules"></div>
-    </section>
-    <p id="control-note" class="banner">External tools (ChatGPT / Codex, Claude, Antigravity, Grok) are assigned via GitHub plus the copy-ready prompt. This page cannot control those accounts. Muse is the exception: Muse executes its assigned task directly when the owner gives it to Muse.</p>
-    <section id="floor" class="floor" aria-label="Warehouse floor"></section>
-  </main>
-  <dialog id="detail-dialog" aria-labelledby="detail-title">
-    <h2 id="detail-title">Station</h2>
-    <p id="detail-role"></p>
-    <div class="detail-grid">
-      <div class="detail-block"><span>Current task</span><strong id="detail-task"></strong></div>
-      <div class="detail-block"><span>Branch and pull request</span><strong id="detail-branch"></strong></div>
-      <div class="detail-block"><span>CI on exact head</span><strong id="detail-ci"></strong></div>
-      <div class="detail-block"><span>Blockers</span><strong id="detail-blockers"></strong></div>
-      <div class="detail-block"><span>Data timestamp</span><strong id="detail-updated"></strong></div>
+
+  <div id="aw-data" class="aw-notice" role="status" aria-live="polite">Loading live data from GitHub…</div>
+  <div class="aw-notice">
+    <strong>How assignments reach agents.</strong> ChatGPT/Codex, Claude, Google Antigravity, and Grok are assigned through GitHub and the copy-ready prompt. This page does not control them directly and cannot press their buttons. Muse is the exception: Muse executes its assigned task directly when the owner gives it to Muse. Assignments are saved only in this browser.
+  </div>
+
+  <section class="aw-counts" aria-label="Open work in the repository">
+    <div class="aw-count"><strong id="aw-c-prs">–</strong><span>Open pull requests</span></div>
+    <div class="aw-count"><strong id="aw-c-draft">–</strong><span>Draft pull requests</span></div>
+    <div class="aw-count"><strong id="aw-c-ready">–</strong><span>Ready for review</span></div>
+    <div class="aw-count"><strong id="aw-c-issues">–</strong><span>Open issues</span></div>
+  </section>
+
+  <section class="aw-floor" aria-label="Warehouse floor">
+    <span class="aw-floor-label">Warehouse floor</span>
+    <div class="aw-bays" id="aw-bays"></div>
+    <span class="aw-aisle" aria-hidden="true">Main aisle</span>
+  </section>
+
+  <section class="aw-panel" id="aw-detail" aria-labelledby="aw-detail-title" hidden>
+    <div class="aw-panel-head">
+      <h2 id="aw-detail-title" tabindex="-1">Station</h2>
+      <button type="button" id="aw-close">Close</button>
     </div>
-    <p id="detail-source"></p>
-    <label for="assignment-search">Assign an open issue or pull request</label>
-    <input id="assignment-search" type="search" placeholder="Search by number or title">
-    <div id="assignment-results"></div>
-    <label for="prompt-text">Copy-ready prompt</label>
-    <textarea id="prompt-text" readonly></textarea>
-    <div class="toolbar">
-      <button type="button" id="copy-prompt-btn" class="primary">Copy prompt</button>
-      <a id="github-assign-link" href="https://github.com/DreamCo-Technologies/Dreamcobots/issues/new" target="_blank" rel="noopener noreferrer">Record assignment on GitHub</a>
-      <button type="button" id="close-detail-btn">Close</button>
+    <p id="aw-handoff" class="aw-notice"></p>
+    <div class="aw-cols">
+      <div>
+        <dl id="aw-facts"></dl>
+        <form id="aw-edit">
+          <label for="aw-role">Role for this assignment</label>
+          <input id="aw-role" maxlength="80" autocomplete="off" />
+          <label for="aw-blockers">Blockers</label>
+          <textarea id="aw-blockers" rows="2" maxlength="500"></textarea>
+          <div class="aw-bar" style="margin-top:10px">
+            <button type="submit">Save role and blockers</button>
+            <button type="button" id="aw-clear">Clear this assignment</button>
+          </div>
+          <p id="aw-edit-msg" class="aw-msg" role="status"></p>
+        </form>
+      </div>
+      <div>
+        <h3 style="margin-top:0">Switch task</h3>
+        <div id="aw-switch">
+          <label for="aw-pick-q">Search open issues and pull requests by number or title</label>
+          <input id="aw-pick-q" type="search" autocomplete="off" />
+          <div class="aw-bar" style="margin-top:8px"><button type="button" id="aw-pick-remote">Search all of GitHub</button></div>
+          <ul class="aw-list" id="aw-pick-list" aria-label="Possible assignments"></ul>
+          <p id="aw-pick-msg" class="aw-msg" role="status"></p>
+        </div>
+        <p id="aw-switch-off" class="aw-muted" hidden>Task switching needs the live list from GitHub. Refresh when GitHub is reachable.</p>
+      </div>
     </div>
-  </dialog>
-  <noscript><p class="noscript">JavaScript is required to load live GitHub status. Seed assignments cannot be switched with script disabled.</p></noscript>
-  <script>
-    const REPO = "DreamCo-Technologies/Dreamcobots";
-    const API = "https://api.github.com";
-    const STORAGE_KEY = "dreamco.agentWarehouse.v1";
-    const LIVE_CACHE_KEY = "dreamco.agentWarehouse.live.v1";
-    const AGENTS = [
-      { id: "muse", name: "Muse", role: "Integrator / reviewer", blurb: "Triage, PR review, merge order, and failing-gate fixes in Muse's own pull requests.", direct: true },
-      { id: "codex", name: "ChatGPT / Codex", role: "Builder", blurb: "Feature and fix pull requests in the assigned lane.", direct: false },
-      { id: "claude", name: "Claude", role: "Builder / merger", blurb: "Implementation, fixing, and merging pull requests.", direct: false },
-      { id: "antigravity", name: "Google Antigravity", role: "Builder", blurb: "Implementation in the assigned lane.", direct: false },
-      { id: "grok", name: "Grok", role: "Builder / research", blurb: "Implementation and investigation in the assigned lane.", direct: false }
+    <div id="aw-output">
+      <h3>Hand off this assignment</h3>
+      <label for="aw-prompt">Copy-ready prompt</label>
+      <textarea id="aw-prompt" readonly></textarea>
+      <div class="aw-bar" style="margin-top:10px">
+        <button type="button" id="aw-copy" class="aw-primary">Copy prompt</button>
+        <a id="aw-record" class="aw-btn" href="https://github.com/DreamCo-Technologies/Dreamcobots/issues/new" target="_blank" rel="noopener noreferrer">Record assignment on GitHub</a>
+        <a id="aw-comment" class="aw-btn" href="https://github.com/DreamCo-Technologies/Dreamcobots/issues" target="_blank" rel="noopener noreferrer">Or comment on the task</a>
+      </div>
+      <p class="aw-muted" style="margin-top:8px">“Record assignment on GitHub” opens a prefilled new issue. To avoid an extra issue, copy the prompt and paste it as a comment on the task instead. Nothing is posted until you submit it on GitHub.</p>
+      <p id="aw-copy-msg" class="aw-msg" role="status"></p>
+    </div>
+  </section>
+
+  <section class="aw-panel" aria-labelledby="aw-work-title">
+    <h2 id="aw-work-title">Open work</h2>
+    <div class="aw-filters">
+      <div><label for="aw-q">Filter by number, title, or branch</label><input id="aw-q" type="search" autocomplete="off" /></div>
+      <div><label for="aw-kind">Show</label>
+        <select id="aw-kind"><option value="all">Everything loaded</option><option value="pr">Pull requests</option><option value="draft">Drafts only</option><option value="ready">Ready only</option><option value="issue">Issues</option></select></div>
+    </div>
+    <p id="aw-work-note" class="aw-muted" style="margin-top:10px"></p>
+    <ul class="aw-list" id="aw-work"></ul>
+  </section>
+
+  <section class="aw-panel" aria-labelledby="aw-rules-title">
+    <h2 id="aw-rules-title">Team rules</h2>
+    <ol class="aw-rules" id="aw-rules"></ol>
+    <p class="aw-muted" style="margin-top:12px">Source: <a href="https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/AGENT_WAREHOUSE_SPEC.md">Agent Warehouse specification</a>. For Buddy itself, use the <a href="buddy-command-center.html">Buddy Command Center</a>.</p>
+  </section>
+  <noscript><p>The Agent Warehouse needs JavaScript to load live GitHub data.</p></noscript>
+</main>
+
+<script id="aw-core">
+var AgentWarehouse = (function () {
+  'use strict';
+  var REPO = 'DreamCo-Technologies/Dreamcobots';
+  var WEB = 'https://github.com/' + REPO;
+  var API = 'https://api.github.com';
+  var STORE_KEY = 'dreamco.agentWarehouse.assignments.v1';
+  var SAMPLE_LABEL = 'Sample assignment — live GitHub data unavailable';
+  var SEED_DATE = '2026-12-30';
+  var GATES = [
+    { name: 'Code Trust Gate', job: 'trusted-code' },
+    { name: 'Full System Certification', job: 'certify' }
+  ];
+  var RULES = [
+    'One issue / one owner / one branch / one PR. No two agents on the same branch; no two agents owning the same issue.',
+    'No overlapping batch merges. Anti-pattern: #21172 (23 PRs), #21174 (17 PRs), and #21175 (15 PRs) all batch-merging overlapping work into main at the same time. One batch at a time, with a stated merge order, or none.',
+    'Reviewer is not the author. A PR is reviewed by an agent (or the owner) who did not write it.',
+    'Merge only when Code Trust Gate and Full System Certification pass on the PR\'s exact head commit. "Passed locally" or "passed on an older commit" does not count.',
+    'Draft PRs do not finish themselves. The owning agent either finishes the draft (marks it ready with passing exact-head CI) or hands it off explicitly in a PR comment naming the new owner. Never merge a draft as-is.'
+  ];
+  var AGENTS = [
+    { id: 'muse', name: 'Muse', mark: 'Mu', hue: '#f0abfc', role: 'Integrator / reviewer', duty: 'Triage, PR review, merge order, failing-gate fixes in its own PRs.', direct: true,
+      seed: { number: 20020, kind: 'issue', title: '[CANONICAL AUDIT] End-to-end repository readiness and integration gaps — 2026-12-19', focus: 'Plan task 1.1: re-verify findings F1–F7 against current main.' } },
+    { id: 'codex', name: 'ChatGPT / Codex', mark: 'Cx', hue: '#5eead4', role: 'Builder', duty: 'Feature and fix PRs in its assigned lane.', direct: false,
+      seed: { number: 19449, kind: 'issue', title: 'Complete Buddy personal customization, community contributions, and cross-device updates', focus: 'Plan task 3.3: Personal Buddy data plane and capability-gap builder.' } },
+    { id: 'claude', name: 'Claude', mark: 'Cl', hue: '#fdba74', role: 'Builder / merger', duty: 'Implementation, fixing and merging PRs.', direct: false,
+      seed: { number: 19451, kind: 'issue', title: 'Finish Buddy Bootcamp and activate the 120-specialist training system', focus: 'Plan tasks 2.3 and 3.1: one specialist trained end to end, then Bootcamp task mapping.' } },
+    { id: 'antigravity', name: 'Google Antigravity', mark: 'Ag', hue: '#93c5fd', role: 'Builder', duty: 'Implementation in its assigned lane.', direct: false,
+      seed: { number: 19472, kind: 'issue', title: 'Build Buddy App & Data Center, private workflow memory, Creator Studio and consent-based identity licensing', focus: 'Plan task 3.7: Creator Studio and marketplace.' } },
+    { id: 'grok', name: 'Grok', mark: 'Gk', hue: '#fde047', role: 'Builder / research', duty: 'Implementation and investigation in its assigned lane.', direct: false,
+      seed: { number: 19640, kind: 'issue', title: '[PROGRAM] Reconcile and productionize all 30 DreamCo request workstreams', focus: 'Plan tasks 2.5 and 3.9: marker sweep in production paths and domain lanes W25–W29.' } }
+  ];
+
+  function text(v, max) { return typeof v === 'string' ? v.slice(0, max) : ''; }
+  function itemUrl(item) { return WEB + (item.kind === 'pr' ? '/pull/' : '/issues/') + Number(item.number); }
+  function agentById(id) { return AGENTS.filter(function (a) { return a.id === id; })[0] || null; }
+
+  function fromPull(p) {
+    return { number: p.number, kind: 'pr', title: String(p.title || ''), draft: !!p.draft, state: p.state || 'open',
+      branch: (p.head && p.head.ref) || '', sha: (p.head && p.head.sha) || '', updated: p.updated_at || '',
+      merged: !!p.merged_at, conflict: p.mergeable === false };
+  }
+  function fromIssue(i) {
+    return { number: i.number, kind: i.pull_request ? 'pr' : 'issue', title: String(i.title || ''), draft: !!i.draft,
+      state: i.state || 'open', branch: '', sha: '', updated: i.updated_at || '', merged: !!(i.pull_request && i.pull_request.merged_at), conflict: false };
+  }
+
+  function counts(prs, issueTotal) {
+    var draft = prs.filter(function (p) { return p.draft; }).length;
+    return { prs: prs.length, draft: draft, ready: prs.length - draft, issues: issueTotal };
+  }
+
+  // Only accept well-formed records for known agents from storage.
+  function parseStore(raw) {
+    var out = {};
+    var data;
+    try { data = JSON.parse(raw || '{}'); } catch (e) { return out; }
+    if (!data || typeof data !== 'object') return out;
+    AGENTS.forEach(function (a) {
+      var r = data[a.id];
+      if (!r || typeof r !== 'object' || !Number.isInteger(r.number) || r.number <= 0) return;
+      if (r.kind !== 'pr' && r.kind !== 'issue') return;
+      out[a.id] = { number: r.number, kind: r.kind, title: text(r.title, 300), branch: text(r.branch, 200),
+        role: text(r.role, 80), blockers: text(r.blockers, 500), focus: text(r.focus, 300), savedAt: text(r.savedAt, 40) };
+    });
+    return out;
+  }
+
+  function assignmentFor(agent, store) {
+    var saved = store[agent.id];
+    if (saved) return Object.assign({ source: 'owner' }, saved);
+    return Object.assign({ source: 'seed', role: '', blockers: '', branch: '', savedAt: '' }, agent.seed);
+  }
+
+  function ownerOf(store, item, exceptId) {
+    for (var i = 0; i < AGENTS.length; i++) {
+      var a = AGENTS[i];
+      if (a.id === exceptId) continue;
+      var cur = assignmentFor(a, store);
+      if (cur.number === item.number || (item.branch && cur.branch && cur.branch === item.branch)) return a;
+    }
+    return null;
+  }
+
+  function assign(store, agentId, item, now) {
+    if (!agentById(agentId)) return { ok: false, error: 'Unknown agent.' };
+    if (!item || !Number.isInteger(item.number) || (item.state && item.state !== 'open')) return { ok: false, error: 'Pick an open issue or pull request.' };
+    var other = ownerOf(store, item, agentId);
+    if (other) return { ok: false, error: '#' + item.number + ' is already owned by ' + other.name + '. Rule 1 allows one owner. Move ' + other.name + ' first.' };
+    var next = Object.assign({}, store);
+    next[agentId] = { number: item.number, kind: item.kind, title: text(item.title, 300), branch: text(item.branch, 200),
+      role: '', blockers: '', focus: '', savedAt: now };
+    return { ok: true, store: next };
+  }
+
+  function clear(store, agentId) {
+    var agent = agentById(agentId);
+    var other = ownerOf(store, agent.seed, agentId);
+    if (other) return { ok: false, error: 'The seed assignment #' + agent.seed.number + ' now belongs to ' + other.name + '. Pick another task instead.' };
+    var next = Object.assign({}, store);
+    delete next[agentId];
+    return { ok: true, store: next };
+  }
+
+  function matches(item, q) {
+    q = String(q || '').trim().toLowerCase().replace(/^#/, '');
+    if (!q) return true;
+    return String(item.number).indexOf(q) === 0 || item.title.toLowerCase().indexOf(q) >= 0 || (item.branch || '').toLowerCase().indexOf(q) >= 0;
+  }
+
+  function slug(s) {
+    var full = String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    var cut = full.length > 40 ? full.slice(0, 41).replace(/-[^-]*$/, '').slice(0, 40) : full;
+    return cut || 'work';
+  }
+  function branchFor(agent, a) {
+    return a.kind === 'pr' && a.branch ? a.branch : agent.id + '/' + a.number + '-' + slug(a.title);
+  }
+
+  function buildPrompt(agent, a) {
+    var lines = [
+      agent.name + ', this is your assignment from the DreamCo Agent Warehouse.',
+      '',
+      'Repository: ' + REPO,
+      'Role: ' + (a.role || agent.role),
+      'Assignment: ' + (a.kind === 'pr' ? 'Pull request' : 'Issue') + ' #' + a.number + ' — ' + a.title,
+      'Link: ' + itemUrl(a)
     ];
-    const RULES = [
-      "One issue, one owner, one branch, one pull request. No two agents on the same branch or the same issue.",
-      "No overlapping batch merges. Anti-pattern: #21172, #21174, and #21175 batching overlapping work into main at the same time. One batch at a time, with a stated merge order, or none.",
-      "Reviewer is not the author. A pull request is reviewed by an agent or the owner who did not write it.",
-      "Merge only when Code Trust Gate and Full System Certification pass on the pull request's exact head commit. A local pass or an older commit does not count.",
-      "Draft pull requests do not finish themselves. The owner finishes the draft or hands it off in a pull request comment that names the new owner. Never merge a draft as-is."
-    ];
-    const SEEDS = {
-      muse: { source: "seed", kind: "pr", number: 21185, title: "docs: production-readiness plan for entire repository", blockers: "Plan only. Do not merge batch pull requests #21174 or #21175 as-is." },
-      codex: { source: "seed", kind: "note", number: null, title: "Lane open. Owner has not assigned a single issue yet.", blockers: "Do not start a second batch merge." },
-      claude: { source: "seed", kind: "pr", number: 21184, title: "docs: Agent Warehouse spec", blockers: "Build website/agent-warehouse.html on this branch. Do not merge the draft until the page exists." },
-      antigravity: { source: "seed", kind: "note", number: null, title: "Lane open. Owner has not assigned a single issue yet.", blockers: "Wait for a named issue. Do not share a branch." },
-      grok: { source: "seed", kind: "note", number: null, title: "Lane open. Owner has not assigned a single issue yet.", blockers: "Research and implementation stay on one assigned issue." }
-    };
+    if (a.focus) lines.push('Focus: ' + a.focus);
+    if (a.blockers) lines.push('Known blockers: ' + a.blockers);
+    lines.push(a.kind === 'pr' && a.branch
+      ? 'Branch: continue on the existing branch ' + a.branch + '. Do not open a second PR for the same work.'
+      : 'Branch naming: ' + branchFor(agent, a) + ' (pattern: <agent>/<issue-number>-<short-slug>), created from the latest main.');
+    lines.push('Scope: work only on this assignment. Report back on its pull request with the exact head SHA, workflow run IDs, what passed, and what is still open.');
+    lines.push('', 'Team rules:');
+    RULES.forEach(function (r, i) { lines.push((i + 1) + '. ' + r); });
+    return lines.join('\n');
+  }
 
-    const state = { assignments: loadAssignments(), live: null, liveError: "", selectedId: null, ci: {} };
+  function recordUrl(agent, a) {
+    var title = '[Assignment] ' + agent.name + ' owns #' + a.number;
+    var body = ['**Agent:** ' + agent.name, '**Role:** ' + (a.role || agent.role), '**Assignment:** #' + a.number + ' ' + a.title,
+      '**Link:** ' + itemUrl(a), '**Branch:** `' + branchFor(agent, a) + '`'];
+    if (a.focus) body.push('**Focus:** ' + a.focus);
+    if (a.blockers) body.push('**Blockers:** ' + a.blockers);
+    body.push('', 'Recorded from the Agent Warehouse. Team rules: docs/AGENT_WAREHOUSE_SPEC.md (section 6).');
+    return WEB + '/issues/new?title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body.join('\n'));
+  }
 
-    function loadAssignments() {
-      try {
-        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-        if (raw && raw.assignments) return raw.assignments;
-      } catch (err) { /* seed below */ }
-      return structuredClone(SEEDS);
-    }
+  var FAILED = ['failure', 'timed_out', 'action_required', 'startup_failure', 'error'];
+  function checkState(c) {
+    if (c.status !== 'completed') return 'pending';
+    if (c.conclusion === 'success') return 'passing';
+    if (FAILED.indexOf(c.conclusion) >= 0) return 'failing';
+    if (c.conclusion === 'skipped' || c.conclusion === 'neutral') return 'skipped';
+    return 'unknown';
+  }
 
-    function saveAssignments() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ assignments: state.assignments, savedAt: new Date().toISOString() }));
-    }
-
-    function rulesText() {
-      return RULES.map((rule, index) => (index + 1) + ". " + rule).join("\n");
-    }
-
-    function $(id) { return document.getElementById(id); }
-
-    function renderRules() {
-      $("rules").innerHTML = RULES.map((rule) => "<article class=\"rule\"><strong>Rule.</strong> " + escapeHtml(rule) + "</article>").join("");
-    }
-
-    function escapeHtml(value) {
-      return String(value)
-        .replace(/&/g, "\u0026amp;")
-        .replace(/</g, "\u0026lt;")
-        .replace(/>/g, "\u0026gt;")
-        .replace(/"/g, "\u0026quot;")
-        .replace(/'/g, "\u0026#39;");
-    }
-
-    function findLive(number) {
-      if (!state.live || number == null) return null;
-      return state.live.items.find((item) => item.number === number) || null;
-    }
-
-    function lightFor(agent) {
-      const assignment = state.assignments[agent.id];
-      if (!assignment || assignment.source !== "owner") return { state: "sample", label: "Sample assignment" };
-      const live = findLive(assignment.number);
-      if (!live || !live.sha) return { state: "unknown", label: "CI unknown" };
-      const ci = state.ci[live.sha];
-      if (!ci) return { state: "unknown", label: "CI unknown" };
-      return { state: ci.state, label: ci.state === "passing" ? "CI passing" : ci.state === "failing" ? "CI failing" : ci.state === "pending" ? "CI pending" : "CI unknown" };
-    }
-
-    function renderFloor() {
-      $("floor").innerHTML = AGENTS.map((agent) => {
-        const assignment = state.assignments[agent.id] || SEEDS[agent.id];
-        const light = lightFor(agent);
-        const live = findLive(assignment.number);
-        const title = live ? live.title : assignment.title;
-        return "<button type=\"button\" class=\"station\" data-agent=\"" + agent.id + "\"><div class=\"monitor\">" + escapeHtml(agent.id) + "</div><h2 class=\"station-name\">" + escapeHtml(agent.name) + "</h2><p class=\"role\">" + escapeHtml(agent.role) + "</p><p class=\"summary\">" + escapeHtml(assignment.number ? "#" + assignment.number + " " + title : title) + "</p><p class=\"light\" data-state=\"" + light.state + "\"><span class=\"dot\" aria-hidden=\"true\"></span><span>" + escapeHtml(light.label) + "</span></p></button>";
-      }).join("");
-      $("floor").querySelectorAll(".station").forEach((button) => {
-        button.addEventListener("click", () => openStation(button.getAttribute("data-agent")));
-      });
-    }
-
-    function renderMetrics() {
-      const box = $("metrics");
-      if (!state.live) {
-        box.innerHTML = "<div class=\"metric\"><span>Open pull requests</span><strong>unavailable</strong></div><div class=\"metric\"><span>Open issues</span><strong>unavailable</strong></div>";
-        return;
-      }
-      const prs = state.live.items.filter((item) => item.kind === "pr");
-      const issues = state.live.items.filter((item) => item.kind === "issue");
-      const drafts = prs.filter((item) => item.draft).length;
-      box.innerHTML = [
-        ["Open pull requests", prs.length],
-        ["Drafts", drafts],
-        ["Ready for review", prs.length - drafts],
-        ["Open issues", issues.length]
-      ].map((row) => "<div class=\"metric\"><span>" + row[0] + "</span><strong>" + row[1] + "</strong></div>").join("");
-    }
-
-    function setBanner(mode, text) {
-      const banner = $("data-banner");
-      banner.dataset.mode = mode;
-      banner.textContent = text;
-    }
-
-    async function fetchPaged(path) {
-      const rows = [];
-      for (let page = 1; page <= 4; page += 1) {
-        const joiner = path.includes("?") ? "&" : "?";
-        const response = await fetch(API + "/repos/" + REPO + path + joiner + "per_page=100&page=" + page, {
-          headers: { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" }
-        });
-        if (response.status === 403 || response.status === 429) {
-          const error = new Error("GitHub rate limit");
-          error.code = "rate";
-          throw error;
-        }
-        if (!response.ok) throw new Error("GitHub HTTP " + response.status);
-        const batch = await response.json();
-        if (!Array.isArray(batch) || batch.length === 0) break;
-        rows.push(...batch);
-        if (batch.length < 100) break;
-      }
-      return rows;
-    }
-
-    function normalize(item, kind) {
-      return {
-        kind: kind,
-        number: item.number,
-        title: item.title || "",
-        url: item.html_url,
-        draft: Boolean(item.draft),
-        branch: item.head && item.head.ref ? item.head.ref : null,
-        sha: item.head && item.head.sha ? item.head.sha : null,
-        updatedAt: item.updated_at || null
-      };
-    }
-
-    async function refreshLive() {
-      setBanner("sample", "Contacting the public GitHub API…");
-      try {
-        const [pulls, issues] = await Promise.all([
-          fetchPaged("/pulls?state=open"),
-          fetchPaged("/issues?state=open")
-        ]);
-        const items = pulls.map((item) => normalize(item, "pr")).concat(
-          issues.filter((item) => !item.pull_request).map((item) => normalize(item, "issue"))
-        );
-        state.live = { items: items, fetchedAt: new Date().toISOString() };
-        state.liveError = "";
-        sessionStorage.setItem(LIVE_CACHE_KEY, JSON.stringify(state.live));
-        setBanner("live", "Live public GitHub data as of " + state.live.fetchedAt + ". Counts are computed from the API, not hard-coded.");
-      } catch (err) {
-        let cached = null;
-        try { cached = JSON.parse(sessionStorage.getItem(LIVE_CACHE_KEY) || "null"); } catch (ignore) { cached = null; }
-        if (cached && Array.isArray(cached.items)) {
-          state.live = cached;
-          state.liveError = "stale";
-          setBanner("stale", "Stale GitHub snapshot from " + cached.fetchedAt + ". Refresh failed (" + (err.code === "rate" ? "rate limit" : "unreachable") + "). Not a new live read.");
-        } else {
-          state.live = null;
-          state.liveError = err.code === "rate" ? "rate" : "offline";
-          setBanner("sample", "Sample assignment — live GitHub data unavailable (" + (err.code === "rate" ? "rate limit" : "API unreachable") + "). Status below is a seed, not a live CI result.");
-        }
-      }
-      renderMetrics();
-      renderFloor();
-      if (state.selectedId && $("detail-dialog").open) fillDetail(state.selectedId);
-    }
-
-    function assignmentView(agent) {
-      const assignment = state.assignments[agent.id] || SEEDS[agent.id];
-      const live = findLive(assignment.number);
-      return {
-        assignment: assignment,
-        live: live,
-        title: live ? live.title : assignment.title,
-        url: live ? live.url : (assignment.number ? "https://github.com/" + REPO + "/pull/" + assignment.number : ""),
-        branch: live && live.branch ? live.branch : "No branch on the seed record",
-        sha: live && live.sha ? live.sha : null,
-        updated: state.live ? state.live.fetchedAt : "Seed data, no live timestamp"
-      };
-    }
-
-    function buildPrompt(agent, view) {
-      const target = view.assignment.number ? "#" + view.assignment.number + " " + view.title : view.title;
-      return [
-        "You are assigned one task in " + REPO + ".",
-        "Repository: https://github.com/" + REPO,
-        "Agent: " + agent.name,
-        "Role: " + agent.role,
-        "Assignment: " + target,
-        view.url ? "Link: " + view.url : "Link: none yet",
-        "Branch: create agent/" + agent.id + "/" + (view.assignment.number || "task") + " from current main. Do not use another agent's branch.",
-        "Work only on this assignment and report back on your pull request.",
-        agent.direct ? "Muse executes this assignment directly when the owner hands it to Muse." : "This prompt does not control your account. The owner confirms the GitHub assignment separately.",
-        "",
-        "Team rules:",
-        rulesText()
-      ].join("\n");
-    }
-
-    function githubAssignUrl(agent, view) {
-      const number = view.assignment.number;
-      const title = "Assign " + agent.name + (number ? " to #" + number : " a warehouse task");
-      const body = buildPrompt(agent, view) + "\n\nRecorded from website/agent-warehouse.html. The owner must confirm this issue before it counts.";
-      return "https://github.com/" + REPO + "/issues/new?title=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(body);
-    }
-
-    function ciText(view, assignment) {
-      if (assignment.source !== "owner") return "Unknown — seed assignment, CI was not read.";
-      if (!view.sha) return "Unknown — no head SHA from the live pull request list.";
-      const ci = state.ci[view.sha];
-      if (!ci) return "Unknown — CI has not been read for this SHA yet.";
-      return ci.state + " — " + ci.detail;
-    }
-
-    async function readCi(sha) {
-      if (!sha || state.ci[sha]) return;
-      state.ci[sha] = { state: "unknown", detail: "Reading commit status…" };
-      try {
-        const [statusResponse, checksResponse] = await Promise.all([
-          fetch(API + "/repos/" + REPO + "/commits/" + sha + "/status", { headers: { Accept: "application/vnd.github+json" } }),
-          fetch(API + "/repos/" + REPO + "/commits/" + sha + "/check-runs", { headers: { Accept: "application/vnd.github+json" } })
-        ]);
-        if (!statusResponse.ok || !checksResponse.ok) {
-          state.ci[sha] = { state: "unknown", detail: "CI request failed (HTTP " + statusResponse.status + "/" + checksResponse.status + "). Not guessed." };
-        } else {
-          state.ci[sha] = combineCi(await statusResponse.json(), await checksResponse.json());
-        }
-      } catch (err) {
-        state.ci[sha] = { state: "unknown", detail: "CI request failed. Not guessed." };
-      }
-      renderFloor();
-      if (state.selectedId) fillDetail(state.selectedId, true);
-    }
-
-    function combineCi(statusBody, checksBody) {
-      const statuses = (statusBody && statusBody.statuses) || [];
-      const runs = (checksBody && checksBody.check_runs) || [];
-      if (!statuses.length && !runs.length) return { state: "unknown", detail: "No commit statuses or check runs on this SHA." };
-      const failing = [];
-      const pending = [];
-      statuses.forEach((row) => {
-        if (row.state === "failure" || row.state === "error") failing.push(row.context || "status");
-        else if (row.state !== "success") pending.push(row.context || "status");
-      });
-      runs.forEach((row) => {
-        const name = row.name || "check";
-        if (row.status !== "completed") pending.push(name);
-        else if (row.conclusion === "success" || row.conclusion === "skipped" || row.conclusion === "neutral") return;
-        else if (row.conclusion) failing.push(name);
-        else pending.push(name);
-      });
-      if (failing.length) return { state: "failing", detail: failing.slice(0, 4).join(", ") };
-      if (pending.length) return { state: "pending", detail: pending.slice(0, 4).join(", ") };
-      return { state: "passing", detail: "Completed statuses and check runs on this SHA succeeded." };
-    }
-
-    function fillDetail(agentId, skipCi) {
-      const agent = AGENTS.find((row) => row.id === agentId);
-      const view = assignmentView(agent);
-      state.selectedId = agentId;
-      $("detail-title").textContent = agent.name;
-      $("detail-role").textContent = agent.role + " — " + agent.blurb;
-      const task = view.assignment.number ? "#" + view.assignment.number + " " + view.title : view.title;
-      $("detail-task").innerHTML = view.url ? "<a href=\"" + escapeHtml(view.url) + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + escapeHtml(task) + "</a>" : escapeHtml(task);
-      const branch = view.live && view.live.branch ? view.live.branch : view.branch;
-      const prLink = view.live && view.live.kind === "pr" ? " · <a href=\"" + escapeHtml(view.live.url) + "\" target=\"_blank\" rel=\"noopener noreferrer\">pull request</a>" : "";
-      $("detail-branch").innerHTML = escapeHtml(branch) + prLink;
-      $("detail-ci").textContent = ciText(view, view.assignment);
-      $("detail-blockers").textContent = view.assignment.blockers || "None recorded.";
-      $("detail-updated").textContent = view.updated;
-      $("detail-source").textContent = view.assignment.source === "owner"
-        ? "Owner assignment stored in this browser."
-        : "Seed assignment. It is not a live owner decision and it is not a CI result.";
-      $("prompt-text").value = buildPrompt(agent, view);
-      $("github-assign-link").href = githubAssignUrl(agent, view);
-      renderChoices(agent, $("assignment-search").value);
-      if (!skipCi && view.assignment.source === "owner" && view.sha) readCi(view.sha);
-    }
-
-    function renderChoices(agent, query) {
-      const box = $("assignment-results");
-      if (!state.live) {
-        box.innerHTML = "<p>Live issue and pull request list unavailable. Task switching stays off until GitHub responds. Seed assignments remain labeled as samples.</p>";
-        return;
-      }
-      const needle = query.trim().toLowerCase();
-      const rows = state.live.items.filter((item) => {
-        if (!needle) return true;
-        return String(item.number).includes(needle) || item.title.toLowerCase().includes(needle);
-      }).slice(0, 30);
-      if (!rows.length) {
-        box.innerHTML = "<p>No open issue or pull request matches that search.</p>";
-        return;
-      }
-      box.innerHTML = rows.map((item) => "<button type=\"button\" data-number=\"" + item.number + "\">" + (item.kind === "pr" ? "PR" : "Issue") + " #" + item.number + (item.draft ? " draft" : "") + " — " + escapeHtml(item.title) + "</button>").join("");
-      box.querySelectorAll("button").forEach((button) => {
-        button.addEventListener("click", () => assign(agent, Number(button.getAttribute("data-number"))));
-      });
-    }
-
-    function assign(agent, number) {
-      const item = findLive(number);
-      if (!item) return;
-      const taken = AGENTS.find((other) => other.id !== agent.id && state.assignments[other.id] && state.assignments[other.id].source === "owner" && state.assignments[other.id].number === number);
-      state.assignments[agent.id] = {
-        source: "owner",
-        kind: item.kind,
-        number: item.number,
-        title: item.title,
-        blockers: taken ? "Also assigned in this browser to " + taken.name + ". One issue, one owner." : ""
-      };
-      saveAssignments();
-      renderFloor();
-      fillDetail(agent.id);
-    }
-
-    function openStation(agentId) {
-      $("assignment-search").value = "";
-      fillDetail(agentId);
-      const dialog = $("detail-dialog");
-      if (!dialog.open) dialog.showModal();
-      $("close-detail-btn").focus();
-    }
-
-    $("refresh-btn").addEventListener("click", refreshLive);
-    $("reset-btn").addEventListener("click", () => {
-      state.assignments = structuredClone(SEEDS);
-      saveAssignments();
-      renderFloor();
-      if (state.selectedId) fillDetail(state.selectedId, true);
+  // Never reports passing unless every check on this exact commit was read and none failed or is unfinished.
+  function summarizeCi(sha, checks, total, statuses) {
+    var res = { state: 'unknown', sha: sha, passed: 0, failed: 0, pending: 0, other: 0, gates: [], note: '' };
+    var list = (checks || []).filter(function (c) { return !c.head_sha || c.head_sha === sha; });
+    var states = list.map(function (c) { return { name: c.name, state: checkState(c) }; });
+    (statuses || []).forEach(function (s) {
+      states.push({ name: s.context, state: s.state === 'success' ? 'passing' : s.state === 'pending' ? 'pending' : FAILED.indexOf(s.state) >= 0 ? 'failing' : 'unknown' });
     });
-    $("close-detail-btn").addEventListener("click", () => $("detail-dialog").close());
-    $("assignment-search").addEventListener("input", () => {
-      const agent = AGENTS.find((row) => row.id === state.selectedId);
-      if (agent) renderChoices(agent, $("assignment-search").value);
+    states.forEach(function (s) {
+      if (s.state === 'passing') res.passed++;
+      else if (s.state === 'failing') res.failed++;
+      else if (s.state === 'pending') res.pending++;
+      else if (s.state === 'unknown') res.other++;
     });
-    $("copy-prompt-btn").addEventListener("click", async () => {
-      const text = $("prompt-text").value;
-      try {
-        await navigator.clipboard.writeText(text);
-        $("copy-prompt-btn").textContent = "Copied";
-      } catch (err) {
-        $("prompt-text").focus();
-        $("prompt-text").select();
-        $("copy-prompt-btn").textContent = "Select the prompt and copy it";
-      }
+    res.gates = GATES.map(function (g) {
+      var hit = states.filter(function (s) { return s.name === g.job; })[0];
+      return { name: g.name, state: hit ? hit.state : 'not run' };
     });
+    var partial = total > list.length;
+    if (res.failed) res.state = 'failing';
+    else if (res.pending) res.state = 'pending';
+    else if (partial) res.note = 'Only ' + list.length + ' of ' + total + ' checks were read.';
+    else if (res.other) res.note = res.other + ' check(s) were cancelled or inconclusive.';
+    else if (res.passed) res.state = 'passing';
+    else res.note = 'No completed checks found for this commit.';
+    return res;
+  }
 
-    renderRules();
-    renderFloor();
-    renderMetrics();
-    refreshLive();
-  </script>
+  return { REPO: REPO, WEB: WEB, API: API, STORE_KEY: STORE_KEY, SAMPLE_LABEL: SAMPLE_LABEL, SEED_DATE: SEED_DATE,
+    RULES: RULES, AGENTS: AGENTS, itemUrl: itemUrl, agentById: agentById, fromPull: fromPull, fromIssue: fromIssue,
+    counts: counts, parseStore: parseStore, assignmentFor: assignmentFor, ownerOf: ownerOf, assign: assign, clear: clear,
+    matches: matches, branchFor: branchFor, buildPrompt: buildPrompt, recordUrl: recordUrl, summarizeCi: summarizeCi };
+})();
+</script>
+
+<script id="aw-app">
+(function () {
+  'use strict';
+  var W = AgentWarehouse;
+  var CACHE_KEY = 'dreamco.agentWarehouse.cache.v1';
+  var CACHE_MS = 5 * 60 * 1000;
+  var STALE_MS = 10 * 60 * 1000;
+  var state = { mode: 'loading', error: '', prs: [], issues: [], issueTotal: 0, extra: {}, ci: {}, fetchedAt: 0, store: {}, open: null, remote: [], gen: 0 };
+  var $ = function (id) { return document.getElementById(id); };
+
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === 'text') n.textContent = attrs[k];
+      else if (k === 'cls') n.className = attrs[k];
+      else n.setAttribute(k, attrs[k]);
+    });
+    (kids || []).forEach(function (k) { if (k) n.appendChild(typeof k === 'string' ? document.createTextNode(k) : k); });
+    return n;
+  }
+  function link(url, label) { return el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', text: label }); }
+  function fill(node, kids) { node.replaceChildren.apply(node, kids); }
+  function when(t) { var d = new Date(t); return isNaN(d) ? 'unknown' : d.toLocaleString(); }
+
+  function readStore() { try { return W.parseStore(localStorage.getItem(W.STORE_KEY)); } catch (e) { return {}; } }
+  function writeStore(next) {
+    state.store = next;
+    try {
+      if (Object.keys(next).length) localStorage.setItem(W.STORE_KEY, JSON.stringify(next));
+      else localStorage.removeItem(W.STORE_KEY);
+      return true;
+    } catch (e) { return false; }
+  }
+  function saveCache() {
+    var done = {};
+    Object.keys(state.ci).forEach(function (k) { var c = state.ci[k]; if (c.state !== 'loading' && !c.error) done[k] = c; });
+    try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ prs: state.prs, issues: state.issues, issueTotal: state.issueTotal, extra: state.extra, ci: done, fetchedAt: state.fetchedAt })); } catch (e) { /* cache is optional */ }
+  }
+  function readCache() {
+    try {
+      var c = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null');
+      if (c && Array.isArray(c.prs) && Array.isArray(c.issues) && Date.now() - c.fetchedAt < CACHE_MS) return c;
+    } catch (e) { /* ignore a broken cache */ }
+    return null;
+  }
+
+  function get(path) {
+    var ctl = new AbortController();
+    var timer = setTimeout(function () { ctl.abort(); }, 15000);
+    return fetch(W.API + path, { headers: { Accept: 'application/vnd.github+json' }, credentials: 'omit', signal: ctl.signal })
+      .then(function (r) {
+        if (r.ok) return r.json();
+        var err = new Error('GitHub answered ' + r.status);
+        err.status = r.status;
+        if (r.status === 429 || (r.status === 403 && (r.headers.get('x-ratelimit-remaining') === '0' || r.headers.get('retry-after')))) {
+          var reset = Number(r.headers.get('x-ratelimit-reset'));
+          err.message = 'GitHub rate limit reached' + (reset ? '; it resets at ' + new Date(reset * 1000).toLocaleTimeString() : '');
+        }
+        throw err;
+      }, function () { throw new Error('GitHub could not be reached'); })
+      .finally(function () { clearTimeout(timer); });
+  }
+  function repo(path) { return get('/repos/' + W.REPO + path); }
+  function search(q, n) { return get('/search/issues?sort=updated&order=desc&per_page=' + n + '&q=' + encodeURIComponent('repo:' + W.REPO + ' is:open ' + q)); }
+
+  function allPulls(page, acc) {
+    return repo('/pulls?state=open&per_page=100&page=' + page).then(function (rows) {
+      if (!Array.isArray(rows)) throw new Error('Unexpected answer from GitHub');
+      acc = acc.concat(rows.map(W.fromPull));
+      if (rows.length < 100) return acc;
+      if (page >= 5) throw new Error('Too many open pull requests to count');
+      return allPulls(page + 1, acc);
+    });
+  }
+
+  function load(force) {
+    var gen = ++state.gen;
+    var cached = force ? null : readCache();
+    if (cached) { apply(cached); return; }
+    state.mode = 'loading'; state.remote = [];
+    render();
+    Promise.all([allPulls(1, []), search('is:issue', 100)]).then(function (r) {
+      if (gen !== state.gen) return;
+      if (!r[1] || !Array.isArray(r[1].items) || typeof r[1].total_count !== 'number') throw new Error('Unexpected answer from GitHub');
+      apply({ prs: r[0], issues: r[1].items.map(W.fromIssue), issueTotal: r[1].total_count, extra: {}, ci: {}, fetchedAt: Date.now() });
+    }).catch(function (e) {
+      if (gen !== state.gen) return;
+      state.mode = 'offline'; state.error = e.message || 'Unknown error';
+      state.prs = []; state.issues = []; state.extra = {}; state.ci = {}; state.fetchedAt = 0;
+      try { sessionStorage.removeItem(CACHE_KEY); } catch (x) { /* ignore */ }
+      render();
+    });
+  }
+  function apply(d) {
+    Object.assign(state, { mode: 'live', error: '', prs: d.prs, issues: d.issues, issueTotal: d.issueTotal, extra: d.extra || {}, ci: d.ci || {}, fetchedAt: d.fetchedAt });
+    saveCache();
+    render();
+    resolveAll();
+  }
+
+  function liveItem(n) {
+    return state.prs.filter(function (p) { return p.number === n; })[0] || state.issues.filter(function (p) { return p.number === n; })[0] || state.extra[n] || null;
+  }
+  function resolveAll() { W.AGENTS.forEach(function (a) { resolve(W.assignmentFor(a, state.store)); }); }
+  var inflight = {};
+  function resolve(a) {
+    if (state.mode !== 'live') return;
+    var item = liveItem(a.number);
+    var gen = state.gen;
+    if (item && (item.kind !== 'pr' || item.sha || item.failed)) { if (item.kind === 'pr' && item.sha && item.state === 'open') loadCi(item.sha); return; }
+    var key = gen + ':' + a.number;
+    if (inflight[key]) return;
+    inflight[key] = true;
+    repo((a.kind === 'pr' ? '/pulls/' : '/issues/') + a.number).then(function (d) {
+      return a.kind === 'pr' ? W.fromPull(d) : W.fromIssue(d);
+    }, function (e) {
+      return { number: a.number, kind: a.kind, title: a.title, failed: e.message, state: e.status === 404 ? 'missing' : 'unknown' };
+    }).then(function (it) {
+      if (gen !== state.gen) return;
+      state.extra[a.number] = it;
+      if (!it.failed) saveCache();
+      render();
+      if (it.kind === 'pr' && it.sha && it.state === 'open') loadCi(it.sha);
+    });
+  }
+  function checks(sha, page, acc) {
+    return repo('/commits/' + sha + '/check-runs?per_page=100&page=' + page).then(function (d) {
+      acc = acc.concat(d.check_runs || []);
+      if (acc.length < d.total_count && (d.check_runs || []).length && page < 4) return checks(sha, page + 1, acc);
+      return { list: acc, total: d.total_count || 0 };
+    });
+  }
+  function loadCi(sha) {
+    if (state.ci[sha]) return;
+    var gen = state.gen;
+    state.ci[sha] = { state: 'loading', gates: [] };
+    Promise.all([checks(sha, 1, []), repo('/commits/' + sha + '/status')]).then(function (r) {
+      var s = W.summarizeCi(sha, r[0].list, r[0].total, r[1].sha === sha ? r[1].statuses : []);
+      s.at = Date.now();
+      return s;
+    }, function (e) { return { state: 'unknown', sha: sha, gates: [], note: e.message + '.', at: Date.now(), error: true }; })
+      .then(function (s) {
+        if (gen !== state.gen) return;
+        state.ci[sha] = s;
+        if (!s.error) saveCache();
+        render();
+      });
+  }
+
+  function view(agent) {
+    var a = W.assignmentFor(agent, state.store);
+    var item = state.mode === 'live' ? liveItem(a.number) : null;
+    if (item && !item.failed) { a.title = item.title; a.branch = item.branch || a.branch; a.kind = item.kind; }
+    var ci = item && item.sha ? state.ci[item.sha] : null;
+    var v = { agent: agent, a: a, item: item, ci: ci, role: a.role || agent.role };
+    function set(tone, label) { v.tone = tone; v.label = label; return v; }
+    if (state.mode === 'offline') return set('tone-idle', 'Status unknown (offline)');
+    if (state.mode === 'loading' || !item) return set('tone-idle', 'Checking GitHub…');
+    if (item.failed) return set('tone-idle', item.state === 'missing' ? 'Not found on GitHub' : 'Status unknown');
+    if (item.state !== 'open') return set('tone-info', (item.merged ? 'Merged' : 'Closed') + ' — needs a new task');
+    if (a.blockers) return set('tone-bad', 'Blocked');
+    if (item.kind === 'issue') return set('tone-info', 'Assigned · issue open');
+    if (item.conflict) return set('tone-bad', 'Merge conflict');
+    if (!ci || ci.state === 'loading') return set('tone-idle', 'Checking CI…');
+    return set({ passing: 'tone-ok', failing: 'tone-bad', pending: 'tone-warn' }[ci.state] || 'tone-idle', 'CI ' + ci.state + (item.draft ? ' · draft' : ''));
+  }
+  function sourceTag(a) {
+    if (state.mode === 'offline') return a.source === 'seed' ? { cls: 'aw-tag sample', text: W.SAMPLE_LABEL } : { cls: 'aw-tag sample', text: 'Saved in this browser — live GitHub data unavailable' };
+    return a.source === 'seed' ? { cls: 'aw-tag sample', text: 'Seed assignment (suggested)' } : { cls: 'aw-tag', text: 'Assigned by you' };
+  }
+
+  var stations = {};
+  function buildFloor() {
+    fill($('aw-bays'), W.AGENTS.map(function (agent) {
+      var s = { badge: el('span', { cls: 'aw-badge' }), task: el('span', { cls: 'aw-task' }), tag: el('span'), status: el('span', { cls: 'aw-status' }) };
+      s.btn = el('button', { type: 'button', cls: 'aw-station', 'data-agent': agent.id, 'aria-expanded': 'false', 'aria-controls': 'aw-detail' }, [
+        el('span', { cls: 'aw-desk', 'aria-hidden': 'true' }, [el('span', { cls: 'aw-screen', text: agent.mark }), el('span', { cls: 'aw-light' })]),
+        el('span', { cls: 'aw-name', text: agent.name }), s.badge, s.task, s.tag, s.status]);
+      s.btn.style.setProperty('--hue', agent.hue);
+      s.btn.addEventListener('click', function () { openAgent(agent.id); });
+      stations[agent.id] = s;
+      return s.btn;
+    }));
+    fill($('aw-rules'), W.RULES.map(function (r) { return el('li', { text: r }); }));
+  }
+
+  function renderBanner() {
+    var b = $('aw-data');
+    var saved = Object.keys(state.store).length;
+    if (state.mode === 'loading') { b.className = 'aw-notice'; b.textContent = 'Loading live data from GitHub…'; }
+    else if (state.mode === 'offline') {
+      b.className = 'aw-notice bad';
+      b.textContent = 'Live data unavailable: ' + state.error + '. Counts and CI status are not shown. ' +
+        (saved ? saved + ' assignment(s) saved in this browser are shown without live status; the rest are samples.' : 'The floor shows sample assignments from ' + W.SEED_DATE + '.');
+    } else {
+      var stale = Date.now() - state.fetchedAt > STALE_MS;
+      b.className = 'aw-notice ' + (stale ? 'warn' : 'ok');
+      b.textContent = (stale ? 'Stale data. ' : 'Live GitHub data. ') + 'Data as of ' + when(state.fetchedAt) + '.' + (stale ? ' Refresh to see current state.' : '');
+    }
+    $('aw-refresh').disabled = state.mode === 'loading';
+  }
+
+  function kindTag(it) { return it.kind === 'issue' ? 'Issue' : it.draft ? 'Draft PR' : 'PR'; }
+  function pool() {
+    var seen = {}, out = [];
+    state.prs.concat(state.issues, state.remote).forEach(function (it) { if (!seen[it.number] && it.state === 'open') { seen[it.number] = 1; out.push(it); } });
+    return out;
+  }
+
+  function renderWork() {
+    var list = $('aw-work'), note = $('aw-work-note');
+    var live = state.mode === 'live';
+    $('aw-q').disabled = $('aw-kind').disabled = !live;
+    if (!live) { fill(list, []); note.textContent = state.mode === 'loading' ? 'Loading…' : 'The list of open work is unavailable until GitHub can be reached.'; return; }
+    var q = $('aw-q').value, k = $('aw-kind').value;
+    var rows = pool().filter(function (it) {
+      if (k === 'pr' && it.kind !== 'pr') return false;
+      if (k === 'draft' && !(it.kind === 'pr' && it.draft)) return false;
+      if (k === 'ready' && !(it.kind === 'pr' && !it.draft)) return false;
+      if (k === 'issue' && it.kind !== 'issue') return false;
+      return W.matches(it, q);
+    });
+    note.textContent = rows.length + ' shown. Loaded: all ' + state.prs.length + ' open pull requests and the ' + state.issues.length + ' most recently updated of ' + state.issueTotal + ' open issues.';
+    fill(list, rows.map(function (it) {
+      var owner = W.ownerOf(state.store, it, null);
+      return el('li', {}, [el('span', { cls: 'aw-tag', text: kindTag(it) }), ' ', link(W.itemUrl(it), '#' + it.number + ' ' + it.title),
+        it.branch ? el('span', { cls: 'aw-muted', text: ' · ' + it.branch }) : null,
+        owner ? el('span', { text: ' · Owner: ' + owner.name }) : null]);
+    }));
+  }
+
+  function ciNode(v) {
+    var a = v.a;
+    if (state.mode !== 'live') return el('span', { text: 'unknown' + (state.mode === 'offline' ? ' (live data unavailable)' : '') });
+    if (a.kind !== 'pr') return el('span', { text: 'unknown (no pull request linked to this assignment)' });
+    if (!v.item) return el('span', { text: 'Checking…' });
+    if (v.item.failed) return el('span', { text: 'unknown (' + v.item.failed + ')' });
+    if (v.item.state !== 'open') return el('span', { text: 'unknown (pull request is no longer open)' });
+    var ci = v.ci;
+    if (!ci || ci.state === 'loading') return el('span', { text: 'Checking…' });
+    var parts = [el('strong', { text: ci.state }), ' on head commit ', link(W.itemUrl(a) + '/checks', ci.sha.slice(0, 7))];
+    var tail = [];
+    if (!ci.error) tail.push(ci.passed + ' passed, ' + ci.failed + ' failed, ' + ci.pending + ' pending');
+    if (ci.note) tail.push(ci.note);
+    ci.gates.forEach(function (g) { tail.push(g.name + ': ' + g.state); });
+    var ready = ci.gates.length === 2 && ci.gates.every(function (g) { return g.state === 'passing'; });
+    tail.push(ready ? 'Both required gates passed on this commit. Review and owner approval still apply.' : 'Rule 4 is not met: both required gates must pass on this commit.');
+    parts.push('\n' + tail.join('\n'));
+    return el('span', {}, parts);
+  }
+
+  function fact(label, value) { return [el('dt', { text: label }), el('dd', {}, [value])]; }
+
+  function renderDetail(resetForm) {
+    var panel = $('aw-detail');
+    var agent = W.agentById(state.open);
+    panel.hidden = !agent;
+    if (!agent) return;
+    var v = view(agent), a = v.a;
+    $('aw-detail-title').textContent = agent.name;
+    $('aw-handoff').textContent = agent.direct
+      ? 'Muse executes its assigned task directly when the owner gives it to Muse. Give Muse the prompt below.'
+      : agent.name + ' is assigned through GitHub and the copy-ready prompt below. This page does not control ' + agent.name + ' directly and cannot press its buttons.';
+    var task = el('span', {}, [link(W.itemUrl(a), '#' + a.number + ' ' + a.title), a.focus ? '\n' + a.focus + '\n' : '\n', el('span', sourceTag(a))]);
+    var updated;
+    if (state.mode === 'live') updated = 'Data as of ' + when(state.fetchedAt) + (v.item && v.item.updated ? '\nGitHub item last changed ' + when(v.item.updated) : '');
+    else updated = a.source === 'seed' ? 'Seed data from ' + W.SEED_DATE : 'Saved in this browser ' + when(a.savedAt);
+    var branch = a.kind === 'pr' ? el('span', {}, [a.branch ? el('code', { text: a.branch }) : 'Branch unknown', ' · ', link(W.itemUrl(a), 'PR #' + a.number)])
+      : el('span', {}, ['No pull request yet. Suggested branch: ', el('code', { text: W.branchFor(agent, a) })]);
+    fill($('aw-facts'), [].concat(
+      fact('Role', v.role + (a.role ? ' (overrides default: ' + agent.role + ')' : '') + '\n' + agent.duty),
+      fact('Current task', task), fact('Branch / PR', branch), fact('CI status', ciNode(v)),
+      fact('Blockers', a.blockers || 'None recorded'), fact('Last updated', updated)));
+    if (resetForm) { $('aw-role').value = a.role; $('aw-role').placeholder = agent.role; $('aw-blockers').value = a.blockers; }
+    $('aw-clear').disabled = a.source === 'seed';
+    $('aw-prompt').value = W.buildPrompt(agent, a);
+    $('aw-record').setAttribute('href', W.recordUrl(agent, a));
+    $('aw-comment').setAttribute('href', W.itemUrl(a) + '#issuecomment-new');
+    $('aw-switch').hidden = state.mode !== 'live';
+    $('aw-switch-off').hidden = state.mode === 'live';
+    if (state.mode === 'live') renderPicker();
+  }
+
+  var pickerSig = '';
+  function renderPicker() {
+    var q = $('aw-pick-q').value;
+    var sig = [state.open, q, state.gen, state.remote.length, JSON.stringify(state.store)].join('|');
+    if (sig === pickerSig) return;
+    pickerSig = sig;
+    var rows = pool().filter(function (it) { return W.matches(it, q); });
+    var cur = W.assignmentFor(W.agentById(state.open), state.store).number;
+    var nodes = rows.slice(0, 60).map(function (it) {
+      var owner = W.ownerOf(state.store, it, state.open);
+      var b = el('button', { type: 'button', 'aria-pressed': String(it.number === cur), 'data-number': String(it.number) }, [
+        el('span', { cls: 'aw-tag', text: kindTag(it) }), ' #' + it.number + ' ' + it.title,
+        owner ? el('span', { cls: 'aw-muted', text: ' (owned by ' + owner.name + ')' }) : null]);
+      b.addEventListener('click', function () { choose(it); });
+      return el('li', { cls: 'pick' }, [b]);
+    });
+    if (!rows.length) nodes.push(el('li', { cls: 'aw-muted', text: 'No match in the loaded items. Try “Search all of GitHub”.' }));
+    else if (rows.length > 60) nodes.push(el('li', { cls: 'aw-muted', text: (rows.length - 60) + ' more. Type to narrow the list.' }));
+    fill($('aw-pick-list'), nodes);
+  }
+
+  function stored(next) { return writeStore(next) ? '' : ' This browser blocked storage, so the change lasts only until reload.'; }
+  function clearMsgs() { ['aw-edit-msg', 'aw-pick-msg', 'aw-copy-msg'].forEach(function (m) { $(m).textContent = ''; }); }
+  function choose(it) {
+    var r = W.assign(state.store, state.open, it, new Date().toISOString());
+    if (!r.ok) { $('aw-pick-msg').textContent = r.error; return; }
+    clearMsgs();
+    $('aw-pick-msg').textContent = W.agentById(state.open).name + ' now owns #' + it.number + '. Send the prompt below.' + stored(r.store);
+    render(true);
+    resolve(r.store[state.open]);
+  }
+  function remoteSearch() {
+    var q = $('aw-pick-q').value.trim();
+    var msg = $('aw-pick-msg');
+    if (!q) { msg.textContent = 'Type a number or words first.'; return; }
+    msg.textContent = 'Searching GitHub…';
+    var num = q.match(/^#?(\d+)$/);
+    var req = num ? repo('/issues/' + num[1]).then(function (i) { return [i]; })
+      : search('is:issue in:title ' + q.replace(/[^\w\s-]/g, ' '), 30).then(function (d) { return d.items || []; });
+    req.then(function (items) {
+      var found = items.map(W.fromIssue).filter(function (i) { return i.state === 'open'; });
+      state.remote = state.remote.concat(found);
+      msg.textContent = found.length ? found.length + ' open result(s) from GitHub.' : 'GitHub has no open match.';
+      render();
+    }, function (e) { msg.textContent = e.status === 404 ? 'No such issue or pull request.' : e.message + '.'; });
+  }
+
+  function render(resetForm) {
+    renderBanner();
+    var c = state.mode === 'live' ? W.counts(state.prs, state.issueTotal) : null;
+    ['prs', 'draft', 'ready', 'issues'].forEach(function (k) { $('aw-c-' + k).textContent = c ? c[k].toLocaleString() : '–'; });
+    W.AGENTS.forEach(function (agent) {
+      var v = view(agent), s = stations[agent.id], t = sourceTag(v.a);
+      s.btn.className = 'aw-station ' + v.tone;
+      s.btn.setAttribute('aria-expanded', String(state.open === agent.id));
+      s.badge.textContent = v.role;
+      s.task.textContent = '#' + v.a.number + ' ' + v.a.title;
+      s.tag.className = t.cls; s.tag.textContent = t.text;
+      s.status.textContent = v.label;
+    });
+    renderDetail(resetForm === true);
+    renderWork();
+  }
+
+  function openAgent(id) {
+    state.open = id;
+    clearMsgs();
+    $('aw-pick-q').value = '';
+    render(true);
+    $('aw-detail-title').focus();
+  }
+  function closeAgent() {
+    var id = state.open;
+    if (!id) return;
+    state.open = null;
+    render();
+    stations[id].btn.focus();
+  }
+
+  $('aw-close').addEventListener('click', closeAgent);
+  $('aw-detail').addEventListener('keydown', function (e) { if (e.key === 'Escape' && e.target.type !== 'search') closeAgent(); });
+  $('aw-refresh').addEventListener('click', function () { load(true); });
+  $('aw-reset').addEventListener('click', function () {
+    if (Object.keys(state.store).length && !window.confirm('Clear all your assignments and return to the seed assignments?')) return;
+    stored({});
+    clearMsgs();
+    render(true);
+    resolveAll();
+  });
+  $('aw-clear').addEventListener('click', function () {
+    var r = W.clear(state.store, state.open);
+    if (!r.ok) { $('aw-edit-msg').textContent = r.error; return; }
+    clearMsgs();
+    $('aw-edit-msg').textContent = 'Assignment cleared. Back to the seed assignment.' + stored(r.store);
+    render(true);
+    resolve(W.assignmentFor(W.agentById(state.open), state.store));
+  });
+  $('aw-edit').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var a = view(W.agentById(state.open)).a;
+    var next = Object.assign({}, state.store);
+    next[state.open] = { number: a.number, kind: a.kind, title: a.title, branch: a.branch || '', focus: a.focus || '',
+      role: $('aw-role').value.trim(), blockers: $('aw-blockers').value.trim(), savedAt: new Date().toISOString() };
+    $('aw-edit-msg').textContent = 'Saved.' + stored(next);
+    render(true);
+  });
+  $('aw-copy').addEventListener('click', function () {
+    var box = $('aw-prompt'), msg = $('aw-copy-msg');
+    function manual() { box.focus(); box.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; } msg.textContent = ok ? 'Prompt copied.' : 'Prompt selected. Copy it with your keyboard or the share menu.'; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(box.value).then(function () { msg.textContent = 'Prompt copied.'; }, manual);
+    else manual();
+  });
+  $('aw-pick-q').addEventListener('input', function () { $('aw-pick-msg').textContent = ''; renderPicker(); });
+  $('aw-pick-q').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); remoteSearch(); } });
+  $('aw-pick-remote').addEventListener('click', remoteSearch);
+  $('aw-q').addEventListener('input', renderWork);
+  $('aw-kind').addEventListener('change', renderWork);
+  window.addEventListener('storage', function (e) {
+    if (e.key !== W.STORE_KEY && e.key !== null) return;
+    state.store = readStore(); render(true);
+    resolveAll();
+  });
+  setInterval(function () { if (state.mode === 'live') renderBanner(); }, 30000);
+
+  state.store = readStore();
+  buildFloor();
+  load(false);
+})();
+</script>
 </body>
 </html>

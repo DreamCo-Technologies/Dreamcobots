@@ -163,3 +163,24 @@ until Claude builds the page on it (or a successor PR) and the gates pass.
 - Authenticated GitHub writes from the page (assignment is recorded via the
   prefilled GitHub link the owner confirms).
 - Changes to generated catalogs/registries by hand.
+
+## 12. Build notes
+
+- Tests: `python3 -m unittest tests.test_nav_agent_warehouse`.
+- The repository has more than 2,000 open issues, and anonymous GitHub API
+  access is limited to 60 requests an hour. The page loads every open pull
+  request, the exact open-issue count, and the 100 most recently updated
+  issues. "Search all of GitHub" finds any other open item.
+- A live snapshot is reused for up to five minutes within one browser tab.
+  Refresh always fetches again. Data older than ten minutes is marked stale.
+- Seed assignments follow the suggested owners in the production-readiness
+  plan (pull request #21185). They stay labeled as suggestions until the
+  owner assigns a task.
+- CI is read from the check runs and commit statuses of the exact head
+  commit. Cancelled, missing, or unread checks give `unknown`, never
+  `passing`. The two required gates are listed separately.
+- The page enforces rule 1 by refusing a second owner for the same item or
+  branch. GitHub cannot prefill a comment, so the prefilled link opens a new
+  issue. A second link opens the task so the prompt can be pasted there.
+- When GitHub is unavailable, assignments the owner saved stay visible and
+  are labeled as saved without live status.
