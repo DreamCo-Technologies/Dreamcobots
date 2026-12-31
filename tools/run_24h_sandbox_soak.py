@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -16,7 +16,7 @@ MIN_ELAPSED_HOURS = 24
 
 
 def _parse(value: str) -> datetime:
-    return datetime.fromisoformat(value.replace("Z", "+00:00"))
+    return datetime.fromisoformat(value)
 
 
 def _valid_tick(row: object, now: datetime) -> bool:
@@ -41,7 +41,7 @@ def recover_history(
     same recorded ticks. Failed ticks are merged too, so recovery can never hide
     a failure, and nothing is invented for a gap.
     """
-    now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    now = (now or datetime.now(UTC)).astimezone(UTC)
     history_path = root / "config/generated/sandbox-24h-history.json"
     history = {"schema": HISTORY_SCHEMA, "ticks": []}
     if history_path.exists():
@@ -71,7 +71,7 @@ def recover_history(
 
 
 def record_tick(root: Path = ROOT, now: datetime | None = None) -> dict:
-    now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    now = (now or datetime.now(UTC)).astimezone(UTC)
     money_map = root / "config/generated/user-money-map.json"
     latest_path = root / "config/generated/sandbox-24h-tick.json"
     history_path = root / "config/generated/sandbox-24h-history.json"

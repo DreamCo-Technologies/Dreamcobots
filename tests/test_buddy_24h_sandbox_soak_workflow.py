@@ -1,7 +1,7 @@
 import json
 import tempfile
 import unittest
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from tools.run_24h_sandbox_soak import (
@@ -12,7 +12,7 @@ from tools.run_24h_sandbox_soak import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-NOW = datetime(2026, 12, 31, 12, tzinfo=timezone.utc)
+NOW = datetime(2026, 12, 31, 12, tzinfo=UTC)
 
 
 def tick(hours_ago, status="sandbox_tick_ok"):
