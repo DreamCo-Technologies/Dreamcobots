@@ -1429,3 +1429,16 @@ footer {
   .resource-onboarding-toolbar { grid-template-columns: 1fr; }
   .resource-onboarding-toolbar label:first-child { grid-column: auto; }
 }
+
+/* Keep every page inside the screen: wrap long file names, and scale or scroll wide items. */
+main { overflow-wrap: anywhere; }
+main table { overflow-wrap: normal; }
+canvas, input, select, textarea { max-width: 100%; }
+@media (max-width: 640px) {
+  main canvas { height: auto; }
+  main table { display: block; max-width: 100%; overflow-x: auto; }
+}
+@media (max-width: 480px) {
+  /* Install is still in the phone menu's page list. */
+  .nav-cta a[href$="install.html"] { display: none; }
+}

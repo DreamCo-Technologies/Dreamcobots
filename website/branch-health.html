@@ -39,7 +39,7 @@
     <p class="desk-note" id="stamp">Loading the last daily report…</p>
     <section id="panel-report">
       <div class="desk-grid" id="metrics"></div>
-      <div class="desk-grid" style="grid-template-columns:minmax(220px,2fr) minmax(180px,1fr);gap:10px">
+      <div class="desk-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px">
         <label>Search all branches<input id="branch-search" type="search" placeholder="Branch name or PR number" style="display:block;width:100%;padding:10px;margin-top:6px"></label>
         <label>Filter status<select id="branch-status" style="display:block;width:100%;padding:10px;margin-top:6px"><option value="">All statuses</option><option value="healthy">Healthy</option><option value="watch">Watch</option><option value="blocked">Blocked</option></select></label>
       </div>
@@ -151,7 +151,7 @@
           var baseState = pr.baseComparisonStatus === "verified" ? (pr.baseAhead + " ahead / " + pr.baseBehind + " behind its base") : "base comparison unavailable";
           var missing = pr.baseMissingRequired && pr.baseMissingRequired.length ? " · missing required files: " + pr.baseMissingRequired.join(", ") : "";
           return "<article class=\"desk-card\"><strong>#" + esc(pr.number) + " " + esc(pr.title) + "</strong><p><span class=\"desk-status " + (pr.mergeReady ? "healthy" : "blocked") + "\">" + esc(status) + "</span> · CI " + esc(checks) + " · review " + esc(review) + " · merge " + esc(pr.mergeableState || "unknown") + "</p><p>" + esc(pr.headRef) + " → " + esc(pr.baseRef) + " · " + esc(baseState) + esc(missing) + "</p><p>" + esc(summary.total == null ? "?" : summary.total) + " checks · " + esc(summary.failed || 0) + " failed · " + esc(pr.approvedReviews || 0) + " approvals · " + esc(pr.changesRequestedReviews || 0) + " changes requested</p><p><a href=\"" + esc(pr.url) + "\" target=\"_blank\" rel=\"noopener\">Open pull request</a></p></article>";
-        }).join("") : "<p class=\"desk-note\">This report predates PR check/review evidence. Run the updated branch-health workflow to populate a safe PR readiness list.</p>");
+        }).join("")) : "<p class=\"desk-note\">This report predates PR check/review evidence. Run the updated branch-health workflow to populate a safe PR readiness list.</p>";
         var conflicts = report.conflictActions || [];
         document.getElementById("conflicts").innerHTML = conflicts.length
           ? conflicts.map(function (c) {

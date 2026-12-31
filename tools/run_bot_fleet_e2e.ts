@@ -27,7 +27,7 @@ const webIndex = {
     capabilityTestsRef: `bot-capability-tests/${profile.division}.json#${profile.slug}`,
   })),
 };
-const json = `${JSON.stringify(webIndex, null, 2)}\n`;
+const json = `${JSON.stringify(webIndex)}\n`;
 const browserCertification = {
   summary: report.summary,
   bots: Object.fromEntries(webIndex.profiles.map((profile) => [profile.slug, {
@@ -49,7 +49,7 @@ const divisionShards = report.divisions.map((division) => {
       capabilityTestContract: report.capabilityTestContract,
       summary: division,
       profiles,
-    }, null, 2)}\n`,
+    })}\n`,
   };
 });
 const markdown = `# Buddy Bot Fleet End-to-End Certification

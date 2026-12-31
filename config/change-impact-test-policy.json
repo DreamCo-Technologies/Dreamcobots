@@ -268,7 +268,9 @@
         "website/page-actions.js"
       ],
       "tests": [
-        "tests/page-actions-all-pages.test.mjs"
+        "tests/page-actions-all-pages.test.mjs",
+        "tests/pages-published-data.test.mjs",
+        "tests/pages-browser-smoke.test.mjs"
       ]
     },
     {
@@ -918,7 +920,8 @@
         "website/data/dreamco-search-index.js"
       ],
       "tests": [
-        "tests/dreamco-search.test.ts"
+        "tests/dreamco-search.test.ts",
+        "tests/industry-playbooks.test.mjs"
       ]
     },
     {
@@ -1299,7 +1302,9 @@
         "tests/capability-workbench.test.mjs",
         "tests/professional-bootcamp-page.test.mjs",
         "tests/repository-workbench.browser.cjs",
-        "tests/shared-repository-controls.test.mjs"
+        "tests/shared-repository-controls.test.mjs",
+        "tests/industry-playbooks.test.mjs",
+        "tests/test_pages_nav_links.py"
       ]
     },
     {
@@ -1311,7 +1316,9 @@
         "tests/capability-workbench.test.mjs",
         "tests/professional-bootcamp-page.test.mjs",
         "tests/repository-workbench.browser.cjs",
-        "tests/shared-repository-controls.test.mjs"
+        "tests/shared-repository-controls.test.mjs",
+        "tests/pages-published-data.test.mjs",
+        "tests/pages-browser-smoke.test.mjs"
       ]
     },
     {
@@ -1843,6 +1850,74 @@
         "tests/conversation-turn-idempotency.test.mjs",
         "tests/conversation-turn-idempotency.integration.test.ts"
       ]
+    },
+    {
+      "sources": [
+        "website/industries.js",
+        "website/industry-engine.js"
+      ],
+      "tests": [
+        "tests/industry-playbooks.test.mjs"
+      ],
+      "reason": "The industry pages, their calculators and their search entries share one test."
+    },
+    {
+      "sources": [
+        "website/styles.css",
+        "website/branch-health.html",
+        "website/buddy-live-demos.html",
+        "website/pretrained-model-store.html",
+        "website/prompt-chaining.html",
+        "website/teach-plans.html"
+      ],
+      "tests": [
+        "tests/pages-published-data.test.mjs",
+        "tests/pages-browser-smoke.test.mjs"
+      ],
+      "reason": "Page scripts must parse, read published data, and fit desktop and phone screens."
+    },
+    {
+      "sources": [
+        "migrations/20261222_buddy_profiles_alert_rules.sql"
+      ],
+      "tests": [
+        "tests/test_buddy_platform_schema_migration.py"
+      ],
+      "reason": "The bot profile and alert rule tables need repeatable migrations."
+    },
+    {
+      "sources": [
+        "scripts/github_api_retry.py"
+      ],
+      "tests": [
+        "tests/test_github_api_retry.py"
+      ],
+      "reason": "GitHub requests retry only on rate limits and never print tokens."
+    },
+    {
+      "sources": [
+        "reverse_engineer/policy_gate.py",
+        "reverse_engineer/intake/router.py",
+        "reverse_engineer/contract_gap.py",
+        "reverse_engineer/parsers/api.py"
+      ],
+      "tests": [
+        "tests/test_reverse_engineer_redaction.py",
+        "tests/test_reverse_engineer_parser_types.py",
+        "tests/test_reverse_engineering_contract_gap.py"
+      ],
+      "reason": "Redaction, input types and static comparison stay fail-closed."
+    },
+    {
+      "sources": [
+        "buddy/games/__init__.py",
+        "buddy/games/contracts.py",
+        "buddy/games/fortnite.py"
+      ],
+      "tests": [
+        "tests/test_buddy_game_adapters.py"
+      ],
+      "reason": "Buddy provider-neutral game companion contracts, explicit adapter registration, and Fortnite aggregate-metrics validation."
     }
   ],
   "evidence_rules": {
