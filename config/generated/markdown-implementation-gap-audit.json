@@ -1,22 +1,22 @@
 {
   "schema": "dreamco.buddy.markdown_implementation_gap_audit.v1",
-  "generated_at": "2026-12-31T02:15:44Z",
+  "generated_at": "2026-12-31T04:38:50Z",
   "inventory_mode": "all_tracked_markdown_files",
-  "document_count": 2173,
-  "actionable_claim_lines": 17753,
-  "documents_with_count_claims": 238,
-  "numeric_inventory_claim_count": 686,
+  "document_count": 2176,
+  "actionable_claim_lines": 17815,
+  "documents_with_count_claims": 240,
+  "numeric_inventory_claim_count": 703,
   "gap_status_counts": {
-    "broken_path_references": 127,
-    "implementation_and_test_paths_referenced_not_verified": 28,
+    "broken_path_references": 128,
+    "implementation_and_test_paths_referenced_not_verified": 29,
     "implementation_reference_missing": 1773,
     "reference_only": 99,
-    "test_reference_missing": 146
+    "test_reference_missing": 147
   },
   "structured_capability_compilation": {
     "schema": "dreamco.markdown_capability_compilation.v1",
     "canonical_lane_count": 65,
-    "markdown_documents_scanned": 2096,
+    "markdown_documents_scanned": 2099,
     "specifications_found": 0,
     "valid_specifications": 0,
     "candidate_ready": 0,
@@ -27,13 +27,13 @@
     "mastery_claimed": false,
     "release_authorized": false
   },
-  "documents_with_missing_paths": 127,
+  "documents_with_missing_paths": 128,
   "documents_with_path_templates": 28,
   "path_template_reference_count": 48,
   "documents_with_external_paths": 6,
   "external_path_reference_count": 110,
   "documents_without_implementation_references": 1963,
-  "documents_without_test_references": 168,
+  "documents_without_test_references": 170,
   "documents": [
     {
       "path": ".agents/memory/MEMORY.md",
@@ -722,7 +722,7 @@
     {
       "path": "AGENTS.md",
       "title": "DreamCo Agent Instructions",
-      "sha256": "5276a041671ccba6ed2ce340f3d37b3eb36d6a40f4af449b1c67d4a3ccec54d0",
+      "sha256": "e875343968fdeb77cbd2f4d67818de23961b7e9f8cc553007f2919ba1fd9b70c",
       "actionable_claim_lines": 14,
       "numeric_inventory_claims": [
         {
@@ -26417,6 +26417,32 @@
       "execution_verified": false
     },
     {
+      "path": "docs/AGENT_WAREHOUSE_SPEC.md",
+      "title": "DreamCo Agent Warehouse — Build Specification",
+      "sha256": "5e6e8ff584bd9080fbde472ae73a01153870ef4550e961677ee776224d24b08c",
+      "actionable_claim_lines": 11,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/agent-warehouse.html",
+        "website/buddy-command-center.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/agent-warehouse.html",
+        "website/buddy-command-center.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
       "path": "docs/AGI_CAPABILITY_ARCHITECTURE.md",
       "title": "DreamCo AGI-Like Capability Architecture",
       "sha256": "abe7113b517212ad6aec0144622985643d24cea6defd7967ff3077c108fe32c4",
@@ -36901,6 +36927,145 @@
       "execution_verified": false
     },
     {
+      "path": "docs/PRODUCTION_READINESS_KICKOFF.md",
+      "title": "Production-readiness kickoff results",
+      "sha256": "0b483a7a0bb2df59bf5fe4f62aab2e8c361a58d31d7642ee60ec3d14b4d53ee1",
+      "actionable_claim_lines": 18,
+      "numeric_inventory_claims": [
+        {
+          "line": 20,
+          "match": "8 Workflow",
+          "excerpt": "| 1.8 Workflow fan-out | Audit only | No workflow was changed or removed. |",
+          "review_required": true
+        },
+        {
+          "line": 34,
+          "match": "337 workflow",
+          "excerpt": "| F7 | Workflow fan-out | **Still open.** 337 workflow files, up from 323. In roughly the first hour on this commit, 410 runs were recorded: 54 from pushes, 259 from `workflow_run`, 54 from `issue_comment`, 33 from `check_suite`. | Actions API, filtered by head SHA |",
+          "review_required": true
+        },
+        {
+          "line": 146,
+          "match": "65 divisions",
+          "excerpt": "| #19005 | 2026-12-02 | no | Unassigned | Rebase or close | Enforce full-weight 45M training jobs for all 65 divisions |",
+          "review_required": true
+        },
+        {
+          "line": 229,
+          "match": "337 workflow",
+          "excerpt": "337 workflow files.",
+          "review_required": true
+        },
+        {
+          "line": 248,
+          "match": "7 workflows",
+          "excerpt": "- `17 */6 * * *`: 7 workflows",
+          "review_required": true
+        },
+        {
+          "line": 249,
+          "match": "5 workflows",
+          "excerpt": "- `17 * * * *`: 5 workflows",
+          "review_required": true
+        },
+        {
+          "line": 250,
+          "match": "3 workflows",
+          "excerpt": "- `*/30 * * * *`: 3 workflows",
+          "review_required": true
+        },
+        {
+          "line": 251,
+          "match": "3 workflows",
+          "excerpt": "- `*/5 * * * *`: 3 workflows",
+          "review_required": true
+        },
+        {
+          "line": 252,
+          "match": "3 workflows",
+          "excerpt": "- `0 3 * * *`: 3 workflows",
+          "review_required": true
+        },
+        {
+          "line": 268,
+          "match": "12 workflows",
+          "excerpt": "- **Fan-out.** Only 12 workflows listen for `workflow_run`, yet they produced most of the runs. Consolidation should start with those 12 and with the 17 workflows that run on every pull request. The existing drafts #21182, #21178, and #20774 touch this area.",
+          "review_required": true
+        },
+        {
+          "line": 268,
+          "match": "17 workflows",
+          "excerpt": "- **Fan-out.** Only 12 workflows listen for `workflow_run`, yet they produced most of the runs. Consolidation should start with those 12 and with the 17 workflows that run on every pull request. The existing drafts #21182, #21178, and #20774 touch this area.",
+          "review_required": true
+        }
+      ],
+      "count_claim_review_required": true,
+      "referenced_paths": [
+        "config/change-impact-test-policy.json",
+        "config/implementation-quality-allowlist.json",
+        "config/runtime-connection-evidence.json",
+        "reverse_engineer/contract_gap.py",
+        "reverse_engineer/parsers/api.py",
+        "reverse_engineer/policy_gate.py",
+        "scripts/github_api_retry.py",
+        "tests/buddy-local-chat-adapter.test.ts",
+        "tests/buddy-model-route-gate.test.ts",
+        "tests/conversation-owner-isolation.test.mjs",
+        "tests/pages-published-data.test.mjs",
+        "tests/test_buddy_platform_schema_migration.py",
+        "tests/test_reverse_engineer_redaction.py",
+        "tests/test_system_speed_accuracy_benchmarks.py",
+        "tools/run_system_speed_accuracy_benchmarks.py",
+        "website/branch-health.html",
+        "website/buddy-live-demos.html",
+        "website/buddy-open-core.html",
+        "website/buddy.html",
+        "website/data/buddy-learning-os-connections.json",
+        "website/data/master-directive-status.json",
+        "website/data/source-copies/500-model-registry.json",
+        "website/data/source-copies/buddy-bootcamp-curriculum-v1.json",
+        "website/data/source-copies/client_model_catalog.json",
+        "website/data/source-copies/packages.json",
+        "website/data/source-copies/pretrained-model-catalog.json"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "tools/run_system_speed_accuracy_benchmarks.py",
+        "website/branch-health.html",
+        "website/buddy-live-demos.html",
+        "website/buddy-open-core.html",
+        "website/buddy.html",
+        "website/data/buddy-learning-os-connections.json",
+        "website/data/master-directive-status.json",
+        "website/data/source-copies/500-model-registry.json",
+        "website/data/source-copies/buddy-bootcamp-curriculum-v1.json",
+        "website/data/source-copies/client_model_catalog.json",
+        "website/data/source-copies/packages.json",
+        "website/data/source-copies/pretrained-model-catalog.json"
+      ],
+      "test_paths": [
+        "tests/buddy-local-chat-adapter.test.ts",
+        "tests/buddy-model-route-gate.test.ts",
+        "tests/conversation-owner-isolation.test.mjs",
+        "tests/pages-published-data.test.mjs",
+        "tests/test_buddy_platform_schema_migration.py",
+        "tests/test_reverse_engineer_redaction.py",
+        "tests/test_system_speed_accuracy_benchmarks.py"
+      ],
+      "workflow_paths": [],
+      "configuration_paths": [
+        "config/change-impact-test-policy.json",
+        "config/implementation-quality-allowlist.json",
+        "config/runtime-connection-evidence.json"
+      ],
+      "documentation_paths": [],
+      "gap_status": "implementation_and_test_paths_referenced_not_verified",
+      "next_action": "Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.",
+      "execution_verified": false
+    },
+    {
       "path": "docs/PRODUCTION_READINESS_MASTER_PLAN.md",
       "title": "DreamCo Production Readiness Master Plan",
       "sha256": "2b1717e09c7af06ffa014d5ec03330ad35bc4da6382f784bf2e0199475af0882",
@@ -36918,6 +37083,74 @@
       "documentation_paths": [],
       "gap_status": "implementation_reference_missing",
       "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/PRODUCTION_READINESS_PLAN.md",
+      "title": "Dreamcobots Production-Readiness Plan",
+      "sha256": "6dbff749e3fdfbc999a6aa81be02f63f1c3d64b4dcb41494fbc038d35fb098fc",
+      "actionable_claim_lines": 33,
+      "numeric_inventory_claims": [
+        {
+          "line": 52,
+          "match": "323 workflow",
+          "excerpt": "323 workflow YAML files) found main failing certification, trust gate,",
+          "review_required": true
+        },
+        {
+          "line": 81,
+          "match": "323 workflow",
+          "excerpt": "| Workflow footprint | Risk — 323 workflow YAML files, `workflow_run`/comment fan-out queues many triage runs | #20020 finding 7 |",
+          "review_required": true
+        },
+        {
+          "line": 128,
+          "match": "323 workflows",
+          "excerpt": "| F7 | 323 workflows; `workflow_run`/issue-comment fan-out floods Actions queue | S1 | #20020-7 | #20020; partial: #19643 |",
+          "review_required": true
+        },
+        {
+          "line": 220,
+          "match": "8 Workflow",
+          "excerpt": "| 1.8 Workflow fan-out (F7): audit 323 workflows for trigger overlap; add concurrency/cancellation to read-only triage (pattern #19643); delete dead workflows | Antigravity | Workflow count + queue behavior reported; no required check removed |",
+          "review_required": true
+        },
+        {
+          "line": 220,
+          "match": "323 workflows",
+          "excerpt": "| 1.8 Workflow fan-out (F7): audit 323 workflows for trigger overlap; add concurrency/cancellation to read-only triage (pattern #19643); delete dead workflows | Antigravity | Workflow count + queue behavior reported; no required check removed |",
+          "review_required": true
+        },
+        {
+          "line": 253,
+          "match": "8 Agent",
+          "excerpt": "| 3.8 Agent Warehouse build from draft PR #21184 spec; assignments mirror this plan's owners | Claude (build), Muse (review vs spec) | Spec acceptance criteria; live GitHub data, no fabricated status |",
+          "review_required": true
+        }
+      ],
+      "count_claim_review_required": true,
+      "referenced_paths": [
+        "runtime/compiled_bots/base.py",
+        "tools/audit_trusted_code_delivery.py",
+        "website/actions-code-review.js",
+        "website/buddy-desk.js"
+      ],
+      "missing_paths": [
+        ".github/workflows/buddy-complaint-repair.yml"
+      ],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "tools/audit_trusted_code_delivery.py",
+        "website/actions-code-review.js",
+        "website/buddy-desk.js"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "broken_path_references",
+      "next_action": "Repair or explicitly supersede the missing repository path references.",
       "execution_verified": false
     },
     {
@@ -43155,7 +43388,7 @@
     {
       "path": "docs/knowledge-base/QUALITY_REPORT.md",
       "title": "Markdown Knowledge-Base Quality Report",
-      "sha256": "f69613e3387da4d49b975bd93e0e4f96fc74421846ccf6ca4cc77ba51d5cc4af",
+      "sha256": "485f7d057906154d0197cba38fd72315e22af66e37fe1ec63204ef5a660d853c",
       "actionable_claim_lines": 2,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -43175,7 +43408,7 @@
     {
       "path": "docs/knowledge-base/README.md",
       "title": "DreamCo Markdown Knowledge Base",
-      "sha256": "9f50f162421637387b45ab6cb7a64fd0a56956a390c978db49534cea83f17efc",
+      "sha256": "29a7f02d4804219b06625ab4c07f0fc3f4b7494ad89c94292575f1340292dd0a",
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -49095,7 +49328,7 @@
     {
       "path": "reports/PAGES_FEATURE_AUDIT.md",
       "title": "Pages Feature Audit",
-      "sha256": "e57c8c79ba670fe3bb45c9eafdc012f34d2dc96eb2094af6356d3f7f46572086",
+      "sha256": "0c76b17f37064c4eab9b0a6ff2ba611094a361c5210908ab692b6ab75ec5d6b6",
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
