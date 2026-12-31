@@ -18,6 +18,8 @@ import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+from email.errors import HeaderParseError
+from email.headerregistry import Address
 from email.message import EmailMessage
 from email.utils import parseaddr
 from enum import Enum
@@ -301,6 +303,12 @@ def build_rfc2822_raw(to_addr: str, subject: str, body: str, in_reply_to: str | 
     address = parseaddr(to_addr)[1]
     if (not address or address != to_addr.strip() or any(c in to_addr for c in "\r\n")
             or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", address)):
+        raise ValueError("reply recipient must be one validated email address")
+    try:
+        parsed = Address(addr_spec=address)
+    except (ValueError, HeaderParseError, IndexError) as exc:
+        raise ValueError("reply recipient must be one validated email address") from exc
+    if not parsed.username or not parsed.domain:
         raise ValueError("reply recipient must be one validated email address")
     if any(c in subject for c in "\r\n") or not subject.strip():
         raise ValueError("invalid email subject")

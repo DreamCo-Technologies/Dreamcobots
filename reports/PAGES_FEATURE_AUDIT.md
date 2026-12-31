@@ -6,11 +6,11 @@ Static check: scripts, styles and data a page uses exist; controls are wired to 
 
 | Verdict | Pages |
 |---|---:|
-| working | 246 |
-| partial | 8 |
-| stub | 1 |
+| working | 247 |
+| partial | 9 |
+| stub | 0 |
 | broken | 0 |
-| **Total** | **255** |
+| **Total** | **256** |
 
 Pages that load `nav.js` show these findings on the page itself (`page-truth.js` labels dead controls and server-only features as **stub**).
 
@@ -23,5 +23,5 @@ Pages that load `nav.js` show these findings on the page itself (`page-truth.js`
 - **connections.html** — partial: api `/api/local/secrets/store` server-only; api `/api/platform-connections` server-only
 - **hf-unlock.html** — partial: api `/api/auth/` server-only; api `/api/auth/providers` server-only
 - **models.html** — partial: api `/api/buddy/models/connections` server-only; api `/api/buddy/models/preferences` server-only; api `/api/buddy/models/select` server-only
-- **search.html** — stub: api `/api/local/browser/search` server-only
+- **search.html** — partial: api `/api/local/browser/search` server-only
 - **sign-in.html** — partial: api `/api/` server-only; api `/api/auth/` server-only; api `/api/auth/providers` server-only
