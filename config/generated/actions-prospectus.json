@@ -13,7 +13,7 @@
     "runtime_unknown_workflows": 348,
     "possible_duplicate_groups": 5,
     "possible_duplicate_workflows": 14,
-    "workflows_with_benchmark_commands": 89,
+    "workflows_with_benchmark_commands": 90,
     "goal_counts": {
       "Buddy automation": 84,
       "benchmarks": 28,
@@ -37,7 +37,7 @@
       "security",
       "verification"
     ],
-    "benchmarked_workflows": 89
+    "benchmarked_workflows": 90
   },
   "controls": [
     {
@@ -15092,17 +15092,22 @@
       "goal": "evidence data",
       "purpose": "Keep generated registries and dashboards current",
       "what_happens": [
+        "Validate problem registry evidence contract",
+        "Generate fresh Actions health evidence",
         "Build problem registry",
         "Apply bounded auto-repair policy",
         "Validate registry JSON",
         "Validate public registry JSON",
-        "Upload evidence"
+        "Upload evidence",
+        "Enforce Actions health result"
       ],
       "outputs": [
         "GitHub Actions run log",
         "declared downloadable or deployment artifact"
       ],
-      "benchmark_commands": [],
+      "benchmark_commands": [
+        "tools/audit_actions_health.py"
+      ],
       "triggers": [
         "manual",
         "schedule"

@@ -82,6 +82,7 @@ jobs:
             tests/test_buddy_daily_learning_cycle.py \
             tests/test_render_buddy_training_readiness.py \
             tests/test_buddy_trusted_daily_distillation_workflow.py \
+            tests/test_buddy_daily_summary_workflow.py \
             tests/test_daily_pipeline_module_entrypoints.py
       - name: Authenticate read-only organization inventory
         id: github_auth
@@ -230,19 +231,51 @@ jobs:
       - name: Publish daily repository, Bootcamp, and four-stream distillation summary
         if: always()
         run: |
-          for report in reports/DREAMCO_PORTFOLIO_HEALTH.md reports/DREAMCO_PORTFOLIO_SOURCE_FINDINGS.md reports/BUDDY_CONNECTOR_CAPABILITY_AUDIT.md reports/BUDDY_120_TRAINING_READINESS.md reports/BUDDY_DAILY_LEARNING_CYCLE.md artifacts/buddy-daily-bootcamp/BUDDY_DAILY_BOOTCAMP.md; do
-            if [ -f "$report" ]; then cat "$report" >> "$GITHUB_STEP_SUMMARY"; printf '\n\n---\n\n' >> "$GITHUB_STEP_SUMMARY"; fi
-          done
-          if [ -f artifacts/daily-distillation-report.json ]; then
-            python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
           import json
           from pathlib import Path
-          report=json.loads(Path("artifacts/daily-distillation-report.json").read_text())
+
+          from buddy.learning.daily_distillation_measurements import CATEGORIES
+
           print("## Four independent daily distillation streams")
-          for category,counts in report["fleet"].items():
-              print(f"- {category}: passed {counts['passed_targets']}/{counts['denominator']}; failed {counts['failed_targets']}; blocked {counts['blocked_targets']}; unknown {counts['unknown_targets']}")
+          rollup = Path("artifacts/daily-distillation-report.json")
+          if rollup.is_file():
+              fleet = json.loads(rollup.read_text())["fleet"]
+              if set(fleet) != set(CATEGORIES):
+                  raise SystemExit("Daily distillation stream set is invalid")
+              for category in CATEGORIES:
+                  counts = fleet[category]
+                  fields = ("passed_targets", "denominator", "failed_targets", "blocked_targets", "unknown_targets")
+                  if any(type(counts.get(field)) is not int or not 0 <= counts[field] <= 120 for field in fields):
+                      raise SystemExit("Daily distillation counts are invalid")
+                  print(f"- {category}: passed {counts['passed_targets']}/{counts['denominator']}; failed {counts['failed_targets']}; blocked {counts['blocked_targets']}; unknown {counts['unknown_targets']}")
+          else:
+              print("- Signed measurement report not produced. No learning or training success claimed.")
+
+          # GitHub accepts at most 1 MiB per step summary. Six bounded 32 KiB
+          # previews remain under that limit even with UTF-8 replacement bytes.
+          # The artifact step below retains each entire original report.
+          reports = (
+              "reports/DREAMCO_PORTFOLIO_HEALTH.md",
+              "reports/DREAMCO_PORTFOLIO_SOURCE_FINDINGS.md",
+              "reports/BUDDY_CONNECTOR_CAPABILITY_AUDIT.md",
+              "reports/BUDDY_120_TRAINING_READINESS.md",
+              "reports/BUDDY_DAILY_LEARNING_CYCLE.md",
+              "artifacts/buddy-daily-bootcamp/BUDDY_DAILY_BOOTCAMP.md",
+          )
+          limit = 32 * 1024
+          for name in reports:
+              path = Path(name)
+              print(f"\n---\n\n### {name}\n")
+              if not path.is_file():
+                  print("Report not produced; inspect the stage outcomes.")
+                  continue
+              with path.open("rb") as stream:
+                  raw = stream.read(limit + 1)
+              print(raw[:limit].decode("utf-8", errors="replace"))
+              if len(raw) > limit:
+                  print(f"\nPreview limited to {limit} bytes. Full report retained in workflow artifact.")
           PY
-          fi
       - name: Upload trusted daily distillation, scan, and Bootcamp reports
         if: always()
         uses: actions/upload-artifact@v4

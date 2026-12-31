@@ -91,7 +91,7 @@
     ".npz": 2,
     ".png": 7,
     ".ps1": 1,
-    ".py": 2512,
+    ".py": 2514,
     ".selfplay": 1,
     ".sh": 11,
     ".sql": 21,
@@ -122,7 +122,7 @@
     "reference_asset": 153,
     "server_source": 55,
     "shared_contract": 45,
-    "test": 1255,
+    "test": 1257,
     "web_asset": 247,
     "web_page": 328,
     "workflow": 348
@@ -1113,7 +1113,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 18224,
+      "bytes": 19718,
       "kind": "workflow",
       "path": ".github/workflows/buddy-trusted-daily-distillation.yml",
       "suite_id": "github"
@@ -2169,7 +2169,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 1183,
+      "bytes": 2034,
       "kind": "workflow",
       "path": ".github/workflows/problem-registry.yml",
       "suite_id": "github"
@@ -18057,7 +18057,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 145609,
+      "bytes": 145605,
       "kind": "configuration",
       "path": "config/buddy/run-with-buddy.generated.json",
       "suite_id": "repository-contracts"
@@ -20829,7 +20829,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1228513,
+      "bytes": 1228751,
       "kind": "configuration",
       "path": "config/markdown-requirements-audit.json",
       "suite_id": "repository-contracts"
@@ -40275,6 +40275,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 3340,
+      "kind": "test",
+      "path": "tests/test_buddy_daily_summary_workflow.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 14748,
       "kind": "test",
       "path": "tests/test_buddy_data_study.py",
@@ -44023,6 +44029,12 @@
       "kind": "test",
       "path": "tests/test_pretrained_model_catalog.py",
       "suite_id": "model-routing"
+    },
+    {
+      "bytes": 3444,
+      "kind": "test",
+      "path": "tests/test_problem_registry_workflow.py",
+      "suite_id": "repository-contracts"
     },
     {
       "bytes": 2436,
@@ -55787,7 +55799,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "e34d6535cedd303103c539cf",
+  "scan_id": "c2571d5fff8fccb286add33c",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -56446,13 +56458,13 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 14,
-    "files_scanned": 8715,
+    "files_scanned": 8717,
     "literal_api_routes": 312,
     "locally_testable_suites": 26,
     "platform_modules": 33,
     "provider_adapters": 17,
     "shared_route_contracts": 23,
-    "test_files": 1255,
+    "test_files": 1257,
     "test_suites": 28,
     "web_pages": 328,
     "workflows": 348
