@@ -23,7 +23,7 @@ server.serve_forever()
   try {
     const port=await new Promise((resolve,reject)=>{server.once('error',reject);server.stdout.once('data',v=>resolve(Number(String(v).trim())));server.once('exit',code=>reject(new Error('Server exited '+code)));});
     const base='http://127.0.0.1:'+port;
-    browser=await chromium.launch({headless:true});
+    browser=await chromium.launch({headless:true,executablePath:process.env.DREAMCO_CHROMIUM_EXECUTABLE||undefined});
     const page=await browser.newPage(); const errors=[]; page.on('pageerror',e=>errors.push(e.stack));
     await page.goto(base+'/general-intelligence.html');
     await page.waitForFunction(()=>document.querySelectorAll('#gi-matrix tr').length===33);

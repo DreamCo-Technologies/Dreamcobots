@@ -83,8 +83,13 @@ class BuddyCourseTrackRegistryTests(unittest.TestCase):
             onet_task_index = load("data/onet/onet-task-index.json")
             if onet_task_index.get("inventory", {}).get("complete") is True:
                 onet_task_count = len(onet_task_index.get("tasks", []))
+        language_catalog = load("config/buddy-global-programming-language-catalog.json")
+        language_tasks = load("config/buddy-language-task-selection-curriculum.json")
         expected_count = (
-            len(tol["curriculum"])
+            len(language_catalog["languages"])
+            + len(language_tasks["task_families"])
+            + 1  # the pinned native-repository lab
+            + len(tol["curriculum"])
             + len(tol["extended_study_path"])
             + len(tok["lessons"])
             + len(cpu["modules"])
