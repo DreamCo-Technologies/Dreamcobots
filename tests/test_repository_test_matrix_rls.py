@@ -41,23 +41,35 @@ class RepositoryTestMatrixRlsTests(unittest.TestCase):
 
     def test_oauth_integration_has_local_fixture_urls_and_not_production_secrets(self):
         text = WORKFLOW.read_text(encoding="utf-8")
-        step = text.split("      - name: Verify Buddy conversation RLS on PostgreSQL\n", 1)[1].split(
-            "      - name:", 1
-        )[0]
-        self.assertIn("DATABASE_ADMIN_URL: ${{ env.BUDDY_RLS_TEST_ADMIN_DATABASE_URL }}", step)
-        self.assertIn("BUDDY_APP_DATABASE_URL: ${{ env.BUDDY_RLS_TEST_DATABASE_URL }}", step)
+        step = text.split(
+            "      - name: Verify Buddy conversation RLS on PostgreSQL\n", 1
+        )[1].split("      - name:", 1)[0]
+        self.assertIn(
+            "DATABASE_ADMIN_URL: ${{ env.BUDDY_RLS_TEST_ADMIN_DATABASE_URL }}", step
+        )
+        self.assertIn(
+            "BUDDY_APP_DATABASE_URL: ${{ env.BUDDY_RLS_TEST_DATABASE_URL }}", step
+        )
         self.assertNotIn("secrets.", step)
         self.assertNotIn("continue-on-error", step)
 
     def test_existing_schedule_and_manual_use_full_without_pr_fanout(self):
         text = WORKFLOW.read_text(encoding="utf-8")
-        step = text.split("      - name: Run DreamCo Universal Verification Engine\n", 1)[1].split(
-            "      - name:", 1
-        )[0]
+        step = text.split(
+            "      - name: Run DreamCo Universal Verification Engine\n", 1
+        )[1].split("      - name:", 1)[0]
         self.assertIn("VERIFY_EVENT: ${{ github.event_name }}", step)
-        self.assertIn('if [[ "$VERIFY_EVENT" == schedule || "$VERIFY_EVENT" == workflow_dispatch ]]', step)
-        self.assertIn("node --import tsx tools/run_universal_verification.ts --full", step)
-        self.assertIn("else\n            node --import tsx tools/run_universal_verification.ts\n", step)
+        self.assertIn(
+            'if [[ "$VERIFY_EVENT" == schedule || "$VERIFY_EVENT" == workflow_dispatch ]]',
+            step,
+        )
+        self.assertIn(
+            "node --import tsx tools/run_universal_verification.ts --full", step
+        )
+        self.assertIn(
+            "else\n            node --import tsx tools/run_universal_verification.ts\n",
+            step,
+        )
         self.assertIn("tmp/dreamco-verification/", text)
 
     def test_owner_isolation_migrations_use_pgvector_capable_postgres(self):
