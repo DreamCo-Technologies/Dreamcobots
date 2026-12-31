@@ -8,9 +8,9 @@ Static check: scripts, styles and data a page uses exist; controls are wired to 
 |---|---:|
 | working | 247 |
 | partial | 9 |
-| stub | 0 |
+| stub | 1 |
 | broken | 0 |
-| **Total** | **256** |
+| **Total** | **257** |
 
 Pages that load `nav.js` show these findings on the page itself (`page-truth.js` labels dead controls and server-only features as **stub**).
 
@@ -21,6 +21,7 @@ Pages that load `nav.js` show these findings on the page itself (`page-truth.js`
 - **buddy.html** — partial: api `/api/buddy/route-capability` server-only; api `/api/conversations` server-only; api `/api/conversations/` server-only; api `/api/local/apps/open` server-only; api `/api/local/browser/search` server-only; api `/api/local/health` server-only; api `/api/local/pause` server-only; api `/api/local/workspaces/open` server-only
 - **command-center.html** — partial: api `/api/bots` server-only; api `/api/bots/` server-only; api `/api/buddy/chat` server-only; api `/api/buddy/complaints` server-only; api `/api/capabilities` server-only; api `/api/consent` server-only; api `/api/deals/score` server-only; api `/api/export/investor` server-only (+7 more)
 - **connections.html** — partial: api `/api/local/secrets/store` server-only; api `/api/platform-connections` server-only
+- **dual-teacher.html** — stub: api `/api/dual-teacher` server-only
 - **hf-unlock.html** — partial: api `/api/auth/` server-only; api `/api/auth/providers` server-only
 - **models.html** — partial: api `/api/buddy/models/connections` server-only; api `/api/buddy/models/preferences` server-only; api `/api/buddy/models/select` server-only
 - **search.html** — partial: api `/api/local/browser/search` server-only
