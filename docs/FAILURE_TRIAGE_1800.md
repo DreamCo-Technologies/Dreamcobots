@@ -270,3 +270,32 @@ settle runs once after A–D merge. Full suite once at integration via CI; repor
 failure total vs the local ~1,800. STOP and re-plan with owner if Step 0 counts show
 failures are not concentrated in the §9 roots.
 ```
+
+## 10. Lane execution results — 2026-12-31 ~01:51 CST
+
+Owner approved fixing all remaining failures in parallel lanes. Open PRs: **28 (16 draft)**.
+A new mega-PR **#21191** ("merge 12 open pull requests with fixes", 1,138 files) appeared
+mid-execution and already rebuilt generated artifacts; several roots are stale-base drift
+that clears when it lands. Nothing below was merged by Muse; no gates weakened.
+
+| Root | Outcome | Evidence / next step |
+|---|---|---|
+| format-check (#21187) | **Fix PR #21192** → `claude/metamuse-runtime-build` | Root was ruff lint (UP017/I001/FURB162), not formatting; formatter workflow dispatch would have failed on the unsafe-fix error. Pinned ruff/black clean locally on all 9 changed .py files. Exact-head format-check queued at report time; Workers failure there is pre-existing. |
+| CPU contract audit | **Fix written + tested, push blocked** | Root: workflow installs `./media_studio[media,api]` but tests import `jwt` (only in `server` extra) → collection `ModuleNotFoundError` on every PR. Patch + regression test pass sandboxed. Push denied: Muse GitHub App lacks **Workflows** permission (403). Owner: grant Workflows read/write, or have Claude/Codex apply the patch to branch `fix/cpu-contract-audit`. |
+| Workers Builds | **Owner/Cloudflare-dashboard action** | Build never runs: identical start/finish second on #21186/#21187/#21188 and since 2026-11-26 (#18629); bot says "Deployment skipped". Site size is under the internal cap — not the cause. Owner: read Cloudflare build log, check preview-build branch control, build API token, billing/minutes. |
+| supply-chain | **Owner decision/credential action** | Gitleaks full-history gate: 283 historical findings (#19035), incl. never-reviewable credential rules (private-key/AWS). No code fix can clear history without weakening the gate. Owner: rotate/revoke live credentials, history remediation, provision Ed25519 owner key (`DREAMCO_GITLEAKS_OWNER_PUBLIC_KEYS`), sign reviews for non-secret findings. Fails closed on every PR until then. |
+| trusted-code | **Fixed in #21191** (success on its exact head) | #21187 failure is stale-base drift; merge main into #21187 after #21191 lands, settle once. |
+| documentation-catalog (#21188) | **Settle after #21191** | Settle script arrives via #21187 and needs full tree + per-layer commits; running it now conflicts with #21191. After #21191 merges: merge main into #21188, run settle once. |
+| certify | **Still failing, incl. on #21191** | Not pure catalog drift — large operational-certification suite; job log not exposed via connector. #21191 author lane must read that one log. |
+| Claim surfaces four gates | **Downstream** | Hard-fails until all four gates green; clears last, no config fix without weakening. |
+
+Also failing on #21191 exact head at last read: CodeQL, triage, audit, Workers Builds;
+supply-chain pending. #21187 is `dirty` (conflicts with current main) with 6 failing
+checks; #21188 remains draft with 4 failing checks, all proven main-debt or
+settle-after-#21191, so it stays draft until the settle re-run.
+
+Sequence from here: (1) merge #21192 into #21187; (2) owner grants Workflows permission
+or Claude applies CPU-audit patch; (3) #21191 author fixes certify/CodeQL/triage/audit
+from job logs; (4) after #21191 merges, merge main into #21187/#21188 + settle once;
+(5) owner Cloudflare + gitleaks actions in parallel — those two checks cannot go green
+from code alone.
