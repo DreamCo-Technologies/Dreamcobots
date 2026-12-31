@@ -57,20 +57,20 @@
     ".csv": 3,
     ".env": 1,
     ".example": 5,
-    ".html": 314,
+    ".html": 315,
     ".ini": 1,
-    ".js": 162,
+    ".js": 164,
     ".json": 1518,
     ".jsonc": 1,
     ".jsonl": 20,
     ".log": 13,
-    ".md": 2083,
-    ".mjs": 93,
+    ".md": 2084,
+    ".mjs": 94,
     ".nix": 1,
     ".npz": 2,
     ".png": 7,
     ".ps1": 1,
-    ".py": 2319,
+    ".py": 2331,
     ".selfplay": 1,
     ".sh": 10,
     ".sql": 20,
@@ -92,18 +92,18 @@
     "bot_source": 1207,
     "client_source": 113,
     "configuration": 644,
-    "documentation": 947,
-    "generator_or_tool": 514,
+    "documentation": 948,
+    "generator_or_tool": 515,
     "platform_module": 33,
     "policy": 28,
-    "project_file": 2062,
+    "project_file": 2068,
     "provider_adapter": 17,
     "reference_asset": 153,
     "server_source": 52,
     "shared_contract": 45,
-    "test": 1111,
-    "web_asset": 195,
-    "web_page": 250,
+    "test": 1117,
+    "web_asset": 197,
+    "web_page": 251,
     "workflow": 335
   },
   "files": [
@@ -11946,6 +11946,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 13155,
+      "kind": "project_file",
+      "path": "buddy/donated_compute.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 3408,
       "kind": "project_file",
       "path": "buddy/easy_github/beginner.html",
@@ -12286,6 +12292,24 @@
       "kind": "documentation",
       "path": "buddy/frontier/README.md",
       "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 329,
+      "kind": "project_file",
+      "path": "buddy/games/__init__.py",
+      "suite_id": "games-education"
+    },
+    {
+      "bytes": 6091,
+      "kind": "project_file",
+      "path": "buddy/games/contracts.py",
+      "suite_id": "games-education"
+    },
+    {
+      "bytes": 3037,
+      "kind": "project_file",
+      "path": "buddy/games/fortnite.py",
+      "suite_id": "games-education"
     },
     {
       "bytes": 100,
@@ -18786,7 +18810,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1151257,
+      "bytes": 1152280,
       "kind": "configuration",
       "path": "config/markdown-requirements-audit.json",
       "suite_id": "repository-contracts"
@@ -22536,6 +22560,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 5998,
+      "kind": "documentation",
+      "path": "docs/BUDDY_XBOX_CROSS_GAME_INTEGRATION.md",
+      "suite_id": "games-education"
+    },
+    {
       "bytes": 7124,
       "kind": "documentation",
       "path": "docs/capabilities/BATCH_13_2401_2600.md",
@@ -23724,7 +23754,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1069357,
+      "bytes": 1069864,
       "kind": "documentation",
       "path": "docs/knowledge-base/catalog.json",
       "suite_id": "repository-contracts"
@@ -23790,7 +23820,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 18419,
+      "bytes": 18579,
       "kind": "documentation",
       "path": "docs/knowledge-base/categories/other-review.md",
       "suite_id": "repository-contracts"
@@ -27666,13 +27696,19 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 6374,
+      "kind": "project_file",
+      "path": "reverse_engineer/contract_gap.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 1633,
       "kind": "project_file",
       "path": "reverse_engineer/intake/router.py",
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 5696,
+      "bytes": 5804,
       "kind": "project_file",
       "path": "reverse_engineer/parsers/api.py",
       "suite_id": "repository-contracts"
@@ -27696,7 +27732,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 5105,
+      "bytes": 5131,
       "kind": "project_file",
       "path": "reverse_engineer/policy_gate.py",
       "suite_id": "repository-contracts"
@@ -28302,6 +28338,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 1803,
+      "kind": "project_file",
+      "path": "scripts/github_api_retry.py",
+      "suite_id": "github"
+    },
+    {
       "bytes": 276,
       "kind": "project_file",
       "path": "scripts/install-git-hooks.sh",
@@ -28584,7 +28626,7 @@
       "suite_id": "observability"
     },
     {
-      "bytes": 17615,
+      "bytes": 18047,
       "kind": "server_source",
       "path": "server/buddy-local-chat-adapter.ts",
       "suite_id": "client-build"
@@ -34134,7 +34176,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 2009,
+      "bytes": 2319,
       "kind": "test",
       "path": "tests/buddy-chat-ui.test.mjs",
       "suite_id": "repository-contracts"
@@ -34188,9 +34230,15 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 7456,
+      "bytes": 10477,
       "kind": "test",
       "path": "tests/buddy-local-chat-adapter.test.ts",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 16497,
+      "kind": "test",
+      "path": "tests/buddy-local-compute-actions-worker.test.mjs",
       "suite_id": "repository-contracts"
     },
     {
@@ -34212,7 +34260,7 @@
       "suite_id": "model-routing"
     },
     {
-      "bytes": 14275,
+      "bytes": 16013,
       "kind": "test",
       "path": "tests/buddy-model-route-gate.test.ts",
       "suite_id": "model-routing"
@@ -34392,7 +34440,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 18907,
+      "bytes": 19103,
       "kind": "test",
       "path": "tests/conversation-owner-isolation.test.mjs",
       "suite_id": "repository-contracts"
@@ -35970,6 +36018,12 @@
       "suite_id": "games-education"
     },
     {
+      "bytes": 12217,
+      "kind": "test",
+      "path": "tests/test_buddy_donated_compute.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 10127,
       "kind": "test",
       "path": "tests/test_buddy_duplex_persona.py",
@@ -36070,6 +36124,12 @@
       "kind": "test",
       "path": "tests/test_buddy_freecodecamp_category_guides.py",
       "suite_id": "code-lab"
+    },
+    {
+      "bytes": 7570,
+      "kind": "test",
+      "path": "tests/test_buddy_game_adapters.py",
+      "suite_id": "games-education"
     },
     {
       "bytes": 3809,
@@ -38298,6 +38358,12 @@
       "suite_id": "observability"
     },
     {
+      "bytes": 2523,
+      "kind": "test",
+      "path": "tests/test_github_api_retry.py",
+      "suite_id": "github"
+    },
+    {
       "bytes": 2099,
       "kind": "test",
       "path": "tests/test_github_api_safety.py",
@@ -39702,9 +39768,21 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 755,
+      "kind": "test",
+      "path": "tests/test_reverse_engineer_parser_types.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 4822,
       "kind": "test",
       "path": "tests/test_reverse_engineer_parsers.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4499,
+      "kind": "test",
+      "path": "tests/test_reverse_engineering_contract_gap.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -39996,7 +40074,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 3342,
+      "bytes": 5794,
       "kind": "test",
       "path": "tests/test_system_speed_accuracy_benchmarks.py",
       "suite_id": "repository-contracts"
@@ -40779,6 +40857,12 @@
       "bytes": 1696,
       "kind": "generator_or_tool",
       "path": "tools/buddy_discover_hf_dataset.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 2489,
+      "kind": "generator_or_tool",
+      "path": "tools/buddy_donated_compute_receipts.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -43056,7 +43140,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 6774,
+      "bytes": 10425,
       "kind": "generator_or_tool",
       "path": "tools/run_system_speed_accuracy_benchmarks.py",
       "suite_id": "repository-contracts"
@@ -43728,13 +43812,13 @@
       "suite_id": "public-site"
     },
     {
-      "bytes": 29198,
+      "bytes": 36449,
       "kind": "web_page",
       "path": "website/actions.html",
       "suite_id": "public-site"
     },
     {
-      "bytes": 19939,
+      "bytes": 20268,
       "kind": "web_asset",
       "path": "website/actions.js",
       "suite_id": "public-site"
@@ -44052,6 +44136,18 @@
       "suite_id": "public-site"
     },
     {
+      "bytes": 8150,
+      "kind": "web_asset",
+      "path": "website/buddy-local-compute-worker.js",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 12615,
+      "kind": "web_asset",
+      "path": "website/buddy-local-compute.js",
+      "suite_id": "public-site"
+    },
+    {
       "bytes": 2601,
       "kind": "web_page",
       "path": "website/buddy-model-lab.html",
@@ -44142,7 +44238,7 @@
       "suite_id": "public-site"
     },
     {
-      "bytes": 39353,
+      "bytes": 39439,
       "kind": "web_page",
       "path": "website/buddy.html",
       "suite_id": "public-site"
@@ -44685,6 +44781,12 @@
       "bytes": 8727,
       "kind": "web_asset",
       "path": "website/game-builder.js",
+      "suite_id": "games-education"
+    },
+    {
+      "bytes": 7083,
+      "kind": "web_page",
+      "path": "website/game-companion.html",
       "suite_id": "games-education"
     },
     {
@@ -45864,7 +45966,7 @@
       "suite_id": "public-site"
     },
     {
-      "bytes": 5697,
+      "bytes": 5989,
       "kind": "web_asset",
       "path": "website/service-worker.js",
       "suite_id": "public-site"
@@ -45912,7 +46014,7 @@
       "suite_id": "public-site"
     },
     {
-      "bytes": 4184,
+      "bytes": 4279,
       "kind": "web_asset",
       "path": "website/sitemap.xml",
       "suite_id": "public-site"
@@ -49652,7 +49754,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "41ca886b2ea7c6b4f2fa0e10",
+  "scan_id": "6251504a0e946b3b3bc0f4ee",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -50284,15 +50386,15 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 10,
-    "files_scanned": 7706,
+    "files_scanned": 7723,
     "literal_api_routes": 307,
     "locally_testable_suites": 25,
     "platform_modules": 33,
     "provider_adapters": 17,
     "shared_route_contracts": 22,
-    "test_files": 1111,
+    "test_files": 1117,
     "test_suites": 27,
-    "web_pages": 250,
+    "web_pages": 251,
     "workflows": 335
   }
 }

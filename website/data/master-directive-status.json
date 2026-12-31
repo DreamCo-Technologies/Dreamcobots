@@ -26,15 +26,15 @@
     "truth": "Statuses describe only evidence committed in this repository. Catalogued is not implemented; implemented is not runtime, benchmark, regression, or production verification."
   },
   "repository_audit": {
-    "files_scanned": 8245,
-    "python_files": 2319,
-    "javascript_files": 288,
+    "files_scanned": 8262,
+    "python_files": 2331,
+    "javascript_files": 291,
     "typescript_files": 379,
-    "html_files": 314,
-    "markdown_files": 2157,
+    "html_files": 315,
+    "markdown_files": 2158,
     "workflow_files": 335,
-    "test_files": 1105,
-    "public_pages": 250,
+    "test_files": 1111,
+    "public_pages": 251,
     "top_level_directories": [
       "App_bots",
       "DreamPayments",
@@ -110,8 +110,8 @@
     ]
   },
   "unified_plan": {
-    "source_count": 2083,
-    "goal_signal_count": 14459,
+    "source_count": 2084,
+    "goal_signal_count": 14465,
     "lanes": [
       {
         "id": "governance",
@@ -122,7 +122,7 @@
       },
       {
         "id": "runtime",
-        "source_count": 1998,
+        "source_count": 1999,
         "depends_on": [
           "governance"
         ],
@@ -11931,6 +11931,14 @@
         "lane": "runtime",
         "heading_count": 8,
         "goal_signal_count": 4,
+        "status": "indexed"
+      },
+      {
+        "path": "docs/BUDDY_XBOX_CROSS_GAME_INTEGRATION.md",
+        "title": "Buddy + Xbox One X + Cross-Game Companion",
+        "lane": "runtime",
+        "heading_count": 7,
+        "goal_signal_count": 6,
         "status": "indexed"
       },
       {

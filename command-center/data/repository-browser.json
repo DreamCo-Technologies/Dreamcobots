@@ -12361,6 +12361,12 @@
     {
       "area": "buddy",
       "kind": "orchestration",
+      "path": "buddy/donated_compute.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
       "path": "buddy/easy_github/FOR_ANY_REPOSITORY.md",
       "protected": false
     },
@@ -12698,6 +12704,24 @@
       "area": "buddy",
       "kind": "orchestration",
       "path": "buddy/frontier/plan_status.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/games/__init__.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/games/contracts.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/games/fortnite.py",
       "protected": false
     },
     {
@@ -23359,6 +23383,12 @@
     {
       "area": "docs",
       "kind": "documentation",
+      "path": "docs/BUDDY_XBOX_CROSS_GAME_INTEGRATION.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
       "path": "docs/CAPABILITY_BENCHMARK_LADDER.md",
       "protected": false
     },
@@ -29599,6 +29629,12 @@
     {
       "area": "reverse_engineer",
       "kind": "supporting",
+      "path": "reverse_engineer/contract_gap.py",
+      "protected": false
+    },
+    {
+      "area": "reverse_engineer",
+      "kind": "supporting",
       "path": "reverse_engineer/intake/router.py",
       "protected": false
     },
@@ -30212,6 +30248,12 @@
       "area": "scripts",
       "kind": "supporting",
       "path": "scripts/git_hooks/pre-commit",
+      "protected": false
+    },
+    {
+      "area": "scripts",
+      "kind": "supporting",
+      "path": "scripts/github_api_retry.py",
       "protected": false
     },
     {
@@ -36091,6 +36133,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/buddy-local-compute-actions-worker.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/buddy-model-auth-notice.test.mjs",
       "protected": false
     },
@@ -37867,6 +37915,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_buddy_donated_compute.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_buddy_duplex_persona.py",
       "protected": false
     },
@@ -37964,6 +38018,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_buddy_freecodecamp_category_guides.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_buddy_game_adapters.py",
       "protected": false
     },
     {
@@ -40195,6 +40255,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_github_api_retry.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_github_api_safety.py",
       "protected": false
     },
@@ -41599,7 +41665,19 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_reverse_engineer_parser_types.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_reverse_engineer_parsers.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_reverse_engineering_contract_gap.py",
       "protected": false
     },
     {
@@ -42668,6 +42746,12 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/buddy_discover_hf_dataset.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/buddy_donated_compute_receipts.py",
       "protected": false
     },
     {
@@ -45943,6 +46027,18 @@
     {
       "area": "website",
       "kind": "public_ui",
+      "path": "website/buddy-local-compute-worker.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/buddy-local-compute.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
       "path": "website/buddy-model-lab.html",
       "protected": false
     },
@@ -48133,6 +48229,12 @@
     {
       "area": "website",
       "kind": "public_ui",
+      "path": "website/game-companion.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
       "path": "website/game-rules.js",
       "protected": false
     },
@@ -49880,6 +49982,7 @@
     "frontier-path.html",
     "frontier-shop.html",
     "game-builder.html",
+    "game-companion.html",
     "gametitan-studio.html",
     "gaming.html",
     "github-center.html",
@@ -50042,8 +50145,8 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 8246,
-    "pages": 250,
+    "files": 8263,
+    "pages": 251,
     "protected_paths": 4
   }
 }
