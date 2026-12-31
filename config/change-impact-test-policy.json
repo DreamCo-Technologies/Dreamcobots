@@ -1907,6 +1907,17 @@
         "tests/test_reverse_engineering_contract_gap.py"
       ],
       "reason": "Redaction, input types and static comparison stay fail-closed."
+    },
+    {
+      "sources": [
+        "buddy/games/__init__.py",
+        "buddy/games/contracts.py",
+        "buddy/games/fortnite.py"
+      ],
+      "tests": [
+        "tests/test_buddy_game_adapters.py"
+      ],
+      "reason": "Buddy provider-neutral game companion contracts, explicit adapter registration, and Fortnite aggregate-metrics validation."
     }
   ],
   "evidence_rules": {
