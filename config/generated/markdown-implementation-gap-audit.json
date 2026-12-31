@@ -1,13 +1,13 @@
 {
   "schema": "dreamco.buddy.markdown_implementation_gap_audit.v1",
-  "generated_at": "2026-12-31T03:51:53Z",
+  "generated_at": "2026-12-31T03:54:10Z",
   "inventory_mode": "all_tracked_markdown_files",
-  "document_count": 2145,
-  "actionable_claim_lines": 17541,
-  "documents_with_count_claims": 234,
-  "numeric_inventory_claim_count": 681,
+  "document_count": 2147,
+  "actionable_claim_lines": 17592,
+  "documents_with_count_claims": 236,
+  "numeric_inventory_claim_count": 698,
   "gap_status_counts": {
-    "broken_path_references": 126,
+    "broken_path_references": 128,
     "implementation_and_test_paths_referenced_not_verified": 27,
     "implementation_reference_missing": 1754,
     "reference_only": 98,
@@ -16,7 +16,7 @@
   "structured_capability_compilation": {
     "schema": "dreamco.markdown_capability_compilation.v1",
     "canonical_lane_count": 65,
-    "markdown_documents_scanned": 2068,
+    "markdown_documents_scanned": 2070,
     "specifications_found": 0,
     "valid_specifications": 0,
     "candidate_ready": 0,
@@ -27,13 +27,13 @@
     "mastery_claimed": false,
     "release_authorized": false
   },
-  "documents_with_missing_paths": 126,
+  "documents_with_missing_paths": 128,
   "documents_with_path_templates": 28,
   "path_template_reference_count": 48,
   "documents_with_external_paths": 6,
   "external_path_reference_count": 110,
   "documents_without_implementation_references": 1942,
-  "documents_without_test_references": 162,
+  "documents_without_test_references": 163,
   "documents": [
     {
       "path": ".agents/memory/MEMORY.md",
@@ -722,7 +722,7 @@
     {
       "path": "AGENTS.md",
       "title": "DreamCo Agent Instructions",
-      "sha256": "038d516de09143bd683a7ac13496db5252573719e36deb8292209b0efd153519",
+      "sha256": "e4320ba02116e9bfba835238ab5a270db05a9fb6afd55164604b79b29934d957",
       "actionable_claim_lines": 13,
       "numeric_inventory_claims": [
         {
@@ -36368,6 +36368,139 @@
       "execution_verified": false
     },
     {
+      "path": "docs/PRODUCTION_READINESS_KICKOFF.md",
+      "title": "Production-readiness kickoff results",
+      "sha256": "0b483a7a0bb2df59bf5fe4f62aab2e8c361a58d31d7642ee60ec3d14b4d53ee1",
+      "actionable_claim_lines": 18,
+      "numeric_inventory_claims": [
+        {
+          "line": 20,
+          "match": "8 Workflow",
+          "excerpt": "| 1.8 Workflow fan-out | Audit only | No workflow was changed or removed. |",
+          "review_required": true
+        },
+        {
+          "line": 34,
+          "match": "337 workflow",
+          "excerpt": "| F7 | Workflow fan-out | **Still open.** 337 workflow files, up from 323. In roughly the first hour on this commit, 410 runs were recorded: 54 from pushes, 259 from `workflow_run`, 54 from `issue_comment`, 33 from `check_suite`. | Actions API, filtered by head SHA |",
+          "review_required": true
+        },
+        {
+          "line": 146,
+          "match": "65 divisions",
+          "excerpt": "| #19005 | 2026-12-02 | no | Unassigned | Rebase or close | Enforce full-weight 45M training jobs for all 65 divisions |",
+          "review_required": true
+        },
+        {
+          "line": 229,
+          "match": "337 workflow",
+          "excerpt": "337 workflow files.",
+          "review_required": true
+        },
+        {
+          "line": 248,
+          "match": "7 workflows",
+          "excerpt": "- `17 */6 * * *`: 7 workflows",
+          "review_required": true
+        },
+        {
+          "line": 249,
+          "match": "5 workflows",
+          "excerpt": "- `17 * * * *`: 5 workflows",
+          "review_required": true
+        },
+        {
+          "line": 250,
+          "match": "3 workflows",
+          "excerpt": "- `*/30 * * * *`: 3 workflows",
+          "review_required": true
+        },
+        {
+          "line": 251,
+          "match": "3 workflows",
+          "excerpt": "- `*/5 * * * *`: 3 workflows",
+          "review_required": true
+        },
+        {
+          "line": 252,
+          "match": "3 workflows",
+          "excerpt": "- `0 3 * * *`: 3 workflows",
+          "review_required": true
+        },
+        {
+          "line": 268,
+          "match": "12 workflows",
+          "excerpt": "- **Fan-out.** Only 12 workflows listen for `workflow_run`, yet they produced most of the runs. Consolidation should start with those 12 and with the 17 workflows that run on every pull request. The existing drafts #21182, #21178, and #20774 touch this area.",
+          "review_required": true
+        },
+        {
+          "line": 268,
+          "match": "17 workflows",
+          "excerpt": "- **Fan-out.** Only 12 workflows listen for `workflow_run`, yet they produced most of the runs. Consolidation should start with those 12 and with the 17 workflows that run on every pull request. The existing drafts #21182, #21178, and #20774 touch this area.",
+          "review_required": true
+        }
+      ],
+      "count_claim_review_required": true,
+      "referenced_paths": [
+        "config/change-impact-test-policy.json",
+        "config/implementation-quality-allowlist.json",
+        "config/runtime-connection-evidence.json",
+        "reverse_engineer/contract_gap.py",
+        "reverse_engineer/parsers/api.py",
+        "reverse_engineer/policy_gate.py",
+        "tests/buddy-local-chat-adapter.test.ts",
+        "tests/buddy-model-route-gate.test.ts",
+        "tests/conversation-owner-isolation.test.mjs",
+        "tests/test_buddy_platform_schema_migration.py",
+        "tests/test_system_speed_accuracy_benchmarks.py",
+        "tools/run_system_speed_accuracy_benchmarks.py",
+        "website/branch-health.html",
+        "website/buddy-live-demos.html",
+        "website/buddy-open-core.html",
+        "website/buddy.html",
+        "website/data/buddy-learning-os-connections.json",
+        "website/data/master-directive-status.json"
+      ],
+      "missing_paths": [
+        "scripts/github_api_retry.py",
+        "tests/pages-published-data.test.mjs",
+        "tests/test_reverse_engineer_redaction.py",
+        "website/data/source-copies/500-model-registry.json",
+        "website/data/source-copies/buddy-bootcamp-curriculum-v1.json",
+        "website/data/source-copies/client_model_catalog.json",
+        "website/data/source-copies/packages.json",
+        "website/data/source-copies/pretrained-model-catalog.json"
+      ],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "tools/run_system_speed_accuracy_benchmarks.py",
+        "website/branch-health.html",
+        "website/buddy-live-demos.html",
+        "website/buddy-open-core.html",
+        "website/buddy.html",
+        "website/data/buddy-learning-os-connections.json",
+        "website/data/master-directive-status.json"
+      ],
+      "test_paths": [
+        "tests/buddy-local-chat-adapter.test.ts",
+        "tests/buddy-model-route-gate.test.ts",
+        "tests/conversation-owner-isolation.test.mjs",
+        "tests/test_buddy_platform_schema_migration.py",
+        "tests/test_system_speed_accuracy_benchmarks.py"
+      ],
+      "workflow_paths": [],
+      "configuration_paths": [
+        "config/change-impact-test-policy.json",
+        "config/implementation-quality-allowlist.json",
+        "config/runtime-connection-evidence.json"
+      ],
+      "documentation_paths": [],
+      "gap_status": "broken_path_references",
+      "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "execution_verified": false
+    },
+    {
       "path": "docs/PRODUCTION_READINESS_MASTER_PLAN.md",
       "title": "DreamCo Production Readiness Master Plan",
       "sha256": "2b1717e09c7af06ffa014d5ec03330ad35bc4da6382f784bf2e0199475af0882",
@@ -36385,6 +36518,74 @@
       "documentation_paths": [],
       "gap_status": "implementation_reference_missing",
       "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/PRODUCTION_READINESS_PLAN.md",
+      "title": "Dreamcobots Production-Readiness Plan",
+      "sha256": "6dbff749e3fdfbc999a6aa81be02f63f1c3d64b4dcb41494fbc038d35fb098fc",
+      "actionable_claim_lines": 33,
+      "numeric_inventory_claims": [
+        {
+          "line": 52,
+          "match": "323 workflow",
+          "excerpt": "323 workflow YAML files) found main failing certification, trust gate,",
+          "review_required": true
+        },
+        {
+          "line": 81,
+          "match": "323 workflow",
+          "excerpt": "| Workflow footprint | Risk — 323 workflow YAML files, `workflow_run`/comment fan-out queues many triage runs | #20020 finding 7 |",
+          "review_required": true
+        },
+        {
+          "line": 128,
+          "match": "323 workflows",
+          "excerpt": "| F7 | 323 workflows; `workflow_run`/issue-comment fan-out floods Actions queue | S1 | #20020-7 | #20020; partial: #19643 |",
+          "review_required": true
+        },
+        {
+          "line": 220,
+          "match": "8 Workflow",
+          "excerpt": "| 1.8 Workflow fan-out (F7): audit 323 workflows for trigger overlap; add concurrency/cancellation to read-only triage (pattern #19643); delete dead workflows | Antigravity | Workflow count + queue behavior reported; no required check removed |",
+          "review_required": true
+        },
+        {
+          "line": 220,
+          "match": "323 workflows",
+          "excerpt": "| 1.8 Workflow fan-out (F7): audit 323 workflows for trigger overlap; add concurrency/cancellation to read-only triage (pattern #19643); delete dead workflows | Antigravity | Workflow count + queue behavior reported; no required check removed |",
+          "review_required": true
+        },
+        {
+          "line": 253,
+          "match": "8 Agent",
+          "excerpt": "| 3.8 Agent Warehouse build from draft PR #21184 spec; assignments mirror this plan's owners | Claude (build), Muse (review vs spec) | Spec acceptance criteria; live GitHub data, no fabricated status |",
+          "review_required": true
+        }
+      ],
+      "count_claim_review_required": true,
+      "referenced_paths": [
+        "runtime/compiled_bots/base.py",
+        "tools/audit_trusted_code_delivery.py",
+        "website/actions-code-review.js",
+        "website/buddy-desk.js"
+      ],
+      "missing_paths": [
+        ".github/workflows/buddy-complaint-repair.yml"
+      ],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "tools/audit_trusted_code_delivery.py",
+        "website/actions-code-review.js",
+        "website/buddy-desk.js"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "broken_path_references",
+      "next_action": "Repair or explicitly supersede the missing repository path references.",
       "execution_verified": false
     },
     {
@@ -42448,7 +42649,7 @@
     {
       "path": "docs/knowledge-base/QUALITY_REPORT.md",
       "title": "Markdown Knowledge-Base Quality Report",
-      "sha256": "cf5e209a144c16868c6c100f32f174403b5411e5eb161ac2f0a0fe029960de28",
+      "sha256": "21fc18940291c42d9146a0bb38af779e0158c738e9a66e32290b6202f9105585",
       "actionable_claim_lines": 2,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -42468,7 +42669,7 @@
     {
       "path": "docs/knowledge-base/README.md",
       "title": "DreamCo Markdown Knowledge Base",
-      "sha256": "c2534d365975e7d0ddd341eb1050efc19a3da98ebd116def6296443f5ea4584e",
+      "sha256": "8ab6c01b0b40370b17037af1505cadbb79c78ea7dd230ee0acd9024fe59ac6c6",
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -42708,7 +42909,7 @@
     {
       "path": "docs/knowledge-base/categories/other-review.md",
       "title": "Needs Classification Review",
-      "sha256": "8c6fe43126dca7092fc266483299321aeab31c67760a08f923b54b72f6f4f28f",
+      "sha256": "f700e9c1f99d3e378c2b8c248f49472fb755ec998c19c78e9026d16f980a1a69",
       "actionable_claim_lines": 1,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -42788,7 +42989,7 @@
     {
       "path": "docs/knowledge-base/categories/reports-evidence.md",
       "title": "Reports, Audits & Evidence",
-      "sha256": "a8f8bf109c5a8c5193ed4d16204dfbffb4b8992f6ca99c6a26494418018e40df",
+      "sha256": "76773ea28ae1d49c28c726c92430587a26e33096ddad1426c6e57511fa6427bb",
       "actionable_claim_lines": 1,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
