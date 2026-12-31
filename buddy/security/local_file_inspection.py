@@ -293,14 +293,15 @@ def inspect_directory(
                 return
             value = digest.hexdigest()
             indicators = _indicators(name, header)
-            matched = value in hashes
+            if value in hashes:
+                status = "known_bad_hash_match"
+            elif indicators:
+                status = "suspicious"
+            else:
+                status = "no_known_match"
             record(
                 relative,
-                (
-                    "known_bad_hash_match"
-                    if matched
-                    else "suspicious" if indicators else "no_known_match"
-                ),
+                status,
                 sha256=value,
                 size_bytes=actual.st_size,
                 indicators=indicators,
