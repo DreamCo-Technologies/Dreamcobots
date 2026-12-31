@@ -29,7 +29,7 @@ class BranchRecoveryTests(unittest.TestCase):
             encoding="utf-8"
         )
         self.assertIn("filter: blob:none", workflow)
-        self.assertIn('git("fetch", "--filter=blob:none"', source)
+        self.assertRegex(source, r'git\(\s*"fetch",\s*"--filter=blob:none"')
 
     def test_workflows_keep_stored_history_and_can_rebase(self):
         workflows = Path(__file__).resolve().parents[1] / ".github" / "workflows"
