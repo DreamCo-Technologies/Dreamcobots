@@ -25,13 +25,13 @@
     ".jsonc": 1,
     ".jsonl": 20,
     ".log": 13,
-    ".md": 2146,
+    ".md": 2148,
     ".mjs": 94,
     ".nix": 1,
     ".npz": 2,
     ".png": 7,
     ".ps1": 1,
-    ".py": 2295,
+    ".py": 2297,
     ".selfplay": 1,
     ".sh": 10,
     ".sql": 21,
@@ -137,7 +137,7 @@
     "divisions": 21,
     "divisions.html": 1,
     "docker": 1,
-    "docs": 668,
+    "docs": 670,
     "dreamco.workspace.toml": 1,
     "dreamco_platform": 33,
     "drizzle.config.ts": 1,
@@ -238,8 +238,8 @@
     "teach-plans.html": 1,
     "team": 1,
     "techniques.html": 1,
-    "tests": 1059,
-    "tools": 502,
+    "tests": 1060,
+    "tools": 503,
     "train.html": 1,
     "training_college": 10,
     "tsconfig.json": 1,
@@ -1041,7 +1041,7 @@
       {
         "canonical_owner": "documentation maintainers",
         "change_rule": "preserve paths and consumers; change the canonical source and regenerate derived artifacts",
-        "file_count": 668,
+        "file_count": 670,
         "kind": "documentation",
         "path": "docs",
         "preservation": "preserve_in_place",
@@ -1950,7 +1950,7 @@
       {
         "canonical_owner": "quality maintainers",
         "change_rule": "preserve paths and consumers; change the canonical source and regenerate derived artifacts",
-        "file_count": 1059,
+        "file_count": 1060,
         "kind": "verification",
         "path": "tests",
         "preservation": "preserve_in_place",
@@ -1959,7 +1959,7 @@
       {
         "canonical_owner": "developer tooling maintainers",
         "change_rule": "preserve paths and consumers; change the canonical source and regenerate derived artifacts",
-        "file_count": 502,
+        "file_count": 503,
         "kind": "tooling",
         "path": "tools",
         "preservation": "preserve_in_place",
@@ -2074,7 +2074,7 @@
         "responsibility": "supporting repository area; inspect local documentation and consumers before changing"
       }
     ],
-    "classified_file_count": 8201,
+    "classified_file_count": 8205,
     "coverage": "all_scanned_files",
     "destructive_reorganization_allowed": false
   },
@@ -2084,11 +2084,11 @@
       ".env.buddy-local.example"
     ]
   },
-  "source_sha256": "6231dc434b0f8a4a7b2a6a354263b386e704894b0a91a6cfb676630c26707b52",
+  "source_sha256": "5da46f143637203be75edb5acaeeeea64736491fd12e34cd836819ef3b717f74",
   "status": "implemented",
   "summary": {
     "secret_named_files": 1,
     "top_level_areas": 202,
-    "tracked_and_untracked_files_scanned": 8201
+    "tracked_and_untracked_files_scanned": 8205
   }
 }
