@@ -2,7 +2,7 @@
 
 CI/CD, workflows, deployment, build systems, runtime, hosting, and developer operations.
 
-**Documents:** 33  
+**Documents:** 34  
 **Classification:** deterministic path/title heuristic; review the catalog before treating this assignment as authoritative.
 
 ## Documents
@@ -19,7 +19,7 @@ CI/CD, workflows, deployment, build systems, runtime, hosting, and developer ope
 - [`.agents/memory/stripe-status.md`](../../../.agents/memory/stripe-status.md) — `reference-document`; lifecycle intent: `operate`; 676 bytes
 - [`.agents/memory/tool-belt-upgrade.md`](../../../.agents/memory/tool-belt-upgrade.md) — `reference-document`; lifecycle intent: `operate`; 1183 bytes
 - [`.github/ISSUE_TEMPLATE/thing-to-fix.md`](../../../.github/ISSUE_TEMPLATE/thing-to-fix.md) — `reference-document`; lifecycle intent: `operate`; 436 bytes
-- [`.github/copilot-instructions.md`](../../../.github/copilot-instructions.md) — `agent-instructions`; lifecycle intent: `operate`; 4097 bytes
+- [`.github/copilot-instructions.md`](../../../.github/copilot-instructions.md) — `agent-instructions`; lifecycle intent: `operate`; 4407 bytes
 - [`.github/pull_request_template.md`](../../../.github/pull_request_template.md) — `reference-document`; lifecycle intent: `operate`; 1470 bytes
 - [`.github/skills/buddy-duplex-persona/SKILL.md`](../../../.github/skills/buddy-duplex-persona/SKILL.md) — `agent-instructions`; lifecycle intent: `operate`; 2129 bytes
 - [`docs/BUDDY_BUILD_RUNTIME.md`](../../BUDDY_BUILD_RUNTIME.md) — `reference-document`; lifecycle intent: `operate`; 1573 bytes
@@ -34,6 +34,7 @@ CI/CD, workflows, deployment, build systems, runtime, hosting, and developer ope
 - [`docs/DREAMCO_LOCAL_MODEL_RUNTIME_AND_HUB_ARCHITECTURE.md`](../../DREAMCO_LOCAL_MODEL_RUNTIME_AND_HUB_ARCHITECTURE.md) — `architecture`; lifecycle intent: `operate`; 6559 bytes
 - [`docs/GITHUB_ACTIONS_CONCURRENCY_POLICY.md`](../../GITHUB_ACTIONS_CONCURRENCY_POLICY.md) — `policy`; lifecycle intent: `govern`; 1992 bytes
 - [`docs/GITHUB_ACTIONS_CONSOLIDATION.md`](../../GITHUB_ACTIONS_CONSOLIDATION.md) — `reference-document`; lifecycle intent: `operate`; 3484 bytes
+- [`docs/GITHUB_ACTIONS_CONSOLIDATION_PLAN.md`](../../GITHUB_ACTIONS_CONSOLIDATION_PLAN.md) — `runbook`; lifecycle intent: `operate`; 3336 bytes
 - [`docs/OFFLINE_FIRST_LOCAL_RUNTIME.md`](../../OFFLINE_FIRST_LOCAL_RUNTIME.md) — `reference-document`; lifecycle intent: `operate`; 2004 bytes
 - [`docs/RUNTIME_HEALTH_AND_READINESS.md`](../../RUNTIME_HEALTH_AND_READINESS.md) — `reference-document`; lifecycle intent: `operate`; 4197 bytes
 - [`docs/THREE_RUNTIME_TRACEABILITY_LEDGER.md`](../../THREE_RUNTIME_TRACEABILITY_LEDGER.md) — `reference-document`; lifecycle intent: `operate`; 18809 bytes

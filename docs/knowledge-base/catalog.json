@@ -2,10 +2,10 @@
   "schema_version": "1.0.0",
   "repository": "DreamCo-Technologies/Dreamcobots",
   "source_branch": "main",
-  "source_commit": "d121aacf7ced2ed46ae9acdb2227023dfff9ec46",
-  "source_tree_sha": "da577f1165e9a68ea95969dc9009c5df38ae30c3",
+  "source_commit": "b3b9f655ad03793490188811f783cd2b1b680ecd",
+  "source_tree_sha": "33b90db7a5f52d96ff8346b72a93ff796219735d",
   "generated_at": "2026-12-31",
-  "total_markdown_documents": 2143,
+  "total_markdown_documents": 2153,
   "classification_method": "repository_path_and_filename_rules_v1",
   "categories": [
     {
@@ -40,7 +40,7 @@
       "key": "training-education",
       "name": "Training, Curriculum & Learning",
       "description": "Bootcamp materials, courses, study packs, curricula, learning paths, and knowledge transfer.",
-      "count": 191,
+      "count": 193,
       "index_path": "docs/knowledge-base/categories/training-education.md"
     },
     {
@@ -68,7 +68,7 @@
       "key": "infrastructure-devops",
       "name": "Infrastructure & DevOps",
       "description": "CI/CD, workflows, deployment, build systems, runtime, hosting, and developer operations.",
-      "count": 33,
+      "count": 34,
       "index_path": "docs/knowledge-base/categories/infrastructure-devops.md"
     },
     {
@@ -131,7 +131,7 @@
       "key": "other-review",
       "name": "Needs Classification Review",
       "description": "Documents whose path and title do not provide enough signal for a confident primary-domain assignment.",
-      "count": 117,
+      "count": 124,
       "index_path": "docs/knowledge-base/categories/other-review.md"
     }
   ],
@@ -642,8 +642,8 @@
       "documentation_lifecycle_intent": "operate",
       "evidence_status": "not_assessed",
       "classification_method": "repository_path_and_filename_rules_v1",
-      "source_blob_sha": "2f0327f5d6982e55d5549c57ee4d1362cc95f391",
-      "size_bytes": 4097,
+      "source_blob_sha": "8192d1fd3839efe514c1bf59a6d916c890ca6647",
+      "size_bytes": 4407,
       "tags": [
         "github",
         "copilot",
@@ -691,8 +691,8 @@
       "documentation_lifecycle_intent": "design",
       "evidence_status": "not_assessed",
       "classification_method": "repository_path_and_filename_rules_v1",
-      "source_blob_sha": "66efe12a4c683c190e2b291125b0a044cae44f28",
-      "size_bytes": 7198,
+      "source_blob_sha": "bca94b7ebbbab1b8f9ced5abbc054502762264d6",
+      "size_bytes": 7968,
       "tags": [
         "agents"
       ]
@@ -848,6 +848,19 @@
         "false",
         "readiness",
         "audit"
+      ]
+    },
+    {
+      "path": "GEMINI.md",
+      "category": "other-review",
+      "artifact_type": "reference-document",
+      "documentation_lifecycle_intent": "reference",
+      "evidence_status": "not_assessed",
+      "classification_method": "repository_path_and_filename_rules_v1",
+      "source_blob_sha": "721e1379d608d9bd40baad3f5396c5b1ca2e3cc5",
+      "size_bytes": 379,
+      "tags": [
+        "gemini"
       ]
     },
     {
@@ -19626,6 +19639,26 @@
       ]
     },
     {
+      "path": "docs/AI_OS_COMPETITIVE_GAP_AUDIT_2026-12-27.md",
+      "category": "other-review",
+      "artifact_type": "reference-document",
+      "documentation_lifecycle_intent": "reference",
+      "evidence_status": "not_assessed",
+      "classification_method": "repository_path_and_filename_rules_v1",
+      "source_blob_sha": "439f081744597295570c96bf3fb440500dc306ec",
+      "size_bytes": 14269,
+      "tags": [
+        "ai",
+        "os",
+        "competitive",
+        "gap",
+        "audit",
+        "2026",
+        "12",
+        "27"
+      ]
+    },
+    {
       "path": "docs/AI_RESEARCH_OBSERVATORY.md",
       "category": "models-ai-research",
       "artifact_type": "research-note",
@@ -21556,6 +21589,22 @@
       ]
     },
     {
+      "path": "docs/BUDDY_GLOBAL_PROGRAMMING_LANGUAGE_BOOTCAMP.md",
+      "category": "training-education",
+      "artifact_type": "implementation-guide",
+      "documentation_lifecycle_intent": "learn",
+      "evidence_status": "not_assessed",
+      "classification_method": "repository_path_and_filename_rules_v1",
+      "source_blob_sha": "b746341f6d25fbaeeef925d4faf563a7e54e079c",
+      "size_bytes": 8762,
+      "tags": [
+        "global",
+        "programming",
+        "language",
+        "bootcamp"
+      ]
+    },
+    {
       "path": "docs/BUDDY_GMAIL_PRODUCTIVITY_AND_OMNICHANNEL.md",
       "category": "other-review",
       "artifact_type": "reference-document",
@@ -22208,6 +22257,22 @@
       ]
     },
     {
+      "path": "docs/BUDDY_PERSONAL_SETUP_AND_LEARNING.md",
+      "category": "other-review",
+      "artifact_type": "reference-document",
+      "documentation_lifecycle_intent": "reference",
+      "evidence_status": "not_assessed",
+      "classification_method": "repository_path_and_filename_rules_v1",
+      "source_blob_sha": "2a980f60882a00811b532390c4e9d91079b82aee",
+      "size_bytes": 6690,
+      "tags": [
+        "personal",
+        "setup",
+        "and",
+        "learning"
+      ]
+    },
+    {
       "path": "docs/BUDDY_PLATFORM_READINESS_SCORECARD.md",
       "category": "reference-knowledge",
       "artifact_type": "benchmark-or-evaluation",
@@ -22463,6 +22528,22 @@
         "repository",
         "care",
         "playbook"
+      ]
+    },
+    {
+      "path": "docs/BUDDY_REPOSITORY_RECOVERY_CONTROL_PLANE.md",
+      "category": "other-review",
+      "artifact_type": "reference-document",
+      "documentation_lifecycle_intent": "reference",
+      "evidence_status": "not_assessed",
+      "classification_method": "repository_path_and_filename_rules_v1",
+      "source_blob_sha": "31f83a6e14cafeb3b352d2c61d1a320e8a499f8b",
+      "size_bytes": 6688,
+      "tags": [
+        "repository",
+        "recovery",
+        "control",
+        "plane"
       ]
     },
     {
@@ -23099,6 +23180,21 @@
         "trading",
         "platform",
         "2026"
+      ]
+    },
+    {
+      "path": "docs/BUDDY_WEB_LEARNING_CURRICULUM.md",
+      "category": "training-education",
+      "artifact_type": "implementation-guide",
+      "documentation_lifecycle_intent": "learn",
+      "evidence_status": "not_assessed",
+      "classification_method": "repository_path_and_filename_rules_v1",
+      "source_blob_sha": "03f7e488c6d81fd047041a70cf35b28fc299f226",
+      "size_bytes": 3517,
+      "tags": [
+        "web",
+        "learning",
+        "curriculum"
       ]
     },
     {
@@ -23980,6 +24076,25 @@
         "division",
         "schema",
         "provisioning"
+      ]
+    },
+    {
+      "path": "docs/DREAMCO_DUAL_TEACHER_STUDIO_AND_LEARNING_STANDARD.md",
+      "category": "other-review",
+      "artifact_type": "reference-document",
+      "documentation_lifecycle_intent": "reference",
+      "evidence_status": "not_assessed",
+      "classification_method": "repository_path_and_filename_rules_v1",
+      "source_blob_sha": "fc90280753e25e8a724f11267a81b84b9bbaa280",
+      "size_bytes": 5327,
+      "tags": [
+        "dreamco",
+        "dual",
+        "teacher",
+        "studio",
+        "and",
+        "learning",
+        "standard"
       ]
     },
     {
@@ -25048,6 +25163,22 @@
       ]
     },
     {
+      "path": "docs/GITHUB_ACTIONS_CONSOLIDATION_PLAN.md",
+      "category": "infrastructure-devops",
+      "artifact_type": "runbook",
+      "documentation_lifecycle_intent": "operate",
+      "evidence_status": "not_assessed",
+      "classification_method": "repository_path_and_filename_rules_v1",
+      "source_blob_sha": "b44e5470917b69bc6e30d3981b4f986089f53b0a",
+      "size_bytes": 3336,
+      "tags": [
+        "github",
+        "actions",
+        "consolidation",
+        "plan"
+      ]
+    },
+    {
       "path": "docs/GITHUB_FIRST_PERSONAL_AI_SETUP.md",
       "category": "reference-knowledge",
       "artifact_type": "reference-document",
@@ -25277,6 +25408,22 @@
         "huggingface",
         "mastery",
         "plan"
+      ]
+    },
+    {
+      "path": "docs/HUMAN_REVIEWED_GENERAL_INTELLIGENCE.md",
+      "category": "other-review",
+      "artifact_type": "reference-document",
+      "documentation_lifecycle_intent": "reference",
+      "evidence_status": "not_assessed",
+      "classification_method": "repository_path_and_filename_rules_v1",
+      "source_blob_sha": "1761da341463458ac952d3ac7e51c64aa4850e16",
+      "size_bytes": 9697,
+      "tags": [
+        "human",
+        "reviewed",
+        "general",
+        "intelligence"
       ]
     },
     {
@@ -29208,6 +29355,22 @@
       ]
     },
     {
+      "path": "docs/engineering/CODING_AGENT_COORDINATION.md",
+      "category": "other-review",
+      "artifact_type": "reference-document",
+      "documentation_lifecycle_intent": "reference",
+      "evidence_status": "not_assessed",
+      "classification_method": "repository_path_and_filename_rules_v1",
+      "source_blob_sha": "09e617c78bc86f6817aee869ab9a4446fa199a2a",
+      "size_bytes": 11133,
+      "tags": [
+        "engineering",
+        "coding",
+        "agent",
+        "coordination"
+      ]
+    },
+    {
       "path": "docs/engineering/COMMITTED_TREE_PRE_PUSH.md",
       "category": "architecture-governance",
       "artifact_type": "reference-document",
@@ -32184,7 +32347,7 @@
       "documentation_lifecycle_intent": "report",
       "evidence_status": "not_assessed",
       "classification_method": "repository_path_and_filename_rules_v1",
-      "source_blob_sha": "d0fea3006dc0cdbd4013f3d45b1af1e232a90fa7",
+      "source_blob_sha": "fcc8e0c16d9abedf01fea30e8f52d382df9e33a8",
       "size_bytes": 941,
       "tags": [
         "reports",
@@ -32672,8 +32835,8 @@
       "documentation_lifecycle_intent": "report",
       "evidence_status": "not_assessed",
       "classification_method": "repository_path_and_filename_rules_v1",
-      "source_blob_sha": "c1f43ad815922d2a1f9e5eb0e56001ce3457e043",
-      "size_bytes": 1146031,
+      "source_blob_sha": "3956e70c751aee21fdd8d329a574baf0ffb824c0",
+      "size_bytes": 1152885,
       "tags": [
         "reports",
         "markdown",
@@ -32782,8 +32945,8 @@
       "documentation_lifecycle_intent": "report",
       "evidence_status": "not_assessed",
       "classification_method": "repository_path_and_filename_rules_v1",
-      "source_blob_sha": "efcbd5b8b6404a36c90a8a616c476615274f039f",
-      "size_bytes": 2612,
+      "source_blob_sha": "b551ac27ae5ca2e40cf81c6637340f93f285d3ca",
+      "size_bytes": 2844,
       "tags": [
         "reports",
         "pages",

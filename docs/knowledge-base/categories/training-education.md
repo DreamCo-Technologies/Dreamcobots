@@ -2,7 +2,7 @@
 
 Bootcamp materials, courses, study packs, curricula, learning paths, and knowledge transfer.
 
-**Documents:** 191  
+**Documents:** 193  
 **Classification:** deterministic path/title heuristic; review the catalog before treating this assignment as authoritative.
 
 ## Documents
@@ -50,6 +50,7 @@ Bootcamp materials, courses, study packs, curricula, learning paths, and knowled
 - [`docs/BUDDY_CAPABILITY_MASTERY_AND_REVENUE_CURRICULUM.md`](../../BUDDY_CAPABILITY_MASTERY_AND_REVENUE_CURRICULUM.md) — `curriculum`; lifecycle intent: `learn`; 27144 bytes
 - [`docs/BUDDY_DIVISION_MASTERBOT_LEARNING_PATHS.md`](../../BUDDY_DIVISION_MASTERBOT_LEARNING_PATHS.md) — `reference-document`; lifecycle intent: `learn`; 2343 bytes
 - [`docs/BUDDY_GITHUB_CPU_TRAINING_PROOF.md`](../../BUDDY_GITHUB_CPU_TRAINING_PROOF.md) — `curriculum`; lifecycle intent: `learn`; 6444 bytes
+- [`docs/BUDDY_GLOBAL_PROGRAMMING_LANGUAGE_BOOTCAMP.md`](../../BUDDY_GLOBAL_PROGRAMMING_LANGUAGE_BOOTCAMP.md) — `implementation-guide`; lifecycle intent: `learn`; 8762 bytes
 - [`docs/BUDDY_GPT_STYLE_MODEL_BOOTCAMP.md`](../../BUDDY_GPT_STYLE_MODEL_BOOTCAMP.md) — `curriculum`; lifecycle intent: `learn`; 12865 bytes
 - [`docs/BUDDY_MASTER_BOOTCAMP_DATA_PIPELINE.md`](../../BUDDY_MASTER_BOOTCAMP_DATA_PIPELINE.md) — `guide`; lifecycle intent: `learn`; 5745 bytes
 - [`docs/BUDDY_ONET_31_TASK_SNAPSHOT_IMPORT.md`](../../BUDDY_ONET_31_TASK_SNAPSHOT_IMPORT.md) — `implementation-guide`; lifecycle intent: `learn`; 1464 bytes
@@ -59,6 +60,7 @@ Bootcamp materials, courses, study packs, curricula, learning paths, and knowled
 - [`docs/BUDDY_TOKENIZER_TRAINING_STUDY_GUIDE.md`](../../BUDDY_TOKENIZER_TRAINING_STUDY_GUIDE.md) — `curriculum`; lifecycle intent: `learn`; 6977 bytes
 - [`docs/BUDDY_TRAINING_METHODS_AND_COMPUTE_HUB.md`](../../BUDDY_TRAINING_METHODS_AND_COMPUTE_HUB.md) — `curriculum`; lifecycle intent: `learn`; 2550 bytes
 - [`docs/BUDDY_VIBE_CODING_REVERSE_ENGINEERING_DISTILLATION_AND_TRAINING.md`](../../BUDDY_VIBE_CODING_REVERSE_ENGINEERING_DISTILLATION_AND_TRAINING.md) — `curriculum`; lifecycle intent: `learn`; 9489 bytes
+- [`docs/BUDDY_WEB_LEARNING_CURRICULUM.md`](../../BUDDY_WEB_LEARNING_CURRICULUM.md) — `implementation-guide`; lifecycle intent: `learn`; 3517 bytes
 - [`docs/CURRICULUM_FACTORY.md`](../../CURRICULUM_FACTORY.md) — `curriculum`; lifecycle intent: `learn`; 2442 bytes
 - [`docs/CUSTOM_COURSE_TO_MODEL.md`](../../CUSTOM_COURSE_TO_MODEL.md) — `curriculum`; lifecycle intent: `learn`; 4532 bytes
 - [`docs/DREAMCO_APPROVED_TRAINING_EXECUTION.md`](../../DREAMCO_APPROVED_TRAINING_EXECUTION.md) — `curriculum`; lifecycle intent: `learn`; 2796 bytes
