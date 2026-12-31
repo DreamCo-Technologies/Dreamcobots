@@ -42,14 +42,12 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           REPOSITORY: ${{ github.repository }}
           EXPECTED_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          EXPECTED_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         shell: bash
         run: |
           set -euo pipefail
           [[ "$REPOSITORY" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]
           [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]]
           [[ "$EXPECTED_BASE_SHA" =~ ^[a-f0-9]{40}$ ]]
-          [[ "$EXPECTED_HEAD_SHA" =~ ^[a-f0-9]{40}$ ]]
           mkdir -p artifacts/pr-audit
           # The API refuses diffs over 20,000 lines, so compare the merge commit with its base locally.
           # The PR's files are read as data and never checked out.
