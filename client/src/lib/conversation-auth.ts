@@ -21,6 +21,30 @@ export function redirectToBuddySignIn(): void {
   window.location.assign("/sign-in.html");
 }
 
+/** The page to return to after sign-in, limited to this app's own pages. Reading it clears it. */
+export function takeSignInReturnTo(): string {
+  if (typeof window === "undefined") return "/";
+  let saved: string | null = null;
+  try {
+    saved = window.sessionStorage.getItem("buddy.returnTo");
+    window.sessionStorage.removeItem("buddy.returnTo");
+  } catch {
+    return "/";
+  }
+  return safeReturnTo(saved, window.location.origin);
+}
+
+export function safeReturnTo(value: string | null, origin: string): string {
+  if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return "/";
+  try {
+    const target = new URL(value, origin);
+    if (target.origin !== origin || target.pathname === "/sign-in.html" || target.pathname.startsWith("/api/")) return "/";
+    return `${target.pathname}${target.search}${target.hash}`;
+  } catch {
+    return "/";
+  }
+}
+
 /** Return true only when a private conversation endpoint rejected the current session. */
 export function handleConversationUnauthorized(url: string, response: Response): boolean {
   if (response.status !== 401 || !isConversationApiUrl(url)) return false;

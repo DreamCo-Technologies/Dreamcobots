@@ -3,6 +3,7 @@ import { handleConversationUnauthorized } from "./conversation-auth";
 
 async function throwIfResNotOk(res: Response) {
   if (!res.ok) {
+    if (res.status === 401) throw new Error("401: Sign in to use this.");
     const text = (await res.text()) || res.statusText;
     throw new Error(`${res.status}: ${text}`);
   }
