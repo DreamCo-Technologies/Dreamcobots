@@ -1,10 +1,13 @@
 """Structured, compliance-aware advisory preparation workflows."""
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from typing import Any
 from uuid import uuid4
+
+from buddy.advisory.case_research import CaseRecord, search_cases
 
 
 @dataclass(frozen=True)
@@ -261,6 +264,19 @@ class BuddyMultiDomainAdvisoryEngine:
 
     def list_all_domains(self) -> list[dict[str, Any]]:
         return [asdict(spec) for spec in self.DOMAINS.values()]
+
+    def research_cases(
+        self,
+        query: str,
+        records: Sequence[CaseRecord],
+        *,
+        jurisdiction: str | None = None,
+        limit: int = 10,
+    ) -> dict[str, Any]:
+        """Find offline research candidates; never verify law or make a filing."""
+        result = search_cases(query, records, jurisdiction=jurisdiction, limit=limit)
+        result["mandatory_disclosure"] = self.DOMAINS["legal"].disclosure
+        return result
 
     def execute_advisory_session(
         self,
