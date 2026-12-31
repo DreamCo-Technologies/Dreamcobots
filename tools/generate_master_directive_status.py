@@ -228,7 +228,7 @@ def main() -> int:
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     payload = build()
-    rendered = json.dumps(payload, indent=2) + "\n"
+    rendered = json.dumps(payload, separators=(",", ":")) + "\n"
     if args.check:
         if not OUT.exists() or OUT.read_text(encoding="utf-8") != rendered:
             print(f"stale generated artifact: {rel(OUT)}")

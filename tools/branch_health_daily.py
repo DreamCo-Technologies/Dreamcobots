@@ -419,10 +419,13 @@ def write_public_report(report: dict) -> None:
     report = public_report(report)
     os.makedirs("reports", exist_ok=True)
     os.makedirs("website/data", exist_ok=True)
-    for target in ("reports/branch-health-daily.json", "website/data/branch-health.json"):
-        with open(target, "w", encoding="utf-8") as fh:
-            json.dump(report, fh, indent=2)
-            fh.write("\n")
+    with open("reports/branch-health-daily.json", "w", encoding="utf-8") as fh:
+        json.dump(report, fh, indent=2)
+        fh.write("\n")
+    # The published copy is compact so the static site stays inside its size budget.
+    with open("website/data/branch-health.json", "w", encoding="utf-8") as fh:
+        json.dump(report, fh, separators=(",", ":"))
+        fh.write("\n")
     with open("reports/branch-health-daily.md", "w", encoding="utf-8") as fh:
         fh.write(markdown_report(report))
 
