@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DreamCo Curriculum Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "division", "department", "technical_tier", "execution_mode", "license", "prompt", "completion", "split"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^dreamco-[a-f0-9]{16}$"},
+    "division": {"type": "string", "minLength": 2},
+    "department": {"type": "string", "minLength": 2},
+    "technical_tier": {"type": "string", "minLength": 2},
+    "execution_mode": {"enum": ["AI_LEAD", "ROBOT_LEAD", "HUMAN_LEAD", "COLLABORATIVE"]},
+    "license": {"const": "DREAMCO_GENERATED_INTERNAL"},
+    "prompt": {"type": "string", "minLength": 20},
+    "completion": {"type": "string", "minLength": 20},
+    "split": {"enum": ["train", "holdout"]}
+  }
+}
