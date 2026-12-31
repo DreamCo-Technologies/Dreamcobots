@@ -246,6 +246,9 @@ def _rows(track: dict, data: dict, root: Path = ROOT, *, include_blueprint: bool
                     "source_url": "",  # Internal DreamCo lesson; provenance stays in the seed catalog.
                     "learner_visible": True,
                     "rights_mode": "metadata_discovery_only_no_download_no_execution",
+                    "content_status": "metadata_only",
+                    "review_status": "review_required",
+                    "training_eligibility": "not_authorized",
                 })
         return rows
     if parser == "benchmark_guides":

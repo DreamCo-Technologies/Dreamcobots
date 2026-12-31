@@ -29,6 +29,7 @@ def _course_is_study_ready(lesson: CourseLesson) -> bool:
     return (
         lesson.content_status == "authored"
         and lesson.review_status == "approved"
+        and lesson.rights_mode != "metadata_discovery_only_no_download_no_execution"
         and lesson.training_eligibility in {"internal_sandbox_practice_only", "approved_for_training"}
         and lesson.learner_visible
         and not lesson.source_url
