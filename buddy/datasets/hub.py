@@ -16,7 +16,7 @@ import shutil
 import sqlite3
 import uuid
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -50,7 +50,7 @@ class DatasetPolicyError(ValueError):
 
 
 def utcnow() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def sha256_file(path: Path) -> str:
@@ -134,28 +134,34 @@ class DatasetHub:
         self.objects.mkdir(parents=True, exist_ok=True)
         self.cards.mkdir(parents=True, exist_ok=True)
         with self._connect() as db:
-            db.execute("""CREATE TABLE IF NOT EXISTS datasets (
+            db.execute(
+                """CREATE TABLE IF NOT EXISTS datasets (
                 dataset_id TEXT NOT NULL, version INTEGER NOT NULL, name TEXT NOT NULL,
                 owner TEXT NOT NULL, license TEXT NOT NULL, license_url TEXT NOT NULL,
                 source_url TEXT NOT NULL, data_plane TEXT NOT NULL, rights_status TEXT NOT NULL,
                 training_approved INTEGER NOT NULL, holdout INTEGER NOT NULL,
                 content_sha256 TEXT, object_path TEXT, card_path TEXT NOT NULL,
                 quality_json TEXT, created_at TEXT NOT NULL,
-                PRIMARY KEY(dataset_id, version))""")
+                PRIMARY KEY(dataset_id, version))"""
+            )
             db.execute(
                 "CREATE INDEX IF NOT EXISTS idx_dataset_sha ON datasets(content_sha256)"
             )
             db.execute("CREATE INDEX IF NOT EXISTS idx_dataset_name ON datasets(name)")
-            db.execute("""CREATE TABLE IF NOT EXISTS research_tasks (
+            db.execute(
+                """CREATE TABLE IF NOT EXISTS research_tasks (
                 task_id TEXT PRIMARY KEY, problem TEXT NOT NULL, status TEXT NOT NULL,
-                payload_json TEXT NOT NULL, created_at TEXT NOT NULL)""")
-            db.execute("""CREATE TABLE IF NOT EXISTS external_candidates (
+                payload_json TEXT NOT NULL, created_at TEXT NOT NULL)"""
+            )
+            db.execute(
+                """CREATE TABLE IF NOT EXISTS external_candidates (
                 candidate_key TEXT NOT NULL, masterbot_id INTEGER NOT NULL,
                 source TEXT NOT NULL, source_id TEXT NOT NULL, url TEXT NOT NULL,
                 name TEXT, license TEXT, rights_status TEXT NOT NULL,
                 metadata_json TEXT NOT NULL, query TEXT NOT NULL,
                 first_seen_at TEXT NOT NULL, last_seen_at TEXT NOT NULL,
-                PRIMARY KEY(candidate_key, masterbot_id))""")
+                PRIMARY KEY(candidate_key, masterbot_id))"""
+            )
             db.execute(
                 "CREATE INDEX IF NOT EXISTS idx_external_candidate_source ON external_candidates(source, source_id)"
             )
