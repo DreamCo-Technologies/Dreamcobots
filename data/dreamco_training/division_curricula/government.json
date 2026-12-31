@@ -1,0 +1,49 @@
+{
+  "schema": "dreamco.division_specialist_curriculum.v1",
+  "course_id": "dreamco-government-specialist-v1",
+  "ownership_class": "dreamco_owned",
+  "title": "Government Public-Sector Bootcamp",
+  "version": "1.0.0",
+  "division": {
+    "id": "government",
+    "name": "Government",
+    "domain_tier": "owner_added_industry",
+    "primary_masterbot": null,
+    "masterbot_mapping_status": "not_in_55_domain_crosswalk"
+  },
+  "status": "draft_not_trained",
+  "production_ready": false,
+  "lessons": [
+    {
+      "id": "g0",
+      "title": "Official sources only",
+      "goal": "Find the administering agency page before any packet is drafted."
+    },
+    {
+      "id": "g1",
+      "title": "Grants versus contracts",
+      "goal": "Separate assistance listings from procurement notices."
+    },
+    {
+      "id": "g2",
+      "title": "SAM.gov and Grants.gov search",
+      "goal": "Record the notice URL, status, and date checked."
+    },
+    {
+      "id": "g3",
+      "title": "Packet without submitting",
+      "goal": "Assemble questions and documents the user still files."
+    },
+    {
+      "id": "g4",
+      "title": "Public records and comment periods",
+      "goal": "Track a window without sending the request."
+    },
+    {
+      "id": "g5",
+      "title": "Teach the route back",
+      "goal": "Explain what is verified and what remains unverified."
+    }
+  ],
+  "truth": "Draft lessons only. No model has been trained on this course."
+}
