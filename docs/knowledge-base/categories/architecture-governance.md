@@ -47,7 +47,7 @@ System architecture, technical decisions, policies, engineering standards, and r
 - [`docs/CLEAN_ROOM_IP_AND_COMMERCIAL_RIGHTS_STANDARD.md`](../../CLEAN_ROOM_IP_AND_COMMERCIAL_RIGHTS_STANDARD.md) — `reference-document`; lifecycle intent: `design`; 6589 bytes
 - [`docs/CLEAN_ROOM_IP_ENFORCEMENT_STANDARD.md`](../../CLEAN_ROOM_IP_ENFORCEMENT_STANDARD.md) — `reference-document`; lifecycle intent: `design`; 7351 bytes
 - [`docs/DREAMCO_ENGINEERING_OPERATING_SYSTEM.md`](../../DREAMCO_ENGINEERING_OPERATING_SYSTEM.md) — `reference-document`; lifecycle intent: `design`; 7278 bytes
-- [`docs/DREAMCO_REVERSE_ENGINEERING_PLAYBOOK.md`](../../DREAMCO_REVERSE_ENGINEERING_PLAYBOOK.md) — `reference-document`; lifecycle intent: `design`; 9950 bytes
+- [`docs/DREAMCO_REVERSE_ENGINEERING_PLAYBOOK.md`](../../DREAMCO_REVERSE_ENGINEERING_PLAYBOOK.md) — `reference-document`; lifecycle intent: `design`; 10099 bytes
 - [`docs/ENGINEERING_CONVENTIONS.md`](../../ENGINEERING_CONVENTIONS.md) — `reference-document`; lifecycle intent: `design`; 2120 bytes
 - [`docs/FREE_FIRST_LEARNING_POLICY.md`](../../FREE_FIRST_LEARNING_POLICY.md) — `policy`; lifecycle intent: `design`; 2173 bytes
 - [`docs/LAPTOP_VR_ARCHITECTURE.md`](../../LAPTOP_VR_ARCHITECTURE.md) — `architecture`; lifecycle intent: `design`; 2181 bytes
