@@ -1747,6 +1747,11 @@
     },
     {
       "from": "buddy:learning-os",
+      "to": "repo:d4d423fc0cab7d99",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
       "to": "repo:eb0251d1d3e9ed63",
       "type": "routes_to"
     },
@@ -20955,6 +20960,20 @@
       "name": "benchmark.py",
       "readiness": "source_verified",
       "source_path": "DreamPayments/benchmark.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "agents"
+      ],
+      "evidence": [
+        "agent-warehouse.html"
+      ],
+      "id": "repo:d4d423fc0cab7d99",
+      "kind": "repository_component",
+      "name": "agent-warehouse.html",
+      "readiness": "source_verified",
+      "source_path": "agent-warehouse.html",
       "status": "connected"
     },
     {
@@ -61284,7 +61303,7 @@
   "schema": "dreamco.buddy_learning_os_connections.v1",
   "summary": {
     "category_counts": {
-      "agents": 38,
+      "agents": 39,
       "benchmarks": 296,
       "interfaces": 973,
       "learning": 270,
@@ -61297,19 +61316,19 @@
       "wrappers_adapters": 109
     },
     "competitor_or_baseline_reference_count": 2169,
-    "edge_count": 3198,
+    "edge_count": 3199,
     "external_reference_count": 11345,
-    "node_count": 3199,
+    "node_count": 3200,
     "readiness_counts": {
       "adapter_ready": 10,
       "credentials_required": 3,
       "owner_export_required": 1,
       "repository_verified": 1,
-      "source_verified": 3183,
+      "source_verified": 3184,
       "terms_and_authorization_required": 1
     },
     "status_counts": {
-      "connected": 3184,
+      "connected": 3185,
       "partial": 15
     },
     "unlinked_node_count": 0
