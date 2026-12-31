@@ -21,6 +21,7 @@ Buddy is the assistant people talk to. Behind Buddy are 65 MasterBots (trainers)
 | Lesson template | `buddy/bootcamp/templates/original-lesson.md` |
 | Voice, image, and video | `media_studio/`, `capabilities/media_cloning/`, `buddy/media/`, `buddy/speech/` |
 | Website | `website/`, published by `.github/workflows/deploy-buddy-pages.yml` |
+| API sign-in rules | `server/api-auth.ts` lists the public routes; every other `/api` route needs a sign-in or owner token. Add a new public route there and in `tests/api-auth-middleware.test.ts` |
 | App server and screens | `server/`, `client/` |
 | Money OS | `money_os/` |
 | Reverse engineering | `reverse_engineer/` (our own code), `docs/DREAMCO_REVERSE_ENGINEERING_PLAYBOOK.md` (our method) |
