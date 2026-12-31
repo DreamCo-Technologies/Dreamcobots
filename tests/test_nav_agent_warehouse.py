@@ -118,11 +118,13 @@ class AgentWarehouseLogicTests(unittest.TestCase):
         self.assertEqual(rows, {"prs": 3, "draft": 2, "ready": 1, "issues": 2062})
 
     def test_prompt_and_record_link(self):
-        r = run_core("""
+        r = run_core(
+            """
           const a = W.agentById('grok');
           const t = {number: 42, kind: 'issue', title: 'Fix the <thing> & more', blockers: 'waiting'};
           return {p: W.buildPrompt(a, t), u: W.recordUrl(a, t), rules: W.RULES, b: W.branchFor(a, t)};
-        """)
+        """
+        )
         self.assertEqual(len(r["rules"]), 5)
         for rule in r["rules"]:
             self.assertIn(rule, r["p"])
@@ -138,7 +140,8 @@ class AgentWarehouseLogicTests(unittest.TestCase):
         self.assertIn("Fix the <thing> & more", query["body"][0])
 
     def test_one_owner_rule_and_persistence(self):
-        r = run_core("""
+        r = run_core(
+            """
           const item = {number: 7, kind: 'pr', title: 't', branch: 'x/7', state: 'open'};
           const one = W.assign({}, 'muse', item, 'now');
           const dup = W.assign(one.store, 'grok', item, 'now');
@@ -147,7 +150,8 @@ class AgentWarehouseLogicTests(unittest.TestCase):
           const back = W.parseStore(JSON.stringify(one.store));
           const cleared = W.clear(back, 'muse');
           return [one.ok, dup.ok, sameBranch.ok, closed.ok, back.muse.number, Object.keys(cleared.store).length];
-        """)
+        """
+        )
         self.assertEqual(r, [True, False, False, False, 7, 0])
 
     def test_bad_storage_is_ignored(self):
@@ -157,14 +161,16 @@ class AgentWarehouseLogicTests(unittest.TestCase):
         self.assertEqual(r, [{}, {}, {}, {}])
 
     def test_ci_is_never_guessed(self):
-        r = run_core("""
+        r = run_core(
+            """
           const c = (conclusion, status='completed', name='x', head_sha='abc') => ({name, status, conclusion, head_sha});
           const s = (list, total=list.length, st=[]) => W.summarizeCi('abc', list, total, st).state;
           return [s([c('success'), c('skipped')]), s([c('success'), c('failure')]), s([c(null, 'queued')]),
                   s([]), s([c('success')], 5), s([c('success'), c('cancelled')]), s([c('success','completed','x','old')]),
                   s([c('success')], 1, [{context:'y', state:'error'}]),
                   W.summarizeCi('abc', [c('success','completed','trusted-code')], 1, []).gates.map(g => g.state)];
-        """)
+        """
+        )
         self.assertEqual(
             r,
             [
