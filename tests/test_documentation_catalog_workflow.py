@@ -20,8 +20,8 @@ def test_documentation_catalog_workflow_is_scoped_to_documentation_inputs():
     assert "workflow_dispatch:" in text
 
 
-def test_knowledge_base_generator_is_checked_in_documentation_workflow():
+def test_knowledge_base_generator_runs_in_documentation_workflow():
     text = WORKFLOW.read_text(encoding="utf-8")
-    assert "scripts/build_markdown_knowledge_base.py --check" in text
+    assert "run: python3 scripts/build_markdown_knowledge_base.py" in text
     assert "tests.test_markdown_knowledge_base_generator" in text
     assert 'scripts/build_markdown_knowledge_base.py' in text
