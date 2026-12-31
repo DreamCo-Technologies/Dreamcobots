@@ -1,6 +1,6 @@
 {
   "schema": "dreamco.buddy.markdown_implementation_gap_audit.v1",
-  "generated_at": "2026-12-31T01:34:01Z",
+  "generated_at": "2026-12-31T02:48:31Z",
   "inventory_mode": "all_tracked_markdown_files",
   "document_count": 2144,
   "actionable_claim_lines": 17530,
@@ -42422,7 +42422,7 @@
     {
       "path": "docs/knowledge-base/QUALITY_REPORT.md",
       "title": "Markdown Knowledge-Base Quality Report",
-      "sha256": "722029de6a98ca18ef19f23b14dd1fb9a1d32d4be229b71d62e1ae3c0bd51ed9",
+      "sha256": "bb255eb98d6a35af9a4c73aa8c7a5b82b3e60f98ea25de4264314dd785879095",
       "actionable_claim_lines": 2,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -42442,7 +42442,7 @@
     {
       "path": "docs/knowledge-base/README.md",
       "title": "DreamCo Markdown Knowledge Base",
-      "sha256": "3678ec4ef480e3fd826e137b805f34f7f2ab34711a1e85374b549415c3b78d60",
+      "sha256": "a04d9a607a4d39b2c0b148ef524e7b485b8c7fdc8d43f26a93e51497fc163cc6",
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -47763,13 +47763,12 @@
     {
       "path": "reports/FLEET_RUNTIME_AUDIT.md",
       "title": "Fleet Runtime Truth Audit",
-      "sha256": "cf21d9e0f21f3f25c3d2d75804fa8ff07dae965d4c4463359c221af8b54e2ed1",
+      "sha256": "be4fc1f8252b4fa757fa6772885d4a49a1c831aa1b66e7b060765404cad39651",
       "actionable_claim_lines": 4,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
       "referenced_paths": [
         "buddy/fleet_runtime/divisions.py",
-        "buddy/fleet_runtime/fixtures.py",
         "config/bots/bot-manifests.generated.json",
         "config/bots/division-manifests.generated.json",
         "eval/edu_benchmark/bootcamp/BC-universal-1000-smoke.packet.json",
@@ -47782,7 +47781,6 @@
       "external_paths": [],
       "implementation_paths": [
         "buddy/fleet_runtime/divisions.py",
-        "buddy/fleet_runtime/fixtures.py",
         "tools/fleet_runtime_audit.py",
         "tools/generate_bot_manifests.py"
       ],
