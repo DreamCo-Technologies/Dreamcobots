@@ -1,20 +1,20 @@
 # Markdown-to-Implementation Gap Audit
 
-Generated: 2026-12-31T07:15:37Z
+Generated: 2026-12-31T08:59:01Z
 
 This is a live inventory of Git-tracked Markdown requirements and their linked repository paths. Counts are computed from the current Git tree; no document, claim, or reference count is a fixed ceiling.
 
 ## Current derived summary
 
-- Markdown documents scanned: 2238
-- Actionable claim lines detected: 17873
+- Markdown documents scanned: 2239
+- Actionable claim lines detected: 17907
 - Documents with missing path references: 109
 - Path-template references (not concrete repository paths): 48 across 28 documents
 - Machine-local absolute paths (not repository paths): 110 across 6 documents
 - Documents without implementation references: 1959
-- Documents with implementation references but no test references: 235
-- Documents with inventory count claims: 242
-- Inventory count claims requiring review: 712
+- Documents with implementation references but no test references: 236
+- Documents with inventory count claims: 243
+- Inventory count claims requiring review: 715
 
 ## Structured Markdown-to-capability compilation
 
@@ -46,7 +46,7 @@ This is a live inventory of Git-tracked Markdown requirements and their linked r
 - CLAUDE.md:9 — Buddy is the assistant people talk to. Behind Buddy are 65 MasterBots (trainers) and 55 divisions (specialists), which makes 120 study paths. The bootcamp is a college for people, AI models, and robots. The owner has a $0 budget, so every plan must work on free tiers.
 - CLAUDE.md:19 — | Division lessons (55 divisions, 6 each) | `data/dreamco_training/division_curricula/` |
 - CLAUDE.md:40 — - **Lessons:** the 330 division lessons are outlines built from one pattern. DreamLegal and DreamFood lessons were about 80% the same text in a sampled comparison. They need real teaching, examples, and answers.
-- CLAUDE.md:73 — - Of 334 workflows, 231 can start on a pull request.
+- CLAUDE.md:74 — - Of 334 workflows, 231 can start on a pull request.
 - README.md:146 — The Model Benchmark Lab audits 200 targets across 12 capability suites: 100 curated catalog records plus 100 task-specific discovery lanes that refresh exact model IDs from official provider catalogs. Catalog checks run locally. Live quality, latency, and cost scores remain empty
 - README.md:146 — The Model Benchmark Lab audits 200 targets across 12 capability suites: 100 curated catalog records plus 100 task-specific discovery lanes that refresh exact model IDs from official provider catalogs. Catalog checks run locally. Live quality, latency, and cost scores remain empty
 - SYSTEM_ARCHITECTURE.md:7 — DreamCo Empire OS is a 6-layer autonomous wealth-generation system orchestrating over 875+ AI bots across 45 divisions (including the new DreamAgents autonomous agent division). Its primary purpose is revenue generation through a SaaS model, covering a vast array of job categorie
@@ -118,7 +118,7 @@ This is a live inventory of Git-tracked Markdown requirements and their linked r
 - docs/500_MODEL_RESEARCH.md:61 — `tools/plan_500_model_shards.py` builds ten deterministic shards of 50 models only when every inventory gate passes. If the inventory is empty, incomplete, duplicated, mutable, or unapproved, all ten shards remain blocked and contain zero models. It never pads the inventory with
 - docs/AI_COLLEGE_FOUR_TIER_EXECUTION.md:26 — Obtain the official O*NET 31.0 Task Statements CSV from [the O*NET database download page]\(https://www.onetcenter.org/database.html), then run:
 - docs/AI_COLLEGE_FOUR_TIER_EXECUTION.md:33 — The importer writes reviewable JSONL candidates to `stages/02_curriculum/onet_task_candidates.jsonl` and a Buddy-compatible index to `data/onet/onet-task-index.json`. The index matches the existing O*NET parser in `buddy/learning/course_track_registry.py`; that adapter exposes im
-- docs/AI_HELPER_PACKAGES.md:29 — Problem: 231 of 334 workflows can start on a pull request. On #21106 they used up GitHub's hourly API limit, so CodeQL and the triage check failed without finding a problem.
+- docs/AI_HELPER_PACKAGES.md:38 — Problem: 231 of 334 workflows can start on a pull request. On #21106 they used up GitHub's hourly API limit, so CodeQL and the triage check failed without finding a problem.
 - docs/ARCHITECTURE_RECONCILIATION.md:22 — | Bot population | `SYSTEM_ARCHITECTURE.md` refers to 875+, 857, and 1,051+ bots in different sections. | Treat all these as historical counts. Use current generated registries for inventory, and never treat a profile count as a running-agent count. |
 - docs/ARCHITECTURE_RECONCILIATION.md:23 — | Divisions | Historical document describes 45 divisions. | Reconcile against the current canonical division registry and generated crosswalk before publishing a current total. |
 - docs/ARCHITECTURE_RECONCILIATION.md:27 — | Providers and integrations | Historical document claims 200+ providers/APIs and names specific providers. | A registry, setup guide, signup link, or adapter class is not an authenticated working connection. Require provider-specific integration and live evidence. |
@@ -271,6 +271,9 @@ This is a live inventory of Git-tracked Markdown requirements and their linked r
 - docs/DREAMCO_UNIVERSAL_BOT_LEARNING_FOUNDRY.md:6 — It reads the generated canonical fleet manifest (currently 1,232 entries, including its separately flagged supplemental and teammate entries), preserves the original library's 200 income bots and 12 major systems as historical-source candidates, and includes all 55 business micro
 - docs/DREAMCO_UNIVERSAL_BOT_LEARNING_FOUNDRY.md:42 — The default run writes an inventory index. `--materialize` writes a separate JSON file for each canonical, legacy and business bot plus all 120 division learning manifests under `config/generated/dreamco-bot-learning-manifests/`. Generated artifacts should be rebuilt from their s
 - docs/DUAL_TEACHER_ARENA_PIPELINE.md:25 — Run the workflow manually with a prompt file that follows the sample at config/language_arena/teacher-prompts.jsonl. Each public task must state DreamCo ownership or documented assignment, permission_to_derive=true, holdout=false, contains_answer_key=false, sensitive=false, and p
+- docs/FAILURE_TRIAGE_1800.md:60 — | R8 | **Workflow fan-out / queue saturation** — 323 workflow YAMLs, ~50–100 check-runs per PR, most queued | Not failures, but makes every signal slow and expensive | Check-run counts in §1; #20020 | Medium | Muse (integrator, Lane G) |
+- docs/FAILURE_TRIAGE_1800.md:122 — | C | **Google Antigravity** | `requirements*.txt`, `requirements/`, CI install steps | Dependency audit: one install command that makes collection errors = 0; pin/fragmentation fix per #21185 task 1.9 | Fresh-env `pytest --collect-only` has 0 import errors |
+- docs/FAILURE_TRIAGE_1800.md:251 — LANE C — Antigravity (dependencies): Read docs/FAILURE_TRIAGE_1800.md §9 + #21185 task 1.9.
 - docs/FLEET_ONE_WEEK_BUILD_PLAN.md:3 — Source of truth: `config/bots/build-queue.json` (checked by `tests/test_build_queue.py`). Starting point is the audit in #13731: 1232 bots (1213 TESTED, 19 SPEC_ONLY), all 55 App_bots divisions TESTED by the division smoke, 200 Pages (189 working, 10 stub, 1 broken), 105 workflow
 - docs/FLEET_ONE_WEEK_BUILD_PLAN.md:3 — Source of truth: `config/bots/build-queue.json` (checked by `tests/test_build_queue.py`). Starting point is the audit in #13731: 1232 bots (1213 TESTED, 19 SPEC_ONLY), all 55 App_bots divisions TESTED by the division smoke, 200 Pages (189 working, 10 stub, 1 broken), 105 workflow
 - docs/FLEET_ONE_WEEK_BUILD_PLAN.md:3 — Source of truth: `config/bots/build-queue.json` (checked by `tests/test_build_queue.py`). Starting point is the audit in #13731: 1232 bots (1213 TESTED, 19 SPEC_ONLY), all 55 App_bots divisions TESTED by the division smoke, 200 Pages (189 working, 10 stub, 1 broken), 105 workflow
@@ -1182,7 +1185,7 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 - Status: test_reference_missing
 - Actionable claim lines: 9
-- Implementation paths: tools/build_dreamco_institute_programs.py, tools/build_end_to_end_plan.py, website/app-builder-core.js, website/app-builder.js, website/data/dreamco-institute-programs.json, website/game-builder.js, website/game-rules.js, website/my-studio.js, website/space-4d.js, website/vibe-maker.js
+- Implementation paths: tools/build_dreamco_institute_programs.py, tools/build_end_to_end_plan.py, tools/settle_generated_catalogs.sh, website/app-builder-core.js, website/app-builder.js, website/data/dreamco-institute-programs.json, website/game-builder.js, website/game-rules.js, website/my-studio.js, website/space-4d.js, website/vibe-maker.js
 - Test paths: None detected
 - Missing paths: None detected
 - Path templates: None detected
@@ -15425,7 +15428,7 @@ These are candidate count claims, not automatically incorrect values. Convert li
 ### buddy/reasoning/README.md
 
 - Status: implementation_reference_missing
-- Actionable claim lines: 7
+- Actionable claim lines: 8
 - Implementation paths: None detected
 - Test paths: None detected
 - Missing paths: None detected
@@ -15941,7 +15944,7 @@ These are candidate count claims, not automatically incorrect values. Convert li
 ### docs/AI_HELPER_PACKAGES.md
 
 - Status: implementation_reference_missing
-- Actionable claim lines: 12
+- Actionable claim lines: 14
 - Implementation paths: None detected
 - Test paths: None detected
 - Missing paths: None detected
@@ -19562,6 +19565,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
+### docs/FAILURE_TRIAGE_1800.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 27
+- Implementation paths: tools/settle_generated_catalogs.sh
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
 ### docs/FAST_TRACK_MASTERY.md
 
 - Status: implementation_reference_missing
@@ -20609,8 +20624,8 @@ These are candidate count claims, not automatically incorrect values. Convert li
 ### docs/PRODUCTION_READINESS_KICKOFF.md
 
 - Status: implementation_and_test_paths_referenced_not_verified
-- Actionable claim lines: 18
-- Implementation paths: tools/run_system_speed_accuracy_benchmarks.py, website/branch-health.html, website/buddy-live-demos.html, website/buddy-open-core.html, website/buddy.html, website/data/buddy-learning-os-connections.json, website/data/master-directive-status.json, website/data/source-copies/500-model-registry.json, website/data/source-copies/buddy-bootcamp-curriculum-v1.json, website/data/source-copies/client_model_catalog.json, website/data/source-copies/packages.json, website/data/source-copies/pretrained-model-catalog.json
+- Actionable claim lines: 22
+- Implementation paths: buddy/builder/verified_change.py, buddy/reasoning/local_executor.py, tools/run_system_speed_accuracy_benchmarks.py, website/branch-health.html, website/buddy-live-demos.html, website/buddy-open-core.html, website/buddy.html, website/data/buddy-learning-os-connections.json, website/data/master-directive-status.json, website/data/source-copies/500-model-registry.json, website/data/source-copies/buddy-bootcamp-curriculum-v1.json, website/data/source-copies/client_model_catalog.json, website/data/source-copies/packages.json, website/data/source-copies/pretrained-model-catalog.json
 - Test paths: tests/buddy-local-chat-adapter.test.ts, tests/buddy-model-route-gate.test.ts, tests/conversation-owner-isolation.test.mjs, tests/pages-published-data.test.mjs, tests/test_buddy_platform_schema_migration.py, tests/test_reverse_engineer_redaction.py, tests/test_system_speed_accuracy_benchmarks.py
 - Missing paths: None detected
 - Path templates: None detected
@@ -26094,7 +26109,7 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 - Status: test_reference_missing
 - Actionable claim lines: 4
-- Implementation paths: buddy/fleet_runtime/divisions.py, buddy/fleet_runtime/fixtures.py, tools/fleet_runtime_audit.py, tools/generate_bot_manifests.py
+- Implementation paths: buddy/fleet_runtime/divisions.py, tools/fleet_runtime_audit.py, tools/generate_bot_manifests.py
 - Test paths: None detected
 - Missing paths: None detected
 - Path templates: None detected

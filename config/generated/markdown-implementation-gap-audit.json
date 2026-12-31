@@ -1,22 +1,22 @@
 {
   "schema": "dreamco.buddy.markdown_implementation_gap_audit.v1",
-  "generated_at": "2026-12-31T07:15:37Z",
+  "generated_at": "2026-12-31T08:59:01Z",
   "inventory_mode": "all_tracked_markdown_files",
-  "document_count": 2238,
-  "actionable_claim_lines": 17873,
-  "documents_with_count_claims": 242,
-  "numeric_inventory_claim_count": 712,
+  "document_count": 2239,
+  "actionable_claim_lines": 17907,
+  "documents_with_count_claims": 243,
+  "numeric_inventory_claim_count": 715,
   "gap_status_counts": {
     "broken_path_references": 109,
     "implementation_and_test_paths_referenced_not_verified": 31,
     "implementation_reference_missing": 1780,
     "reference_only": 104,
-    "test_reference_missing": 214
+    "test_reference_missing": 215
   },
   "structured_capability_compilation": {
     "schema": "dreamco.markdown_capability_compilation.v1",
     "canonical_lane_count": 65,
-    "markdown_documents_scanned": 2161,
+    "markdown_documents_scanned": 2162,
     "specifications_found": 0,
     "valid_specifications": 0,
     "candidate_ready": 0,
@@ -33,7 +33,7 @@
   "documents_with_external_paths": 6,
   "external_path_reference_count": 110,
   "documents_without_implementation_references": 1959,
-  "documents_without_test_references": 235,
+  "documents_without_test_references": 236,
   "documents": [
     {
       "path": ".agents/memory/MEMORY.md",
@@ -985,7 +985,7 @@
     {
       "path": "CLAUDE.md",
       "title": "DreamCo project map",
-      "sha256": "a60d44534fb690687f24c4922dc1e746cb4be0e4fc13ba1e10e47872d56cdaee",
+      "sha256": "2f586b8cd886e005a67565028e0cb930c00fce638f52dad85581ac3687885b1f",
       "actionable_claim_lines": 9,
       "numeric_inventory_claims": [
         {
@@ -1007,7 +1007,7 @@
           "review_required": true
         },
         {
-          "line": 73,
+          "line": 74,
           "match": "334 workflows",
           "excerpt": "- Of 334 workflows, 231 can start on a pull request.",
           "review_required": true
@@ -1025,6 +1025,7 @@
         "docs/KNOWLEDGE_CATALOG.json",
         "tools/build_dreamco_institute_programs.py",
         "tools/build_end_to_end_plan.py",
+        "tools/settle_generated_catalogs.sh",
         "website/app-builder-core.js",
         "website/app-builder.js",
         "website/data/dreamco-institute-programs.json",
@@ -1040,6 +1041,7 @@
       "implementation_paths": [
         "tools/build_dreamco_institute_programs.py",
         "tools/build_end_to_end_plan.py",
+        "tools/settle_generated_catalogs.sh",
         "website/app-builder-core.js",
         "website/app-builder.js",
         "website/data/dreamco-institute-programs.json",
@@ -25169,8 +25171,8 @@
     {
       "path": "buddy/reasoning/README.md",
       "title": "Buddy 100-Strategy Reasoning Engine",
-      "sha256": "48c13ad698d8356da6d11b35d5a468756f3c6b8baed1b4dfe249c8e2fc227d48",
-      "actionable_claim_lines": 7,
+      "sha256": "56d9f2b7d1b043ab603022b8cf6a25519710575b1b9836fdeaccc146b5e61f3a",
+      "actionable_claim_lines": 8,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
       "referenced_paths": [],
@@ -26543,11 +26545,11 @@
     {
       "path": "docs/AI_HELPER_PACKAGES.md",
       "title": "Packages for ChatGPT, Grok, and Google",
-      "sha256": "391145fac398ba358f0ffbe76757449c0ae868ed218dfea76ff398f3b66fa4dc",
-      "actionable_claim_lines": 12,
+      "sha256": "bc652f1886556a5940131539be16115f39d650ea58017739f3fc003e041005fb",
+      "actionable_claim_lines": 14,
       "numeric_inventory_claims": [
         {
-          "line": 29,
+          "line": 38,
           "match": "334 workflows",
           "excerpt": "Problem: 231 of 334 workflows can start on a pull request. On #21106 they used up GitHub's hourly API limit, so CodeQL and the triage check failed without finding a problem.",
           "review_required": true
@@ -34829,6 +34831,49 @@
       "execution_verified": false
     },
     {
+      "path": "docs/FAILURE_TRIAGE_1800.md",
+      "title": "Failure Triage: the \"~1,800 failures\" — root causes & parallel-lane fix plan",
+      "sha256": "e19dd63e0fc6c30f12f9bf228fe506c4c794590fdda4371f378a925d1ca7f55f",
+      "actionable_claim_lines": 27,
+      "numeric_inventory_claims": [
+        {
+          "line": 60,
+          "match": "323 workflow",
+          "excerpt": "| R8 | **Workflow fan-out / queue saturation** — 323 workflow YAMLs, ~50–100 check-runs per PR, most queued | Not failures, but makes every signal slow and expensive | Check-run counts in §1; #20020 | Medium | Muse (integrator, Lane G) |",
+          "review_required": true
+        },
+        {
+          "line": 122,
+          "match": "21185 task",
+          "excerpt": "| C | **Google Antigravity** | `requirements*.txt`, `requirements/`, CI install steps | Dependency audit: one install command that makes collection errors = 0; pin/fragmentation fix per #21185 task 1.9 | Fresh-env `pytest --collect-only` has 0 import errors |",
+          "review_required": true
+        },
+        {
+          "line": 251,
+          "match": "21185 task",
+          "excerpt": "LANE C — Antigravity (dependencies): Read docs/FAILURE_TRIAGE_1800.md §9 + #21185 task 1.9.",
+          "review_required": true
+        }
+      ],
+      "count_claim_review_required": true,
+      "referenced_paths": [
+        "tools/settle_generated_catalogs.sh"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "tools/settle_generated_catalogs.sh"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
       "path": "docs/FAST_TRACK_MASTERY.md",
       "title": "DreamCo Fast-Track Knowledge Index and Router Baseline",
       "sha256": "83b2e423c00ddc91b69a36432dfba805b6e20e1132158c56ff2d87b1fdf660ea",
@@ -37114,8 +37159,8 @@
     {
       "path": "docs/PRODUCTION_READINESS_KICKOFF.md",
       "title": "Production-readiness kickoff results",
-      "sha256": "0b483a7a0bb2df59bf5fe4f62aab2e8c361a58d31d7642ee60ec3d14b4d53ee1",
-      "actionable_claim_lines": 18,
+      "sha256": "61b89f221941f291008c6d48484557ca6116921bcfdc00213c498643f6bab928",
+      "actionable_claim_lines": 22,
       "numeric_inventory_claims": [
         {
           "line": 20,
@@ -37186,6 +37231,8 @@
       ],
       "count_claim_review_required": true,
       "referenced_paths": [
+        "buddy/builder/verified_change.py",
+        "buddy/reasoning/local_executor.py",
         "config/change-impact-test-policy.json",
         "config/implementation-quality-allowlist.json",
         "config/runtime-connection-evidence.json",
@@ -37217,6 +37264,8 @@
       "path_templates": [],
       "external_paths": [],
       "implementation_paths": [
+        "buddy/builder/verified_change.py",
+        "buddy/reasoning/local_executor.py",
         "tools/run_system_speed_accuracy_benchmarks.py",
         "website/branch-health.html",
         "website/buddy-live-demos.html",
@@ -45052,7 +45101,7 @@
     {
       "path": "docs/knowledge-base/QUALITY_REPORT.md",
       "title": "Markdown Knowledge-Base Quality Report",
-      "sha256": "1b285ef3f6a0e1a0fa62cb592fd65d68974915b9fcc24c07f1f25937af39d92f",
+      "sha256": "b2e4ca2e5e62648b3bad11d6bbd989a60c20cdf3d234b7cd754f6a771f363229",
       "actionable_claim_lines": 2,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -45072,7 +45121,7 @@
     {
       "path": "docs/knowledge-base/README.md",
       "title": "DreamCo Markdown Knowledge Base",
-      "sha256": "4ddf389bfa6a1bd4a7c9e9cfff1d9c9543f2496e0c0456a5b6aeffdf11e17a01",
+      "sha256": "c60ae47b8aecb661f178c134529c17d96f32cbb150ca05438ff481fe04e1007c",
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -45092,7 +45141,7 @@
     {
       "path": "docs/knowledge-base/TAXONOMY.md",
       "title": "Markdown Knowledge Taxonomy",
-      "sha256": "b3d09eb6df64b405eae77478778af3162c048699a0d31bb418449f3d162ff459",
+      "sha256": "4bffd9df4171575c31030c90d231ba17e852b0f48659c70e091cc45250e4e33e",
       "actionable_claim_lines": 9,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -45132,7 +45181,7 @@
     {
       "path": "docs/knowledge-base/categories/architecture-governance.md",
       "title": "Architecture & Governance",
-      "sha256": "134357f064032b9d31afa0d0d2e4812a70a3a8a735cc98126461c126c5514aa4",
+      "sha256": "9d6cf24139def3412c63d05f311014ca75c46f9fad9d4f795ff109435a05adb2",
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -45212,7 +45261,7 @@
     {
       "path": "docs/knowledge-base/categories/infrastructure-devops.md",
       "title": "Infrastructure & DevOps",
-      "sha256": "16e5d9b1e5d7233d89d51fef02e25ce10c01ec24ee0d43d48ceadc905d8d0873",
+      "sha256": "eaf3d867d90fe642962576df83282ead98c818340dc60307f39638c77ae64a0d",
       "actionable_claim_lines": 1,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -45312,7 +45361,7 @@
     {
       "path": "docs/knowledge-base/categories/other-review.md",
       "title": "Needs Classification Review",
-      "sha256": "1f0a1bbd3277c6ad100bfa720f384e6fdfa5c25589ca0d198b65caf1925aa299",
+      "sha256": "c36a52bf1c13cdf2d76129b87b60be5f6f53b06a07d354d693697a84576e4895",
       "actionable_claim_lines": 1,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -49454,7 +49503,7 @@
     {
       "path": "reports/BUDDY_SUCCESS_PROGRAM.md",
       "title": "Buddy Success Program",
-      "sha256": "bc32ef45fecc95ad091f25f527687478a159a9aa99ac047022d9a58c39eeef34",
+      "sha256": "fe8960bfee68840b2a58bc5c22ca05a046682d7e7780f4bb0f7ba8904de20de0",
       "actionable_claim_lines": 2,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -50080,7 +50129,7 @@
     {
       "path": "reports/DREAMCO_SEARCH_INDEX.md",
       "title": "DreamSearch Index",
-      "sha256": "f13b04d8ba708b100b98e4d596a0f35dd6fed0be61cb9572e1b559e09a13745d",
+      "sha256": "1b2c06a7e8d66068ff88e3980dd27caac330988394f1859b06997c20a9b02899",
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -50435,13 +50484,12 @@
     {
       "path": "reports/FLEET_RUNTIME_AUDIT.md",
       "title": "Fleet Runtime Truth Audit",
-      "sha256": "cf21d9e0f21f3f25c3d2d75804fa8ff07dae965d4c4463359c221af8b54e2ed1",
+      "sha256": "4ae6ab108b10730ff4b21009e897779f443a392f7334c35c1fcdedc8462a2259",
       "actionable_claim_lines": 4,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
       "referenced_paths": [
         "buddy/fleet_runtime/divisions.py",
-        "buddy/fleet_runtime/fixtures.py",
         "config/bots/bot-manifests.generated.json",
         "config/bots/division-manifests.generated.json",
         "eval/edu_benchmark/bootcamp/BC-universal-1000-smoke.packet.json",
@@ -50454,7 +50502,6 @@
       "external_paths": [],
       "implementation_paths": [
         "buddy/fleet_runtime/divisions.py",
-        "buddy/fleet_runtime/fixtures.py",
         "tools/fleet_runtime_audit.py",
         "tools/generate_bot_manifests.py"
       ],
