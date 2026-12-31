@@ -2,7 +2,7 @@
 
 Generated reports, audit findings, evidence records, status summaries, and decision support.
 
-**Documents:** 77  
+**Documents:** 76  
 **Classification:** deterministic path/title heuristic; review the catalog before treating this assignment as authoritative.
 
 ## Documents
@@ -60,7 +60,7 @@ Generated reports, audit findings, evidence records, status summaries, and decis
 - [`reports/HF_TOMORROW_SWARM_STATUS.md`](../../../reports/HF_TOMORROW_SWARM_STATUS.md) — `reference-document`; lifecycle intent: `report`; 22072 bytes
 - [`reports/HUGGINGFACE_CAPABILITY_PACKS.md`](../../../reports/HUGGINGFACE_CAPABILITY_PACKS.md) — `reference-document`; lifecycle intent: `report`; 835 bytes
 - [`reports/ISSUES_KERNEL_TRIAGE_2026-09-28.md`](../../../reports/ISSUES_KERNEL_TRIAGE_2026-09-28.md) — `reference-document`; lifecycle intent: `report`; 1053 bytes
-- [`reports/MARKDOWN_IMPLEMENTATION_GAP_AUDIT.md`](../../../reports/MARKDOWN_IMPLEMENTATION_GAP_AUDIT.md) — `report-or-audit`; lifecycle intent: `report`; 1158521 bytes
+- [`reports/MARKDOWN_IMPLEMENTATION_GAP_AUDIT.md`](../../../reports/MARKDOWN_IMPLEMENTATION_GAP_AUDIT.md) — `report-or-audit`; lifecycle intent: `report`; 1158078 bytes
 - [`reports/MASSIVE_GOAL_LIST.md`](../../../reports/MASSIVE_GOAL_LIST.md) — `reference-document`; lifecycle intent: `report`; 1861 bytes
 - [`reports/MASTERBOT_FLEET_RECONCILIATION.md`](../../../reports/MASTERBOT_FLEET_RECONCILIATION.md) — `report`; lifecycle intent: `report`; 3585 bytes
 - [`reports/MASTERBOT_ROLE_ASSIGNMENT_STATUS.md`](../../../reports/MASTERBOT_ROLE_ASSIGNMENT_STATUS.md) — `report`; lifecycle intent: `report`; 929 bytes
@@ -79,7 +79,6 @@ Generated reports, audit findings, evidence records, status summaries, and decis
 - [`reports/PROD_RESOURCE_CONNECTION_QUEUE.md`](../../../reports/PROD_RESOURCE_CONNECTION_QUEUE.md) — `research-note`; lifecycle intent: `report`; 2851 bytes
 - [`reports/REPO_AUTONOMOUS_SYSTEMS_PLAN.md`](../../../reports/REPO_AUTONOMOUS_SYSTEMS_PLAN.md) — `plan-or-roadmap`; lifecycle intent: `report`; 2518 bytes
 - [`reports/STALE_PR_BRANCH_RECONCILIATION_PLAN_2026-12-15.md`](../../../reports/STALE_PR_BRANCH_RECONCILIATION_PLAN_2026-12-15.md) — `plan-or-roadmap`; lifecycle intent: `report`; 25802 bytes
-- [`reports/SUPERBOT_REPOSITORY_INVENTORY.md`](../../../reports/SUPERBOT_REPOSITORY_INVENTORY.md) — `report`; lifecycle intent: `report`; 680 bytes
 - [`reports/UNMERGED_PR_VAULT.md`](../../../reports/UNMERGED_PR_VAULT.md) — `reference-document`; lifecycle intent: `report`; 8432 bytes
 - [`reports/branch-health-daily.md`](../../../reports/branch-health-daily.md) — `reference-document`; lifecycle intent: `report`; 15238 bytes
 - [`reports/buddy-study-evidence/2026-11-26/session-45842272031/session-report.md`](../../../reports/buddy-study-evidence/2026-11-26/session-45842272031/session-report.md) — `report-or-audit`; lifecycle intent: `report`; 4172 bytes
