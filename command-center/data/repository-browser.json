@@ -23413,6 +23413,12 @@
     {
       "area": "docs",
       "kind": "documentation",
+      "path": "docs/DOCUMENTATION_CATEGORY_BUNDLES.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
       "path": "docs/DREAMCO-RSN-201.md",
       "protected": false
     },
@@ -30134,6 +30140,12 @@
       "area": "scripts",
       "kind": "supporting",
       "path": "scripts/pr_review_sentinel.py",
+      "protected": false
+    },
+    {
+      "area": "scripts",
+      "kind": "supporting",
+      "path": "scripts/provenance_signature_verifier.py",
       "protected": false
     },
     {
@@ -40249,6 +40261,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_image_training_corpus.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_implementation_quality_gate.py",
       "protected": false
     },
@@ -49756,7 +49774,7 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 8198,
+    "files": 8201,
     "pages": 252,
     "protected_paths": 4
   }

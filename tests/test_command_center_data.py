@@ -133,6 +133,26 @@ class CommandCenterDataTests(unittest.TestCase):
         self.assertEqual(areas["original-bots"]["kind"], "legacy_preserved")
         self.assertEqual(areas["buddy_os"]["kind"], "runtime")
 
+    def test_bootcamp_readiness_separates_structure_from_training(self):
+        payload = self.payloads["bootcamp-readiness.json"]
+        self.assertEqual(payload["schema"], "dreamco.command_center.bootcamp_readiness.v1")
+        self.assertEqual(payload["summary"]["independent_training_targets"], 120)
+        self.assertEqual(payload["summary"]["masterbot_targets"], 65)
+        self.assertEqual(payload["summary"]["domain_model_targets"], 55)
+        self.assertEqual(payload["summary"]["colleges"], 7)
+        self.assertEqual(payload["summary"]["levels"], 7)
+        self.assertEqual(payload["summary"]["course_blueprints"], 49)
+        self.assertEqual(payload["summary"]["original_lesson_drafts"], 147)
+        self.assertEqual(payload["summary"]["trained_full_weight_models"], 0)
+        self.assertEqual(payload["summary"]["owner_approved_division_maps"], 0)
+        self.assertEqual(payload["summary"]["rights_approved_course_assets"], 0)
+        self.assertEqual(payload["summary"]["originality_reviewed_course_assets"], 0)
+        self.assertEqual(payload["percentages"]["full_weight_model_training"], 0.0)
+        self.assertEqual(payload["percentages"]["division_map_owner_approval"], 0.0)
+        self.assertEqual(payload["percentages"]["curriculum_rights_approval"], 0.0)
+        self.assertTrue(payload["summary"]["five_prerequisite_gate_present"])
+        self.assertFalse(payload["truth"]["production_ready"])
+
     def test_data_observability_tracks_sources_without_exposing_rows(self):
         payload = self.payloads["data-observability.json"]
         self.assertEqual(payload["schema"], "dreamco.command_center.data_observability.v1")

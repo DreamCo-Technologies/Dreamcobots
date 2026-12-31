@@ -5,11 +5,25 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
+import sys
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.provenance_signature_verifier import (  # noqa: E402
+    ProvenanceVerificationError,
+    verify_provenance_signature,
+)
+
 REQUIRED_SPLITS = {"TRAIN", "VALIDATION", "LOCKED_HOLDOUT"}
+ALLOWED_LICENSES = {
+    "MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause",
+    "CC-BY-4.0", "PUBLIC_DOMAIN", "DREAMCO_INTERNAL_OWNED",
+}
 
 
 def digest(path: Path) -> str:
@@ -22,8 +36,12 @@ def digest(path: Path) -> str:
 
 def build(manifest_path: Path, root: Path = ROOT) -> dict[str, Any]:
     source = json.loads(manifest_path.read_text(encoding="utf-8"))
-    if source.get("dataset_status") != "APPROVED" or source.get("signature_status") != "VERIFIED":
-        raise ValueError("signed, approved dataset provenance is required")
+    try:
+        provenance = verify_provenance_signature(source)
+    except ProvenanceVerificationError as exc:
+        raise ValueError("cryptographically verified dataset provenance is required") from exc
+    if source.get("dataset_status") != "APPROVED":
+        raise ValueError("dataset approval is required")
     if source.get("training_permission") is not True or source.get("commercial_use_permission") is not True or source.get("privacy_review") != "PASSED":
         raise ValueError("training permission, commercial-use permission, and privacy review must all pass")
     if source.get("private_holdout_locked") is not True:
@@ -56,6 +74,11 @@ def build(manifest_path: Path, root: Path = ROOT) -> dict[str, Any]:
         asset_manifest_path = (root / manifest_ref).resolve()
         if root.resolve() not in asset_manifest_path.parents:
             raise ValueError(f"{asset_id}: asset manifest path escapes the repository")
+        expected_asset_manifest_sha256 = row.get("asset_manifest_sha256")
+        if not isinstance(expected_asset_manifest_sha256, str) or not re.fullmatch(r"[0-9a-f]{64}", expected_asset_manifest_sha256):
+            raise ValueError(f"{asset_id}: signed dataset row requires the asset manifest SHA-256")
+        if digest(asset_manifest_path) != expected_asset_manifest_sha256:
+            raise ValueError(f"{asset_id}: asset manifest is not bound to the signed dataset manifest")
         asset_manifest = json.loads(asset_manifest_path.read_text(encoding="utf-8"))
         if asset_manifest.get("asset_id") != asset_id:
             raise ValueError(f"{asset_id}: asset manifest identity mismatch")
@@ -66,6 +89,13 @@ def build(manifest_path: Path, root: Path = ROOT) -> dict[str, Any]:
             raise ValueError(f"{asset_id}: canonical image path escapes the repository")
         if asset_manifest.get("commercial_use_allowed") is not True:
             raise ValueError(f"{asset_id}: commercial-use permission is not approved")
+        license_id = asset_manifest.get("license_id")
+        if license_id not in ALLOWED_LICENSES:
+            raise ValueError(f"{asset_id}: license is not allowlisted")
+        if license_id == "DREAMCO_INTERNAL_OWNED" and asset_manifest.get("ownership_verified") is not True:
+            raise ValueError(f"{asset_id}: DreamCo ownership is not independently verified")
+        if not asset_manifest.get("rights_evidence_ref"):
+            raise ValueError(f"{asset_id}: source rights evidence reference is required")
         if not image_path.is_file() or digest(image_path) != asset_manifest.get("canonical_sha256"):
             raise ValueError(f"{asset_id}: canonical image hash mismatch")
         if asset_manifest.get("privacy_review") != "PASSED" or asset_manifest.get("ai_training_allowed") is not True:
@@ -91,6 +121,7 @@ def build(manifest_path: Path, root: Path = ROOT) -> dict[str, Any]:
         "dataset_version": source.get("dataset_version"),
         "signed_provenance_receipt": source.get("signed_provenance_receipt"),
         "signature_status": "VERIFIED",
+        "provenance_verification": provenance,
         "training_permission": True,
         "privacy_review": "PASSED",
         "split_counts": split_counts,
