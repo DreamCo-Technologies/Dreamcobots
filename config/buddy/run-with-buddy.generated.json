@@ -3554,6 +3554,18 @@
    "blocked_reason": "no workflow_dispatch trigger; add one to run it from Buddy"
   },
   {
+   "id": "wf_merchant_value_check",
+   "family": "workflow",
+   "title": "Merchant Value Engine Check",
+   "workflow": "merchant-value-check.yml",
+   "risk_tier": "read_only",
+   "requires_owner_approval": false,
+   "triggerable": true,
+   "inputs": {},
+   "generated": true,
+   "notes": "Generated from .github/workflows/merchant-value-check.yml."
+  },
+  {
    "id": "wf_model_forge_pipeline_configs",
    "family": "workflow",
    "title": "Model Forge Pipeline Config Validation",
