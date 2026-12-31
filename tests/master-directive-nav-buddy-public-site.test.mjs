@@ -111,7 +111,7 @@ test('Mission Control filter handles initial restored search, mixed case, no res
   let onInput;
   const input={value:'  MEMORY  ',addEventListener(event,listener){assert.equal(event,'input');onInput=listener;}};
   const empty={textContent:''};
-  const script=[...missionControl.matchAll(/<script>([\s\S]*?)<\/script>/g)].find(match=>match[1].includes('mc-search'))[1];
+  const script=[...missionControl.matchAll(/<script>([\s\S]*?)<\/script>/gi)].find(match=>match[1].includes('mc-search'))[1];
   runInNewContext(script,{document:{
     getElementById(id){return id==='mc-search'?input:empty;},
     querySelectorAll(selector){assert.equal(selector,'.mc-card[data-search]');return cards;}

@@ -1,8 +1,8 @@
 {
   "schema": "dreamco.buddy.markdown_implementation_gap_audit.v1",
-  "generated_at": "2026-12-31T05:47:58Z",
+  "generated_at": "2026-12-31T05:56:09Z",
   "inventory_mode": "all_tracked_markdown_files",
-  "document_count": 2176,
+  "document_count": 2177,
   "actionable_claim_lines": 17815,
   "documents_with_count_claims": 240,
   "numeric_inventory_claim_count": 703,
@@ -10,13 +10,13 @@
     "broken_path_references": 128,
     "implementation_and_test_paths_referenced_not_verified": 29,
     "implementation_reference_missing": 1773,
-    "reference_only": 99,
+    "reference_only": 100,
     "test_reference_missing": 147
   },
   "structured_capability_compilation": {
     "schema": "dreamco.markdown_capability_compilation.v1",
     "canonical_lane_count": 65,
-    "markdown_documents_scanned": 2099,
+    "markdown_documents_scanned": 2100,
     "specifications_found": 0,
     "valid_specifications": 0,
     "candidate_ready": 0,
@@ -32,7 +32,7 @@
   "path_template_reference_count": 48,
   "documents_with_external_paths": 6,
   "external_path_reference_count": 110,
-  "documents_without_implementation_references": 1963,
+  "documents_without_implementation_references": 1964,
   "documents_without_test_references": 170,
   "documents": [
     {
@@ -43388,7 +43388,7 @@
     {
       "path": "docs/knowledge-base/QUALITY_REPORT.md",
       "title": "Markdown Knowledge-Base Quality Report",
-      "sha256": "72670056463fb1be67f91fd8f4fe542e675eda5a244c4db79bd43ad8c8f5ef50",
+      "sha256": "d32ea68c974ada3e81a353f91b263836e8d053838209153407c65f463c5a2814",
       "actionable_claim_lines": 2,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -43408,7 +43408,7 @@
     {
       "path": "docs/knowledge-base/README.md",
       "title": "DreamCo Markdown Knowledge Base",
-      "sha256": "924f452a8414627de200c251d0ef5f57bf389cf72ad3b58ebb4fbeca821d0cb9",
+      "sha256": "265fa25dee57d30afbd704d830ca545b3236a31058160391cc3735a91082074d",
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -49693,6 +49693,26 @@
       "configuration_paths": [],
       "documentation_paths": [],
       "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
+      "execution_verified": false
+    },
+    {
+      "path": "reports/SUPERBOT_REPOSITORY_INVENTORY.md",
+      "title": "Superbot Repository Inventory",
+      "sha256": "7497e38f2200dd251926fd02f346f9b2db3052e11bd392fc1357cc1988ce5039",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "reference_only",
       "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
       "execution_verified": false
     },
