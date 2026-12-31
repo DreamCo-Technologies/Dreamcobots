@@ -78,20 +78,20 @@
     ".dockerignore": 1,
     ".env": 1,
     ".example": 5,
-    ".html": 317,
+    ".html": 318,
     ".ini": 1,
     ".js": 163,
     ".json": 1512,
     ".jsonc": 1,
     ".jsonl": 20,
     ".log": 13,
-    ".md": 2071,
+    ".md": 2072,
     ".mjs": 94,
     ".nix": 1,
     ".npz": 2,
     ".png": 7,
     ".ps1": 1,
-    ".py": 2294,
+    ".py": 2295,
     ".selfplay": 1,
     ".sh": 10,
     ".sql": 21,
@@ -113,7 +113,7 @@
     "bot_source": 1207,
     "client_source": 113,
     "configuration": 637,
-    "documentation": 935,
+    "documentation": 936,
     "generator_or_tool": 500,
     "platform_module": 33,
     "policy": 28,
@@ -122,9 +122,9 @@
     "reference_asset": 153,
     "server_source": 54,
     "shared_contract": 45,
-    "test": 1106,
+    "test": 1107,
     "web_asset": 195,
-    "web_page": 252,
+    "web_page": 253,
     "workflow": 337
   },
   "files": [
@@ -20829,6 +20829,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 9529,
+      "kind": "documentation",
+      "path": "docs/AGENT_WAREHOUSE_SPEC.md",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 3808,
       "kind": "documentation",
       "path": "docs/AGI_CAPABILITY_ARCHITECTURE.md",
@@ -23667,7 +23673,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1063398,
+      "bytes": 1063874,
       "kind": "documentation",
       "path": "docs/knowledge-base/catalog.json",
       "suite_id": "repository-contracts"
@@ -23733,7 +23739,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 16594,
+      "bytes": 16728,
       "kind": "documentation",
       "path": "docs/knowledge-base/categories/other-review.md",
       "suite_id": "repository-contracts"
@@ -39015,6 +39021,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 7049,
+      "kind": "test",
+      "path": "tests/test_nav_agent_warehouse.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 7674,
       "kind": "test",
       "path": "tests/test_nl_script_writer.py",
@@ -43629,6 +43641,12 @@
       "suite_id": "public-site"
     },
     {
+      "bytes": 48810,
+      "kind": "web_page",
+      "path": "website/agent-warehouse.html",
+      "suite_id": "public-site"
+    },
+    {
       "bytes": 2676,
       "kind": "web_page",
       "path": "website/ai-course.html",
@@ -45213,7 +45231,7 @@
       "suite_id": "public-site"
     },
     {
-      "bytes": 17551,
+      "bytes": 17620,
       "kind": "web_asset",
       "path": "website/nav.js",
       "suite_id": "public-site"
@@ -45807,7 +45825,7 @@
       "suite_id": "public-site"
     },
     {
-      "bytes": 4184,
+      "bytes": 4280,
       "kind": "web_asset",
       "path": "website/sitemap.xml",
       "suite_id": "public-site"
@@ -49607,7 +49625,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "173967bb9179eccc9a762f4f",
+  "scan_id": "2dc321e94bfe6f1036adcda8",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -50239,15 +50257,15 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 14,
-    "files_scanned": 7685,
+    "files_scanned": 7688,
     "literal_api_routes": 312,
     "locally_testable_suites": 25,
     "platform_modules": 33,
     "provider_adapters": 17,
     "shared_route_contracts": 23,
-    "test_files": 1106,
+    "test_files": 1107,
     "test_suites": 27,
-    "web_pages": 252,
+    "web_pages": 253,
     "workflows": 337
   }
 }
