@@ -4,33 +4,33 @@
 
 | Measure | Result |
 |---|---:|
-| Tracked source Markdown documents | 2,153 |
+| Tracked source Markdown documents | 2,212 |
 | Primary categories | 18 |
 | Exact duplicate-content groups | 2 |
-| Documents in classification review | 124 (5.8%) |
-| Documents with evidence status `not_assessed` | 2,153 (100%) |
-| Source snapshot | `d29c279281f142dba65ba5b78c3a4bf069188757` |
+| Documents in classification review | 183 (8.3%) |
+| Documents with evidence status `not_assessed` | 2,212 (100%) |
+| Source snapshot | `dc2d034e33154fac476d9e7de4e5d9e4397fd5c9` |
 
 ## Category distribution
 
 | Domain | Documents | Share |
 |---|---:|---:|
-| Agents & Specialist Fleet | 1,174 | 54.5% |
-| Training, Curriculum & Learning | 193 | 9.0% |
-| Reference & Knowledge Library | 172 | 8.0% |
-| Needs Classification Review | 124 | 5.8% |
-| Architecture & Governance | 85 | 3.9% |
-| Reports, Audits & Evidence | 76 | 3.5% |
+| Agents & Specialist Fleet | 1,174 | 53.1% |
+| Training, Curriculum & Learning | 193 | 8.7% |
+| Needs Classification Review | 183 | 8.3% |
+| Reference & Knowledge Library | 172 | 7.8% |
+| Architecture & Governance | 85 | 3.8% |
+| Reports, Audits & Evidence | 76 | 3.4% |
 | Benchmarks & Evaluation | 52 | 2.4% |
-| AI Models & Research | 51 | 2.4% |
-| Product, UX & Web Experience | 43 | 2.0% |
+| AI Models & Research | 51 | 2.3% |
+| Product, UX & Web Experience | 43 | 1.9% |
 | Data Engineering & Analytics | 37 | 1.7% |
-| Infrastructure & DevOps | 34 | 1.6% |
+| Infrastructure & DevOps | 34 | 1.5% |
 | Strategy, Roadmaps & Delivery | 24 | 1.1% |
 | Commercial, Finance & Payments | 22 | 1.0% |
 | Media & Creative Systems | 20 | 0.9% |
-| Integrations, APIs & Platform | 14 | 0.7% |
-| Security, Trust & Compliance | 12 | 0.6% |
+| Integrations, APIs & Platform | 14 | 0.6% |
+| Security, Trust & Compliance | 12 | 0.5% |
 | Operations & Observability | 10 | 0.5% |
 | Quality Engineering & Testing | 10 | 0.5% |
 
@@ -38,7 +38,7 @@ Percentages are rounded to one decimal place and may not sum to exactly 100%.
 
 ## Data-quality interpretation
 
-1. **High class imbalance:** the largest category contains 1,174 of 2,153 documents (54.5%). This is a review signal, not proof that the distribution is wrong.
+1. **High class imbalance:** the largest category contains 1,174 of 2,212 documents (53.1%). This is a review signal, not proof that the distribution is wrong.
 2. **Artifact type is separate from subject domain:** a bot profile or agent instruction describes document form/ownership, not necessarily subject matter. Data science, analytics, model evaluation, trading, or education content should remain discoverable by subject-domain tags even when its artifact type is a profile.
 3. **Data-science coverage requires content review:** the Data Engineering & Analytics category currently contains 37 documents (1.7%). This is a path/title-derived first pass; dataset cards, feature engineering, metrics, experiment design, statistical methods, telemetry, and analytics material may be classified elsewhere.
 4. **Evidence is intentionally unassessed:** 100% of records remain `not_assessed`. A document's presence, title, or profile text does not prove that a capability, dataset, model, test, or deployment exists.
