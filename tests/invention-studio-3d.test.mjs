@@ -44,3 +44,18 @@ test('the playbook has 180 distinct tasks and does not claim a live connection',
   assert.equal(new Set(tasks.map((task) => task.id)).size, 180);
   assert.match(read('grok-buddy-playbook.html'), /live Grok connection is not verified/);
 });
+
+test('the bundled 3D library loads offline and orbits a real camera', async () => {
+  const three = await import('../website/vendor/three/three.module.js');
+  const { OrbitControls } = await import('../website/vendor/three/OrbitControls.js');
+  const camera = new three.PerspectiveCamera(50, 1, 0.1, 100);
+  camera.position.set(0, 0, 5);
+  const controls = new OrbitControls(camera);
+  controls.maxDistance = 3;
+  controls.update();
+  assert.ok(Math.abs(camera.position.distanceTo(controls.target) - 3) < 1e-6);
+  for (const name of ['three.module.js', 'OrbitControls.js']) {
+    assert.doesNotMatch(read(`vendor/three/${name}`), /(?:from|import)\s*\(?['"]https?:/);
+  }
+  assert.match(read('vendor/three/LICENSE.txt'), /MIT License/);
+});

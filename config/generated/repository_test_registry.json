@@ -91,7 +91,7 @@
     ".npz": 2,
     ".png": 7,
     ".ps1": 1,
-    ".py": 2422,
+    ".py": 2423,
     ".selfplay": 1,
     ".sh": 10,
     ".sql": 21,
@@ -122,7 +122,7 @@
     "reference_asset": 153,
     "server_source": 54,
     "shared_contract": 45,
-    "test": 1186,
+    "test": 1187,
     "web_asset": 222,
     "web_page": 262,
     "workflow": 346
@@ -18045,7 +18045,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 57506,
+      "bytes": 58054,
       "kind": "configuration",
       "path": "config/change-impact-test-policy.json",
       "suite_id": "repository-contracts"
@@ -19071,7 +19071,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1166947,
+      "bytes": 1167542,
       "kind": "configuration",
       "path": "config/markdown-requirements-audit.json",
       "suite_id": "repository-contracts"
@@ -35241,7 +35241,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 2257,
+      "bytes": 2998,
       "kind": "test",
       "path": "tests/invention-studio-3d.test.mjs",
       "suite_id": "creative-media"
@@ -37758,6 +37758,12 @@
       "bytes": 855,
       "kind": "test",
       "path": "tests/test_build_hf_download_packages.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1958,
+      "kind": "test",
+      "path": "tests/test_build_ontology_snapshot.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -51059,7 +51065,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "c83cd14ffdae33df160c1d9d",
+  "scan_id": "abb3736d092e14bcc9787353",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -51718,13 +51724,13 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 14,
-    "files_scanned": 7927,
+    "files_scanned": 7928,
     "literal_api_routes": 312,
     "locally_testable_suites": 26,
     "platform_modules": 33,
     "provider_adapters": 17,
     "shared_route_contracts": 23,
-    "test_files": 1186,
+    "test_files": 1187,
     "test_suites": 28,
     "web_pages": 262,
     "workflows": 346

@@ -1931,6 +1931,25 @@
         "tests/test_buddy_game_adapters.py"
       ],
       "reason": "Buddy provider-neutral game companion contracts, explicit adapter registration, and Fortnite aggregate-metrics validation."
+    },
+    {
+      "sources": [
+        "buddy_os/evaluation/runner.py"
+      ],
+      "tests": [
+        "tests/test_general_intelligence.py"
+      ],
+      "reason": "The evaluation runner enforces manifest scope and budget and keeps failed results."
+    },
+    {
+      "sources": [
+        "website/vendor/three/OrbitControls.js",
+        "website/vendor/three/three.module.js"
+      ],
+      "tests": [
+        "tests/invention-studio-3d.test.mjs"
+      ],
+      "reason": "The bundled three.js files load offline and drive the studio camera."
     }
   ],
   "evidence_rules": {
