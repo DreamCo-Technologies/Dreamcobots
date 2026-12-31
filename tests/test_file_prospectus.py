@@ -48,9 +48,8 @@ def test_every_repository_file_has_exactly_one_prospectus():
     assert set(paths) == set(bfp.list_files())
     for row in rows:
         rec = bfp.decode_row(INDEX, row)
-        assert (
-            rec["purpose"] and rec["owner"] and rec["readiness"] and rec["type"]
-        ), rec["path"]
+        filled = [rec[key] for key in ("purpose", "owner", "readiness", "type")]
+        assert all(filled), rec["path"]
         assert rec["purpose_source"] in {
             "docstring",
             "header",

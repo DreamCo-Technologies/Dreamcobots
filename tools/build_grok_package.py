@@ -98,16 +98,15 @@ def build(out, evidence=None):
             ".sh",
             ".html",
         }
+        comparison = "modified" if name in changed else "pre_existing"
+        if name not in before:
+            comparison = "added"
         inventory.append(
             {
                 "path": name,
                 "sha256": hashlib.sha256(raw).hexdigest(),
                 "bytes": len(raw),
-                "comparison": (
-                    "added"
-                    if name not in before
-                    else "modified" if name in changed else "pre_existing"
-                ),
+                "comparison": comparison,
                 "kind": "code_or_page" if code else "data_documentation_or_asset",
                 "syntax": syntax,
                 "owners": sorted(owners[name]),

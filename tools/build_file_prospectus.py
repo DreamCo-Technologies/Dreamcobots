@@ -48,6 +48,8 @@ OVERRIDES = ROOT / "config" / "files" / "prospectus-overrides.json"
 FLEET_STATUS = ROOT / "website" / "data" / "fleet-runtime-status.json"
 ACTIONS_HEALTH = ROOT / "website" / "data" / "actions-health-report.json"
 MAX_READ = 400_000
+Labels = dict[str, str]
+ReadinessMaps = tuple[Labels, Labels, Labels, dict[str, list[str]]]
 COLUMNS = [
     "path",
     "type",
@@ -638,9 +640,7 @@ def is_test(path: str, ftype: str) -> bool:
     return ftype.startswith("test/") or path.startswith("tests/")
 
 
-def readiness_maps() -> (
-    tuple[dict[str, str], dict[str, str], dict[str, str], dict[str, list[str]]]
-):
+def readiness_maps() -> ReadinessMaps:
     status = (
         json.loads(FLEET_STATUS.read_text(encoding="utf-8"))
         if FLEET_STATUS.exists()
@@ -855,11 +855,8 @@ def decode_row(index: dict[str, Any], row: list[Any]) -> dict[str, Any]:
 
 
 def render(payload: dict[str, Any]) -> dict[Path, str]:
-    out = {
-        OUT_DIR
-        / "index.json": json.dumps(payload["index"], indent=1, ensure_ascii=False)
-        + "\n"
-    }
+    index = json.dumps(payload["index"], indent=1, ensure_ascii=False)
+    out = {OUT_DIR / "index.json": index + "\n"}
     for name, rows in payload["shards"].items():
         body = ",\n".join(
             json.dumps(r, ensure_ascii=False, separators=(",", ":")) for r in rows

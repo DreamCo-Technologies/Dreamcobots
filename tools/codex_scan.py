@@ -111,11 +111,11 @@ class PythonImports(ast.NodeVisitor):
             self.visit(child)
 
     def visit_Call(self, node):
-        name = (
-            node.func.id
-            if isinstance(node.func, ast.Name)
-            else node.func.attr if isinstance(node.func, ast.Attribute) else ""
-        )
+        name = ""
+        if isinstance(node.func, ast.Name):
+            name = node.func.id
+        elif isinstance(node.func, ast.Attribute):
+            name = node.func.attr
         if name in {"__import__", "import_module"}:
             if (
                 node.args
