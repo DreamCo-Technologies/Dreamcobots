@@ -15,7 +15,7 @@ This is the navigational and analytical index for the repository's Markdown corp
 | Primary categories | 18 |
 | Duplicate-content groups flagged | 2 |
 | Documents awaiting classification review | 90 |
-| Source snapshot | `00cd4f9c63de97611c294b3a13580d6baa1d6e7d` |
+| Source snapshot | `a67361bb3cbeaa4062e6ccfb73a6fb1c9265b14b` |
 
 ## Browse by domain
 
