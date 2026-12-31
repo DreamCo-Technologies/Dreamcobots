@@ -546,7 +546,7 @@
 ["tools/verify_frontier_evidence.py",43,"Validate claimable Buddy/frontier benchmark evidence without executing models.",1,31,0,[".github/workflows/frontier-claim-trust-gate.yml","config/general-intelligence/framework.json"],9,["tests/test_verify_frontier_evidence.py"],24],
 ["tools/verify_model_fleet_120_checkpoints.py",43,"Fail-closed audit for all 120 independent DreamCo model artifacts.",1,31,0,[".github/workflows/native-local-foundry-contract.yml","scripts/execute_production_closure.py"],2,[],24],
 ["tools/verify_pages_browser.mjs",9,"Read-only browser smoke over the Pages project path, with no external traffic.",2,31,0,[".github/workflows/deploy-buddy-pages.yml",".github/workflows/pages-browser-test.yml"],3,["tests/pages-browser-smoke.test.mjs"],24],
-["tools/verify_release_scanner.py",43,"Prove the pinned release scanner detects synthetic secrets; no network.",1,31,0,[],0,[],24],
+["tools/verify_release_scanner.py",43,"Prove the pinned release scanner detects synthetic secrets; no network.",1,31,0,["tests/test_verify_release_scanner.py"],1,["tests/test_verify_release_scanner.py"],24],
 ["tools/video_evidence_validator.py",43,"Validate grounded video-knowledge JSONL without inventing semantic truth.",1,31,0,[],0,[],24],
 ["tools/video_package_compiler.py",43,"Compile validated video evidence JSONL into an AI-readable package seed.",1,31,0,[],0,[],24],
 ["tools/video_scan_fast.py",43,"Fast, dependency-light video inventory for Buddy's video mastery pipeline.",1,31,0,[],0,[],24],

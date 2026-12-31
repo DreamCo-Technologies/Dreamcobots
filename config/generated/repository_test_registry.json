@@ -86,12 +86,12 @@
     ".jsonl": 20,
     ".log": 13,
     ".md": 2165,
-    ".mjs": 125,
+    ".mjs": 126,
     ".nix": 1,
     ".npz": 2,
     ".png": 7,
     ".ps1": 1,
-    ".py": 2502,
+    ".py": 2503,
     ".selfplay": 1,
     ".sh": 10,
     ".sql": 21,
@@ -122,7 +122,7 @@
     "reference_asset": 153,
     "server_source": 55,
     "shared_contract": 45,
-    "test": 1248,
+    "test": 1250,
     "web_asset": 247,
     "web_page": 328,
     "workflow": 348
@@ -18393,7 +18393,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 58864,
+      "bytes": 59300,
       "kind": "configuration",
       "path": "config/change-impact-test-policy.json",
       "suite_id": "repository-contracts"
@@ -20805,7 +20805,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1219596,
+      "bytes": 1219834,
       "kind": "configuration",
       "path": "config/markdown-requirements-audit.json",
       "suite_id": "repository-contracts"
@@ -45063,6 +45063,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 1917,
+      "kind": "test",
+      "path": "tests/test_verify_release_scanner.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 2803,
       "kind": "test",
       "path": "tests/test_vibe_engine.py",
@@ -45210,6 +45216,12 @@
       "bytes": 402,
       "kind": "test",
       "path": "tests/training-execution-manifest.test.mjs",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 981,
+      "kind": "test",
+      "path": "tests/training-page-word-count.test.mjs",
       "suite_id": "repository-contracts"
     },
     {
@@ -55709,7 +55721,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "b05f7cdff6a9ec9600b8bd06",
+  "scan_id": "47008d0131c9d12b600c85a7",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -56368,13 +56380,13 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 14,
-    "files_scanned": 8702,
+    "files_scanned": 8704,
     "literal_api_routes": 312,
     "locally_testable_suites": 26,
     "platform_modules": 33,
     "provider_adapters": 17,
     "shared_route_contracts": 23,
-    "test_files": 1248,
+    "test_files": 1250,
     "test_suites": 28,
     "web_pages": 328,
     "workflows": 348

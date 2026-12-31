@@ -46977,6 +46977,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_verify_release_scanner.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_vibe_engine.py",
       "protected": false
     },
@@ -47122,6 +47128,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/training-execution-manifest.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/training-page-word-count.test.mjs",
       "protected": false
     },
     {
@@ -56584,7 +56596,7 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 9322,
+    "files": 9324,
     "pages": 328,
     "protected_paths": 4
   }
