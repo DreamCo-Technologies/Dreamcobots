@@ -1088,10 +1088,18 @@
     }
   }
 
-  // Buddy's own game maker and 4D simulation run in the browser: no model, sign-in or cost.
+  // Buddy's own game maker, 4D simulation and reverse engineering run in the browser: no model, sign-in or cost.
   async function answerWithBuilder(objective) {
     if (/^(?:(?:open|show|start|run|play)\b.*)?\b4d\b.*\bsimulat(?:ion|or)\W*$/i.test(objective)) {
       return { text: 'The 4D simulation is ready. You can move through time, or turn shapes through a real fourth direction.', page: 'simulation-4d.html', label: 'Open the 4D simulation' };
+    }
+    const study = /^(?:(?:hey |hi )?buddy[ ,]+|please |(?:can|could|will) you |help me )*(?:reverse[ -]?engineer|take apart)\b\s*(.*)$/i.exec(objective);
+    if (study) {
+      return {
+        text: 'Let\'s study how it works and build your own version. First tell me why you may study it. Then open its file, or write down what you see.',
+        page: 'reverse-engineer.html#study=' + encodeURIComponent(study[1].replace(/^(?:my|this|the|an?)\s+/i, '').replace(/[.?!]+$/, '').slice(0, 80)),
+        label: 'Start the study',
+      };
     }
     if (!/\bgame\b/i.test(objective)) return null;
     try {

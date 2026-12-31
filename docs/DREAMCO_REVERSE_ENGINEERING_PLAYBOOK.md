@@ -1,6 +1,15 @@
 # DreamCo reverse engineering and test playbook
 
-DreamCo uses REA's useful operating pattern—connect an agent to focused inspection tools, ask a narrow question, retain evidence, follow references, and test an independent implementation—as a design reference. This playbook and the `BuddyOpenSourceLab` implementation are DreamCo-authored. They do not install REA or copy its implementation.
+This is DreamCo's own method. The goal is not to copy a product or rebuild its source code. The goal is to understand how something behaves, then build an original product that does the job your way.
+
+## Where the method runs
+
+- **For people:** `website/reverse-engineer.html`. It reads files on the device (`website/reverse-reader.js`) and walks through the method (`website/reverse-studio.js`). Nothing is uploaded or run.
+- **For Buddy's bots:** `input.reverse_engineer` with a `target`, a `question` and a `permission`. It uses `reverse_engineer/`, also our own code.
+
+The page will not produce a build plan until there is a right to study, evidence, three agreed rules, two of your own changes and one clear difference. It will not call a version finished until every rule passes and the copy check is done.
+
+It cannot turn a compiled program back into source code, watch a running program, or open locked files.
 
 ## Investigation loop
 
@@ -59,7 +68,6 @@ Use an owner-approved schema, base URL, role-scoped test credentials, and provid
 
 ## Sources
 
-- [REA repository: workflow, evidence model, supported target classes, and local analysis](https://github.com/morluto/rea)
 - [Hugging Face: pickle scanning and model artifact risks](https://huggingface.co/docs/hub/security-pickle)
 - [Hugging Face Transformers: pin custom model code to a revision](https://huggingface.co/docs/transformers/main/models)
 - [GitHub Actions: secure use and untrusted code risks](https://docs.github.com/en/actions/reference/security/secure-use)

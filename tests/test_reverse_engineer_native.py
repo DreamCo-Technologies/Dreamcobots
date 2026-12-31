@@ -193,3 +193,30 @@ def test_exports_match_the_compiler_tools(program):
         ).stdout
         expected = {row.split()[-1].split("@")[0] for row in listed.splitlines()}
         assert set(native.inspect(program / name, MINE)["exports"]) == expected, name
+
+
+def test_a_bot_can_study_a_file_but_only_with_permission(tmp_path):
+    from buddy.fleet_runtime import FleetExecutor
+    from buddy.fleet_runtime.contract import load_manifests
+
+    (tmp_path / "shop.py").write_text("def add_order(a):\n    return a\n")
+    slug = next(b["slug"] for b in load_manifests()["bots"] if b["run"] == "allowed")
+    executor = FleetExecutor(env={}, customizations={})
+    ask = {
+        "target": str(tmp_path / "shop.py"),
+        "question": "what parts does it have?",
+        "permission": MINE,
+    }
+    allowed = executor.run(
+        slug, {"objective": "study", "input": {"reverse_engineer": ask}}
+    )
+    assert allowed["status"] == "ok", allowed
+    assert "add_order" in allowed["result"]["summary"]
+    refused = executor.run(
+        slug,
+        {
+            "objective": "study",
+            "input": {"reverse_engineer": {**ask, "permission": {}}},
+        },
+    )
+    assert refused["status"] == "needs_input"

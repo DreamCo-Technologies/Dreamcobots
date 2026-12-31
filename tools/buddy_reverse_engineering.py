@@ -1,6 +1,6 @@
 """Authorization-gated reverse engineering study records for Buddy.
 
-This records observations only. It does not invoke REA or inspect targets.
+This records observations only. It does not inspect targets.
 """
 from urllib.parse import urlparse
 

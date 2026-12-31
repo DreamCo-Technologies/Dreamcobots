@@ -3026,6 +3026,31 @@
       "url": "https://docs.gitlab.com/"
     },
     {
+      "capabilities": [
+        "static file and code reading",
+        "written behavior rules",
+        "original build brief",
+        "copy check"
+      ],
+      "category": "code_repositories_and_tools",
+      "category_evidence": "dreamco_repository",
+      "category_label": "Code repositories and tools",
+      "connection_status": "built_in_static_reader",
+      "id": "project:dreamco_reverse_engineer",
+      "live_verified": false,
+      "name": "DreamCo reverse engineering",
+      "resource_kind": "dreamco_tool",
+      "rights_status": "dreamco_owned",
+      "safety_boundary": "Study only what you own, are licensed to study, or have permission to study. The reader never runs the target.",
+      "selection_available": true,
+      "setup_reference": "https://dreamco-technologies.github.io/Dreamcobots/website/reverse-engineer.html",
+      "source_lists": [
+        "config/buddy-bootcamp-resource-policy.json"
+      ],
+      "training_allowed": false,
+      "url": "https://dreamco-technologies.github.io/Dreamcobots/website/reverse-engineer.html"
+    },
+    {
       "blocker": "Broader general-purpose RAG across all DreamCo documents and direct integration into the main model policy router remain follow-up; library guide retrieval is wired.",
       "category": "code_repositories_and_tools",
       "category_evidence": "resource_registry",
@@ -3082,30 +3107,6 @@
       ],
       "training_allowed": false,
       "url": "https://learn.github.com/"
-    },
-    {
-      "capabilities": [
-        "static repository analysis",
-        "website behavior analysis",
-        "application and binary analysis via external adapters"
-      ],
-      "category": "code_repositories_and_tools",
-      "category_evidence": "official_repository_reference",
-      "category_label": "Code repositories and tools",
-      "connection_status": "not_installed_or_connected",
-      "id": "project:rea_reverse_engineer_anything",
-      "live_verified": false,
-      "name": "REA \u2014 Reverse Engineer Anything",
-      "resource_kind": "external_open_source_tool",
-      "rights_status": "verify_current_license_before_use",
-      "safety_boundary": "Do not install or run the external tool until the owner reviews its current code, release, license, dependencies, security, and target authorization.",
-      "selection_available": true,
-      "setup_reference": "https://github.com/morluto/rea",
-      "source_lists": [
-        "config/buddy-bootcamp-resource-policy.json"
-      ],
-      "training_allowed": false,
-      "url": "https://github.com/morluto/rea"
     },
     {
       "blocker": null,

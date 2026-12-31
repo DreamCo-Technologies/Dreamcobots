@@ -4,7 +4,7 @@ DreamSearch is a generated, local-first index. It does not claim live internet r
 
 ## Inventory
 
-- Search documents: 2,655
+- Search documents: 2,656
 - Bot profiles: 1,120
 - Canonical bot profiles: 1,051
 - Supplemental shared sandbox planning profiles: 69
@@ -15,7 +15,7 @@ DreamSearch is a generated, local-first index. It does not claim live internet r
 - Model reference records: 500
 - Organization intelligence records: 296
 - Provider reference records: 200
-- Public pages: 251
+- Public pages: 252
 - Markdown documents: 2,013
 - Live web results claimed: 0
 
@@ -28,7 +28,7 @@ DreamSearch is a generated, local-first index. It does not claim live internet r
 | library | 6 |
 | model | 500 |
 | organization | 296 |
-| page | 251 |
+| page | 252 |
 | provider | 200 |
 | roadmap | 200 |
 | system | 10 |

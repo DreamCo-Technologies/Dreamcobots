@@ -15,13 +15,13 @@ def sample_catalog():
 
 
 class BootcampResourceCatalogTests(unittest.TestCase):
-    def test_catalog_categorizes_resources_and_adds_uninstalled_rea_reference(self):
+    def test_catalog_categorizes_resources_and_adds_our_own_reverse_engineering_tool(self):
         catalog = sample_catalog()
         self.assertEqual(catalog["resource_count"], 2)
-        rea = next(row for row in catalog["resources"] if row["id"] == "project:rea_reverse_engineer_anything")
-        self.assertEqual(rea["category"], "code_repositories_and_tools")
-        self.assertEqual(rea["connection_status"], "not_installed_or_connected")
-        self.assertFalse(rea["live_verified"])
+        tool = next(row for row in catalog["resources"] if row["id"] == "project:dreamco_reverse_engineer")
+        self.assertEqual(tool["category"], "code_repositories_and_tools")
+        self.assertEqual(tool["connection_status"], "built_in_static_reader")
+        self.assertFalse(tool["live_verified"])
 
     def test_users_can_select_resources_for_a_local_bootcamp_export(self):
         catalog = sample_catalog()
@@ -33,7 +33,7 @@ class BootcampResourceCatalogTests(unittest.TestCase):
 
     def test_reconstruction_is_blocked_until_authorized_and_customized(self):
         catalog = sample_catalog()
-        tool = "project:rea_reverse_engineer_anything"
+        tool = "project:dreamco_reverse_engineer"
         target = "https://example.org/app"
         blocked = build_reconstruction_plan(target, [tool], catalog,
                                            owner_authorized=True, clean_room=True)
@@ -41,7 +41,7 @@ class BootcampResourceCatalogTests(unittest.TestCase):
         self.assertIn("add_two_or_more_distinct_customizations_and_an_original_differentiator", blocked["blockers"])
         ready = build_reconstruction_plan(
             target, [tool], catalog, owner_authorized=True, clean_room=True,
-            rea_reviewed=True,
+            behavior_rules_agreed=True,
             customization_choices=["workflow", "accessibility"],
             original_differentiator="Build an offline-first tutor with simple language and adjustable reading levels.",
         )
@@ -56,9 +56,9 @@ class BootcampResourceCatalogTests(unittest.TestCase):
                                       owner_authorized=True, clean_room=True)
         with self.assertRaisesRegex(ValueError, "unknown customization choices"):
             build_reconstruction_plan(
-                "https://example.org", ["project:rea_reverse_engineer_anything"], catalog,
+                "https://example.org", ["project:dreamco_reverse_engineer"], catalog,
                 owner_authorized=True, clean_room=True, customization_choices=["copy_source"],
-                rea_reviewed=True,
+                behavior_rules_agreed=True,
                 original_differentiator="A distinct, original feature direction for this product.",
             )
 

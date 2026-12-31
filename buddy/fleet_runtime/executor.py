@@ -85,6 +85,18 @@ def _optional_string(value: Any, field: str) -> str | None:
     return value
 
 
+def _reverse_engineer(study: Any) -> dict[str, Any]:
+    """Let a bot read one file with DreamCo's own reader. It never runs the file."""
+    from reverse_engineer.service import study as read
+
+    if not isinstance(study, dict) or not isinstance(study.get("target"), str):
+        return {"status": "needs_input", "summary": "Give input.reverse_engineer a target, a question and a permission."}
+    try:
+        return read(study["target"], str(study.get("question") or "what is it"), study.get("permission"))
+    except (PermissionError, ValueError, OSError) as error:
+        return {"status": "needs_input", "summary": str(error)[:300]}
+
+
 class FleetExecutor:
     """Run any bot manifest through the shared engines."""
 
@@ -289,7 +301,11 @@ class FleetExecutor:
             if manifest.get("model_alias") and profile.get("mode") != "offline_only":
                 profile["live_alias"] = manifest["model_alias"]
             func = engines.ENGINE_FUNCS[engine_name]
-            if engine_name == "drafting":
+            study = (task.get("input") or {}).get("reverse_engineer")
+            if study is not None:
+                result = _reverse_engineer(study)
+                mode = "local_tool"
+            elif engine_name == "drafting":
                 result = func(manifest, task, profile, env=self.env)
                 mode = result.get("generated_by", "offline_deterministic")
             else:
@@ -300,7 +316,7 @@ class FleetExecutor:
             if not out_guard["allowed"]:
                 return self._finish(manifest, task, "guardrail_blocked", mode, permission, guards,
                                     {"withheld": True}, None, stamp)
-            io_profile = self.profiles["io_schema"][manifest["io_schema"]]
+            io_profile = self.profiles["io_schema"]["engine:analysis" if study is not None else manifest["io_schema"]]
             output_errors = validate(result, io_profile["output"])
             if output_errors:
                 return self._finish(manifest, task, "error", mode, permission, guards, result,

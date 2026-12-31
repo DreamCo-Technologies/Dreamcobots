@@ -101,24 +101,24 @@ def build_catalog(connection_catalog: dict[str, Any], resource_registry: dict[st
             "gives_buddy": item.get("gives_buddy"),
         }
 
-    rea = POLICY["rea_reference"]
-    entries[rea["id"]] = {
-        "id": rea["id"],
-        "name": rea["name"],
-        "url": rea["url"],
+    tool = POLICY["reverse_engineering_tool"]
+    entries[tool["id"]] = {
+        "id": tool["id"],
+        "name": tool["name"],
+        "url": tool["url"],
         "category": "code_repositories_and_tools",
         "category_label": CATEGORIES["code_repositories_and_tools"],
-        "category_evidence": "official_repository_reference",
-        "resource_kind": "external_open_source_tool",
+        "category_evidence": "dreamco_repository",
+        "resource_kind": "dreamco_tool",
         "source_lists": ["config/buddy-bootcamp-resource-policy.json"],
-        "connection_status": rea["connection_status"],
-        "rights_status": rea["license_status"],
+        "connection_status": tool["connection_status"],
+        "rights_status": tool["license_status"],
         "training_allowed": False,
         "live_verified": False,
         "selection_available": True,
-        "capabilities": ["static repository analysis", "website behavior analysis", "application and binary analysis via external adapters"],
-        "setup_reference": rea["url"],
-        "safety_boundary": "Do not install or run the external tool until the owner reviews its current code, release, license, dependencies, security, and target authorization.",
+        "capabilities": ["static file and code reading", "written behavior rules", "original build brief", "copy check"],
+        "setup_reference": tool["url"],
+        "safety_boundary": "Study only what you own, are licensed to study, or have permission to study. The reader never runs the target.",
     }
 
     rows = sorted(entries.values(), key=lambda row: (row["category_label"].lower(), row["name"].lower(), row["id"]))
@@ -161,7 +161,7 @@ def build_bootcamp_plan(catalog: dict[str, Any], goals: list[str], resource_ids:
 
 def build_reconstruction_plan(target_url: str, selected_resource_ids: list[str], catalog: dict[str, Any],
                               *, owner_authorized: bool, clean_room: bool,
-                              rea_reviewed: bool = False,
+                              behavior_rules_agreed: bool = False,
                               customization_choices: list[str] | None = None,
                               original_differentiator: str = "") -> dict[str, Any]:
     parsed = urlparse(target_url)
@@ -170,7 +170,7 @@ def build_reconstruction_plan(target_url: str, selected_resource_ids: list[str],
     resources = {row["id"]: row for row in catalog["resources"]}
     if any(rid not in resources for rid in selected_resource_ids):
         raise ValueError("selected resource ids must exist in the bootcamp resource catalog")
-    rea_selected = "project:rea_reverse_engineer_anything" in selected_resource_ids
+    tool_selected = "project:dreamco_reverse_engineer" in selected_resource_ids
     allowed_customizations = {
         "user_interface", "workflow", "target_audience", "accessibility", "security_privacy",
         "integrations", "performance_cost", "original_features",
@@ -182,23 +182,23 @@ def build_reconstruction_plan(target_url: str, selected_resource_ids: list[str],
     differentiator = " ".join(original_differentiator.split())
     customization_complete = len(choices) >= 2 and len(differentiator) >= 30
     status = "ready_for_authorized_review" if (owner_authorized is True and clean_room is True
-                                                and rea_reviewed is True and rea_selected
+                                                and behavior_rules_agreed is True and tool_selected
                                                 and customization_complete) else "blocked"
     blockers = []
     if owner_authorized is not True:
         blockers.append("target_owner_authorization_required")
     if clean_room is not True:
         blockers.append("clean_room_reimplementation_required")
-    if not rea_selected:
-        blockers.append("select_REA_resource_to_include_its_reference_workflow")
-    if rea_reviewed is not True:
-        blockers.append("review_REA_current_code_license_dependencies_and_security")
+    if not tool_selected:
+        blockers.append("select_the_DreamCo_reverse_engineering_tool")
+    if behavior_rules_agreed is not True:
+        blockers.append("agree_the_behavior_rules_before_building")
     if not customization_complete:
         blockers.append("add_two_or_more_distinct_customizations_and_an_original_differentiator")
     return {
         "schema": "dreamco.clean_room_reconstruction_plan.v1",
         "target_url": target_url,
-        "analysis_tool_id": "project:rea_reverse_engineer_anything" if rea_selected else None,
+        "analysis_tool_id": "project:dreamco_reverse_engineer" if tool_selected else None,
         "status": status,
         "blockers": blockers,
         "customization": {
@@ -216,7 +216,7 @@ def build_reconstruction_plan(target_url: str, selected_resource_ids: list[str],
                        "using stolen credentials or private user data", "claiming compatibility without test evidence"],
         "execution_started": False,
         "source_code_copied": False,
-        "truth_boundary": "This is a plan only. It neither clones nor runs the target or REA.",
+        "truth_boundary": "This is a plan only. It neither clones nor runs the target.",
     }
 
 

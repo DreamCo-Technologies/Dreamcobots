@@ -32,7 +32,7 @@ def main() -> int:
     args.output.write_text(encoded, encoding="utf-8")
     payload = json.loads(encoded)
     print(json.dumps({"output": str(args.output), "resources": payload["resource_count"],
-                      "categories": payload["category_count"], "rea_included": True}, indent=2))
+                      "categories": payload["category_count"], "reverse_engineering_included": True}, indent=2))
     return 0
 
 
