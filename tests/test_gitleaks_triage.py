@@ -48,6 +48,14 @@ class GitleaksTriageTests(unittest.TestCase):
             "9a019c7809909a9a7eac1434e4c267865896662a1a1c4748fa57a544393f9bde",
         )
 
+    def test_gitleaks_allowlist_is_limited_to_exact_redaction_marker(self):
+        root = Path(__file__).resolve().parents[1]
+        config = (root / ".gitleaks.toml").read_text(encoding="utf-8")
+        self.assertIn("useDefault = true", config)
+        self.assertIn('regexTarget = "secret"', config)
+        self.assertIn(r"^\[REDACTED\]$", config)
+        self.assertNotIn("paths =", config)
+
     def finding(self, **overrides):
         value = {
             "RuleID": "generic-api-key",
