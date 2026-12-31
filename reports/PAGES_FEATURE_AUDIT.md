@@ -6,11 +6,11 @@ Static check: scripts, styles and data a page uses exist; controls are wired to 
 
 | Verdict | Pages |
 |---|---:|
-| working | 249 |
+| working | 250 |
 | partial | 10 |
-| stub | 1 |
+| stub | 2 |
 | broken | 0 |
-| **Total** | **260** |
+| **Total** | **262** |
 
 Pages that load `nav.js` show these findings on the page itself (`page-truth.js` labels dead controls and server-only features as **stub**).
 
@@ -24,6 +24,7 @@ Pages that load `nav.js` show these findings on the page itself (`page-truth.js`
 - **dual-teacher.html** — stub: api `/api/dual-teacher` server-only
 - **general-intelligence.html** — partial: api `/api/local/evaluation/` server-only
 - **hf-unlock.html** — partial: api `/api/auth/` server-only; api `/api/auth/providers` server-only
+- **invention-studio-3d.html** — stub: control `button#assemble` dead
 - **models.html** — partial: api `/api/buddy/models/connections` server-only; api `/api/buddy/models/preferences` server-only; api `/api/buddy/models/select` server-only
 - **search.html** — partial: api `/api/local/browser/search` server-only
 - **sign-in.html** — partial: api `/api/` server-only; api `/api/auth/` server-only; api `/api/auth/providers` server-only

@@ -1103,6 +1103,18 @@
    "notes": "Generated from .github/workflows/buddy-github-cpu-training-proof.yml."
   },
   {
+   "id": "wf_buddy_global_programming_language_bootcamp",
+   "family": "workflow",
+   "title": "Buddy Global Programming Language Bootcamp",
+   "workflow": "buddy-global-programming-language-bootcamp.yml",
+   "risk_tier": "read_only",
+   "requires_owner_approval": false,
+   "triggerable": true,
+   "inputs": {},
+   "generated": true,
+   "notes": "Generated from .github/workflows/buddy-global-programming-language-bootcamp.yml."
+  },
+  {
    "id": "wf_buddy_gmail_productivity",
    "family": "workflow",
    "title": "Buddy Gmail Productivity Contracts",
@@ -1438,6 +1450,18 @@
    "inputs": {},
    "generated": true,
    "notes": "Generated from .github/workflows/buddy-radar.yml."
+  },
+  {
+   "id": "wf_buddy_repository_recovery",
+   "family": "workflow",
+   "title": "Buddy Repository Recovery Inventory",
+   "workflow": "buddy-repository-recovery.yml",
+   "risk_tier": "writes_code",
+   "requires_owner_approval": true,
+   "triggerable": true,
+   "inputs": {},
+   "generated": true,
+   "notes": "Generated from .github/workflows/buddy-repository-recovery.yml."
   },
   {
    "id": "wf_buddy_resumable_test_continuation",
@@ -1782,6 +1806,19 @@
    "inputs": {},
    "generated": true,
    "notes": "Generated from .github/workflows/capability-workbench-proof.yml."
+  },
+  {
+   "id": "wf_claude",
+   "family": "workflow",
+   "title": "Claude Code subscription review (owner opt-in)",
+   "workflow": "claude.yml",
+   "risk_tier": "writes_reports",
+   "requires_owner_approval": true,
+   "triggerable": false,
+   "inputs": {},
+   "generated": true,
+   "notes": "no workflow_dispatch trigger; add one to run it from Buddy",
+   "blocked_reason": "no workflow_dispatch trigger; add one to run it from Buddy"
   },
   {
    "id": "wf_code_trust_gate",
@@ -3352,6 +3389,18 @@
    "inputs": {},
    "generated": true,
    "notes": "Generated from .github/workflows/huggingface-task-family-playbooks.yml."
+  },
+  {
+   "id": "wf_human_reviewed_evaluation",
+   "family": "workflow",
+   "title": "Human-Reviewed General Intelligence Evaluation",
+   "workflow": "human-reviewed-evaluation.yml",
+   "risk_tier": "read_only",
+   "requires_owner_approval": false,
+   "triggerable": true,
+   "inputs": {},
+   "generated": true,
+   "notes": "Generated from .github/workflows/human-reviewed-evaluation.yml."
   },
   {
    "id": "issue_cleaner",
