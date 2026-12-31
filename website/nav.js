@@ -6,6 +6,8 @@
   const NAV_BASE = new URL('.', (document.currentScript && document.currentScript.src) || location.href).href;
   const abs = (h) => /^(#|[a-z]+:|\/)/i.test(h) ? h : new URL(h, NAV_BASE).href;
   const links = [
+    { href: 'real-estate.html', label: '🏠 Real Estate' },
+    { href: 'industries.html', label: '🏭 Industries' },
     { href: 'capability-workbench.html', label: 'Build & Prove' },
     { href: 'dreamco-institute.html', label: '🏛️ DreamCo Institute' },
     { href: 'professional-bootcamp.html', label: '🎓 Professional College' },
@@ -204,10 +206,14 @@
         </div>
       </div>
       <div class="nav-cta">
+        <button type="button" class="btn btn-outline btn-sm nav-menu-btn" id="nav-menu-btn" aria-expanded="false" aria-controls="nav-mobile-menu">Menu</button>
         <a href="${abs('install.html')}" class="btn btn-outline btn-sm">Install</a>
         <a href="${abs('buddy.html')}" class="btn btn-primary btn-sm">Open Buddy</a>
       </div>
     </div>
+  </div>
+  <div class="nav-mobile-menu" id="nav-mobile-menu" hidden>
+    ${links.map(l=>`<a href="${abs(l.href)}"${current===l.href?' class="nav-active" aria-current="page"':''}>${l.label}</a>`).join('')}
   </div>
 </nav>
 <div class="site-preview-notice" role="status">
@@ -219,6 +225,15 @@
 </div>`;
   const placeholder = document.getElementById('nav-placeholder');
   if (placeholder) placeholder.outerHTML = navHTML;
+  const menuButton = document.getElementById('nav-menu-btn');
+  const mobileMenu = document.getElementById('nav-mobile-menu');
+  if (menuButton && mobileMenu) {
+    const setOpen = (open) => { mobileMenu.hidden = !open; menuButton.setAttribute('aria-expanded', String(open)); };
+    menuButton.addEventListener('click', () => setOpen(mobileMenu.hidden));
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !mobileMenu.hidden) { setOpen(false); menuButton.focus(); }
+    });
+  }
 
   if (!document.querySelector('link[rel="icon"]')) {
     const icon = document.createElement('link'); icon.rel = 'icon'; icon.href = abs('assets/images/favicon.svg'); icon.type = 'image/svg+xml'; document.head.appendChild(icon);
@@ -243,6 +258,13 @@
     .nav-more-menu a { display: block; padding: 8px 14px; border-radius: 8px; font-size: .83rem; color: var(--text2); transition: all .15s; }
     .nav-more-menu a:hover { background: var(--card2); color: var(--text); }
     .nav-more-menu.open { display: block; }
+    .nav-menu-btn, .nav-mobile-menu { display: none; }
+    nav[aria-label="Personal and business tasks"] { position: static; }
+    @media (max-width: 900px) {
+      .nav-menu-btn { display: inline-flex; min-height: 44px; }
+      .nav-mobile-menu:not([hidden]) { display: grid; max-height: 70vh; overflow-y: auto; padding: 8px 16px 16px; background: var(--card); }
+      .nav-mobile-menu a { padding: 12px 8px; color: var(--text); border-bottom: 1px solid var(--border); }
+    }
   `;
   document.head.appendChild(style);
 
