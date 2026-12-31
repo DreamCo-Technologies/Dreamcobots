@@ -11,7 +11,14 @@ on:
   pull_request:
     paths:
       - "website/**"
+      - "sitemap.xml"
+      - "robots.txt"
+      - "library/**"
+      - "library-sitemap.xml"
       - "tools/build_buddy_public_site.py"
+      - "tools/check_pages_discovery.py"
+      - "tools/sync_pages_discovery.py"
+      - "tests/test_pages_discovery.py"
       - "config/buddy/**"
       - "tools/buddy_control_plane.py"
       - "tests/test_buddy_control_plane.py"
@@ -43,6 +50,11 @@ jobs:
           python-version: "3.13"
       - name: Public-site preflight (internal links, titles, secret patterns)
         run: python3 tools/build_buddy_public_site.py --check
+      - name: Sitemap, canonical, and button discovery check
+        run: |
+          python3 tools/sync_pages_discovery.py --check
+          python3 tools/check_pages_discovery.py
+          python3 -m unittest tests.test_pages_discovery
       - name: Buddy control-plane registry, router tests, public copy
         if: always()
         run: |

@@ -357,6 +357,8 @@ jobs:
                   raise SystemExit(f"Buddy home page missing SEO element: {token}")
           print(f"Validated {len(urls)} sitemap URLs, robots.txt, Buddy overview and home canonical metadata, JSON-LD, and llms.txt.")
           PY
+          python3 tools/sync_pages_discovery.py --check
+          python3 tools/check_pages_discovery.py
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
       - name: Build rendered documentation

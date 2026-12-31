@@ -155,7 +155,7 @@ input,select{font:inherit;max-width:100%;padding:10px;margin:10px 0;border-radiu
 <meta name="author" content="Irean Jordan"><meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}"><meta property="og:url" content="{url}">
 <script type="application/ld+json">{json.dumps(graph)}</script>
-<style>{styles}</style><script src="repository-actions.js" defer></script></head><body><main>{navigation}
+<link rel="stylesheet" href="styles.css"><style>{styles}</style><script src="repository-actions.js" defer></script></head><body><div id="nav-placeholder"></div><script src="nav.js"></script><main>{navigation}
 <h1>{name}</h1><span id="founder">DreamCo Technologies · Founded by Irean Jordan</span>
 <p>{intro}</p><p id="investors">{limits}</p>
 <h2>Explore 10 production groups</h2><aside>{"".join(toc)}</aside>
@@ -262,7 +262,7 @@ document.querySelectorAll('aside a').forEach(a=>a.onclick=()=>{{q.value=m.value=
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{heading} | DreamCo Technologies</title>
 <link rel="canonical" href="{destination}"><meta name="description" content="{escape(summary)}">
 <meta name="author" content="Irean Jordan"><script type="application/ld+json">{json.dumps(info)}</script>
-<style>{styles}</style><script src="repository-actions.js" defer></script></head><body><main>{navigation}<h1>{heading}</h1><p>{escape(summary)}</p>{copy}
+<link rel="stylesheet" href="styles.css"><style>{styles}</style><script src="repository-actions.js" defer></script></head><body><div id="nav-placeholder"></div><script src="nav.js"></script><main>{navigation}<h1>{heading}</h1><p>{escape(summary)}</p>{copy}
 <h2>Studio resources</h2><aside><a href="music-studio.html">Music catalog</a><a href="hollywood-studio.html">Hollywood catalog</a><a href="{REPO}/tree/main/divisions/media_studio">Local setup</a></aside>
 </main></body></html>
 """
