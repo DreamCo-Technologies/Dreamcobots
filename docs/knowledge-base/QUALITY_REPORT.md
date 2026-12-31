@@ -4,24 +4,24 @@
 
 | Measure | Result |
 |---|---:|
-| Tracked source Markdown documents | 2,212 |
+| Tracked source Markdown documents | 2,215 |
 | Primary categories | 18 |
 | Exact duplicate-content groups | 2 |
-| Documents in classification review | 183 (8.3%) |
-| Documents with evidence status `not_assessed` | 2,212 (100%) |
-| Source snapshot | `d40291cb5e69af4fb14b19cf5b997159a1843cd1` |
+| Documents in classification review | 186 (8.4%) |
+| Documents with evidence status `not_assessed` | 2,215 (100%) |
+| Source snapshot | `56a26c34b982f7489f389337d95c1d9bea9ee93c` |
 
 ## Category distribution
 
 | Domain | Documents | Share |
 |---|---:|---:|
-| Agents & Specialist Fleet | 1,174 | 53.1% |
+| Agents & Specialist Fleet | 1,174 | 53.0% |
 | Training, Curriculum & Learning | 193 | 8.7% |
-| Needs Classification Review | 183 | 8.3% |
+| Needs Classification Review | 186 | 8.4% |
 | Reference & Knowledge Library | 172 | 7.8% |
 | Architecture & Governance | 85 | 3.8% |
 | Reports, Audits & Evidence | 76 | 3.4% |
-| Benchmarks & Evaluation | 52 | 2.4% |
+| Benchmarks & Evaluation | 52 | 2.3% |
 | AI Models & Research | 51 | 2.3% |
 | Product, UX & Web Experience | 43 | 1.9% |
 | Data Engineering & Analytics | 37 | 1.7% |
@@ -38,7 +38,7 @@ Percentages are rounded to one decimal place and may not sum to exactly 100%.
 
 ## Data-quality interpretation
 
-1. **High class imbalance:** the largest category contains 1,174 of 2,212 documents (53.1%). This is a review signal, not proof that the distribution is wrong.
+1. **High class imbalance:** the largest category contains 1,174 of 2,215 documents (53.0%). This is a review signal, not proof that the distribution is wrong.
 2. **Artifact type is separate from subject domain:** a bot profile or agent instruction describes document form/ownership, not necessarily subject matter. Data science, analytics, model evaluation, trading, or education content should remain discoverable by subject-domain tags even when its artifact type is a profile.
 3. **Data-science coverage requires content review:** the Data Engineering & Analytics category currently contains 37 documents (1.7%). This is a path/title-derived first pass; dataset cards, feature engineering, metrics, experiment design, statistical methods, telemetry, and analytics material may be classified elsewhere.
 4. **Evidence is intentionally unassessed:** 100% of records remain `not_assessed`. A document's presence, title, or profile text does not prove that a capability, dataset, model, test, or deployment exists.

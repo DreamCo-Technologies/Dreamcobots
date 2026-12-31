@@ -25,7 +25,7 @@ CI/CD, workflows, deployment, build systems, runtime, hosting, and developer ope
 - [`docs/BUDDY_BUILD_RUNTIME.md`](../../BUDDY_BUILD_RUNTIME.md) — `reference-document`; lifecycle intent: `operate`; 1573 bytes
 - [`docs/BUDDY_MODEL_PURPOSE_AND_DEPLOYMENT_PROFILES.md`](../../BUDDY_MODEL_PURPOSE_AND_DEPLOYMENT_PROFILES.md) — `runbook`; lifecycle intent: `operate`; 8682 bytes
 - [`docs/BUDDY_OBSERVED_CAPABILITY_RUNTIME.md`](../../BUDDY_OBSERVED_CAPABILITY_RUNTIME.md) — `reference-document`; lifecycle intent: `operate`; 3606 bytes
-- [`docs/BUDDY_READ_ONLY_PR_TRIAGE.md`](../../BUDDY_READ_ONLY_PR_TRIAGE.md) — `runbook`; lifecycle intent: `operate`; 2456 bytes
+- [`docs/BUDDY_READ_ONLY_PR_TRIAGE.md`](../../BUDDY_READ_ONLY_PR_TRIAGE.md) — `runbook`; lifecycle intent: `operate`; 2885 bytes
 - [`docs/BUDDY_REALTIME_CHAT_RUNTIME.md`](../../BUDDY_REALTIME_CHAT_RUNTIME.md) — `reference-document`; lifecycle intent: `operate`; 10968 bytes
 - [`docs/BUDDY_REAL_ESTATE_PROPERTY_TO_BUYER_WORKFLOW.md`](../../BUDDY_REAL_ESTATE_PROPERTY_TO_BUYER_WORKFLOW.md) — `reference-document`; lifecycle intent: `operate`; 2954 bytes
 - [`docs/CAPABILITY_RELEASE_VALIDATION.md`](../../CAPABILITY_RELEASE_VALIDATION.md) — `runbook`; lifecycle intent: `operate`; 5341 bytes
