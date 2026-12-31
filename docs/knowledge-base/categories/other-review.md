@@ -96,7 +96,7 @@ Documents whose path and title do not provide enough signal for a confident prim
 - [`docs/architecture/BUDDY_TENANT_ISOLATED_SEMANTIC_CACHE.md`](../../architecture/BUDDY_TENANT_ISOLATED_SEMANTIC_CACHE.md) — `reference-document`; lifecycle intent: `reference`; 10297 bytes
 - [`docs/architecture/BUDDY_UNIFIED_AUTONOMY_RUNTIME.md`](../../architecture/BUDDY_UNIFIED_AUTONOMY_RUNTIME.md) — `reference-document`; lifecycle intent: `reference`; 7721 bytes
 - [`docs/architecture/BUDDY_VISION_LOCAL_RUNTIME.md`](../../architecture/BUDDY_VISION_LOCAL_RUNTIME.md) — `reference-document`; lifecycle intent: `reference`; 5716 bytes
-- [`docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`](../../architecture/CANONICAL_120_MODEL_FLEET_45038208.md) — `reference-document`; lifecycle intent: `reference`; 8204 bytes
+- [`docs/architecture/CANONICAL_120_MODEL_FLEET_54342144.md`](../../architecture/CANONICAL_120_MODEL_FLEET_54342144.md) — `reference-document`; lifecycle intent: `reference`; 3003 bytes
 - [`docs/architecture/DYNAMIC_RESOURCE_FLEET_RULES.md`](../../architecture/DYNAMIC_RESOURCE_FLEET_RULES.md) — `reference-document`; lifecycle intent: `reference`; 2863 bytes
 - [`docs/architecture/NO_FIXED_COUNTS_POLICY.md`](../../architecture/NO_FIXED_COUNTS_POLICY.md) — `reference-document`; lifecycle intent: `reference`; 932 bytes
 - [`docs/architecture/RESOURCE_SCALED_DYNAMIC_FLEET.md`](../../architecture/RESOURCE_SCALED_DYNAMIC_FLEET.md) — `reference-document`; lifecycle intent: `reference`; 2979 bytes

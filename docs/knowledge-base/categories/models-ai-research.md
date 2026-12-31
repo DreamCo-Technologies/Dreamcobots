@@ -49,7 +49,7 @@ Model architecture, model providers, AI research, model strategy, and technical 
 - [`docs/SUPERBOT_WORLD_MODEL.md`](../../SUPERBOT_WORLD_MODEL.md) — `reference-document`; lifecycle intent: `build`; 1879 bytes
 - [`docs/US_OPEN_MODEL_FOUNDRY.md`](../../US_OPEN_MODEL_FOUNDRY.md) — `reference-document`; lifecycle intent: `build`; 3154 bytes
 - [`docs/adr/0001-superbot-operating-model.md`](../../adr/0001-superbot-operating-model.md) — `reference-document`; lifecycle intent: `build`; 2010 bytes
-- [`docs/architecture/CANONICAL_120_MODEL_FLEET_54342144.md`](../../architecture/CANONICAL_120_MODEL_FLEET_54342144.md) — `reference-document`; lifecycle intent: `build`; 3003 bytes
+- [`docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`](../../architecture/CANONICAL_120_MODEL_FLEET_45038208.md) — `reference-document`; lifecycle intent: `build`; 8204 bytes
 - [`docs/architecture/CUSTOMER_MODEL_TENANT_BOUNDARY.md`](../../architecture/CUSTOMER_MODEL_TENANT_BOUNDARY.md) — `reference-document`; lifecycle intent: `build`; 2546 bytes
 - [`docs/architecture/DREAMCO_HUGGINGFACE_DIVISION_TAXONOMY.md`](../../architecture/DREAMCO_HUGGINGFACE_DIVISION_TAXONOMY.md) — `reference-document`; lifecycle intent: `build`; 2661 bytes
 - [`docs/architecture/PROPRIETARY_DIVISION_MODEL_PROGRAM.md`](../../architecture/PROPRIETARY_DIVISION_MODEL_PROGRAM.md) — `reference-document`; lifecycle intent: `build`; 20634 bytes
