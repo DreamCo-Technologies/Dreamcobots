@@ -26,14 +26,14 @@
     "truth": "Statuses describe only evidence committed in this repository. Catalogued is not implemented; implemented is not runtime, benchmark, regression, or production verification."
   },
   "repository_audit": {
-    "files_scanned": 8168,
-    "python_files": 2271,
-    "javascript_files": 287,
+    "files_scanned": 8245,
+    "python_files": 2319,
+    "javascript_files": 288,
     "typescript_files": 379,
     "html_files": 314,
-    "markdown_files": 2137,
+    "markdown_files": 2157,
     "workflow_files": 335,
-    "test_files": 1079,
+    "test_files": 1105,
     "public_pages": 250,
     "top_level_directories": [
       "App_bots",
@@ -110,19 +110,19 @@
     ]
   },
   "unified_plan": {
-    "source_count": 2063,
-    "goal_signal_count": 14294,
+    "source_count": 2083,
+    "goal_signal_count": 14459,
     "lanes": [
       {
         "id": "governance",
-        "source_count": 69,
+        "source_count": 70,
         "depends_on": [],
         "parallel_limit": 2,
         "rule": "Run independent tasks concurrently; serialize shared-file, dependency, security, release, and production mutations."
       },
       {
         "id": "runtime",
-        "source_count": 1979,
+        "source_count": 1998,
         "depends_on": [
           "governance"
         ],
@@ -502,6 +502,14 @@
         "status": "indexed"
       },
       {
+        "path": "DAILY_SCAN_HISTORY.md",
+        "title": "Daily Scan History",
+        "lane": "runtime",
+        "heading_count": 5,
+        "goal_signal_count": 7,
+        "status": "indexed"
+      },
+      {
         "path": "DreamPayments/README.md",
         "title": "DreamPayments",
         "lane": "runtime",
@@ -526,6 +534,38 @@
         "status": "indexed"
       },
       {
+        "path": "FALSE_READINESS_AUDIT.md",
+        "title": "False Readiness Audit",
+        "lane": "runtime",
+        "heading_count": 2,
+        "goal_signal_count": 5,
+        "status": "indexed"
+      },
+      {
+        "path": "MASTER_IMPLEMENTATION_PLAN.md",
+        "title": "Master Implementation Plan \u2014 Whole-Repository Recovery and Buddy Production Readiness",
+        "lane": "runtime",
+        "heading_count": 24,
+        "goal_signal_count": 46,
+        "status": "indexed"
+      },
+      {
+        "path": "MASTER_SCAN_CATALOG.md",
+        "title": "Master Scan Catalog",
+        "lane": "runtime",
+        "heading_count": 6,
+        "goal_signal_count": 9,
+        "status": "indexed"
+      },
+      {
+        "path": "PRODUCTION_READINESS_REGISTRY.md",
+        "title": "Whole-Repository Production Readiness Registry",
+        "lane": "runtime",
+        "heading_count": 10,
+        "goal_signal_count": 13,
+        "status": "indexed"
+      },
+      {
         "path": "README.md",
         "title": "DreamCo / Buddy Global Intelligence Hub",
         "lane": "runtime",
@@ -542,11 +582,43 @@
         "status": "indexed"
       },
       {
+        "path": "REPOSITORY_RECOVERY_CONTROL_PLANE.md",
+        "title": "Repository Recovery Control Plane",
+        "lane": "runtime",
+        "heading_count": 10,
+        "goal_signal_count": 16,
+        "status": "indexed"
+      },
+      {
         "path": "REPOSITORY_REMEDIATION_PLAN.md",
         "title": "DreamCo Master Engineering Tracker",
         "lane": "runtime",
         "heading_count": 7,
         "goal_signal_count": 4,
+        "status": "indexed"
+      },
+      {
+        "path": "SCAN_COVERAGE_MATRIX.md",
+        "title": "Scan Coverage Matrix",
+        "lane": "runtime",
+        "heading_count": 2,
+        "goal_signal_count": 2,
+        "status": "indexed"
+      },
+      {
+        "path": "SCAN_REGRESSION_TRACKER.md",
+        "title": "Scan Regression Tracker",
+        "lane": "runtime",
+        "heading_count": 5,
+        "goal_signal_count": 12,
+        "status": "indexed"
+      },
+      {
+        "path": "SCAN_SOURCE_REGISTER.md",
+        "title": "Scan Source Register",
+        "lane": "runtime",
+        "heading_count": 2,
+        "goal_signal_count": 1,
         "status": "indexed"
       },
       {
@@ -10718,6 +10790,14 @@
         "status": "indexed"
       },
       {
+        "path": "docs/BUDDY_BRANCH_RECOVERY_SYSTEM.md",
+        "title": "Buddy Branch Recovery System",
+        "lane": "runtime",
+        "heading_count": 9,
+        "goal_signal_count": 2,
+        "status": "indexed"
+      },
+      {
         "path": "docs/BUDDY_BUILD_RUNTIME.md",
         "title": "Buddy Build Runtime",
         "lane": "runtime",
@@ -10819,6 +10899,14 @@
         "lane": "governance",
         "heading_count": 7,
         "goal_signal_count": 1,
+        "status": "indexed"
+      },
+      {
+        "path": "docs/BUDDY_CROSS_DEVICE_PRODUCTION_READINESS.md",
+        "title": "Buddy Cross-Device Production Readiness",
+        "lane": "runtime",
+        "heading_count": 12,
+        "goal_signal_count": 18,
         "status": "indexed"
       },
       {
@@ -11739,6 +11827,14 @@
         "lane": "runtime",
         "heading_count": 22,
         "goal_signal_count": 25,
+        "status": "indexed"
+      },
+      {
+        "path": "docs/BUDDY_UNIVERSAL_OPPORTUNITY_NETWORK.md",
+        "title": "Buddy Universal Opportunity Network",
+        "lane": "runtime",
+        "heading_count": 7,
+        "goal_signal_count": 3,
         "status": "indexed"
       },
       {
@@ -13734,6 +13830,38 @@
         "status": "indexed"
       },
       {
+        "path": "docs/actions/ACTIONS_10_CONTROL_PLANE.md",
+        "title": "Buddy Actions \u2014 10-Action Unified Control Plane",
+        "lane": "runtime",
+        "heading_count": 7,
+        "goal_signal_count": 8,
+        "status": "indexed"
+      },
+      {
+        "path": "docs/actions/ACTIONS_CAPABILITY_MAPPING.md",
+        "title": "Capability-to-Actions Mapping",
+        "lane": "runtime",
+        "heading_count": 3,
+        "goal_signal_count": 3,
+        "status": "indexed"
+      },
+      {
+        "path": "docs/actions/SUPERBOT_10_ACTION_ROUTING_CONTRACT.md",
+        "title": "Superbot \u2192 Actions 10-Action Routing Contract",
+        "lane": "runtime",
+        "heading_count": 7,
+        "goal_signal_count": 3,
+        "status": "indexed"
+      },
+      {
+        "path": "docs/actions/SUPERBOT_BATCH_VERIFICATION.md",
+        "title": "Superbot Batch Verification",
+        "lane": "runtime",
+        "heading_count": 5,
+        "goal_signal_count": 2,
+        "status": "indexed"
+      },
+      {
         "path": "docs/adr/0001-superbot-operating-model.md",
         "title": "ADR 0001 \u2014 Superbot Operating Model",
         "lane": "runtime",
@@ -13934,11 +14062,35 @@
         "status": "indexed"
       },
       {
+        "path": "docs/architecture/DYNAMIC_RESOURCE_FLEET_RULES.md",
+        "title": "Dynamic Resource-Scaled Fleet Rules",
+        "lane": "runtime",
+        "heading_count": 8,
+        "goal_signal_count": 4,
+        "status": "indexed"
+      },
+      {
+        "path": "docs/architecture/NO_FIXED_COUNTS_POLICY.md",
+        "title": "No Fixed Counts Policy",
+        "lane": "governance",
+        "heading_count": 4,
+        "goal_signal_count": 1,
+        "status": "indexed"
+      },
+      {
         "path": "docs/architecture/PROPRIETARY_DIVISION_MODEL_PROGRAM.md",
         "title": "DreamCo Proprietary MasterBot Model Program",
         "lane": "runtime",
         "heading_count": 16,
         "goal_signal_count": 22,
+        "status": "indexed"
+      },
+      {
+        "path": "docs/architecture/RESOURCE_SCALED_DYNAMIC_FLEET.md",
+        "title": "Resource-Scaled Dynamic Bot Fleet",
+        "lane": "runtime",
+        "heading_count": 10,
+        "goal_signal_count": 8,
         "status": "indexed"
       },
       {
@@ -15067,6 +15219,14 @@
         "lane": "runtime",
         "heading_count": 32,
         "goal_signal_count": 31,
+        "status": "indexed"
+      },
+      {
+        "path": "docs/production/PRODUCTION_READINESS_GATE.md",
+        "title": "Production Readiness Gate",
+        "lane": "runtime",
+        "heading_count": 11,
+        "goal_signal_count": 2,
         "status": "indexed"
       },
       {
