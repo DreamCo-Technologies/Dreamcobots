@@ -3382,6 +3382,18 @@
     },
     {
       "evidence_refs": [
+        ".github/workflows/pages-browser-test.yml"
+      ],
+      "execution_status": "not_checked_by_offline_generator",
+      "id": "pages-browser-test",
+      "name": "Pages browser test (read-only)",
+      "source_refs": [
+        ".github/workflows/pages-browser-test.yml"
+      ],
+      "status": "implemented"
+    },
+    {
+      "evidence_refs": [
         ".github/workflows/pages.yml"
       ],
       "execution_status": "not_checked_by_offline_generator",
@@ -4030,9 +4042,9 @@
     }
   ],
   "schema": "dreamco.command_center.workflows.v1",
-  "source_sha256": "63b383e3d2cf37b0ca0d8088202059300c0fcea76dae33d7d9223e6edb6d9971",
+  "source_sha256": "14ed464d98e81c5817bf558c6d396e1bec40ea0208e424417b5eb919f80d70f1",
   "summary": {
     "live_runs_checked": 0,
-    "workflow_definitions": 335
+    "workflow_definitions": 336
   }
 }

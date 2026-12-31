@@ -3727,6 +3727,18 @@
    "notes": "Generated from .github/workflows/ownership_curriculum_gate.yml."
   },
   {
+   "id": "wf_pages_browser_test",
+   "family": "workflow",
+   "title": "Pages browser test (read-only)",
+   "workflow": "pages-browser-test.yml",
+   "risk_tier": "read_only",
+   "requires_owner_approval": false,
+   "triggerable": true,
+   "inputs": {},
+   "generated": true,
+   "notes": "Generated from .github/workflows/pages-browser-test.yml."
+  },
+  {
    "id": "pages_publish",
    "family": "workflow",
    "title": "Publish DreamCo AI Research Pages",

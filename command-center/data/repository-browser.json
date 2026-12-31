@@ -2233,6 +2233,12 @@
     {
       "area": ".github",
       "kind": "delivery",
+      "path": ".github/workflows/pages-browser-test.yml",
+      "protected": false
+    },
+    {
+      "area": ".github",
+      "kind": "delivery",
       "path": ".github/workflows/pages.yml",
       "protected": false
     },
@@ -19873,6 +19879,24 @@
     {
       "area": "config",
       "kind": "configuration",
+      "path": "config/industry_playbooks/sectors-a.txt",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industry_playbooks/sectors-b.txt",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industry_playbooks/shared.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
       "path": "config/institute-competitive-baselines.json",
       "protected": false
     },
@@ -27949,6 +27973,12 @@
     {
       "area": "migrations",
       "kind": "supporting",
+      "path": "migrations/20261222_buddy_profiles_alert_rules.sql",
+      "protected": false
+    },
+    {
+      "area": "migrations",
+      "kind": "supporting",
       "path": "migrations/20261226_buddy_semantic_cache_pgvector.sql",
       "protected": false
     },
@@ -29377,6 +29407,12 @@
     {
       "area": "reverse_engineer",
       "kind": "supporting",
+      "path": "reverse_engineer/contract_gap.py",
+      "protected": false
+    },
+    {
+      "area": "reverse_engineer",
+      "kind": "supporting",
       "path": "reverse_engineer/intake/router.py",
       "protected": false
     },
@@ -29990,6 +30026,12 @@
       "area": "scripts",
       "kind": "supporting",
       "path": "scripts/git_hooks/pre-commit",
+      "protected": false
+    },
+    {
+      "area": "scripts",
+      "kind": "supporting",
+      "path": "scripts/github_api_retry.py",
       "protected": false
     },
     {
@@ -36253,6 +36295,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/industry-playbooks.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/lead-engine-storage-contract.test.mjs",
       "protected": false
     },
@@ -36428,6 +36476,18 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/page-actions-all-pages.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/pages-browser-smoke.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/pages-published-data.test.mjs",
       "protected": false
     },
     {
@@ -38000,6 +38060,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_buddy_platform_expansion.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_buddy_platform_schema_migration.py",
       "protected": false
     },
     {
@@ -39865,6 +39931,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_github_api_retry.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_github_control_tower.py",
       "protected": false
     },
@@ -41233,7 +41305,25 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_reverse_engineer_parser_types.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_reverse_engineer_parsers.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_reverse_engineer_redaction.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_reverse_engineering_contract_gap.py",
       "protected": false
     },
     {
@@ -42974,6 +43064,12 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/build_hf_download_packages.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/build_industry_playbooks.py",
       "protected": false
     },
     {
@@ -44948,6 +45044,12 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/verify_model_fleet_120_checkpoints.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/verify_pages_browser.mjs",
       "protected": false
     },
     {
@@ -47125,6 +47227,12 @@
     {
       "area": "website",
       "kind": "public_ui",
+      "path": "website/data/industry-playbooks.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
       "path": "website/data/learning-methods.json",
       "protected": false
     },
@@ -47324,6 +47432,36 @@
       "area": "website",
       "kind": "public_ui",
       "path": "website/data/social-types.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/source-copies/500-model-registry.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/source-copies/buddy-bootcamp-curriculum-v1.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/source-copies/client_model_catalog.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/source-copies/packages.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/source-copies/pretrained-model-catalog.json",
       "protected": false
     },
     {
@@ -47876,6 +48014,30 @@
       "area": "website",
       "kind": "public_ui",
       "path": "website/index.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industries.css",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industries.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industries.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-engine.js",
       "protected": false
     },
     {
@@ -48620,6 +48782,12 @@
       "area": "website",
       "kind": "public_ui",
       "path": "website/prompt-chains-extra.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/real-estate.html",
       "protected": false
     },
     {
@@ -49444,6 +49612,7 @@
     "idea.html",
     "independence-center.html",
     "index.html",
+    "industries.html",
     "install.html",
     "investors.html",
     "irean-jordan.html",
@@ -49515,6 +49684,7 @@
     "professional-bootcamp.html",
     "project-conversations.html",
     "prompt-chaining.html",
+    "real-estate.html",
     "recover.html",
     "repo-live.html",
     "repositories.html",
@@ -49586,8 +49756,8 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 8170,
-    "pages": 250,
+    "files": 8198,
+    "pages": 252,
     "protected_paths": 4
   }
 }
