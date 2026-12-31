@@ -7917,11 +7917,6 @@
     },
     {
       "from": "buddy:learning-os",
-      "to": "repo:e451544579dd296d",
-      "type": "routes_to"
-    },
-    {
-      "from": "buddy:learning-os",
       "to": "repo:09116893a123f7df",
       "type": "routes_to"
     },
@@ -8713,6 +8708,11 @@
     {
       "from": "buddy:learning-os",
       "to": "repo:055eb119d63f6f23",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
+      "to": "repo:ecc54ea75c70371d",
       "type": "routes_to"
     },
     {
@@ -38553,20 +38553,6 @@
         "benchmarks"
       ],
       "evidence": [
-        "tests/test_benchmark_case_identity.py"
-      ],
-      "id": "repo:e451544579dd296d",
-      "kind": "repository_component",
-      "name": "test_benchmark_case_identity.py",
-      "readiness": "source_verified",
-      "source_path": "tests/test_benchmark_case_identity.py",
-      "status": "connected"
-    },
-    {
-      "categories": [
-        "benchmarks"
-      ],
-      "evidence": [
         "tests/test_benchmark_gap_before_after.py"
       ],
       "id": "repo:09116893a123f7df",
@@ -40801,6 +40787,20 @@
       "name": "test_local_bootcamp_orchestrator.py",
       "readiness": "source_verified",
       "source_path": "tests/test_local_bootcamp_orchestrator.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "benchmarks"
+      ],
+      "evidence": [
+        "tests/test_manufacturing_platform_universal_benchmark_case_identity.py"
+      ],
+      "id": "repo:ecc54ea75c70371d",
+      "kind": "repository_component",
+      "name": "test_manufacturing_platform_universal_benchmark_case_identity.py",
+      "readiness": "source_verified",
+      "source_path": "tests/test_manufacturing_platform_universal_benchmark_case_identity.py",
       "status": "connected"
     },
     {
