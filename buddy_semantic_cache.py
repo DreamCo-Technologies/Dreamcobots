@@ -143,7 +143,7 @@ class IntelligentTokenCache:
         try:
             os.chmod(path, 0o600)
         except OSError:
-            pass
+            pass  # The file may not exist yet; it is restricted again after creation.
         with self._connect() as db:
             db.execute("PRAGMA journal_mode=WAL")
             db.execute("PRAGMA synchronous=FULL")
@@ -232,7 +232,7 @@ class IntelligentTokenCache:
         try:
             os.chmod(path, 0o600)
         except OSError:
-            pass
+            pass  # Some filesystems have no owner-only mode; the cache still works.
 
     @staticmethod
     def normalize_prompt(prompt):

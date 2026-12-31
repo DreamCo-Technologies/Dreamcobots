@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -151,14 +152,17 @@ def test_bot_specs_are_owned_by_their_bot_with_auditor_readiness():
     assert rec["readiness"] == state
 
 
-def test_case_colliding_templates_use_their_distinct_tracked_contents():
-    import subprocess
-
-    for path in (
-        ".github/PULL_REQUEST_TEMPLATE.md",
-        ".github/pull_request_template.md",
-    ):
-        expected = subprocess.check_output(
-            ["git", "show", ":" + path], cwd=ROOT
-        ).decode("utf-8")
-        assert bfp.read_text(path) == expected
+def test_pull_request_template_reads_its_exact_tracked_contents():
+    """Checkouts that ignore case may hold two tracked spellings in one file."""
+    tracked = subprocess.check_output(
+        ["git", "ls-files", ".github"], cwd=ROOT, text=True
+    ).splitlines()
+    templates = [
+        path
+        for path in tracked
+        if path.casefold() == ".github/pull_request_template.md"
+    ]
+    assert templates
+    for path in templates:
+        expected = subprocess.check_output(["git", "show", ":" + path], cwd=ROOT)
+        assert bfp.read_text(path) == expected.decode("utf-8")
