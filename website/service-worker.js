@@ -13,6 +13,10 @@ const APP_SHELL = [
   './vibe-maker.js',
   './game-pad.js',
   './vibe-game-builder.js',
+  './app-builder.html',
+  './app-builder.js',
+  './app-builder-core.js',
+  './app-builder-starters.js',
   './vibe-game-builder.html',
   './game-builder.html',
   './game-builder.js',
@@ -195,6 +199,8 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || url.pathname.includes('/api/')) return;
+  // A sign-in address carries a one-time code, so it is never stored.
+  if (url.searchParams.has('code')) return;
   if (request.mode === 'navigate') {
     event.respondWith(networkFirst(request));
     return;
