@@ -22,9 +22,9 @@
     "ai_organization_records": 296,
     "alliance_directory_members": 196,
     "dynamic_model_discovery_sources": 20,
-    "referenced_resource_hosts": 1373,
+    "referenced_resource_hosts": 1374,
     "verified_live_resource_hosts": 0,
-    "source_files_scanned_for_resources": 7876,
+    "source_files_scanned_for_resources": 7885,
     "robot_division_archetypes": 45
   },
   "questionnaire": [
@@ -5281,7 +5281,7 @@
     "secure_key_intake": "authenticated_loopback_to_macos_keychain"
   },
   "resource_inventory": {
-    "source_files_scanned": 7876,
+    "source_files_scanned": 7885,
     "resources": [
       {
         "id": "resource-12ca17b49af22894",
@@ -6141,7 +6141,7 @@
       {
         "id": "resource-00116e2ea1df5fa4",
         "host": "attacker.example",
-        "mention_count": 4,
+        "mention_count": 5,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -9786,7 +9786,7 @@
       {
         "id": "resource-3aeb002460381c6f",
         "host": "github.com",
-        "mention_count": 10816,
+        "mention_count": 10820,
         "status": "configuration_required",
         "verified_live": false,
         "health_check_evidence": null,
@@ -13864,6 +13864,15 @@
         "id": "resource-766ae8804f3c3610",
         "host": "unstats.un.org",
         "mention_count": 4,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-2b75a9d53d70d34a",
+        "host": "updates.example",
+        "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,

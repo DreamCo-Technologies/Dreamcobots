@@ -9426,6 +9426,12 @@
     },
     {
       "basis": "conservative_path_rule",
+      "path": "docs/FAILURE_TRIAGE_1800.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
       "path": "docs/FAST_TRACK_MASTERY.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
@@ -13517,7 +13523,7 @@
       "path": "bots"
     },
     {
-      "file_count": 569,
+      "file_count": 573,
       "path": "buddy"
     },
     {
@@ -13577,7 +13583,7 @@
       "path": "docker"
     },
     {
-      "file_count": 752,
+      "file_count": 753,
       "path": "docs"
     },
     {
@@ -13753,11 +13759,11 @@
       "path": "team"
     },
     {
-      "file_count": 1200,
+      "file_count": 1204,
       "path": "tests"
     },
     {
-      "file_count": 554,
+      "file_count": 555,
       "path": "tools"
     },
     {
@@ -13777,12 +13783,12 @@
   "scope": "All Git-tracked Markdown files; full repository path inventory remains in repository-browser.json.",
   "summary": {
     "classification_coverage_percent_tenths": 1000,
-    "classified_markdown_count": 2239,
-    "markdown_file_count": 2239,
-    "repository_file_count": 9324,
+    "classified_markdown_count": 2240,
+    "markdown_file_count": 2240,
+    "repository_file_count": 9334,
     "status_counts": {
       "needs_testing": {
-        "count": 2159,
+        "count": 2160,
         "percent_tenths": 964
       },
       "needs_work": {
@@ -13801,5 +13807,5 @@
     "top_level_areas": 79,
     "verified_tested_documents": 0
   },
-  "tree_paths_sha256": "29b9ec1cff5190898f2285661d13bfa66aa29cef6234016962470a6fe0c1c652"
+  "tree_paths_sha256": "5980d42b7b782800ed14ef2d234ef27ae5f996e7dba84e57b1864bac7dbb5b15"
 }

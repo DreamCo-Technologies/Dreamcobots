@@ -85,15 +85,15 @@
     ".jsonc": 1,
     ".jsonl": 20,
     ".log": 13,
-    ".md": 2165,
+    ".md": 2166,
     ".mjs": 126,
     ".nix": 1,
     ".npz": 2,
     ".png": 7,
     ".ps1": 1,
-    ".py": 2503,
+    ".py": 2511,
     ".selfplay": 1,
-    ".sh": 10,
+    ".sh": 11,
     ".sql": 21,
     ".svg": 2,
     ".swift": 1,
@@ -113,16 +113,16 @@
     "bot_source": 1207,
     "client_source": 113,
     "configuration": 890,
-    "documentation": 1029,
-    "generator_or_tool": 552,
+    "documentation": 1030,
+    "generator_or_tool": 553,
     "platform_module": 33,
     "policy": 29,
-    "project_file": 2408,
+    "project_file": 2412,
     "provider_adapter": 17,
     "reference_asset": 153,
     "server_source": 55,
     "shared_contract": 45,
-    "test": 1250,
+    "test": 1254,
     "web_asset": 247,
     "web_page": 328,
     "workflow": 348
@@ -11805,6 +11805,12 @@
       "suite_id": "bot-fleet"
     },
     {
+      "bytes": 6016,
+      "kind": "project_file",
+      "path": "buddy/builder/verified_change.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 81,
       "kind": "project_file",
       "path": "buddy/capabilities/__init__.py",
@@ -12099,7 +12105,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 24181,
+      "bytes": 28813,
       "kind": "project_file",
       "path": "buddy/datasets/hub.py",
       "suite_id": "repository-contracts"
@@ -13971,19 +13977,25 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 21424,
+      "kind": "project_file",
+      "path": "buddy/reasoning/local_executor.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 8097,
       "kind": "project_file",
       "path": "buddy/reasoning/provider_executor.py",
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 3913,
+      "bytes": 4642,
       "kind": "documentation",
       "path": "buddy/reasoning/README.md",
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 6694,
+      "bytes": 9685,
       "kind": "project_file",
       "path": "buddy/reasoning/registry.py",
       "suite_id": "repository-contracts"
@@ -14316,6 +14328,18 @@
       "bytes": 4679,
       "kind": "project_file",
       "path": "buddy/universal_assistance.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 418,
+      "kind": "project_file",
+      "path": "buddy/updates/__init__.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 22649,
+      "kind": "project_file",
+      "path": "buddy/updates/client.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -15585,7 +15609,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 6535,
+      "bytes": 6739,
       "kind": "documentation",
       "path": "CLAUDE.md",
       "suite_id": "repository-contracts"
@@ -20805,7 +20829,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1224833,
+      "bytes": 1225071,
       "kind": "configuration",
       "path": "config/markdown-requirements-audit.json",
       "suite_id": "repository-contracts"
@@ -23049,7 +23073,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 6410,
+      "bytes": 7671,
       "kind": "documentation",
       "path": "docs/AI_HELPER_PACKAGES.md",
       "suite_id": "repository-contracts"
@@ -25647,6 +25671,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 23493,
+      "kind": "documentation",
+      "path": "docs/FAILURE_TRIAGE_1800.md",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 3301,
       "kind": "documentation",
       "path": "docs/FAST_TRACK_MASTERY.md",
@@ -26835,7 +26865,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 25463,
+      "bytes": 26908,
       "kind": "documentation",
       "path": "docs/PRODUCTION_READINESS_KICKOFF.md",
       "suite_id": "repository-contracts"
@@ -40269,6 +40299,12 @@
       "suite_id": "bot-fleet"
     },
     {
+      "bytes": 1144,
+      "kind": "test",
+      "path": "tests/test_buddy_dataset_hub_connections.py",
+      "suite_id": "connections"
+    },
+    {
       "bytes": 10756,
       "kind": "test",
       "path": "tests/test_buddy_dataset_hub_runtime.py",
@@ -40917,9 +40953,15 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 21621,
+      "bytes": 23082,
       "kind": "test",
       "path": "tests/test_buddy_reasoning_engine.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 7606,
+      "kind": "test",
+      "path": "tests/test_buddy_reasoning_local_executor.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -41280,6 +41322,18 @@
       "bytes": 5883,
       "kind": "test",
       "path": "tests/test_buddy_university_daily_plan.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 10568,
+      "kind": "test",
+      "path": "tests/test_buddy_updates_client.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3173,
+      "kind": "test",
+      "path": "tests/test_buddy_verified_change.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -48222,6 +48276,12 @@
       "bytes": 23147,
       "kind": "generator_or_tool",
       "path": "tools/score_data_package_dataset.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1712,
+      "kind": "generator_or_tool",
+      "path": "tools/settle_generated_catalogs.sh",
       "suite_id": "repository-contracts"
     },
     {
@@ -55721,7 +55781,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "0556844b8637ca6d68aea29d",
+  "scan_id": "ad3ff3fe1c7cea1ae72f7f78",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -56380,13 +56440,13 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 14,
-    "files_scanned": 8704,
+    "files_scanned": 8714,
     "literal_api_routes": 312,
     "locally_testable_suites": 26,
     "platform_modules": 33,
     "provider_adapters": 17,
     "shared_route_contracts": 23,
-    "test_files": 1250,
+    "test_files": 1254,
     "test_suites": 28,
     "web_pages": 328,
     "workflows": 348
