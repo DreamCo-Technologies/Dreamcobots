@@ -91,7 +91,7 @@
     ".npz": 2,
     ".png": 7,
     ".ps1": 1,
-    ".py": 2512,
+    ".py": 2514,
     ".selfplay": 1,
     ".sh": 11,
     ".sql": 21,
@@ -122,7 +122,7 @@
     "reference_asset": 153,
     "server_source": 55,
     "shared_contract": 45,
-    "test": 1255,
+    "test": 1257,
     "web_asset": 247,
     "web_page": 328,
     "workflow": 348
@@ -42507,6 +42507,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 875,
+      "kind": "test",
+      "path": "tests/test_execute_production_closure.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 833,
       "kind": "test",
       "path": "tests/test_experiment_design.py",
@@ -44724,6 +44730,12 @@
       "bytes": 569,
       "kind": "test",
       "path": "tests/test_site_nav.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 836,
+      "kind": "test",
+      "path": "tests/test_smoke_commandcore_bootcamp.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -55793,7 +55805,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "4e7d0083112eb326c71e8a99",
+  "scan_id": "3c0b5546c43db71ec65011cd",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -56452,13 +56464,13 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 14,
-    "files_scanned": 8716,
+    "files_scanned": 8718,
     "literal_api_routes": 312,
     "locally_testable_suites": 26,
     "platform_modules": 33,
     "provider_adapters": 17,
     "shared_route_contracts": 23,
-    "test_files": 1255,
+    "test_files": 1257,
     "test_suites": 28,
     "web_pages": 328,
     "workflows": 348
