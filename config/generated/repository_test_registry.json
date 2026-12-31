@@ -73,25 +73,25 @@
   ],
   "extensions": {
     ".cjs": 16,
-    ".css": 41,
+    ".css": 42,
     ".csv": 3,
     ".dockerignore": 1,
     ".env": 1,
     ".example": 5,
-    ".html": 533,
+    ".html": 649,
     ".ini": 1,
-    ".js": 184,
-    ".json": 1529,
+    ".js": 185,
+    ".json": 1761,
     ".jsonc": 1,
     ".jsonl": 20,
     ".log": 13,
-    ".md": 2100,
+    ".md": 2158,
     ".mjs": 110,
     ".nix": 1,
     ".npz": 2,
     ".png": 7,
     ".ps1": 1,
-    ".py": 2426,
+    ".py": 2433,
     ".selfplay": 1,
     ".sh": 10,
     ".sql": 21,
@@ -112,19 +112,19 @@
   "file_kinds": {
     "bot_source": 1207,
     "client_source": 113,
-    "configuration": 655,
-    "documentation": 964,
-    "generator_or_tool": 532,
+    "configuration": 885,
+    "documentation": 1022,
+    "generator_or_tool": 534,
     "platform_module": 33,
     "policy": 28,
-    "project_file": 2321,
+    "project_file": 2385,
     "provider_adapter": 17,
     "reference_asset": 153,
     "server_source": 54,
     "shared_contract": 45,
-    "test": 1188,
-    "web_asset": 222,
-    "web_page": 262,
+    "test": 1189,
+    "web_asset": 224,
+    "web_page": 320,
     "workflow": 346
   },
   "files": [
@@ -2247,7 +2247,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 19039,
+      "bytes": 19192,
       "kind": "workflow",
       "path": ".github/workflows/repository-test-matrix.yml",
       "suite_id": "open-source-lab"
@@ -12789,6 +12789,30 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 361,
+      "kind": "project_file",
+      "path": "buddy/industries/__init__.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 8983,
+      "kind": "project_file",
+      "path": "buddy/industries/engine.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 7297,
+      "kind": "project_file",
+      "path": "buddy/industries/funding.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 58238,
+      "kind": "project_file",
+      "path": "buddy/industries/specs.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 13624,
       "kind": "project_file",
       "path": "buddy/integration/cross_repo_dispatcher.py",
@@ -15495,7 +15519,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 5709,
+      "bytes": 5868,
       "kind": "documentation",
       "path": "CLAUDE.md",
       "suite_id": "repository-contracts"
@@ -19185,6 +19209,1386 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 589,
+      "kind": "configuration",
+      "path": "config/industries/commandcore/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3253,
+      "kind": "configuration",
+      "path": "config/industries/commandcore/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4626,
+      "kind": "configuration",
+      "path": "config/industries/commandcore/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1986,
+      "kind": "configuration",
+      "path": "config/industries/commandcore/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 532,
+      "kind": "configuration",
+      "path": "config/industries/dream3d/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3243,
+      "kind": "configuration",
+      "path": "config/industries/dream3d/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4431,
+      "kind": "configuration",
+      "path": "config/industries/dream3d/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1982,
+      "kind": "configuration",
+      "path": "config/industries/dream3d/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 553,
+      "kind": "configuration",
+      "path": "config/industries/dreamadmin/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3252,
+      "kind": "configuration",
+      "path": "config/industries/dreamadmin/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4529,
+      "kind": "configuration",
+      "path": "config/industries/dreamadmin/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1985,
+      "kind": "configuration",
+      "path": "config/industries/dreamadmin/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 524,
+      "kind": "configuration",
+      "path": "config/industries/dreamaffiliate/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3256,
+      "kind": "configuration",
+      "path": "config/industries/dreamaffiliate/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4431,
+      "kind": "configuration",
+      "path": "config/industries/dreamaffiliate/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1989,
+      "kind": "configuration",
+      "path": "config/industries/dreamaffiliate/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 550,
+      "kind": "configuration",
+      "path": "config/industries/dreamagency/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3251,
+      "kind": "configuration",
+      "path": "config/industries/dreamagency/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4471,
+      "kind": "configuration",
+      "path": "config/industries/dreamagency/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1986,
+      "kind": "configuration",
+      "path": "config/industries/dreamagency/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 558,
+      "kind": "configuration",
+      "path": "config/industries/dreamagents/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3248,
+      "kind": "configuration",
+      "path": "config/industries/dreamagents/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4519,
+      "kind": "configuration",
+      "path": "config/industries/dreamagents/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1986,
+      "kind": "configuration",
+      "path": "config/industries/dreamagents/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 620,
+      "kind": "configuration",
+      "path": "config/industries/dreamagriculture/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3225,
+      "kind": "configuration",
+      "path": "config/industries/dreamagriculture/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4593,
+      "kind": "configuration",
+      "path": "config/industries/dreamagriculture/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 2162,
+      "kind": "configuration",
+      "path": "config/industries/dreamagriculture/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 571,
+      "kind": "configuration",
+      "path": "config/industries/dreamaiinfra/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3356,
+      "kind": "configuration",
+      "path": "config/industries/dreamaiinfra/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4640,
+      "kind": "configuration",
+      "path": "config/industries/dreamaiinfra/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 2122,
+      "kind": "configuration",
+      "path": "config/industries/dreamaiinfra/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 580,
+      "kind": "configuration",
+      "path": "config/industries/dreamarts/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3241,
+      "kind": "configuration",
+      "path": "config/industries/dreamarts/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4509,
+      "kind": "configuration",
+      "path": "config/industries/dreamarts/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1984,
+      "kind": "configuration",
+      "path": "config/industries/dreamarts/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 571,
+      "kind": "configuration",
+      "path": "config/industries/dreamautomation/capabilities.json",
+      "suite_id": "task-automation"
+    },
+    {
+      "bytes": 3256,
+      "kind": "configuration",
+      "path": "config/industries/dreamautomation/funding.json",
+      "suite_id": "task-automation"
+    },
+    {
+      "bytes": 4503,
+      "kind": "configuration",
+      "path": "config/industries/dreamautomation/pack.json",
+      "suite_id": "task-automation"
+    },
+    {
+      "bytes": 1990,
+      "kind": "configuration",
+      "path": "config/industries/dreamautomation/sources.json",
+      "suite_id": "task-automation"
+    },
+    {
+      "bytes": 568,
+      "kind": "configuration",
+      "path": "config/industries/dreambizlaunch/capabilities.json",
+      "suite_id": "distribution"
+    },
+    {
+      "bytes": 3246,
+      "kind": "configuration",
+      "path": "config/industries/dreambizlaunch/funding.json",
+      "suite_id": "distribution"
+    },
+    {
+      "bytes": 4558,
+      "kind": "configuration",
+      "path": "config/industries/dreambizlaunch/pack.json",
+      "suite_id": "distribution"
+    },
+    {
+      "bytes": 1989,
+      "kind": "configuration",
+      "path": "config/industries/dreambizlaunch/sources.json",
+      "suite_id": "distribution"
+    },
+    {
+      "bytes": 560,
+      "kind": "configuration",
+      "path": "config/industries/dreamcodelab/capabilities.json",
+      "suite_id": "code-lab"
+    },
+    {
+      "bytes": 3353,
+      "kind": "configuration",
+      "path": "config/industries/dreamcodelab/funding.json",
+      "suite_id": "code-lab"
+    },
+    {
+      "bytes": 4583,
+      "kind": "configuration",
+      "path": "config/industries/dreamcodelab/pack.json",
+      "suite_id": "code-lab"
+    },
+    {
+      "bytes": 2122,
+      "kind": "configuration",
+      "path": "config/industries/dreamcodelab/sources.json",
+      "suite_id": "code-lab"
+    },
+    {
+      "bytes": 602,
+      "kind": "configuration",
+      "path": "config/industries/dreamconstruction/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3264,
+      "kind": "configuration",
+      "path": "config/industries/dreamconstruction/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4640,
+      "kind": "configuration",
+      "path": "config/industries/dreamconstruction/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1992,
+      "kind": "configuration",
+      "path": "config/industries/dreamconstruction/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 544,
+      "kind": "configuration",
+      "path": "config/industries/dreamcontent/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3245,
+      "kind": "configuration",
+      "path": "config/industries/dreamcontent/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4449,
+      "kind": "configuration",
+      "path": "config/industries/dreamcontent/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1987,
+      "kind": "configuration",
+      "path": "config/industries/dreamcontent/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 540,
+      "kind": "configuration",
+      "path": "config/industries/dreamcrypto/capabilities.json",
+      "suite_id": "crypto"
+    },
+    {
+      "bytes": 3254,
+      "kind": "configuration",
+      "path": "config/industries/dreamcrypto/funding.json",
+      "suite_id": "crypto"
+    },
+    {
+      "bytes": 4476,
+      "kind": "configuration",
+      "path": "config/industries/dreamcrypto/pack.json",
+      "suite_id": "crypto"
+    },
+    {
+      "bytes": 1986,
+      "kind": "configuration",
+      "path": "config/industries/dreamcrypto/sources.json",
+      "suite_id": "crypto"
+    },
+    {
+      "bytes": 545,
+      "kind": "configuration",
+      "path": "config/industries/dreamcustintel/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3259,
+      "kind": "configuration",
+      "path": "config/industries/dreamcustintel/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4481,
+      "kind": "configuration",
+      "path": "config/industries/dreamcustintel/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1989,
+      "kind": "configuration",
+      "path": "config/industries/dreamcustintel/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 561,
+      "kind": "configuration",
+      "path": "config/industries/dreamcyber/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3243,
+      "kind": "configuration",
+      "path": "config/industries/dreamcyber/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4539,
+      "kind": "configuration",
+      "path": "config/industries/dreamcyber/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1985,
+      "kind": "configuration",
+      "path": "config/industries/dreamcyber/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 556,
+      "kind": "configuration",
+      "path": "config/industries/dreamdata/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3239,
+      "kind": "configuration",
+      "path": "config/industries/dreamdata/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4411,
+      "kind": "configuration",
+      "path": "config/industries/dreamdata/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1984,
+      "kind": "configuration",
+      "path": "config/industries/dreamdata/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 534,
+      "kind": "configuration",
+      "path": "config/industries/dreamdecision/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3253,
+      "kind": "configuration",
+      "path": "config/industries/dreamdecision/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4625,
+      "kind": "configuration",
+      "path": "config/industries/dreamdecision/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1988,
+      "kind": "configuration",
+      "path": "config/industries/dreamdecision/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 562,
+      "kind": "configuration",
+      "path": "config/industries/dreameducation/capabilities.json",
+      "suite_id": "games-education"
+    },
+    {
+      "bytes": 3168,
+      "kind": "configuration",
+      "path": "config/industries/dreameducation/funding.json",
+      "suite_id": "games-education"
+    },
+    {
+      "bytes": 4461,
+      "kind": "configuration",
+      "path": "config/industries/dreameducation/pack.json",
+      "suite_id": "games-education"
+    },
+    {
+      "bytes": 2116,
+      "kind": "configuration",
+      "path": "config/industries/dreameducation/sources.json",
+      "suite_id": "games-education"
+    },
+    {
+      "bytes": 548,
+      "kind": "configuration",
+      "path": "config/industries/dreamempire/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3245,
+      "kind": "configuration",
+      "path": "config/industries/dreamempire/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4499,
+      "kind": "configuration",
+      "path": "config/industries/dreamempire/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1986,
+      "kind": "configuration",
+      "path": "config/industries/dreamempire/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 552,
+      "kind": "configuration",
+      "path": "config/industries/dreamentfinance/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3246,
+      "kind": "configuration",
+      "path": "config/industries/dreamentfinance/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4460,
+      "kind": "configuration",
+      "path": "config/industries/dreamentfinance/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1990,
+      "kind": "configuration",
+      "path": "config/industries/dreamentfinance/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 548,
+      "kind": "configuration",
+      "path": "config/industries/dreamfinance/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3242,
+      "kind": "configuration",
+      "path": "config/industries/dreamfinance/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4531,
+      "kind": "configuration",
+      "path": "config/industries/dreamfinance/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1987,
+      "kind": "configuration",
+      "path": "config/industries/dreamfinance/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 517,
+      "kind": "configuration",
+      "path": "config/industries/dreamflow/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3252,
+      "kind": "configuration",
+      "path": "config/industries/dreamflow/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4403,
+      "kind": "configuration",
+      "path": "config/industries/dreamflow/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1984,
+      "kind": "configuration",
+      "path": "config/industries/dreamflow/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 578,
+      "kind": "configuration",
+      "path": "config/industries/dreamfood/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3245,
+      "kind": "configuration",
+      "path": "config/industries/dreamfood/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4553,
+      "kind": "configuration",
+      "path": "config/industries/dreamfood/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1984,
+      "kind": "configuration",
+      "path": "config/industries/dreamfood/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 517,
+      "kind": "configuration",
+      "path": "config/industries/dreamfoundry/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3254,
+      "kind": "configuration",
+      "path": "config/industries/dreamfoundry/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4420,
+      "kind": "configuration",
+      "path": "config/industries/dreamfoundry/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1987,
+      "kind": "configuration",
+      "path": "config/industries/dreamfoundry/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 536,
+      "kind": "configuration",
+      "path": "config/industries/dreamfranchise/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3248,
+      "kind": "configuration",
+      "path": "config/industries/dreamfranchise/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4511,
+      "kind": "configuration",
+      "path": "config/industries/dreamfranchise/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1989,
+      "kind": "configuration",
+      "path": "config/industries/dreamfranchise/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 545,
+      "kind": "configuration",
+      "path": "config/industries/dreamglobal/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3247,
+      "kind": "configuration",
+      "path": "config/industries/dreamglobal/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4529,
+      "kind": "configuration",
+      "path": "config/industries/dreamglobal/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1986,
+      "kind": "configuration",
+      "path": "config/industries/dreamglobal/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 552,
+      "kind": "configuration",
+      "path": "config/industries/dreamhealth/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3332,
+      "kind": "configuration",
+      "path": "config/industries/dreamhealth/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4678,
+      "kind": "configuration",
+      "path": "config/industries/dreamhealth/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 2116,
+      "kind": "configuration",
+      "path": "config/industries/dreamhealth/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 536,
+      "kind": "configuration",
+      "path": "config/industries/dreaminfluence/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3257,
+      "kind": "configuration",
+      "path": "config/industries/dreaminfluence/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4452,
+      "kind": "configuration",
+      "path": "config/industries/dreaminfluence/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1989,
+      "kind": "configuration",
+      "path": "config/industries/dreaminfluence/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 545,
+      "kind": "configuration",
+      "path": "config/industries/dreamintegrations/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3262,
+      "kind": "configuration",
+      "path": "config/industries/dreamintegrations/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4546,
+      "kind": "configuration",
+      "path": "config/industries/dreamintegrations/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1992,
+      "kind": "configuration",
+      "path": "config/industries/dreamintegrations/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 556,
+      "kind": "configuration",
+      "path": "config/industries/dreamlegal/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3247,
+      "kind": "configuration",
+      "path": "config/industries/dreamlegal/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4570,
+      "kind": "configuration",
+      "path": "config/industries/dreamlegal/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1985,
+      "kind": "configuration",
+      "path": "config/industries/dreamlegal/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 559,
+      "kind": "configuration",
+      "path": "config/industries/dreamlicensing/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3256,
+      "kind": "configuration",
+      "path": "config/industries/dreamlicensing/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4524,
+      "kind": "configuration",
+      "path": "config/industries/dreamlicensing/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1989,
+      "kind": "configuration",
+      "path": "config/industries/dreamlicensing/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 584,
+      "kind": "configuration",
+      "path": "config/industries/dreamloans/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3197,
+      "kind": "configuration",
+      "path": "config/industries/dreamloans/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4586,
+      "kind": "configuration",
+      "path": "config/industries/dreamloans/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 2131,
+      "kind": "configuration",
+      "path": "config/industries/dreamloans/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 561,
+      "kind": "configuration",
+      "path": "config/industries/dreammaintenance/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3255,
+      "kind": "configuration",
+      "path": "config/industries/dreammaintenance/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4474,
+      "kind": "configuration",
+      "path": "config/industries/dreammaintenance/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1991,
+      "kind": "configuration",
+      "path": "config/industries/dreammaintenance/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 535,
+      "kind": "configuration",
+      "path": "config/industries/dreammarket/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3251,
+      "kind": "configuration",
+      "path": "config/industries/dreammarket/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4434,
+      "kind": "configuration",
+      "path": "config/industries/dreammarket/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1986,
+      "kind": "configuration",
+      "path": "config/industries/dreammarket/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 570,
+      "kind": "configuration",
+      "path": "config/industries/dreammilitary/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3251,
+      "kind": "configuration",
+      "path": "config/industries/dreammilitary/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4642,
+      "kind": "configuration",
+      "path": "config/industries/dreammilitary/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1988,
+      "kind": "configuration",
+      "path": "config/industries/dreammilitary/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 510,
+      "kind": "configuration",
+      "path": "config/industries/dreamops/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3248,
+      "kind": "configuration",
+      "path": "config/industries/dreamops/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4390,
+      "kind": "configuration",
+      "path": "config/industries/dreamops/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1983,
+      "kind": "configuration",
+      "path": "config/industries/dreamops/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 541,
+      "kind": "configuration",
+      "path": "config/industries/dreampayments/capabilities.json",
+      "suite_id": "payments"
+    },
+    {
+      "bytes": 3263,
+      "kind": "configuration",
+      "path": "config/industries/dreampayments/funding.json",
+      "suite_id": "payments"
+    },
+    {
+      "bytes": 4545,
+      "kind": "configuration",
+      "path": "config/industries/dreampayments/pack.json",
+      "suite_id": "payments"
+    },
+    {
+      "bytes": 1988,
+      "kind": "configuration",
+      "path": "config/industries/dreampayments/sources.json",
+      "suite_id": "payments"
+    },
+    {
+      "bytes": 534,
+      "kind": "configuration",
+      "path": "config/industries/dreampersonalcare/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3253,
+      "kind": "configuration",
+      "path": "config/industries/dreampersonalcare/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4505,
+      "kind": "configuration",
+      "path": "config/industries/dreampersonalcare/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1992,
+      "kind": "configuration",
+      "path": "config/industries/dreampersonalcare/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 539,
+      "kind": "configuration",
+      "path": "config/industries/dreamplanetary/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3250,
+      "kind": "configuration",
+      "path": "config/industries/dreamplanetary/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4449,
+      "kind": "configuration",
+      "path": "config/industries/dreamplanetary/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1989,
+      "kind": "configuration",
+      "path": "config/industries/dreamplanetary/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 541,
+      "kind": "configuration",
+      "path": "config/industries/dreamproduction/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3248,
+      "kind": "configuration",
+      "path": "config/industries/dreamproduction/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4441,
+      "kind": "configuration",
+      "path": "config/industries/dreamproduction/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1990,
+      "kind": "configuration",
+      "path": "config/industries/dreamproduction/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 550,
+      "kind": "configuration",
+      "path": "config/industries/dreamproservices/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3262,
+      "kind": "configuration",
+      "path": "config/industries/dreamproservices/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4429,
+      "kind": "configuration",
+      "path": "config/industries/dreamproservices/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1991,
+      "kind": "configuration",
+      "path": "config/industries/dreamproservices/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 520,
+      "kind": "configuration",
+      "path": "config/industries/dreamprotection/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3247,
+      "kind": "configuration",
+      "path": "config/industries/dreamprotection/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4456,
+      "kind": "configuration",
+      "path": "config/industries/dreamprotection/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1990,
+      "kind": "configuration",
+      "path": "config/industries/dreamprotection/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 616,
+      "kind": "configuration",
+      "path": "config/industries/dreamrealestate/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3199,
+      "kind": "configuration",
+      "path": "config/industries/dreamrealestate/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4643,
+      "kind": "configuration",
+      "path": "config/industries/dreamrealestate/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 2136,
+      "kind": "configuration",
+      "path": "config/industries/dreamrealestate/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 556,
+      "kind": "configuration",
+      "path": "config/industries/dreamretail/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3254,
+      "kind": "configuration",
+      "path": "config/industries/dreamretail/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4404,
+      "kind": "configuration",
+      "path": "config/industries/dreamretail/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1986,
+      "kind": "configuration",
+      "path": "config/industries/dreamretail/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 516,
+      "kind": "configuration",
+      "path": "config/industries/dreamrobotics/capabilities.json",
+      "suite_id": "bot-fleet"
+    },
+    {
+      "bytes": 3255,
+      "kind": "configuration",
+      "path": "config/industries/dreamrobotics/funding.json",
+      "suite_id": "bot-fleet"
+    },
+    {
+      "bytes": 4447,
+      "kind": "configuration",
+      "path": "config/industries/dreamrobotics/pack.json",
+      "suite_id": "bot-fleet"
+    },
+    {
+      "bytes": 1988,
+      "kind": "configuration",
+      "path": "config/industries/dreamrobotics/sources.json",
+      "suite_id": "bot-fleet"
+    },
+    {
+      "bytes": 521,
+      "kind": "configuration",
+      "path": "config/industries/dreamsaas/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3242,
+      "kind": "configuration",
+      "path": "config/industries/dreamsaas/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4412,
+      "kind": "configuration",
+      "path": "config/industries/dreamsaas/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1984,
+      "kind": "configuration",
+      "path": "config/industries/dreamsaas/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 515,
+      "kind": "configuration",
+      "path": "config/industries/dreamsalespro/capabilities.json",
+      "suite_id": "leads"
+    },
+    {
+      "bytes": 3247,
+      "kind": "configuration",
+      "path": "config/industries/dreamsalespro/funding.json",
+      "suite_id": "leads"
+    },
+    {
+      "bytes": 4432,
+      "kind": "configuration",
+      "path": "config/industries/dreamsalespro/pack.json",
+      "suite_id": "leads"
+    },
+    {
+      "bytes": 1988,
+      "kind": "configuration",
+      "path": "config/industries/dreamsalespro/sources.json",
+      "suite_id": "leads"
+    },
+    {
+      "bytes": 529,
+      "kind": "configuration",
+      "path": "config/industries/dreamscience/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3438,
+      "kind": "configuration",
+      "path": "config/industries/dreamscience/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4617,
+      "kind": "configuration",
+      "path": "config/industries/dreamscience/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 2252,
+      "kind": "configuration",
+      "path": "config/industries/dreamscience/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 519,
+      "kind": "configuration",
+      "path": "config/industries/dreamsocial/capabilities.json",
+      "suite_id": "social"
+    },
+    {
+      "bytes": 3251,
+      "kind": "configuration",
+      "path": "config/industries/dreamsocial/funding.json",
+      "suite_id": "social"
+    },
+    {
+      "bytes": 4430,
+      "kind": "configuration",
+      "path": "config/industries/dreamsocial/pack.json",
+      "suite_id": "social"
+    },
+    {
+      "bytes": 1986,
+      "kind": "configuration",
+      "path": "config/industries/dreamsocial/sources.json",
+      "suite_id": "social"
+    },
+    {
+      "bytes": 518,
+      "kind": "configuration",
+      "path": "config/industries/dreamstreaming/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3247,
+      "kind": "configuration",
+      "path": "config/industries/dreamstreaming/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4442,
+      "kind": "configuration",
+      "path": "config/industries/dreamstreaming/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1989,
+      "kind": "configuration",
+      "path": "config/industries/dreamstreaming/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 546,
+      "kind": "configuration",
+      "path": "config/industries/dreamtrade/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3243,
+      "kind": "configuration",
+      "path": "config/industries/dreamtrade/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4521,
+      "kind": "configuration",
+      "path": "config/industries/dreamtrade/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1985,
+      "kind": "configuration",
+      "path": "config/industries/dreamtrade/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 531,
+      "kind": "configuration",
+      "path": "config/industries/dreamtransport/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3258,
+      "kind": "configuration",
+      "path": "config/industries/dreamtransport/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4431,
+      "kind": "configuration",
+      "path": "config/industries/dreamtransport/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1989,
+      "kind": "configuration",
+      "path": "config/industries/dreamtransport/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 508,
+      "kind": "configuration",
+      "path": "config/industries/dreamtravel/capabilities.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3250,
+      "kind": "configuration",
+      "path": "config/industries/dreamtravel/funding.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4466,
+      "kind": "configuration",
+      "path": "config/industries/dreamtravel/pack.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1986,
+      "kind": "configuration",
+      "path": "config/industries/dreamtravel/sources.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 520,
+      "kind": "configuration",
+      "path": "config/industries/gametitan/capabilities.json",
+      "suite_id": "games-education"
+    },
+    {
+      "bytes": 3240,
+      "kind": "configuration",
+      "path": "config/industries/gametitan/funding.json",
+      "suite_id": "games-education"
+    },
+    {
+      "bytes": 4384,
+      "kind": "configuration",
+      "path": "config/industries/gametitan/pack.json",
+      "suite_id": "games-education"
+    },
+    {
+      "bytes": 1984,
+      "kind": "configuration",
+      "path": "config/industries/gametitan/sources.json",
+      "suite_id": "games-education"
+    },
+    {
+      "bytes": 621,
+      "kind": "configuration",
+      "path": "config/industries/government/capabilities.json",
+      "suite_id": "government"
+    },
+    {
+      "bytes": 3187,
+      "kind": "configuration",
+      "path": "config/industries/government/funding.json",
+      "suite_id": "government"
+    },
+    {
+      "bytes": 4586,
+      "kind": "configuration",
+      "path": "config/industries/government/pack.json",
+      "suite_id": "government"
+    },
+    {
+      "bytes": 2131,
+      "kind": "configuration",
+      "path": "config/industries/government/sources.json",
+      "suite_id": "government"
+    },
+    {
+      "bytes": 5456,
+      "kind": "configuration",
+      "path": "config/industry-parity-checklist.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 72537,
+      "kind": "configuration",
+      "path": "config/industry-parity-scorecard.json",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 22642,
       "kind": "configuration",
       "path": "config/industry_playbooks/sectors-a.txt",
@@ -19323,7 +20727,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1167899,
+      "bytes": 1168018,
       "kind": "configuration",
       "path": "config/markdown-requirements-audit.json",
       "suite_id": "repository-contracts"
@@ -20817,6 +22221,12 @@
       "suite_id": "bot-fleet"
     },
     {
+      "bytes": 1442,
+      "kind": "project_file",
+      "path": "data/dreamco_training/division_curricula/dream3d.json",
+      "suite_id": "bot-fleet"
+    },
+    {
       "bytes": 46322,
       "kind": "project_file",
       "path": "data/dreamco_training/division_curricula/dreamadmin.json",
@@ -21139,6 +22549,12 @@
       "kind": "project_file",
       "path": "data/dreamco_training/division_curricula/gametitan.json",
       "suite_id": "games-education"
+    },
+    {
+      "bytes": 1452,
+      "kind": "project_file",
+      "path": "data/dreamco_training/division_curricula/government.json",
+      "suite_id": "government"
     },
     {
       "bytes": 20564,
@@ -24399,6 +25815,354 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 1863,
+      "kind": "documentation",
+      "path": "docs/industries/commandcore.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1732,
+      "kind": "documentation",
+      "path": "docs/industries/dream3d.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1801,
+      "kind": "documentation",
+      "path": "docs/industries/dreamadmin.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1764,
+      "kind": "documentation",
+      "path": "docs/industries/dreamaffiliate.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1725,
+      "kind": "documentation",
+      "path": "docs/industries/dreamagency.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1791,
+      "kind": "documentation",
+      "path": "docs/industries/dreamagents.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1719,
+      "kind": "documentation",
+      "path": "docs/industries/dreamagriculture.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1871,
+      "kind": "documentation",
+      "path": "docs/industries/dreamaiinfra.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1798,
+      "kind": "documentation",
+      "path": "docs/industries/dreamarts.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1772,
+      "kind": "documentation",
+      "path": "docs/industries/dreamautomation.md",
+      "suite_id": "task-automation"
+    },
+    {
+      "bytes": 1794,
+      "kind": "documentation",
+      "path": "docs/industries/dreambizlaunch.md",
+      "suite_id": "distribution"
+    },
+    {
+      "bytes": 1842,
+      "kind": "documentation",
+      "path": "docs/industries/dreamcodelab.md",
+      "suite_id": "code-lab"
+    },
+    {
+      "bytes": 1794,
+      "kind": "documentation",
+      "path": "docs/industries/dreamconstruction.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1757,
+      "kind": "documentation",
+      "path": "docs/industries/dreamcontent.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1790,
+      "kind": "documentation",
+      "path": "docs/industries/dreamcrypto.md",
+      "suite_id": "crypto"
+    },
+    {
+      "bytes": 1774,
+      "kind": "documentation",
+      "path": "docs/industries/dreamcustintel.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1795,
+      "kind": "documentation",
+      "path": "docs/industries/dreamcyber.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1744,
+      "kind": "documentation",
+      "path": "docs/industries/dreamdata.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1764,
+      "kind": "documentation",
+      "path": "docs/industries/dreamdecision.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1664,
+      "kind": "documentation",
+      "path": "docs/industries/dreameducation.md",
+      "suite_id": "games-education"
+    },
+    {
+      "bytes": 1765,
+      "kind": "documentation",
+      "path": "docs/industries/dreamempire.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1782,
+      "kind": "documentation",
+      "path": "docs/industries/dreamentfinance.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1783,
+      "kind": "documentation",
+      "path": "docs/industries/dreamfinance.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1702,
+      "kind": "documentation",
+      "path": "docs/industries/dreamflow.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1791,
+      "kind": "documentation",
+      "path": "docs/industries/dreamfood.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1759,
+      "kind": "documentation",
+      "path": "docs/industries/dreamfoundry.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1810,
+      "kind": "documentation",
+      "path": "docs/industries/dreamfranchise.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1803,
+      "kind": "documentation",
+      "path": "docs/industries/dreamglobal.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1882,
+      "kind": "documentation",
+      "path": "docs/industries/dreamhealth.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1779,
+      "kind": "documentation",
+      "path": "docs/industries/dreaminfluence.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1810,
+      "kind": "documentation",
+      "path": "docs/industries/dreamintegrations.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1793,
+      "kind": "documentation",
+      "path": "docs/industries/dreamlegal.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1803,
+      "kind": "documentation",
+      "path": "docs/industries/dreamlicensing.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1705,
+      "kind": "documentation",
+      "path": "docs/industries/dreamloans.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1765,
+      "kind": "documentation",
+      "path": "docs/industries/dreammaintenance.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1781,
+      "kind": "documentation",
+      "path": "docs/industries/dreammarket.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1850,
+      "kind": "documentation",
+      "path": "docs/industries/dreammilitary.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1728,
+      "kind": "documentation",
+      "path": "docs/industries/dreamops.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1764,
+      "kind": "documentation",
+      "path": "docs/industries/dreampayments.md",
+      "suite_id": "payments"
+    },
+    {
+      "bytes": 1811,
+      "kind": "documentation",
+      "path": "docs/industries/dreampersonalcare.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1800,
+      "kind": "documentation",
+      "path": "docs/industries/dreamplanetary.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1731,
+      "kind": "documentation",
+      "path": "docs/industries/dreamproduction.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1772,
+      "kind": "documentation",
+      "path": "docs/industries/dreamproservices.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1762,
+      "kind": "documentation",
+      "path": "docs/industries/dreamprotection.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1797,
+      "kind": "documentation",
+      "path": "docs/industries/dreamrealestate.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1724,
+      "kind": "documentation",
+      "path": "docs/industries/dreamretail.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1755,
+      "kind": "documentation",
+      "path": "docs/industries/dreamrobotics.md",
+      "suite_id": "bot-fleet"
+    },
+    {
+      "bytes": 1743,
+      "kind": "documentation",
+      "path": "docs/industries/dreamsaas.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1764,
+      "kind": "documentation",
+      "path": "docs/industries/dreamsalespro.md",
+      "suite_id": "leads"
+    },
+    {
+      "bytes": 1859,
+      "kind": "documentation",
+      "path": "docs/industries/dreamscience.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1774,
+      "kind": "documentation",
+      "path": "docs/industries/dreamsocial.md",
+      "suite_id": "social"
+    },
+    {
+      "bytes": 1734,
+      "kind": "documentation",
+      "path": "docs/industries/dreamstreaming.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1771,
+      "kind": "documentation",
+      "path": "docs/industries/dreamtrade.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1768,
+      "kind": "documentation",
+      "path": "docs/industries/dreamtransport.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1752,
+      "kind": "documentation",
+      "path": "docs/industries/dreamtravel.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1734,
+      "kind": "documentation",
+      "path": "docs/industries/gametitan.md",
+      "suite_id": "games-education"
+    },
+    {
+      "bytes": 1731,
+      "kind": "documentation",
+      "path": "docs/industries/government.md",
+      "suite_id": "government"
+    },
+    {
+      "bytes": 1895,
+      "kind": "documentation",
+      "path": "docs/INDUSTRY_PARITY.md",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 3681,
       "kind": "documentation",
       "path": "docs/institute/BUDDY_RESOURCE_INTAKE.md",
@@ -26724,6 +28488,354 @@
       "bytes": 257,
       "kind": "project_file",
       "path": "industries.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 297,
+      "kind": "project_file",
+      "path": "industry-commandcore.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 281,
+      "kind": "project_file",
+      "path": "industry-dream3d.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 293,
+      "kind": "project_file",
+      "path": "industry-dreamadmin.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 309,
+      "kind": "project_file",
+      "path": "industry-dreamaffiliate.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 297,
+      "kind": "project_file",
+      "path": "industry-dreamagency.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 297,
+      "kind": "project_file",
+      "path": "industry-dreamagents.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 317,
+      "kind": "project_file",
+      "path": "industry-dreamagriculture.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 301,
+      "kind": "project_file",
+      "path": "industry-dreamaiinfra.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 289,
+      "kind": "project_file",
+      "path": "industry-dreamarts.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 313,
+      "kind": "project_file",
+      "path": "industry-dreamautomation.html",
+      "suite_id": "task-automation"
+    },
+    {
+      "bytes": 309,
+      "kind": "project_file",
+      "path": "industry-dreambizlaunch.html",
+      "suite_id": "distribution"
+    },
+    {
+      "bytes": 301,
+      "kind": "project_file",
+      "path": "industry-dreamcodelab.html",
+      "suite_id": "code-lab"
+    },
+    {
+      "bytes": 321,
+      "kind": "project_file",
+      "path": "industry-dreamconstruction.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 301,
+      "kind": "project_file",
+      "path": "industry-dreamcontent.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 297,
+      "kind": "project_file",
+      "path": "industry-dreamcrypto.html",
+      "suite_id": "crypto"
+    },
+    {
+      "bytes": 309,
+      "kind": "project_file",
+      "path": "industry-dreamcustintel.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 293,
+      "kind": "project_file",
+      "path": "industry-dreamcyber.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 289,
+      "kind": "project_file",
+      "path": "industry-dreamdata.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 305,
+      "kind": "project_file",
+      "path": "industry-dreamdecision.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 309,
+      "kind": "project_file",
+      "path": "industry-dreameducation.html",
+      "suite_id": "games-education"
+    },
+    {
+      "bytes": 297,
+      "kind": "project_file",
+      "path": "industry-dreamempire.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 313,
+      "kind": "project_file",
+      "path": "industry-dreamentfinance.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 301,
+      "kind": "project_file",
+      "path": "industry-dreamfinance.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 289,
+      "kind": "project_file",
+      "path": "industry-dreamflow.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 289,
+      "kind": "project_file",
+      "path": "industry-dreamfood.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 301,
+      "kind": "project_file",
+      "path": "industry-dreamfoundry.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 309,
+      "kind": "project_file",
+      "path": "industry-dreamfranchise.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 297,
+      "kind": "project_file",
+      "path": "industry-dreamglobal.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 297,
+      "kind": "project_file",
+      "path": "industry-dreamhealth.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 309,
+      "kind": "project_file",
+      "path": "industry-dreaminfluence.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 321,
+      "kind": "project_file",
+      "path": "industry-dreamintegrations.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 293,
+      "kind": "project_file",
+      "path": "industry-dreamlegal.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 309,
+      "kind": "project_file",
+      "path": "industry-dreamlicensing.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 293,
+      "kind": "project_file",
+      "path": "industry-dreamloans.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 317,
+      "kind": "project_file",
+      "path": "industry-dreammaintenance.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 297,
+      "kind": "project_file",
+      "path": "industry-dreammarket.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 305,
+      "kind": "project_file",
+      "path": "industry-dreammilitary.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 285,
+      "kind": "project_file",
+      "path": "industry-dreamops.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 305,
+      "kind": "project_file",
+      "path": "industry-dreampayments.html",
+      "suite_id": "payments"
+    },
+    {
+      "bytes": 321,
+      "kind": "project_file",
+      "path": "industry-dreampersonalcare.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 309,
+      "kind": "project_file",
+      "path": "industry-dreamplanetary.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 313,
+      "kind": "project_file",
+      "path": "industry-dreamproduction.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 317,
+      "kind": "project_file",
+      "path": "industry-dreamproservices.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 313,
+      "kind": "project_file",
+      "path": "industry-dreamprotection.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 313,
+      "kind": "project_file",
+      "path": "industry-dreamrealestate.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 297,
+      "kind": "project_file",
+      "path": "industry-dreamretail.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 305,
+      "kind": "project_file",
+      "path": "industry-dreamrobotics.html",
+      "suite_id": "bot-fleet"
+    },
+    {
+      "bytes": 289,
+      "kind": "project_file",
+      "path": "industry-dreamsaas.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 305,
+      "kind": "project_file",
+      "path": "industry-dreamsalespro.html",
+      "suite_id": "leads"
+    },
+    {
+      "bytes": 301,
+      "kind": "project_file",
+      "path": "industry-dreamscience.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 297,
+      "kind": "project_file",
+      "path": "industry-dreamsocial.html",
+      "suite_id": "social"
+    },
+    {
+      "bytes": 309,
+      "kind": "project_file",
+      "path": "industry-dreamstreaming.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 293,
+      "kind": "project_file",
+      "path": "industry-dreamtrade.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 309,
+      "kind": "project_file",
+      "path": "industry-dreamtransport.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 297,
+      "kind": "project_file",
+      "path": "industry-dreamtravel.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 289,
+      "kind": "project_file",
+      "path": "industry-gametitan.html",
+      "suite_id": "games-education"
+    },
+    {
+      "bytes": 293,
+      "kind": "project_file",
+      "path": "industry-government.html",
+      "suite_id": "government"
+    },
+    {
+      "bytes": 273,
+      "kind": "project_file",
+      "path": "industry-packs.html",
       "suite_id": "repository-contracts"
     },
     {
@@ -31071,7 +33183,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 24378,
+      "bytes": 30304,
       "kind": "project_file",
       "path": "sitemap.xml",
       "suite_id": "public-site"
@@ -40617,6 +42729,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 3905,
+      "kind": "test",
+      "path": "tests/test_industry_parity.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 718,
       "kind": "test",
       "path": "tests/test_information_gain.py",
@@ -44115,13 +46233,19 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 9055,
+      "kind": "generator_or_tool",
+      "path": "tools/check_industry_parity.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 4382,
       "kind": "generator_or_tool",
       "path": "tools/check_must_have_study_resources.py",
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 10906,
+      "bytes": 11304,
       "kind": "generator_or_tool",
       "path": "tools/check_pages_discovery.py",
       "suite_id": "repository-contracts"
@@ -44713,6 +46837,12 @@
       "kind": "generator_or_tool",
       "path": "tools/generate_github_control_tower.py",
       "suite_id": "github"
+    },
+    {
+      "bytes": 18838,
+      "kind": "generator_or_tool",
+      "path": "tools/generate_industry_parity.py",
+      "suite_id": "repository-contracts"
     },
     {
       "bytes": 4641,
@@ -47343,15 +49473,375 @@
       "suite_id": "public-site"
     },
     {
-      "bytes": 5824,
+      "bytes": 5947,
       "kind": "web_asset",
       "path": "website/industries.js",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1672,
+      "kind": "web_page",
+      "path": "website/industry-commandcore.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1590,
+      "kind": "web_page",
+      "path": "website/industry-dream3d.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1614,
+      "kind": "web_page",
+      "path": "website/industry-dreamadmin.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1621,
+      "kind": "web_page",
+      "path": "website/industry-dreamaffiliate.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1574,
+      "kind": "web_page",
+      "path": "website/industry-dreamagency.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1624,
+      "kind": "web_page",
+      "path": "website/industry-dreamagents.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1646,
+      "kind": "web_page",
+      "path": "website/industry-dreamagriculture.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1644,
+      "kind": "web_page",
+      "path": "website/industry-dreamaiinfra.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1631,
+      "kind": "web_page",
+      "path": "website/industry-dreamarts.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1605,
+      "kind": "web_page",
+      "path": "website/industry-dreamautomation.html",
+      "suite_id": "task-automation"
+    },
+    {
+      "bytes": 1632,
+      "kind": "web_page",
+      "path": "website/industry-dreambizlaunch.html",
+      "suite_id": "distribution"
+    },
+    {
+      "bytes": 1603,
+      "kind": "web_page",
+      "path": "website/industry-dreamcodelab.html",
+      "suite_id": "code-lab"
+    },
+    {
+      "bytes": 1639,
+      "kind": "web_page",
+      "path": "website/industry-dreamconstruction.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1596,
+      "kind": "web_page",
+      "path": "website/industry-dreamcontent.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1624,
+      "kind": "web_page",
+      "path": "website/industry-dreamcrypto.html",
+      "suite_id": "crypto"
+    },
+    {
+      "bytes": 1617,
+      "kind": "web_page",
+      "path": "website/industry-dreamcustintel.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1620,
+      "kind": "web_page",
+      "path": "website/industry-dreamcyber.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1596,
+      "kind": "web_page",
+      "path": "website/industry-dreamdata.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1599,
+      "kind": "web_page",
+      "path": "website/industry-dreamdecision.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1589,
+      "kind": "web_page",
+      "path": "website/industry-dreameducation.html",
+      "suite_id": "games-education"
+    },
+    {
+      "bytes": 1612,
+      "kind": "web_page",
+      "path": "website/industry-dreamempire.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1627,
+      "kind": "web_page",
+      "path": "website/industry-dreamentfinance.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1615,
+      "kind": "web_page",
+      "path": "website/industry-dreamfinance.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1560,
+      "kind": "web_page",
+      "path": "website/industry-dreamflow.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1610,
+      "kind": "web_page",
+      "path": "website/industry-dreamfood.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1626,
+      "kind": "web_page",
+      "path": "website/industry-dreamfoundry.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1678,
+      "kind": "web_page",
+      "path": "website/industry-dreamfranchise.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1629,
+      "kind": "web_page",
+      "path": "website/industry-dreamglobal.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1645,
+      "kind": "web_page",
+      "path": "website/industry-dreamhealth.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1637,
+      "kind": "web_page",
+      "path": "website/industry-dreaminfluence.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1672,
+      "kind": "web_page",
+      "path": "website/industry-dreamintegrations.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1611,
+      "kind": "web_page",
+      "path": "website/industry-dreamlegal.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1623,
+      "kind": "web_page",
+      "path": "website/industry-dreamlicensing.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1645,
+      "kind": "web_page",
+      "path": "website/industry-dreamloans.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1596,
+      "kind": "web_page",
+      "path": "website/industry-dreammaintenance.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1607,
+      "kind": "web_page",
+      "path": "website/industry-dreammarket.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1671,
+      "kind": "web_page",
+      "path": "website/industry-dreammilitary.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1588,
+      "kind": "web_page",
+      "path": "website/industry-dreamops.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1621,
+      "kind": "web_page",
+      "path": "website/industry-dreampayments.html",
+      "suite_id": "payments"
+    },
+    {
+      "bytes": 1634,
+      "kind": "web_page",
+      "path": "website/industry-dreampersonalcare.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1633,
+      "kind": "web_page",
+      "path": "website/industry-dreamplanetary.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1587,
+      "kind": "web_page",
+      "path": "website/industry-dreamproduction.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1629,
+      "kind": "web_page",
+      "path": "website/industry-dreamproservices.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1618,
+      "kind": "web_page",
+      "path": "website/industry-dreamprotection.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1707,
+      "kind": "web_page",
+      "path": "website/industry-dreamrealestate.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1580,
+      "kind": "web_page",
+      "path": "website/industry-dreamretail.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1600,
+      "kind": "web_page",
+      "path": "website/industry-dreamrobotics.html",
+      "suite_id": "bot-fleet"
+    },
+    {
+      "bytes": 1598,
+      "kind": "web_page",
+      "path": "website/industry-dreamsaas.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1618,
+      "kind": "web_page",
+      "path": "website/industry-dreamsalespro.html",
+      "suite_id": "leads"
+    },
+    {
+      "bytes": 1584,
+      "kind": "web_page",
+      "path": "website/industry-dreamscience.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1617,
+      "kind": "web_page",
+      "path": "website/industry-dreamsocial.html",
+      "suite_id": "social"
+    },
+    {
+      "bytes": 1564,
+      "kind": "web_page",
+      "path": "website/industry-dreamstreaming.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1628,
+      "kind": "web_page",
+      "path": "website/industry-dreamtrade.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1616,
+      "kind": "web_page",
+      "path": "website/industry-dreamtransport.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1598,
+      "kind": "web_page",
+      "path": "website/industry-dreamtravel.html",
       "suite_id": "public-site"
     },
     {
       "bytes": 4124,
       "kind": "web_asset",
       "path": "website/industry-engine.js",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 1584,
+      "kind": "web_page",
+      "path": "website/industry-gametitan.html",
+      "suite_id": "games-education"
+    },
+    {
+      "bytes": 1680,
+      "kind": "web_page",
+      "path": "website/industry-government.html",
+      "suite_id": "government"
+    },
+    {
+      "bytes": 11117,
+      "kind": "web_page",
+      "path": "website/industry-packs.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 805,
+      "kind": "web_asset",
+      "path": "website/industry-workspace.css",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 3320,
+      "kind": "web_asset",
+      "path": "website/industry-workspace.js",
       "suite_id": "public-site"
     },
     {
@@ -47835,7 +50325,7 @@
       "suite_id": "public-site"
     },
     {
-      "bytes": 25709,
+      "bytes": 25776,
       "kind": "web_asset",
       "path": "website/nav.js",
       "suite_id": "public-site"
@@ -48447,7 +50937,7 @@
       "suite_id": "public-site"
     },
     {
-      "bytes": 24378,
+      "bytes": 30304,
       "kind": "web_asset",
       "path": "website/sitemap.xml",
       "suite_id": "public-site"
@@ -52337,7 +54827,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "f4a3bca1ca0c21a5f102b817",
+  "scan_id": "37d76fa2d0e74d7657edd815",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -52996,15 +55486,15 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 14,
-    "files_scanned": 8140,
+    "files_scanned": 8555,
     "literal_api_routes": 312,
     "locally_testable_suites": 26,
     "platform_modules": 33,
     "provider_adapters": 17,
     "shared_route_contracts": 23,
-    "test_files": 1188,
+    "test_files": 1189,
     "test_suites": 28,
-    "web_pages": 262,
+    "web_pages": 320,
     "workflows": 346
   }
 }

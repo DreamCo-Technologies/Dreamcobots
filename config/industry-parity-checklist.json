@@ -1,0 +1,163 @@
+{
+  "schema": "dreamco.industry_parity_checklist.v1",
+  "benchmark": "DreamRealEstate",
+  "benchmark_id": "dreamrealestate",
+  "truth_boundary": "A checklist hit means the repository contains the named artifact. It is not proof of trained models, live data feeds, production readiness, claimable status, or mastery.",
+  "required_flags": {
+    "production_ready": false,
+    "claimable": false,
+    "mastered": false
+  },
+  "items": [
+    {
+      "id": "bot_catalog",
+      "label": "Division bot catalog",
+      "real_estate": "App_bots/DreamRealEstate.json",
+      "required": true
+    },
+    {
+      "id": "fleet_profiles",
+      "label": "Fleet profile pack",
+      "real_estate": "website/data/bot-fleet/DreamRealEstate.json",
+      "required": true
+    },
+    {
+      "id": "capability_tests",
+      "label": "Capability-test pack",
+      "real_estate": "website/data/bot-capability-tests/DreamRealEstate.json",
+      "required": true
+    },
+    {
+      "id": "curriculum",
+      "label": "Specialist curriculum",
+      "real_estate": "data/dreamco_training/division_curricula/dreamrealestate.json",
+      "required": true
+    },
+    {
+      "id": "markdown_profiles",
+      "label": "Markdown profile for every catalog bot",
+      "real_estate": "bots/{slug}.md",
+      "required": true
+    },
+    {
+      "id": "division_manifest",
+      "label": "Division Superbot manifest when the official generator owns the division",
+      "real_estate": "config/divisions/dreamrealestate.json",
+      "required": false
+    },
+    {
+      "id": "capabilities_config",
+      "label": "Industry lifecycle, metrics, and approval gates",
+      "real_estate": "config/real_estate_development_capabilities.json",
+      "required": true
+    },
+    {
+      "id": "sources_config",
+      "label": "Public, licensed, OER, or user-owned source register",
+      "real_estate": "config/live_civic_realestate_sources.json",
+      "required": true
+    },
+    {
+      "id": "runtime_analyzer",
+      "label": "Offline calculator or underwriting engine",
+      "real_estate": "buddy/hustles/real_estate_flipper.py",
+      "required": true
+    },
+    {
+      "id": "signal_normalizer",
+      "label": "Privacy-preserving signal normalizer",
+      "real_estate": "stages/09_watchtower/real_estate_signals.py",
+      "required": true
+    },
+    {
+      "id": "daily_digest",
+      "label": "Offline digest from supplied records",
+      "real_estate": "buddy/hustles/daily_real_estate_digest.py",
+      "required": true
+    },
+    {
+      "id": "review_workflow",
+      "label": "Human-gated review workflow",
+      "real_estate": "buddy/hustles/property_to_buyer_workflow.py",
+      "required": true
+    },
+    {
+      "id": "docs_pack",
+      "label": "Mission, workflow, earnings, policy, and workspace docs",
+      "real_estate": "docs/BUDDY_REAL_ESTATE_*.md and docs/real_estate/",
+      "required": true
+    },
+    {
+      "id": "pages_workspace",
+      "label": "Pages workspace with calculator and roster",
+      "real_estate": "website/deals.html, website/opportunity-hub.html, website/buddy-command-center.html",
+      "required": true
+    },
+    {
+      "id": "runtime_tests",
+      "label": "Repository tests for analyzer, signals, digest, and workflow",
+      "real_estate": "tests/test_real_estate_flipper.py and related tests",
+      "required": true
+    },
+    {
+      "id": "pages_discovery",
+      "label": "Industry hub listed in nav.js and sitemap.xml",
+      "real_estate": "website/nav.js deals.html; website/divisions.html in sitemap",
+      "required": true
+    },
+    {
+      "id": "truth_flags",
+      "label": "production_ready, claimable, and mastered stay false without evidence",
+      "real_estate": "App_bots production.production_ready false",
+      "required": true
+    },
+    {
+      "id": "grants_federal",
+      "label": "Federal grant discovery via Grants.gov and SAM.gov Assistance Listings",
+      "real_estate": "HUD/Grants.gov links; no invented award amounts",
+      "required": true
+    },
+    {
+      "id": "grants_state",
+      "label": "State grant discovery via official state government sites",
+      "real_estate": "USA.gov state government directory",
+      "required": true
+    },
+    {
+      "id": "grants_foundation",
+      "label": "Foundation grant discovery via IRS TEOS and the foundation's own site",
+      "real_estate": "No copied Foundation Directory records",
+      "required": true
+    },
+    {
+      "id": "loans_sba",
+      "label": "SBA loan and Lender Match pathways",
+      "real_estate": "https://www.sba.gov/loans/",
+      "required": true
+    },
+    {
+      "id": "loans_industry",
+      "label": "Industry-specific official lender or agency loan pages, or an unverified marker",
+      "real_estate": "HUD funding pages for housing; otherwise unverified",
+      "required": true
+    },
+    {
+      "id": "contracts_sam",
+      "label": "Federal procurement via SAM.gov Contract Opportunities",
+      "real_estate": "https://sam.gov/content/opportunities",
+      "required": true
+    },
+    {
+      "id": "contracts_private_rfp",
+      "label": "Private RFP intake from user-supplied or buyer-published notices",
+      "real_estate": "No national private RFP API is claimed",
+      "required": true
+    },
+    {
+      "id": "funding_workspace",
+      "label": "Pages workspace section for grants, loans, and contracts",
+      "real_estate": "Industry page funding section",
+      "required": true
+    }
+  ]
+}

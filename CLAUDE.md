@@ -25,6 +25,7 @@ Buddy is the assistant people talk to. Behind Buddy are 65 MasterBots (trainers)
 | Money OS | `money_os/` |
 | Document search | `docs/KNOWLEDGE_CATALOG.json`, `docs/MARKDOWN_CATEGORY_INDEX.md` |
 | Which documents lack code or tests | `config/generated/markdown-implementation-gap-audit.json` |
+| Industry parity with real estate | `docs/INDUSTRY_PARITY.md`, `config/industry-parity-scorecard.json`, `python3 tools/generate_industry_parity.py --write` |
 
 ## What is real today
 

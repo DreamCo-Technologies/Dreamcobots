@@ -74,6 +74,7 @@
     { href: 'platform.html', label: '🧩 Platform Registry' },
     { href: 'calculator.html', label: '🧮 Calculator Lab' },
     { href: 'divisions.html', label: '🏛️ Divisions' },
+    { href: 'industry-packs.html', label: '🏭 Industry Packs' },
     { href: 'category-systems.html', label: '🧩 Category Systems' },
     { href: 'technology-radar.html', label: '🌐 AI & Tech Radar' },
     { href: 'markdown-gap-audit.html', label: '🧾 MD → Code Gaps' },

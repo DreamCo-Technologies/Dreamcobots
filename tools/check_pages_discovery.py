@@ -7,6 +7,7 @@ Those short paths must resolve, either as a real file or as a redirect stub
 to ``website/page.html``. The same sitemap entries must also match a file
 under ``website/`` so the manual deploy workflow stays valid.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -46,7 +47,11 @@ class ButtonParser(HTMLParser):
             self._current = {
                 "id": a.get("id", ""),
                 "type": a.get("type", ""),
-                "disabled": "disabled" if "disabled" in a or a.get("disabled") == "" else a.get("disabled", ""),
+                "disabled": (
+                    "disabled"
+                    if "disabled" in a or a.get("disabled") == ""
+                    else a.get("disabled", "")
+                ),
                 "onclick": a.get("onclick", ""),
                 "label": "",
                 "handlers": " ".join(v for k, v in a.items() if k.startswith("on")),
@@ -68,7 +73,9 @@ class ButtonParser(HTMLParser):
 
 def sitemap_locs(path: Path) -> list[str]:
     root = ET.parse(path).getroot()
-    return [node.text.strip() for node in root.findall("sm:url/sm:loc", NS) if node.text]
+    return [
+        node.text.strip() for node in root.findall("sm:url/sm:loc", NS) if node.text
+    ]
 
 
 def live_target(url: str) -> Path | None:
@@ -77,8 +84,7 @@ def live_target(url: str) -> Path | None:
         return None
     prefix = urlsplit(BASE).path.rstrip("/")
     path = parts.path
-    if path.startswith(prefix):
-        path = path[len(prefix) :]
+    path = path.removeprefix(prefix)
     rel = path.lstrip("/")
     if rel in {"", "/"}:
         return ROOT / "index.html"
@@ -92,8 +98,7 @@ def deploy_target(url: str) -> Path | None:
     parts = urlsplit(url)
     prefix = urlsplit(BASE).path.rstrip("/")
     path = parts.path
-    if path.startswith(prefix):
-        path = path[len(prefix) :]
+    path = path.removeprefix(prefix)
     rel = path.lstrip("/") or "index.html"
     if rel.endswith("/"):
         rel = rel + "index.html"
@@ -101,10 +106,18 @@ def deploy_target(url: str) -> Path | None:
 
 
 def canonical_href(html: str) -> str | None:
-    match = re.search(r'<link\s+rel=["\']canonical["\']\s+href=["\']([^"\']+)["\']', html, re.I)
+    match = re.search(
+        r'<link\s+rel=["\']canonical["\']\s+href=["\']([^"\']+)["\']',
+        html,
+        re.IGNORECASE,
+    )
     if match:
         return match.group(1)
-    match = re.search(r'<link\s+href=["\']([^"\']+)["\']\s+rel=["\']canonical["\']', html, re.I)
+    match = re.search(
+        r'<link\s+href=["\']([^"\']+)["\']\s+rel=["\']canonical["\']',
+        html,
+        re.IGNORECASE,
+    )
     return match.group(1) if match else None
 
 
@@ -127,12 +140,12 @@ def button_handled(button: dict[str, str], js: str) -> bool:
     if button.get("type") == "submit":
         return True
     ident = button.get("id") or ""
-    if ident and re.search(rf"""(['"`#]){re.escape(ident)}(['"`\s.\[:,)])|\b{re.escape(ident)}\b""", js):
+    if ident and re.search(
+        rf"""(['"`#]){re.escape(ident)}(['"`\s.\[:,)])|\b{re.escape(ident)}\b""", js
+    ):
         return True
     label = button.get("label") or ""
-    if label and label in js:
-        return True
-    return False
+    return bool(label and label in js)
 
 
 def check() -> dict:
@@ -146,7 +159,9 @@ def check() -> dict:
         urls = sitemap_locs(sitemap_path)
     if not root_sitemap.is_file():
         errors.append("root sitemap.xml is missing; live /sitemap.xml would 404")
-    elif sitemap_path.is_file() and root_sitemap.read_text(encoding="utf-8") != sitemap_path.read_text(encoding="utf-8"):
+    elif sitemap_path.is_file() and root_sitemap.read_text(
+        encoding="utf-8"
+    ) != sitemap_path.read_text(encoding="utf-8"):
         errors.append("root sitemap.xml does not match website/sitemap.xml")
 
     robots_root = ROOT / "robots.txt"
@@ -165,7 +180,9 @@ def check() -> dict:
 
     for required in (ROOT / "library" / "index.html", ROOT / "library-sitemap.xml"):
         if not required.is_file():
-            errors.append(f"{required.relative_to(ROOT)} is missing; live library discovery would 404")
+            errors.append(
+                f"{required.relative_to(ROOT)} is missing; live library discovery would 404"
+            )
 
     sitemap_404 = []
     for url in urls:
@@ -176,11 +193,14 @@ def check() -> dict:
             errors.append(f"sitemap URL 404 on live layout: {url}")
         if deployed is None or not deployed.is_file():
             errors.append(f"sitemap URL has no website file for deploy layout: {url}")
-        if urlsplit(url).path.rstrip("/").count("/") > urlsplit(BASE).path.rstrip("/").count("/"):
-            # Short-path sitemap entries must stay at the Pages site root so the
-            # deploy artifact layout remains valid.
-            if "/website/" in urlsplit(url).path:
-                errors.append(f"sitemap URL uses /website/ and would break the deploy layout: {url}")
+        # Sitemap entries must stay at the Pages site root so the deploy artifact
+        # layout remains valid.
+        depth = urlsplit(url).path.rstrip("/").count("/")
+        root_depth = urlsplit(BASE).path.rstrip("/").count("/")
+        if depth > root_depth and "/website/" in urlsplit(url).path:
+            errors.append(
+                f"sitemap URL uses /website/ and would break the deploy layout: {url}"
+            )
 
     canonical_misses = []
     for page in sorted(WEBSITE.glob("*.html")):
@@ -208,21 +228,43 @@ def check() -> dict:
         js = page_scripts(page, parser)
         for button in parser.buttons:
             if not button_handled(button, js):
-                unhandled.append({"page": name, "label": button.get("label"), "id": button.get("id")})
-                errors.append(f"unhandled button on {name}: {button.get('label') or button.get('id') or '(no label)'}")
+                unhandled.append(
+                    {"page": name, "label": button.get("label"), "id": button.get("id")}
+                )
+                errors.append(
+                    f"unhandled button on {name}: {button.get('label') or button.get('id') or '(no label)'}"
+                )
 
     nav = (WEBSITE / "nav.js").read_text(encoding="utf-8")
-    sitemap_names = {Path(urlsplit(url).path).name for url in urls if urlsplit(url).path.endswith(".html")}
+    sitemap_names = {
+        Path(urlsplit(url).path).name
+        for url in urls
+        if urlsplit(url).path.endswith(".html")
+    }
     missing_sitemap = []
     missing_nav = []
     missing_nav_js = []
+    # Industry pack pages are reached from the industry-packs.html index, which is in the menu.
+    pack_index = WEBSITE / "industry-packs.html"
+    pack_links = pack_index.read_text(encoding="utf-8") if pack_index.is_file() else ""
     for page in sorted(WEBSITE.glob("*.html")):
         name = page.name
         html = page.read_text(encoding="utf-8", errors="replace")
-        if name not in {"404.html", "index.html"} and name not in RESERVED_SITEMAP and name not in sitemap_names:
+        if (
+            name not in {"404.html", "index.html"}
+            and name not in RESERVED_SITEMAP
+            and name not in sitemap_names
+        ):
             missing_sitemap.append(name)
             errors.append(f"website page missing from sitemap: {name}")
-        if name not in {"404.html", "index.html"} and name not in RESERVED_NAV and f"href: '{name}'" not in nav:
+        in_menu = f"href: '{name}'" in nav or (
+            name.startswith("industry-") and f'href="{name}"' in pack_links
+        )
+        if (
+            name not in {"404.html", "index.html"}
+            and name not in RESERVED_NAV
+            and not in_menu
+        ):
             missing_nav.append(name)
             errors.append(f"website page missing from nav.js: {name}")
         if name != "404.html" and "nav.js" not in html:
@@ -230,11 +272,19 @@ def check() -> dict:
             errors.append(f"website page does not load nav.js: {name}")
 
     library = WEBSITE / "documentation-library.html"
-    if library.is_file() and "PULL_REQUEST_TEMPLATE.md" in library.read_text(encoding="utf-8"):
-        errors.append("documentation-library.html still links the wrong-case PR template")
+    if library.is_file() and "PULL_REQUEST_TEMPLATE.md" in library.read_text(
+        encoding="utf-8"
+    ):
+        errors.append(
+            "documentation-library.html still links the wrong-case PR template"
+        )
     bootcamp = WEBSITE / "hf-bootcamp.html"
-    if bootcamp.is_file() and "ParagEkbote/hf-model-inspector" in bootcamp.read_text(encoding="utf-8"):
-        errors.append("hf-bootcamp.html still links the missing hf-model-inspector repository")
+    if bootcamp.is_file() and "ParagEkbote/hf-model-inspector" in bootcamp.read_text(
+        encoding="utf-8"
+    ):
+        errors.append(
+            "hf-bootcamp.html still links the missing hf-model-inspector repository"
+        )
 
     return {
         "ok": not errors,

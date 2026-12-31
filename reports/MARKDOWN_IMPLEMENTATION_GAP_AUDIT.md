@@ -1,18 +1,18 @@
 # Markdown-to-Implementation Gap Audit
 
-Generated: 2026-12-31T02:19:17Z
+Generated: 2026-12-31T02:20:43Z
 
 This is a live inventory of Git-tracked Markdown requirements and their linked repository paths. Counts are computed from the current Git tree; no document, claim, or reference count is a fixed ceiling.
 
 ## Current derived summary
 
-- Markdown documents scanned: 2173
-- Actionable claim lines detected: 17753
+- Markdown documents scanned: 2231
+- Actionable claim lines detected: 17767
 - Documents with missing path references: 107
 - Path-template references (not concrete repository paths): 48 across 28 documents
 - Machine-local absolute paths (not repository paths): 110 across 6 documents
 - Documents without implementation references: 1957
-- Documents with implementation references but no test references: 174
+- Documents with implementation references but no test references: 232
 - Documents with inventory count claims: 238
 - Inventory count claims requiring review: 686
 
@@ -45,8 +45,8 @@ This is a live inventory of Git-tracked Markdown requirements and their linked r
 - BUDDY_NEXT_CHAT_HANDOFF.md:244 — - Non-US queries are filtered to sources explicitly marked multi-country or to exact country-tagged sources. US-only SBA, WEDC, benefit and local 211 sources are not returned to non-US users.
 - CLAUDE.md:9 — Buddy is the assistant people talk to. Behind Buddy are 65 MasterBots (trainers) and 55 divisions (specialists), which makes 120 study paths. The bootcamp is a college for people, AI models, and robots. The owner has a $0 budget, so every plan must work on free tiers.
 - CLAUDE.md:19 — | Division lessons (55 divisions, 6 each) | `data/dreamco_training/division_curricula/` |
-- CLAUDE.md:34 — - **Lessons:** the 330 division lessons are outlines built from one pattern. DreamLegal and DreamFood lessons were about 80% the same text in a sampled comparison. They need real teaching, examples, and answers.
-- CLAUDE.md:67 — - Of 334 workflows, 231 can start on a pull request.
+- CLAUDE.md:35 — - **Lessons:** the 330 division lessons are outlines built from one pattern. DreamLegal and DreamFood lessons were about 80% the same text in a sampled comparison. They need real teaching, examples, and answers.
+- CLAUDE.md:68 — - Of 334 workflows, 231 can start on a pull request.
 - README.md:146 — The Model Benchmark Lab audits 200 targets across 12 capability suites: 100 curated catalog records plus 100 task-specific discovery lanes that refresh exact model IDs from official provider catalogs. Catalog checks run locally. Live quality, latency, and cost scores remain empty
 - README.md:146 — The Model Benchmark Lab audits 200 targets across 12 capability suites: 100 curated catalog records plus 100 task-specific discovery lanes that refresh exact model IDs from official provider catalogs. Catalog checks run locally. Live quality, latency, and cost scores remain empty
 - SYSTEM_ARCHITECTURE.md:7 — DreamCo Empire OS is a 6-layer autonomous wealth-generation system orchestrating over 875+ AI bots across 45 divisions (including the new DreamAgents autonomous agent division). Its primary purpose is revenue generation through a SaaS model, covering a vast array of job categorie
@@ -19980,6 +19980,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
+### docs/INDUSTRY_PARITY.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 1
+- Implementation paths: buddy/industries/specs.py
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
 ### docs/IP_AUDIT_AND_GIT_HOOKS.md
 
 - Status: test_reference_missing
@@ -23014,6 +23026,690 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Path templates: None detected
 - Machine-local paths: None detected
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/commandcore.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 0
+- Implementation paths: website/industry-commandcore.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dream3d.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 0
+- Implementation paths: website/industry-dream3d.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreamadmin.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 0
+- Implementation paths: website/industry-dreamadmin.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreamaffiliate.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 0
+- Implementation paths: website/industry-dreamaffiliate.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreamagency.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 0
+- Implementation paths: website/industry-dreamagency.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreamagents.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 0
+- Implementation paths: website/industry-dreamagents.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreamagriculture.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 1
+- Implementation paths: website/industry-dreamagriculture.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreamaiinfra.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 0
+- Implementation paths: website/industry-dreamaiinfra.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreamarts.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 0
+- Implementation paths: website/industry-dreamarts.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreamautomation.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 0
+- Implementation paths: website/industry-dreamautomation.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreambizlaunch.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 0
+- Implementation paths: website/industry-dreambizlaunch.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreamcodelab.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 1
+- Implementation paths: website/industry-dreamcodelab.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreamconstruction.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 0
+- Implementation paths: website/industry-dreamconstruction.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreamcontent.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 0
+- Implementation paths: website/industry-dreamcontent.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreamcrypto.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 0
+- Implementation paths: website/industry-dreamcrypto.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreamcustintel.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 1
+- Implementation paths: website/industry-dreamcustintel.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreamcyber.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 0
+- Implementation paths: website/industry-dreamcyber.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreamdata.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 0
+- Implementation paths: website/industry-dreamdata.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreamdecision.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 0
+- Implementation paths: website/industry-dreamdecision.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreameducation.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 0
+- Implementation paths: website/industry-dreameducation.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreamempire.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 0
+- Implementation paths: website/industry-dreamempire.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreamentfinance.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 0
+- Implementation paths: website/industry-dreamentfinance.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreamfinance.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 1
+- Implementation paths: website/industry-dreamfinance.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreamflow.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 0
+- Implementation paths: website/industry-dreamflow.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreamfood.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 0
+- Implementation paths: website/industry-dreamfood.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreamfoundry.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 1
+- Implementation paths: website/industry-dreamfoundry.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreamfranchise.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 0
+- Implementation paths: website/industry-dreamfranchise.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreamglobal.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 0
+- Implementation paths: website/industry-dreamglobal.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreamhealth.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 0
+- Implementation paths: website/industry-dreamhealth.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreaminfluence.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 0
+- Implementation paths: website/industry-dreaminfluence.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreamintegrations.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 1
+- Implementation paths: website/industry-dreamintegrations.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreamlegal.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 1
+- Implementation paths: website/industry-dreamlegal.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreamlicensing.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 0
+- Implementation paths: website/industry-dreamlicensing.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreamloans.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 0
+- Implementation paths: website/industry-dreamloans.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreammaintenance.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 0
+- Implementation paths: website/industry-dreammaintenance.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreammarket.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 0
+- Implementation paths: website/industry-dreammarket.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreammilitary.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 0
+- Implementation paths: website/industry-dreammilitary.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreamops.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 0
+- Implementation paths: website/industry-dreamops.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreampayments.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 0
+- Implementation paths: website/industry-dreampayments.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreampersonalcare.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 0
+- Implementation paths: website/industry-dreampersonalcare.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreamplanetary.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 0
+- Implementation paths: website/industry-dreamplanetary.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreamproduction.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 0
+- Implementation paths: website/industry-dreamproduction.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreamproservices.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 0
+- Implementation paths: website/industry-dreamproservices.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreamprotection.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 0
+- Implementation paths: website/industry-dreamprotection.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreamrealestate.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 1
+- Implementation paths: website/industry-dreamrealestate.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreamretail.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 0
+- Implementation paths: website/industry-dreamretail.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreamrobotics.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 1
+- Implementation paths: website/industry-dreamrobotics.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreamsaas.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 1
+- Implementation paths: website/industry-dreamsaas.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreamsalespro.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 1
+- Implementation paths: website/industry-dreamsalespro.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreamscience.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 0
+- Implementation paths: website/industry-dreamscience.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreamsocial.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 0
+- Implementation paths: website/industry-dreamsocial.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreamstreaming.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 0
+- Implementation paths: website/industry-dreamstreaming.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreamtrade.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 0
+- Implementation paths: website/industry-dreamtrade.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreamtransport.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 0
+- Implementation paths: website/industry-dreamtransport.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/dreamtravel.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 1
+- Implementation paths: website/industry-dreamtravel.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/gametitan.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 1
+- Implementation paths: website/industry-gametitan.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/industries/government.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 0
+- Implementation paths: website/industry-government.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/institute/BUDDY_RESOURCE_INTAKE.md
