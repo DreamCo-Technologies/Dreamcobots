@@ -46,11 +46,18 @@ jobs:
           fi
           mkdir -p "$RUNNER_TEMP/previous-soak"
           gh run list --workflow buddy-24h-sandbox-soak.yml --branch main --status success \
-            --limit 10 --json databaseId --jq '.[].databaseId' > "$RUNNER_TEMP/soak-runs.txt"
+            --limit 40 --json databaseId --jq '.[].databaseId' > "$RUNNER_TEMP/soak-runs.txt"
+          # Newest first: stop once a complete history has been collected.
           while IFS= read -r run_id; do
-            gh run download "$run_id" --name "buddy-24h-soak-$run_id" \
-              --dir "$RUNNER_TEMP/previous-soak/$run_id" \
-              || echo "::warning::No retained soak artifact could be read for run $run_id."
+            target="$RUNNER_TEMP/previous-soak/$run_id"
+            if ! gh run download "$run_id" --name "buddy-24h-soak-$run_id" --dir "$target"; then
+              echo "::warning::No retained soak artifact could be read for run $run_id."
+              continue
+            fi
+            retained="$(find "$target" -type f -name sandbox-24h-history.json -print -quit)"
+            if [[ -n "$retained" ]] && jq -e '.summary.complete == true' "$retained" > /dev/null; then
+              break
+            fi
           done < "$RUNNER_TEMP/soak-runs.txt"
           python3 tools/run_24h_sandbox_soak.py --recover-from "$RUNNER_TEMP/previous-soak"
       - name: Record one sandbox tick
