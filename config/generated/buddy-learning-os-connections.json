@@ -7917,6 +7917,11 @@
     },
     {
       "from": "buddy:learning-os",
+      "to": "repo:e451544579dd296d",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
       "to": "repo:09116893a123f7df",
       "type": "routes_to"
     },
@@ -9054,11 +9059,6 @@
       "from": "buddy:learning-os",
       "to": "repo:53dc891fd39c0486",
       "type": "trained_by"
-    },
-    {
-      "from": "buddy:learning-os",
-      "to": "repo:8ac0cf346c3cca04",
-      "type": "routes_to"
     },
     {
       "from": "buddy:learning-os",
@@ -38553,6 +38553,20 @@
         "benchmarks"
       ],
       "evidence": [
+        "tests/test_benchmark_case_identity.py"
+      ],
+      "id": "repo:e451544579dd296d",
+      "kind": "repository_component",
+      "name": "test_benchmark_case_identity.py",
+      "readiness": "source_verified",
+      "source_path": "tests/test_benchmark_case_identity.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "benchmarks"
+      ],
+      "evidence": [
         "tests/test_benchmark_gap_before_after.py"
       ],
       "id": "repo:09116893a123f7df",
@@ -41763,20 +41777,6 @@
       "name": "test_wikipedia_learning_bridge.py",
       "readiness": "source_verified",
       "source_path": "tests/test_wikipedia_learning_bridge.py",
-      "status": "connected"
-    },
-    {
-      "categories": [
-        "benchmarks"
-      ],
-      "evidence": [
-        "tests/test_work_platform_benchmark_case_identity.py"
-      ],
-      "id": "repo:8ac0cf346c3cca04",
-      "kind": "repository_component",
-      "name": "test_work_platform_benchmark_case_identity.py",
-      "readiness": "source_verified",
-      "source_path": "tests/test_work_platform_benchmark_case_identity.py",
       "status": "connected"
     },
     {
