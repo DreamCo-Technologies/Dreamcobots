@@ -42,7 +42,7 @@ def detect_artifact(filename, content):
     if (
         isinstance(value, dict)
         and isinstance(value.get("log"), dict)
-        and "entries" in value["log"]
+        and isinstance(value["log"].get("entries"), list)
     ):
         return "har"
     return "json"

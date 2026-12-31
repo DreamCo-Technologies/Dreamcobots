@@ -4,13 +4,18 @@
   "purpose": "Reviewed, path-scoped exceptions for static placeholder signals. Every exception requires a human-readable reason.",
   "entries": [
     {
+      "pattern": "website/industries.js",
+      "line": "35",
+      "reason": "This is the hint text inside the working industry search box, not unfinished code."
+    },
+    {
       "pattern": "website/nav.js",
-      "line": "220",
+      "line": "226",
       "reason": "nav-placeholder is the id of the page element that the finished navigation replaces, not unfinished code."
     },
     {
       "pattern": "website/nav.js",
-      "line": "221",
+      "line": "227",
       "reason": "The variable holds the page element that the finished navigation replaces, not unfinished code."
     },
     {

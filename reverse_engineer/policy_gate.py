@@ -11,8 +11,11 @@ SECRET = [
     re.compile(
         r"""(?i)(api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|secret)\s*[:=]\s*['\"]?[^\s,'\";}]+"""
     ),
+    re.compile(r"(?i)\bauthorization\s*:\s*bearer\s+[A-Za-z0-9._~+/-]+=*"),
     re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}\b"),
+    re.compile(r"\bgithub_pat_[A-Za-z0-9_]{20,}\b"),
     re.compile(r"\bsk-[A-Za-z0-9_-]{20,}\b"),
+    re.compile(r"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b"),
 ]
 # Keep the name and quotes so redacted source still parses.
 AWS_SECRET_ASSIGNMENT = re.compile(
@@ -82,15 +85,13 @@ class PolicyGate:
                 return result
         clean = content
         findings = []
+        clean, n = AWS_SECRET_ASSIGNMENT.subn(r"\1\2[REDACTED_SECRET]", clean)
+        if n:
+            findings.append("secrets_redacted")
         for pattern in SECRET:
             clean, n = pattern.subn("[REDACTED_SECRET]", clean)
             if n:
                 findings.append("secrets_redacted")
-        clean, n = AWS_SECRET_ASSIGNMENT.subn(
-            lambda m: f"{m.group(1)}{m.group(2) or ''}[REDACTED_SECRET]", clean
-        )
-        if n:
-            findings.append("secrets_redacted")
         for pattern in PII:
             clean, n = pattern.subn("[REDACTED_PII]", clean)
             if n:

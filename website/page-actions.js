@@ -153,7 +153,7 @@
 
   const style = document.createElement('style');
   style.textContent = `
-    .buddy-page-actions{margin:16px auto 22px;max-width:1400px;padding:0 18px}
+    .buddy-page-actions{box-sizing:border-box;width:100%;margin:16px auto 22px;max-width:1400px;padding:0 18px}
     .buddy-page-actions-inner{background:var(--card,#111827);border:1px solid var(--border,#263244);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow2,0 8px 28px rgba(0,0,0,.2))}
     .buddy-page-actions-inner>strong{display:block;margin-bottom:10px;font-size:.92rem}
     .buddy-page-actions-buttons{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
