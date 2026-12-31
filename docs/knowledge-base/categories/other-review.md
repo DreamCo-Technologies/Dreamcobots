@@ -2,7 +2,7 @@
 
 Documents whose path and title do not provide enough signal for a confident primary-domain assignment.
 
-**Documents:** 186  
+**Documents:** 187  
 **Classification:** deterministic path/title heuristic; review the catalog before treating this assignment as authoritative.
 
 ## Documents
@@ -189,6 +189,7 @@ Documents whose path and title do not provide enough signal for a confident prim
 - [`media_studio/docs/API_SERVER.md`](../../../media_studio/docs/API_SERVER.md) — `reference-document`; lifecycle intent: `reference`; 6704 bytes
 - [`media_studio/docs/BUDDY_PERSONA_CONSENT_INTEGRATION.md`](../../../media_studio/docs/BUDDY_PERSONA_CONSENT_INTEGRATION.md) — `reference-document`; lifecycle intent: `reference`; 2712 bytes
 - [`money_os/docs/REVENUE_CAPABILITY_RESEARCH.md`](../../../money_os/docs/REVENUE_CAPABILITY_RESEARCH.md) — `reference-document`; lifecycle intent: `reference`; 7535 bytes
+- [`offline-bench/README.md`](../../../offline-bench/README.md) — `reference-document`; lifecycle intent: `reference`; 6458 bytes
 - [`public_docs/hollywood-studio.md`](../../../public_docs/hollywood-studio.md) — `reference-document`; lifecycle intent: `reference`; 21228 bytes
 - [`public_docs/music-studio.md`](../../../public_docs/music-studio.md) — `reference-document`; lifecycle intent: `reference`; 11474 bytes
 - [`public_radar/README.md`](../../../public_radar/README.md) — `reference-document`; lifecycle intent: `reference`; 4176 bytes
