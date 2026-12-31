@@ -47,6 +47,14 @@ jobs:
           GITHUB_ORGANIZATION: DreamCo-Technologies
           ISSUE_CATALOG_PRIVATE_COVERAGE_VERIFIED: ${{ secrets.DREAMCO_ORG_READ_TOKEN != '' }}
         run: python3 tools/build_issue_catalog.py
+      - name: Retain complete machine-readable public catalog as a CI artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dreamco-public-issue-catalog
+          path: reports/issue-catalog.json
+          if-no-files-found: error
+          retention-days: 7
       - name: Publish catalog updates as a reviewable pull request
         if: github.event_name != 'pull_request'
         uses: peter-evans/create-pull-request@v7
@@ -60,7 +68,7 @@ jobs:
             ## Summary
             - Discover the current DreamCo-Technologies repository inventory on every run, including archived repositories visible to the token.
             - Paginate open and closed issues in every discovered public and private repository; exclude pull requests.
-            - Publish detailed issue records only for public repositories; redact private repository names and issue details from all public outputs.
+            - Publish the Markdown index only via Git; retain the complete machine-readable JSON in the successful Actions run's artifact. Redact private repository names and issue details from both outputs.
             - Report private scan coverage as aggregate counts only; private detail persistence remains blocked until an approved private destination is configured.
             - Record P0-P3 priority, explicit root-cause/subsystem/division labels, evidence references, related PRs, and next actions without claiming unverified root causes.
             - Preserve every source issue unchanged; related-title groups remain candidates, not proof of duplicate defects.
@@ -72,4 +80,3 @@ jobs:
             When DREAMCO_ORG_READ_TOKEN is configured, the workflow scans all repositories visible to that organization-read token. If it is absent, the workflow falls back to GITHUB_TOKEN for a public-only inventory, sets private_coverage_verified=false, and keeps overall organization completeness=false. The public catalog contains only public-repository issue details. When private repositories are scanned, their names and issue details are redacted; private detail persistence remains blocked until an approved private storage destination is configured. This is an inventory aid, not an automatic issue closer or production-readiness certification.
           add-paths: |
             docs/ISSUE_CATALOG.md
-            reports/issue-catalog.json

@@ -2,13 +2,13 @@
 
 Documents whose path and title do not provide enough signal for a confident primary-domain assignment.
 
-**Documents:** 127  
+**Documents:** 189  
 **Classification:** deterministic path/title heuristic; review the catalog before treating this assignment as authoritative.
 
 ## Documents
 
 - [`BUDDY.md`](../../../BUDDY.md) — `reference-document`; lifecycle intent: `reference`; 3584 bytes
-- [`CLAUDE.md`](../../../CLAUDE.md) — `reference-document`; lifecycle intent: `reference`; 5709 bytes
+- [`CLAUDE.md`](../../../CLAUDE.md) — `reference-document`; lifecycle intent: `reference`; 6535 bytes
 - [`CONSOLIDATION.md`](../../../CONSOLIDATION.md) — `reference-document`; lifecycle intent: `reference`; 2890 bytes
 - [`EASY_UPDATE.md`](../../../EASY_UPDATE.md) — `reference-document`; lifecycle intent: `reference`; 2234 bytes
 - [`FALSE_READINESS_AUDIT.md`](../../../FALSE_READINESS_AUDIT.md) — `reference-document`; lifecycle intent: `reference`; 2290 bytes
@@ -46,6 +46,7 @@ Documents whose path and title do not provide enough signal for a confident prim
 - [`docs/BUDDY_BRANCH_RECOVERY_SYSTEM.md`](../../BUDDY_BRANCH_RECOVERY_SYSTEM.md) — `reference-document`; lifecycle intent: `reference`; 3482 bytes
 - [`docs/BUDDY_COMPETITIVE_ENGINEERING_AND_LEGACY_RECOVERY.md`](../../BUDDY_COMPETITIVE_ENGINEERING_AND_LEGACY_RECOVERY.md) — `reference-document`; lifecycle intent: `reference`; 6783 bytes
 - [`docs/BUDDY_CROSS_DEVICE_PRODUCTION_READINESS.md`](../../BUDDY_CROSS_DEVICE_PRODUCTION_READINESS.md) — `reference-document`; lifecycle intent: `reference`; 12366 bytes
+- [`docs/BUDDY_END_TO_END_LAUNCH_PLAN.md`](../../BUDDY_END_TO_END_LAUNCH_PLAN.md) — `reference-document`; lifecycle intent: `reference`; 21854 bytes
 - [`docs/BUDDY_EVIDENCE_PRIORITY_LEARNING_QUEUE.md`](../../BUDDY_EVIDENCE_PRIORITY_LEARNING_QUEUE.md) — `reference-document`; lifecycle intent: `reference`; 3124 bytes
 - [`docs/BUDDY_GITHUB_PAGES_CHAT_RUNTIME_BOUNDARY.md`](../../BUDDY_GITHUB_PAGES_CHAT_RUNTIME_BOUNDARY.md) — `reference-document`; lifecycle intent: `reference`; 5811 bytes
 - [`docs/BUDDY_GLOBAL_MODEL_COST_AND_TOKEN_OPTIMIZATION.md`](../../BUDDY_GLOBAL_MODEL_COST_AND_TOKEN_OPTIMIZATION.md) — `reference-document`; lifecycle intent: `reference`; 3151 bytes
@@ -74,11 +75,13 @@ Documents whose path and title do not provide enough signal for a confident prim
 - [`docs/GOVERNED_ENTERPRISE_DIVISION_LAYER.md`](../../GOVERNED_ENTERPRISE_DIVISION_LAYER.md) — `reference-document`; lifecycle intent: `reference`; 7809 bytes
 - [`docs/HOLLYWOOD_AND_MUSIC_STUDIO_SETUP.md`](../../HOLLYWOOD_AND_MUSIC_STUDIO_SETUP.md) — `reference-document`; lifecycle intent: `reference`; 15274 bytes
 - [`docs/HUMAN_REVIEWED_GENERAL_INTELLIGENCE.md`](../../HUMAN_REVIEWED_GENERAL_INTELLIGENCE.md) — `reference-document`; lifecycle intent: `reference`; 9703 bytes
+- [`docs/INDUSTRY_PARITY.md`](../../INDUSTRY_PARITY.md) — `reference-document`; lifecycle intent: `reference`; 1895 bytes
 - [`docs/MERCHANT_VALUE_REVENUE_PLAN.md`](../../MERCHANT_VALUE_REVENUE_PLAN.md) — `reference-document`; lifecycle intent: `reference`; 3059 bytes
 - [`docs/MODEL_BENCHMARK_SCORECARD.md`](../../MODEL_BENCHMARK_SCORECARD.md) — `reference-document`; lifecycle intent: `reference`; 4020 bytes
 - [`docs/PRODUCTION_READINESS_KICKOFF.md`](../../PRODUCTION_READINESS_KICKOFF.md) — `reference-document`; lifecycle intent: `reference`; 25463 bytes
 - [`docs/PRODUCTION_READINESS_PLAN.md`](../../PRODUCTION_READINESS_PLAN.md) — `reference-document`; lifecycle intent: `reference`; 27488 bytes
 - [`docs/PROJECT_FINISH_PLAN.md`](../../PROJECT_FINISH_PLAN.md) — `reference-document`; lifecycle intent: `reference`; 3956 bytes
+- [`docs/PROPOSAL_REGISTRY_AND_GROK_HANDOFF.md`](../../PROPOSAL_REGISTRY_AND_GROK_HANDOFF.md) — `reference-document`; lifecycle intent: `reference`; 9119 bytes
 - [`docs/PR_SENTINEL_AND_SELF_HEALING.md`](../../PR_SENTINEL_AND_SELF_HEALING.md) — `reference-document`; lifecycle intent: `reference`; 2718 bytes
 - [`docs/PUBLIC_TELEMETRY_AND_RADAR_CONTRACT.md`](../../PUBLIC_TELEMETRY_AND_RADAR_CONTRACT.md) — `reference-document`; lifecycle intent: `reference`; 4079 bytes
 - [`docs/REPOSITORY_FUTURE_PLAN_AND_RECOVERY_LEDGER_2026-12-16.md`](../../REPOSITORY_FUTURE_PLAN_AND_RECOVERY_LEDGER_2026-12-16.md) — `reference-document`; lifecycle intent: `reference`; 24642 bytes
@@ -98,6 +101,7 @@ Documents whose path and title do not provide enough signal for a confident prim
 - [`docs/architecture/RESOURCE_SCALED_DYNAMIC_FLEET.md`](../../architecture/RESOURCE_SCALED_DYNAMIC_FLEET.md) — `reference-document`; lifecycle intent: `reference`; 2979 bytes
 - [`docs/architecture/UNIVERSAL_VISUAL_TASK_ASSISTANT.md`](../../architecture/UNIVERSAL_VISUAL_TASK_ASSISTANT.md) — `reference-document`; lifecycle intent: `reference`; 9285 bytes
 - [`docs/buddy-video-mastery-release.md`](../../buddy-video-mastery-release.md) — `reference-document`; lifecycle intent: `reference`; 1318 bytes
+- [`docs/completion/WORKBENCH_STATUS.md`](../../completion/WORKBENCH_STATUS.md) — `reference-document`; lifecycle intent: `reference`; 4669 bytes
 - [`docs/conversation-checklists/CHAT-01-daily-dreamco-repository-debug.md`](../../conversation-checklists/CHAT-01-daily-dreamco-repository-debug.md) — `reference-document`; lifecycle intent: `reference`; 1466 bytes
 - [`docs/conversation-checklists/CHAT-02-repository-engineering-review-1.md`](../../conversation-checklists/CHAT-02-repository-engineering-review-1.md) — `reference-document`; lifecycle intent: `reference`; 1467 bytes
 - [`docs/conversation-checklists/CHAT-03-repository-engineering-review-2.md`](../../conversation-checklists/CHAT-03-repository-engineering-review-2.md) — `reference-document`; lifecycle intent: `reference`; 1467 bytes
@@ -126,10 +130,68 @@ Documents whose path and title do not provide enough signal for a confident prim
 - [`docs/engineering/SCAN_COVERAGE_MATRIX.md`](../../engineering/SCAN_COVERAGE_MATRIX.md) — `reference-document`; lifecycle intent: `reference`; 3543 bytes
 - [`docs/engineering/SCAN_REGRESSION_TRACKER.md`](../../engineering/SCAN_REGRESSION_TRACKER.md) — `reference-document`; lifecycle intent: `reference`; 8931 bytes
 - [`docs/engineering/SCAN_SOURCE_REGISTER.md`](../../engineering/SCAN_SOURCE_REGISTER.md) — `reference-document`; lifecycle intent: `reference`; 3216 bytes
+- [`docs/industries/commandcore.md`](../../industries/commandcore.md) — `reference-document`; lifecycle intent: `reference`; 1863 bytes
+- [`docs/industries/dream3d.md`](../../industries/dream3d.md) — `reference-document`; lifecycle intent: `reference`; 1732 bytes
+- [`docs/industries/dreamadmin.md`](../../industries/dreamadmin.md) — `reference-document`; lifecycle intent: `reference`; 1801 bytes
+- [`docs/industries/dreamaffiliate.md`](../../industries/dreamaffiliate.md) — `reference-document`; lifecycle intent: `reference`; 1764 bytes
+- [`docs/industries/dreamagency.md`](../../industries/dreamagency.md) — `reference-document`; lifecycle intent: `reference`; 1725 bytes
+- [`docs/industries/dreamagents.md`](../../industries/dreamagents.md) — `reference-document`; lifecycle intent: `reference`; 1791 bytes
+- [`docs/industries/dreamagriculture.md`](../../industries/dreamagriculture.md) — `reference-document`; lifecycle intent: `reference`; 1719 bytes
+- [`docs/industries/dreamaiinfra.md`](../../industries/dreamaiinfra.md) — `reference-document`; lifecycle intent: `reference`; 1871 bytes
+- [`docs/industries/dreamarts.md`](../../industries/dreamarts.md) — `reference-document`; lifecycle intent: `reference`; 1798 bytes
+- [`docs/industries/dreamautomation.md`](../../industries/dreamautomation.md) — `reference-document`; lifecycle intent: `reference`; 1772 bytes
+- [`docs/industries/dreambizlaunch.md`](../../industries/dreambizlaunch.md) — `reference-document`; lifecycle intent: `reference`; 1794 bytes
+- [`docs/industries/dreamcodelab.md`](../../industries/dreamcodelab.md) — `reference-document`; lifecycle intent: `reference`; 1842 bytes
+- [`docs/industries/dreamconstruction.md`](../../industries/dreamconstruction.md) — `reference-document`; lifecycle intent: `reference`; 1794 bytes
+- [`docs/industries/dreamcontent.md`](../../industries/dreamcontent.md) — `reference-document`; lifecycle intent: `reference`; 1757 bytes
+- [`docs/industries/dreamcrypto.md`](../../industries/dreamcrypto.md) — `reference-document`; lifecycle intent: `reference`; 1790 bytes
+- [`docs/industries/dreamcustintel.md`](../../industries/dreamcustintel.md) — `reference-document`; lifecycle intent: `reference`; 1774 bytes
+- [`docs/industries/dreamcyber.md`](../../industries/dreamcyber.md) — `reference-document`; lifecycle intent: `reference`; 1795 bytes
+- [`docs/industries/dreamdata.md`](../../industries/dreamdata.md) — `reference-document`; lifecycle intent: `reference`; 1744 bytes
+- [`docs/industries/dreamdecision.md`](../../industries/dreamdecision.md) — `reference-document`; lifecycle intent: `reference`; 1764 bytes
+- [`docs/industries/dreameducation.md`](../../industries/dreameducation.md) — `reference-document`; lifecycle intent: `reference`; 1664 bytes
+- [`docs/industries/dreamempire.md`](../../industries/dreamempire.md) — `reference-document`; lifecycle intent: `reference`; 1765 bytes
+- [`docs/industries/dreamentfinance.md`](../../industries/dreamentfinance.md) — `reference-document`; lifecycle intent: `reference`; 1782 bytes
+- [`docs/industries/dreamfinance.md`](../../industries/dreamfinance.md) — `reference-document`; lifecycle intent: `reference`; 1783 bytes
+- [`docs/industries/dreamflow.md`](../../industries/dreamflow.md) — `reference-document`; lifecycle intent: `reference`; 1702 bytes
+- [`docs/industries/dreamfood.md`](../../industries/dreamfood.md) — `reference-document`; lifecycle intent: `reference`; 1791 bytes
+- [`docs/industries/dreamfoundry.md`](../../industries/dreamfoundry.md) — `reference-document`; lifecycle intent: `reference`; 1759 bytes
+- [`docs/industries/dreamfranchise.md`](../../industries/dreamfranchise.md) — `reference-document`; lifecycle intent: `reference`; 1810 bytes
+- [`docs/industries/dreamglobal.md`](../../industries/dreamglobal.md) — `reference-document`; lifecycle intent: `reference`; 1803 bytes
+- [`docs/industries/dreamhealth.md`](../../industries/dreamhealth.md) — `reference-document`; lifecycle intent: `reference`; 1882 bytes
+- [`docs/industries/dreaminfluence.md`](../../industries/dreaminfluence.md) — `reference-document`; lifecycle intent: `reference`; 1779 bytes
+- [`docs/industries/dreamintegrations.md`](../../industries/dreamintegrations.md) — `reference-document`; lifecycle intent: `reference`; 1810 bytes
+- [`docs/industries/dreamlegal.md`](../../industries/dreamlegal.md) — `reference-document`; lifecycle intent: `reference`; 1793 bytes
+- [`docs/industries/dreamlicensing.md`](../../industries/dreamlicensing.md) — `reference-document`; lifecycle intent: `reference`; 1803 bytes
+- [`docs/industries/dreamloans.md`](../../industries/dreamloans.md) — `reference-document`; lifecycle intent: `reference`; 1705 bytes
+- [`docs/industries/dreammaintenance.md`](../../industries/dreammaintenance.md) — `reference-document`; lifecycle intent: `reference`; 1765 bytes
+- [`docs/industries/dreammarket.md`](../../industries/dreammarket.md) — `reference-document`; lifecycle intent: `reference`; 1781 bytes
+- [`docs/industries/dreammilitary.md`](../../industries/dreammilitary.md) — `reference-document`; lifecycle intent: `reference`; 1850 bytes
+- [`docs/industries/dreamops.md`](../../industries/dreamops.md) — `reference-document`; lifecycle intent: `reference`; 1728 bytes
+- [`docs/industries/dreampayments.md`](../../industries/dreampayments.md) — `reference-document`; lifecycle intent: `reference`; 1764 bytes
+- [`docs/industries/dreampersonalcare.md`](../../industries/dreampersonalcare.md) — `reference-document`; lifecycle intent: `reference`; 1811 bytes
+- [`docs/industries/dreamplanetary.md`](../../industries/dreamplanetary.md) — `reference-document`; lifecycle intent: `reference`; 1800 bytes
+- [`docs/industries/dreamproduction.md`](../../industries/dreamproduction.md) — `reference-document`; lifecycle intent: `reference`; 1731 bytes
+- [`docs/industries/dreamproservices.md`](../../industries/dreamproservices.md) — `reference-document`; lifecycle intent: `reference`; 1772 bytes
+- [`docs/industries/dreamprotection.md`](../../industries/dreamprotection.md) — `reference-document`; lifecycle intent: `reference`; 1762 bytes
+- [`docs/industries/dreamrealestate.md`](../../industries/dreamrealestate.md) — `reference-document`; lifecycle intent: `reference`; 1797 bytes
+- [`docs/industries/dreamretail.md`](../../industries/dreamretail.md) — `reference-document`; lifecycle intent: `reference`; 1724 bytes
+- [`docs/industries/dreamrobotics.md`](../../industries/dreamrobotics.md) — `reference-document`; lifecycle intent: `reference`; 1755 bytes
+- [`docs/industries/dreamsaas.md`](../../industries/dreamsaas.md) — `reference-document`; lifecycle intent: `reference`; 1743 bytes
+- [`docs/industries/dreamsalespro.md`](../../industries/dreamsalespro.md) — `reference-document`; lifecycle intent: `reference`; 1764 bytes
+- [`docs/industries/dreamscience.md`](../../industries/dreamscience.md) — `reference-document`; lifecycle intent: `reference`; 1859 bytes
+- [`docs/industries/dreamsocial.md`](../../industries/dreamsocial.md) — `reference-document`; lifecycle intent: `reference`; 1774 bytes
+- [`docs/industries/dreamstreaming.md`](../../industries/dreamstreaming.md) — `reference-document`; lifecycle intent: `reference`; 1734 bytes
+- [`docs/industries/dreamtrade.md`](../../industries/dreamtrade.md) — `reference-document`; lifecycle intent: `reference`; 1771 bytes
+- [`docs/industries/dreamtransport.md`](../../industries/dreamtransport.md) — `reference-document`; lifecycle intent: `reference`; 1768 bytes
+- [`docs/industries/dreamtravel.md`](../../industries/dreamtravel.md) — `reference-document`; lifecycle intent: `reference`; 1752 bytes
+- [`docs/industries/gametitan.md`](../../industries/gametitan.md) — `reference-document`; lifecycle intent: `reference`; 1734 bytes
+- [`docs/industries/government.md`](../../industries/government.md) — `reference-document`; lifecycle intent: `reference`; 1731 bytes
 - [`docs/production/PRODUCTION_READINESS_GATE.md`](../../production/PRODUCTION_READINESS_GATE.md) — `reference-document`; lifecycle intent: `reference`; 2269 bytes
 - [`media_studio/docs/API_SERVER.md`](../../../media_studio/docs/API_SERVER.md) — `reference-document`; lifecycle intent: `reference`; 6704 bytes
 - [`media_studio/docs/BUDDY_PERSONA_CONSENT_INTEGRATION.md`](../../../media_studio/docs/BUDDY_PERSONA_CONSENT_INTEGRATION.md) — `reference-document`; lifecycle intent: `reference`; 2712 bytes
 - [`money_os/docs/REVENUE_CAPABILITY_RESEARCH.md`](../../../money_os/docs/REVENUE_CAPABILITY_RESEARCH.md) — `reference-document`; lifecycle intent: `reference`; 7535 bytes
+- [`offline-bench/README.md`](../../../offline-bench/README.md) — `reference-document`; lifecycle intent: `reference`; 6458 bytes
 - [`public_docs/hollywood-studio.md`](../../../public_docs/hollywood-studio.md) — `reference-document`; lifecycle intent: `reference`; 21228 bytes
 - [`public_docs/music-studio.md`](../../../public_docs/music-studio.md) — `reference-document`; lifecycle intent: `reference`; 11474 bytes
 - [`public_radar/README.md`](../../../public_radar/README.md) — `reference-document`; lifecycle intent: `reference`; 4176 bytes

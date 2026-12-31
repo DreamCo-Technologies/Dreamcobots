@@ -177,3 +177,10 @@ class PagesNavLinkTests(unittest.TestCase):
                 self.assertTrue(url.startswith(BASE))
                 path = url.removeprefix(BASE) or "index.html"
                 self.assertTrue((WEB / path).is_file())
+
+
+def test_api_paths_on_another_host_are_not_counted_as_our_server_routes():
+    from tools.audit_pages_features import API_RE
+
+    assert API_RE.findall('fetch("/api/chat")') == ["/api/chat"]
+    assert API_RE.findall('fetch(OPENROUTER + "/api/v1/chat")') == []

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DreamGlobal industry workspace | DreamCo</title>
+  <meta name="description" content="Organize cross-border research, documents, and time zones from official sources." />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="industry-workspace.css" />
+</head>
+<body>
+  <div id="nav-placeholder"></div>
+  <script src="nav.js"></script>
+  <main class="iw-shell" data-industry="dreamglobal">
+    <p class="iw-kicker">DreamGlobal · Implemented pack · not production-ready</p>
+    <h1>DreamGlobal</h1>
+    <p>Organize cross-border research, documents, and time zones from official sources.</p>
+    <p class="iw-boundary">Does not give immigration or customs legal advice.</p>
+    <section class="iw-grid">
+      <article class="iw-card">
+        <h2>Calculator</h2>
+        <form id="iw-calc"></form>
+        <div id="iw-calc-result" aria-live="polite"></div>
+      </article>
+      <article class="iw-card">
+        <h2>Specialists</h2>
+        <div id="iw-roster"></div>
+      </article>
+    </section>
+    <section class="iw-card" id="iw-funding">
+      <h2>Grants, loans, and contracts</h2>
+      <p>Official sources only. Amounts and deadlines must be read on the source page. Unverified items stay marked unverified.</p>
+      <div id="iw-funding-body"></div>
+    </section>
+    <section class="iw-card">
+      <h2>Lifecycle</h2>
+      <ol id="iw-lifecycle"></ol>
+    </section>
+  </main>
+  <script src="industry-workspace.js"></script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>My studio: beats, music videos, movies and playlists | DreamCo</title>
+  <meta name="description" content="Buddy makes original beats, music videos, short animated movies and playlists that fit your taste, on your own device.">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    nav[aria-label="Personal and business tasks"] { position: static; }
+    .ms { max-width: 760px; padding-block: 24px 140px; }
+    .ms h1, .ms h2, .ms canvas { scroll-margin-top: 96px; }
+    .ms-tabs { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 10px; }
+    .ms-tabs button { flex: none; }
+    .ms button, .ms select, .ms a.btn, .ms-bar button { min-height: 44px; }
+    .ms [aria-pressed="true"], .ms [aria-selected="true"] { outline: 3px solid var(--primary, #7eb6ff); outline-offset: 1px; }
+    .ms input[type=text], .ms input[type=url], .ms textarea, .ms select { width: 100%; box-sizing: border-box; padding: 12px; font: inherit; font-size: 16px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); color: var(--text); }
+    .ms label { display: grid; gap: 6px; margin: 14px 0; font-weight: 600; }
+    .ms label.check { display: flex; align-items: flex-start; gap: 10px; font-weight: 400; }
+    .ms label.check input { width: 22px; height: 22px; flex: none; }
+    .ms-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .ms-two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+    .ms-card { border: 1px solid var(--border); background: var(--card); border-radius: 16px; padding: 16px; margin: 12px 0; }
+    .ms-card h3 { margin: 0 0 4px; }
+    .ms-card p { margin: 4px 0; }
+    .ms canvas { max-width: 100%; max-height: 70vh; display: block; margin: 12px auto; border-radius: 14px; background: #000; }
+    .ms progress { width: 100%; height: 10px; }
+    .ms [hidden] { display: none !important; }
+    .ms-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: flex; align-items: center; gap: 10px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--card2, #17203a); border-top: 1px solid var(--border); }
+    .ms-bar[hidden] { display: none; }
+    .ms-bar div { flex: 1; min-width: 0; }
+    .ms-bar strong { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ms-bar input { width: 100%; }
+  </style>
+</head>
+<body>
+  <div id="nav-placeholder"></div>
+  <script src="nav.js"></script>
+  <main class="container ms">
+    <h1>My studio</h1>
+    <p>Buddy makes beats, music videos, short movies and playlists for you. Everything is made on this device and stays here.</p>
+    <div class="ms-tabs" role="tablist" aria-label="Studio">
+      <button class="btn btn-outline" type="button" role="tab" data-tab="foryou">For you</button>
+      <button class="btn btn-outline" type="button" role="tab" data-tab="beat">Beat</button>
+      <button class="btn btn-outline" type="button" role="tab" data-tab="video">Music video</button>
+      <button class="btn btn-outline" type="button" role="tab" data-tab="movie">Movie</button>
+      <button class="btn btn-outline" type="button" role="tab" data-tab="lists">Playlists</button>
+      <button class="btn btn-outline" type="button" role="tab" data-tab="taste">My taste</button>
+    </div>
+    <p id="note" role="status"></p>
+    <progress id="busy" max="1" value="0" aria-label="Working" hidden></progress>
+
+    <section id="tab-foryou">
+      <div class="ms-card" id="taste-offer">
+        <h2>Let Buddy learn what you like?</h2>
+        <p>Buddy counts what you play, finish, skip, like and scroll past <strong>on this page only</strong>. It can't see Spotify, TikTok, YouTube or anything else on your phone. It stays on this device, and you can change or erase it any time.</p>
+        <div class="ms-row"><button id="taste-on" class="btn btn-primary" type="button">Yes, learn my taste</button></div>
+      </div>
+      <div id="feed"></div>
+      <div class="ms-row"><button id="more" class="btn btn-primary" type="button">More ideas</button></div>
+    </section>
+
+    <section id="tab-beat" hidden>
+      <label>Describe your beat<input id="beat-words" type="text" maxlength="300" placeholder="dark trap with big bass, 140 bpm"></label>
+      <div class="ms-two">
+        <label>Style<select id="beat-style"><option value="">Pick for me</option></select></label>
+        <label>Mood<select id="beat-mood"><option value="">Pick for me</option></select></label>
+      </div>
+      <label>Length<select id="beat-length"><option value="30">30 seconds</option><option value="60" selected>1 minute</option><option value="120">2 minutes</option><option value="180">3 minutes</option></select></label>
+      <div class="ms-row"><button id="beat-make" class="btn btn-primary" type="button">Make my beat</button></div>
+      <div id="beat-card" class="ms-card" hidden>
+        <h2 id="beat-title"></h2>
+        <p id="beat-about"></p>
+        <div class="ms-row">
+          <button id="beat-play" class="btn btn-primary" type="button">Play</button>
+          <button id="beat-like" class="btn btn-outline" type="button">Like</button>
+          <button id="beat-dislike" class="btn btn-outline" type="button">Not for me</button>
+          <button id="beat-again" class="btn btn-outline" type="button">Another one</button>
+        </div>
+        <p>Parts (tap to mute)</p>
+        <div class="ms-row" id="beat-parts"></div>
+        <label>Change it<input id="beat-change" type="text" maxlength="200" placeholder="harder drums, slower, more bass"></label>
+        <div class="ms-row"><button id="beat-apply" class="btn btn-primary" type="button">Change my beat</button><button id="beat-undo" class="btn btn-outline" type="button">Undo</button></div>
+        <details>
+          <summary>Rap or sing on it</summary>
+          <p>Record with headphones on, so the beat doesn't leak into your voice. Your voice stays yours: only the volume, low rumble and a little room are changed.</p>
+          <div class="ms-row"><button id="voice-record" class="btn btn-primary" type="button">Record</button><label class="btn btn-outline">Use a recording<input id="voice-file" type="file" accept="audio/*" hidden></label><button id="voice-off" class="btn btn-outline" type="button" hidden>Remove voice</button></div>
+          <label>Move my voice: <output id="voice-nudge-out">0 ms</output><input id="voice-nudge" type="range" min="-400" max="400" step="10" value="0"></label>
+          <label>Voice volume<input id="voice-level" type="range" min="0.4" max="1.8" step="0.1" value="1"></label>
+        </details>
+        <div class="ms-row">
+          <button id="beat-save" class="btn btn-outline" type="button">Save to my studio</button>
+          <button id="beat-wav" class="btn btn-outline" type="button">Download WAV</button>
+          <button id="beat-stems" class="btn btn-outline" type="button">Download parts</button>
+          <button id="beat-video" class="btn btn-primary" type="button">Make a music video</button>
+        </div>
+        <p id="beat-facts"></p>
+      </div>
+    </section>
+
+    <section id="tab-video" hidden>
+      <p id="video-need">Make or open a beat first. The video is built around it.</p>
+      <div id="video-form">
+        <label>Song title<input id="video-title" type="text" maxlength="60"></label>
+        <label>Artist name<input id="video-artist" type="text" maxlength="60" placeholder="Your name"></label>
+        <label>Lyrics, one line per row<textarea id="video-lyrics" rows="4" maxlength="8000"></textarea></label>
+        <div class="ms-two">
+          <label>Main place<select id="video-place"><option value="">Pick for me</option></select></label>
+          <label>Look<select id="video-look"><option value="">Pick for me</option></select></label>
+        </div>
+        <label class="btn btn-outline">Add my photos or clips<input id="video-media" type="file" accept="image/*,video/*" multiple hidden></label>
+        <p id="video-media-out"></p>
+        <label class="check"><input id="video-mine" type="checkbox"> <span>These are mine, or the people in them said yes. Buddy shows them as they are and doesn't change anyone.</span></label>
+        <div class="ms-row"><button id="video-make" class="btn btn-primary" type="button">Make my music video</button></div>
+      </div>
+    </section>
+
+    <section id="tab-movie" hidden>
+      <div class="ms-two">
+        <label>Story<select id="movie-story"><option value="">Pick for me</option></select></label>
+        <label>Look<select id="movie-look"><option value="">Pick for me</option></select></label>
+      </div>
+      <label>Main character's name<input id="movie-hero" type="text" maxlength="24" placeholder="Pick for me"></label>
+      <div class="ms-row"><button id="movie-make" class="btn btn-primary" type="button">Make my movie</button></div>
+    </section>
+
+    <section id="film" class="ms-card" hidden>
+      <h2 id="film-title"></h2>
+      <canvas id="screen" role="img" aria-label="Your film"></canvas>
+      <div class="ms-row">
+        <button id="film-play" class="btn btn-primary" type="button">Play</button>
+        <button id="film-like" class="btn btn-outline" type="button">Like</button>
+        <button id="film-again" class="btn btn-outline" type="button">Another version</button>
+        <button id="film-save" class="btn btn-outline" type="button">Save to my studio</button>
+      </div>
+      <div class="ms-two">
+        <label>Shape<select id="film-shape"><option value="tall">Tall (phone)</option><option value="wide">Wide (TV)</option><option value="square">Square</option></select></label>
+        <label>Quality<select id="film-size"><option value="1080">Full HD</option><option value="720">Smaller and faster</option></select></label>
+      </div>
+      <div class="ms-row"><button id="film-export" class="btn btn-primary" type="button">Save the video file</button><button id="film-stop" class="btn btn-outline" type="button" hidden>Stop</button></div>
+      <video id="film-result" controls playsinline hidden style="width:100%;border-radius:14px"></video>
+      <a id="film-link" class="btn btn-outline" hidden>Download video</a>
+      <details><summary>Edit the scenes</summary><div id="scenes"></div></details>
+      <p>This is animation drawn by code. It is not camera footage, and it can't make a real person's likeness.</p>
+    </section>
+
+    <section id="tab-lists" hidden>
+      <p>Buddy orders what you've saved by your taste, and slips in something different now and then.</p>
+      <div class="ms-row"><button id="list-make" class="btn btn-primary" type="button">Make me a playlist</button><button id="list-play" class="btn btn-outline" type="button" hidden>Play all</button></div>
+      <ol id="list"></ol>
+      <h2>My library</h2>
+      <div id="library"></div>
+      <label class="btn btn-outline">Add my music files<input id="lib-files" type="file" accept="audio/*" multiple hidden></label>
+      <p>Files you add stay in the list until you close this page. Saved beats, films and links stay on this device.</p>
+      <label>Add a link<input id="lib-link" type="url" placeholder="https://"></label>
+      <label>What is it?<input id="lib-name" type="text" maxlength="80" placeholder="gospel song for Sunday"></label>
+      <div class="ms-row"><button id="lib-add" class="btn btn-outline" type="button">Add link</button></div>
+    </section>
+
+    <section id="tab-taste" hidden>
+      <div id="taste-card"></div>
+      <h2>Quick picks</h2>
+      <p>Tap what you like. You can tap more than one.</p>
+      <div class="ms-row" id="picks"></div>
+    </section>
+
+    <details>
+      <summary>What this can and can't do</summary>
+      <p>The beats, pictures and movies are made by DreamCo's own code with no AI model, no samples and no cost. You can use what you make. It doesn't copy artists or songs: name a style and a feeling, not a person. It can't sing, so voices are your own recordings. A style you like can still sound close to other music in that style, so check before a big release.</p>
+    </details>
+  </main>
+  <div class="ms-bar" id="bar" hidden><button id="bar-play" class="btn btn-primary" type="button" aria-label="Play or pause">Pause</button><div><strong id="bar-title"></strong><input id="bar-seek" type="range" min="0" max="1000" value="0" aria-label="Move through the song"></div><button id="bar-loop" class="btn btn-outline" type="button" aria-pressed="false">Loop</button></div>
+  <script src="beat-engine.js"></script>
+  <script src="taste.js"></script>
+  <script src="movie-engine.js"></script>
+  <script src="mp4-writer.js"></script>
+  <script src="film-export.js"></script>
+  <script src="my-studio.js"></script>
+</body>
+</html>

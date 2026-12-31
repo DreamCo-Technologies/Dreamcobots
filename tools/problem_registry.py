@@ -6,11 +6,12 @@ A problem is closed only when explicit passing evidence references are recorded 
 an upstream verifier. The registry is safe to publish because it contains no
 secrets and treats unknown state as unknown.
 """
+
 from __future__ import annotations
 
 import json
-import os
-from datetime import datetime, timezone
+import sys
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,7 +22,7 @@ REPORT = ROOT / "reports" / "PROBLEM_REGISTRY.md"
 
 
 def now() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def load_json(path: Path, default):
@@ -32,40 +33,79 @@ def load_json(path: Path, default):
 
 
 def main() -> int:
-    health = load_json(ACTIONS, {})
+    # An absent, malformed, or stale-schema input must not silently publish a
+    # zero-problem registry. Preserve existing outputs and fail visibly.
+    try:
+        health = json.loads(ACTIONS.read_text(encoding="utf-8"))
+    except (FileNotFoundError, json.JSONDecodeError) as exc:
+        print(
+            f"Actions health evidence unavailable or invalid: {ACTIONS}: {exc}",
+            file=sys.stderr,
+        )
+        return 2
+    if (
+        not isinstance(health, dict)
+        or health.get("schema") != "dreamco.actions_health.v2"
+        or not isinstance(health.get("findings"), list)
+        or not health["findings"]
+        or type(health.get("workflow_count")) is not int
+        or health["workflow_count"] != len(health["findings"])
+        or any(
+            not isinstance(item, dict)
+            or not isinstance(item.get("errors"), list)
+            or not isinstance(item.get("warnings"), list)
+            for item in health["findings"]
+        )
+    ):
+        print(
+            "Actions health evidence has invalid schema or incomplete workflow coverage",
+            file=sys.stderr,
+        )
+        return 2
     problems = []
     for item in health.get("findings", []):
         workflow = item.get("workflow", "unknown")
         for message in item.get("errors", []):
             key = f"actions:{workflow}:error:{message}"
-            problems.append({
-                "id": key,
-                "class": "actions_health",
-                "severity": "high",
-                "status": "observed",
-                "title": message,
-                "source": workflow,
-                "evidence": {"source_file": "config/generated/actions-health-report.json"},
-                "repair": {
-                    "strategy": "reproduce_root_cause_smallest_shared_safe_fix",
-                    "sandbox_only": True,
-                    "rollback_required": True,
-                    "targeted_test_required": True,
-                    "dependent_regression_required": True,
-                    "benchmark_rerun_required": False,
-                },
-            })
+            problems.append(
+                {
+                    "id": key,
+                    "class": "actions_health",
+                    "severity": "high",
+                    "status": "observed",
+                    "title": message,
+                    "source": workflow,
+                    "evidence": {
+                        "source_file": "config/generated/actions-health-report.json"
+                    },
+                    "repair": {
+                        "strategy": "reproduce_root_cause_smallest_shared_safe_fix",
+                        "sandbox_only": True,
+                        "rollback_required": True,
+                        "targeted_test_required": True,
+                        "dependent_regression_required": True,
+                        "benchmark_rerun_required": False,
+                    },
+                }
+            )
         for message in item.get("warnings", []):
-            problems.append({
-                "id": f"actions:{workflow}:warning:{message}",
-                "class": "actions_health",
-                "severity": "medium",
-                "status": "observed",
-                "title": message,
-                "source": workflow,
-                "evidence": {"source_file": "config/generated/actions-health-report.json"},
-                "repair": {"strategy": "review_and_prioritize", "sandbox_only": True},
-            })
+            problems.append(
+                {
+                    "id": f"actions:{workflow}:warning:{message}",
+                    "class": "actions_health",
+                    "severity": "medium",
+                    "status": "observed",
+                    "title": message,
+                    "source": workflow,
+                    "evidence": {
+                        "source_file": "config/generated/actions-health-report.json"
+                    },
+                    "repair": {
+                        "strategy": "review_and_prioritize",
+                        "sandbox_only": True,
+                    },
+                }
+            )
 
     registry = {
         "schema": "dreamco.problem_registry.v1",

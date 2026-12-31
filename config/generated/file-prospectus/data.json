@@ -62,6 +62,7 @@
 ["data/dreamco_training/catalog/repository_asset_inventory_seed.json",10,"schema: dreamco.repository learning asset inventory seed.v1",2,15,0,[],0,[],24],
 ["data/dreamco_training/courses/universal_task_mastery_v1.json",10,"DreamCo Universal Task Mastery",2,15,0,["tests/test_dreamco_lesson_library.py"],1,["tests/test_dreamco_lesson_library.py"],24],
 ["data/dreamco_training/division_curricula/commandcore.json",10,"CommandCore Specialist Bootcamp",2,15,0,[],0,[],24],
+["data/dreamco_training/division_curricula/dream3d.json",10,"Dream3D Specialist Bootcamp",2,15,0,[],0,[],24],
 ["data/dreamco_training/division_curricula/dreamadmin.json",10,"DreamAdmin Specialist Bootcamp",2,15,0,[],0,[],24],
 ["data/dreamco_training/division_curricula/dreamaffiliate.json",10,"DreamAffiliate Specialist Bootcamp",2,15,0,[],0,[],24],
 ["data/dreamco_training/division_curricula/dreamagency.json",10,"DreamAgency Specialist Bootcamp",2,15,0,[],0,[],24],
@@ -104,7 +105,7 @@
 ["data/dreamco_training/division_curricula/dreamproduction.json",10,"DreamProduction Specialist Bootcamp",2,15,0,[],0,[],24],
 ["data/dreamco_training/division_curricula/dreamproservices.json",10,"DreamProServices Specialist Bootcamp",2,15,0,[],0,[],24],
 ["data/dreamco_training/division_curricula/dreamprotection.json",10,"DreamProtection Specialist Bootcamp",2,15,0,[],0,[],24],
-["data/dreamco_training/division_curricula/dreamrealestate.json",10,"DreamRealEstate Specialist Bootcamp",2,15,0,[],0,[],24],
+["data/dreamco_training/division_curricula/dreamrealestate.json",10,"DreamRealEstate Specialist Bootcamp",2,15,0,["config/industry-parity-checklist.json"],1,[],24],
 ["data/dreamco_training/division_curricula/dreamretail.json",10,"DreamRetail Specialist Bootcamp",2,15,0,[],0,[],24],
 ["data/dreamco_training/division_curricula/dreamrobotics.json",10,"DreamRobotics Specialist Bootcamp",2,15,0,[],0,[],24],
 ["data/dreamco_training/division_curricula/dreamsaas.json",10,"DreamSaaS Specialist Bootcamp",2,15,0,[],0,[],24],
@@ -116,6 +117,7 @@
 ["data/dreamco_training/division_curricula/dreamtransport.json",10,"DreamTransport Specialist Bootcamp",2,15,0,["config/divisions/dreamagriculture.json","config/divisions/dreamconstruction.json"],6,[],24],
 ["data/dreamco_training/division_curricula/dreamtravel.json",10,"DreamTravel Specialist Bootcamp",2,15,0,[],0,[],24],
 ["data/dreamco_training/division_curricula/gametitan.json",10,"GameTitan Specialist Bootcamp",2,15,0,[],0,[],24],
+["data/dreamco_training/division_curricula/government.json",10,"Government Public-Sector Bootcamp",2,15,0,[],0,[],24],
 ["data/dreamco_training/lessons/universal_task_mastery_lessons_v1.json",10,"schema: dreamco.original lesson library.v1",2,15,0,["data/dreamco_training/catalog.json","data/dreamco_training/courses/universal_task_mastery_v1.json"],4,["tests/test_dreamco_lesson_library.py"],24],
 ["data/dreamco_training/records/core_tasks_v1.jsonl",11,"part of data/dreamco_training/: DreamCo-owned Bootcamp data and course catalog: This is DreamCo's canonical index for…",3,15,0,[],0,[],24],
 ["data/hf_manifest.json",10,"auto-summary: json file 'hf manifest' in data",0,15,0,[".github/workflows/offline-bootcamp-ip-audit.yml","scripts/run_ip_audit.py"],2,[],24],
@@ -123,5 +125,5 @@
 ["data/production-readiness-report.json",10,"auto-summary: json file 'production readiness report' in data",0,15,0,[".github/workflows/production-readiness.yml","tools/production_readiness_gate.py"],2,[],24],
 ["data/sources/category_taxonomy.json",10,"auto-summary: json file 'category taxonomy' in data/sources",0,15,0,[".github/workflows/offline-bootcamp-ip-audit.yml",".github/workflows/original-course-generator.yml"],7,["tests/test_google_bootcamp_track.py"],24],
 ["data/training/candidates/README.md",44,"Funding and advisory training candidates: Generate the candidate Q&A set with",2,15,0,[],0,[],24],
-["data/training/source_registry.json",10,"auto-summary: json file 'source registry' in data/training",0,15,0,["scripts/compile_master_bootcamp_jsonl.py"],1,[],24]
+["data/training/source_registry.json",10,"auto-summary: json file 'source registry' in data/training",0,15,0,["config/end-to-end-plan-source.json","scripts/compile_master_bootcamp_jsonl.py"],2,[],24]
 ]}

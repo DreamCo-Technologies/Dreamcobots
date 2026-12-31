@@ -63,3 +63,29 @@ def test_triage_workflow_is_read_only_and_checks_out_trusted_main():
     assert "github.event.pull_request.head.sha" not in source
     assert "pytest" not in source
     assert "pip install" not in source
+
+
+def test_non_pr_workflow_runs_do_not_start_api_inspection():
+    source = WORKFLOW.read_text(encoding="utf-8")
+    positive = (
+        "(github.event.workflow_run.event == 'pull_request' || "
+        "github.event.workflow_run.event == 'pull_request_target')"
+    )
+    negative = (
+        "(github.event.workflow_run.event != 'pull_request' && "
+        "github.event.workflow_run.event != 'pull_request_target')"
+    )
+    steps = source.split("      - name: ")
+    skip = next(step for step in steps if step.startswith("Skip successful"))
+    assert negative in skip
+    assert "not applicable" in skip
+    for name in (
+        "Check out trusted main",
+        "Set up Python",
+        "Inspect open PR heads without executing their code",
+        "Upload read-only triage report",
+    ):
+        step = next(item for item in steps if item.startswith(name))
+        assert positive in step, name
+        assert "github.event_name != 'workflow_run'" in step, name
+        assert "github.event.workflow_run.conclusion == 'failure'" in step, name

@@ -49,7 +49,8 @@ function showDirectory(data) {
   app.replaceChildren(
     el('h1', {}, 'Industries'),
     el('p', {}, 'Find your business, then open its steps, calculators, bots and approval points.'),
-    el('label', { className: 'industry-search' }, 'Find a business', search), status, grid);
+    el('label', { className: 'industry-search' }, 'Find a business', search), status, grid,
+    el('p', {}, el('a', { href: 'industry-packs.html' }, 'See the division packs with grant, loan and contract sources')));
 }
 
 function showSector(data, sector) {

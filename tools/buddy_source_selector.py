@@ -4,10 +4,12 @@
 This planner is deliberately model-agnostic. It does not fetch content itself; adapters
 must enforce robots.txt, terms, authentication boundaries, rate limits, and provenance.
 """
+
 from __future__ import annotations
 
+import math
+from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Iterable
 
 
 @dataclass(frozen=True)
@@ -20,11 +22,28 @@ class Source:
     transfer_value: float
     cost_efficiency: float
     duplicate: bool = False
-    rights_ok: bool = True
-    authorized: bool = True
+    rights_ok: bool = False
+    authorized: bool = False
 
     def score(self) -> float:
-        if not self.authorized or not self.rights_ok or self.duplicate:
+        if (
+            self.authorized is not True
+            or self.rights_ok is not True
+            or self.duplicate is not False
+        ):
+            return float("-inf")
+        values = (
+            self.authority,
+            self.benchmark_relevance,
+            self.freshness,
+            self.coverage_gap,
+            self.transfer_value,
+            self.cost_efficiency,
+        )
+        if any(
+            type(v) not in (int, float) or not math.isfinite(v) or not 0 <= v <= 1
+            for v in values
+        ):
             return float("-inf")
         return (
             0.30 * self.authority
@@ -38,7 +57,9 @@ class Source:
 
 def rank_sources(sources: Iterable[Source]) -> list[tuple[str, float]]:
     """Return highest-value authorized sources first."""
-    ranked = sorted(((s.source_id, s.score()) for s in sources), key=lambda x: x[1], reverse=True)
+    ranked = sorted(
+        ((s.source_id, s.score()) for s in sources), key=lambda x: x[1], reverse=True
+    )
     return [(sid, score) for sid, score in ranked if score != float("-inf")]
 
 
@@ -55,7 +76,11 @@ def choose_execution_tier(
         return "highest_available_independent_evaluator"
     if task_difficulty <= 0.25 and expected_information_gain > 0.05:
         return "deterministic_or_small_local_model"
-    if cached and task_difficulty <= 0.65 and expected_information_gain / max(estimated_cost, 0.001) > 1.0:
+    if (
+        cached
+        and task_difficulty <= 0.65
+        and expected_information_gain / max(estimated_cost, 0.001) > 1.0
+    ):
         return "cached_local_or_small_model"
     if task_difficulty <= 0.80:
         return "medium_model"
@@ -69,9 +94,9 @@ def should_repeat(previous_attempts: int, new_information_expected: float) -> bo
 
 if __name__ == "__main__":
     demo = [
-        Source("primary-benchmark-docs", .98, .99, .95, .90, .95, .90),
-        Source("secondary-summary", .55, .70, .90, .40, .50, .98),
-        Source("duplicate-copy", .80, .80, .80, .50, .40, .90, duplicate=True),
+        Source("primary-benchmark-docs", 0.98, 0.99, 0.95, 0.90, 0.95, 0.90),
+        Source("secondary-summary", 0.55, 0.70, 0.90, 0.40, 0.50, 0.98),
+        Source("duplicate-copy", 0.80, 0.80, 0.80, 0.50, 0.40, 0.90, duplicate=True),
     ]
     for source_id, score in rank_sources(demo):
         print(f"{source_id}\t{score:.3f}")

@@ -1,0 +1,50 @@
+{
+  "schema": "dreamco.division_specialist_curriculum.v1",
+  "course_id": "dreamco-dream3d-specialist-v1",
+  "ownership_class": "dreamco_owned",
+  "title": "Dream3D Specialist Bootcamp",
+  "version": "1.0.0",
+  "division": {
+    "id": "dream3d",
+    "name": "Dream3D",
+    "domain_tier": "fleet_supplement",
+    "primary_masterbot": null,
+    "masterbot_mapping_status": "not_in_55_domain_crosswalk"
+  },
+  "source_portfolio": "App_bots/Dream3D.json",
+  "status": "draft_not_trained",
+  "production_ready": false,
+  "lessons": [
+    {
+      "id": "g0",
+      "title": "Scene rights and local setup",
+      "goal": "List asset licenses before a scene loads."
+    },
+    {
+      "id": "g1",
+      "title": "Cameras, lights, and materials",
+      "goal": "Explain one lit scene in plain language."
+    },
+    {
+      "id": "g2",
+      "title": "Load a glTF with a fallback",
+      "goal": "Show a missing-asset path that does not crash."
+    },
+    {
+      "id": "g3",
+      "title": "Measure draw calls and texture memory",
+      "goal": "Record a local performance budget."
+    },
+    {
+      "id": "g4",
+      "title": "Build a small interactive scene",
+      "goal": "Ship a local prototype with orbit controls."
+    },
+    {
+      "id": "g5",
+      "title": "Teach the scene back",
+      "goal": "Defend asset, performance, and accessibility choices."
+    }
+  ],
+  "truth": "Draft lessons only. No model has been trained on this course."
+}

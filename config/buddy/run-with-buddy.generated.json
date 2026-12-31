@@ -109,8 +109,8 @@
    "family": "workflow",
    "title": "Actions Failure Sweep",
    "workflow": "actions-failure-sweep.yml",
-   "risk_tier": "writes_reports",
-   "requires_owner_approval": true,
+   "risk_tier": "read_only",
+   "requires_owner_approval": false,
    "triggerable": true,
    "inputs": {},
    "generated": true,
@@ -306,10 +306,11 @@
    "workflow": "benchmark-sandbox-manifest.yml",
    "risk_tier": "read_only",
    "requires_owner_approval": false,
-   "triggerable": true,
+   "triggerable": false,
    "inputs": {},
    "generated": true,
-   "notes": "Generated from .github/workflows/benchmark-sandbox-manifest.yml."
+   "notes": "required free-text input(s) source_run_id need an anchored pattern in the registry",
+   "blocked_reason": "required free-text input(s) source_run_id need an anchored pattern in the registry"
   },
   {
    "id": "benchmark_tracker",
@@ -343,10 +344,11 @@
    "workflow": "benchmark-training-queue.yml",
    "risk_tier": "read_only",
    "requires_owner_approval": false,
-   "triggerable": true,
+   "triggerable": false,
    "inputs": {},
    "generated": true,
-   "notes": "Generated from .github/workflows/benchmark-training-queue.yml."
+   "notes": "required free-text input(s) source_run_id need an anchored pattern in the registry",
+   "blocked_reason": "required free-text input(s) source_run_id need an anchored pattern in the registry"
   },
   {
    "id": "wf_benchmark_500_matrix",
@@ -1269,7 +1271,7 @@
   {
    "id": "wf_buddy_master_teacher_evidence",
    "family": "workflow",
-   "title": "Buddy Master Teacher Evidence and REA Tests",
+   "title": "Buddy Master Teacher Evidence and Reverse Engineering Tests",
    "workflow": "buddy-master-teacher-evidence.yml",
    "risk_tier": "read_only",
    "requires_owner_approval": false,
@@ -1843,6 +1845,18 @@
    "inputs": {},
    "generated": true,
    "notes": "Generated from .github/workflows/codeql.yml."
+  },
+  {
+   "id": "wf_codex_scan_only",
+   "family": "workflow",
+   "title": "Codex Scan Only — Grok Work Orders",
+   "workflow": "codex-scan-only.yml",
+   "risk_tier": "read_only",
+   "requires_owner_approval": false,
+   "triggerable": true,
+   "inputs": {},
+   "generated": true,
+   "notes": "Generated from .github/workflows/codex-scan-only.yml."
   },
   {
    "id": "wf_command_center_index",
@@ -3032,6 +3046,18 @@
    "inputs": {},
    "generated": true,
    "notes": "Generated from .github/workflows/fleet-catalog-refresh-proposal.yml."
+  },
+  {
+   "id": "wf_fleet_daily_factory",
+   "family": "workflow",
+   "title": "Daily Fleet Build and Verification",
+   "workflow": "fleet-daily-factory.yml",
+   "risk_tier": "read_only",
+   "requires_owner_approval": false,
+   "triggerable": true,
+   "inputs": {},
+   "generated": true,
+   "notes": "Generated from .github/workflows/fleet-daily-factory.yml."
   },
   {
    "id": "wf_fleet_runtime_truth",

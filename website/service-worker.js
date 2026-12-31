@@ -1,5 +1,5 @@
-const SHELL_CACHE = 'buddy-shell-v77';
-const RUNTIME_CACHE = 'buddy-runtime-v77';
+const SHELL_CACHE = 'buddy-shell-v80';
+const RUNTIME_CACHE = 'buddy-runtime-v80';
 const APP_SHELL = [
   './',
   './buddy.html',
@@ -8,7 +8,33 @@ const APP_SHELL = [
   './buddy-interface-studio.css?v=2',
   './buddy-interface-studio.js?v=2',
   './data/buddy-ui-interface-manifest.json',
-  './buddy.js?v=37',
+  './buddy.js?v=39',
+  './game-rules.js',
+  './vibe-maker.js',
+  './game-pad.js',
+  './vibe-game-builder.js',
+  './app-builder.html',
+  './app-builder.js',
+  './app-builder-core.js',
+  './app-builder-starters.js',
+  './vibe-game-builder.html',
+  './game-builder.html',
+  './game-builder.js',
+  './simulation-4d.html',
+  './simulation-4d.js',
+  './space-4d.js',
+  './reverse-engineer.html',
+  './reverse-engineer.js',
+  './reverse-reader.js',
+  './reverse-studio.js',
+  './my-studio.html',
+  './my-studio.js',
+  './beat-engine.js',
+  './beat-worker.js',
+  './taste.js',
+  './movie-engine.js',
+  './mp4-writer.js',
+  './film-export.js',
   './actions.html',
   './actions.css?v=4',
   './actions.js?v=8',
@@ -43,7 +69,7 @@ const APP_SHELL = [
   './studio.js?v=28',
   './bots.html',
   './bots.css',
-  './bots.js?v=3',
+  './bots.js?v=4',
   './divisions.html',
   './divisions.js?v=2',
   './buddy-run.css',
@@ -185,6 +211,8 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || url.pathname.includes('/api/')) return;
+  // A sign-in address carries a one-time code, so it is never stored.
+  if (url.searchParams.has('code')) return;
   if (request.mode === 'navigate') {
     event.respondWith(networkFirst(request));
     return;

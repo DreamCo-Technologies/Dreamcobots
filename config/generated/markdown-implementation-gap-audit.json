@@ -1,22 +1,22 @@
 {
   "schema": "dreamco.buddy.markdown_implementation_gap_audit.v1",
-  "generated_at": "2026-12-31T06:07:09Z",
+  "generated_at": "2026-12-31T07:15:37Z",
   "inventory_mode": "all_tracked_markdown_files",
-  "document_count": 2176,
-  "actionable_claim_lines": 17815,
-  "documents_with_count_claims": 240,
-  "numeric_inventory_claim_count": 703,
+  "document_count": 2238,
+  "actionable_claim_lines": 17873,
+  "documents_with_count_claims": 242,
+  "numeric_inventory_claim_count": 712,
   "gap_status_counts": {
-    "broken_path_references": 128,
-    "implementation_and_test_paths_referenced_not_verified": 29,
-    "implementation_reference_missing": 1773,
-    "reference_only": 99,
-    "test_reference_missing": 147
+    "broken_path_references": 109,
+    "implementation_and_test_paths_referenced_not_verified": 31,
+    "implementation_reference_missing": 1780,
+    "reference_only": 104,
+    "test_reference_missing": 214
   },
   "structured_capability_compilation": {
     "schema": "dreamco.markdown_capability_compilation.v1",
     "canonical_lane_count": 65,
-    "markdown_documents_scanned": 2099,
+    "markdown_documents_scanned": 2161,
     "specifications_found": 0,
     "valid_specifications": 0,
     "candidate_ready": 0,
@@ -27,13 +27,13 @@
     "mastery_claimed": false,
     "release_authorized": false
   },
-  "documents_with_missing_paths": 128,
+  "documents_with_missing_paths": 109,
   "documents_with_path_templates": 28,
   "path_template_reference_count": 48,
   "documents_with_external_paths": 6,
   "external_path_reference_count": 110,
-  "documents_without_implementation_references": 1963,
-  "documents_without_test_references": 170,
+  "documents_without_implementation_references": 1959,
+  "documents_without_test_references": 235,
   "documents": [
     {
       "path": ".agents/memory/MEMORY.md",
@@ -985,7 +985,7 @@
     {
       "path": "CLAUDE.md",
       "title": "DreamCo project map",
-      "sha256": "75cebe61f957dc51635346fffdaa89540135306d5d76593cfb2e6fcd71dba964",
+      "sha256": "a60d44534fb690687f24c4922dc1e746cb4be0e4fc13ba1e10e47872d56cdaee",
       "actionable_claim_lines": 9,
       "numeric_inventory_claims": [
         {
@@ -1001,13 +1001,13 @@
           "review_required": true
         },
         {
-          "line": 34,
+          "line": 40,
           "match": "330 division",
           "excerpt": "- **Lessons:** the 330 division lessons are outlines built from one pattern. DreamLegal and DreamFood lessons were about 80% the same text in a sampled comparison. They need real teaching, examples, and answers.",
           "review_required": true
         },
         {
-          "line": 67,
+          "line": 73,
           "match": "334 workflows",
           "excerpt": "- Of 334 workflows, 231 can start on a pull request.",
           "review_required": true
@@ -1018,19 +1018,36 @@
         ".github/workflows/deploy-buddy-pages.yml",
         "config/generated/markdown-implementation-gap-audit.json",
         "config/implementation-quality-allowlist.json",
+        "config/industry-parity-scorecard.json",
         "config/masterbot-65-mission-contracts.json",
         "config/masterbot-65-registry.json",
         "data/training/source_registry.json",
         "docs/KNOWLEDGE_CATALOG.json",
         "tools/build_dreamco_institute_programs.py",
-        "website/data/dreamco-institute-programs.json"
+        "tools/build_end_to_end_plan.py",
+        "website/app-builder-core.js",
+        "website/app-builder.js",
+        "website/data/dreamco-institute-programs.json",
+        "website/game-builder.js",
+        "website/game-rules.js",
+        "website/my-studio.js",
+        "website/space-4d.js",
+        "website/vibe-maker.js"
       ],
       "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
       "implementation_paths": [
         "tools/build_dreamco_institute_programs.py",
-        "website/data/dreamco-institute-programs.json"
+        "tools/build_end_to_end_plan.py",
+        "website/app-builder-core.js",
+        "website/app-builder.js",
+        "website/data/dreamco-institute-programs.json",
+        "website/game-builder.js",
+        "website/game-rules.js",
+        "website/my-studio.js",
+        "website/space-4d.js",
+        "website/vibe-maker.js"
       ],
       "test_paths": [],
       "workflow_paths": [
@@ -1039,6 +1056,7 @@
       "configuration_paths": [
         "config/generated/markdown-implementation-gap-audit.json",
         "config/implementation-quality-allowlist.json",
+        "config/industry-parity-scorecard.json",
         "config/masterbot-65-mission-contracts.json",
         "config/masterbot-65-registry.json"
       ],
@@ -26104,12 +26122,11 @@
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
       "referenced_paths": [
-        "data/dreamco_training/catalog.json"
+        "data/dreamco_training/catalog.json",
+        "data/dreamco_training/courses/universal_task_mastery_v1.json",
+        "data/dreamco_training/lessons/universal_task_mastery_lessons_v1.json"
       ],
-      "missing_paths": [
-        "../courses/universal_task_mastery_v1.json",
-        "../lessons/universal_task_mastery_lessons_v1.json"
-      ],
+      "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
       "implementation_paths": [],
@@ -26117,8 +26134,8 @@
       "workflow_paths": [],
       "configuration_paths": [],
       "documentation_paths": [],
-      "gap_status": "broken_path_references",
-      "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
       "execution_verified": false
     },
     {
@@ -29032,6 +29049,146 @@
       "execution_verified": false
     },
     {
+      "path": "docs/BUDDY_END_TO_END_LAUNCH_PLAN.md",
+      "title": "Buddy end-to-end launch plan",
+      "sha256": "c8dc6e120ba8cb9f27b89ceab14662aa93b631301bfe4a1527c7ed4697c5b818",
+      "actionable_claim_lines": 20,
+      "numeric_inventory_claims": [
+        {
+          "line": 17,
+          "match": "45 divisions",
+          "excerpt": "| Payments and pricing | 17 | PARTIAL | Checkout code and tests exist and pass. Checkout is switched off until the Stripe keys, webhook and database are set. The pricing page promises 45 divisions and autonomy that are not live. | `server/stripeClient.ts`, `server/billing-auth.ts",
+          "review_required": true
+        },
+        {
+          "line": 20,
+          "match": "1,122 bot",
+          "excerpt": "| Bots, divisions and MasterBots | 1139 | PARTIAL | 1,122 bot pages compile and run offline through shared engines, and the division smoke tests pass. Most bots produce template output, not finished customer work. | `buddy/fleet_runtime/executor.py`, `tests/test_fleet_divisions.p",
+          "review_required": true
+        },
+        {
+          "line": 21,
+          "match": "330 division",
+          "excerpt": "| Buddy bootcamp and DreamCo Institute | 157 | PARTIAL | 120 study paths and seven stages exist. The 330 division lessons are outlines from one pattern, so nobody can learn a full subject yet. | `website/dreamco-institute.html`, `website/buddy-bootcamp.html`, `data/dreamco_traini",
+          "review_required": true
+        },
+        {
+          "line": 22,
+          "match": "120 models",
+          "excerpt": "| The 120 models and training | 50 | SPEC-ONLY | None of the 120 models is trained. The approved-data list is empty, so training is blocked by design. The weekly GitHub job trains a tiny proof model. The 65-lane job writes plans only, and the self-play job is skipped every day be",
+          "review_required": true
+        },
+        {
+          "line": 22,
+          "match": "120 models",
+          "excerpt": "| The 120 models and training | 50 | SPEC-ONLY | None of the 120 models is trained. The approved-data list is empty, so training is blocked by design. The weekly GitHub job trains a tiny proof model. The 65-lane job writes plans only, and the self-play job is skipped every day be",
+          "review_required": true
+        },
+        {
+          "line": 27,
+          "match": "335 workflows",
+          "excerpt": "| GitHub Actions and checks | 36 | CONTRADICTORY | 335 workflows, and 231 can start on one pull request. That burns the hourly API limit and fails checks that found nothing. Several checks stay red on purpose because they truthfully report untrained models. | `.github/workflows`,",
+          "review_required": true
+        },
+        {
+          "line": 251,
+          "match": "120 models",
+          "excerpt": "- Training all 120 models at once. Approved data comes first, and then one model, measured.",
+          "review_required": true
+        }
+      ],
+      "count_claim_review_required": true,
+      "referenced_paths": [
+        ".github/workflows/buddy-github-cpu-training-proof.yml",
+        ".github/workflows/deploy-buddy-pages.yml",
+        ".github/workflows/foundry_fast_train.yml",
+        "buddy/fleet_runtime/executor.py",
+        "buddy/hustler_rnd/collaboration.py",
+        "buddy/hustles/real_estate_flipper.py",
+        "config/end-to-end-plan-source.json",
+        "config/masterbot-65-registry.json",
+        "data/training/source_registry.json",
+        "reverse_engineer/native.py",
+        "server/billing-auth.ts",
+        "server/oauth-login.ts",
+        "server/stripeClient.ts",
+        "tests/buddy-game-and-4d.test.mjs",
+        "tests/oauth-login-policy.test.mjs",
+        "tests/reverse-engineer.test.mjs",
+        "tests/stripe-checkout-policy.test.ts",
+        "tests/test_fleet_divisions.py",
+        "tests/test_hollywood_consent_vault.py",
+        "tests/test_media_consent_gate.py",
+        "tests/test_reverse_engineer_native.py",
+        "tools/build_end_to_end_plan.py",
+        "website/buddy-bootcamp.html",
+        "website/buddy.html",
+        "website/buddy.js",
+        "website/content-desk.html",
+        "website/dreamco-institute.html",
+        "website/game-builder.js",
+        "website/hollywood-studio.html",
+        "website/music-studio.html",
+        "website/nav.js",
+        "website/pricing.html",
+        "website/privacy.html",
+        "website/reverse-engineer.html",
+        "website/space-4d.js",
+        "website/terms.html",
+        "website/vibe-maker.js"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "buddy/fleet_runtime/executor.py",
+        "buddy/hustler_rnd/collaboration.py",
+        "buddy/hustles/real_estate_flipper.py",
+        "server/billing-auth.ts",
+        "server/oauth-login.ts",
+        "server/stripeClient.ts",
+        "tools/build_end_to_end_plan.py",
+        "website/buddy-bootcamp.html",
+        "website/buddy.html",
+        "website/buddy.js",
+        "website/content-desk.html",
+        "website/dreamco-institute.html",
+        "website/game-builder.js",
+        "website/hollywood-studio.html",
+        "website/music-studio.html",
+        "website/nav.js",
+        "website/pricing.html",
+        "website/privacy.html",
+        "website/reverse-engineer.html",
+        "website/space-4d.js",
+        "website/terms.html",
+        "website/vibe-maker.js"
+      ],
+      "test_paths": [
+        "tests/buddy-game-and-4d.test.mjs",
+        "tests/oauth-login-policy.test.mjs",
+        "tests/reverse-engineer.test.mjs",
+        "tests/stripe-checkout-policy.test.ts",
+        "tests/test_fleet_divisions.py",
+        "tests/test_hollywood_consent_vault.py",
+        "tests/test_media_consent_gate.py",
+        "tests/test_reverse_engineer_native.py"
+      ],
+      "workflow_paths": [
+        ".github/workflows/buddy-github-cpu-training-proof.yml",
+        ".github/workflows/deploy-buddy-pages.yml",
+        ".github/workflows/foundry_fast_train.yml"
+      ],
+      "configuration_paths": [
+        "config/end-to-end-plan-source.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "documentation_paths": [],
+      "gap_status": "implementation_and_test_paths_referenced_not_verified",
+      "next_action": "Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.",
+      "execution_verified": false
+    },
+    {
       "path": "docs/BUDDY_EVIDENCE_PRIORITY_LEARNING_QUEUE.md",
       "title": "Buddy Evidence-Priority Learning Queue",
       "sha256": "4ab3c93b7e6f64ec5fbcff42bc35912957df630e1d23ec761d32f0748ee40b05",
@@ -30658,7 +30815,7 @@
     {
       "path": "docs/BUDDY_READ_ONLY_PR_TRIAGE.md",
       "title": "Buddy Read-Only Pull Request Triage",
-      "sha256": "c76126ee1f86137fbcc8108760179c6eb96896bf035d72aaafc1c71ad3fd860e",
+      "sha256": "6ebd0f4a0d5fbf642b684b19f89141e0e71643cdb6793f24d28d372f27c96f63",
       "actionable_claim_lines": 2,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -30769,25 +30926,19 @@
     },
     {
       "path": "docs/BUDDY_REA_REVERSE_ENGINEERING.md",
-      "title": "Buddy REA integration and evidence-driven optimization",
-      "sha256": "81f9fea16901ceedb22245163161b1ec1439a3dc1bdce44bf7785b429f2ad33e",
+      "title": "REA is not used by Buddy",
+      "sha256": "23c4c20713fe5820cb60e8b83a8ae161f8ac58b4c17ab53281344729cba8af99",
       "actionable_claim_lines": 1,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
       "referenced_paths": [
-        "tools/buddy_paired_inference.py",
-        "tools/buddy_reverse_engineering.py",
-        "tools/master_teacher_distillation_loop.py",
-        "tools/master_teacher_evidence_gate.py"
+        "website/reverse-engineer.html"
       ],
       "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
       "implementation_paths": [
-        "tools/buddy_paired_inference.py",
-        "tools/buddy_reverse_engineering.py",
-        "tools/master_teacher_distillation_loop.py",
-        "tools/master_teacher_evidence_gate.py"
+        "website/reverse-engineer.html"
       ],
       "test_paths": [],
       "workflow_paths": [],
@@ -31140,11 +31291,7 @@
         "tools/generate_resource_connection_catalog.py",
         "website/data/buddy-resource-connection-catalog.json"
       ],
-      "missing_paths": [
-        "../config/buddy-open-model-coding-lab.json",
-        "../config/buddy/resource-registry.json",
-        "../config/model-hub-scan-targets.json"
-      ],
+      "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
       "implementation_paths": [
@@ -31161,8 +31308,8 @@
         "config/model-hub-scan-targets.json"
       ],
       "documentation_paths": [],
-      "gap_status": "broken_path_references",
-      "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
       "execution_verified": false
     },
     {
@@ -31495,22 +31642,22 @@
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
       "referenced_paths": [
+        "config/buddy-25m-cpu-llm-course.json",
         "config/buddy-tokenizer-training-curriculum.json"
       ],
-      "missing_paths": [
-        "../config/buddy-25m-cpu-llm-course.json"
-      ],
+      "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
       "implementation_paths": [],
       "test_paths": [],
       "workflow_paths": [],
       "configuration_paths": [
+        "config/buddy-25m-cpu-llm-course.json",
         "config/buddy-tokenizer-training-curriculum.json"
       ],
       "documentation_paths": [],
-      "gap_status": "broken_path_references",
-      "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
       "execution_verified": false
     },
     {
@@ -32120,8 +32267,8 @@
     {
       "path": "docs/CAPABILITY_RELEASE_VALIDATION.md",
       "title": "Capability Release Validation",
-      "sha256": "de95664d6de652048e4a478d66880761eceb7fb5c41b52d3198d6e956be8e1d9",
-      "actionable_claim_lines": 3,
+      "sha256": "dde356931accb75158b818a389a2480abf7577ad6aa4fe25655ef05dc04855f0",
+      "actionable_claim_lines": 4,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
       "referenced_paths": [],
@@ -32695,19 +32842,21 @@
       "actionable_claim_lines": 3,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
-      "referenced_paths": [],
-      "missing_paths": [
-        "../website/documentation-library.html"
+      "referenced_paths": [
+        "website/documentation-library.html"
       ],
+      "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
-      "implementation_paths": [],
+      "implementation_paths": [
+        "website/documentation-library.html"
+      ],
       "test_paths": [],
       "workflow_paths": [],
       "configuration_paths": [],
       "documentation_paths": [],
-      "gap_status": "broken_path_references",
-      "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
       "execution_verified": false
     },
     {
@@ -34347,27 +34496,32 @@
     {
       "path": "docs/DREAMCO_REVERSE_ENGINEERING_PLAYBOOK.md",
       "title": "DreamCo reverse engineering and test playbook",
-      "sha256": "e33a489671f49121beefc3d2771a36a1ad3a781b970f2c5790b936e77e3b8e49",
-      "actionable_claim_lines": 17,
+      "sha256": "b1854c659b4e5e0982f03af89dce390fe5e56fe1cf552a9a2d476b169a7447dc",
+      "actionable_claim_lines": 19,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
       "referenced_paths": [
-        "config/dreamco-investigation-profiles.json"
+        "config/dreamco-investigation-profiles.json",
+        "website/reverse-engineer.html",
+        "website/reverse-reader.js",
+        "website/reverse-studio.js"
       ],
-      "missing_paths": [
-        "../config/dreamco-investigation-profiles.json"
-      ],
+      "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
-      "implementation_paths": [],
+      "implementation_paths": [
+        "website/reverse-engineer.html",
+        "website/reverse-reader.js",
+        "website/reverse-studio.js"
+      ],
       "test_paths": [],
       "workflow_paths": [],
       "configuration_paths": [
         "config/dreamco-investigation-profiles.json"
       ],
       "documentation_paths": [],
-      "gap_status": "broken_path_references",
-      "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
       "execution_verified": false
     },
     {
@@ -35701,6 +35855,35 @@
       "execution_verified": false
     },
     {
+      "path": "docs/INDUSTRY_PARITY.md",
+      "title": "Industry parity with DreamRealEstate",
+      "sha256": "366eb17c5d3fac23f426be6e734dc83a476773ab7524d77e02a52e0903081ca5",
+      "actionable_claim_lines": 1,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "buddy/industries/specs.py",
+        "config/industry-parity-checklist.json",
+        "config/industry-parity-scorecard.json"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "buddy/industries/specs.py"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [
+        "config/industry-parity-checklist.json",
+        "config/industry-parity-scorecard.json"
+      ],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
       "path": "docs/IP_AUDIT_AND_GIT_HOOKS.md",
       "title": "Running the offline Bootcamp IP audit",
       "sha256": "e39dc79590d2dc265d8d72b78a9391eee02f9af1f6f70fa5f48150c1c23ad6cf",
@@ -35748,12 +35931,14 @@
     {
       "path": "docs/ISSUE_CATALOG.md",
       "title": "DreamCo GitHub issue catalog",
-      "sha256": "e9050d2dfdfe8c9b29c58f8ddf63eba703881c30a82f429e8ada1de85d1bf01d",
+      "sha256": "a0f6eced886d7ceb2f7c1230782b798886988b2342485ead88e6b35e251adbc4",
       "actionable_claim_lines": 3,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
       "referenced_paths": [],
-      "missing_paths": [],
+      "missing_paths": [
+        "reports/issue-catalog.json"
+      ],
       "path_templates": [],
       "external_paths": [],
       "implementation_paths": [],
@@ -35761,8 +35946,8 @@
       "workflow_paths": [],
       "configuration_paths": [],
       "documentation_paths": [],
-      "gap_status": "implementation_reference_missing",
-      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
+      "gap_status": "broken_path_references",
+      "next_action": "Repair or explicitly supersede the missing repository path references.",
       "execution_verified": false
     },
     {
@@ -35810,19 +35995,21 @@
         }
       ],
       "count_claim_review_required": true,
-      "referenced_paths": [],
-      "missing_paths": [
-        "../tools/generate_dreamco_search_index.ts"
+      "referenced_paths": [
+        "tools/generate_dreamco_search_index.ts"
       ],
+      "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
-      "implementation_paths": [],
+      "implementation_paths": [
+        "tools/generate_dreamco_search_index.ts"
+      ],
       "test_paths": [],
       "workflow_paths": [],
       "configuration_paths": [],
       "documentation_paths": [],
-      "gap_status": "broken_path_references",
-      "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
       "execution_verified": false
     },
     {
@@ -36034,9 +36221,7 @@
       "referenced_paths": [
         "config/markdown-requirements-audit.json"
       ],
-      "missing_paths": [
-        "../config/markdown-requirements-audit.json"
-      ],
+      "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
       "implementation_paths": [],
@@ -36046,8 +36231,8 @@
         "config/markdown-requirements-audit.json"
       ],
       "documentation_paths": [],
-      "gap_status": "broken_path_references",
-      "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
       "execution_verified": false
     },
     {
@@ -37239,20 +37424,65 @@
         }
       ],
       "count_claim_review_required": true,
-      "referenced_paths": [],
-      "missing_paths": [
-        "../config/generated/markdown-implementation-gap-audit.json",
-        "../website/dreamco-institute.html"
+      "referenced_paths": [
+        "config/generated/markdown-implementation-gap-audit.json",
+        "website/dreamco-institute.html"
       ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/dreamco-institute.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [
+        "config/generated/markdown-implementation-gap-audit.json"
+      ],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/PROPOSAL_REGISTRY_AND_GROK_HANDOFF.md",
+      "title": "DreamCo numbered proposals and implementation handoff",
+      "sha256": "a42b273e8a051f87af12b64295702dcd5d909838126a5ccc6749dca496794061",
+      "actionable_claim_lines": 9,
+      "numeric_inventory_claims": [
+        {
+          "line": 4,
+          "match": "220 divisions",
+          "excerpt": "It reserves IDs 1–2200 in 220 divisions, separately from the existing runtime/profile",
+          "review_required": true
+        },
+        {
+          "line": 106,
+          "match": "1,232 bot",
+          "excerpt": "`config/proposals/division-routing.json` assigns organizational owners and collaborators. `tools/build_superbot_crosswalk.py` links 2,200 proposals, 1,232 bot manifests and 281 historical records (including 212 originals) while preserving separate identities. Matching candidates ",
+          "review_required": true
+        }
+      ],
+      "count_claim_review_required": true,
+      "referenced_paths": [
+        "config/master_bot_registry.json",
+        "config/proposals/master-registry.json",
+        "config/proposals/source-excerpts.json"
+      ],
+      "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
       "implementation_paths": [],
       "test_paths": [],
       "workflow_paths": [],
-      "configuration_paths": [],
+      "configuration_paths": [
+        "config/master_bot_registry.json",
+        "config/proposals/master-registry.json",
+        "config/proposals/source-excerpts.json"
+      ],
       "documentation_paths": [],
-      "gap_status": "broken_path_references",
-      "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
       "execution_verified": false
     },
     {
@@ -38565,10 +38795,7 @@
         "tools/generate_bot_manifests.py",
         "website/data/fleet-runtime-status.json"
       ],
-      "missing_paths": [
-        "../config/bots/bot-manifests.generated.json",
-        "../config/bots/bot-runtime-contract.schema.json"
-      ],
+      "missing_paths": [],
       "path_templates": [
         "App_bots/<Division>.json",
         "evidence/fleet-runtime/<slug>.json"
@@ -38592,8 +38819,8 @@
         "config/bots/smoke-fixtures.json"
       ],
       "documentation_paths": [],
-      "gap_status": "broken_path_references",
-      "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "gap_status": "implementation_and_test_paths_referenced_not_verified",
+      "next_action": "Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.",
       "execution_verified": false
     },
     {
@@ -41048,6 +41275,26 @@
       "execution_verified": false
     },
     {
+      "path": "docs/completion/WORKBENCH_STATUS.md",
+      "title": "Research workbench scope and operating boundaries",
+      "sha256": "ca31f7ed45583484e6c1c00bb3421670a4b894f76216fd70ee45e7c54d8dd25c",
+      "actionable_claim_lines": 5,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
+      "execution_verified": false
+    },
+    {
       "path": "docs/conversation-checklists/CHAT-01-daily-dreamco-repository-debug.md",
       "title": "CHAT-01 — Daily DreamCo Repository Debug",
       "sha256": "fe000bb13348d6ceb2370d0fe1640be151141a15cc62cac39388ce9459cde0d4",
@@ -41883,24 +42130,32 @@
       "actionable_claim_lines": 10,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
-      "referenced_paths": [],
-      "missing_paths": [
-        "../../.github/workflows/buddy-repository-recovery.yml",
-        "../../.github/workflows/claude.yml",
-        "../../config/coding-agent-coordination.json",
-        "../../config/engineering-gap-closure-team.json",
-        "../../scripts/coding_agent_coordination.py",
-        "../../tests/test_coding_agent_coordination.py"
+      "referenced_paths": [
+        ".github/workflows/buddy-repository-recovery.yml",
+        ".github/workflows/claude.yml",
+        "config/coding-agent-coordination.json",
+        "config/engineering-gap-closure-team.json",
+        "scripts/coding_agent_coordination.py",
+        "tests/test_coding_agent_coordination.py"
       ],
+      "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
       "implementation_paths": [],
-      "test_paths": [],
-      "workflow_paths": [],
-      "configuration_paths": [],
+      "test_paths": [
+        "tests/test_coding_agent_coordination.py"
+      ],
+      "workflow_paths": [
+        ".github/workflows/buddy-repository-recovery.yml",
+        ".github/workflows/claude.yml"
+      ],
+      "configuration_paths": [
+        "config/coding-agent-coordination.json",
+        "config/engineering-gap-closure-team.json"
+      ],
       "documentation_paths": [],
-      "gap_status": "broken_path_references",
-      "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
       "execution_verified": false
     },
     {
@@ -43182,6 +43437,1374 @@
       "execution_verified": false
     },
     {
+      "path": "docs/industries/commandcore.md",
+      "title": "CommandCore industry pack",
+      "sha256": "6ea690bcc5045109ae5480cbc91a7ebd8109de2201cea6d8d4d33eefab3c46d7",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-commandcore.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-commandcore.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dream3d.md",
+      "title": "Dream3D industry pack",
+      "sha256": "112b91350b4e263782439a875536d886f581f94ae2a550c1d4998f5aab8b1b5e",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dream3d.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dream3d.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreamadmin.md",
+      "title": "DreamAdmin industry pack",
+      "sha256": "41dc4017b654a6c1193561204b010bdff69ceb2c50d1e08b6807b80e1d710aed",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreamadmin.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreamadmin.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreamaffiliate.md",
+      "title": "DreamAffiliate industry pack",
+      "sha256": "5d2ddb770755ff4176c8572b965c7e0574dfd9babbd30259f036e4db34e9e186",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreamaffiliate.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreamaffiliate.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreamagency.md",
+      "title": "DreamAgency industry pack",
+      "sha256": "7e0f9352c90e47fd640622a705cd046489758e2e5bdf652766474fbaef096670",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreamagency.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreamagency.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreamagents.md",
+      "title": "DreamAgents industry pack",
+      "sha256": "de4f2a35a8919e6580c819f33e8cd7f1c0d1a89bb88822853611e977a514d4d2",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreamagents.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreamagents.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreamagriculture.md",
+      "title": "DreamAgriculture industry pack",
+      "sha256": "34756235fe9c7a8980997e6453cad5296e3fc152dab2e8045203e1016a88bbb7",
+      "actionable_claim_lines": 1,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreamagriculture.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreamagriculture.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreamaiinfra.md",
+      "title": "DreamAIInfra industry pack",
+      "sha256": "d3c3064e4763de0216c30a2a5a9ec16ca14389b1508fc622d6a5b3e121f9fe1c",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreamaiinfra.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreamaiinfra.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreamarts.md",
+      "title": "DreamArts industry pack",
+      "sha256": "2c2c774ec2709077f9108b2b4bd568ddbe91ec872994e5f5f1aaaddc114f3a4a",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreamarts.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreamarts.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreamautomation.md",
+      "title": "DreamAutomation industry pack",
+      "sha256": "bb6f411dc62c93d1dcf60f90858bfae1ed909831fffecfaf437808f2c4beb957",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreamautomation.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreamautomation.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreambizlaunch.md",
+      "title": "DreamBizLaunch industry pack",
+      "sha256": "f0c418cde79b32889e457f5784c2061d9399d804debb17bb70ad82424325d4a5",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreambizlaunch.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreambizlaunch.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreamcodelab.md",
+      "title": "DreamCodeLab industry pack",
+      "sha256": "0e4c7a7f09484ddb3a28a0dd1a423ca6ce70c9d464f858f35a8b18fe6e0455c6",
+      "actionable_claim_lines": 1,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreamcodelab.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreamcodelab.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreamconstruction.md",
+      "title": "DreamConstruction industry pack",
+      "sha256": "7e68bc570c496feb8fd6c5fddca1f44407ad18f9d42230f98d3fd1e48aa2b24c",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreamconstruction.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreamconstruction.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreamcontent.md",
+      "title": "DreamContent industry pack",
+      "sha256": "5541e82ea8a16dc573be200d8766df89690b0096b50498eeaa1d263f6152ca44",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreamcontent.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreamcontent.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreamcrypto.md",
+      "title": "DreamCrypto industry pack",
+      "sha256": "1f3acc7ef6d373382e6dcd125a1297c776f6f7066749b834e8bb61fbefdc216e",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreamcrypto.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreamcrypto.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreamcustintel.md",
+      "title": "DreamCustIntel industry pack",
+      "sha256": "999ec21dc86e941ecfc736fc491b4e60c18df914c2f9b0e3ccb025ac251e040b",
+      "actionable_claim_lines": 1,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreamcustintel.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreamcustintel.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreamcyber.md",
+      "title": "DreamCyber industry pack",
+      "sha256": "284fc0ab9f710c25067b1e54bdaf9905871befcf17bd6bdbeb84c27987f6f34d",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreamcyber.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreamcyber.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreamdata.md",
+      "title": "DreamData industry pack",
+      "sha256": "93dcd07e09b8f2d1c284993062019ee5b39e358526ffb434967add098dfbdb30",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreamdata.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreamdata.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreamdecision.md",
+      "title": "DreamDecision industry pack",
+      "sha256": "d45b1ee7caa99c312b3673fb9c7bf3e582b4e9dd8459b83dbf0ea48e618ccbd7",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreamdecision.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreamdecision.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreameducation.md",
+      "title": "DreamEducation industry pack",
+      "sha256": "022025e1cafeb6ffcb91bb0a5e55afb53188073e4c6f52171cac1c1084a438d9",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreameducation.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreameducation.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreamempire.md",
+      "title": "DreamEmpire industry pack",
+      "sha256": "9e848761b6d01b8bbd3b8803b8f2985f3af061ba067e0d8fe0e055d2030ea491",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreamempire.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreamempire.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreamentfinance.md",
+      "title": "DreamEntFinance industry pack",
+      "sha256": "4da5296354d9688478a360fdd8b6ced903be94e7bd5db94757c0caab33c19949",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreamentfinance.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreamentfinance.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreamfinance.md",
+      "title": "DreamFinance industry pack",
+      "sha256": "f4e292bfa632f5de80a3129f5eb798f3cffa21b8a2e293b84f82fe39a84967a8",
+      "actionable_claim_lines": 1,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreamfinance.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreamfinance.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreamflow.md",
+      "title": "DreamFlow industry pack",
+      "sha256": "68b5c266c3d1b045432127fee5ef49bd370610b2e5287a7377cc3f645a4e1796",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreamflow.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreamflow.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreamfood.md",
+      "title": "DreamFood industry pack",
+      "sha256": "fd8207f0596adeb65765dc9ef7610cdab4f9813a2d1b26269fb917902d1a45ed",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreamfood.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreamfood.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreamfoundry.md",
+      "title": "DreamFoundry industry pack",
+      "sha256": "d97bdbbe713661d9f8366f178cd786d3c9ea4c266af7e0f3e5afae85b4ff16a0",
+      "actionable_claim_lines": 1,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreamfoundry.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreamfoundry.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreamfranchise.md",
+      "title": "DreamFranchise industry pack",
+      "sha256": "c829bde74c384c618c7790fbef09e294f6f27c14e3f101d15b23b76e611bce4e",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreamfranchise.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreamfranchise.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreamglobal.md",
+      "title": "DreamGlobal industry pack",
+      "sha256": "0de7cdb1bb7e66de0a423293a6314c313c72f9054bfa9140baf64a5df4e1bc3f",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreamglobal.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreamglobal.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreamhealth.md",
+      "title": "DreamHealth industry pack",
+      "sha256": "3110e4011b8159df19d49c719c13274cbbb551c6389ef58575cb0c24063e6c93",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreamhealth.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreamhealth.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreaminfluence.md",
+      "title": "DreamInfluence industry pack",
+      "sha256": "122ba15972ca417abb90ac7d13fe69c35a46a75cf7e21e707af778602cd6abec",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreaminfluence.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreaminfluence.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreamintegrations.md",
+      "title": "DreamIntegrations industry pack",
+      "sha256": "6104a237f470e55cda727019f55ecc580ad82234836e3b38293347f29d6eddc4",
+      "actionable_claim_lines": 1,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreamintegrations.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreamintegrations.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreamlegal.md",
+      "title": "DreamLegal industry pack",
+      "sha256": "657a4f14310baab7f1f53a523515bd47d19183f8e7bdfe3f4bc385f1dbffeb81",
+      "actionable_claim_lines": 1,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreamlegal.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreamlegal.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreamlicensing.md",
+      "title": "DreamLicensing industry pack",
+      "sha256": "86da4cb745dc6aecde7850a101864a940b80fde9e9ceedbcd0529553cc3927fd",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreamlicensing.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreamlicensing.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreamloans.md",
+      "title": "DreamLoans industry pack",
+      "sha256": "e80b96773ce627abe7d9c48fdcbda874c8358a07e18519a8b9efb18fbd4e23f5",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreamloans.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreamloans.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreammaintenance.md",
+      "title": "DreamMaintenance industry pack",
+      "sha256": "415f615ec9636caadaa1143fab47ec56ccd05434ca2de5e7b6bc31c4e821ee01",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreammaintenance.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreammaintenance.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreammarket.md",
+      "title": "DreamMarket industry pack",
+      "sha256": "5ea974813783a74750261894448569a3e9e291dfcb3bfd259627319ea07dd9b8",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreammarket.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreammarket.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreammilitary.md",
+      "title": "DreamMilitary industry pack",
+      "sha256": "8002410d63c5c03aa3bbc8dfaa860d1f5c80207b1020688d4f59f2bd2b3e5f39",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreammilitary.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreammilitary.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreamops.md",
+      "title": "DreamOps industry pack",
+      "sha256": "58e2c191cc733605761702dc62f0af8d5346a074624e11d19e6b330bfd8c9a72",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreamops.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreamops.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreampayments.md",
+      "title": "DreamPayments industry pack",
+      "sha256": "9f8d2ea8040e3b46bccda7d00de75783d20783fb9526c144b6b5f17fee7fa3eb",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreampayments.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreampayments.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreampersonalcare.md",
+      "title": "DreamPersonalCare industry pack",
+      "sha256": "5f43740f9ecc756dbe674fde61181baad633fa98bea3073029a4dfaf01ba9e8c",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreampersonalcare.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreampersonalcare.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreamplanetary.md",
+      "title": "DreamPlanetary industry pack",
+      "sha256": "0ca7f068d6d35a42a79f99a3ad40aef174731500d186fbe82059bfebd5790fc2",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreamplanetary.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreamplanetary.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreamproduction.md",
+      "title": "DreamProduction industry pack",
+      "sha256": "f8341a7e75894f75a8f4aac1f2dcafb70efdbb13b50fbfb34c46e3554289fcba",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreamproduction.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreamproduction.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreamproservices.md",
+      "title": "DreamProServices industry pack",
+      "sha256": "01c9f196f9d12c2db0e1bda8e073ce9236bee242333ed4f4791946c001160c87",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreamproservices.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreamproservices.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreamprotection.md",
+      "title": "DreamProtection industry pack",
+      "sha256": "63994c4f3575a42519e7d7a2502762fd22423aedbb808f8f8fa3258469c53ae4",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreamprotection.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreamprotection.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreamrealestate.md",
+      "title": "DreamRealEstate industry pack",
+      "sha256": "1e2fabb6904d26af0b3e9d12b5d8d1caae6b726cbf2c7c3c4af9b466c9208959",
+      "actionable_claim_lines": 1,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreamrealestate.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreamrealestate.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreamretail.md",
+      "title": "DreamRetail industry pack",
+      "sha256": "e420f253af6d09b15546f1c60368a1965938e2cdf6d9150e87e1e960ac6f0f53",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreamretail.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreamretail.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreamrobotics.md",
+      "title": "DreamRobotics industry pack",
+      "sha256": "f657b666c82784c9f7bd00311a0c66928fbbdaf4e20b46103be0f489f8026809",
+      "actionable_claim_lines": 1,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreamrobotics.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreamrobotics.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreamsaas.md",
+      "title": "DreamSaaS industry pack",
+      "sha256": "99a7f7ff1db3c2aa715a5c30dca2d34c1199afc5dc8f7224be58e3b52ce57ad9",
+      "actionable_claim_lines": 1,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreamsaas.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreamsaas.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreamsalespro.md",
+      "title": "DreamSalesPro industry pack",
+      "sha256": "24d380ede77620a546fcb22e6ff1358446fb6f794616392728827d7b4a1ccbfa",
+      "actionable_claim_lines": 1,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreamsalespro.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreamsalespro.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreamscience.md",
+      "title": "DreamScience industry pack",
+      "sha256": "4658427bc84183eb309cdf030726ee9f418f0786191db699084d70f5eb532108",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreamscience.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreamscience.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreamsocial.md",
+      "title": "DreamSocial industry pack",
+      "sha256": "0fb1f564f621ce713d49932154a6a54fe8ba03fa92568cfdd2eea9059483160b",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreamsocial.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreamsocial.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreamstreaming.md",
+      "title": "DreamStreaming industry pack",
+      "sha256": "820acbf8d31a22a93f6ae4c26f30044abe6355b31d6810a9cabcbcba8db42e95",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreamstreaming.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreamstreaming.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreamtrade.md",
+      "title": "DreamTrade industry pack",
+      "sha256": "4a92225ca83af0d1d8414c8e38cf6cc7de66085f13ce073695bdca104a6ef985",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreamtrade.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreamtrade.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreamtransport.md",
+      "title": "DreamTransport industry pack",
+      "sha256": "636b580c28f75669376cda01a7dda9dd180e65af5c5594d4af05231c185e4531",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreamtransport.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreamtransport.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/dreamtravel.md",
+      "title": "DreamTravel industry pack",
+      "sha256": "85fe67ddb734d78210b9b85c880ce859f5bbb762d982d6e40d5bd79ba79d80d9",
+      "actionable_claim_lines": 1,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-dreamtravel.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-dreamtravel.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/gametitan.md",
+      "title": "GameTitan industry pack",
+      "sha256": "19b6e9c55aaaff7fbd00c63c43d03ac757eddfbe3dff6dc130a04ea902e63fff",
+      "actionable_claim_lines": 1,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-gametitan.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-gametitan.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/industries/government.md",
+      "title": "Government industry pack",
+      "sha256": "e52c9808f0bbd7ba58245534301098657162f23a8ed55e4cb17ef282db64333d",
+      "actionable_claim_lines": 0,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/industry-government.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/industry-government.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
       "path": "docs/institute/BUDDY_RESOURCE_INTAKE.md",
       "title": "Buddy Multi-Division Resource Intake",
       "sha256": "67735b7b30793ddaa001525cff792e345f3442e6a32cbeae1df837360c9c30f4",
@@ -43313,50 +44936,83 @@
         }
       ],
       "count_claim_review_required": true,
-      "referenced_paths": [],
-      "missing_paths": [
-        "../../buddy/easy_github/buddy_easy_github.py",
-        "../../website/actions.html",
-        "../../website/autonomy.html",
-        "../../website/bootcamp-wrappers.html",
-        "../../website/bots.html",
-        "../../website/buddy.html",
-        "../../website/build.html",
-        "../../website/capability-workbench.html",
-        "../../website/category-systems.html",
-        "../../website/chat-sync.html",
-        "../../website/connections.html",
-        "../../website/devices.html",
-        "../../website/divisions.html",
-        "../../website/documentation-library.html",
-        "../../website/goals.html",
-        "../../website/hf-bootcamp.html",
-        "../../website/hub.html",
-        "../../website/learn-hf.html",
-        "../../website/learn.html",
-        "../../website/markdown-gap-audit.html",
-        "../../website/marketplace.html",
-        "../../website/models.html",
-        "../../website/open-model-lab.html",
-        "../../website/os.html",
-        "../../website/own-bootcamp.html",
-        "../../website/pretrained-model-store.html",
-        "../../website/professional-bootcamp.html",
-        "../../website/recover.html",
-        "../../website/sources.html",
-        "../../website/technology-radar.html",
-        "../../website/test-center.html",
-        "../../website/work.html"
+      "referenced_paths": [
+        "buddy/easy_github/buddy_easy_github.py",
+        "website/actions.html",
+        "website/autonomy.html",
+        "website/bootcamp-wrappers.html",
+        "website/bots.html",
+        "website/buddy.html",
+        "website/build.html",
+        "website/capability-workbench.html",
+        "website/category-systems.html",
+        "website/chat-sync.html",
+        "website/connections.html",
+        "website/devices.html",
+        "website/divisions.html",
+        "website/documentation-library.html",
+        "website/goals.html",
+        "website/hf-bootcamp.html",
+        "website/hub.html",
+        "website/learn-hf.html",
+        "website/learn.html",
+        "website/markdown-gap-audit.html",
+        "website/marketplace.html",
+        "website/models.html",
+        "website/open-model-lab.html",
+        "website/os.html",
+        "website/own-bootcamp.html",
+        "website/pretrained-model-store.html",
+        "website/professional-bootcamp.html",
+        "website/recover.html",
+        "website/sources.html",
+        "website/technology-radar.html",
+        "website/test-center.html",
+        "website/work.html"
       ],
+      "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
-      "implementation_paths": [],
+      "implementation_paths": [
+        "buddy/easy_github/buddy_easy_github.py",
+        "website/actions.html",
+        "website/autonomy.html",
+        "website/bootcamp-wrappers.html",
+        "website/bots.html",
+        "website/buddy.html",
+        "website/build.html",
+        "website/capability-workbench.html",
+        "website/category-systems.html",
+        "website/chat-sync.html",
+        "website/connections.html",
+        "website/devices.html",
+        "website/divisions.html",
+        "website/documentation-library.html",
+        "website/goals.html",
+        "website/hf-bootcamp.html",
+        "website/hub.html",
+        "website/learn-hf.html",
+        "website/learn.html",
+        "website/markdown-gap-audit.html",
+        "website/marketplace.html",
+        "website/models.html",
+        "website/open-model-lab.html",
+        "website/os.html",
+        "website/own-bootcamp.html",
+        "website/pretrained-model-store.html",
+        "website/professional-bootcamp.html",
+        "website/recover.html",
+        "website/sources.html",
+        "website/technology-radar.html",
+        "website/test-center.html",
+        "website/work.html"
+      ],
       "test_paths": [],
       "workflow_paths": [],
       "configuration_paths": [],
       "documentation_paths": [],
-      "gap_status": "broken_path_references",
-      "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
       "execution_verified": false
     },
     {
@@ -43366,29 +45022,37 @@
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
-      "referenced_paths": [],
-      "missing_paths": [
-        "../../config/generated/markdown_documentation_search.json",
-        "../../tools/generate_dreamco_search_index.ts",
-        "../../website/documentation-library.html",
-        "../../website/search.html",
-        "../KNOWLEDGE_CATALOG.json"
+      "referenced_paths": [
+        "config/generated/markdown_documentation_search.json",
+        "docs/KNOWLEDGE_CATALOG.json",
+        "tools/generate_dreamco_search_index.ts",
+        "website/documentation-library.html",
+        "website/search.html"
       ],
+      "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
-      "implementation_paths": [],
+      "implementation_paths": [
+        "tools/generate_dreamco_search_index.ts",
+        "website/documentation-library.html",
+        "website/search.html"
+      ],
       "test_paths": [],
       "workflow_paths": [],
-      "configuration_paths": [],
-      "documentation_paths": [],
-      "gap_status": "broken_path_references",
-      "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "configuration_paths": [
+        "config/generated/markdown_documentation_search.json"
+      ],
+      "documentation_paths": [
+        "docs/KNOWLEDGE_CATALOG.json"
+      ],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
       "execution_verified": false
     },
     {
       "path": "docs/knowledge-base/QUALITY_REPORT.md",
       "title": "Markdown Knowledge-Base Quality Report",
-      "sha256": "b4b7c853cf88c6c8b23b16a313cadedbf9d495377304a924f24b215f2aae4383",
+      "sha256": "1b285ef3f6a0e1a0fa62cb592fd65d68974915b9fcc24c07f1f25937af39d92f",
       "actionable_claim_lines": 2,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -43408,7 +45072,7 @@
     {
       "path": "docs/knowledge-base/README.md",
       "title": "DreamCo Markdown Knowledge Base",
-      "sha256": "a0192cec546bb85d87b933448316ee963a85d35337b4094e5501d9a2a823a464",
+      "sha256": "4ddf389bfa6a1bd4a7c9e9cfff1d9c9543f2496e0c0456a5b6aeffdf11e17a01",
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -43428,7 +45092,7 @@
     {
       "path": "docs/knowledge-base/TAXONOMY.md",
       "title": "Markdown Knowledge Taxonomy",
-      "sha256": "e9c4917c6b2c6f440a7b87f218d914d1f6c17fd015cbcfb26d8b6c665d18262b",
+      "sha256": "b3d09eb6df64b405eae77478778af3162c048699a0d31bb418449f3d162ff459",
       "actionable_claim_lines": 9,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -43468,7 +45132,7 @@
     {
       "path": "docs/knowledge-base/categories/architecture-governance.md",
       "title": "Architecture & Governance",
-      "sha256": "18f9a886460b33cbf62d0ff8b4561112a2485fe7cbde7fe2ce69a5dd9da1b56b",
+      "sha256": "134357f064032b9d31afa0d0d2e4812a70a3a8a735cc98126461c126c5514aa4",
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -43548,7 +45212,7 @@
     {
       "path": "docs/knowledge-base/categories/infrastructure-devops.md",
       "title": "Infrastructure & DevOps",
-      "sha256": "cbac64068aae0f5368cdc299f971ffb0fca98dfcd8a101b4c9205aa6e1312a2a",
+      "sha256": "16e5d9b1e5d7233d89d51fef02e25ce10c01ec24ee0d43d48ceadc905d8d0873",
       "actionable_claim_lines": 1,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -43648,7 +45312,7 @@
     {
       "path": "docs/knowledge-base/categories/other-review.md",
       "title": "Needs Classification Review",
-      "sha256": "1fd27bf8445ea6ba77748e554fdc07a31a445a29472966c29ab5bc80473695f9",
+      "sha256": "1f0a1bbd3277c6ad100bfa720f384e6fdfa5c25589ca0d198b65caf1925aa299",
       "actionable_claim_lines": 1,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -43708,7 +45372,7 @@
     {
       "path": "docs/knowledge-base/categories/reference-knowledge.md",
       "title": "Reference & Knowledge Library",
-      "sha256": "f5ac70709dc8a8c092fcc88a71e6be07f7d164c029c31d8f8edf31f9d0ce89ab",
+      "sha256": "640c8e42145d2107b52daa68820d9c25d82137fb03adf167931fef9b05c56a1a",
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -43728,7 +45392,7 @@
     {
       "path": "docs/knowledge-base/categories/reports-evidence.md",
       "title": "Reports, Audits & Evidence",
-      "sha256": "199e78e4ed9ec7d3be1112fdce1bfbb23a08adcb43b6105dacd9f3347b1ffd16",
+      "sha256": "7ccefd48105ac7c80d46ad6b76020006f5e331431ef912751ccaf38a89ebd84f",
       "actionable_claim_lines": 1,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -45017,20 +46681,23 @@
       "actionable_claim_lines": 2,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
-      "referenced_paths": [],
-      "missing_paths": [
-        "../../website/documentation-library.html",
-        "../../website/markdown-gap-audit.html"
+      "referenced_paths": [
+        "website/documentation-library.html",
+        "website/markdown-gap-audit.html"
       ],
+      "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
-      "implementation_paths": [],
+      "implementation_paths": [
+        "website/documentation-library.html",
+        "website/markdown-gap-audit.html"
+      ],
       "test_paths": [],
       "workflow_paths": [],
       "configuration_paths": [],
       "documentation_paths": [],
-      "gap_status": "broken_path_references",
-      "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
       "execution_verified": false
     },
     {
@@ -46219,6 +47886,26 @@
       "execution_verified": false
     },
     {
+      "path": "offline-bench/README.md",
+      "title": "Local offline repository benchmark harness",
+      "sha256": "50bd12588a299567e7d7a03e76ba692f809d2bbfbb836497746f8401980d136f",
+      "actionable_claim_lines": 7,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
+      "execution_verified": false
+    },
+    {
       "path": "original-bots/README.md",
       "title": "DreamCo Original Bot Library",
       "sha256": "25cd2da40580ff4f811810121f11a0e3e605a27170f597a675c53ee9c3112c78",
@@ -46819,7 +48506,8 @@
         ".github/workflows/buddy-task-store-tests.yml",
         ".github/workflows/buddy-teacher-coverage-audit.yml",
         ".github/workflows/buddy-training-methods-hub.yml",
-        ".github/workflows/buddy-training-taxonomy.yml"
+        ".github/workflows/buddy-training-taxonomy.yml",
+        ".github/workflows/codex-scan-only.yml"
       ],
       "missing_paths": [
         ".github/workflows/all-bot-sandbox-campaign.yml",
@@ -46837,7 +48525,6 @@
         ".github/workflows/buddy-self-build.yml",
         ".github/workflows/ci-automation.yml",
         ".github/workflows/ci.yml",
-        ".github/workflows/codex-scan-only.yml",
         ".github/workflows/compatibility-repair-apply.yml",
         ".github/workflows/consolidated-evidence.yml",
         ".github/workflows/dependency-security-repair.yml",
@@ -46856,7 +48543,8 @@
         ".github/workflows/buddy-task-store-tests.yml",
         ".github/workflows/buddy-teacher-coverage-audit.yml",
         ".github/workflows/buddy-training-methods-hub.yml",
-        ".github/workflows/buddy-training-taxonomy.yml"
+        ".github/workflows/buddy-training-taxonomy.yml",
+        ".github/workflows/codex-scan-only.yml"
       ],
       "configuration_paths": [],
       "documentation_paths": [],
@@ -47575,7 +49263,7 @@
     {
       "path": "reports/BUDDY_BENCHMARK_INDEX.md",
       "title": "Buddy Benchmark Index",
-      "sha256": "24089f88ee8bd90d2b7aea05e4e52687c7deca09b2b1ea74964592ec942ed12e",
+      "sha256": "2ce8aaf33ebff7c21a0a557ad285be933ccbe3096431bfd850d3f5cba4c4cc83",
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [
         {
@@ -47766,7 +49454,7 @@
     {
       "path": "reports/BUDDY_SUCCESS_PROGRAM.md",
       "title": "Buddy Success Program",
-      "sha256": "fe8960bfee68840b2a58bc5c22ca05a046682d7e7780f4bb0f7ba8904de20de0",
+      "sha256": "bc32ef45fecc95ad091f25f527687478a159a9aa99ac047022d9a58c39eeef34",
       "actionable_claim_lines": 2,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -48633,9 +50321,7 @@
         "website/nav.js",
         "website/work-desk.html"
       ],
-      "missing_paths": [
-        "../website/fleet-status.html"
-      ],
+      "missing_paths": [],
       "path_templates": [],
       "external_paths": [
         "/home/box/os-scheduler",
@@ -48742,8 +50428,8 @@
       "workflow_paths": [],
       "configuration_paths": [],
       "documentation_paths": [],
-      "gap_status": "broken_path_references",
-      "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
       "execution_verified": false
     },
     {
@@ -49328,7 +51014,7 @@
     {
       "path": "reports/PAGES_FEATURE_AUDIT.md",
       "title": "Pages Feature Audit",
-      "sha256": "0c76b17f37064c4eab9b0a6ff2ba611094a361c5210908ab692b6ab75ec5d6b6",
+      "sha256": "667b259a60b405e7c716030e7b07c3c52e079c3467af96c75dccc50a71ba7558",
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -49961,10 +51647,10 @@
       "actionable_claim_lines": 2,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
-      "referenced_paths": [],
-      "missing_paths": [
-        "../shot-list.example.json"
+      "referenced_paths": [
+        "stages/08_media_studio/shot-list.example.json"
       ],
+      "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
       "implementation_paths": [],
@@ -49972,8 +51658,8 @@
       "workflow_paths": [],
       "configuration_paths": [],
       "documentation_paths": [],
-      "gap_status": "broken_path_references",
-      "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
       "execution_verified": false
     },
     {
@@ -51774,10 +53460,10 @@
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
-      "referenced_paths": [],
-      "missing_paths": [
-        "../drill_runner.py"
+      "referenced_paths": [
+        "study_packs/nlp-tasks/drill_runner.py"
       ],
+      "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
       "implementation_paths": [],
@@ -51785,8 +53471,8 @@
       "workflow_paths": [],
       "configuration_paths": [],
       "documentation_paths": [],
-      "gap_status": "broken_path_references",
-      "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "gap_status": "reference_only",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
       "execution_verified": false
     },
     {
@@ -51796,10 +53482,10 @@
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
-      "referenced_paths": [],
-      "missing_paths": [
-        "../drill_runner.py"
+      "referenced_paths": [
+        "study_packs/nlp-tasks/drill_runner.py"
       ],
+      "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
       "implementation_paths": [],
@@ -51807,8 +53493,8 @@
       "workflow_paths": [],
       "configuration_paths": [],
       "documentation_paths": [],
-      "gap_status": "broken_path_references",
-      "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "gap_status": "reference_only",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
       "execution_verified": false
     },
     {
@@ -51818,10 +53504,10 @@
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
-      "referenced_paths": [],
-      "missing_paths": [
-        "../drill_runner.py"
+      "referenced_paths": [
+        "study_packs/nlp-tasks/drill_runner.py"
       ],
+      "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
       "implementation_paths": [],
@@ -51829,8 +53515,8 @@
       "workflow_paths": [],
       "configuration_paths": [],
       "documentation_paths": [],
-      "gap_status": "broken_path_references",
-      "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "gap_status": "reference_only",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
       "execution_verified": false
     },
     {
@@ -51840,10 +53526,10 @@
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
-      "referenced_paths": [],
-      "missing_paths": [
-        "../drill_runner.py"
+      "referenced_paths": [
+        "study_packs/nlp-tasks/drill_runner.py"
       ],
+      "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
       "implementation_paths": [],
@@ -51851,8 +53537,8 @@
       "workflow_paths": [],
       "configuration_paths": [],
       "documentation_paths": [],
-      "gap_status": "broken_path_references",
-      "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "gap_status": "reference_only",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
       "execution_verified": false
     },
     {
@@ -51862,10 +53548,10 @@
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
-      "referenced_paths": [],
-      "missing_paths": [
-        "../drill_runner.py"
+      "referenced_paths": [
+        "study_packs/nlp-tasks/drill_runner.py"
       ],
+      "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
       "implementation_paths": [],
@@ -51873,8 +53559,8 @@
       "workflow_paths": [],
       "configuration_paths": [],
       "documentation_paths": [],
-      "gap_status": "broken_path_references",
-      "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "gap_status": "reference_only",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
       "execution_verified": false
     },
     {

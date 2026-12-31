@@ -17,14 +17,15 @@ The exact schema is schemas/capability-release-request.schema.json. All reposito
 
 ## Generate supply-chain evidence
 
-On a controlled release runner, generate a full Git history secret report and CycloneDX SBOM with pinned tool versions, then bind both reports to the exact checkout commit:
+On a controlled release runner, generate a full Git history secret report and CycloneDX SBOM with pinned tool versions, then bind both reports to the exact checkout commit. The release scanner uses a strict configuration rather than the convenience scanner’s legacy global allowlists; no credential patterns are silently excluded. The synthetic probe must detect both generic hexadecimal and provider-shaped credentials before either scan runs. All unresolved current-tree or history findings continue to block release:
 
 ~~~bash
-go install github.com/zricethezav/gitleaks/v8@v8.24.2
+go install github.com/zricethezav/gitleaks/v8@v8.25.1
+python tools/verify_release_scanner.py
 go install github.com/anchore/syft/cmd/syft@v1.22.0
 mkdir -p artifacts/release
 COMMIT=$(git rev-parse HEAD)
-gitleaks detect --source . --report-format json --report-path artifacts/release/gitleaks.raw.json --redact --no-banner
+gitleaks detect --config tools/release-gitleaks.toml --source . --report-format json --report-path artifacts/release/gitleaks.raw.json --redact --no-banner
 syft dir:. -o cyclonedx-json=artifacts/release/sbom.cdx.json
 python - <<'PY'
 import json, subprocess

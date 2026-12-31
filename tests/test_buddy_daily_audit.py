@@ -2,8 +2,10 @@ from __future__ import annotations
 
 import importlib.util
 import os
+import re
 import subprocess
 import sys
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -20,6 +22,26 @@ class BuddyDailyAuditPathTests(unittest.TestCase):
         self.assertEqual(MODULE.PACKAGE_ROOT, REPO_ROOT / "media_studio")
         self.assertEqual(MODULE.TEST_ROOT, REPO_ROOT / "media_studio" / "tests")
         self.assertTrue(MODULE.TEST_ROOT.is_dir())
+
+    def test_daily_workflow_installs_media_server_auth_dependencies(self):
+        workflow = (REPO_ROOT / ".github/workflows/buddy-daily-audit.yml").read_text()
+        match = re.search(
+            r'python -m pip install -e "\./media_studio\[([^]]+)\]"',
+            workflow,
+        )
+        self.assertIsNotNone(match)
+        installed_extras = set(match.group(1).split(","))
+        self.assertTrue({"media", "server"} <= installed_extras)
+        pyproject = tomllib.loads(
+            (REPO_ROOT / "media_studio/pyproject.toml").read_text()
+        )
+        extras = pyproject["project"]["optional-dependencies"]
+        dependencies = [
+            requirement.lower()
+            for extra in installed_extras
+            for requirement in extras[extra]
+        ]
+        self.assertTrue(any(req.startswith("pyjwt[crypto]") for req in dependencies))
 
     def test_audit_environment_resolves_media_service_not_root_namespace(self):
         # The repository also has a top-level namespace named services. Run

@@ -201,6 +201,41 @@
   "focused_test_mappings": [
     {
       "sources": [
+        "website/film-export.js",
+        "website/simulation-4d.js"
+      ],
+      "tests": [
+        "tests/film-export-and-4d-page.test.mjs"
+      ]
+    },
+    {
+      "sources": [
+        "website/mp4-writer.js",
+        "website/taste.js"
+      ],
+      "tests": [
+        "tests/my-studio.test.mjs"
+      ]
+    },
+    {
+      "sources": [
+        "website/vibe-maker.js"
+      ],
+      "tests": [
+        "tests/buddy-game-and-4d.test.mjs"
+      ]
+    },
+    {
+      "sources": [
+        "buddy/industries/funding.py",
+        "buddy/industries/specs.py"
+      ],
+      "tests": [
+        "tests/test_industry_parity.py"
+      ]
+    },
+    {
+      "sources": [
         "website/bots.html",
         "website/divisions.html"
       ],
@@ -291,7 +326,8 @@
         "tools/compile_md_bots.py"
       ],
       "tests": [
-        "tests/test_compile_md_bots.py"
+        "tests/test_compile_md_bots.py",
+        "tests/test_review_runtime_integrity.py"
       ]
     },
     {
@@ -1547,6 +1583,7 @@
         "server/routes.ts"
       ],
       "tests": [
+        "tests/buddy-kill-switch-policy.test.mjs",
         "tests/buddy-bot-seeding.test.ts",
         "tests/buddy-expert-mode-page.test.mjs",
         "tests/conversation-owner-isolation.integration.test.ts",
@@ -1951,6 +1988,24 @@
         "tests/invention-studio-3d.test.mjs"
       ],
       "reason": "The bundled three.js files load offline and drive the studio camera."
+    },
+    {
+      "sources": [
+        "website/space-4d.js"
+      ],
+      "tests": [
+        "tests/buddy-game-and-4d.test.mjs"
+      ],
+      "reason": "The 4D view is drawn and turned by the game and 4D tests."
+    },
+    {
+      "sources": [
+        "website/train/app.js"
+      ],
+      "tests": [
+        "tests/training-page-word-count.test.mjs"
+      ],
+      "reason": "The training page's word counter is run on real text."
     }
   ],
   "evidence_rules": {

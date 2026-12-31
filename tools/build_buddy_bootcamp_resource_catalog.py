@@ -22,10 +22,7 @@ def main() -> int:
     parser.add_argument("--output", type=Path, default=OUTPUT)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    encoded = (
-        json.dumps(build_default_catalog(), separators=(",", ":"), sort_keys=True)
-        + "\n"
-    )
+    encoded = json.dumps(build_default_catalog(), indent=2, sort_keys=True) + "\n"
     if args.check:
         if (
             not args.output.exists()
@@ -44,7 +41,7 @@ def main() -> int:
                 "output": str(args.output),
                 "resources": payload["resource_count"],
                 "categories": payload["category_count"],
-                "rea_included": True,
+                "reverse_engineering_included": True,
             },
             indent=2,
         )

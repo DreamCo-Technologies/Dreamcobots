@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from tools.general_intelligence_bridge import handle_review
+from tools.workbench_bridge import handle_workbench
 
 WEBSITE = ROOT / "website"
 MAX_BODY_BYTES = 32 * 1024
@@ -278,6 +279,8 @@ class BuddyLocalHandler(SimpleHTTPRequestHandler):
 
     def do_GET(self) -> None:
         path = urlparse(self.path).path
+        if handle_workbench(self, "GET", path):
+            return
         if handle_review(self, "GET", path):
             return
         if path == "/api/local/health":
@@ -314,6 +317,8 @@ class BuddyLocalHandler(SimpleHTTPRequestHandler):
         super().do_GET()
 
     def do_POST(self) -> None:
+        if handle_workbench(self, "POST", urlparse(self.path).path):
+            return
         if handle_review(self, "POST", urlparse(self.path).path):
             return
         if not self._require_session():

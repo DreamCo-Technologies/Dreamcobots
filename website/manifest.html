@@ -5,12 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>DreamCo fleet map</title>
   <style>
-    body { font-family: Georgia, serif; background:#14110d; color:#f4efe6; max-width:720px; margin:2rem auto; padding:0 1rem; }
+    body { font-family: Georgia, serif; background:#14110d; color:#f4efe6; margin:0;}body>:not(nav,.site-preview-notice,dialog){max-width:720px;margin-inline:auto;padding-inline:1rem}
     a { color:#d9773a; }
     pre { overflow-x:auto; }
   </style>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+<div id="nav-placeholder"></div><script src="nav.js"></script>
   <h1>Fleet map</h1>
   <p>Both sites should read this file. A profile on a list is not a running bot.</p>
   <pre id="out">Loading…</pre>

@@ -14,12 +14,12 @@
   "tests",
   "readiness"
  ],
- "files": 8416,
+ "files": 9244,
  "purpose_sources": {
-  "auto-summary": 1862,
-  "docstring": 1481,
-  "header": 4725,
-  "readme": 348
+  "auto-summary": 2030,
+  "docstring": 1535,
+  "header": 5326,
+  "readme": 353
  },
  "shards": [
   {
@@ -75,7 +75,7 @@
   {
    "name": "buddy",
    "url": "buddy.json",
-   "files": 559
+   "files": 569
   },
   {
    "name": "buddy_os",
@@ -110,7 +110,7 @@
   {
    "name": "config",
    "url": "config.json",
-   "files": 714
+   "files": 951
   },
   {
    "name": "contracts",
@@ -130,7 +130,7 @@
   {
    "name": "data",
    "url": "data.json",
-   "files": 125
+   "files": 127
   },
   {
    "name": "database",
@@ -150,7 +150,7 @@
   {
    "name": "docs",
    "url": "docs.json",
-   "files": 691
+   "files": 752
   },
   {
    "name": "dreamco",
@@ -205,7 +205,7 @@
   {
    "name": "github",
    "url": "github.json",
-   "files": 369
+   "files": 371
   },
   {
    "name": "governance",
@@ -221,6 +221,11 @@
    "name": "integration",
    "url": "integration.json",
    "files": 6
+  },
+  {
+   "name": "library",
+   "url": "library.json",
+   "files": 1
   },
   {
    "name": "licenses",
@@ -260,7 +265,12 @@
   {
    "name": "money_os",
    "url": "money_os.json",
-   "files": 34
+   "files": 36
+  },
+  {
+   "name": "offline-bench",
+   "url": "offline-bench.json",
+   "files": 8
   },
   {
    "name": "original-bots",
@@ -305,12 +315,12 @@
   {
    "name": "reverse_engineer",
    "url": "reverse_engineer.json",
-   "files": 11
+   "files": 13
   },
   {
    "name": "root",
    "url": "root.json",
-   "files": 135
+   "files": 409
   },
   {
    "name": "runtime",
@@ -335,7 +345,7 @@
   {
    "name": "server",
    "url": "server.json",
-   "files": 93
+   "files": 95
   },
   {
    "name": "services",
@@ -380,12 +390,12 @@
   {
    "name": "tests",
    "url": "tests.json",
-   "files": 1144
+   "files": 1200
   },
   {
    "name": "tools",
    "url": "tools.json",
-   "files": 533
+   "files": 554
   },
   {
    "name": "training_college",
@@ -405,7 +415,7 @@
   {
    "name": "website",
    "url": "website.json",
-   "files": 759
+   "files": 909
   }
  ],
  "enums": {
@@ -1710,11 +1720,13 @@
    "fixtures",
    "governance",
    "integration",
+   "library",
    "licenses",
    "masterbots",
    "media_studio",
    "migrations",
    "models",
+   "offline-bench",
    "public_docs",
    "public_radar",
    "recovery",

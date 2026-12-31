@@ -1096,9 +1096,84 @@
     }
   }
 
+  // Buddy's own studio, game maker, 4D simulation and reverse engineering run in the browser: no model, sign-in or cost.
+  async function answerWithBuilder(objective) {
+    if (/^(?:(?:open|show|start|run|play)\b.*)?\b4d\b.*\bsimulat(?:ion|or)\W*$/i.test(objective)) {
+      return { text: 'The 4D simulation is ready. You can move through time, or turn shapes through a real fourth direction.', page: 'simulation-4d.html', label: 'Open the 4D simulation' };
+    }
+    const study = /^(?:(?:hey |hi )?buddy[ ,]+|please |(?:can|could|will) you |help me )*(?:reverse[ -]?engineer|take apart)\b\s*(.*)$/i.exec(objective);
+    if (study) {
+      return {
+        text: 'Let\'s study how it works and build your own version. First tell me why you may study it. Then open its file, or write down what you see.',
+        page: 'reverse-engineer.html#study=' + encodeURIComponent(study[1].replace(/^(?:my|this|the|an?)\s+/i, '').replace(/[.?!]+$/, '').slice(0, 80)),
+        label: 'Start the study',
+      };
+    }
+    const studio = objective.match(/^(?:(?:hey |hi )?buddy[ ,]+|please |(?:can|could|will) you |i want (?:you to )?)*(?:make|create|build|generate|produce|cook|give|write)\b(?: up| me| us)*(?:\s+[\w&'-]+){0,9}?\s+(beat|instrumental|song|track|music video|movie|short film|cartoon|playlist)s?\b/i);
+    if (studio && !/\b(website|app|page|plan|contract|script|lyrics|list of|review|game)\b/i.test(objective)) {
+      const kind = studio[1].toLowerCase();
+      return {
+        text: kind === 'playlist' ? 'I can build that from what you save and what you like. It all stays on your device.'
+          : /movie|film|cartoon/.test(kind) ? 'I can make that as a short animated movie with its own music. It is drawn, not filmed.'
+          : kind === 'music video' ? 'I can make the beat and an animated video that cuts to it. You can add your own lyrics, pictures and clips.'
+          : 'I can make that as an original beat. I can\'t sing, but you can record your own voice on it.',
+        page: 'my-studio.html#idea=' + encodeURIComponent(objective), label: 'Open it in My studio',
+      };
+    }
+    if (/\b(?:app|site|website|page|calculator|tracker|list|dashboard|portfolio|quiz)\b/i.test(objective) && !/\bgame\b/i.test(objective)) {
+      try {
+        await import(new URL('app-builder-core.js', document.baseURI).href);
+        if (window.DreamApp.wants(objective)) {
+          return {
+            text: 'I can build that in the app builder. A coding model writes it, you try it there, and you can keep changing it. The first time, you connect a free model.',
+            page: 'app-builder.html#idea=' + encodeURIComponent(objective),
+            label: 'Open the app builder',
+            status: 'Ready to build. Nothing has been sent to a model yet.',
+          };
+        }
+      } catch (error) {
+        console.warn('App builder unavailable; using normal routing.', error);
+      }
+    }
+    if (!/\bgame\b/i.test(objective)) return null;
+    try {
+      await import(new URL('game-rules.js', document.baseURI).href);
+      await import(new URL('vibe-maker.js', document.baseURI).href);
+      if (!window.DreamVibe.wants(objective)) return null;
+      const made = window.DreamVibe.make(objective);
+      const built = made.did.concat(made.note || []).map((item) => '- ' + item).join('\n');
+      return {
+        text: 'Your game is ready to play. You collect everything, dodge enemies and reach the exit.\n\n' + built,
+        page: 'vibe-game-builder.html#idea=' + encodeURIComponent(objective),
+        label: 'Play and change it',
+      };
+    } catch (error) {
+      console.warn('Game maker unavailable; using normal routing.', error);
+      return null;
+    }
+  }
+
   async function send(options = {}) {
     const objective = input.value.trim();
     if (!objective) return;
+
+    const built = await answerWithBuilder(objective);
+    if (input.value.trim() !== objective) return;
+    if (built) {
+      welcome.hidden = true;
+      addUserMessage(objective);
+      input.value = '';
+      const row = addAssistantMarkdownMessage(built.text);
+      const link = document.createElement('a');
+      link.className = 'buddy-built-link';
+      link.href = built.page;
+      link.textContent = built.label;
+      row.querySelector('.buddy-chat-bubble').append(link);
+      routeStatus.textContent = built.status || 'Made in your browser · no model call · no cost.';
+      input.focus();
+      row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      return;
+    }
 
     if (modelMode === 'premium') {
       welcome.hidden = true;

@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync, lstatSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, extname, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -95,24 +96,38 @@ function digest(value: string) {
   return createHash("sha256").update(value).digest("hex").slice(0, 16);
 }
 
-function walk(path: string, files: string[] = []) {
-  for (const entry of readdirSync(path)) {
-    if (!isResourceInventoryDirectory(entry) || SKIP_FILES.has(entry)) continue;
-    const full = resolve(path, entry);
-    const stat = statSync(full);
-    if (stat.isDirectory()) {
-      if (full === resolve(ROOT, "config", "generated") || full === resolve(ROOT, "website", "data")) continue;
-      walk(full, files);
-    } else if (isResourceInventorySource(entry) && stat.size <= 2_000_000) {
-      files.push(full);
-    }
+/** Only inspect index-tracked regular files; no developer caches, temporary test
+ * output, symlinks, or generated inventory outputs can influence public data. */
+export function trackedResourceInventorySources(root: string): string[] {
+  const canonicalRoot = realpathSync(root);
+  const indexed = execFileSync("git", ["-C", canonicalRoot, "ls-files", "--stage", "-z"], {
+    encoding: "utf8", maxBuffer: 32 * 1024 * 1024,
+  });
+  const files: string[] = [];
+  for (const record of indexed.split("\0")) {
+    if (!record) continue;
+    const tab = record.indexOf("\t");
+    if (tab < 0) throw new Error("Malformed resource inventory Git index record");
+    const [mode, , stage] = record.slice(0, tab).split(" ");
+    if (stage !== "0") throw new Error("Unmerged resource inventory Git index record");
+    if (mode !== "100644" && mode !== "100755") continue;
+    const rel = record.slice(tab + 1);
+    const parts = rel.split("/");
+    const entry = parts.at(-1)!;
+    if (parts.some(part => !part || part === ".." || !isResourceInventoryDirectory(part)) ||
+        !isResourceInventorySource(entry) ||
+        rel.startsWith("config/generated/") || rel.startsWith("website/data/")) continue;
+    const full = resolve(canonicalRoot, rel);
+    const stat = lstatSync(full);
+    if (!stat.isFile() || stat.size > 2_000_000 || realpathSync(full) !== full) continue;
+    files.push(full);
   }
-  return files;
+  return files.sort();
 }
 
 function resourceInventory(connectorRegistry: any) {
   const hostMentions = new Map<string, number>();
-  const sourceFiles = walk(ROOT);
+  const sourceFiles = trackedResourceInventorySources(ROOT);
   for (const path of sourceFiles) {
     let content = "";
     try { content = readFileSync(path, "utf8"); } catch { continue; }
@@ -120,7 +135,7 @@ function resourceInventory(connectorRegistry: any) {
       try {
         const url = new URL(match[0]);
         const host = url.hostname.toLowerCase();
-        if (!host || host === "localhost" || host.endsWith(".localhost") || host === "example.com") continue;
+        if (!host || host === "localhost" || host.endsWith(".localhost") || host === "example.com" || host.endsWith(".invalid")) continue;
         if (/r[e]plit|\bi[b]m\b|w[a]tson/.test(host)) continue;
         hostMentions.set(host, (hostMentions.get(host) || 0) + 1);
       } catch {}

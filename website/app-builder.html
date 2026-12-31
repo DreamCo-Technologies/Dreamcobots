@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Buddy app builder | DreamCo</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    nav[aria-label="Personal and business tasks"] { position: static; }
+    .maker { max-width: 860px; padding-block: 24px 64px; }
+    .maker h2 { font-size: 1.25rem; margin: 28px 0 8px; scroll-margin-top: 96px; }
+    .maker textarea, .maker input:not([type=checkbox]), .maker select { width: 100%; box-sizing: border-box; min-height: 44px; padding: 10px 12px; font: inherit; border-radius: 12px; border: 1px solid var(--border); background: var(--card); color: var(--text); }
+    .maker label { display: block; margin: 12px 0; font-weight: 600; }
+    .maker label.tick { display: flex; gap: 10px; align-items: center; min-height: 44px; margin: 0; font-weight: 400; }
+    .tick input { width: 22px; height: 22px; flex: none; }
+    .maker-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .maker-row button { min-height: 44px; }
+    .maker button:disabled { opacity: .5; }
+    .maker details { border: 1px solid var(--border); border-radius: 14px; padding: 4px 16px; margin: 12px 0; }
+    .maker summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+    .maker summary::before { content: "▸"; margin-right: 8px; }
+    .maker details[open] > summary::before { content: "▾"; }
+    .maker pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .85rem; }
+    #writing { max-height: 180px; overflow: auto; background: var(--card); border-radius: 12px; padding: 12px; }
+    #preview { width: 100%; height: 72vh; min-height: 460px; border: 1px solid var(--border); border-radius: 14px; background: #fff; display: block; }
+    #code { font: 14px/1.5 ui-monospace, monospace; min-height: 320px; white-space: pre; overflow: auto; }
+    #problems { border: 1px solid #c9762b; border-radius: 14px; padding: 12px 16px; margin: 12px 0; }
+    #problems ul { margin: 4px 0 8px; padding-left: 20px; overflow-wrap: anywhere; }
+    .maker ol { padding-left: 24px; }
+    #message { min-height: 1.5em; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div id="nav-placeholder"></div>
+  <script src="nav.js"></script>
+  <main class="container maker">
+    <h1>Buddy app builder</h1>
+    <p>Say what you want. A coding model writes the app, and you use it right here.</p>
+    <label for="idea" id="idea-label">What should Buddy build?</label>
+    <textarea id="idea" rows="4" maxlength="12000" placeholder="A booking page for my barber shop with prices and opening hours"></textarea>
+    <div class="maker-row">
+      <button id="build" class="btn btn-primary" type="button">Build it</button>
+      <button id="stop" class="btn btn-outline" type="button" hidden>Stop</button>
+      <button id="fresh" class="btn btn-outline" type="button" hidden>New project</button>
+    </div>
+    <p id="message" role="status"></p>
+    <pre id="writing" hidden aria-label="Code being written"></pre>
+
+    <details id="model">
+      <summary id="model-state">Model: not connected</summary>
+      <p>Buddy needs a coding model to write new apps. These two ways are free.</p>
+      <h3>On a phone or computer: OpenRouter</h3>
+      <p>You sign in on their website and come back. A free account makes about 50 requests a day. Buddy only uses models marked free.</p>
+      <p><strong>What leaves this device:</strong> your request and the project's code go to OpenRouter and the company running the model. Some free models may keep or learn from what you send, so leave out private information.</p>
+      <label class="tick"><input id="remember" type="checkbox"> Stay connected on this device (not for shared devices)</label>
+      <div class="maker-row">
+        <button id="connect" class="btn btn-primary" type="button">Connect free model</button>
+        <button id="disconnect" class="btn btn-outline" type="button" hidden>Disconnect</button>
+      </div>
+      <label id="pick-row" hidden>Free model <select id="pick"></select></label>
+      <h3>On a computer: your own model with Ollama</h3>
+      <p>Nothing leaves your computer. Small computers run these models slowly, and bigger models write better code.</p>
+      <ol>
+        <li>Install Ollama from ollama.com, then run <code>ollama pull qwen2.5-coder:7b</code></li>
+        <li>Set <code>OLLAMA_ORIGINS</code> to <code id="origin"></code> and restart Ollama.</li>
+        <li>Type the model name here and press the button.</li>
+      </ol>
+      <label>Model name <input id="ollama-model" value="qwen2.5-coder:7b" autocapitalize="none" autocomplete="off" spellcheck="false"></label>
+      <div class="maker-row"><button id="use-ollama" class="btn btn-outline" type="button">Use Ollama</button></div>
+      <details>
+        <summary>Another model service</summary>
+        <p>Works with any service that uses the common "chat completions" format. That service may charge you.</p>
+        <label>Address <input id="other-address" type="url" placeholder="https://example.com/v1" autocapitalize="none" autocomplete="off"></label>
+        <label>Model name <input id="other-model" autocapitalize="none" autocomplete="off"></label>
+        <label>Key, if it needs one <input id="other-key" type="password" autocomplete="off"></label>
+        <p>The key stays in this browser tab and goes only to that address.</p>
+        <div class="maker-row"><button id="use-other" class="btn btn-outline" type="button">Use this service</button></div>
+      </details>
+    </details>
+
+    <section id="start">
+      <h2>Start without a model</h2>
+      <p>These are ready-made and really work. No model writes them.</p>
+      <div class="maker-row" id="starters"></div>
+      <p><a href="vibe-game-builder.html">Make a game from words</a> also works with no model.</p>
+    </section>
+
+    <section id="project" hidden>
+      <h2 id="name"></h2>
+      <p id="about"></p>
+      <div id="problems" hidden><strong>Problems found while running it</strong><ul id="problem-list"></ul><button id="fix" class="btn btn-primary" type="button">Fix it</button></div>
+      <iframe id="preview" title="Your app" sandbox="allow-scripts allow-forms allow-modals"></iframe>
+      <div class="maker-row">
+        <button id="run" class="btn btn-outline" type="button">Restart app</button>
+        <button id="undo" class="btn btn-outline" type="button">Undo</button>
+        <button id="redo" class="btn btn-outline" type="button">Redo</button>
+      </div>
+      <div class="maker-row">
+        <button id="save-page" class="btn btn-outline" type="button">Download as one page</button>
+        <button id="save-zip" class="btn btn-outline" type="button">Download all files</button>
+      </div>
+      <label class="tick"><input id="auto" type="checkbox" checked> Fix problems by itself (uses one more request)</label>
+      <label class="tick"><input id="internet" type="checkbox"> Let this app use the internet</label>
+      <details id="files">
+        <summary>Code</summary>
+        <label>File <select id="file"></select></label>
+        <textarea id="code" aria-label="File contents" autocapitalize="none" autocomplete="off" spellcheck="false" wrap="off"></textarea>
+        <div class="maker-row"><button id="save-code" class="btn btn-primary" type="button">Save and run</button></div>
+      </details>
+      <details>
+        <summary>Versions</summary>
+        <div id="versions"></div>
+      </details>
+    </section>
+
+    <section id="saved" hidden>
+      <h2>Your projects</h2>
+      <p>Saved in this browser only. Clearing browser data deletes them, so download the ones you want to keep.</p>
+      <div id="projects"></div>
+    </section>
+
+    <details>
+      <summary>What it can and can't do</summary>
+      <p>It makes apps and websites that run in a browser. Free models make mistakes, so test everything before you rely on it. It can't yet host your app at its own web address, add logins for your customers, take payments, keep a shared database or make App Store apps.</p>
+    </details>
+  </main>
+  <script src="app-builder-core.js"></script>
+  <script src="app-builder-starters.js"></script>
+  <script src="app-builder.js"></script>
+</body>
+</html>

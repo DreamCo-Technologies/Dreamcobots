@@ -1154,7 +1154,7 @@
       ],
       "execution_status": "not_checked_by_offline_generator",
       "id": "buddy-master-teacher-evidence",
-      "name": "Buddy Master Teacher Evidence and REA Tests",
+      "name": "Buddy Master Teacher Evidence and Reverse Engineering Tests",
       "source_refs": [
         ".github/workflows/buddy-master-teacher-evidence.yml"
       ],
@@ -1697,6 +1697,18 @@
       "name": "CodeQL Security Scan",
       "source_refs": [
         ".github/workflows/codeql.yml"
+      ],
+      "status": "implemented"
+    },
+    {
+      "evidence_refs": [
+        ".github/workflows/codex-scan-only.yml"
+      ],
+      "execution_status": "not_checked_by_offline_generator",
+      "id": "codex-scan-only",
+      "name": "Codex Scan Only — Grok Work Orders",
+      "source_refs": [
+        ".github/workflows/codex-scan-only.yml"
       ],
       "status": "implemented"
     },
@@ -2705,6 +2717,18 @@
       "name": "Safe fleet catalog refresh proposals",
       "source_refs": [
         ".github/workflows/fleet-catalog-refresh-proposal.yml"
+      ],
+      "status": "implemented"
+    },
+    {
+      "evidence_refs": [
+        ".github/workflows/fleet-daily-factory.yml"
+      ],
+      "execution_status": "not_checked_by_offline_generator",
+      "id": "fleet-daily-factory",
+      "name": "Daily Fleet Build and Verification",
+      "source_refs": [
+        ".github/workflows/fleet-daily-factory.yml"
       ],
       "status": "implemented"
     },
@@ -4162,9 +4186,9 @@
     }
   ],
   "schema": "dreamco.command_center.workflows.v1",
-  "source_sha256": "72191e5e3183fd91a30869aa28dc8e927b557559f7f44b81b18d572e535027f9",
+  "source_sha256": "9cfc40d61de451d26ebae69c47f382d2379ab430b8139df07a65f60d0186cc8e",
   "summary": {
     "live_runs_checked": 0,
-    "workflow_definitions": 346
+    "workflow_definitions": 348
   }
 }

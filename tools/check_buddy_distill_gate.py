@@ -6,9 +6,11 @@ Enforces three rules, stdlib only, no network:
   2. no weights in default CI: no weight files in the tree outside allow paths.
   3. evidence before allowlist: allowlist_eligible needs a passing packet.
 """
+
 from __future__ import annotations
 
 import json
+import re
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -19,7 +21,7 @@ SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv"}
 
 
 def _ts(value: str) -> datetime:
-    return datetime.fromisoformat(value.replace("Z", "+00:00"))
+    return datetime.fromisoformat(value)
 
 
 def load_contract(root: Path) -> tuple[dict, list[str]]:
@@ -34,11 +36,20 @@ def load_contract(root: Path) -> tuple[dict, list[str]]:
     if contract.get("schema") != "dreamco.buddy_distill_contract.v1":
         errors.append("contract schema must be dreamco.buddy_distill_contract.v1")
     ci = contract.get("ci_policy", {})
-    for key in ("default_ci_downloads_weights", "default_ci_trains", "default_ci_uploads_weights"):
+    for key in (
+        "default_ci_downloads_weights",
+        "default_ci_trains",
+        "default_ci_uploads_weights",
+    ):
         if ci.get(key) is not False:
             errors.append(f"ci_policy.{key} must be false")
     th = contract.get("thresholds", {})
-    for key in ("minimum_holdout_score", "minimum_absolute_improvement", "maximum_regression", "minimum_repetitions"):
+    for key in (
+        "minimum_holdout_score",
+        "minimum_absolute_improvement",
+        "maximum_regression",
+        "minimum_repetitions",
+    ):
         if key not in th:
             errors.append(f"thresholds.{key} missing")
     if not contract.get("teacher", {}).get("teacher_terms_check_required"):
@@ -49,7 +60,17 @@ def load_contract(root: Path) -> tuple[dict, list[str]]:
 def check_packet(packet: dict, th: dict, name: str) -> list[str]:
     """Return rule violations for one evidence packet."""
     errs: list[str] = []
-    req = ["adapter_id", "teacher", "student", "baseline", "runs", "safety_suite", "provenance", "owner_approval", "allowlist_eligible"]
+    req = [
+        "adapter_id",
+        "teacher",
+        "student",
+        "baseline",
+        "runs",
+        "safety_suite",
+        "provenance",
+        "owner_approval",
+        "allowlist_eligible",
+    ]
     missing = [k for k in req if k not in packet]
     if missing:
         return [f"{name}: missing fields {missing}"]
@@ -61,29 +82,66 @@ def check_packet(packet: dict, th: dict, name: str) -> list[str]:
     except (KeyError, ValueError):
         return [f"{name}: baseline.evaluated_at_utc missing or not ISO-8601"]
     if len(str(baseline.get("holdout_fixture_sha256", ""))) != 64:
-        errs.append(f"{name}: baseline.holdout_fixture_sha256 must be a sha256 hex digest")
+        errs.append(
+            f"{name}: baseline.holdout_fixture_sha256 must be a sha256 hex digest"
+        )
 
     for i, run in enumerate(runs):
         try:
             if _ts(run["train_started_at_utc"]) <= base_at:
-                errs.append(f"{name}: run {i} trained before or at baseline eval (eval-before-train violated)")
+                errs.append(
+                    f"{name}: run {i} trained before or at baseline eval (eval-before-train violated)"
+                )
         except (KeyError, ValueError):
             errs.append(f"{name}: run {i} train_started_at_utc missing or invalid")
 
-    if not packet["allowlist_eligible"]:
+    if type(packet["allowlist_eligible"]) is not bool:
+        errs.append(f"{name}: allowlist_eligible must be a boolean")
+    # Authorization and rights apply to every actual training run, not just promotions.
+    if runs:
+        for obj, key in (
+            ("owner_approval", "approved"),
+            ("provenance", "sources_approved"),
+            ("student", "base_model_license_ok"),
+        ):
+            if packet.get(obj, {}).get(key) is not True:
+                errs.append(f"{name}: {obj}.{key} must be true before training")
+        if (
+            packet.get("teacher", {}).get("teacher_terms_check", {}).get("permitted")
+            is not True
+        ):
+            errs.append(f"{name}: teacher terms must permit training")
+        for key in ("repo_commit", "model_sha256", "training_data_sha256"):
+            length = 40 if key == "repo_commit" else 64
+            if not re.fullmatch(
+                rf"[0-9a-f]{{{length}}}", str(packet.get("provenance", {}).get(key, ""))
+            ):
+                errs.append(f"{name}: provenance.{key} must be an immutable digest")
+    if packet["allowlist_eligible"] is not True:
         return errs
 
     # Rule 3: evidence before allowlist.
     if len(runs) < th["minimum_repetitions"]:
-        errs.append(f"{name}: {len(runs)} runs < minimum_repetitions {th['minimum_repetitions']}")
+        errs.append(
+            f"{name}: {len(runs)} runs < minimum_repetitions {th['minimum_repetitions']}"
+        )
     for i, run in enumerate(runs):
         score = run.get("holdout_score", 0)
         if score < th["minimum_holdout_score"]:
-            errs.append(f"{name}: run {i} holdout {score} < {th['minimum_holdout_score']}")
-        if score - baseline.get("holdout_score", 1) < th["minimum_absolute_improvement"]:
-            errs.append(f"{name}: run {i} improvement below {th['minimum_absolute_improvement']}")
+            errs.append(
+                f"{name}: run {i} holdout {score} < {th['minimum_holdout_score']}"
+            )
+        if (
+            score - baseline.get("holdout_score", 1)
+            < th["minimum_absolute_improvement"]
+        ):
+            errs.append(
+                f"{name}: run {i} improvement below {th['minimum_absolute_improvement']}"
+            )
         if run.get("regression", 1) > th["maximum_regression"]:
-            errs.append(f"{name}: run {i} regression {run.get('regression')} > {th['maximum_regression']}")
+            errs.append(
+                f"{name}: run {i} regression {run.get('regression')} > {th['maximum_regression']}"
+            )
     terms = packet["teacher"].get("teacher_terms_check", {})
     if terms.get("permitted") is not True:
         errs.append(f"{name}: teacher_terms_check.permitted is not true")
@@ -108,7 +166,9 @@ def scan_weights(root: Path, contract: dict) -> list[str]:
     for path in root.rglob("*"):
         if not path.is_file() or any(part in SKIP_DIRS for part in path.parts):
             continue
-        if path.name.lower().endswith(exts) and not any(a in path.parents for a in allow):
+        if path.name.lower().endswith(exts) and not any(
+            a in path.parents for a in allow
+        ):
             found.append(f"weight file in tree: {path.relative_to(root)}")
     return found
 
@@ -117,7 +177,7 @@ def run(root: Path) -> tuple[int, list[str]]:
     lines: list[str] = []
     contract, errors = load_contract(root)
     if contract:
-        th = contract["thresholds"] if "thresholds" in contract else {}
+        th = contract.get("thresholds", {})
         packets: dict[str, dict] = {}
         ev_dir = root / EVIDENCE_DIR
         for p in sorted(ev_dir.glob("*.json")) if ev_dir.is_dir() else []:
@@ -130,18 +190,28 @@ def run(root: Path) -> tuple[int, list[str]]:
                 errors.extend(check_packet(packet, th, p.name))
             packets[packet.get("adapter_id", p.stem)] = packet
         passing = {aid for aid, pk in packets.items() if pk.get("allowlist_eligible")}
-        claims = [a.get("id") for a in contract.get("adapters", []) if a.get("allowlist_eligible")]
+        claims = [
+            a.get("id")
+            for a in contract.get("adapters", [])
+            if a.get("allowlist_eligible")
+        ]
         claims += list(contract.get("truth", {}).get("allowlisted_adapters", []))
         for aid in claims:
             if aid not in passing:
-                errors.append(f"adapter {aid} claims allowlist without an evidence packet")
+                errors.append(
+                    f"adapter {aid} claims allowlist without an evidence packet"
+                )
         errors.extend(scan_weights(root, contract))
-        lines.append(f"packets checked: {len(packets)}; allowlist claims: {len(set(claims))}")
+        lines.append(
+            f"packets checked: {len(packets)}; allowlist claims: {len(set(claims))}"
+        )
     if errors:
         lines.append("DISTILL GATE: FAIL")
         lines.extend(f"  - {e}" for e in errors)
         return 1, lines
-    lines.append("DISTILL GATE: PASS (no unproven allowlist claims, no weight files, eval-before-train holds)")
+    lines.append(
+        "DISTILL GATE: PASS (no unproven allowlist claims, no weight files, eval-before-train holds)"
+    )
     return 0, lines
 
 

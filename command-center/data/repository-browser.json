@@ -170,6 +170,10 @@
     },
     {
       "description": "Supporting repository files",
+      "id": "library"
+    },
+    {
+      "description": "Supporting repository files",
       "id": "licenses"
     },
     {
@@ -199,6 +203,10 @@
     {
       "description": "governed money-domain application",
       "id": "money_os"
+    },
+    {
+      "description": "Supporting repository files",
+      "id": "offline-bench"
     },
     {
       "description": "historical bot sources retained for provenance and recovery",
@@ -1393,6 +1401,12 @@
     {
       "area": ".github",
       "kind": "delivery",
+      "path": ".github/workflows/codex-scan-only.yml",
+      "protected": false
+    },
+    {
+      "area": ".github",
+      "kind": "delivery",
       "path": ".github/workflows/command-center-index.yml",
       "protected": false
     },
@@ -1892,6 +1906,12 @@
       "area": ".github",
       "kind": "delivery",
       "path": ".github/workflows/fleet-catalog-refresh-proposal.yml",
+      "protected": false
+    },
+    {
+      "area": ".github",
+      "kind": "delivery",
+      "path": ".github/workflows/fleet-daily-factory.yml",
       "protected": false
     },
     {
@@ -2659,6 +2679,12 @@
     {
       "area": "(root)",
       "kind": "supporting",
+      "path": "404.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
       "path": "AGENTS.md",
       "protected": false
     },
@@ -3223,7 +3249,19 @@
     {
       "area": "(root)",
       "kind": "supporting",
+      "path": "account-permission-center.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
       "path": "actions.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "agent-warehouse.html",
       "protected": false
     },
     {
@@ -3235,7 +3273,31 @@
     {
       "area": "(root)",
       "kind": "supporting",
+      "path": "ai-terms.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "app-builder.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "app-shop.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
       "path": "app.yaml",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "architecture-search.html",
       "protected": false
     },
     {
@@ -4177,6 +4239,12 @@
     {
       "area": "(root)",
       "kind": "supporting",
+      "path": "autonomy.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
       "path": "backend-status.json",
       "protected": false
     },
@@ -4196,6 +4264,30 @@
       "area": "(root)",
       "kind": "supporting",
       "path": "beginner-models.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "bench-routes.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "benchmark-candidate-finder.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "benchmark-scanner.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "benchmark-tracker.html",
       "protected": false
     },
     {
@@ -4400,6 +4492,12 @@
       "area": "(root)",
       "kind": "supporting",
       "path": "blocked-bots.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "bootcamp-wrappers.html",
       "protected": false
     },
     {
@@ -11185,7 +11283,133 @@
     {
       "area": "(root)",
       "kind": "supporting",
+      "path": "branch-health.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
       "path": "buddy-bootcamp.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "buddy-capabilities.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "buddy-capability-evidence.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "buddy-capability-lab.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "buddy-command-center.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "buddy-control.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "buddy-desk.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "buddy-expert-mode.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "buddy-failure-report.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "buddy-interface-studio.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "buddy-invention-lab.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "buddy-learning-evidence.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "buddy-learning-lab.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "buddy-live-demos.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "buddy-model-lab.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "buddy-open-core.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "buddy-operating-system.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "buddy-personality-studio.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "buddy-setup-guide.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "buddy-traits.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "buddy-workspace.html",
       "protected": false
     },
     {
@@ -11300,6 +11524,12 @@
       "area": "buddy",
       "kind": "orchestration",
       "path": "buddy/advisory/__init__.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/advisory/case_research.py",
       "protected": false
     },
     {
@@ -12991,6 +13221,30 @@
     {
       "area": "buddy",
       "kind": "orchestration",
+      "path": "buddy/industries/__init__.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/industries/engine.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/industries/funding.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/industries/specs.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
       "path": "buddy/integration/cross_repo_dispatcher.py",
       "protected": false
     },
@@ -13652,6 +13906,12 @@
       "area": "buddy",
       "kind": "orchestration",
       "path": "buddy/learning/srs/store.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/learning/strategy_policy.py",
       "protected": false
     },
     {
@@ -14528,6 +14788,30 @@
       "area": "buddy",
       "kind": "orchestration",
       "path": "buddy/weights/weight_control.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/workbench/__init__.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/workbench/core.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/workbench/finance.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/workbench/readiness.py",
       "protected": false
     },
     {
@@ -15521,6 +15805,18 @@
       "protected": false
     },
     {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "build-paths.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "build.html",
+      "protected": false
+    },
+    {
       "area": "businesses",
       "kind": "supporting",
       "path": "businesses/core/canonical_taxonomy.py",
@@ -15542,6 +15838,12 @@
       "area": "businesses",
       "kind": "supporting",
       "path": "businesses/schemas/role_task_matrix.schema.json",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "calculator.html",
       "protected": false
     },
     {
@@ -15637,7 +15939,31 @@
     {
       "area": "(root)",
       "kind": "supporting",
+      "path": "capability-workbench.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "category-systems.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
       "path": "chat-buttons.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "chat-sync.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "chat.html",
       "protected": false
     },
     {
@@ -16393,7 +16719,25 @@
     {
       "area": "(root)",
       "kind": "supporting",
+      "path": "clone-blueprint.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
       "path": "cloudbuild.yaml",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "codelab.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "collection-vault.html",
       "protected": false
     },
     {
@@ -16508,6 +16852,12 @@
       "area": "command-center",
       "kind": "generated_evidence",
       "path": "command-center/styles.css",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "command.html",
       "protected": false
     },
     {
@@ -16748,6 +17098,12 @@
       "area": "config",
       "kind": "configuration",
       "path": "config/bots/build-queue.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/bots/daily-build-request.json",
       "protected": false
     },
     {
@@ -19171,6 +19527,12 @@
     {
       "area": "config",
       "kind": "configuration",
+      "path": "config/end-to-end-plan-source.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
       "path": "config/engineering-gap-closure-team.json",
       "protected": false
     },
@@ -19555,6 +19917,12 @@
     {
       "area": "config",
       "kind": "configuration",
+      "path": "config/generated/end-to-end-plan.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
       "path": "config/generated/file-prospectus/App_bots.json",
       "protected": false
     },
@@ -19801,6 +20169,12 @@
     {
       "area": "config",
       "kind": "configuration",
+      "path": "config/generated/file-prospectus/library.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
       "path": "config/generated/file-prospectus/licenses.json",
       "protected": false
     },
@@ -19844,6 +20218,12 @@
       "area": "config",
       "kind": "configuration",
       "path": "config/generated/file-prospectus/money_os.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/generated/file-prospectus/offline-bench.json",
       "protected": false
     },
     {
@@ -20089,6 +20469,12 @@
     {
       "area": "config",
       "kind": "configuration",
+      "path": "config/generated/superbot-crosswalk.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
       "path": "config/generated/training-recipes-120.json",
       "protected": false
     },
@@ -20210,6 +20596,1386 @@
       "area": "config",
       "kind": "configuration",
       "path": "config/implementation-quality-allowlist.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/commandcore/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/commandcore/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/commandcore/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/commandcore/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dream3d/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dream3d/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dream3d/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dream3d/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamadmin/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamadmin/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamadmin/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamadmin/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamaffiliate/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamaffiliate/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamaffiliate/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamaffiliate/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamagency/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamagency/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamagency/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamagency/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamagents/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamagents/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamagents/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamagents/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamagriculture/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamagriculture/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamagriculture/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamagriculture/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamaiinfra/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamaiinfra/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamaiinfra/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamaiinfra/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamarts/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamarts/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamarts/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamarts/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamautomation/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamautomation/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamautomation/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamautomation/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreambizlaunch/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreambizlaunch/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreambizlaunch/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreambizlaunch/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamcodelab/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamcodelab/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamcodelab/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamcodelab/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamconstruction/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamconstruction/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamconstruction/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamconstruction/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamcontent/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamcontent/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamcontent/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamcontent/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamcrypto/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamcrypto/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamcrypto/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamcrypto/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamcustintel/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamcustintel/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamcustintel/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamcustintel/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamcyber/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamcyber/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamcyber/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamcyber/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamdata/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamdata/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamdata/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamdata/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamdecision/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamdecision/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamdecision/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamdecision/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreameducation/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreameducation/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreameducation/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreameducation/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamempire/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamempire/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamempire/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamempire/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamentfinance/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamentfinance/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamentfinance/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamentfinance/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamfinance/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamfinance/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamfinance/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamfinance/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamflow/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamflow/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamflow/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamflow/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamfood/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamfood/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamfood/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamfood/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamfoundry/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamfoundry/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamfoundry/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamfoundry/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamfranchise/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamfranchise/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamfranchise/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamfranchise/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamglobal/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamglobal/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamglobal/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamglobal/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamhealth/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamhealth/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamhealth/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamhealth/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreaminfluence/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreaminfluence/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreaminfluence/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreaminfluence/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamintegrations/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamintegrations/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamintegrations/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamintegrations/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamlegal/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamlegal/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamlegal/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamlegal/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamlicensing/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamlicensing/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamlicensing/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamlicensing/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamloans/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamloans/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamloans/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamloans/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreammaintenance/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreammaintenance/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreammaintenance/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreammaintenance/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreammarket/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreammarket/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreammarket/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreammarket/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreammilitary/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreammilitary/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreammilitary/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreammilitary/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamops/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamops/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamops/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamops/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreampayments/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreampayments/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreampayments/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreampayments/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreampersonalcare/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreampersonalcare/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreampersonalcare/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreampersonalcare/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamplanetary/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamplanetary/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamplanetary/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamplanetary/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamproduction/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamproduction/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamproduction/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamproduction/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamproservices/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamproservices/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamproservices/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamproservices/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamprotection/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamprotection/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamprotection/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamprotection/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamrealestate/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamrealestate/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamrealestate/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamrealestate/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamretail/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamretail/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamretail/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamretail/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamrobotics/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamrobotics/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamrobotics/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamrobotics/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamsaas/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamsaas/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamsaas/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamsaas/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamsalespro/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamsalespro/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamsalespro/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamsalespro/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamscience/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamscience/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamscience/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamscience/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamsocial/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamsocial/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamsocial/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamsocial/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamstreaming/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamstreaming/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamstreaming/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamstreaming/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamtrade/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamtrade/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamtrade/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamtrade/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamtransport/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamtransport/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamtransport/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamtransport/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamtravel/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamtravel/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamtravel/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/dreamtravel/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/gametitan/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/gametitan/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/gametitan/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/gametitan/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/government/capabilities.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/government/funding.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/government/pack.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industries/government/sources.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industry-parity-checklist.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/industry-parity-scorecard.json",
       "protected": false
     },
     {
@@ -20684,6 +22450,24 @@
       "area": "config",
       "kind": "configuration",
       "path": "config/project-feature-coverage.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/proposals/division-routing.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/proposals/master-registry.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/proposals/source-excerpts.json",
       "protected": false
     },
     {
@@ -21271,7 +23055,25 @@
     {
       "area": "(root)",
       "kind": "supporting",
+      "path": "connect-desk.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
       "path": "connections.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "contact.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "content-desk.html",
       "protected": false
     },
     {
@@ -21347,6 +23149,12 @@
       "protected": false
     },
     {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "control-tower.html",
+      "protected": false
+    },
+    {
       "area": "core",
       "kind": "supporting",
       "path": "core/local_buddy.py",
@@ -21368,6 +23176,12 @@
       "area": "core",
       "kind": "supporting",
       "path": "core/youtube_legal_gate.py",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "costs.html",
       "protected": false
     },
     {
@@ -21404,6 +23218,30 @@
       "area": "courses",
       "kind": "supporting",
       "path": "courses/dream_ai_401/test_course.py",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "creator-platforms.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "crypto.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "dashboard.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "data-control.html",
       "protected": false
     },
     {
@@ -21787,6 +23625,12 @@
     {
       "area": "data",
       "kind": "supporting",
+      "path": "data/dreamco_training/division_curricula/dream3d.json",
+      "protected": false
+    },
+    {
+      "area": "data",
+      "kind": "supporting",
       "path": "data/dreamco_training/division_curricula/dreamadmin.json",
       "protected": false
     },
@@ -22111,6 +23955,12 @@
     {
       "area": "data",
       "kind": "supporting",
+      "path": "data/dreamco_training/division_curricula/government.json",
+      "protected": false
+    },
+    {
+      "area": "data",
+      "kind": "supporting",
       "path": "data/dreamco_training/lessons/universal_task_mastery_lessons_v1.json",
       "protected": false
     },
@@ -22171,7 +24021,37 @@
     {
       "area": "(root)",
       "kind": "supporting",
+      "path": "dataset-profile-builder.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "datasets.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "deals.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "debug.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
       "path": "demand-routing-tests.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "desks.html",
       "protected": false
     },
     {
@@ -22189,6 +24069,12 @@
     {
       "area": "(root)",
       "kind": "supporting",
+      "path": "devices.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
       "path": "distill-benchmarks.html",
       "protected": false
     },
@@ -22196,6 +24082,12 @@
       "area": "(root)",
       "kind": "supporting",
       "path": "distill-course.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "division-status.html",
       "protected": false
     },
     {
@@ -22982,6 +24874,12 @@
       "area": "docs",
       "kind": "documentation",
       "path": "docs/BUDDY_END_TO_END_BUILD_WORKSPACE.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/BUDDY_END_TO_END_LAUNCH_PLAN.md",
       "protected": false
     },
     {
@@ -24469,6 +26367,12 @@
     {
       "area": "docs",
       "kind": "documentation",
+      "path": "docs/INDUSTRY_PARITY.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
       "path": "docs/IP_AUDIT_AND_GIT_HOOKS.md",
       "protected": false
     },
@@ -24788,6 +26692,12 @@
       "area": "docs",
       "kind": "documentation",
       "path": "docs/PROJECT_FINISH_PLAN.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/PROPOSAL_REGISTRY_AND_GROK_HANDOFF.md",
       "protected": false
     },
     {
@@ -25657,6 +27567,12 @@
     {
       "area": "docs",
       "kind": "documentation",
+      "path": "docs/completion/WORKBENCH_STATUS.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
       "path": "docs/conversation-checklists/CHAT-01-daily-dreamco-repository-debug.md",
       "protected": false
     },
@@ -26024,6 +27940,348 @@
       "area": "docs",
       "kind": "documentation",
       "path": "docs/index.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/commandcore.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dream3d.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreamadmin.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreamaffiliate.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreamagency.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreamagents.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreamagriculture.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreamaiinfra.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreamarts.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreamautomation.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreambizlaunch.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreamcodelab.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreamconstruction.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreamcontent.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreamcrypto.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreamcustintel.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreamcyber.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreamdata.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreamdecision.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreameducation.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreamempire.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreamentfinance.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreamfinance.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreamflow.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreamfood.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreamfoundry.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreamfranchise.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreamglobal.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreamhealth.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreaminfluence.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreamintegrations.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreamlegal.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreamlicensing.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreamloans.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreammaintenance.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreammarket.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreammilitary.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreamops.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreampayments.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreampersonalcare.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreamplanetary.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreamproduction.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreamproservices.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreamprotection.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreamrealestate.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreamretail.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreamrobotics.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreamsaas.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreamsalespro.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreamscience.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreamsocial.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreamstreaming.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreamtrade.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreamtransport.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/dreamtravel.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/gametitan.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/industries/government.md",
       "protected": false
     },
     {
@@ -26485,6 +28743,24 @@
     {
       "area": "(root)",
       "kind": "supporting",
+      "path": "documentation-library.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "downloads.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "dreamco-institute.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
       "path": "dreamco.workspace.toml",
       "protected": false
     },
@@ -26689,7 +28965,31 @@
     {
       "area": "(root)",
       "kind": "supporting",
+      "path": "dreampayments.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
       "path": "drizzle.config.ts",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "dual-teacher.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "easy-code.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "ecosystem.html",
       "protected": false
     },
     {
@@ -27007,7 +29307,25 @@
     {
       "area": "(root)",
       "kind": "supporting",
+      "path": "fail-closed-routes.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "family-circle.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
       "path": "fast-distill.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "files.html",
       "protected": false
     },
     {
@@ -27032,6 +29350,24 @@
       "area": "(root)",
       "kind": "supporting",
       "path": "fleet-runtime.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "fleet-status.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "folder-plans.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "formulas.html",
       "protected": false
     },
     {
@@ -27277,13 +29613,73 @@
     {
       "area": "(root)",
       "kind": "supporting",
+      "path": "frontier-path.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "frontier-shop.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
       "path": "game-builder.html",
       "protected": false
     },
     {
       "area": "(root)",
       "kind": "supporting",
+      "path": "game-companion.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "gametitan-studio.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
       "path": "gaming.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "general-intelligence.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "github-center.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "github-hub.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "go-live.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "goals-build-status.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "goals.html",
       "protected": false
     },
     {
@@ -27319,7 +29715,67 @@
     {
       "area": "(root)",
       "kind": "supporting",
+      "path": "government.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
       "path": "gpu-hosts.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "grok-buddy-playbook.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "guardrail-hub.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "guardrails.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "hf-bootcamp.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "hf-hub.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "hf-unlock.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "hollywood-career.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "hollywood-studio.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "hub.html",
       "protected": false
     },
     {
@@ -27379,7 +29835,379 @@
     {
       "area": "(root)",
       "kind": "supporting",
+      "path": "idea.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "independence-center.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
       "path": "index.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industries.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-commandcore.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dream3d.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreamadmin.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreamaffiliate.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreamagency.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreamagents.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreamagriculture.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreamaiinfra.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreamarts.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreamautomation.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreambizlaunch.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreamcodelab.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreamconstruction.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreamcontent.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreamcrypto.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreamcustintel.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreamcyber.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreamdata.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreamdecision.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreameducation.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreamempire.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreamentfinance.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreamfinance.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreamflow.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreamfood.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreamfoundry.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreamfranchise.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreamglobal.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreamhealth.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreaminfluence.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreamintegrations.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreamlegal.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreamlicensing.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreamloans.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreammaintenance.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreammarket.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreammilitary.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreamops.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreampayments.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreampersonalcare.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreamplanetary.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreamproduction.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreamproservices.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreamprotection.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreamrealestate.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreamretail.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreamrobotics.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreamsaas.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreamsalespro.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreamscience.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreamsocial.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreamstreaming.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreamtrade.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreamtransport.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-dreamtravel.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-gametitan.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-government.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "industry-packs.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "install.html",
       "protected": false
     },
     {
@@ -27421,7 +30249,61 @@
     {
       "area": "(root)",
       "kind": "supporting",
+      "path": "invention-studio-3d.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "investors.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "irean-jordan.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "leaders.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "leads.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "learn-failures.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "learn-hf.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "learn.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
       "path": "learning-loops.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "learning-methods.html",
       "protected": false
     },
     {
@@ -27445,7 +30327,31 @@
     {
       "area": "(root)",
       "kind": "supporting",
+      "path": "learning.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
       "path": "lesson-agent.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "lessons.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "library-sitemap.xml",
+      "protected": false
+    },
+    {
+      "area": "library",
+      "kind": "supporting",
+      "path": "library/index.html",
       "protected": false
     },
     {
@@ -27469,7 +30375,43 @@
     {
       "area": "(root)",
       "kind": "supporting",
+      "path": "loans.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "local-backend.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
       "path": "lora-techniques.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "manifest.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "manufacturer-marketplace.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "markdown-audit.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "markdown-gap-audit.html",
       "protected": false
     },
     {
@@ -27485,9 +30427,21 @@
       "protected": false
     },
     {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "marketplace.html",
+      "protected": false
+    },
+    {
       "area": "marketplace",
       "kind": "supporting",
       "path": "marketplace/manufacturing_exchange.py",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "master-build.html",
       "protected": false
     },
     {
@@ -28553,6 +31507,12 @@
       "protected": false
     },
     {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "merchant-value.html",
+      "protected": false
+    },
+    {
       "area": "migrations",
       "kind": "supporting",
       "path": "migrations/0001_learning_srs.sql",
@@ -28669,7 +31629,43 @@
     {
       "area": "(root)",
       "kind": "supporting",
+      "path": "missing-features.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
       "path": "missing-original-bots.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "mission-control.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "model-bench.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "model-foundry.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "model-hub.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "model-lab.html",
       "protected": false
     },
     {
@@ -28741,6 +31737,12 @@
     {
       "area": "money_os",
       "kind": "domain_runtime",
+      "path": "money_os/backend/package-lock.json",
+      "protected": false
+    },
+    {
+      "area": "money_os",
+      "kind": "domain_runtime",
       "path": "money_os/backend/package.json",
       "protected": false
     },
@@ -28784,6 +31786,12 @@
       "area": "money_os",
       "kind": "domain_runtime",
       "path": "money_os/backend/src/travel-duffel.js",
+      "protected": false
+    },
+    {
+      "area": "money_os",
+      "kind": "domain_runtime",
+      "path": "money_os/backend/test/dependency.test.js",
       "protected": false
     },
     {
@@ -28922,6 +31930,144 @@
       "area": "money_os",
       "kind": "domain_runtime",
       "path": "money_os/frontend/README.md",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "music-career.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "music-creator.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "music-studio.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "my-buddy.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "my-guardrails.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "my-model.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "my-studio.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "my-subjects.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "note-model.html",
+      "protected": false
+    },
+    {
+      "area": "offline-bench",
+      "kind": "supporting",
+      "path": "offline-bench/.gitignore",
+      "protected": false
+    },
+    {
+      "area": "offline-bench",
+      "kind": "supporting",
+      "path": "offline-bench/README.md",
+      "protected": false
+    },
+    {
+      "area": "offline-bench",
+      "kind": "supporting",
+      "path": "offline-bench/dashboard.py",
+      "protected": false
+    },
+    {
+      "area": "offline-bench",
+      "kind": "supporting",
+      "path": "offline-bench/harness.py",
+      "protected": false
+    },
+    {
+      "area": "offline-bench",
+      "kind": "supporting",
+      "path": "offline-bench/targets.json",
+      "protected": false
+    },
+    {
+      "area": "offline-bench",
+      "kind": "supporting",
+      "path": "offline-bench/test_harness.py",
+      "protected": false
+    },
+    {
+      "area": "offline-bench",
+      "kind": "supporting",
+      "path": "offline-bench/workloads/rust-healthcheck.json",
+      "protected": false
+    },
+    {
+      "area": "offline-bench",
+      "kind": "supporting",
+      "path": "offline-bench/workloads/sample_input.txt",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "one-shop.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "open-build.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "open-model-lab.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "opportunity-hub.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "ops.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "orchestration.html",
       "protected": false
     },
     {
@@ -29077,6 +32223,18 @@
     {
       "area": "(root)",
       "kind": "supporting",
+      "path": "os.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "own-bootcamp.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
       "path": "package-lock.json",
       "protected": false
     },
@@ -29089,13 +32247,37 @@
     {
       "area": "(root)",
       "kind": "supporting",
+      "path": "payments.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
       "path": "performance-metrics.html",
       "protected": false
     },
     {
       "area": "(root)",
       "kind": "supporting",
+      "path": "phone.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
       "path": "pin-devices.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "plan-runner.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "plans.html",
       "protected": false
     },
     {
@@ -29125,7 +32307,19 @@
     {
       "area": "(root)",
       "kind": "supporting",
+      "path": "platform.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
       "path": "playwright.config.ts",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "plugins.html",
       "protected": false
     },
     {
@@ -29137,7 +32331,49 @@
     {
       "area": "(root)",
       "kind": "supporting",
+      "path": "practice.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "pretrained-model-store.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "pricing.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "privacy.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
       "path": "production-checklist.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "production-evidence.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "professional-bootcamp.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "project-conversations.html",
       "protected": false
     },
     {
@@ -29201,6 +32437,18 @@
       "protected": false
     },
     {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "real-estate.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "recover.html",
+      "protected": false
+    },
+    {
       "area": "recovery",
       "kind": "supporting",
       "path": "recovery/root_cause_repair_register.json",
@@ -29210,6 +32458,12 @@
       "area": "registry",
       "kind": "supporting",
       "path": "registry/google_bootcamp_track.json",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "repo-live.html",
       "protected": false
     },
     {
@@ -29995,6 +33249,18 @@
     {
       "area": "(root)",
       "kind": "supporting",
+      "path": "repositories.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "repository-guide.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
       "path": "requirements-buddy-gpt.txt",
       "protected": false
     },
@@ -30101,9 +33367,51 @@
       "protected": false
     },
     {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "research-workbench.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "resource-211.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "resource-connection-center.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "resource-efficiency.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "revenue.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "reverse-engineer.html",
+      "protected": false
+    },
+    {
       "area": "reverse_engineer",
       "kind": "supporting",
       "path": "reverse_engineer/__init__.py",
+      "protected": false
+    },
+    {
+      "area": "reverse_engineer",
+      "kind": "supporting",
+      "path": "reverse_engineer/__main__.py",
       "protected": false
     },
     {
@@ -30122,6 +33430,12 @@
       "area": "reverse_engineer",
       "kind": "supporting",
       "path": "reverse_engineer/intake/router.py",
+      "protected": false
+    },
+    {
+      "area": "reverse_engineer",
+      "kind": "supporting",
+      "path": "reverse_engineer/native.py",
       "protected": false
     },
     {
@@ -30164,6 +33478,12 @@
       "area": "reverse_engineer",
       "kind": "supporting",
       "path": "reverse_engineer/spec_builder/builder.py",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "robots.txt",
       "protected": false
     },
     {
@@ -30458,6 +33778,24 @@
       "area": "schemas",
       "kind": "supporting",
       "path": "schemas/visual_learning_collection_entry.schema.json",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "school-all.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "school-proof.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "school.html",
       "protected": false
     },
     {
@@ -31033,7 +34371,25 @@
     {
       "area": "(root)",
       "kind": "supporting",
+      "path": "search.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
       "path": "secret-options.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "security.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "self-training.html",
       "protected": false
     },
     {
@@ -31076,6 +34432,12 @@
       "area": "server",
       "kind": "runtime",
       "path": "server/buddy-cost-optimizer.ts",
+      "protected": false
+    },
+    {
+      "area": "server",
+      "kind": "runtime",
+      "path": "server/buddy-kill-switch-policy.ts",
       "protected": false
     },
     {
@@ -31543,6 +34905,12 @@
     {
       "area": "server",
       "kind": "runtime",
+      "path": "server/superbot-systems.ts",
+      "protected": false
+    },
+    {
+      "area": "server",
+      "kind": "runtime",
       "path": "server/task-discovery-policy.ts",
       "protected": false
     },
@@ -31673,9 +35041,27 @@
       "protected": false
     },
     {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "settings.html",
+      "protected": false
+    },
+    {
       "area": "settings",
       "kind": "supporting",
       "path": "settings/README.md",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "setup-center.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "setup.html",
       "protected": false
     },
     {
@@ -31946,6 +35332,36 @@
       "area": "shared",
       "kind": "contracts",
       "path": "shared/workshop-contract.ts",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "sign-in.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "simulation-4d.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "sitemap.xml",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "source-scanner.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "sources.html",
       "protected": false
     },
     {
@@ -32653,7 +36069,37 @@
     {
       "area": "(root)",
       "kind": "supporting",
+      "path": "status.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "step-models.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "store.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
       "path": "strategy-analysis.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "strategy-choices.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "studio.html",
       "protected": false
     },
     {
@@ -32666,6 +36112,12 @@
       "area": "(root)",
       "kind": "supporting",
       "path": "study-notes.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "study-path.html",
       "protected": false
     },
     {
@@ -36503,6 +39955,30 @@
       "protected": false
     },
     {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "success.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "superbot-systems.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "system-map.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "system-progress.html",
+      "protected": false
+    },
+    {
       "area": "systems",
       "kind": "supporting",
       "path": "systems/README.md",
@@ -36512,6 +39988,18 @@
       "area": "(root)",
       "kind": "supporting",
       "path": "tailwind.config.ts",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "task-menu.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "tasks.html",
       "protected": false
     },
     {
@@ -36530,6 +40018,24 @@
       "area": "(root)",
       "kind": "supporting",
       "path": "techniques.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "technology-radar.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "terms.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "test-center.html",
       "protected": false
     },
     {
@@ -36560,6 +40066,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/approval-notifications.test.ts",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/beat-worker.test.mjs",
       "protected": false
     },
     {
@@ -36602,6 +40114,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/bot-seed-registry.test.ts",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/buddy-app-builder.test.mjs",
       "protected": false
     },
     {
@@ -36661,6 +40179,18 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/buddy-failure-report.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/buddy-game-and-4d.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/buddy-goals-page.test.mjs",
       "protected": false
     },
@@ -36674,6 +40204,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/buddy-interface-studio.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/buddy-kill-switch-policy.test.mjs",
       "protected": false
     },
     {
@@ -36979,6 +40515,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/device-backend-security.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/division-production-policy.test.ts",
       "protected": false
     },
@@ -37034,6 +40576,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/family-circle-page.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/film-export-and-4d-page.test.mjs",
       "protected": false
     },
     {
@@ -37279,6 +40827,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/my-studio.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/my-subjects-page.test.mjs",
       "protected": false
     },
@@ -37429,6 +40983,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/prompt-chaining-page.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/provider-comparison.test.cjs",
       "protected": false
     },
@@ -37471,6 +41031,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/research-workbench.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/resource-211-page.test.mjs",
       "protected": false
     },
@@ -37508,6 +41074,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/resource-router.test.cjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/reverse-engineer.test.mjs",
       "protected": false
     },
     {
@@ -37621,6 +41193,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/static-backend-truth.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/stripe-catalog-seed-policy.test.ts",
       "protected": false
     },
@@ -37651,7 +41229,19 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/superbot-systems.test.ts",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/supplemental-fleet.test.ts",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/support/mock-coding-model.mjs",
       "protected": false
     },
     {
@@ -37729,6 +41319,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_actions_failure_sweep.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_actions_failure_sweep_safety.py",
       "protected": false
     },
@@ -37778,6 +41374,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_advisory_document_builder.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_advisory_router_case_research.py",
       "protected": false
     },
     {
@@ -37945,13 +41547,37 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_benchmark_gap_before_after.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_benchmark_gap_closure.py",
       "protected": false
     },
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_benchmark_gap_reviewer_integrity.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_benchmark_learning_progress.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_benchmark_measurement_identity.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_benchmark_receipt_division_binding.py",
       "protected": false
     },
     {
@@ -37964,6 +41590,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_benchmark_scope_contract.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_benchmark_upstream_run_binding.py",
       "protected": false
     },
     {
@@ -38138,6 +41770,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_buddy_211_and_universal_app_benchmarks.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_buddy_24h_sandbox_soak_workflow.py",
       "protected": false
     },
     {
@@ -39655,6 +43293,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_build_grok_package.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_build_hf_capability_packs.py",
       "protected": false
     },
@@ -39805,6 +43449,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_case_research.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_causal_counterfactual.py",
       "protected": false
     },
@@ -39932,6 +43582,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_cleanup_stale_branches.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_codex_scan.py",
       "protected": false
     },
     {
@@ -40088,6 +43744,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_customization_profile_persona.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_daily_bot_study_integrity.py",
       "protected": false
     },
     {
@@ -40393,6 +44055,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_dreamco_ci_incident_triage_workflow.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_dreamco_control_plane_audit.py",
       "protected": false
     },
@@ -40621,6 +44289,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_end_to_end_plan.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_engineering_action_trace.py",
       "protected": false
     },
@@ -40754,6 +44428,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_fleet_catalog_refresh_proposal_workflow.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_fleet_daily_factory.py",
       "protected": false
     },
     {
@@ -41407,6 +45087,18 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_industries_engine_funding_specs.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_industry_parity.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_information_gain.py",
       "protected": false
     },
@@ -41426,6 +45118,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_intake_parser_stage.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_intake_router.py",
       "protected": false
     },
     {
@@ -41851,6 +45549,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_model_route_integrity.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_monte_carlo_planner.py",
       "protected": false
     },
@@ -41893,6 +45597,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_nav_seo_site.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_nl_script_writer.py",
       "protected": false
     },
@@ -41917,7 +45627,19 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_offline_bench_contract.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_offline_bootcamp_ip_audit_workflow.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_offline_component_lab.py",
       "protected": false
     },
     {
@@ -42007,6 +45729,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_pages_discovery.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_pages_feature_audit.py",
       "protected": false
     },
@@ -42020,6 +45748,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_paper_trading_sandbox.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_parallel_benchmark_gap_registry_integrity.py",
       "protected": false
     },
     {
@@ -42050,6 +45784,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_place_original_bots.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_plan_parallel_benchmark_gaps.py",
       "protected": false
     },
     {
@@ -42199,7 +45939,19 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_promotion_gate_finite_evidence.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_property_to_buyer_workflow.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_proposal_registry.py",
       "protected": false
     },
     {
@@ -42493,6 +46245,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_repository_health_audit_pagination.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_repository_master_map.py",
       "protected": false
     },
@@ -42559,6 +46317,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_reverse_engineer_api_parser.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_reverse_engineer_api_parsers.py",
       "protected": false
     },
@@ -42571,6 +46335,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_reverse_engineer_generator_code_data_treesitter_policy_gate_service_builder_inspect.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_reverse_engineer_intake_clean_room.py",
       "protected": false
     },
@@ -42578,6 +46348,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_reverse_engineer_intake_router.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_reverse_engineer_native.py",
       "protected": false
     },
     {
@@ -42619,7 +46395,19 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_review_gap_integrity.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_review_gitleaks_findings.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_review_runtime_integrity.py",
       "protected": false
     },
     {
@@ -42835,6 +46623,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_strategy_policy.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_studio_ledger_escrow.py",
       "protected": false
     },
@@ -42878,6 +46672,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_study_resource_scheduler.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_superbot_crosswalk.py",
       "protected": false
     },
     {
@@ -43135,6 +46935,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_validate_repository_json.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_vc_log_arena_demo.py",
       "protected": false
     },
@@ -43166,6 +46972,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_verify_frontier_evidence.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_verify_release_scanner.py",
       "protected": false
     },
     {
@@ -43243,6 +47055,30 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_workbench.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_workbench_bridge.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_workbench_finance.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_workbench_readiness.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_workflow_concurrency_contract.py",
       "protected": false
     },
@@ -43292,6 +47128,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/training-execution-manifest.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/training-page-word-count.test.mjs",
       "protected": false
     },
     {
@@ -43394,6 +47236,42 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/world-source-center.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "this-chat.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "three-categories.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "three-hints.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "three-score.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "timecapsule.html",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/actions_failure_sweep.py",
       "protected": false
     },
     {
@@ -43627,6 +47505,12 @@
     {
       "area": "tools",
       "kind": "tooling",
+      "path": "tools/benchmark_suite_contracts.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
       "path": "tools/bootcamp/cleanroom_overlap.py",
       "protected": false
     },
@@ -43778,6 +47662,12 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/buddy_failure_receipts.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/buddy_failure_report.mjs",
       "protected": false
     },
     {
@@ -44359,6 +48249,12 @@
     {
       "area": "tools",
       "kind": "tooling",
+      "path": "tools/build_end_to_end_plan.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
       "path": "tools/build_engineering_gap_closure_plan.py",
       "protected": false
     },
@@ -44492,6 +48388,12 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/build_grok_caretakers.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/build_grok_package.py",
       "protected": false
     },
     {
@@ -44683,6 +48585,12 @@
     {
       "area": "tools",
       "kind": "tooling",
+      "path": "tools/build_superbot_crosswalk.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
       "path": "tools/build_superbot_repository_inventory.py",
       "protected": false
     },
@@ -44774,6 +48682,12 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/build_work_platform_benchmarks.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/build_workbench_curriculum.py",
       "protected": false
     },
     {
@@ -44875,7 +48789,19 @@
     {
       "area": "tools",
       "kind": "tooling",
+      "path": "tools/check_industry_parity.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
       "path": "tools/check_must_have_study_resources.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/check_pages_discovery.py",
       "protected": false
     },
     {
@@ -44912,6 +48838,12 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/cleanup_stale_branches.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/codex_scan.py",
       "protected": false
     },
     {
@@ -45205,6 +49137,12 @@
     {
       "area": "tools",
       "kind": "tooling",
+      "path": "tools/fleet_daily_factory.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
       "path": "tools/fleet_runtime_audit.py",
       "protected": false
     },
@@ -45469,6 +49407,12 @@
     {
       "area": "tools",
       "kind": "tooling",
+      "path": "tools/generate_industry_parity.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
       "path": "tools/generate_library_specialist_registry.py",
       "protected": false
     },
@@ -45697,6 +49641,12 @@
     {
       "area": "tools",
       "kind": "tooling",
+      "path": "tools/offline_component_lab.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
       "path": "tools/organize_buddy_learning_assets.py",
       "protected": false
     },
@@ -45794,6 +49744,12 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/promote_buddy_verified_incident.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/proposal_registry.py",
       "protected": false
     },
     {
@@ -45908,6 +49864,12 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/register_grok_team.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/release-gitleaks.toml",
       "protected": false
     },
     {
@@ -46129,6 +50091,12 @@
     {
       "area": "tools",
       "kind": "tooling",
+      "path": "tools/scan_node_imports.mjs",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
       "path": "tools/scan_open_source_ai_ecosystem.py",
       "protected": false
     },
@@ -46207,6 +50175,12 @@
     {
       "area": "tools",
       "kind": "tooling",
+      "path": "tools/sync_pages_discovery.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
       "path": "tools/sync_training_checkpoints_r2.py",
       "protected": false
     },
@@ -46256,6 +50230,12 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/validate_ai_college_graduation_evidence.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/validate_benchmark_upstream_run.py",
       "protected": false
     },
     {
@@ -46483,6 +50463,12 @@
     {
       "area": "tools",
       "kind": "tooling",
+      "path": "tools/validate_repository_json.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
       "path": "tools/validate_revenue_lane_learning_playbooks.py",
       "protected": false
     },
@@ -46567,6 +50553,12 @@
     {
       "area": "tools",
       "kind": "tooling",
+      "path": "tools/verify_release_scanner.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
       "path": "tools/video_evidence_validator.py",
       "protected": false
     },
@@ -46591,13 +50583,37 @@
     {
       "area": "tools",
       "kind": "tooling",
+      "path": "tools/workbench_bridge.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
       "path": "tools/workflow_inventory.py",
       "protected": false
     },
     {
       "area": "(root)",
       "kind": "supporting",
+      "path": "train-own.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
       "path": "train.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "training-doc-sources.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "training-sources.html",
       "protected": false
     },
     {
@@ -46663,6 +50679,12 @@
     {
       "area": "(root)",
       "kind": "supporting",
+      "path": "truth-board.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
       "path": "tsconfig.json",
       "protected": false
     },
@@ -46706,6 +50728,12 @@
       "area": "(root)",
       "kind": "supporting",
       "path": "vite.config.ts",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "voice-command-center.html",
       "protected": false
     },
     {
@@ -46813,6 +50841,30 @@
     {
       "area": "website",
       "kind": "public_ui",
+      "path": "website/app-builder-core.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/app-builder-starters.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/app-builder.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/app-builder.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
       "path": "website/app-shop.html",
       "protected": false
     },
@@ -46856,6 +50908,18 @@
       "area": "website",
       "kind": "public_ui",
       "path": "website/backend-status.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/beat-engine.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/beat-worker.js",
       "protected": false
     },
     {
@@ -47054,6 +51118,24 @@
       "area": "website",
       "kind": "public_ui",
       "path": "website/buddy-expert-mode.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/buddy-failure-report-contract.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/buddy-failure-report.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/buddy-failure-report.js",
       "protected": false
     },
     {
@@ -48829,6 +52911,354 @@
     {
       "area": "website",
       "kind": "public_ui",
+      "path": "website/data/industries/commandcore.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dream3d.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreamadmin.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreamaffiliate.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreamagency.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreamagents.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreamagriculture.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreamaiinfra.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreamarts.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreamautomation.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreambizlaunch.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreamcodelab.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreamconstruction.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreamcontent.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreamcrypto.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreamcustintel.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreamcyber.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreamdata.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreamdecision.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreameducation.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreamempire.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreamentfinance.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreamfinance.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreamflow.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreamfood.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreamfoundry.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreamfranchise.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreamglobal.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreamhealth.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreaminfluence.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreamintegrations.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreamlegal.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreamlicensing.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreamloans.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreammaintenance.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreammarket.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreammilitary.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreamops.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreampayments.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreampersonalcare.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreamplanetary.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreamproduction.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreamproservices.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreamprotection.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreamrealestate.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreamretail.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreamrobotics.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreamsaas.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreamsalespro.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreamscience.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreamsocial.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreamstreaming.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreamtrade.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreamtransport.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/dreamtravel.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/funding.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/gametitan.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/industries/government.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
       "path": "website/data/industry-playbooks.json",
       "protected": false
     },
@@ -49153,6 +53583,18 @@
     {
       "area": "website",
       "kind": "public_ui",
+      "path": "website/data/workbench-commands.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/data/workbench-curriculum.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
       "path": "website/data/worker-rules.json",
       "protected": false
     },
@@ -49381,6 +53823,12 @@
     {
       "area": "website",
       "kind": "public_ui",
+      "path": "website/film-export.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
       "path": "website/finish.html",
       "protected": false
     },
@@ -49454,6 +53902,12 @@
       "area": "website",
       "kind": "public_ui",
       "path": "website/game-companion.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/game-pad.js",
       "protected": false
     },
     {
@@ -49717,7 +54171,367 @@
     {
       "area": "website",
       "kind": "public_ui",
+      "path": "website/industry-commandcore.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dream3d.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreamadmin.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreamaffiliate.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreamagency.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreamagents.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreamagriculture.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreamaiinfra.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreamarts.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreamautomation.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreambizlaunch.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreamcodelab.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreamconstruction.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreamcontent.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreamcrypto.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreamcustintel.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreamcyber.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreamdata.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreamdecision.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreameducation.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreamempire.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreamentfinance.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreamfinance.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreamflow.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreamfood.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreamfoundry.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreamfranchise.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreamglobal.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreamhealth.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreaminfluence.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreamintegrations.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreamlegal.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreamlicensing.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreamloans.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreammaintenance.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreammarket.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreammilitary.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreamops.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreampayments.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreampersonalcare.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreamplanetary.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreamproduction.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreamproservices.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreamprotection.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreamrealestate.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreamretail.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreamrobotics.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreamsaas.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreamsalespro.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreamscience.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreamsocial.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreamstreaming.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreamtrade.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreamtransport.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-dreamtravel.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
       "path": "website/industry-engine.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-gametitan.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-government.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-packs.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-workspace.css",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/industry-workspace.js",
       "protected": false
     },
     {
@@ -50125,6 +54939,18 @@
     {
       "area": "website",
       "kind": "public_ui",
+      "path": "website/movie-engine.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/mp4-writer.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
       "path": "website/music-career.html",
       "protected": false
     },
@@ -50186,6 +55012,18 @@
       "area": "website",
       "kind": "public_ui",
       "path": "website/my-model.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/my-studio.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/my-studio.js",
       "protected": false
     },
     {
@@ -50605,6 +55443,24 @@
     {
       "area": "website",
       "kind": "public_ui",
+      "path": "website/research-workbench.css",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/research-workbench.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/research-workbench.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
       "path": "website/resource-211.html",
       "protected": false
     },
@@ -50660,6 +55516,30 @@
       "area": "website",
       "kind": "public_ui",
       "path": "website/revenue.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/reverse-engineer.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/reverse-engineer.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/reverse-reader.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/reverse-studio.js",
       "protected": false
     },
     {
@@ -50809,6 +55689,18 @@
     {
       "area": "website",
       "kind": "public_ui",
+      "path": "website/simulation-4d.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/simulation-4d.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
       "path": "website/singularity.css",
       "protected": false
     },
@@ -50828,6 +55720,12 @@
       "area": "website",
       "kind": "public_ui",
       "path": "website/sources.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/space-4d.js",
       "protected": false
     },
     {
@@ -50941,6 +55839,18 @@
     {
       "area": "website",
       "kind": "public_ui",
+      "path": "website/superbot-systems.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/superbot-systems.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
       "path": "website/system-map.html",
       "protected": false
     },
@@ -50972,6 +55882,12 @@
       "area": "website",
       "kind": "public_ui",
       "path": "website/tasks.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/taste.js",
       "protected": false
     },
     {
@@ -51139,6 +56055,18 @@
     {
       "area": "website",
       "kind": "public_ui",
+      "path": "website/vibe-game-builder.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/vibe-maker.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
       "path": "website/voice-command-center.html",
       "protected": false
     },
@@ -51265,13 +56193,73 @@
     {
       "area": "(root)",
       "kind": "supporting",
+      "path": "weight-hub.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "weight-study.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "what-you-have.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "wiring.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "work-desk.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "work.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
       "path": "world-lens.html",
       "protected": false
     },
     {
       "area": "(root)",
       "kind": "supporting",
+      "path": "world-map.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "world-source-center.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
       "path": "wrangler.jsonc",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "wrappers.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "your-model.html",
       "protected": false
     }
   ],
@@ -51282,6 +56270,7 @@
     "agent-warehouse.html",
     "ai-course.html",
     "ai-terms.html",
+    "app-builder.html",
     "app-shop.html",
     "architecture-search.html",
     "autonomy.html",
@@ -51306,6 +56295,7 @@
     "buddy-control.html",
     "buddy-desk.html",
     "buddy-expert-mode.html",
+    "buddy-failure-report.html",
     "buddy-interface-studio.html",
     "buddy-invention-lab.html",
     "buddy-learning-evidence.html",
@@ -51397,6 +56387,64 @@
     "independence-center.html",
     "index.html",
     "industries.html",
+    "industry-commandcore.html",
+    "industry-dream3d.html",
+    "industry-dreamadmin.html",
+    "industry-dreamaffiliate.html",
+    "industry-dreamagency.html",
+    "industry-dreamagents.html",
+    "industry-dreamagriculture.html",
+    "industry-dreamaiinfra.html",
+    "industry-dreamarts.html",
+    "industry-dreamautomation.html",
+    "industry-dreambizlaunch.html",
+    "industry-dreamcodelab.html",
+    "industry-dreamconstruction.html",
+    "industry-dreamcontent.html",
+    "industry-dreamcrypto.html",
+    "industry-dreamcustintel.html",
+    "industry-dreamcyber.html",
+    "industry-dreamdata.html",
+    "industry-dreamdecision.html",
+    "industry-dreameducation.html",
+    "industry-dreamempire.html",
+    "industry-dreamentfinance.html",
+    "industry-dreamfinance.html",
+    "industry-dreamflow.html",
+    "industry-dreamfood.html",
+    "industry-dreamfoundry.html",
+    "industry-dreamfranchise.html",
+    "industry-dreamglobal.html",
+    "industry-dreamhealth.html",
+    "industry-dreaminfluence.html",
+    "industry-dreamintegrations.html",
+    "industry-dreamlegal.html",
+    "industry-dreamlicensing.html",
+    "industry-dreamloans.html",
+    "industry-dreammaintenance.html",
+    "industry-dreammarket.html",
+    "industry-dreammilitary.html",
+    "industry-dreamops.html",
+    "industry-dreampayments.html",
+    "industry-dreampersonalcare.html",
+    "industry-dreamplanetary.html",
+    "industry-dreamproduction.html",
+    "industry-dreamproservices.html",
+    "industry-dreamprotection.html",
+    "industry-dreamrealestate.html",
+    "industry-dreamretail.html",
+    "industry-dreamrobotics.html",
+    "industry-dreamsaas.html",
+    "industry-dreamsalespro.html",
+    "industry-dreamscience.html",
+    "industry-dreamsocial.html",
+    "industry-dreamstreaming.html",
+    "industry-dreamtrade.html",
+    "industry-dreamtransport.html",
+    "industry-dreamtravel.html",
+    "industry-gametitan.html",
+    "industry-government.html",
+    "industry-packs.html",
     "install.html",
     "invention-studio-3d.html",
     "investors.html",
@@ -51443,6 +56491,7 @@
     "my-buddy.html",
     "my-guardrails.html",
     "my-model.html",
+    "my-studio.html",
     "my-subjects.html",
     "note-model.html",
     "one-shop.html",
@@ -51476,10 +56525,12 @@
     "repo-live.html",
     "repositories.html",
     "repository-guide.html",
+    "research-workbench.html",
     "resource-211.html",
     "resource-connection-center.html",
     "resource-efficiency.html",
     "revenue.html",
+    "reverse-engineer.html",
     "school-all.html",
     "school-proof.html",
     "school.html",
@@ -51494,6 +56545,7 @@
     "setup-center.html",
     "setup.html",
     "sign-in.html",
+    "simulation-4d.html",
     "source-scanner.html",
     "sources.html",
     "status.html",
@@ -51506,6 +56558,7 @@
     "study-notes.html",
     "study-path.html",
     "success.html",
+    "superbot-systems.html",
     "system-map.html",
     "system-progress.html",
     "task-menu.html",
@@ -51543,8 +56596,8 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 8494,
-    "pages": 263,
+    "files": 9324,
+    "pages": 328,
     "protected_paths": 4
   }
 }

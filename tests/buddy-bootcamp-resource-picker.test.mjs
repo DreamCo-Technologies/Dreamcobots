@@ -20,16 +20,16 @@ test('bootcamp offers categorized resource selection and per-user custom referen
   assert.ok(catalog.categories.every((category) => Number.isInteger(category.count)));
 });
 
-test('REA remains uninstalled and reconstruction requires permission plus customization', () => {
-  const rea = catalog.resources.find((resource) => resource.id === 'project:rea_reverse_engineer_anything');
-  assert.ok(rea);
-  assert.equal(rea.connection_status, 'not_installed_or_connected');
+test('our own reverse-engineering tool is listed and reconstruction requires permission plus customization', () => {
+  const tool = catalog.resources.find((resource) => resource.id === 'project:dreamco_reverse_engineer');
+  assert.ok(tool);
+  assert.equal(tool.connection_status, 'built_in_static_reader');
   assert.match(page, /I own the target or have authorization/);
-  assert.match(page, /reviewed REA's current code, license, dependencies, and security/);
+  assert.match(page, /written and agreed the rules for how it works/);
   assert.match(page, /at least two/);
   assert.match(page, /at least 30 characters/);
   assert.match(script, /target_owner_authorization_required/);
-  assert.match(script, /review_REA_current_code_license_dependencies_and_security/);
+  assert.match(script, /agree_the_behavior_rules_before_building/);
   assert.match(script, /clean_room_implementation_required/);
   assert.match(script, /minimum_distinct_changes: 2/);
   assert.match(script, /source_code_copied: false/);
