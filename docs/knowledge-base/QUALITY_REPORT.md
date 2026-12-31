@@ -9,7 +9,7 @@
 | Exact duplicate-content groups | 2 |
 | Documents in classification review | 127 (5.9%) |
 | Documents with evidence status `not_assessed` | 2,156 (100%) |
-| Source snapshot | `5425c56ccb56141606a6527c7e1de423633d212a` |
+| Source snapshot | `372fb3b855c011c2f9dd329d500fe17f6c85b386` |
 
 ## Category distribution
 
