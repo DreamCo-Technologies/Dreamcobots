@@ -1,22 +1,22 @@
 {
   "schema": "dreamco.buddy.markdown_implementation_gap_audit.v1",
-  "generated_at": "2026-12-31T05:34:57Z",
+  "generated_at": "2026-12-31T05:40:47Z",
   "inventory_mode": "all_tracked_markdown_files",
-  "document_count": 2236,
-  "actionable_claim_lines": 17859,
-  "documents_with_count_claims": 241,
-  "numeric_inventory_claim_count": 710,
+  "document_count": 2237,
+  "actionable_claim_lines": 17868,
+  "documents_with_count_claims": 242,
+  "numeric_inventory_claim_count": 712,
   "gap_status_counts": {
     "broken_path_references": 109,
     "implementation_and_test_paths_referenced_not_verified": 31,
-    "implementation_reference_missing": 1778,
+    "implementation_reference_missing": 1779,
     "reference_only": 104,
     "test_reference_missing": 214
   },
   "structured_capability_compilation": {
     "schema": "dreamco.markdown_capability_compilation.v1",
     "canonical_lane_count": 65,
-    "markdown_documents_scanned": 2159,
+    "markdown_documents_scanned": 2160,
     "specifications_found": 0,
     "valid_specifications": 0,
     "candidate_ready": 0,
@@ -32,7 +32,7 @@
   "path_template_reference_count": 48,
   "documents_with_external_paths": 6,
   "external_path_reference_count": 110,
-  "documents_without_implementation_references": 1957,
+  "documents_without_implementation_references": 1958,
   "documents_without_test_references": 235,
   "documents": [
     {
@@ -37445,6 +37445,47 @@
       "execution_verified": false
     },
     {
+      "path": "docs/PROPOSAL_REGISTRY_AND_GROK_HANDOFF.md",
+      "title": "DreamCo numbered proposals and implementation handoff",
+      "sha256": "a42b273e8a051f87af12b64295702dcd5d909838126a5ccc6749dca496794061",
+      "actionable_claim_lines": 9,
+      "numeric_inventory_claims": [
+        {
+          "line": 4,
+          "match": "220 divisions",
+          "excerpt": "It reserves IDs 1–2200 in 220 divisions, separately from the existing runtime/profile",
+          "review_required": true
+        },
+        {
+          "line": 106,
+          "match": "1,232 bot",
+          "excerpt": "`config/proposals/division-routing.json` assigns organizational owners and collaborators. `tools/build_superbot_crosswalk.py` links 2,200 proposals, 1,232 bot manifests and 281 historical records (including 212 originals) while preserving separate identities. Matching candidates ",
+          "review_required": true
+        }
+      ],
+      "count_claim_review_required": true,
+      "referenced_paths": [
+        "config/master_bot_registry.json",
+        "config/proposals/master-registry.json",
+        "config/proposals/source-excerpts.json"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [
+        "config/master_bot_registry.json",
+        "config/proposals/master-registry.json",
+        "config/proposals/source-excerpts.json"
+      ],
+      "documentation_paths": [],
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
+      "execution_verified": false
+    },
+    {
       "path": "docs/PROPOSED_65_LANE_CURRICULUM_GENERATOR.md",
       "title": "Proposed 65-lane curriculum generator",
       "sha256": "42c942708120a96769106e4ddcce8d9322ffd0992a88c4480dbbb54e1fd6c4d3",
@@ -44991,7 +45032,7 @@
     {
       "path": "docs/knowledge-base/QUALITY_REPORT.md",
       "title": "Markdown Knowledge-Base Quality Report",
-      "sha256": "4746c8d64d8540fb5ba6eb47f8242361f67f4799ea5c90e8656e33469550fbc8",
+      "sha256": "d8bd901186fd65513cf37e39d784713993698a8df518c6109a2356efaae1ddcd",
       "actionable_claim_lines": 2,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -45011,7 +45052,7 @@
     {
       "path": "docs/knowledge-base/README.md",
       "title": "DreamCo Markdown Knowledge Base",
-      "sha256": "16c3557420d89353630c26cd1efed2f6a4683bb13c0535ae33fcdee3e4491955",
+      "sha256": "91978f250fd031d79dfae7d0570c87c0ea21b47eb2d32234ee299a832019d7a4",
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -48445,7 +48486,8 @@
         ".github/workflows/buddy-task-store-tests.yml",
         ".github/workflows/buddy-teacher-coverage-audit.yml",
         ".github/workflows/buddy-training-methods-hub.yml",
-        ".github/workflows/buddy-training-taxonomy.yml"
+        ".github/workflows/buddy-training-taxonomy.yml",
+        ".github/workflows/codex-scan-only.yml"
       ],
       "missing_paths": [
         ".github/workflows/all-bot-sandbox-campaign.yml",
@@ -48463,7 +48505,6 @@
         ".github/workflows/buddy-self-build.yml",
         ".github/workflows/ci-automation.yml",
         ".github/workflows/ci.yml",
-        ".github/workflows/codex-scan-only.yml",
         ".github/workflows/compatibility-repair-apply.yml",
         ".github/workflows/consolidated-evidence.yml",
         ".github/workflows/dependency-security-repair.yml",
@@ -48482,7 +48523,8 @@
         ".github/workflows/buddy-task-store-tests.yml",
         ".github/workflows/buddy-teacher-coverage-audit.yml",
         ".github/workflows/buddy-training-methods-hub.yml",
-        ".github/workflows/buddy-training-taxonomy.yml"
+        ".github/workflows/buddy-training-taxonomy.yml",
+        ".github/workflows/codex-scan-only.yml"
       ],
       "configuration_paths": [],
       "documentation_paths": [],
@@ -49392,7 +49434,7 @@
     {
       "path": "reports/BUDDY_SUCCESS_PROGRAM.md",
       "title": "Buddy Success Program",
-      "sha256": "5958395026b7a1567c765ecc7afc7df337255012709696a8d3effc16014ca315",
+      "sha256": "6f33531b901f195f721dd154493d435c17b9f3cbb8d5d6aeea8dd18a6364f0b5",
       "actionable_claim_lines": 2,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -50952,7 +50994,7 @@
     {
       "path": "reports/PAGES_FEATURE_AUDIT.md",
       "title": "Pages Feature Audit",
-      "sha256": "b0437c057ad2d1bcef69d4cf9fedb6396db53efaf43de983706705f44dcc57c8",
+      "sha256": "ddc13db519475e824273fb151a6ada1a95f590b59f1eeb5898ba47384e53fa4e",
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,

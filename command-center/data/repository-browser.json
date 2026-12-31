@@ -1401,6 +1401,12 @@
     {
       "area": ".github",
       "kind": "delivery",
+      "path": ".github/workflows/codex-scan-only.yml",
+      "protected": false
+    },
+    {
+      "area": ".github",
+      "kind": "delivery",
       "path": ".github/workflows/command-center-index.yml",
       "protected": false
     },
@@ -1900,6 +1906,12 @@
       "area": ".github",
       "kind": "delivery",
       "path": ".github/workflows/fleet-catalog-refresh-proposal.yml",
+      "protected": false
+    },
+    {
+      "area": ".github",
+      "kind": "delivery",
+      "path": ".github/workflows/fleet-daily-factory.yml",
       "protected": false
     },
     {
@@ -17061,6 +17073,12 @@
     {
       "area": "config",
       "kind": "configuration",
+      "path": "config/bots/daily-build-request.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
       "path": "config/bots/division-manifests.generated.json",
       "protected": false
     },
@@ -20421,6 +20439,12 @@
     {
       "area": "config",
       "kind": "configuration",
+      "path": "config/generated/superbot-crosswalk.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
       "path": "config/generated/training-recipes-120.json",
       "protected": false
     },
@@ -22396,6 +22420,24 @@
       "area": "config",
       "kind": "configuration",
       "path": "config/project-feature-coverage.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/proposals/division-routing.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/proposals/master-registry.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/proposals/source-excerpts.json",
       "protected": false
     },
     {
@@ -26620,6 +26662,12 @@
       "area": "docs",
       "kind": "documentation",
       "path": "docs/PROJECT_FINISH_PLAN.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/PROPOSAL_REGISTRY_AND_GROK_HANDOFF.md",
       "protected": false
     },
     {
@@ -31653,6 +31701,12 @@
     {
       "area": "money_os",
       "kind": "domain_runtime",
+      "path": "money_os/backend/package-lock.json",
+      "protected": false
+    },
+    {
+      "area": "money_os",
+      "kind": "domain_runtime",
       "path": "money_os/backend/package.json",
       "protected": false
     },
@@ -31696,6 +31750,12 @@
       "area": "money_os",
       "kind": "domain_runtime",
       "path": "money_os/backend/src/travel-duffel.js",
+      "protected": false
+    },
+    {
+      "area": "money_os",
+      "kind": "domain_runtime",
+      "path": "money_os/backend/test/dependency.test.js",
       "protected": false
     },
     {
@@ -34792,6 +34852,12 @@
       "area": "server",
       "kind": "runtime",
       "path": "server/stripeClient.ts",
+      "protected": false
+    },
+    {
+      "area": "server",
+      "kind": "runtime",
+      "path": "server/superbot-systems.ts",
       "protected": false
     },
     {
@@ -39849,6 +39915,12 @@
     {
       "area": "(root)",
       "kind": "supporting",
+      "path": "superbot-systems.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
       "path": "system-map.html",
       "protected": false
     },
@@ -40845,6 +40917,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/prompt-chaining-page.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/provider-comparison.test.cjs",
       "protected": false
     },
@@ -41068,6 +41146,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/stripe-readiness-ci.test.ts",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/superbot-systems.test.ts",
       "protected": false
     },
     {
@@ -43383,6 +43467,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_codex_scan.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_coding_agent_coordination.py",
       "protected": false
     },
@@ -44212,6 +44302,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_fleet_catalog_refresh_proposal_workflow.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_fleet_daily_factory.py",
       "protected": false
     },
     {
@@ -45705,6 +45801,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_proposal_registry.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_proprietary_bootcamp.py",
       "protected": false
     },
@@ -46402,6 +46504,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_study_resource_scheduler.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_superbot_crosswalk.py",
       "protected": false
     },
     {
@@ -48069,6 +48177,12 @@
     {
       "area": "tools",
       "kind": "tooling",
+      "path": "tools/build_grok_package.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
       "path": "tools/build_hf_capability_packs.py",
       "protected": false
     },
@@ -48250,6 +48364,12 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/build_sellable_data_package.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/build_superbot_crosswalk.py",
       "protected": false
     },
     {
@@ -48496,6 +48616,12 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/cleanup_stale_branches.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/codex_scan.py",
       "protected": false
     },
     {
@@ -48784,6 +48910,12 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/fleet_builder.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/fleet_daily_factory.py",
       "protected": false
     },
     {
@@ -49395,6 +49527,12 @@
     {
       "area": "tools",
       "kind": "tooling",
+      "path": "tools/proposal_registry.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
       "path": "tools/prove_buddy_learning.py",
       "protected": false
     },
@@ -49726,6 +49864,12 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/scan_frontier_readiness.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/scan_node_imports.mjs",
       "protected": false
     },
     {
@@ -55425,6 +55569,18 @@
     {
       "area": "website",
       "kind": "public_ui",
+      "path": "website/superbot-systems.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/superbot-systems.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
       "path": "website/system-map.html",
       "protected": false
     },
@@ -56131,6 +56287,7 @@
     "study-notes.html",
     "study-path.html",
     "success.html",
+    "superbot-systems.html",
     "system-map.html",
     "system-progress.html",
     "task-menu.html",
@@ -56168,8 +56325,8 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 9253,
-    "pages": 326,
+    "files": 9279,
+    "pages": 327,
     "protected_paths": 4
   }
 }

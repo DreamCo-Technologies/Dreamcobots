@@ -1,20 +1,20 @@
 # Markdown-to-Implementation Gap Audit
 
-Generated: 2026-12-31T05:34:57Z
+Generated: 2026-12-31T05:40:47Z
 
 This is a live inventory of Git-tracked Markdown requirements and their linked repository paths. Counts are computed from the current Git tree; no document, claim, or reference count is a fixed ceiling.
 
 ## Current derived summary
 
-- Markdown documents scanned: 2236
-- Actionable claim lines detected: 17859
+- Markdown documents scanned: 2237
+- Actionable claim lines detected: 17868
 - Documents with missing path references: 109
 - Path-template references (not concrete repository paths): 48 across 28 documents
 - Machine-local absolute paths (not repository paths): 110 across 6 documents
-- Documents without implementation references: 1957
+- Documents without implementation references: 1958
 - Documents with implementation references but no test references: 235
-- Documents with inventory count claims: 241
-- Inventory count claims requiring review: 710
+- Documents with inventory count claims: 242
+- Inventory count claims requiring review: 712
 
 ## Structured Markdown-to-capability compilation
 
@@ -319,6 +319,8 @@ This is a live inventory of Git-tracked Markdown requirements and their linked r
 - docs/PROJECT_FINISH_PLAN.md:49 — | Real lessons for all 55 divisions | 3 to 4 more weeks | One division per job |
 - docs/PROJECT_FINISH_PLAN.md:52 — | All 120 models trained once | About 40 weeks | 120 runs of 10 hours at about 30 free hours a week |
 - docs/PROJECT_FINISH_PLAN.md:66 — The [DreamCo Institute]\(../website/dreamco-institute.html) has five colleges, a course catalog, and a registrar. Each of the 120 programs has seven stages, from orientation to a capstone. The 55 divisions have a hands-on track. The 65 MasterBots have a trainer track, where they p
+- docs/PROPOSAL_REGISTRY_AND_GROK_HANDOFF.md:4 — It reserves IDs 1–2200 in 220 divisions, separately from the existing runtime/profile
+- docs/PROPOSAL_REGISTRY_AND_GROK_HANDOFF.md:106 — `config/proposals/division-routing.json` assigns organizational owners and collaborators. `tools/build_superbot_crosswalk.py` links 2,200 proposals, 1,232 bot manifests and 281 historical records (including 212 originals) while preserving separate identities. Matching candidates
 - docs/PR_INTEGRATION_LEDGER_2026-08-12.md:69 — **Decision:** rebuild against current `main`. This overlaps the older #446 Pages proposal, but #476 is the newer and more comprehensive implementation.
 - docs/PUBLIC_TELEMETRY_AND_RADAR_CONTRACT.md:32 — The current exporter publishes only aggregate model benchmark evidence when the dedicated allowlisted JSONL exists, including per-suite pass-rate/score summaries and p50/p95/p99 latency. It also projects the reviewed external model catalog, 23 model artifact sources, 23 inference
 - docs/PUBLIC_TELEMETRY_AND_RADAR_CONTRACT.md:32 — The current exporter publishes only aggregate model benchmark evidence when the dedicated allowlisted JSONL exists, including per-suite pass-rate/score summaries and p50/p95/p99 latency. It also projects the reviewed external model catalog, 23 model artifact sources, 23 inference
@@ -20676,6 +20678,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Add focused tests and acceptance evidence for the referenced implementation.
 - Execution verified: No; run-specific evidence is required.
 
+### docs/PROPOSAL_REGISTRY_AND_GROK_HANDOFF.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 9
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
 ### docs/PROPOSED_65_LANE_CURRICULUM_GENERATOR.md
 
 - Status: implementation_reference_missing
@@ -25614,7 +25628,7 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Actionable claim lines: 6
 - Implementation paths: None detected
 - Test paths: None detected
-- Missing paths: .github/workflows/all-bot-sandbox-campaign.yml, .github/workflows/auto-merge-intake.yml, .github/workflows/benchmark-mastery-distillation.yml, .github/workflows/buddy-daily-capability-gap-lab.yml, .github/workflows/buddy-evidence-acquisition-tests.yml, .github/workflows/buddy-failure-learning.yml, .github/workflows/buddy-learning-runtime-integration.yml, .github/workflows/buddy-navigation-bootcamp.yml, .github/workflows/buddy-preventive-site-audit.yml, .github/workflows/buddy-production-evidence-preflight.yml, .github/workflows/buddy-recovery-systems.yml, .github/workflows/buddy-safe-repair.yml, .github/workflows/buddy-self-build.yml, .github/workflows/ci-automation.yml, .github/workflows/ci.yml, .github/workflows/codex-scan-only.yml, .github/workflows/compatibility-repair-apply.yml, .github/workflows/consolidated-evidence.yml, .github/workflows/dependency-security-repair.yml, .github/workflows/dreamco-build.yml, .github/workflows/dreamco-five-minute-status-monitor.yml
+- Missing paths: .github/workflows/all-bot-sandbox-campaign.yml, .github/workflows/auto-merge-intake.yml, .github/workflows/benchmark-mastery-distillation.yml, .github/workflows/buddy-daily-capability-gap-lab.yml, .github/workflows/buddy-evidence-acquisition-tests.yml, .github/workflows/buddy-failure-learning.yml, .github/workflows/buddy-learning-runtime-integration.yml, .github/workflows/buddy-navigation-bootcamp.yml, .github/workflows/buddy-preventive-site-audit.yml, .github/workflows/buddy-production-evidence-preflight.yml, .github/workflows/buddy-recovery-systems.yml, .github/workflows/buddy-safe-repair.yml, .github/workflows/buddy-self-build.yml, .github/workflows/ci-automation.yml, .github/workflows/ci.yml, .github/workflows/compatibility-repair-apply.yml, .github/workflows/consolidated-evidence.yml, .github/workflows/dependency-security-repair.yml, .github/workflows/dreamco-build.yml, .github/workflows/dreamco-five-minute-status-monitor.yml
 - Path templates: None detected
 - Machine-local paths: None detected
 - Next action: Repair or explicitly supersede the missing repository path references.

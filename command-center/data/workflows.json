@@ -1702,6 +1702,18 @@
     },
     {
       "evidence_refs": [
+        ".github/workflows/codex-scan-only.yml"
+      ],
+      "execution_status": "not_checked_by_offline_generator",
+      "id": "codex-scan-only",
+      "name": "Codex Scan Only — Grok Work Orders",
+      "source_refs": [
+        ".github/workflows/codex-scan-only.yml"
+      ],
+      "status": "implemented"
+    },
+    {
+      "evidence_refs": [
         ".github/workflows/command-center-index.yml"
       ],
       "execution_status": "not_checked_by_offline_generator",
@@ -2705,6 +2717,18 @@
       "name": "Safe fleet catalog refresh proposals",
       "source_refs": [
         ".github/workflows/fleet-catalog-refresh-proposal.yml"
+      ],
+      "status": "implemented"
+    },
+    {
+      "evidence_refs": [
+        ".github/workflows/fleet-daily-factory.yml"
+      ],
+      "execution_status": "not_checked_by_offline_generator",
+      "id": "fleet-daily-factory",
+      "name": "Daily Fleet Build and Verification",
+      "source_refs": [
+        ".github/workflows/fleet-daily-factory.yml"
       ],
       "status": "implemented"
     },
@@ -4162,9 +4186,9 @@
     }
   ],
   "schema": "dreamco.command_center.workflows.v1",
-  "source_sha256": "ebd936a0c68e851fc1614b07c1826a03f28989bf207c234c88af6403b9becb49",
+  "source_sha256": "d098bc7b6e9e1cb355e3b2c4bddae192b64a9b03f73fbad172d8ae3811fb74f1",
   "summary": {
     "live_runs_checked": 0,
-    "workflow_definitions": 346
+    "workflow_definitions": 348
   }
 }
