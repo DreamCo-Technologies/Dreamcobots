@@ -18,7 +18,7 @@
     ".dockerignore": 1,
     ".env": 1,
     ".example": 5,
-    ".html": 660,
+    ".html": 661,
     ".ini": 1,
     ".js": 231,
     ".json": 2251,
@@ -135,6 +135,7 @@
     "buddy-control.html": 1,
     "buddy-desk.html": 1,
     "buddy-expert-mode.html": 1,
+    "buddy-failure-report.html": 1,
     "buddy-interface-studio.html": 1,
     "buddy-invention-lab.html": 1,
     "buddy-learning-evidence.html": 1,
@@ -1299,6 +1300,15 @@
         "file_count": 1,
         "kind": "supporting",
         "path": "buddy-expert-mode.html",
+        "preservation": "preserve_in_place",
+        "responsibility": "supporting repository area; inspect local documentation and consumers before changing"
+      },
+      {
+        "canonical_owner": "repository maintainers",
+        "change_rule": "preserve paths and consumers; change the canonical source and regenerate derived artifacts",
+        "file_count": 1,
+        "kind": "supporting",
+        "path": "buddy-failure-report.html",
         "preservation": "preserve_in_place",
         "responsibility": "supporting repository area; inspect local documentation and consumers before changing"
       },
@@ -4894,7 +4904,7 @@
         "responsibility": "supporting repository area; inspect local documentation and consumers before changing"
       }
     ],
-    "classified_file_count": 9222,
+    "classified_file_count": 9223,
     "coverage": "all_scanned_files",
     "destructive_reorganization_allowed": false
   },
@@ -4908,7 +4918,7 @@
   "status": "implemented",
   "summary": {
     "secret_named_files": 1,
-    "top_level_areas": 484,
-    "tracked_and_untracked_files_scanned": 9222
+    "top_level_areas": 485,
+    "tracked_and_untracked_files_scanned": 9223
   }
 }
