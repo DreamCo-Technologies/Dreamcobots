@@ -6,14 +6,14 @@ This is the first, read-only stage of the Buddy PR catch-up workflow. It invento
 
 ## What it does
 
-- Runs when a PR opens, synchronizes, or reopens; after failures from an explicit allowlist of six core validation workflows; on a four-hour schedule; or by manual dispatch. The allowlist excludes this workflow itself and prevents recursive failure triggers. It checks out only `main`; it never checks out or executes PR code. A newer PR-update inspection supersedes an older one for the same PR, while each failed workflow-run event has its own run-ID group.
+- Runs when a PR opens, synchronizes, or reopens; after failed PR-triggered runs from an explicit allowlist of validation workflows; on a four-hour schedule; or by manual dispatch. The allowlist excludes this workflow itself and prevents recursive failure triggers. It checks out only `main`; it never checks out or executes PR code. A newer PR-update inspection supersedes an older one for the same PR, while each failed workflow-run event has its own run-ID group.
 - Inspects up to 100 open PRs per batch (default 50).
 - Captures exact PR head/base SHAs, main SHA, base branch, mergeability state, check-run outcomes, legacy commit-status contexts, and ahead/behind counts.
 - Separates failed, pending, skipped/neutral, no-check, behind-main, non-main-base, conflict, and incomplete-inspection states.
 - Redacts common credential and contact-identifier patterns from PR titles and API error summaries.
 - Uses only the standard library and the read-only GitHub Actions token. Regression tests reject literal backslashes before GitHub expression markers so the token, repository, concurrency key, input limit, and artifact name resolve correctly.
 
-The workflow-run trigger reads GitHub metadata only. It does not download or trust artifacts from the failed workflow; all check details are fetched directly from the GitHub API by exact commit SHA.
+The workflow-run trigger accepts failed `pull_request` or `pull_request_target` upstream events only. Push, schedule, dispatch, and other non-PR completions produce an explicit not-applicable message without checkout or API inspection; mainline incidents remain the incident workflow's responsibility. A PR-triggered failure without a confirmed association still fails closed rather than claiming a successful inspection. The workflow-run trigger reads GitHub metadata only. It does not download or trust artifacts from the failed workflow; all check details are fetched directly from the GitHub API by exact commit SHA.
 
 ## Explicitly not done
 
