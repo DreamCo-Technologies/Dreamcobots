@@ -33,7 +33,7 @@ class PagesDiscoveryTests(unittest.TestCase):
         self.assertNotIn("/website/", sitemap)
         self.assertIn("https://dreamco-technologies.github.io/Dreamcobots/buddy.html", sitemap)
 
-    def test_reserved_pr_21168_entries_are_left_alone(self):
+    def test_merged_pr_21168_entries_remain_linked(self):
         nav = (ROOT / "website/nav.js").read_text(encoding="utf-8")
         sitemap = (ROOT / "website/sitemap.xml").read_text(encoding="utf-8")
         for name in (
@@ -45,9 +45,9 @@ class PagesDiscoveryTests(unittest.TestCase):
             "fail-closed-routes.html",
             "division-status.html",
         ):
-            self.assertNotIn(f"href: '{name}'", nav)
-        for name in discovery.RESERVED_SITEMAP:
-            self.assertNotIn(f"/{name}</loc>", sitemap)
+            self.assertIn(f"href: '{name}'", nav)
+            self.assertIn(f"/{name}</loc>", sitemap)
+        self.assertIn("/buddy-bootcamp.html</loc>", sitemap)
 
 
 if __name__ == "__main__":

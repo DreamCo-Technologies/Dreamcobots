@@ -23,16 +23,8 @@ WEBSITE = ROOT / "website"
 BASE = "https://dreamco-technologies.github.io/Dreamcobots"
 NS = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
 BUTTON_PAGES = ("settings.html", "ecosystem.html", "debug.html")
-RESERVED_NAV = {
-    "buddy-live-demos.html",
-    "bot-scores.html",
-    "three-categories.html",
-    "go-live.html",
-    "production-checklist.html",
-    "fail-closed-routes.html",
-    "division-status.html",
-}
-RESERVED_SITEMAP = RESERVED_NAV | {"buddy-bootcamp.html"}
+RESERVED_NAV: set[str] = set()
+RESERVED_SITEMAP: set[str] = set()
 
 
 class ButtonParser(HTMLParser):

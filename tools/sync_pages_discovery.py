@@ -28,18 +28,7 @@ ROBOTS = WEBSITE / "robots.txt"
 BASE = "https://dreamco-technologies.github.io/Dreamcobots"
 NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
 
-# Owned by open PR #21168. Do not add these sitemap entries here.
-RESERVED_SITEMAP = {
-    "buddy-live-demos.html",
-    "bot-scores.html",
-    "three-categories.html",
-    "go-live.html",
-    "production-checklist.html",
-    "fail-closed-routes.html",
-    "division-status.html",
-    "buddy-bootcamp.html",
-}
-SITEMAP_SKIP = {"404.html", "index.html"} | RESERVED_SITEMAP
+SITEMAP_SKIP = {"404.html", "index.html"}
 
 STUB = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta http-equiv="refresh" content="0; url=website/{name}"><title>Open {name}</title></head>

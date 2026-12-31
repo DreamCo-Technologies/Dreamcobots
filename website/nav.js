@@ -247,6 +247,13 @@
     { href: 'training-doc-sources.html', label: 'Training sources' },
     { href: 'validation-methods.html', label: 'Validation methods' },
     { href: 'vibe-game-builder.html', label: 'Buddy Vibe Game Builder' },
+    { href: 'buddy-live-demos.html', label: '🎬 Buddy Live Demos' },
+    { href: 'bot-scores.html', label: '📊 Bot Scores' },
+    { href: 'three-categories.html', label: '🧊 three.js Categories' },
+    { href: 'go-live.html', label: '🚀 Go Live Hub' },
+    { href: 'production-checklist.html', label: '✅ Production Checklist' },
+    { href: 'fail-closed-routes.html', label: '🚦 Fail-closed Routes' },
+    { href: 'division-status.html', label: '🏢 Division Status' },
   ];
   const groupFor = (href) => {
     const n = href.toLowerCase();
