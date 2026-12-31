@@ -91,9 +91,9 @@
     ".npz": 2,
     ".png": 7,
     ".ps1": 1,
-    ".py": 2297,
+    ".py": 2304,
     ".selfplay": 1,
-    ".sh": 10,
+    ".sh": 11,
     ".sql": 21,
     ".svg": 2,
     ".swift": 1,
@@ -114,15 +114,15 @@
     "client_source": 113,
     "configuration": 637,
     "documentation": 938,
-    "generator_or_tool": 501,
+    "generator_or_tool": 502,
     "platform_module": 33,
     "policy": 28,
-    "project_file": 2073,
+    "project_file": 2077,
     "provider_adapter": 17,
     "reference_asset": 153,
     "server_source": 54,
     "shared_contract": 45,
-    "test": 1108,
+    "test": 1111,
     "web_asset": 195,
     "web_page": 253,
     "workflow": 337
@@ -11529,6 +11529,12 @@
       "suite_id": "bot-fleet"
     },
     {
+      "bytes": 6016,
+      "kind": "project_file",
+      "path": "buddy/builder/verified_change.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 81,
       "kind": "project_file",
       "path": "buddy/capabilities/__init__.py",
@@ -13575,19 +13581,25 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 21424,
+      "kind": "project_file",
+      "path": "buddy/reasoning/local_executor.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 8097,
       "kind": "project_file",
       "path": "buddy/reasoning/provider_executor.py",
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 3913,
+      "bytes": 4642,
       "kind": "documentation",
       "path": "buddy/reasoning/README.md",
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 6694,
+      "bytes": 9685,
       "kind": "project_file",
       "path": "buddy/reasoning/registry.py",
       "suite_id": "repository-contracts"
@@ -13890,6 +13902,18 @@
       "bytes": 4679,
       "kind": "project_file",
       "path": "buddy/universal_assistance.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 418,
+      "kind": "project_file",
+      "path": "buddy/updates/__init__.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 22713,
+      "kind": "project_file",
+      "path": "buddy/updates/client.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -15063,7 +15087,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 5709,
+      "bytes": 5861,
       "kind": "documentation",
       "path": "CLAUDE.md",
       "suite_id": "repository-contracts"
@@ -20853,7 +20877,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 6410,
+      "bytes": 7671,
       "kind": "documentation",
       "path": "docs/AI_HELPER_PACKAGES.md",
       "suite_id": "repository-contracts"
@@ -24177,7 +24201,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 25463,
+      "bytes": 26908,
       "kind": "documentation",
       "path": "docs/PRODUCTION_READINESS_KICKOFF.md",
       "suite_id": "repository-contracts"
@@ -27069,7 +27093,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 18459,
+      "bytes": 18462,
       "kind": "project_file",
       "path": "money_os/backend/src/opportunity-engine.js",
       "suite_id": "repository-contracts"
@@ -36531,9 +36555,15 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 21621,
+      "bytes": 23082,
       "kind": "test",
       "path": "tests/test_buddy_reasoning_engine.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 7606,
+      "kind": "test",
+      "path": "tests/test_buddy_reasoning_local_executor.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -36894,6 +36924,18 @@
       "bytes": 5883,
       "kind": "test",
       "path": "tests/test_buddy_university_daily_plan.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 10582,
+      "kind": "test",
+      "path": "tests/test_buddy_update_client.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3173,
+      "kind": "test",
+      "path": "tests/test_buddy_verified_change.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -43050,6 +43092,12 @@
       "bytes": 23147,
       "kind": "generator_or_tool",
       "path": "tools/score_data_package_dataset.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1662,
+      "kind": "generator_or_tool",
+      "path": "tools/settle_generated_catalogs.sh",
       "suite_id": "repository-contracts"
     },
     {
@@ -49649,7 +49697,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "b8bfbf32c71e93cee2737606",
+  "scan_id": "e0079b17cbf4743168115e9a",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -50281,13 +50329,13 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 14,
-    "files_scanned": 7692,
+    "files_scanned": 7700,
     "literal_api_routes": 312,
     "locally_testable_suites": 25,
     "platform_modules": 33,
     "provider_adapters": 17,
     "shared_route_contracts": 23,
-    "test_files": 1108,
+    "test_files": 1111,
     "test_suites": 27,
     "web_pages": 253,
     "workflows": 337
