@@ -2,6 +2,7 @@
 
 No network, filing, storage, legal conclusions or citation verification.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -11,7 +12,32 @@ from dataclasses import dataclass
 from datetime import date
 from urllib.parse import urlsplit
 
-_STOP = frozenset("a an and are as at be by for from in is it of on or that the to was were with".split())
+_STOP = frozenset(
+    [
+        "a",
+        "an",
+        "and",
+        "are",
+        "as",
+        "at",
+        "be",
+        "by",
+        "for",
+        "from",
+        "in",
+        "is",
+        "it",
+        "of",
+        "on",
+        "or",
+        "that",
+        "the",
+        "to",
+        "was",
+        "were",
+        "with",
+    ]
+)
 
 
 def _terms(value: str) -> set[str]:
@@ -36,17 +62,23 @@ class CaseRecord:
 
     def __post_init__(self) -> None:
         for field, maximum in (
-            ("citation", 300), ("jurisdiction", 200), ("court", 200),
-            ("decision_date", 10), ("procedural_posture", 500),
-            ("source_url", 1000), ("excerpt", 20000),
+            ("citation", 300),
+            ("jurisdiction", 200),
+            ("court", 200),
+            ("decision_date", 10),
+            ("procedural_posture", 500),
+            ("source_url", 1000),
+            ("excerpt", 20000),
         ):
             _text(getattr(self, field), field, maximum)
         if date.fromisoformat(self.decision_date).isoformat() != self.decision_date:
             raise ValueError("Invalid decision date")
         parsed = urlsplit(self.source_url)
         if (
-            parsed.scheme != "https" or not parsed.hostname
-            or parsed.username or parsed.password
+            parsed.scheme != "https"
+            or not parsed.hostname
+            or parsed.username
+            or parsed.password
             or any(ch.isspace() for ch in self.source_url)
         ):
             raise ValueError("Source locator must be a credential-free HTTPS URL")
@@ -69,14 +101,18 @@ def search_cases(
         raise ValueError("Supply at most 1000 case records")
     scope = (
         _text(jurisdiction, "jurisdiction", 200).casefold()
-        if jurisdiction is not None else None
+        if jurisdiction is not None
+        else None
     )
     candidates = []
     seen = set()
     for record in records:
         if not isinstance(record, CaseRecord):
-            raise ValueError("Invalid case record")
-        key = (record.jurisdiction.strip().casefold(), record.citation.strip().casefold())
+            raise TypeError("Invalid case record")
+        key = (
+            record.jurisdiction.strip().casefold(),
+            record.citation.strip().casefold(),
+        )
         if key in seen:
             raise ValueError("Duplicate citation in jurisdiction")
         seen.add(key)
@@ -85,26 +121,33 @@ def search_cases(
         matched = words & _terms(record.excerpt + " " + record.procedural_posture)
         if not matched:
             continue
-        candidates.append({
-            "citation": record.citation,
-            "court": record.court,
-            "jurisdiction": record.jurisdiction,
-            "decision_date": record.decision_date,
-            "procedural_posture": record.procedural_posture,
-            "source_url_unverified": record.source_url,
-            "supplied_excerpt": record.excerpt,
-            "excerpt_sha256": hashlib.sha256(record.excerpt.encode("utf-8")).hexdigest(),
-            "matched_terms": sorted(matched),
-            "unmatched_query_terms": sorted(words - matched),
-            "lexical_overlap": len(matched),
-            "source_verified": False,
-            "subsequent_treatment": "unknown",
-            "precedential_authority": "not_assessed",
-        })
-    candidates.sort(key=lambda row: (
-        -row["lexical_overlap"], row["jurisdiction"].casefold(),
-        row["citation"].casefold(),
-    ))
+        candidates.append(
+            {
+                "citation": record.citation,
+                "court": record.court,
+                "jurisdiction": record.jurisdiction,
+                "decision_date": record.decision_date,
+                "procedural_posture": record.procedural_posture,
+                "source_url_unverified": record.source_url,
+                "supplied_excerpt": record.excerpt,
+                "excerpt_sha256": hashlib.sha256(
+                    record.excerpt.encode("utf-8")
+                ).hexdigest(),
+                "matched_terms": sorted(matched),
+                "unmatched_query_terms": sorted(words - matched),
+                "lexical_overlap": len(matched),
+                "source_verified": False,
+                "subsequent_treatment": "unknown",
+                "precedential_authority": "not_assessed",
+            }
+        )
+    candidates.sort(
+        key=lambda row: (
+            -row["lexical_overlap"],
+            row["jurisdiction"].casefold(),
+            row["citation"].casefold(),
+        )
+    )
     return {
         "status": "unverified_candidates" if candidates else "no_matching_candidates",
         "matches": candidates[:limit],

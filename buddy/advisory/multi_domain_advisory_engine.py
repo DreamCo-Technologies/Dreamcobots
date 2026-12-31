@@ -1,9 +1,10 @@
 """Structured, compliance-aware advisory preparation workflows."""
+
 from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 from uuid import uuid4
 
@@ -344,7 +345,7 @@ class BuddyMultiDomainAdvisoryEngine:
         }
         return {
             "session_id": f"adv-{key}-{uuid4().hex}",
-            "created_at": datetime.now(timezone.utc).isoformat(),
+            "created_at": datetime.now(UTC).isoformat(),
             "domain": key,
             "role_title": spec.title,
             "jurisdiction": jurisdiction.strip(),
