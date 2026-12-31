@@ -26,6 +26,7 @@ Buddy is the assistant people talk to. Behind Buddy are 65 MasterBots (trainers)
 | Reverse engineering | `reverse_engineer/` (our own code), `docs/DREAMCO_REVERSE_ENGINEERING_PLAYBOOK.md` (our method) |
 | App builder (words to app) | `website/app-builder-core.js` (model, files, preview), `website/app-builder.js` (page) |
 | Games and 4D | `website/vibe-maker.js` (words to game), `website/game-rules.js`, `website/game-builder.js`, `website/space-4d.js` |
+| Plan to launch and who does what | `docs/BUDDY_END_TO_END_LAUNCH_PLAN.md`, built by `tools/build_end_to_end_plan.py` |
 | Document search | `docs/KNOWLEDGE_CATALOG.json`, `docs/MARKDOWN_CATEGORY_INDEX.md` |
 | Which documents lack code or tests | `config/generated/markdown-implementation-gap-audit.json` |
 
