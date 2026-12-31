@@ -241,6 +241,33 @@ test("premium selection still requires per-request approval through the gated ro
   assert.equal(approved.json.providerCallExecuted, false);
 });
 
+test("default route quality floor remains fail-closed even when paid selection is approved", async () => {
+  const result = await call("POST", "/api/buddy/models/select", USER, {
+    objective: "Write and review production code",
+    requiredCapabilities: ["coding"],
+    preferredTier: "premium",
+    maximumCostUsd: 5,
+    approvePaidModelForThisRequest: true,
+  });
+  assert.equal(result.status, 201);
+  assert.equal(result.json.minimumQuality, 0.85);
+  assert.ok(result.json.candidates.length > 0);
+  assert.ok(result.json.candidates.every((candidate: any) => candidate.qualityGateStatus === "signed_benchmark_evidence_required"));
+  assert.ok(result.json.candidates.every((candidate: any) => candidate.readiness !== "local_route_ready"));
+  assert.equal(result.json.automaticPaidUpgrade, false);
+  assert.equal(result.json.providerCallExecuted, false);
+});
+
+test("full server/routes.ts boot: Gmail connection and consent routes require authentication", async () => {
+  assert.ok(fullBase, `Full server boot is required to verify the Gmail route: ${fullBootError}`);
+  const status = await call("GET", "/api/gmail/connection", undefined, undefined, fullBase);
+  assert.equal(status.status, 401);
+  assert.equal(status.json.error, "Authentication required.");
+  const start = await call("POST", "/api/gmail/connect/start", undefined, {}, fullBase);
+  assert.equal(start.status, 401);
+  assert.equal(start.json.error, "Sign in before connecting Gmail.");
+});
+
 test("full server/routes.ts boot: every model route rejects an unauthenticated caller", { skip: fullBootError ? `server/routes.ts cannot be imported on this base commit: ${fullBootError}` : false }, async () => {
   for (const route of BUDDY_MODEL_ROUTES) {
     const result = await call(route.method, route.path, undefined, undefined, fullBase);
