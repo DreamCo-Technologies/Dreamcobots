@@ -1,4 +1,5 @@
 """Persist successful daily production-readiness scan summaries on a dedicated ledger branch."""
+
 from __future__ import annotations
 
 import argparse
@@ -25,7 +26,7 @@ REQUIRED_FILES = (
 def _read_json(path: Path) -> dict[str, Any]:
     value = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(value, dict):
-        raise ValueError(f"{path.name} must contain a JSON object")
+        raise ValueError(f"{path.name} must contain a JSON object")  # noqa: TRY004
     return value
 
 
@@ -37,7 +38,9 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def build_entry(artifact_dir: Path, repository: str, run_id: str, run_url: str = "") -> dict[str, Any]:
+def build_entry(
+    artifact_dir: Path, repository: str, run_id: str, run_url: str = ""
+) -> dict[str, Any]:
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
         raise ValueError("repository must be owner/name")
     if not isinstance(run_id, str) or not run_id.isdigit():
@@ -47,7 +50,9 @@ def build_entry(artifact_dir: Path, repository: str, run_id: str, run_url: str =
 
     missing = [name for name in REQUIRED_FILES if not (artifact_dir / name).is_file()]
     if missing:
-        raise ValueError("readiness artifact is incomplete; missing: " + ", ".join(missing))
+        raise ValueError(
+            "readiness artifact is incomplete; missing: " + ", ".join(missing)
+        )
 
     manifest = _read_json(artifact_dir / "run_manifest.json")
     coverage = _read_json(artifact_dir / "coverage.json")
@@ -58,7 +63,10 @@ def build_entry(artifact_dir: Path, repository: str, run_id: str, run_url: str =
     source_sha = manifest.get("source_sha")
     if not isinstance(source_sha, str) or not re.fullmatch(r"[0-9a-f]{40}", source_sha):
         raise ValueError("run manifest must bind an exact source commit SHA")
-    if manifest.get("repository") != repository or github.get("repository") != repository:
+    if (
+        manifest.get("repository") != repository
+        or github.get("repository") != repository
+    ):
         raise ValueError("readiness artifacts belong to a different repository")
     if coverage.get("source_sha") != source_sha:
         raise ValueError("coverage and manifest source SHAs do not match")
@@ -73,35 +81,67 @@ def build_entry(artifact_dir: Path, repository: str, run_id: str, run_url: str =
         or queue.get("source_commit_sha") != source_sha
         or queue.get("repository") != repository
     ):
-        raise ValueError("GitHub inventory and repair queue must bind the same repository and source commit SHA")
-    if branch_audit.get("repository") != repository or branch_audit.get("schema_version") != "1.1":
-        raise ValueError("branch audit belongs to a different repository or unsupported schema")
+        raise ValueError(
+            "GitHub inventory and repair queue must bind the same repository and source commit SHA"
+        )
+    if (
+        branch_audit.get("repository") != repository
+        or branch_audit.get("schema_version") != "1.1"
+    ):
+        raise ValueError(
+            "branch audit belongs to a different repository or unsupported schema"
+        )
     if not isinstance(branch_audit.get("default_branch_sha"), str) or not re.fullmatch(
         r"[0-9a-f]{40}", branch_audit["default_branch_sha"]
     ):
         raise ValueError("branch audit must bind an exact default-branch SHA")
     source_head_sha = github.get("source_head_sha")
     source_tree_sha = github.get("source_tree_sha")
-    if not isinstance(source_head_sha, str) or not re.fullmatch(r"[0-9a-f]{40}", source_head_sha):
+    if not isinstance(source_head_sha, str) or not re.fullmatch(
+        r"[0-9a-f]{40}", source_head_sha
+    ):
         raise ValueError("GitHub inventory must bind an exact source head SHA")
-    if not isinstance(source_tree_sha, str) or not re.fullmatch(r"[0-9a-f]{40}", source_tree_sha):
+    if not isinstance(source_tree_sha, str) or not re.fullmatch(
+        r"[0-9a-f]{40}", source_tree_sha
+    ):
         raise ValueError("GitHub inventory must bind an exact source tree SHA")
-    branch_count = branch_audit.get("branch_count", len(branch_audit.get("branch_names", [])))
+    branch_count = branch_audit.get(
+        "branch_count", len(branch_audit.get("branch_names", []))
+    )
     pending_count = branch_audit.get("pending_count")
     if not isinstance(branch_count, int) or branch_count < 0:
         raise ValueError("branch audit branch_count must be a non-negative integer")
     if not isinstance(pending_count, int) or pending_count < 0:
         raise ValueError("branch audit pending_count must be a non-negative integer")
-    if not isinstance(manifest.get("tracked_file_count"), int) or manifest["tracked_file_count"] < 0:
+    if (
+        not isinstance(manifest.get("tracked_file_count"), int)
+        or manifest["tracked_file_count"] < 0
+    ):
         raise ValueError("manifest tracked_file_count must be a non-negative integer")
     collection = github.get("collection")
     if not isinstance(collection, dict):
-        raise ValueError("GitHub inventory omitted collection completeness metadata")
-    required_collections = ("branches", "open_pull_requests", "open_issues", "workflow_runs_in_window")
-    if any(not isinstance(collection.get(key), dict) or collection[key].get("complete") is not True for key in required_collections):
+        raise ValueError(
+            "GitHub inventory omitted collection completeness metadata"
+        )  # noqa: TRY004
+    required_collections = (
+        "branches",
+        "open_pull_requests",
+        "open_issues",
+        "workflow_runs_in_window",
+    )
+    if any(
+        not isinstance(collection.get(key), dict)
+        or collection[key].get("complete") is not True
+        for key in required_collections
+    ):
         raise ValueError("GitHub recovery inventory is incomplete")
-    if not isinstance(queue.get("summary"), dict) or queue.get("safety", {}).get("mutations_performed") is not False:
-        raise ValueError("recovery queue omitted its summary or read-only safety contract")
+    if (
+        not isinstance(queue.get("summary"), dict)
+        or queue.get("safety", {}).get("mutations_performed") is not False
+    ):
+        raise ValueError(
+            "recovery queue omitted its summary or read-only safety contract"
+        )
 
     hashes = {name: _sha256(artifact_dir / name) for name in REQUIRED_FILES}
     return {
@@ -114,7 +154,9 @@ def build_entry(artifact_dir: Path, repository: str, run_id: str, run_url: str =
         "source_head_sha": source_head_sha,
         "source_tree_sha": source_tree_sha,
         "tracked_file_count": int(manifest.get("tracked_file_count", 0)),
-        "all_tracked_paths_accounted_for": bool(manifest.get("all_tracked_paths_accounted_for")),
+        "all_tracked_paths_accounted_for": bool(
+            manifest.get("all_tracked_paths_accounted_for")
+        ),
         "heuristic_signal_count": int(coverage.get("heuristic_signal_count", 0)),
         "github_collection": collection,
         "github_open_pr_count": len(github.get("open_pull_requests", [])),
@@ -149,7 +191,13 @@ def _atomic_write(path: Path, content: str) -> None:
     os.replace(temporary, path)
 
 
-def update_ledger(artifact_dir: Path, ledger_dir: Path, repository: str, run_id: str, run_url: str = "") -> dict[str, Any]:
+def update_ledger(
+    artifact_dir: Path,
+    ledger_dir: Path,
+    repository: str,
+    run_id: str,
+    run_url: str = "",
+) -> dict[str, Any]:
     entry = build_entry(artifact_dir, repository, run_id, run_url)
     if ledger_dir.is_symlink():
         raise ValueError("refusing symlink ledger directory")
@@ -164,12 +212,15 @@ def update_ledger(artifact_dir: Path, ledger_dir: Path, repository: str, run_id:
                 item = json.loads(line)
                 if (
                     not isinstance(item, dict)
-                    or item.get("schema") != "dreamco.production_readiness_history_entry.v1"
+                    or item.get("schema")
+                    != "dreamco.production_readiness_history_entry.v1"
                     or item.get("repository") != repository
                     or not isinstance(item.get("run_id"), str)
                     or not item["run_id"].isdigit()
                 ):
-                    raise ValueError("ledger history contains a malformed or cross-repository entry")
+                    raise ValueError(
+                        "ledger history contains a malformed or cross-repository entry"
+                    )
                 entries.append(item)
     entries = [item for item in entries if item.get("run_id") != run_id]
     entries.append(entry)
@@ -185,8 +236,12 @@ def update_ledger(artifact_dir: Path, ledger_dir: Path, repository: str, run_id:
         history_path,
         "".join(json.dumps(item, sort_keys=True) + "\n" for item in entries),
     )
-    _atomic_write(ledger_dir / "latest.json", json.dumps(entry, indent=2, sort_keys=True) + "\n")
-    _atomic_write(ledger_dir / "index.json", json.dumps(index, indent=2, sort_keys=True) + "\n")
+    _atomic_write(
+        ledger_dir / "latest.json", json.dumps(entry, indent=2, sort_keys=True) + "\n"
+    )
+    _atomic_write(
+        ledger_dir / "index.json", json.dumps(index, indent=2, sort_keys=True) + "\n"
+    )
     return index
 
 

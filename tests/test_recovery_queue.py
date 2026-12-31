@@ -13,14 +13,41 @@ class RecoveryQueueTests(unittest.TestCase):
             "collected_at": "2026-12-21T00:00:00Z",
             "collection": {"branches": {"count": 3210, "complete": True}},
             "workflow_runs": [
-                {"id": 10, "workflow_id": 5, "name": "Core Health", "head_branch": "main", "head_sha": "abc", "conclusion": "failure", "html_url": "https://example.test/run/10"},
-                {"id": 11, "name": "Green", "head_branch": "main", "conclusion": "success"},
+                {
+                    "id": 10,
+                    "workflow_id": 5,
+                    "name": "Core Health",
+                    "head_branch": "main",
+                    "head_sha": "abc",
+                    "conclusion": "failure",
+                    "html_url": "https://example.test/run/10",
+                },
+                {
+                    "id": 11,
+                    "name": "Green",
+                    "head_branch": "main",
+                    "conclusion": "success",
+                },
             ],
             "open_issues": [
-                {"number": 20, "title": "CI root cause", "labels": ["CI-ROOT-CAUSE"], "html_url": "https://example.test/issues/20"},
+                {
+                    "number": 20,
+                    "title": "CI root cause",
+                    "labels": ["CI-ROOT-CAUSE"],
+                    "html_url": "https://example.test/issues/20",
+                },
             ],
             "open_pull_requests": [
-                {"number": 30, "title": "Fix lint", "draft": True, "head_branch": "fix/lint", "head_sha": "def", "base_branch": "main", "base_sha": "abc", "html_url": "https://example.test/pull/30"},
+                {
+                    "number": 30,
+                    "title": "Fix lint",
+                    "draft": True,
+                    "head_branch": "fix/lint",
+                    "head_sha": "def",
+                    "base_branch": "main",
+                    "base_sha": "abc",
+                    "html_url": "https://example.test/pull/30",
+                },
             ],
         }
         queue = build_queue(snapshot)
@@ -42,8 +69,18 @@ class RecoveryQueueTests(unittest.TestCase):
             "repository": "a/b",
             "collection": {},
             "workflow_runs": [
-                {"id": 10, "name": "Core Health", "head_branch": "main", "conclusion": "failure"},
-                {"id": 11, "name": "Core Health", "head_branch": "main", "conclusion": "failure"},
+                {
+                    "id": 10,
+                    "name": "Core Health",
+                    "head_branch": "main",
+                    "conclusion": "failure",
+                },
+                {
+                    "id": 11,
+                    "name": "Core Health",
+                    "head_branch": "main",
+                    "conclusion": "failure",
+                },
             ],
             "open_issues": [
                 {
@@ -58,20 +95,35 @@ class RecoveryQueueTests(unittest.TestCase):
         queue = build_queue(snapshot)
         self.assertEqual(queue["summary"]["ci_failure_occurrences_in_window"], 2)
         self.assertEqual(queue["summary"]["canonical_open_ci_incidents"], 1)
-        self.assertEqual(queue["summary"]["ci_root_cause_status"], "LINKED_TO_CANONICAL_INCIDENT")
+        self.assertEqual(
+            queue["summary"]["ci_root_cause_status"], "LINKED_TO_CANONICAL_INCIDENT"
+        )
         self.assertEqual(queue["summary"]["task_count"], 1)
-        self.assertEqual([task["source"]["issue_number"] for task in queue["tasks"]], [20])
-        self.assertTrue(queue["safety"]["workflow_run_occurrences_are_not_separate_incidents"])
+        self.assertEqual(
+            [task["source"]["issue_number"] for task in queue["tasks"]], [20]
+        )
+        self.assertTrue(
+            queue["safety"]["workflow_run_occurrences_are_not_separate_incidents"]
+        )
         self.assertTrue(queue["safety"]["ci_root_cause_engine_is_not_duplicated"])
 
     def test_markdown_is_an_evidence_queue_not_a_success_report(self):
-        queue = build_queue({
-            "repository": "a/b",
-            "collection": {},
-            "workflow_runs": [{"id": 1, "name": "CI", "head_branch": "main", "conclusion": "failure"}],
-            "open_issues": [],
-            "open_pull_requests": [],
-        })
+        queue = build_queue(
+            {
+                "repository": "a/b",
+                "collection": {},
+                "workflow_runs": [
+                    {
+                        "id": 1,
+                        "name": "CI",
+                        "head_branch": "main",
+                        "conclusion": "failure",
+                    }
+                ],
+                "open_issues": [],
+                "open_pull_requests": [],
+            }
+        )
         rendered = render_markdown(queue)
         self.assertEqual(queue["summary"]["ci_root_cause_status"], "NEEDS_ROOT_CAUSE")
         self.assertIn("NEEDS_ROOT_CAUSE", str(queue))

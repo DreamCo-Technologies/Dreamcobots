@@ -36,18 +36,21 @@ class CleanupStaleBranchesTests(unittest.TestCase):
 
     def run_cli(self, path: Path, *args: str) -> int:
         argv = ["cleanup_stale_branches.py", "--audit-json", str(path), *args]
-        with patch.object(sys, "argv", argv), patch.dict(
-            os.environ,
-            {
-                "GH_TOKEN": "test-token",
-                "GITHUB_REPOSITORY": "DreamCo-Technologies/Dreamcobots",
-            },
+        with (
+            patch.object(sys, "argv", argv),
+            patch.dict(
+                os.environ,
+                {
+                    "GH_TOKEN": "test-token",
+                    "GITHUB_REPOSITORY": "DreamCo-Technologies/Dreamcobots",
+                },
+            ),
         ):
             return cleanup_stale_branches.main()
 
     def test_open_pr_inventory_includes_both_head_and_base_refs(self):
         class FakeResponse:
-            headers = {}
+            headers = {}  # noqa: RUF012
 
             def __enter__(self):
                 return self
@@ -56,16 +59,18 @@ class CleanupStaleBranchesTests(unittest.TestCase):
                 return None
 
             def read(self):
-                return json.dumps([
-                    {
-                        "head": {"ref": "feature/head"},
-                        "base": {"ref": "feature/old"},
-                    }
-                ]).encode("utf-8")
+                return json.dumps(
+                    [
+                        {
+                            "head": {"ref": "feature/head"},
+                            "base": {"ref": "feature/old"},
+                        }
+                    ]
+                ).encode("utf-8")
 
         with patch.object(
-            cleanup_stale_branches.urllib.request,
-            "urlopen",
+            cleanup_stale_branches,
+            "same_origin_open",
             return_value=FakeResponse(),
         ):
             refs = cleanup_stale_branches.open_pr_refs(
@@ -79,7 +84,9 @@ class CleanupStaleBranchesTests(unittest.TestCase):
             path = Path(temp) / "audit.json"
             path.write_text(json.dumps(self.audit()), encoding="utf-8")
             with (
-                patch.object(cleanup_stale_branches, "open_pr_refs", return_value=set()),
+                patch.object(
+                    cleanup_stale_branches, "open_pr_refs", return_value=set()
+                ),
                 patch.object(
                     cleanup_stale_branches,
                     "request",
@@ -89,7 +96,9 @@ class CleanupStaleBranchesTests(unittest.TestCase):
                 self.assertEqual(self.run_cli(path, "--min-behind", "500"), 0)
             self.assertEqual(request.call_count, 2)
             self.assertEqual(request.call_args_list[0].args[0], "GET")
-            self.assertIn("/deployments?ref=feature%2Fold", request.call_args_list[0].args[1])
+            self.assertIn(
+                "/deployments?ref=feature%2Fold", request.call_args_list[0].args[1]
+            )
 
     def test_open_pr_base_is_never_a_cleanup_candidate(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -111,7 +120,9 @@ class CleanupStaleBranchesTests(unittest.TestCase):
             path = Path(temp) / "audit.json"
             path.write_text(json.dumps(self.audit()), encoding="utf-8")
             with (
-                patch.object(cleanup_stale_branches, "open_pr_refs", return_value=set()),
+                patch.object(
+                    cleanup_stale_branches, "open_pr_refs", return_value=set()
+                ),
                 patch.object(
                     cleanup_stale_branches,
                     "request",
@@ -136,7 +147,6 @@ class CleanupStaleBranchesTests(unittest.TestCase):
             ):
                 self.assertEqual(self.run_cli(path), 0)
             request.assert_not_called()
-
 
     def test_execute_requires_git_native_inventory(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -180,7 +190,9 @@ class CleanupStaleBranchesTests(unittest.TestCase):
                 encoding="utf-8",
             )
             with (
-                patch.object(cleanup_stale_branches, "open_pr_refs", return_value=set()),
+                patch.object(
+                    cleanup_stale_branches, "open_pr_refs", return_value=set()
+                ),
                 patch.object(cleanup_stale_branches, "request") as request,
             ):
                 self.assertEqual(
@@ -196,7 +208,6 @@ class CleanupStaleBranchesTests(unittest.TestCase):
                 )
             request.assert_not_called()
 
-
     def test_git_inventory_must_match_exact_main_snapshot(self):
         inventory = {
             "schema": "dreamco.buddy.branch_recovery_inventory.v1",
@@ -204,7 +215,13 @@ class CleanupStaleBranchesTests(unittest.TestCase):
             "main_branch": "main",
             "main_sha": "a" * 40,
             "inventory_complete": True,
-            "branches": [{"branch": "feature/old", "head_sha": "b" * 40}],
+            "branches": [
+                {
+                    "branch": "feature/old",
+                    "head_sha": "b" * 40,
+                    "main_sha": "a" * 40,
+                }
+            ],
         }
         rows = cleanup_stale_branches.validate_git_inventory(
             inventory, "DreamCo-Technologies/Dreamcobots", self.audit()
@@ -230,9 +247,6 @@ class CleanupStaleBranchesTests(unittest.TestCase):
             cleanup_stale_branches.validate_git_inventory(
                 inventory, "DreamCo-Technologies/Dreamcobots", self.audit()
             )
-
-
-
 
     def test_git_inventory_requires_explicit_no_open_pr_evidence(self):
         inventory = {
@@ -317,7 +331,10 @@ class CleanupStaleBranchesTests(unittest.TestCase):
         )
         self.assertIn(":refs/heads/feature/old", command)
         self.assertNotIn("test-token", " ".join(command))
-        self.assertIn("AUTHORIZATION: basic ", run.call_args_list[1].kwargs["env"]["GIT_CONFIG_VALUE_0"])
+        self.assertIn(
+            "AUTHORIZATION: basic ",
+            run.call_args_list[1].kwargs["env"]["GIT_CONFIG_VALUE_0"],
+        )
 
     def test_delete_refuses_an_unrelated_origin_remote(self):
         remote = subprocess.CompletedProcess(
@@ -326,20 +343,21 @@ class CleanupStaleBranchesTests(unittest.TestCase):
             stdout="https://github.com/other/repository.git\n",
             stderr="",
         )
-        with patch.object(
-            cleanup_stale_branches.subprocess,
-            "run",
-            return_value=remote,
-        ) as run:
-            with self.assertRaises(RuntimeError):
-                cleanup_stale_branches.delete_branch_with_lease(
-                    "DreamCo-Technologies/Dreamcobots",
-                    "feature/old",
-                    "b" * 40,
-                    "test-token",
-                )
+        with (
+            patch.object(
+                cleanup_stale_branches.subprocess,
+                "run",
+                return_value=remote,
+            ) as run,
+            self.assertRaises(RuntimeError),
+        ):
+            cleanup_stale_branches.delete_branch_with_lease(
+                "DreamCo-Technologies/Dreamcobots",
+                "feature/old",
+                "b" * 40,
+                "test-token",
+            )
         run.assert_called_once()
-
 
     def test_execute_skips_when_open_pr_state_is_missing(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -370,7 +388,9 @@ class CleanupStaleBranchesTests(unittest.TestCase):
                 encoding="utf-8",
             )
             with (
-                patch.object(cleanup_stale_branches, "open_pr_refs", return_value=set()),
+                patch.object(
+                    cleanup_stale_branches, "open_pr_refs", return_value=set()
+                ),
                 patch.object(cleanup_stale_branches, "request") as request,
             ):
                 self.assertEqual(
@@ -385,7 +405,6 @@ class CleanupStaleBranchesTests(unittest.TestCase):
                     0,
                 )
             request.assert_not_called()
-
 
     def test_execute_skips_when_git_and_api_behind_counts_disagree(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -417,7 +436,9 @@ class CleanupStaleBranchesTests(unittest.TestCase):
                 encoding="utf-8",
             )
             with (
-                patch.object(cleanup_stale_branches, "open_pr_refs", return_value=set()),
+                patch.object(
+                    cleanup_stale_branches, "open_pr_refs", return_value=set()
+                ),
                 patch.object(cleanup_stale_branches, "request") as request,
             ):
                 self.assertEqual(
@@ -432,7 +453,6 @@ class CleanupStaleBranchesTests(unittest.TestCase):
                     0,
                 )
             request.assert_not_called()
-
 
     def test_git_inventory_without_complete_flag_is_rejected(self):
         inventory = {
@@ -476,15 +496,21 @@ class CleanupStaleBranchesTests(unittest.TestCase):
                 "__enter__": lambda self: self,
                 "__exit__": lambda self, *args: None,
                 "read": lambda self: b"[]",
-                "headers": {"Link": '<https://attacker.invalid/pulls?page=2>; rel="next"'},
+                "headers": {
+                    "Link": '<https://attacker.invalid/pulls?page=2>; rel="next"'
+                },
             },
         )()
-        with patch.object(cleanup_stale_branches.urllib.request, "urlopen", return_value=response):
-            with self.assertRaisesRegex(RuntimeError, "different or non-HTTPS"):
-                cleanup_stale_branches.open_pr_refs(
-                    "https://api.github.com/repos/DreamCo-Technologies/Dreamcobots",
-                    "token",
-                )
+        with (
+            patch.object(
+                cleanup_stale_branches, "same_origin_open", return_value=response
+            ),
+            self.assertRaisesRegex(RuntimeError, "different or non-HTTPS"),
+        ):
+            cleanup_stale_branches.open_pr_refs(
+                "https://api.github.com/repos/DreamCo-Technologies/Dreamcobots",
+                "token",
+            )
 
     def test_legacy_or_incomplete_audit_is_rejected(self):
         with tempfile.TemporaryDirectory() as temp:

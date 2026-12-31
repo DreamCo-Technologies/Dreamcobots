@@ -38,8 +38,12 @@ class ProductionReadinessRegistryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             (root / "src").mkdir()
-            (root / "src" / "feature.py").write_text("def feature():\n    return True\n", encoding="utf-8")
-            records, signals = build_inventory(root, ["src/feature.py"], "a" * 40, "main")
+            (root / "src" / "feature.py").write_text(
+                "def feature():\n    return True\n", encoding="utf-8"
+            )
+            records, signals = build_inventory(
+                root, ["src/feature.py"], "a" * 40, "main"
+            )
             self.assertEqual(len(records), 1)
             self.assertEqual(records[0]["status"], "UNASSESSED")
             self.assertEqual(records[0]["production_status"], "NOT_READY")
@@ -51,19 +55,24 @@ class ProductionReadinessRegistryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             (root / "src").mkdir()
-            (root / "src" / "feature.py").write_text("# TODO: verify integration\n", encoding="utf-8")
-            records, signals = build_inventory(root, ["src/feature.py"], "b" * 40, "main")
+            (root / "src" / "feature.py").write_text(
+                "# TODO: verify integration\n", encoding="utf-8"
+            )
+            records, signals = build_inventory(
+                root, ["src/feature.py"], "b" * 40, "main"
+            )
             self.assertEqual(records[0]["status"], "UNASSESSED")
             self.assertEqual(signals[0]["signal"], "todo")
             self.assertEqual(signals[0]["classification"], "HEURISTIC_ONLY")
-
 
     def test_symlinked_file_is_never_read_for_heuristic_signals(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp) / "repo"
             root.mkdir()
             outside = Path(temp) / "outside.md"
-            outside.write_text("TODO: this is outside the repository\n", encoding="utf-8")
+            outside.write_text(
+                "TODO: this is outside the repository\n", encoding="utf-8"
+            )
             (root / "linked.md").symlink_to(outside)
             records, signals = build_inventory(root, ["linked.md"], "c" * 40, "main")
             self.assertEqual(records[0]["heuristic_scan_status"], "SKIPPED_SYMLINK")
@@ -75,20 +84,27 @@ class ProductionReadinessRegistryTests(unittest.TestCase):
             outside = Path(temp) / "outside"
             root.mkdir()
             outside.mkdir()
-            (outside / "leak.md").write_text("FIXME: outside content\n", encoding="utf-8")
+            (outside / "leak.md").write_text(
+                "FIXME: outside content\n", encoding="utf-8"
+            )
             (root / "escape").symlink_to(outside, target_is_directory=True)
-            records, signals = build_inventory(root, ["escape/leak.md"], "d" * 40, "main")
-            self.assertEqual(records[0]["heuristic_scan_status"], "SKIPPED_OUTSIDE_ROOT")
+            records, signals = build_inventory(
+                root, ["escape/leak.md"], "d" * 40, "main"
+            )
+            self.assertEqual(
+                records[0]["heuristic_scan_status"], "SKIPPED_OUTSIDE_ROOT"
+            )
             self.assertEqual(signals, [])
 
     def test_oversized_text_file_is_skipped_and_recorded(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            (root / "large.md").write_text("TODO " + "x" * MAX_TEXT_BYTES, encoding="utf-8")
+            (root / "large.md").write_text(
+                "TODO " + "x" * MAX_TEXT_BYTES, encoding="utf-8"
+            )
             records, signals = build_inventory(root, ["large.md"], "e" * 40, "main")
             self.assertEqual(records[0]["heuristic_scan_status"], "SKIPPED_TOO_LARGE")
             self.assertEqual(signals, [])
-
 
     def test_runner_rejects_output_directory_symlink_escape(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -106,11 +122,26 @@ class ProductionReadinessRegistryTests(unittest.TestCase):
             root = Path(temp) / "repo"
             root.mkdir()
             subprocess.run(["git", "init", "-q", str(root)], check=True)
-            subprocess.run(["git", "-C", str(root), "config", "user.email", "registry-test@example.invalid"], check=True)
-            subprocess.run(["git", "-C", str(root), "config", "user.name", "Registry Test"], check=True)
+            subprocess.run(
+                [
+                    "git",
+                    "-C",
+                    str(root),
+                    "config",
+                    "user.email",
+                    "registry-test@example.invalid",
+                ],
+                check=True,
+            )
+            subprocess.run(
+                ["git", "-C", str(root), "config", "user.name", "Registry Test"],
+                check=True,
+            )
             (root / "README.md").write_text("# test\n", encoding="utf-8")
             subprocess.run(["git", "-C", str(root), "add", "."], check=True)
-            subprocess.run(["git", "-C", str(root), "commit", "-qm", "test fixture"], check=True)
+            subprocess.run(
+                ["git", "-C", str(root), "commit", "-qm", "test fixture"], check=True
+            )
             output = root / "artifacts"
             output.mkdir()
             outside = Path(temp) / "outside.jsonl"
@@ -124,21 +155,46 @@ class ProductionReadinessRegistryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             subprocess.run(["git", "init", "-q", str(root)], check=True)
-            subprocess.run(["git", "-C", str(root), "config", "user.email", "registry-test@example.invalid"], check=True)
-            subprocess.run(["git", "-C", str(root), "config", "user.name", "Registry Test"], check=True)
+            subprocess.run(
+                [
+                    "git",
+                    "-C",
+                    str(root),
+                    "config",
+                    "user.email",
+                    "registry-test@example.invalid",
+                ],
+                check=True,
+            )
+            subprocess.run(
+                ["git", "-C", str(root), "config", "user.name", "Registry Test"],
+                check=True,
+            )
             (root / "README.md").write_text("# test\n", encoding="utf-8")
             (root / "tests").mkdir()
-            (root / "tests" / "test_sample.py").write_text("import unittest\n", encoding="utf-8")
+            (root / "tests" / "test_sample.py").write_text(
+                "import unittest\n", encoding="utf-8"
+            )
             subprocess.run(["git", "-C", str(root), "add", "."], check=True)
-            subprocess.run(["git", "-C", str(root), "commit", "-qm", "test fixture"], check=True)
+            subprocess.run(
+                ["git", "-C", str(root), "commit", "-qm", "test fixture"], check=True
+            )
 
             output = root / "artifacts" / "registry"
             manifest = run_scan(root, output)
             self.assertTrue(manifest["all_tracked_paths_accounted_for"])
             self.assertEqual(manifest["tracked_file_count"], len(tracked_paths(root)))
-            for filename in ("file_inventory.jsonl", "coverage.json", "heuristic_signals.jsonl", "run_manifest.json", "scan_history.jsonl"):
+            for filename in (
+                "file_inventory.jsonl",
+                "coverage.json",
+                "heuristic_signals.jsonl",
+                "run_manifest.json",
+                "scan_history.jsonl",
+            ):
                 self.assertTrue((output / filename).is_file(), filename)
-            coverage = json.loads((output / "coverage.json").read_text(encoding="utf-8"))
+            coverage = json.loads(
+                (output / "coverage.json").read_text(encoding="utf-8")
+            )
             self.assertEqual(coverage["unique_path_count"], 2)
             self.assertEqual(coverage["status_counts"], {"UNASSESSED": 2})
 

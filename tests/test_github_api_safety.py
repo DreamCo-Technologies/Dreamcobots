@@ -11,17 +11,27 @@ class GitHubApiSafetyTests(unittest.TestCase):
         request = Request("https://api.github.com/repos/a/b")
         handler = SameOriginRedirectHandler("api.github.com")
         redirected = handler.redirect_request(
-            request, None, 302, "Found", {},
+            request,
+            None,
+            302,
+            "Found",
+            {},
             "https://api.github.com/repos/a/b/branches",
         )
-        self.assertEqual(redirected.full_url, "https://api.github.com/repos/a/b/branches")
+        self.assertEqual(
+            redirected.full_url, "https://api.github.com/repos/a/b/branches"
+        )
 
     def test_cross_origin_redirect_is_rejected(self):
         request = Request("https://api.github.com/repos/a/b")
         handler = SameOriginRedirectHandler("api.github.com")
         with self.assertRaises(GitHubOriginError):
             handler.redirect_request(
-                request, None, 302, "Found", {},
+                request,
+                None,
+                302,
+                "Found",
+                {},
                 "https://attacker.example/collect",
             )
 
@@ -30,7 +40,11 @@ class GitHubApiSafetyTests(unittest.TestCase):
         handler = SameOriginRedirectHandler("api.github.com")
         with self.assertRaises(GitHubOriginError):
             handler.redirect_request(
-                request, None, 302, "Found", {},
+                request,
+                None,
+                302,
+                "Found",
+                {},
                 "http://api.github.com/repos/a/b",
             )
 
@@ -39,7 +53,11 @@ class GitHubApiSafetyTests(unittest.TestCase):
         handler = SameOriginRedirectHandler("api.github.com")
         with self.assertRaises(GitHubOriginError):
             handler.redirect_request(
-                request, None, 302, "Found", {},
+                request,
+                None,
+                302,
+                "Found",
+                {},
                 "https://attacker.example/next",
             )
 

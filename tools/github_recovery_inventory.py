@@ -3,6 +3,7 @@
 The collector records repository branches, open pull requests, open issues, and
 recent workflow runs. It never mutates GitHub state or attempts repairs.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -35,7 +36,7 @@ def _next_link(header: str | None) -> str | None:
             left = section.find("<")
             right = section.find(">", left + 1)
             if left >= 0 and right > left:
-                return section[left + 1:right]
+                return section[left + 1 : right]
     return None
 
 
@@ -48,7 +49,9 @@ def _request(url: str, token: str, api_url: str) -> tuple[Any, str | None]:
         or target.scheme != "https"
         or target.netloc != expected.netloc
     ):
-        raise GitHubApiError("Refusing to send the GitHub token to a different or non-HTTPS API origin")
+        raise GitHubApiError(
+            "Refusing to send the GitHub token to a different or non-HTTPS API origin"
+        )
     req = urllib.request.Request(
         url,
         headers={
@@ -69,7 +72,9 @@ def _request(url: str, token: str, api_url: str) -> tuple[Any, str | None]:
         raise GitHubApiError(f"GitHub API request failed: {exc}") from exc
 
 
-def _paginate(endpoint: str, token: str, api_url: str) -> tuple[list[dict[str, Any]], bool, int]:
+def _paginate(
+    endpoint: str, token: str, api_url: str
+) -> tuple[list[dict[str, Any]], bool, int]:
     url = f"{api_url.rstrip('/')}/{endpoint.lstrip('/')}"
     records: list[dict[str, Any]] = []
     pages = 0
@@ -81,18 +86,26 @@ def _paginate(endpoint: str, token: str, api_url: str) -> tuple[list[dict[str, A
         seen.add(url)
         payload, next_url = _request(url, token, api_url)
         if isinstance(payload, dict):
-            if "workflow_runs" not in payload or not isinstance(payload.get("total_count"), int):
-                raise GitHubApiError(f"Workflow-run response omitted its collection or total_count for {endpoint}")
+            if "workflow_runs" not in payload or not isinstance(
+                payload.get("total_count"), int
+            ):
+                raise GitHubApiError(
+                    f"Workflow-run response omitted its collection or total_count for {endpoint}"
+                )
             items = payload["workflow_runs"]
             if expected_total is None:
                 expected_total = payload["total_count"]
             elif expected_total != payload["total_count"]:
-                raise GitHubApiError(f"Workflow-run total_count changed during pagination for {endpoint}")
+                raise GitHubApiError(
+                    f"Workflow-run total_count changed during pagination for {endpoint}"
+                )
         elif isinstance(payload, list):
             items = payload
         else:
             raise GitHubApiError(f"Unexpected response shape for {endpoint}")
-        if not isinstance(items, list) or any(not isinstance(item, dict) for item in items):
+        if not isinstance(items, list) or any(
+            not isinstance(item, dict) for item in items
+        ):
             raise GitHubApiError(f"Expected only object records for {endpoint}")
         records.extend(items)
         pages += 1
@@ -135,7 +148,9 @@ def _compact_issue(item: dict[str, Any]) -> dict[str, Any]:
         "title": item.get("title"),
         "state": item.get("state"),
         "updated_at": item.get("updated_at"),
-        "labels": [x.get("name") for x in item.get("labels", []) if isinstance(x, dict)],
+        "labels": [
+            x.get("name") for x in item.get("labels", []) if isinstance(x, dict)
+        ],
         "html_url": item.get("html_url"),
     }
 
@@ -162,14 +177,26 @@ def _validate_records(
     runs: list[dict[str, Any]],
 ) -> None:
     def exact_sha(value: Any) -> bool:
-        return isinstance(value, str) and len(value) == 40 and all(ch in "0123456789abcdef" for ch in value)
+        return (
+            isinstance(value, str)
+            and len(value) == 40
+            and all(ch in "0123456789abcdef" for ch in value)
+        )
 
     for item in branches:
         commit = item.get("commit") or {}
-        if not isinstance(item.get("name"), str) or not item["name"] or not exact_sha(commit.get("sha")):
-            raise GitHubApiError("Branch inventory contains a missing name or non-exact head SHA")
+        if (
+            not isinstance(item.get("name"), str)
+            or not item["name"]
+            or not exact_sha(commit.get("sha"))
+        ):
+            raise GitHubApiError(
+                "Branch inventory contains a missing name or non-exact head SHA"
+            )
         if not isinstance(item.get("protected"), bool):
-            raise GitHubApiError(f"Branch {item['name']!r} omitted its protection state")
+            raise GitHubApiError(
+                f"Branch {item['name']!r} omitted its protection state"
+            )
 
     for item in prs:
         head, base = item.get("head") or {}, item.get("base") or {}
@@ -182,11 +209,17 @@ def _validate_records(
             or not base["ref"]
             or not exact_sha(base.get("sha"))
         ):
-            raise GitHubApiError("Open pull-request inventory contains incomplete branch or commit identity")
+            raise GitHubApiError(
+                "Open pull-request inventory contains incomplete branch or commit identity"
+            )
 
     for item in issues:
-        if not isinstance(item.get("number"), int) or not isinstance(item.get("title"), str):
-            raise GitHubApiError("Open issue inventory contains a missing number or title")
+        if not isinstance(item.get("number"), int) or not isinstance(
+            item.get("title"), str
+        ):
+            raise GitHubApiError(
+                "Open issue inventory contains a missing number or title"
+            )
         if not isinstance(item.get("labels", []), list):
             raise GitHubApiError(f"Issue #{item['number']} has malformed labels")
 
@@ -198,7 +231,9 @@ def _validate_records(
             or not isinstance(item.get("name"), str)
             or not isinstance(item.get("status"), str)
         ):
-            raise GitHubApiError("Workflow-run inventory contains incomplete run identity or exact-head evidence")
+            raise GitHubApiError(
+                "Workflow-run inventory contains incomplete run identity or exact-head evidence"
+            )
 
 
 def collect(
@@ -212,12 +247,22 @@ def collect(
 ) -> dict[str, Any]:
     if "/" not in repository:
         raise ValueError("repository must be owner/name")
-    cutoff = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=since_days)).date().isoformat()
+    cutoff = (
+        (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=since_days))
+        .date()
+        .isoformat()
+    )
     owner, name = repository.split("/", 1)
     prefix = f"repos/{owner}/{name}"
-    branches, b_complete, b_pages = _paginate(f"{prefix}/branches?per_page=100", token, api_url)
-    prs, p_complete, p_pages = _paginate(f"{prefix}/pulls?state=open&per_page=100", token, api_url)
-    issues_all, i_complete, i_pages = _paginate(f"{prefix}/issues?state=open&per_page=100", token, api_url)
+    branches, b_complete, b_pages = _paginate(
+        f"{prefix}/branches?per_page=100", token, api_url
+    )
+    prs, p_complete, p_pages = _paginate(
+        f"{prefix}/pulls?state=open&per_page=100", token, api_url
+    )
+    issues_all, i_complete, i_pages = _paginate(
+        f"{prefix}/issues?state=open&per_page=100", token, api_url
+    )
     runs, r_complete, r_pages = _paginate(
         f"{prefix}/actions/runs?per_page=100&created=%3E%3D{cutoff}", token, api_url
     )
@@ -234,10 +279,26 @@ def collect(
         "workflow_run_window_days": since_days,
         "workflow_run_cutoff": cutoff,
         "collection": {
-            "branches": {"complete": b_complete, "pages": b_pages, "count": len(branches)},
-            "open_pull_requests": {"complete": p_complete, "pages": p_pages, "count": len(prs)},
-            "open_issues": {"complete": i_complete, "pages": i_pages, "count": len(issues)},
-            "workflow_runs_in_window": {"complete": r_complete, "pages": r_pages, "count": len(runs)},
+            "branches": {
+                "complete": b_complete,
+                "pages": b_pages,
+                "count": len(branches),
+            },
+            "open_pull_requests": {
+                "complete": p_complete,
+                "pages": p_pages,
+                "count": len(prs),
+            },
+            "open_issues": {
+                "complete": i_complete,
+                "pages": i_pages,
+                "count": len(issues),
+            },
+            "workflow_runs_in_window": {
+                "complete": r_complete,
+                "pages": r_pages,
+                "count": len(runs),
+            },
         },
         "branches": [_compact_branch(x) for x in branches],
         "open_pull_requests": [_compact_pr(x) for x in prs],
@@ -255,16 +316,24 @@ def collect(
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repository", default=os.environ.get("GITHUB_REPOSITORY"))
-    parser.add_argument("--api-url", default=os.environ.get("GITHUB_API_URL", "https://api.github.com"))
-    parser.add_argument("--token", default=os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN"))
+    parser.add_argument(
+        "--api-url", default=os.environ.get("GITHUB_API_URL", "https://api.github.com")
+    )
+    parser.add_argument(
+        "--token", default=os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    )
     parser.add_argument("--since-days", type=int, default=90)
-    parser.add_argument("--output", default="artifacts/production-readiness/github-recovery-inventory.json")
+    parser.add_argument(
+        "--output",
+        default="artifacts/production-readiness/github-recovery-inventory.json",
+    )
     args = parser.parse_args(argv)
     if not args.repository or not args.token:
         parser.error("--repository and GH_TOKEN/GITHUB_TOKEN are required")
     if args.since_days < 1:
         parser.error("--since-days must be positive")
     try:
+
         def git_sha(revision: str) -> str:
             completed = subprocess.run(
                 ["git", "rev-parse", revision],
@@ -274,7 +343,11 @@ def main(argv: list[str] | None = None) -> int:
                 timeout=30,
             )
             value = completed.stdout.strip()
-            if completed.returncode or len(value) != 40 or any(ch not in "0123456789abcdef" for ch in value):
+            if (
+                completed.returncode
+                or len(value) != 40
+                or any(ch not in "0123456789abcdef" for ch in value)
+            ):
                 raise ValueError(f"could not resolve exact Git SHA for {revision}")
             return value
 
@@ -302,7 +375,9 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     target = pathlib.Path(args.output)
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    target.write_text(
+        json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
     print(json.dumps(result["collection"], sort_keys=True))
     return 0
 

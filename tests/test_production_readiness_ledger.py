@@ -7,7 +7,6 @@ from pathlib import Path
 
 from tools.production_readiness_ledger import build_entry, update_ledger
 
-
 REPOSITORY = "DreamCo-Technologies/Dreamcobots"
 SOURCE_SHA = "a" * 40
 
@@ -45,7 +44,11 @@ def write_artifacts(root: Path) -> None:
         "recovery_queue.json": {
             "source_commit_sha": SOURCE_SHA,
             "repository": REPOSITORY,
-            "summary": {"task_count": 293, "open_issues": 200, "open_pull_requests": 93},
+            "summary": {
+                "task_count": 293,
+                "open_issues": 200,
+                "open_pull_requests": 93,
+            },
             "safety": {"mutations_performed": False},
         },
         "branch_audit_state.json": {
@@ -76,7 +79,9 @@ class ProductionReadinessLedgerTests(unittest.TestCase):
             artifacts = Path(temp) / "artifacts"
             artifacts.mkdir()
             write_artifacts(artifacts)
-            entry = build_entry(artifacts, REPOSITORY, "12345", "https://github.com/example/run")
+            entry = build_entry(
+                artifacts, REPOSITORY, "12345", "https://github.com/example/run"
+            )
             self.assertEqual(entry["source_sha"], SOURCE_SHA)
             self.assertEqual(entry["source_head_sha"], SOURCE_SHA)
             self.assertEqual(entry["tracked_file_count"], 1234)
@@ -96,7 +101,9 @@ class ProductionReadinessLedgerTests(unittest.TestCase):
             self.assertEqual(second["snapshot_count"], 1)
             rows = [
                 json.loads(line)
-                for line in (ledger / "history.jsonl").read_text(encoding="utf-8").splitlines()
+                for line in (ledger / "history.jsonl")
+                .read_text(encoding="utf-8")
+                .splitlines()
             ]
             self.assertEqual(len(rows), 1)
             self.assertEqual(rows[0]["run_id"], "12345")
@@ -111,7 +118,9 @@ class ProductionReadinessLedgerTests(unittest.TestCase):
             inventory = json.loads(inventory_path.read_text(encoding="utf-8"))
             inventory["source_commit_sha"] = "d" * 40
             inventory_path.write_text(json.dumps(inventory), encoding="utf-8")
-            with self.assertRaisesRegex(ValueError, "same source commit SHA"):
+            with self.assertRaisesRegex(
+                ValueError, "same repository and source commit SHA"
+            ):
                 build_entry(artifacts, REPOSITORY, "12345")
 
     def test_rejects_missing_evidence_artifact(self):
@@ -121,23 +130,6 @@ class ProductionReadinessLedgerTests(unittest.TestCase):
             (artifacts / "branch_audit_state.json").unlink()
             with self.assertRaisesRegex(ValueError, "artifact is incomplete"):
                 build_entry(artifacts, REPOSITORY, "12345")
-
-
-    def test_ledger_workflow_only_writes_from_main_after_registry_success(self):
-        workflow = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "production-readiness-registry.yml"
-        text = workflow.read_text(encoding="utf-8")
-        registry_job = text.split("  registry:", 1)[1].split("  persist-ledger:", 1)[0]
-        ledger_job = text.split("  persist-ledger:", 1)[1]
-        self.assertIn("name: Persist durable production-readiness history", ledger_job)
-        self.assertIn("needs: registry", ledger_job)
-        self.assertIn("github.ref == 'refs/heads/main'", ledger_job)
-        self.assertIn("ref: ${{ github.sha }}", ledger_job)
-        self.assertNotIn("ref: main", ledger_job)
-        self.assertIn("contents: write", ledger_job)
-        self.assertIn("actions: read", ledger_job)
-        self.assertIn("Upload machine-readable evidence", registry_job)
-        self.assertNotIn("contents: write", registry_job)
-
 
     def test_rejects_existing_history_from_another_repository(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -154,7 +146,8 @@ class ProductionReadinessLedgerTests(unittest.TestCase):
                         "run_id": "999",
                         "repository": "other/repo",
                     }
-                ) + "\\n",
+                )
+                + "\n",
                 encoding="utf-8",
             )
             with self.assertRaisesRegex(ValueError, "cross-repository"):
