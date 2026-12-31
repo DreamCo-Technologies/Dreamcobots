@@ -97,6 +97,11 @@
       "pattern": "tools/production_readiness_registry.py",
       "line": "65",
       "reason": "Literal signature in the readiness scanner's detection table; it is a pattern, not an unfinished implementation."
+    },
+    {
+      "pattern": "website/reverse-reader.js",
+      "line": "421",
+      "reason": "\"placeholder\" is the name of an HTML input attribute the reader looks for, not unfinished code."
     }
   ]
 }

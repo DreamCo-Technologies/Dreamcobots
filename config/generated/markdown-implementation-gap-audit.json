@@ -1,22 +1,22 @@
 {
   "schema": "dreamco.buddy.markdown_implementation_gap_audit.v1",
-  "generated_at": "2026-12-31T02:20:43Z",
+  "generated_at": "2026-12-31T02:23:54Z",
   "inventory_mode": "all_tracked_markdown_files",
-  "document_count": 2231,
-  "actionable_claim_lines": 17767,
-  "documents_with_count_claims": 238,
-  "numeric_inventory_claim_count": 686,
+  "document_count": 2232,
+  "actionable_claim_lines": 17789,
+  "documents_with_count_claims": 239,
+  "numeric_inventory_claim_count": 693,
   "gap_status_counts": {
     "broken_path_references": 107,
-    "implementation_and_test_paths_referenced_not_verified": 29,
-    "implementation_reference_missing": 1779,
+    "implementation_and_test_paths_referenced_not_verified": 30,
+    "implementation_reference_missing": 1778,
     "reference_only": 104,
-    "test_reference_missing": 212
+    "test_reference_missing": 213
   },
   "structured_capability_compilation": {
     "schema": "dreamco.markdown_capability_compilation.v1",
     "canonical_lane_count": 65,
-    "markdown_documents_scanned": 2154,
+    "markdown_documents_scanned": 2155,
     "specifications_found": 0,
     "valid_specifications": 0,
     "candidate_ready": 0,
@@ -32,8 +32,8 @@
   "path_template_reference_count": 48,
   "documents_with_external_paths": 6,
   "external_path_reference_count": 110,
-  "documents_without_implementation_references": 1957,
-  "documents_without_test_references": 232,
+  "documents_without_implementation_references": 1956,
+  "documents_without_test_references": 233,
   "documents": [
     {
       "path": ".agents/memory/MEMORY.md",
@@ -985,7 +985,7 @@
     {
       "path": "CLAUDE.md",
       "title": "DreamCo project map",
-      "sha256": "649b16985b551e1e11d1598a2681f1b2dbb6fd0d594fc28cddf8fe93b0deda8a",
+      "sha256": "a60d44534fb690687f24c4922dc1e746cb4be0e4fc13ba1e10e47872d56cdaee",
       "actionable_claim_lines": 9,
       "numeric_inventory_claims": [
         {
@@ -1001,13 +1001,13 @@
           "review_required": true
         },
         {
-          "line": 35,
+          "line": 40,
           "match": "330 division",
           "excerpt": "- **Lessons:** the 330 division lessons are outlines built from one pattern. DreamLegal and DreamFood lessons were about 80% the same text in a sampled comparison. They need real teaching, examples, and answers.",
           "review_required": true
         },
         {
-          "line": 68,
+          "line": 73,
           "match": "334 workflows",
           "excerpt": "- Of 334 workflows, 231 can start on a pull request.",
           "review_required": true
@@ -1024,14 +1024,30 @@
         "data/training/source_registry.json",
         "docs/KNOWLEDGE_CATALOG.json",
         "tools/build_dreamco_institute_programs.py",
-        "website/data/dreamco-institute-programs.json"
+        "tools/build_end_to_end_plan.py",
+        "website/app-builder-core.js",
+        "website/app-builder.js",
+        "website/data/dreamco-institute-programs.json",
+        "website/game-builder.js",
+        "website/game-rules.js",
+        "website/my-studio.js",
+        "website/space-4d.js",
+        "website/vibe-maker.js"
       ],
       "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
       "implementation_paths": [
         "tools/build_dreamco_institute_programs.py",
-        "website/data/dreamco-institute-programs.json"
+        "tools/build_end_to_end_plan.py",
+        "website/app-builder-core.js",
+        "website/app-builder.js",
+        "website/data/dreamco-institute-programs.json",
+        "website/game-builder.js",
+        "website/game-rules.js",
+        "website/my-studio.js",
+        "website/space-4d.js",
+        "website/vibe-maker.js"
       ],
       "test_paths": [],
       "workflow_paths": [
@@ -29007,6 +29023,146 @@
       "execution_verified": false
     },
     {
+      "path": "docs/BUDDY_END_TO_END_LAUNCH_PLAN.md",
+      "title": "Buddy end-to-end launch plan",
+      "sha256": "0d012d6ea37ea34fc30d9add9daaa6c05e36ec83575424e32693a1519451617a",
+      "actionable_claim_lines": 20,
+      "numeric_inventory_claims": [
+        {
+          "line": 17,
+          "match": "45 divisions",
+          "excerpt": "| Payments and pricing | 15 | PARTIAL | Checkout code and tests exist and pass. Checkout is switched off until the Stripe keys, webhook and database are set. The pricing page promises 45 divisions and autonomy that are not live. | `server/stripeClient.ts`, `server/billing-auth.ts",
+          "review_required": true
+        },
+        {
+          "line": 20,
+          "match": "1,122 bot",
+          "excerpt": "| Bots, divisions and MasterBots | 1137 | PARTIAL | 1,122 bot pages compile and run offline through shared engines, and the division smoke tests pass. Most bots produce template output, not finished customer work. | `buddy/fleet_runtime/executor.py`, `tests/test_fleet_divisions.p",
+          "review_required": true
+        },
+        {
+          "line": 21,
+          "match": "330 division",
+          "excerpt": "| Buddy bootcamp and DreamCo Institute | 155 | PARTIAL | 120 study paths and seven stages exist. The 330 division lessons are outlines from one pattern, so nobody can learn a full subject yet. | `website/dreamco-institute.html`, `website/buddy-bootcamp.html`, `data/dreamco_traini",
+          "review_required": true
+        },
+        {
+          "line": 22,
+          "match": "120 models",
+          "excerpt": "| The 120 models and training | 50 | SPEC-ONLY | None of the 120 models is trained. The approved-data list is empty, so training is blocked by design. The weekly GitHub job trains a tiny proof model. The 65-lane job writes plans only, and the self-play job is skipped every day be",
+          "review_required": true
+        },
+        {
+          "line": 22,
+          "match": "120 models",
+          "excerpt": "| The 120 models and training | 50 | SPEC-ONLY | None of the 120 models is trained. The approved-data list is empty, so training is blocked by design. The weekly GitHub job trains a tiny proof model. The 65-lane job writes plans only, and the self-play job is skipped every day be",
+          "review_required": true
+        },
+        {
+          "line": 27,
+          "match": "335 workflows",
+          "excerpt": "| GitHub Actions and checks | 31 | CONTRADICTORY | 335 workflows, and 231 can start on one pull request. That burns the hourly API limit and fails checks that found nothing. Several checks stay red on purpose because they truthfully report untrained models. | `.github/workflows`,",
+          "review_required": true
+        },
+        {
+          "line": 251,
+          "match": "120 models",
+          "excerpt": "- Training all 120 models at once. Approved data comes first, and then one model, measured.",
+          "review_required": true
+        }
+      ],
+      "count_claim_review_required": true,
+      "referenced_paths": [
+        ".github/workflows/buddy-github-cpu-training-proof.yml",
+        ".github/workflows/deploy-buddy-pages.yml",
+        ".github/workflows/foundry_fast_train.yml",
+        "buddy/fleet_runtime/executor.py",
+        "buddy/hustler_rnd/collaboration.py",
+        "buddy/hustles/real_estate_flipper.py",
+        "config/end-to-end-plan-source.json",
+        "config/masterbot-65-registry.json",
+        "data/training/source_registry.json",
+        "reverse_engineer/native.py",
+        "server/billing-auth.ts",
+        "server/oauth-login.ts",
+        "server/stripeClient.ts",
+        "tests/buddy-game-and-4d.test.mjs",
+        "tests/oauth-login-policy.test.mjs",
+        "tests/reverse-engineer.test.mjs",
+        "tests/stripe-checkout-policy.test.ts",
+        "tests/test_fleet_divisions.py",
+        "tests/test_hollywood_consent_vault.py",
+        "tests/test_media_consent_gate.py",
+        "tests/test_reverse_engineer_native.py",
+        "tools/build_end_to_end_plan.py",
+        "website/buddy-bootcamp.html",
+        "website/buddy.html",
+        "website/buddy.js",
+        "website/content-desk.html",
+        "website/dreamco-institute.html",
+        "website/game-builder.js",
+        "website/hollywood-studio.html",
+        "website/music-studio.html",
+        "website/nav.js",
+        "website/pricing.html",
+        "website/privacy.html",
+        "website/reverse-engineer.html",
+        "website/space-4d.js",
+        "website/terms.html",
+        "website/vibe-maker.js"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "buddy/fleet_runtime/executor.py",
+        "buddy/hustler_rnd/collaboration.py",
+        "buddy/hustles/real_estate_flipper.py",
+        "server/billing-auth.ts",
+        "server/oauth-login.ts",
+        "server/stripeClient.ts",
+        "tools/build_end_to_end_plan.py",
+        "website/buddy-bootcamp.html",
+        "website/buddy.html",
+        "website/buddy.js",
+        "website/content-desk.html",
+        "website/dreamco-institute.html",
+        "website/game-builder.js",
+        "website/hollywood-studio.html",
+        "website/music-studio.html",
+        "website/nav.js",
+        "website/pricing.html",
+        "website/privacy.html",
+        "website/reverse-engineer.html",
+        "website/space-4d.js",
+        "website/terms.html",
+        "website/vibe-maker.js"
+      ],
+      "test_paths": [
+        "tests/buddy-game-and-4d.test.mjs",
+        "tests/oauth-login-policy.test.mjs",
+        "tests/reverse-engineer.test.mjs",
+        "tests/stripe-checkout-policy.test.ts",
+        "tests/test_fleet_divisions.py",
+        "tests/test_hollywood_consent_vault.py",
+        "tests/test_media_consent_gate.py",
+        "tests/test_reverse_engineer_native.py"
+      ],
+      "workflow_paths": [
+        ".github/workflows/buddy-github-cpu-training-proof.yml",
+        ".github/workflows/deploy-buddy-pages.yml",
+        ".github/workflows/foundry_fast_train.yml"
+      ],
+      "configuration_paths": [
+        "config/end-to-end-plan-source.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "documentation_paths": [],
+      "gap_status": "implementation_and_test_paths_referenced_not_verified",
+      "next_action": "Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.",
+      "execution_verified": false
+    },
+    {
       "path": "docs/BUDDY_EVIDENCE_PRIORITY_LEARNING_QUEUE.md",
       "title": "Buddy Evidence-Priority Learning Queue",
       "sha256": "4ab3c93b7e6f64ec5fbcff42bc35912957df630e1d23ec761d32f0748ee40b05",
@@ -30744,25 +30900,19 @@
     },
     {
       "path": "docs/BUDDY_REA_REVERSE_ENGINEERING.md",
-      "title": "Buddy REA integration and evidence-driven optimization",
-      "sha256": "81f9fea16901ceedb22245163161b1ec1439a3dc1bdce44bf7785b429f2ad33e",
+      "title": "REA is not used by Buddy",
+      "sha256": "23c4c20713fe5820cb60e8b83a8ae161f8ac58b4c17ab53281344729cba8af99",
       "actionable_claim_lines": 1,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
       "referenced_paths": [
-        "tools/buddy_paired_inference.py",
-        "tools/buddy_reverse_engineering.py",
-        "tools/master_teacher_distillation_loop.py",
-        "tools/master_teacher_evidence_gate.py"
+        "website/reverse-engineer.html"
       ],
       "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
       "implementation_paths": [
-        "tools/buddy_paired_inference.py",
-        "tools/buddy_reverse_engineering.py",
-        "tools/master_teacher_distillation_loop.py",
-        "tools/master_teacher_evidence_gate.py"
+        "website/reverse-engineer.html"
       ],
       "test_paths": [],
       "workflow_paths": [],
@@ -34320,25 +34470,32 @@
     {
       "path": "docs/DREAMCO_REVERSE_ENGINEERING_PLAYBOOK.md",
       "title": "DreamCo reverse engineering and test playbook",
-      "sha256": "e33a489671f49121beefc3d2771a36a1ad3a781b970f2c5790b936e77e3b8e49",
-      "actionable_claim_lines": 17,
+      "sha256": "92feb7a24d95fe09c04355123b99b739f361bd438e7cff04c38c9c70e660bfc5",
+      "actionable_claim_lines": 19,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
       "referenced_paths": [
-        "config/dreamco-investigation-profiles.json"
+        "config/dreamco-investigation-profiles.json",
+        "website/reverse-engineer.html",
+        "website/reverse-reader.js",
+        "website/reverse-studio.js"
       ],
       "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
-      "implementation_paths": [],
+      "implementation_paths": [
+        "website/reverse-engineer.html",
+        "website/reverse-reader.js",
+        "website/reverse-studio.js"
+      ],
       "test_paths": [],
       "workflow_paths": [],
       "configuration_paths": [
         "config/dreamco-investigation-profiles.json"
       ],
       "documentation_paths": [],
-      "gap_status": "implementation_reference_missing",
-      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
       "execution_verified": false
     },
     {
@@ -48980,7 +49137,7 @@
     {
       "path": "reports/BUDDY_SUCCESS_PROGRAM.md",
       "title": "Buddy Success Program",
-      "sha256": "f7fdbc9118cb41e0f2f5b22aa80880b4da24e660c0d9112edb890ee2cedb0bfe",
+      "sha256": "fe8960bfee68840b2a58bc5c22ca05a046682d7e7780f4bb0f7ba8904de20de0",
       "actionable_claim_lines": 2,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -50540,7 +50697,7 @@
     {
       "path": "reports/PAGES_FEATURE_AUDIT.md",
       "title": "Pages Feature Audit",
-      "sha256": "5d148e062b6002507603bdf1e5c96dc6c0d2208633e67454f9db50d7cc7e5309",
+      "sha256": "423ce34c1a14e4ef9b515720a76ec05ada1c2ddb3f28aba18a3df3542d8b06ec",
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,

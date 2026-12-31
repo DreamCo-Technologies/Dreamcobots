@@ -8178,6 +8178,12 @@
     },
     {
       "basis": "conservative_path_rule",
+      "path": "docs/BUDDY_END_TO_END_LAUNCH_PLAN.md",
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
+    },
+    {
+      "basis": "conservative_path_rule",
       "path": "docs/BUDDY_EVIDENCE_PRIORITY_LEARNING_QUEUE.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
@@ -13415,7 +13421,7 @@
   },
   "repository_areas": [
     {
-      "file_count": 401,
+      "file_count": 405,
       "path": "(root)"
     },
     {
@@ -13503,7 +13509,7 @@
       "path": "command-center"
     },
     {
-      "file_count": 1023,
+      "file_count": 1025,
       "path": "config"
     },
     {
@@ -13535,7 +13541,7 @@
       "path": "docker"
     },
     {
-      "file_count": 746,
+      "file_count": 747,
       "path": "docs"
     },
     {
@@ -13651,7 +13657,7 @@
       "path": "requirements"
     },
     {
-      "file_count": 11,
+      "file_count": 13,
       "path": "reverse_engineer"
     },
     {
@@ -13707,11 +13713,11 @@
       "path": "team"
     },
     {
-      "file_count": 1141,
+      "file_count": 1148,
       "path": "tests"
     },
     {
-      "file_count": 536,
+      "file_count": 537,
       "path": "tools"
     },
     {
@@ -13723,7 +13729,7 @@
       "path": "videos"
     },
     {
-      "file_count": 876,
+      "file_count": 898,
       "path": "website"
     }
   ],
@@ -13731,20 +13737,20 @@
   "scope": "All Git-tracked Markdown files; full repository path inventory remains in repository-browser.json.",
   "summary": {
     "classification_coverage_percent_tenths": 1000,
-    "classified_markdown_count": 2232,
-    "markdown_file_count": 2232,
-    "repository_file_count": 9170,
+    "classified_markdown_count": 2233,
+    "markdown_file_count": 2233,
+    "repository_file_count": 9209,
     "status_counts": {
       "needs_testing": {
         "count": 2155,
-        "percent_tenths": 966
+        "percent_tenths": 965
       },
       "needs_work": {
         "count": 1,
         "percent_tenths": 0
       },
       "plan": {
-        "count": 76,
+        "count": 77,
         "percent_tenths": 34
       },
       "tested": {
@@ -13755,5 +13761,5 @@
     "top_level_areas": 78,
     "verified_tested_documents": 0
   },
-  "tree_paths_sha256": "4e692d4bf4e7e1d9724d42f8ce9a7c4e9ec06a91aa58ea3a5ba7b1c809a74e8e"
+  "tree_paths_sha256": "dd53a5a6ea5df297befda77cc3704c035c567b0d4525e97274a77cad5ac07c79"
 }

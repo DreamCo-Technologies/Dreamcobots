@@ -37,7 +37,8 @@ SHARED_SCRIPTS = {"nav.js", "theme.js", "page-actions.js", "repository-actions.j
 FETCH_RE = re.compile(r"""fetch\(\s*(['"])([^'"$`]+)\1""")
 FETCH_TPL_RE = re.compile(r"""fetch\(\s*`([^`$]+)`""")
 DATA_URL_RE = re.compile(r"""['"]((?:\./)?data/[\w./-]+\.(?:json|jsonl|csv|txt))['"]""")
-API_RE = re.compile(r"""['"`](/api/[\w./-]*)""")
+# ``ORIGIN + "/api/..."`` names another host (OpenRouter, a local model), so it is not our server's route.
+API_RE = re.compile(r"""(?<!\+ )(?<!\+)['"`](/api/[\w./-]*)""")
 STUB_TEXT_TERMS = ("coming" + " soon", "not yet" + " implemented", "lorem" + " ipsum", "under" + " construction", "place" + "holder page")
 STUB_TEXT_RE = re.compile(r"\b(" + "|".join(re.escape(term) for term in STUB_TEXT_TERMS) + r")\b", re.I)
 VERDICT_RANK = {"working": 0, "partial": 1, "stub": 2, "broken": 3}

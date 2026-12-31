@@ -1,20 +1,20 @@
 # Markdown-to-Implementation Gap Audit
 
-Generated: 2026-12-31T02:20:43Z
+Generated: 2026-12-31T02:23:54Z
 
 This is a live inventory of Git-tracked Markdown requirements and their linked repository paths. Counts are computed from the current Git tree; no document, claim, or reference count is a fixed ceiling.
 
 ## Current derived summary
 
-- Markdown documents scanned: 2231
-- Actionable claim lines detected: 17767
+- Markdown documents scanned: 2232
+- Actionable claim lines detected: 17789
 - Documents with missing path references: 107
 - Path-template references (not concrete repository paths): 48 across 28 documents
 - Machine-local absolute paths (not repository paths): 110 across 6 documents
-- Documents without implementation references: 1957
-- Documents with implementation references but no test references: 232
-- Documents with inventory count claims: 238
-- Inventory count claims requiring review: 686
+- Documents without implementation references: 1956
+- Documents with implementation references but no test references: 233
+- Documents with inventory count claims: 239
+- Inventory count claims requiring review: 693
 
 ## Structured Markdown-to-capability compilation
 
@@ -45,8 +45,8 @@ This is a live inventory of Git-tracked Markdown requirements and their linked r
 - BUDDY_NEXT_CHAT_HANDOFF.md:244 — - Non-US queries are filtered to sources explicitly marked multi-country or to exact country-tagged sources. US-only SBA, WEDC, benefit and local 211 sources are not returned to non-US users.
 - CLAUDE.md:9 — Buddy is the assistant people talk to. Behind Buddy are 65 MasterBots (trainers) and 55 divisions (specialists), which makes 120 study paths. The bootcamp is a college for people, AI models, and robots. The owner has a $0 budget, so every plan must work on free tiers.
 - CLAUDE.md:19 — | Division lessons (55 divisions, 6 each) | `data/dreamco_training/division_curricula/` |
-- CLAUDE.md:35 — - **Lessons:** the 330 division lessons are outlines built from one pattern. DreamLegal and DreamFood lessons were about 80% the same text in a sampled comparison. They need real teaching, examples, and answers.
-- CLAUDE.md:68 — - Of 334 workflows, 231 can start on a pull request.
+- CLAUDE.md:40 — - **Lessons:** the 330 division lessons are outlines built from one pattern. DreamLegal and DreamFood lessons were about 80% the same text in a sampled comparison. They need real teaching, examples, and answers.
+- CLAUDE.md:73 — - Of 334 workflows, 231 can start on a pull request.
 - README.md:146 — The Model Benchmark Lab audits 200 targets across 12 capability suites: 100 curated catalog records plus 100 task-specific discovery lanes that refresh exact model IDs from official provider catalogs. Catalog checks run locally. Live quality, latency, and cost scores remain empty
 - README.md:146 — The Model Benchmark Lab audits 200 targets across 12 capability suites: 100 curated catalog records plus 100 task-specific discovery lanes that refresh exact model IDs from official provider catalogs. Catalog checks run locally. Live quality, latency, and cost scores remain empty
 - SYSTEM_ARCHITECTURE.md:7 — DreamCo Empire OS is a 6-layer autonomous wealth-generation system orchestrating over 875+ AI bots across 45 divisions (including the new DreamAgents autonomous agent division). Its primary purpose is revenue generation through a SaaS model, covering a vast array of job categorie
@@ -154,6 +154,13 @@ This is a live inventory of Git-tracked Markdown requirements and their linked r
 - docs/BUDDY_CONTINUOUS_LEARNING_ENGINE.md:36 — The initial curriculum config defines AI & Model Training, Code & Software, Business & Finance, Content & Growth, and E-Commerce & Operations. These are capability domains, not replacements for the canonical 120 model targets or the seven-college/G0-G6 Bootcamp structure. Map eac
 - docs/BUDDY_DATASET_FACTORY_FAMILY_COMPILER.md:97 — This is not a declaration that all 65 divisions have training-ready data.
 - docs/BUDDY_DREAMCO_MASTER_COMPLETION_AND_PRODUCTION_PLAN.md:51 — - 195 clean-room kits: three tiers for each of the 65 divisions.
+- docs/BUDDY_END_TO_END_LAUNCH_PLAN.md:17 — | Payments and pricing | 15 | PARTIAL | Checkout code and tests exist and pass. Checkout is switched off until the Stripe keys, webhook and database are set. The pricing page promises 45 divisions and autonomy that are not live. | `server/stripeClient.ts`, `server/billing-auth.ts
+- docs/BUDDY_END_TO_END_LAUNCH_PLAN.md:20 — | Bots, divisions and MasterBots | 1137 | PARTIAL | 1,122 bot pages compile and run offline through shared engines, and the division smoke tests pass. Most bots produce template output, not finished customer work. | `buddy/fleet_runtime/executor.py`, `tests/test_fleet_divisions.p
+- docs/BUDDY_END_TO_END_LAUNCH_PLAN.md:21 — | Buddy bootcamp and DreamCo Institute | 155 | PARTIAL | 120 study paths and seven stages exist. The 330 division lessons are outlines from one pattern, so nobody can learn a full subject yet. | `website/dreamco-institute.html`, `website/buddy-bootcamp.html`, `data/dreamco_traini
+- docs/BUDDY_END_TO_END_LAUNCH_PLAN.md:22 — | The 120 models and training | 50 | SPEC-ONLY | None of the 120 models is trained. The approved-data list is empty, so training is blocked by design. The weekly GitHub job trains a tiny proof model. The 65-lane job writes plans only, and the self-play job is skipped every day be
+- docs/BUDDY_END_TO_END_LAUNCH_PLAN.md:22 — | The 120 models and training | 50 | SPEC-ONLY | None of the 120 models is trained. The approved-data list is empty, so training is blocked by design. The weekly GitHub job trains a tiny proof model. The 65-lane job writes plans only, and the self-play job is skipped every day be
+- docs/BUDDY_END_TO_END_LAUNCH_PLAN.md:27 — | GitHub Actions and checks | 31 | CONTRADICTORY | 335 workflows, and 231 can start on one pull request. That burns the hourly API limit and fails checks that found nothing. Several checks stay red on purpose because they truthfully report untrained models. | `.github/workflows`,
+- docs/BUDDY_END_TO_END_LAUNCH_PLAN.md:251 — - Training all 120 models at once. Approved data comes first, and then one model, measured.
 - docs/BUDDY_FREECODECAMP_22_CATEGORY_STUDY_GUIDES.md:1 — # FreeCodeCamp 22-category study guide drafts
 - docs/BUDDY_GITHUB_COMPETITOR_MASTER_PLAN.md:171 — This repository already contains substantial infrastructure for the direction, including Buddy success/governance systems, benchmark tracking, model progress tooling, local repository integration, self-repair tooling, and dedicated Buddy pages. The generated success program curre
 - docs/BUDDY_GITHUB_COMPETITOR_MASTER_PLAN.md:171 — This repository already contains substantial infrastructure for the direction, including Buddy success/governance systems, benchmark tracking, model progress tooling, local repository integration, self-repair tooling, and dedicated Buddy pages. The generated success program curre
@@ -1156,7 +1163,7 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 - Status: test_reference_missing
 - Actionable claim lines: 9
-- Implementation paths: tools/build_dreamco_institute_programs.py, website/data/dreamco-institute-programs.json
+- Implementation paths: tools/build_dreamco_institute_programs.py, tools/build_end_to_end_plan.py, website/app-builder-core.js, website/app-builder.js, website/data/dreamco-institute-programs.json, website/game-builder.js, website/game-rules.js, website/my-studio.js, website/space-4d.js, website/vibe-maker.js
 - Test paths: None detected
 - Missing paths: None detected
 - Path templates: None detected
@@ -17040,6 +17047,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Add focused tests and acceptance evidence for the referenced implementation.
 - Execution verified: No; run-specific evidence is required.
 
+### docs/BUDDY_END_TO_END_LAUNCH_PLAN.md
+
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 20
+- Implementation paths: buddy/fleet_runtime/executor.py, buddy/hustler_rnd/collaboration.py, buddy/hustles/real_estate_flipper.py, server/billing-auth.ts, server/oauth-login.ts, server/stripeClient.ts, tools/build_end_to_end_plan.py, website/buddy-bootcamp.html, website/buddy.html, website/buddy.js, website/content-desk.html, website/dreamco-institute.html, website/game-builder.js, website/hollywood-studio.html, website/music-studio.html, website/nav.js, website/pricing.html, website/privacy.html, website/reverse-engineer.html, website/space-4d.js, website/terms.html, website/vibe-maker.js
+- Test paths: tests/buddy-game-and-4d.test.mjs, tests/oauth-login-policy.test.mjs, tests/reverse-engineer.test.mjs, tests/stripe-checkout-policy.test.ts, tests/test_fleet_divisions.py, tests/test_hollywood_consent_vault.py, tests/test_media_consent_gate.py, tests/test_reverse_engineer_native.py
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
+- Execution verified: No; run-specific evidence is required.
+
 ### docs/BUDDY_EVIDENCE_PRIORITY_LEARNING_QUEUE.md
 
 - Status: implementation_reference_missing
@@ -17848,7 +17867,7 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 - Status: test_reference_missing
 - Actionable claim lines: 1
-- Implementation paths: tools/buddy_paired_inference.py, tools/buddy_reverse_engineering.py, tools/master_teacher_distillation_loop.py, tools/master_teacher_evidence_gate.py
+- Implementation paths: website/reverse-engineer.html
 - Test paths: None detected
 - Missing paths: None detected
 - Path templates: None detected
@@ -19382,14 +19401,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/DREAMCO_REVERSE_ENGINEERING_PLAYBOOK.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 17
-- Implementation paths: None detected
+- Status: test_reference_missing
+- Actionable claim lines: 19
+- Implementation paths: website/reverse-engineer.html, website/reverse-reader.js, website/reverse-studio.js
 - Test paths: None detected
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO_TECHNOLOGIES_BUDDY_BOOTCAMP_COMPLETE_PROPRIETARY_EDUCATION_DIRECTIVE.md

@@ -1,0 +1,671 @@
+{
+  "schema": "dreamco.end_to_end_plan_source.v1",
+  "checked": "2026-12-30",
+  "base_commit": "205dc77",
+  "helpers": {
+    "claude": {
+      "good_for": "Hard multi-file engineering, security review, merging, checking other helpers' work",
+      "limit_note": "Most expensive use. Save it for review, merges and hard fixes."
+    },
+    "copilot": {
+      "good_for": "Small in-repo edits as pull requests, test fixes, wiring",
+      "limit_note": "Included in the paid GitHub plan. One issue per task."
+    },
+    "chatgpt": {
+      "good_for": "Writing: lessons, policies in plain words, help pages, sales pages, emails",
+      "limit_note": "Send one writing job at a time."
+    },
+    "grok": {
+      "good_for": "Current facts: prices, competitors, laws by state, licenses, with links",
+      "limit_note": "Research only. No repository edits."
+    },
+    "gemini": {
+      "good_for": "Reading large folders of files at once, Google Search Console, Sheets and Forms",
+      "limit_note": "Works from uploaded folders. Returns files or a zip."
+    }
+  },
+  "sizes": {
+    "S": 1,
+    "M": 2,
+    "L": 4
+  },
+  "max_share_per_helper": 0.32,
+  "areas": [
+    {
+      "id": "website",
+      "name": "Website and Buddy chat",
+      "pattern": "(^website/|public_docs|seo|sitemap|pages)",
+      "state": "PARTIAL",
+      "evidence": [
+        "website/buddy.html",
+        "website/buddy.js",
+        "website/nav.js",
+        ".github/workflows/deploy-buddy-pages.yml"
+      ],
+      "why": "Pages and chat work locally and pass tests. GitHub still publishes the top folder, so most addresses are missing on the live site until the owner switches Pages to GitHub Actions."
+    },
+    {
+      "id": "trust",
+      "name": "Sign-in, privacy, terms, consent and safety",
+      "pattern": "(secur|privacy|trust|consent|guardrail|safety|governance|incident|secret)",
+      "state": "PARTIAL",
+      "evidence": [
+        "server/oauth-login.ts",
+        "tests/oauth-login-policy.test.mjs",
+        "website/privacy.html",
+        "website/terms.html",
+        "tests/test_media_consent_gate.py"
+      ],
+      "why": "Sign-in code, consent gates and policy pages exist and their tests pass. Sign-in providers are not configured, the policies have not had a legal review, and there is no account-deletion or incident page a user can find."
+    },
+    {
+      "id": "payments",
+      "name": "Payments and pricing",
+      "pattern": "(payment|stripe|pricing|checkout|dreampayments|billing)",
+      "state": "PARTIAL",
+      "evidence": [
+        "server/stripeClient.ts",
+        "server/billing-auth.ts",
+        "tests/stripe-checkout-policy.test.ts",
+        "website/pricing.html"
+      ],
+      "why": "Checkout code and tests exist and pass. Checkout is switched off until the Stripe keys, webhook and database are set. The pricing page promises 45 divisions and autonomy that are not live."
+    },
+    {
+      "id": "money",
+      "name": "Revenue engines and Money OS",
+      "pattern": "(money|revenue|hustle|sell|lead)",
+      "state": "SPEC-ONLY",
+      "evidence": [
+        "money_os",
+        "buddy/hustler_rnd/collaboration.py",
+        "docs/BUDDY_FIRST_REVENUE_AND_COLLABORATION.md"
+      ],
+      "why": "Plans, accounting rules and staged drafts. Nothing sells, delivers or records real revenue yet, by design."
+    },
+    {
+      "id": "industries",
+      "name": "Real estate and industry playbooks",
+      "pattern": "(real.?estate|industr|property|playbook)",
+      "state": "PARTIAL",
+      "evidence": [
+        "buddy/hustles/real_estate_flipper.py"
+      ],
+      "why": "Calculators and playbooks for 21 industries are built and tested on draft pull request #21169, not merged. Answering industry questions in chat is a parked branch with 11 known calculator bugs."
+    },
+    {
+      "id": "fleet",
+      "name": "Bots, divisions and MasterBots",
+      "pattern": "(^bots/|^original-bots/|^masterbots/|masterbot|fleet|division)",
+      "state": "PARTIAL",
+      "evidence": [
+        "buddy/fleet_runtime/executor.py",
+        "tests/test_fleet_divisions.py",
+        "config/masterbot-65-registry.json"
+      ],
+      "why": "1,122 bot pages compile and run offline through shared engines, and the division smoke tests pass. Most bots produce template output, not finished customer work."
+    },
+    {
+      "id": "bootcamp",
+      "name": "Buddy bootcamp and DreamCo Institute",
+      "pattern": "(bootcamp|study_pack|curricul|institute|college|lesson|course|study_plan)",
+      "state": "PARTIAL",
+      "evidence": [
+        "website/dreamco-institute.html",
+        "website/buddy-bootcamp.html",
+        "data/dreamco_training/division_curricula",
+        "buddy/bootcamp"
+      ],
+      "why": "120 study paths and seven stages exist. The 330 division lessons are outlines from one pattern, so nobody can learn a full subject yet."
+    },
+    {
+      "id": "training",
+      "name": "The 120 models and training",
+      "pattern": "(train|foundry|distill|weight|tokeni|checkpoint)",
+      "state": "SPEC-ONLY",
+      "evidence": [
+        "data/training/source_registry.json",
+        ".github/workflows/foundry_fast_train.yml",
+        ".github/workflows/buddy-github-cpu-training-proof.yml"
+      ],
+      "why": "None of the 120 models is trained. The approved-data list is empty, so training is blocked by design. The weekly GitHub job trains a tiny proof model. The 65-lane job writes plans only, and the self-play job is skipped every day because it needs a self-hosted runner."
+    },
+    {
+      "id": "voice",
+      "name": "Voice, image and cloning",
+      "pattern": "(voice|clone|speech|tts|likeness)",
+      "state": "PARTIAL",
+      "evidence": [
+        "docs/VOICE_AND_IMAGE_STATUS.md",
+        "media_studio",
+        "tests/test_hollywood_consent_vault.py"
+      ],
+      "why": "Consent, permissions, labels and audio checks work and are tested. The voice and picture models are designs that have never been trained, so nothing can clone a voice yet."
+    },
+    {
+      "id": "media",
+      "name": "Music, beats, videos and content",
+      "pattern": "(media|music|video|movie|beat|hollywood|content|image)",
+      "state": "PARTIAL",
+      "evidence": [
+        "website/music-studio.html",
+        "website/content-desk.html",
+        "website/hollywood-studio.html"
+      ],
+      "why": "Studio pages exist. Taste-based beats, music videos and playlists are being built on the unmerged branch claude/buddy-media-studio."
+    },
+    {
+      "id": "builders",
+      "name": "Vibe coding, app and game builder, 4D",
+      "pattern": "(vibe|builder|codelab|workbench|game|4d|simulation)",
+      "state": "PARTIAL",
+      "evidence": [
+        "website/vibe-maker.js",
+        "website/game-builder.js",
+        "website/space-4d.js",
+        "tests/buddy-game-and-4d.test.mjs"
+      ],
+      "why": "The word-to-game maker, phone game builder and 4D simulation work and pass tests on the unmerged branch claude/buddy-own-tools. A model-backed app builder is being built on claude/buddy-app-builder."
+    },
+    {
+      "id": "reverse",
+      "name": "Reverse engineering",
+      "pattern": "(reverse|clean.?room)",
+      "state": "PARTIAL",
+      "evidence": [
+        "reverse_engineer/native.py",
+        "website/reverse-engineer.html",
+        "tests/reverse-engineer.test.mjs",
+        "tests/test_reverse_engineer_native.py"
+      ],
+      "why": "DreamCo's own reader and study method work and pass tests on the unmerged branch claude/buddy-own-tools. It cannot decompile programs or watch running ones."
+    },
+    {
+      "id": "ci",
+      "name": "GitHub Actions and checks",
+      "pattern": "(^\\.github/|workflow|actions|verification)",
+      "state": "CONTRADICTORY",
+      "evidence": [
+        ".github/workflows",
+        "CLAUDE.md"
+      ],
+      "why": "335 workflows, and 231 can start on one pull request. That burns the hourly API limit and fails checks that found nothing. Several checks stay red on purpose because they truthfully report untrained models."
+    },
+    {
+      "id": "research",
+      "name": "Competitors and research",
+      "pattern": "(competitor|research|benchmark|radar)",
+      "state": "PARTIAL",
+      "evidence": [
+        "docs/COMPETITOR_COMPARISON.md"
+      ],
+      "why": "A ten-competitor table exists. Most cells still say Not checked."
+    }
+  ],
+  "milestones": [
+    {
+      "id": "M0",
+      "name": "Clean main and switch on the basics",
+      "goal": "Everything finished so far is merged, the live site shows it, and checks are calm."
+    },
+    {
+      "id": "M1",
+      "name": "Trust before strangers",
+      "goal": "A stranger can sign in, read honest terms, delete their data, and see what Buddy can and cannot do."
+    },
+    {
+      "id": "M2",
+      "name": "First money: deal and business reports",
+      "goal": "A paying customer gets a human-checked report built from Buddy's calculators."
+    },
+    {
+      "id": "M3",
+      "name": "Second money: small-business websites",
+      "goal": "A paying customer gets a working one-page website built with Buddy's app builder and checked by a person."
+    },
+    {
+      "id": "M4",
+      "name": "Third money: creator content kits",
+      "goal": "An artist gets original beats, a beat-synced promo video and a posting plan, with no voice or face cloning."
+    },
+    {
+      "id": "M5",
+      "name": "Pilot with 10 real users",
+      "goal": "Ten people use it for two weeks; the numbers decide what comes next."
+    },
+    {
+      "id": "M6",
+      "name": "Grow the long-term engines",
+      "goal": "Real lessons, the first trained model, and voice cloning only after its gates pass."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "T01",
+      "milestone": "M0",
+      "owner": "claude",
+      "size": "M",
+      "after": [],
+      "do": "Merge the finished branches in this order: #21169 industries, claude/buddy-own-tools, then each of claude/buddy-app-builder, claude/buddy-media-studio, claude/voice-clone-ready and claude/buddy-247-training after its own review. Rebuild the search index after each.",
+      "inputs": "The draft pull requests",
+      "done_when": "All merged with merge commits; website JS tests and the focused Python suites pass on main."
+    },
+    {
+      "id": "T02",
+      "milestone": "M0",
+      "owner": "copilot",
+      "size": "M",
+      "after": [],
+      "do": "Calm GitHub Actions (ChatGPT job 2 in docs/AI_HELPER_PACKAGES.md moves to Copilot): combine the duplicate workflows, starting with the two CodeQL ones, without losing a check.",
+      "inputs": "docs/AI_HELPER_PACKAGES.md job 2",
+      "done_when": "A table of every combined check, the same checks still covered, and no 'API rate limit exceeded' on the next three pull requests."
+    },
+    {
+      "id": "T03",
+      "milestone": "M0",
+      "owner": "gemini",
+      "size": "M",
+      "after": [],
+      "do": "Fix the 121 broken file references in documents. Claude prepares the folder.",
+      "inputs": "config/generated/markdown-implementation-gap-audit.json entries with broken paths",
+      "done_when": "The gap audit shows 0 broken references after regeneration."
+    },
+    {
+      "id": "T04",
+      "milestone": "M0",
+      "owner": "copilot",
+      "size": "S",
+      "after": [],
+      "do": "Make the pricing page honest: list only features that work today and mark the rest Coming later.",
+      "inputs": "website/pricing.html, this plan's area table",
+      "done_when": "Every listed feature links to a working page; a test fails if a Coming-later item is shown as included."
+    },
+    {
+      "id": "T05",
+      "milestone": "M1",
+      "owner": "chatgpt",
+      "size": "M",
+      "after": [],
+      "do": "Rewrite the privacy policy, terms and AI terms in plain words for the three services, including refunds, data deletion, AI limits and consent for any voice or face.",
+      "inputs": "website/privacy.html, website/terms.html, website/ai-terms.html, this plan",
+      "done_when": "Under 1,500 words each, reading age about 12, every promise matches real code; marked 'needs a lawyer's review'."
+    },
+    {
+      "id": "T06",
+      "milestone": "M1",
+      "owner": "grok",
+      "size": "S",
+      "after": [],
+      "do": "Research what a US sole trader must show customers when selling AI-made reports, websites and music: refund law basics, FTC AI and endorsement rules, sales tax on digital services in the owner's state, and music licensing basics. Links and dates for every fact.",
+      "inputs": "The owner's state",
+      "done_when": "A sourced table; anything unclear says 'ask a lawyer or accountant'."
+    },
+    {
+      "id": "T07",
+      "milestone": "M1",
+      "owner": "claude",
+      "size": "M",
+      "after": [
+        "T05"
+      ],
+      "do": "Add a 'Delete my data' flow and a public status and incident page that reads the real health check and the honest status labels.",
+      "inputs": "server/oauth-login.ts, server/index.ts /api/health, website/status.html",
+      "done_when": "Tests prove deletion removes the user's rows and session; the status page shows 'off' for anything not configured."
+    },
+    {
+      "id": "T08",
+      "milestone": "M1",
+      "owner": "copilot",
+      "size": "S",
+      "after": [
+        "T07"
+      ],
+      "do": "Put 'What Buddy can and can't do' on the Buddy chat page and every service page, generated from this plan's area table.",
+      "inputs": "config/generated/end-to-end-plan.json",
+      "done_when": "One shared component; a test checks it matches the generated plan."
+    },
+    {
+      "id": "T09",
+      "milestone": "M1",
+      "owner": "claude",
+      "size": "M",
+      "after": [
+        "T07"
+      ],
+      "do": "Security review before strangers arrive: dependency audit, secret scan review, sign-in, rate limits, file uploads and the public pages.",
+      "inputs": "server/, website/, CodeQL results",
+      "done_when": "No high findings open; each fix has a regression test."
+    },
+    {
+      "id": "T10",
+      "milestone": "M2",
+      "owner": "chatgpt",
+      "size": "M",
+      "after": [
+        "T05"
+      ],
+      "do": "Write the deal-report and business-plan-report offers: what the buyer gets, an example report, price ideas, delivery time and the refund rule.",
+      "inputs": "Industry playbooks from #21169, real-estate calculators",
+      "done_when": "A one-page sales page and one sample report a stranger would understand."
+    },
+    {
+      "id": "T11",
+      "milestone": "M2",
+      "owner": "copilot",
+      "size": "M",
+      "after": [
+        "T01",
+        "T10"
+      ],
+      "do": "Add an order form that sends the customer's inputs to the owner's queue, and a report export (PDF or print page) from the calculators.",
+      "inputs": "Industry pages, T10 text",
+      "done_when": "An order produces a report from the real calculator; tests cover the numbers and the empty-field cases."
+    },
+    {
+      "id": "T12",
+      "milestone": "M2",
+      "owner": "grok",
+      "size": "S",
+      "after": [],
+      "do": "Price check: what five competitors charge for real-estate deal analysis and simple business plans, with links.",
+      "inputs": "None",
+      "done_when": "A sourced price table."
+    },
+    {
+      "id": "T13",
+      "milestone": "M3",
+      "owner": "claude",
+      "size": "L",
+      "after": [
+        "T01",
+        "T09"
+      ],
+      "do": "Harden the app builder for paid client work: project hand-over as a zip, a preview link, an accessibility check, and a human review step before delivery.",
+      "inputs": "claude/buddy-app-builder after merge",
+      "done_when": "Five sample small-business sites built end to end; each passes the accessibility and phone checks."
+    },
+    {
+      "id": "T14",
+      "milestone": "M3",
+      "owner": "chatgpt",
+      "size": "S",
+      "after": [
+        "T05"
+      ],
+      "do": "Write the website service offer, a client questionnaire and the hand-over guide.",
+      "inputs": "T13 notes",
+      "done_when": "A sales page, a 10-question brief and a one-page guide."
+    },
+    {
+      "id": "T15",
+      "milestone": "M3",
+      "owner": "gemini",
+      "size": "S",
+      "after": [
+        "T14"
+      ],
+      "do": "Build the client questionnaire as a Google Form feeding a Google Sheet the owner controls.",
+      "inputs": "T14 questionnaire",
+      "done_when": "A test entry lands in the Sheet; the form links to the privacy page."
+    },
+    {
+      "id": "T16",
+      "milestone": "M4",
+      "owner": "claude",
+      "size": "M",
+      "after": [
+        "T01"
+      ],
+      "do": "Review the media studio branch for paid use: audio quality numbers, export formats, and that nothing imitates a named artist or uses a real likeness.",
+      "inputs": "claude/buddy-media-studio after merge",
+      "done_when": "A written pass or fail for each check, with fixes merged."
+    },
+    {
+      "id": "T17",
+      "milestone": "M4",
+      "owner": "chatgpt",
+      "size": "M",
+      "after": [
+        "T16"
+      ],
+      "do": "Write the creator content kit offer and a 30-day posting plan template for artists and small brands.",
+      "inputs": "Media studio output samples",
+      "done_when": "A sales page, a sample kit and a template."
+    },
+    {
+      "id": "T18",
+      "milestone": "M4",
+      "owner": "grok",
+      "size": "S",
+      "after": [],
+      "do": "Check the current rules for uploading original AI-assisted music to the main streaming services and short-video apps, with links.",
+      "inputs": "None",
+      "done_when": "A sourced table of what each allows and what labels they need."
+    },
+    {
+      "id": "T19",
+      "milestone": "M5",
+      "owner": "copilot",
+      "size": "M",
+      "after": [
+        "T08",
+        "T11"
+      ],
+      "do": "Add privacy-respecting pilot measures: orders, completions, refunds, complaints, time to deliver, stored on our own server, no tracking scripts.",
+      "inputs": "server/observability.ts",
+      "done_when": "A dashboard shows the numbers; tests prove no personal data is stored in the measures."
+    },
+    {
+      "id": "T20",
+      "milestone": "M5",
+      "owner": "gemini",
+      "size": "S",
+      "after": [
+        "T19"
+      ],
+      "do": "Weekly pilot summary from the exported measures and the complaint log into a Google Sheet.",
+      "inputs": "Exported measures",
+      "done_when": "One sheet per week with the targets below marked pass or fail."
+    },
+    {
+      "id": "T21",
+      "milestone": "M5",
+      "owner": "claude",
+      "size": "S",
+      "after": [
+        "T20"
+      ],
+      "do": "Read the pilot results and decide what to keep, fix or stop. Update this plan.",
+      "inputs": "T20 sheet",
+      "done_when": "This plan regenerated with the decision written in."
+    },
+    {
+      "id": "T22",
+      "milestone": "M6",
+      "owner": "chatgpt",
+      "size": "L",
+      "after": [
+        "T02"
+      ],
+      "do": "Finish one full bootcamp path, DreamCodeLab (ChatGPT job 3), then one division per job.",
+      "inputs": "docs/AI_HELPER_PACKAGES.md job 3",
+      "done_when": "Six real lessons with answer keys, a phone page and a study runner, all tested."
+    },
+    {
+      "id": "T23",
+      "milestone": "M6",
+      "owner": "gemini",
+      "size": "L",
+      "after": [],
+      "do": "Write lessons for the 65 MasterBot trainer paths, five at a time.",
+      "inputs": "Google job 3",
+      "done_when": "Each batch passes the lesson checks and Claude's review."
+    },
+    {
+      "id": "T24",
+      "milestone": "M6",
+      "owner": "grok",
+      "size": "S",
+      "after": [],
+      "do": "Find openly licensed training data for the first three division models, quoting the exact license sentence, plus current free GPU limits (Grok job 3).",
+      "inputs": "None",
+      "done_when": "A sourced table the owner can approve into data/training/source_registry.json."
+    },
+    {
+      "id": "T25",
+      "milestone": "M6",
+      "owner": "claude",
+      "size": "M",
+      "after": [
+        "T24"
+      ],
+      "do": "Run the first real training trial on approved data and replace the 40-week estimate with a measurement.",
+      "inputs": "Owner-approved sources, claude/buddy-247-training",
+      "done_when": "One model trained, scored on a held-back test, with a receipt."
+    },
+    {
+      "id": "T26",
+      "milestone": "M6",
+      "owner": "copilot",
+      "size": "M",
+      "after": [
+        "T09"
+      ],
+      "do": "Fix the four design gaps in the own voice model listed in docs/VOICE_AND_IMAGE_STATUS.md before any GPU time.",
+      "inputs": "docs/VOICE_AND_IMAGE_STATUS.md",
+      "done_when": "Tests prove order, timing and pitch now change the output, and the vocoder has a training script."
+    },
+    {
+      "id": "T27",
+      "milestone": "M6",
+      "owner": "grok",
+      "size": "S",
+      "after": [],
+      "do": "Fill the competitor table (Grok job 1).",
+      "inputs": "docs/COMPETITOR_COMPARISON.md",
+      "done_when": "No 'Not checked' cells left; every fact has a link and date."
+    }
+  ],
+  "targets": [
+    "Every order delivered within the promised time: at least 9 of 10.",
+    "Refunds under 10% of orders.",
+    "No complaint about personal data or a wrong claim left unanswered for more than 2 days.",
+    "Every delivered report's numbers match the calculator tests.",
+    "Every delivered website passes the phone and accessibility checks.",
+    "Zero uses of a real person's voice or face without recorded consent."
+  ],
+  "owner_only": [
+    "Settings > Pages > Source: GitHub Actions, then run the Pages workflow on main.",
+    "Add the site to Google Search Console and submit sitemap.xml and library-sitemap.xml.",
+    "Create a Stripe account in test mode, then add STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET and DATABASE_URL to the server host. Switch to live keys only after a full test purchase and refund.",
+    "Until checkout is on, take the first payments with Stripe Payment Links or invoices you create yourself.",
+    "Register a Google or GitHub sign-in app and add its keys and exact callback URL.",
+    "Have a lawyer read the privacy policy and terms before the first stranger pays.",
+    "Approve each training data source in data/training/source_registry.json.",
+    "Review the secret-scan exceptions in #21091 and approve or reject them.",
+    "Allow GitHub Actions to open pull requests, or leave that job red.",
+    "Add BUDDY_HEALER_TOKEN and BUDDY_DISTILLATION_EVIDENCE_HMAC_KEY, or turn those workflows off.",
+    "Decide the prices and the refund rule.",
+    "Get signed consent from every person whose voice or face is used."
+  ],
+  "not_yet": [
+    "Selling voice or face cloning. The models are untrained and the consent flow is not live.",
+    "Autonomous money-making bots that act without a person approving each step.",
+    "Training all 120 models at once. Approved data comes first, and then one model, measured.",
+    "Paid AI subscriptions or GPU rental. Everything stays on free tiers.",
+    "New divisions, bots or study paths before the first three services make money.",
+    "Claims of production-ready, certified, accredited or Hollywood-ready without measured evidence."
+  ],
+  "money_paths": [
+    {
+      "name": "Deal and business reports",
+      "why": "The calculators and 21 industry playbooks are built and tested (#21169). Numbers can be checked by tests, a person can review each report, and it costs nothing to run.",
+      "minimum": [
+        "Merge #21169",
+        "Order form and report export (T11)",
+        "Honest offer page (T10)",
+        "Payment Links until checkout is on",
+        "Refund rule and terms (T05)"
+      ],
+      "stranger_can_rely_when": "Every number in the report comes from a tested calculator, the report says it is not financial or legal advice, and a person checked it before it went out."
+    },
+    {
+      "name": "Small-business websites",
+      "why": "Buddy's game maker and app builder already produce working pages in the browser, and a website is easy to check: it opens on a phone or it does not.",
+      "minimum": [
+        "Merge the app builder (T01)",
+        "Hand-over, preview and accessibility check (T13)",
+        "Client questionnaire (T14, T15)",
+        "Security review (T09)"
+      ],
+      "stranger_can_rely_when": "The site passes phone and accessibility checks, the client owns every file, and nothing is copied from another site."
+    },
+    {
+      "name": "Creator content kits",
+      "why": "Artists the owner knows want content help now. Original beats, beat-synced promo videos and a posting plan need no voice or face cloning, so they are safe to sell first.",
+      "minimum": [
+        "Merge and review the media studio (T16)",
+        "Offer and posting template (T17)",
+        "Platform rules check (T18)"
+      ],
+      "stranger_can_rely_when": "Every beat and video is original, nothing imitates a named artist, and the kit says how it was made."
+    }
+  ],
+  "tests_per_step": [
+    [
+      "M0",
+      "Website JS tests and focused Python suites pass on main; the live site serves every sitemap address; no API-limit failures on three pull requests."
+    ],
+    [
+      "M1",
+      "Deletion and status tests; security review with no high findings; a friend who has never seen Buddy signs in, reads the terms and deletes their data without help."
+    ],
+    [
+      "M2",
+      "Calculator tests for every number in a report; three sample reports checked by the owner; one paid test order and refund in Stripe test mode."
+    ],
+    [
+      "M3",
+      "Five sample sites pass phone and accessibility checks; one real client delivery."
+    ],
+    [
+      "M4",
+      "Audio and video measurement tests; one artist uses a kit and says it saved time."
+    ],
+    [
+      "M5",
+      "Ten users for two weeks; the targets below, measured weekly."
+    ],
+    [
+      "M6",
+      "Lesson checks, a held-back test score for the first model, and voice gates measured before any voice is sold."
+    ]
+  ],
+  "first_prompts": {
+    "claude": "Work in DreamCo-Technologies/Dreamcobots. Read CLAUDE.md, AGENTS.md and docs/BUDDY_END_TO_END_LAUNCH_PLAN.md. Do task T01: review and merge the finished branches in the listed order with merge commits, rebuilding the search index after each. Do not weaken a test. Finish with what passed, what failed and why, and what you did not test.",
+    "copilot": "Read CLAUDE.md, AGENTS.md and docs/BUDDY_END_TO_END_LAUNCH_PLAN.md. Do task T04: make website/pricing.html list only features that work today, marking the rest 'Coming later', and add a test that fails if a Coming-later item is shown as included. Open a draft pull request.",
+    "chatgpt": "Work in DreamCo-Technologies/Dreamcobots. Read docs/BUDDY_END_TO_END_LAUNCH_PLAN.md. Do task T05: rewrite website/privacy.html, website/terms.html and website/ai-terms.html in plain words for three services (deal reports, small-business websites, creator content kits). Cover refunds, data deletion, what AI can get wrong, and written consent for any voice or face. Under 1,500 words each. Only promise what the code does. Mark them 'needs a lawyer's review'. Open a draft pull request.",
+    "grok": "Do task T06 from docs/BUDDY_END_TO_END_LAUNCH_PLAN.md in github.com/DreamCo-Technologies/Dreamcobots. For a US sole trader in [STATE], selling AI-assisted reports, websites and original music: refund rules, FTC rules on AI and endorsements, sales tax on digital services, and music licensing basics. Give a link and today's date for every fact. Write 'ask a lawyer or accountant' where it is unclear. Return a table.",
+    "gemini": "I'm uploading a folder with the document gap audit and the documents it names. Do task T03: for each broken file reference, find the file it should point to in the folder list, or say 'no match'. Return the changed Markdown files as a zip, plus a table of old path, new path and reason."
+  },
+  "markdown_snapshot": {
+    "total": 2232,
+    "by_area": {
+      "website": 8,
+      "trust": 53,
+      "payments": 17,
+      "money": 42,
+      "industries": 74,
+      "fleet": 1139,
+      "bootcamp": 157,
+      "training": 50,
+      "voice": 4,
+      "media": 23,
+      "builders": 19,
+      "reverse": 4,
+      "ci": 36,
+      "research": 52,
+      "other": 554
+    }
+  }
+}

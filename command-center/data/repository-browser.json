@@ -3257,6 +3257,12 @@
     {
       "area": "(root)",
       "kind": "supporting",
+      "path": "app-builder.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
       "path": "app-shop.html",
       "protected": false
     },
@@ -19451,6 +19457,12 @@
     {
       "area": "config",
       "kind": "configuration",
+      "path": "config/end-to-end-plan-source.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
       "path": "config/engineering-gap-closure-team.json",
       "protected": false
     },
@@ -19830,6 +19842,12 @@
       "area": "config",
       "kind": "configuration",
       "path": "config/generated/dreamco_search_index.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/generated/end-to-end-plan.json",
       "protected": false
     },
     {
@@ -24750,6 +24768,12 @@
       "area": "docs",
       "kind": "documentation",
       "path": "docs/BUDDY_END_TO_END_BUILD_WORKSPACE.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/BUDDY_END_TO_END_LAUNCH_PLAN.md",
       "protected": false
     },
     {
@@ -31805,6 +31829,12 @@
     {
       "area": "(root)",
       "kind": "supporting",
+      "path": "my-studio.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
       "path": "my-subjects.html",
       "protected": false
     },
@@ -33171,9 +33201,21 @@
       "protected": false
     },
     {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "reverse-engineer.html",
+      "protected": false
+    },
+    {
       "area": "reverse_engineer",
       "kind": "supporting",
       "path": "reverse_engineer/__init__.py",
+      "protected": false
+    },
+    {
+      "area": "reverse_engineer",
+      "kind": "supporting",
+      "path": "reverse_engineer/__main__.py",
       "protected": false
     },
     {
@@ -33192,6 +33234,12 @@
       "area": "reverse_engineer",
       "kind": "supporting",
       "path": "reverse_engineer/intake/router.py",
+      "protected": false
+    },
+    {
+      "area": "reverse_engineer",
+      "kind": "supporting",
+      "path": "reverse_engineer/native.py",
       "protected": false
     },
     {
@@ -35082,6 +35130,12 @@
       "area": "(root)",
       "kind": "supporting",
       "path": "sign-in.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "simulation-4d.html",
       "protected": false
     },
     {
@@ -39845,6 +39899,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/buddy-app-builder.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/buddy-arena-gateway.test.ts",
       "protected": false
     },
@@ -39894,6 +39954,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/buddy-expert-mode-page.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/buddy-game-and-4d.test.mjs",
       "protected": false
     },
     {
@@ -40517,6 +40583,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/my-studio.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/my-subjects-page.test.mjs",
       "protected": false
     },
@@ -40751,6 +40823,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/reverse-engineer.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/robot-avatar.test.mjs",
       "protected": false
     },
@@ -40890,6 +40968,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/supplemental-fleet.test.ts",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/support/mock-coding-model.mjs",
       "protected": false
     },
     {
@@ -43847,6 +43931,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_end_to_end_plan.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_engineering_action_trace.py",
       "protected": false
     },
@@ -45803,6 +45893,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_reverse_engineer_native.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_reverse_engineer_parser_types.py",
       "protected": false
     },
@@ -47598,6 +47694,12 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/build_dreamco_universal_bot_learning_manifests.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/build_end_to_end_plan.py",
       "protected": false
     },
     {
@@ -50105,6 +50207,30 @@
     {
       "area": "website",
       "kind": "public_ui",
+      "path": "website/app-builder-core.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/app-builder-starters.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/app-builder.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/app-builder.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
       "path": "website/app-shop.html",
       "protected": false
     },
@@ -50148,6 +50274,18 @@
       "area": "website",
       "kind": "public_ui",
       "path": "website/backend-status.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/beat-engine.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/beat-worker.js",
       "protected": false
     },
     {
@@ -53021,6 +53159,12 @@
     {
       "area": "website",
       "kind": "public_ui",
+      "path": "website/film-export.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
       "path": "website/finish.html",
       "protected": false
     },
@@ -53094,6 +53238,12 @@
       "area": "website",
       "kind": "public_ui",
       "path": "website/game-companion.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/game-pad.js",
       "protected": false
     },
     {
@@ -54125,6 +54275,18 @@
     {
       "area": "website",
       "kind": "public_ui",
+      "path": "website/movie-engine.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/mp4-writer.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
       "path": "website/music-career.html",
       "protected": false
     },
@@ -54186,6 +54348,18 @@
       "area": "website",
       "kind": "public_ui",
       "path": "website/my-model.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/my-studio.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/my-studio.js",
       "protected": false
     },
     {
@@ -54665,6 +54839,30 @@
     {
       "area": "website",
       "kind": "public_ui",
+      "path": "website/reverse-engineer.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/reverse-engineer.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/reverse-reader.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/reverse-studio.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
       "path": "website/robot-avatar.js",
       "protected": false
     },
@@ -54809,6 +55007,18 @@
     {
       "area": "website",
       "kind": "public_ui",
+      "path": "website/simulation-4d.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/simulation-4d.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
       "path": "website/singularity.css",
       "protected": false
     },
@@ -54828,6 +55038,12 @@
       "area": "website",
       "kind": "public_ui",
       "path": "website/sources.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/space-4d.js",
       "protected": false
     },
     {
@@ -54972,6 +55188,12 @@
       "area": "website",
       "kind": "public_ui",
       "path": "website/tasks.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/taste.js",
       "protected": false
     },
     {
@@ -55134,6 +55356,18 @@
       "area": "website",
       "kind": "public_ui",
       "path": "website/vibe-game-builder.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/vibe-game-builder.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/vibe-maker.js",
       "protected": false
     },
     {
@@ -55341,6 +55575,7 @@
     "actions.html",
     "ai-course.html",
     "ai-terms.html",
+    "app-builder.html",
     "app-shop.html",
     "architecture-search.html",
     "autonomy.html",
@@ -55560,6 +55795,7 @@
     "my-buddy.html",
     "my-guardrails.html",
     "my-model.html",
+    "my-studio.html",
     "my-subjects.html",
     "note-model.html",
     "one-shop.html",
@@ -55597,6 +55833,7 @@
     "resource-connection-center.html",
     "resource-efficiency.html",
     "revenue.html",
+    "reverse-engineer.html",
     "school-all.html",
     "school-proof.html",
     "school.html",
@@ -55611,6 +55848,7 @@
     "setup-center.html",
     "setup.html",
     "sign-in.html",
+    "simulation-4d.html",
     "source-scanner.html",
     "sources.html",
     "status.html",
@@ -55660,8 +55898,8 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 9170,
-    "pages": 320,
+    "files": 9209,
+    "pages": 324,
     "protected_paths": 4
   }
 }

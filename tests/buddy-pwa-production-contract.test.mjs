@@ -26,7 +26,7 @@ test("PWA shell precaches the minimum offline launch surface", () => {
     "./buddy.html",
     "./phone.html",
     "./manifest.webmanifest",
-    "./buddy.js?v=37",
+    "./buddy.js?v=39",
     "./assets/images/buddy-icon-192.png",
     "./assets/images/buddy-icon-512.png",
   ]) {

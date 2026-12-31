@@ -5101,11 +5101,11 @@
     },
     {
       "workflow": ".github/workflows/buddy-master-teacher-evidence.yml",
-      "name": "Buddy Master Teacher Evidence and REA Tests",
+      "name": "Buddy Master Teacher Evidence and Reverse Engineering Tests",
       "goal": "verification",
       "purpose": "Catch regressions before release",
       "what_happens": [
-        "Run evidence, REA and site-audit unit tests"
+        "Run evidence, reverse engineering and site-audit unit tests"
       ],
       "outputs": [
         "GitHub Actions run log"
