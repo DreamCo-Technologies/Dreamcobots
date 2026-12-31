@@ -145,7 +145,10 @@ class FleetExecutor:
         env: dict[str, str] | None = None,
         collection: dict[str, Any] | None = None,
         customizations: dict[str, Any] | None = None,
+        allow_local_files: bool = False,
     ):
+        # Off by default: a web request must never choose a file on this machine.
+        self.allow_local_files = allow_local_files
         self.collection = collection or load_manifests(manifests_path)
         self.bots = {bot["slug"]: bot for bot in self.collection["bots"]}
         self.profiles = self.collection["profiles"]
@@ -640,7 +643,14 @@ class FleetExecutor:
             func = engines.ENGINE_FUNCS[engine_name]
             study = (task.get("input") or {}).get("reverse_engineer")
             if study is not None:
-                result = _reverse_engineer(study)
+                result = (
+                    _reverse_engineer(study)
+                    if self.allow_local_files
+                    else {
+                        "status": "needs_input",
+                        "summary": "Studying a file only works from the command line on your own computer.",
+                    }
+                )
                 mode = "local_tool"
             elif engine_name == "drafting":
                 result = func(manifest, task, profile, env=self.env)

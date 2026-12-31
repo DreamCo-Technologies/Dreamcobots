@@ -5,7 +5,7 @@ This is DreamCo's own method. The goal is not to copy a product or rebuild its s
 ## Where the method runs
 
 - **For people:** `website/reverse-engineer.html`. It reads files on the device (`website/reverse-reader.js`) and walks through the method (`website/reverse-studio.js`). Nothing is uploaded or run.
-- **For Buddy's bots:** `input.reverse_engineer` with a `target`, a `question` and a `permission`. It uses `reverse_engineer/`, also our own code.
+- **For Buddy's bots:** `input.reverse_engineer` with a `target`, a `question` and a `permission`. It uses `reverse_engineer/`, also our own code. It only works from the command line on your own computer (`python -m buddy.fleet_runtime run`); a web request can never choose a file on the server.
 
 The page will not produce a build plan until there is a right to study, evidence, three agreed rules, two of your own changes and one clear difference. It will not call a version finished until every rule passes and the copy check is done.
 

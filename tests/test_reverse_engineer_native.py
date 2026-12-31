@@ -192,7 +192,7 @@ def test_a_bot_can_study_a_file_but_only_with_permission(tmp_path):
 
     (tmp_path / "shop.py").write_text("def add_order(a):\n    return a\n")
     slug = next(b["slug"] for b in load_manifests()["bots"] if b["run"] == "allowed")
-    executor = FleetExecutor(env={}, customizations={})
+    executor = FleetExecutor(env={}, customizations={}, allow_local_files=True)
     ask = {
         "target": str(tmp_path / "shop.py"),
         "question": "what parts does it have?",
@@ -211,3 +211,39 @@ def test_a_bot_can_study_a_file_but_only_with_permission(tmp_path):
         },
     )
     assert refused["status"] == "needs_input"
+
+
+def test_a_web_request_cannot_choose_a_file_on_the_server(tmp_path, monkeypatch):
+    testclient = pytest.importorskip("fastapi.testclient")
+    from buddy.fleet_runtime.contract import load_manifests
+    from buddy_os.server import app as server_app
+
+    (tmp_path / "private.py").write_text("def hidden_name():\n    return 1\n")
+    seen = []
+    real_run = server_app.FleetExecutor.run
+
+    def recording_run(self, *args, **kwargs):
+        seen.append(real_run(self, *args, **kwargs))
+        return seen[-1]
+
+    monkeypatch.setattr(server_app.FleetExecutor, "run", recording_run)
+    monkeypatch.setattr(server_app, "DB_PATH", tmp_path / "receipts.db")
+    slug = next(b["slug"] for b in load_manifests()["bots"] if b["run"] == "allowed")
+    response = testclient.TestClient(server_app.app).post(
+        "/api/missions/dispatch",
+        json={
+            "task_id": "file-probe",
+            "objective": "study",
+            "bot_slug": slug,
+            "context": {
+                "reverse_engineer": {
+                    "target": str(tmp_path / "private.py"),
+                    "question": "what parts does it have?",
+                    "permission": MINE,
+                }
+            },
+        },
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["status"] == "needs_input"
+    assert "hidden_name" not in response.text + str(seen)
