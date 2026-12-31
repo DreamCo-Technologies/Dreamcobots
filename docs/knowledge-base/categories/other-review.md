@@ -8,7 +8,7 @@ Documents whose path and title do not provide enough signal for a confident prim
 ## Documents
 
 - [`BUDDY.md`](../../../BUDDY.md) — `reference-document`; lifecycle intent: `reference`; 3584 bytes
-- [`CLAUDE.md`](../../../CLAUDE.md) — `reference-document`; lifecycle intent: `reference`; 5709 bytes
+- [`CLAUDE.md`](../../../CLAUDE.md) — `reference-document`; lifecycle intent: `reference`; 5861 bytes
 - [`CONSOLIDATION.md`](../../../CONSOLIDATION.md) — `reference-document`; lifecycle intent: `reference`; 2890 bytes
 - [`EASY_UPDATE.md`](../../../EASY_UPDATE.md) — `reference-document`; lifecycle intent: `reference`; 2234 bytes
 - [`REPOSITORY_INVENTORY.md`](../../../REPOSITORY_INVENTORY.md) — `reference-document`; lifecycle intent: `reference`; 5871 bytes
@@ -24,14 +24,14 @@ Documents whose path and title do not provide enough signal for a confident prim
 - [`buddy/learning/LEARNING_FROM_FAILURES.md`](../../../buddy/learning/LEARNING_FROM_FAILURES.md) — `reference-document`; lifecycle intent: `reference`; 1168 bytes
 - [`buddy/learning/REASONING_AND_LEARNING.md`](../../../buddy/learning/REASONING_AND_LEARNING.md) — `reference-document`; lifecycle intent: `reference`; 2172 bytes
 - [`buddy/learning/WIKIPEDIA_LEARNING_BRIDGE.md`](../../../buddy/learning/WIKIPEDIA_LEARNING_BRIDGE.md) — `reference-document`; lifecycle intent: `reference`; 1502 bytes
-- [`buddy/reasoning/README.md`](../../../buddy/reasoning/README.md) — `reference-document`; lifecycle intent: `reference`; 3913 bytes
+- [`buddy/reasoning/README.md`](../../../buddy/reasoning/README.md) — `reference-document`; lifecycle intent: `reference`; 4642 bytes
 - [`capabilities/BUDDY_CAPABILITIES_CATALOG.md`](../../../capabilities/BUDDY_CAPABILITIES_CATALOG.md) — `reference-document`; lifecycle intent: `reference`; 3712 bytes
 - [`capabilities/BUDDY_CAPABILITY_CATALOG.md`](../../../capabilities/BUDDY_CAPABILITY_CATALOG.md) — `reference-document`; lifecycle intent: `reference`; 5613 bytes
 - [`config/repository_scan_update_pr_scope.md`](../../../config/repository_scan_update_pr_scope.md) — `reference-document`; lifecycle intent: `reference`; 905 bytes
 - [`config/repository_scan_update_pr_scope_final.md`](../../../config/repository_scan_update_pr_scope_final.md) — `reference-document`; lifecycle intent: `reference`; 145 bytes
 - [`docs/AGENT_ROUTING_ENGINE.md`](../../AGENT_ROUTING_ENGINE.md) — `reference-document`; lifecycle intent: `reference`; 1226 bytes
 - [`docs/AGENT_WAREHOUSE_SPEC.md`](../../AGENT_WAREHOUSE_SPEC.md) — `reference-document`; lifecycle intent: `reference`; 9529 bytes
-- [`docs/AI_HELPER_PACKAGES.md`](../../AI_HELPER_PACKAGES.md) — `reference-document`; lifecycle intent: `reference`; 6410 bytes
+- [`docs/AI_HELPER_PACKAGES.md`](../../AI_HELPER_PACKAGES.md) — `reference-document`; lifecycle intent: `reference`; 7671 bytes
 - [`docs/BUDDY_100_INTERFACE_STUDIO.md`](../../BUDDY_100_INTERFACE_STUDIO.md) — `reference-document`; lifecycle intent: `reference`; 3655 bytes
 - [`docs/BUDDY_AUTONOMOUS_PR_HEALER.md`](../../BUDDY_AUTONOMOUS_PR_HEALER.md) — `reference-document`; lifecycle intent: `reference`; 6340 bytes
 - [`docs/BUDDY_COMPETITIVE_ENGINEERING_AND_LEGACY_RECOVERY.md`](../../BUDDY_COMPETITIVE_ENGINEERING_AND_LEGACY_RECOVERY.md) — `reference-document`; lifecycle intent: `reference`; 6783 bytes
@@ -59,7 +59,7 @@ Documents whose path and title do not provide enough signal for a confident prim
 - [`docs/HOLLYWOOD_AND_MUSIC_STUDIO_SETUP.md`](../../HOLLYWOOD_AND_MUSIC_STUDIO_SETUP.md) — `reference-document`; lifecycle intent: `reference`; 15274 bytes
 - [`docs/MERCHANT_VALUE_REVENUE_PLAN.md`](../../MERCHANT_VALUE_REVENUE_PLAN.md) — `reference-document`; lifecycle intent: `reference`; 3059 bytes
 - [`docs/MODEL_BENCHMARK_SCORECARD.md`](../../MODEL_BENCHMARK_SCORECARD.md) — `reference-document`; lifecycle intent: `reference`; 4020 bytes
-- [`docs/PRODUCTION_READINESS_KICKOFF.md`](../../PRODUCTION_READINESS_KICKOFF.md) — `reference-document`; lifecycle intent: `reference`; 25463 bytes
+- [`docs/PRODUCTION_READINESS_KICKOFF.md`](../../PRODUCTION_READINESS_KICKOFF.md) — `reference-document`; lifecycle intent: `reference`; 26908 bytes
 - [`docs/PRODUCTION_READINESS_PLAN.md`](../../PRODUCTION_READINESS_PLAN.md) — `reference-document`; lifecycle intent: `reference`; 27488 bytes
 - [`docs/PROJECT_FINISH_PLAN.md`](../../PROJECT_FINISH_PLAN.md) — `reference-document`; lifecycle intent: `reference`; 3956 bytes
 - [`docs/PR_SENTINEL_AND_SELF_HEALING.md`](../../PR_SENTINEL_AND_SELF_HEALING.md) — `reference-document`; lifecycle intent: `reference`; 2718 bytes
