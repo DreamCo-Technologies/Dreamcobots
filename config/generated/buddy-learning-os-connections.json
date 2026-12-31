@@ -8142,6 +8142,11 @@
     },
     {
       "from": "buddy:learning-os",
+      "to": "repo:bc4c57573b605bdc",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
       "to": "repo:28ba0740bf842692",
       "type": "routes_to"
     },
@@ -38097,6 +38102,20 @@
     },
     {
       "categories": [
+        "ontology"
+      ],
+      "evidence": [
+        "tests/test_build_ontology_snapshot.py"
+      ],
+      "id": "repo:bc4c57573b605bdc",
+      "kind": "repository_component",
+      "name": "test_build_ontology_snapshot.py",
+      "readiness": "source_verified",
+      "source_path": "tests/test_build_ontology_snapshot.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
         "tools"
       ],
       "evidence": [
@@ -57886,26 +57905,26 @@
       "learning": 270,
       "memory": 279,
       "models": 311,
-      "ontology": 15,
+      "ontology": 16,
       "resources": 207,
       "runtime_workflows": 490,
       "tools": 689,
       "wrappers_adapters": 107
     },
     "competitor_or_baseline_reference_count": 2153,
-    "edge_count": 3019,
+    "edge_count": 3020,
     "external_reference_count": 11306,
-    "node_count": 3020,
+    "node_count": 3021,
     "readiness_counts": {
       "adapter_ready": 10,
       "credentials_required": 3,
       "owner_export_required": 1,
       "repository_verified": 1,
-      "source_verified": 3004,
+      "source_verified": 3005,
       "terms_and_authorization_required": 1
     },
     "status_counts": {
-      "connected": 3005,
+      "connected": 3006,
       "partial": 15
     },
     "unlinked_node_count": 0
