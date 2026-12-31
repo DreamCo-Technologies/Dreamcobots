@@ -30,7 +30,7 @@ Documents whose path and title do not provide enough signal for a confident prim
 - [`config/repository_scan_update_pr_scope.md`](../../../config/repository_scan_update_pr_scope.md) — `reference-document`; lifecycle intent: `reference`; 905 bytes
 - [`config/repository_scan_update_pr_scope_final.md`](../../../config/repository_scan_update_pr_scope_final.md) — `reference-document`; lifecycle intent: `reference`; 145 bytes
 - [`docs/AGENT_ROUTING_ENGINE.md`](../../AGENT_ROUTING_ENGINE.md) — `reference-document`; lifecycle intent: `reference`; 1226 bytes
-- [`docs/AGENT_WAREHOUSE_SPEC.md`](../../AGENT_WAREHOUSE_SPEC.md) — `reference-document`; lifecycle intent: `reference`; 8295 bytes
+- [`docs/AGENT_WAREHOUSE_SPEC.md`](../../AGENT_WAREHOUSE_SPEC.md) — `reference-document`; lifecycle intent: `reference`; 9529 bytes
 - [`docs/AI_HELPER_PACKAGES.md`](../../AI_HELPER_PACKAGES.md) — `reference-document`; lifecycle intent: `reference`; 6410 bytes
 - [`docs/BUDDY_100_INTERFACE_STUDIO.md`](../../BUDDY_100_INTERFACE_STUDIO.md) — `reference-document`; lifecycle intent: `reference`; 3655 bytes
 - [`docs/BUDDY_AUTONOMOUS_PR_HEALER.md`](../../BUDDY_AUTONOMOUS_PR_HEALER.md) — `reference-document`; lifecycle intent: `reference`; 6340 bytes
