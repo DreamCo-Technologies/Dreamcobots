@@ -229,11 +229,11 @@ def _zip(data):
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
         rows = archive.infolist()
     names = {row.filename for row in rows}
-    kind = (
-        "android app"
-        if "AndroidManifest.xml" in names
-        else "java archive" if "META-INF/MANIFEST.MF" in names else "zip archive"
-    )
+    kind = "zip archive"
+    if "AndroidManifest.xml" in names:
+        kind = "android app"
+    elif "META-INF/MANIFEST.MF" in names:
+        kind = "java archive"
     return {
         "format": "zip",
         "kind": kind,

@@ -41,6 +41,18 @@ class PagesDiscoveryTests(unittest.TestCase):
             "https://dreamco-technologies.github.io/Dreamcobots/buddy.html", sitemap
         )
 
+    def test_only_the_private_no_network_page_may_skip_the_shared_menu(self):
+        without_menu = [
+            page.name
+            for page in sorted((ROOT / "website").glob("*.html"))
+            if page.name != "404.html" and "nav.js" not in page.read_text("utf-8")
+        ]
+        self.assertEqual(without_menu, ["buddy-failure-report.html"])
+        page = (ROOT / "website/buddy-failure-report.html").read_text("utf-8")
+        self.assertIn("connect-src 'none'", page)
+        self.assertIn('href="command-center.html"', page)
+        self.assertIn("repository-actions.js", page)
+
     def test_merged_pr_21168_entries_remain_linked(self):
         nav = (ROOT / "website/nav.js").read_text(encoding="utf-8")
         sitemap = (ROOT / "website/sitemap.xml").read_text(encoding="utf-8")

@@ -99,6 +99,7 @@
     { href: 'formulas.html', label: '🔢 Formulas' },
     { href: 'deals.html', label: '🏠 Deals' },
     { href: 'debug.html', label: '🛠️ Debug' },
+    { href: 'buddy-failure-report.html', label: 'Report a failure' },
     { href: 'wiring.html', label: 'Wiring map' },
     { href: 'branch-health.html', label: 'Branch health' },
     { href: 'buddy-control.html', label: '🎛️ Buddy Control' },

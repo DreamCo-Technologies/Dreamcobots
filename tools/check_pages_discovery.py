@@ -267,7 +267,14 @@ def check() -> dict:
         ):
             missing_nav.append(name)
             errors.append(f"website page missing from nav.js: {name}")
-        if name != "404.html" and "nav.js" not in html:
+        # A page that declares itself private and blocks every network request cannot run
+        # the shared menu's search. It must still offer its own navigation links.
+        private_page = (
+            "data-private-local-report" in html
+            and "connect-src 'none'" in html
+            and "repository-actions.js" in html
+        )
+        if name != "404.html" and "nav.js" not in html and not private_page:
             missing_nav_js.append(name)
             errors.append(f"website page does not load nav.js: {name}")
 
