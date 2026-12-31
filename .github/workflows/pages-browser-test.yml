@@ -27,6 +27,8 @@ jobs:
         run: node --test tests/pages-browser-smoke.test.mjs
       - run: npm ci
       - run: npx --no-install playwright install --with-deps chromium
+      - name: Build the public requirement index that the audit page reads
+        run: python3 tools/build_markdown_requirement_sidecars.py --public-only --write
       - name: Test all source pages at desktop and mobile sizes
         run: node tools/verify_pages_browser.mjs --site website --source website --report reports/pages-browser-smoke.json
       - name: Retain page-by-page test evidence (including failures)

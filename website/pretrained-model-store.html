@@ -38,7 +38,7 @@
 const params=document.getElementById('params'),format=document.getElementById('format');
 function estimate(){const p=Math.max(0,Number(params.value)||0),b=p*Number(format.value),g=b/1e9;document.getElementById('memory').textContent=g.toFixed(2)+' GB';document.getElementById('budget').textContent=(g*1.25).toFixed(2)+' GB+';}
 params.addEventListener('input',estimate);format.addEventListener('change',estimate);estimate();
-fetch('../config/marketplace/pretrained-model-catalog.json').then(r=>{if(!r.ok)throw Error('catalog unavailable');return r.json()}).then(c=>{
+fetch('data/source-copies/pretrained-model-catalog.json').then(r=>{if(!r.ok)throw Error('catalog unavailable');return r.json()}).then(c=>{
  const host=document.getElementById('model-list');
  if(!c.models.length){host.innerHTML='<div class="store-empty"><h2>No approved models listed yet</h2><p class="store-muted">The catalog will populate when DreamCo has trained and verified sale-ready weights. The 45M division blueprints are not trained models.</p><span class="store-pill">0 approved listings</span></div>';return;}
  host.innerHTML=c.models.filter(m=>m.status==='approved_for_sale').map(m=>'<article class="store-card"><span class="store-pill">'+Number(m.parameter_count).toLocaleString()+' parameters</span><h2>'+escapeHtml(m.display_name)+'</h2><p class="store-muted">'+escapeHtml(m.architecture)+' · '+escapeHtml(m.version)+'</p><p>Minimum memory: '+m.minimum_memory_gb+' GB · Recommended: '+m.recommended_memory_gb+' GB</p><p>License: '+escapeHtml(m.model_license)+'</p><a class="store-button" href="'+escapeAttr(m.model_card)+'">Model card</a></article>').join('');

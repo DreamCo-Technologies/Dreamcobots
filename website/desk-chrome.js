@@ -24,7 +24,7 @@
     const ext = l.ext ? ' target="_blank" rel="noopener"' : "";
     const on = !l.ext && current === l.href ? " buddy-header-link-on" : "";
     return `<a class="buddy-header-link${on}" href="${l.href}"${ext}>${l.label}</a>`;
-  }).join("");
+  }).join(" ");
   host.outerHTML = `
   <header class="buddy-simple-header">
     <a class="buddy-wordmark" href="buddy.html" aria-label="Buddy home">

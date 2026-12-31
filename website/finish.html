@@ -12,7 +12,7 @@ header,main{padding:16px}header{border-bottom:1px solid var(--line)}
 nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 button,a.tab{background:#1b1f2b;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;text-decoration:none}
 button.primary{background:var(--accent);border-color:var(--accent)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.grid>*{min-width:0;max-width:100%;box-sizing:border-box}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
 .ok{color:var(--ok)}.warn{color:#ffbf69}input,textarea,select{width:100%;background:#0c0e14;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;margin:6px 0}
 h1{margin:0 0 8px}p{color:var(--muted)}

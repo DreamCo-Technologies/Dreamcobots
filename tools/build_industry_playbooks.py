@@ -71,7 +71,7 @@ def build() -> dict:
             sector["steps"] = [words(s) for s in config["lifecycle"]]
             sector["gates"] = [words(g) for g in config["approval_gates"]]
             team = RE_DOC.read_text(encoding="utf-8").split("## Specialist team", 1)[1].split("\n## ", 1)[0]
-            sector["targetTeam"] = re.findall(r"^- (.+)$", team, re.M)
+            sector["targetTeam"] = re.findall(r"^- (.+)$", team, re.MULTILINE)
             sector["tools"] = core["realEstateTools"]
             sector["sharedSteps"] = sector["sharedGates"] = False
         else:
@@ -83,7 +83,7 @@ def build() -> dict:
 
 
 def main() -> int:
-    text = json.dumps(build(), ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(build(), ensure_ascii=False, separators=(",", ":")) + "\n"
     if "--check" in sys.argv:
         ok = OUTPUT.exists() and OUTPUT.read_text(encoding="utf-8") == text
         print("industry playbooks:", "current" if ok else "stale; run tools/build_industry_playbooks.py")
