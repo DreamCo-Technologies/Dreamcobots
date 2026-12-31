@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import posixpath
 import re
 import subprocess
 import sys
@@ -164,11 +165,33 @@ def inventory_count_claims(text: str, policy: dict[str, Any]) -> list[dict[str, 
 def analyze_document(
     relative: str, text: str, policy: dict[str, Any], root: Path = ROOT
 ) -> dict[str, Any]:
-    refs = sorted(candidate_paths(text))
     path_templates = sorted(candidate_path_templates(text))
     external_paths = sorted(candidate_external_paths(text))
-    existing = [path for path in refs if (root / path).is_file()]
-    missing = [path for path in refs if not (root / path).is_file()]
+    # Paths prefixed with ../ are relative to the Markdown file, while the
+    # existing unprefixed code references use the repository root. Never count
+    # a path that escapes the repository as implementation or test evidence.
+    root = root.resolve()
+    existing_paths: set[str] = set()
+    missing_paths: set[str] = set()
+    for reference in candidate_paths(text):
+        path = reference
+        if reference.startswith("../"):
+            path = posixpath.normpath(
+                posixpath.join(posixpath.dirname(relative), reference)
+            )
+        target = root / path
+        try:
+            inside_root = target.resolve().is_relative_to(root)
+        except (OSError, RuntimeError):
+            inside_root = False
+        if path == ".." or path.startswith("../") or not inside_root:
+            missing_paths.add(reference)
+        elif target.is_file():
+            existing_paths.add(path)
+        else:
+            missing_paths.add(path)
+    existing = sorted(existing_paths)
+    missing = sorted(missing_paths)
     buckets: dict[str, list[str]] = {key: [] for key in policy["path_roots"]}
     for path in existing:
         kind = classify_reference(path, policy)

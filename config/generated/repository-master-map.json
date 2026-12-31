@@ -15896,7 +15896,7 @@
       "suite": "repository"
     },
     {
-      "bytes": 1238756,
+      "bytes": 1238894,
       "kind": "repository_file",
       "path": "command-center/data/repository-browser.json",
       "suite": "repository"
@@ -19010,7 +19010,7 @@
       "suite": "configuration"
     },
     {
-      "bytes": 147019,
+      "bytes": 147040,
       "kind": "config",
       "path": "config/generated/file-prospectus/config.json",
       "suite": "configuration"
@@ -19340,7 +19340,7 @@
       "suite": "configuration"
     },
     {
-      "bytes": 165429,
+      "bytes": 165582,
       "kind": "config",
       "path": "config/generated/file-prospectus/tests.json",
       "suite": "configuration"
@@ -19382,7 +19382,7 @@
       "suite": "configuration"
     },
     {
-      "bytes": 1960287,
+      "bytes": 2039355,
       "kind": "config",
       "path": "config/generated/markdown-implementation-gap-audit.json",
       "suite": "configuration"
@@ -19430,7 +19430,7 @@
       "suite": "configuration"
     },
     {
-      "bytes": 1316464,
+      "bytes": 1316609,
       "kind": "config",
       "path": "config/generated/repository_test_registry.json",
       "suite": "configuration"
@@ -28568,7 +28568,7 @@
       "suite": "documentation"
     },
     {
-      "bytes": 1089716,
+      "bytes": 1132818,
       "kind": "documentation",
       "path": "reports/MARKDOWN_IMPLEMENTATION_GAP_AUDIT.md",
       "suite": "documentation"
@@ -39956,7 +39956,7 @@
       "suite": "benchmarks-and-tests"
     },
     {
-      "bytes": 9732,
+      "bytes": 12668,
       "kind": "test",
       "path": "tests/test_markdown_implementation_gaps.py",
       "suite": "benchmarks-and-tests"
@@ -40397,6 +40397,12 @@
       "bytes": 4783,
       "kind": "test",
       "path": "tests/test_pages_feature_audit.py",
+      "suite": "benchmarks-and-tests"
+    },
+    {
+      "bytes": 1765,
+      "kind": "test",
+      "path": "tests/test_pages_nav_links.py",
       "suite": "benchmarks-and-tests"
     },
     {
@@ -41780,7 +41786,7 @@
       "suite": "tools"
     },
     {
-      "bytes": 17982,
+      "bytes": 18867,
       "kind": "tool",
       "path": "tools/audit_markdown_implementation_gaps.py",
       "suite": "tools"
@@ -46628,7 +46634,7 @@
       "suite": "github-pages"
     },
     {
-      "bytes": 892351,
+      "bytes": 892447,
       "kind": "pages_asset",
       "path": "website/data/command-center/repository-browser.json",
       "suite": "github-pages"
@@ -46820,7 +46826,7 @@
       "suite": "github-pages"
     },
     {
-      "bytes": 1566150,
+      "bytes": 1627904,
       "kind": "pages_asset",
       "path": "website/data/markdown-implementation-gap-audit.json",
       "suite": "github-pages"
@@ -47984,7 +47990,7 @@
       "suite": "github-pages"
     },
     {
-      "bytes": 17068,
+      "bytes": 17551,
       "kind": "pages_asset",
       "path": "website/nav.js",
       "suite": "github-pages"
@@ -48578,7 +48584,7 @@
       "suite": "github-pages"
     },
     {
-      "bytes": 3420,
+      "bytes": 4184,
       "kind": "pages_asset",
       "path": "website/sitemap.xml",
       "suite": "github-pages"
@@ -49715,7 +49721,7 @@
     "website/wrappers.js",
     "website/your-model.html"
   ],
-  "scan_digest": "3fad276fad309b80c00595d6224629a5f7f9336c96e500456f8dbeb60ef9a534",
+  "scan_digest": "aaa110b854bbbe19524c6b08f5abc15f74b422844b0c84ee21f75796b84d9acc",
   "schema": "dreamco.repository-master-map.v1",
   "summary": {
     "action": 335,
@@ -49723,15 +49729,15 @@
     "bot": 1207,
     "config": 773,
     "documentation": 1000,
-    "files_scanned": 8167,
+    "files_scanned": 8168,
     "frontend": 124,
     "pages_asset": 703,
     "pages_assets": 703,
     "platform": 33,
     "repository_file": 2271,
     "shared_contract": 45,
-    "test": 1085,
-    "test_files": 1085,
+    "test": 1086,
+    "test_files": 1086,
     "tool": 500,
     "workflows": 335
   },
@@ -50610,6 +50616,7 @@
     "tests/test_ownership_curriculum_builder.py",
     "tests/test_pack_tokens.py",
     "tests/test_pages_feature_audit.py",
+    "tests/test_pages_nav_links.py",
     "tests/test_paper_trading_sandbox.py",
     "tests/test_permissioned_study_worker.py",
     "tests/test_pipeline_contracts.py",
