@@ -52,4 +52,5 @@ button.secondary,.link.secondary{background:#26344d}.actions{display:flex;gap:10
  const link=document.createElement("a");link.href=run.html_url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="View run";row.append(name,detail,link);$("runs").append(row);}
  $("runsStatus").textContent="Showing "+(data.workflow_runs||[]).length+" recent runs. Refresh to update."; }catch(error){$("runsStatus").textContent="Could not load run summaries: "+error.message+". Open GitHub Actions directly.";}})();
 })();
-</script></body></html>
+</script><script src="repository-actions.js" data-repository-actions="true" defer></script>
+</body></html>

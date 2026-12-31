@@ -752,6 +752,19 @@
    "notes": "Generated from .github/workflows/buddy-bounded-transient-actions-retry.yml."
   },
   {
+   "id": "wf_buddy_branch_recovery_inventory",
+   "family": "workflow",
+   "title": "Buddy Branch Recovery Inventory",
+   "workflow": "buddy-branch-recovery-inventory.yml",
+   "risk_tier": "writes_code",
+   "requires_owner_approval": true,
+   "triggerable": false,
+   "inputs": {},
+   "generated": true,
+   "notes": "pushes to main; writes_code jobs must be PR-only",
+   "blocked_reason": "pushes to main; writes_code jobs must be PR-only"
+  },
+  {
    "id": "wf_buddy_byte_bpe_trainer",
    "family": "workflow",
    "title": "Buddy Byte BPE Trainer Tests",
@@ -870,7 +883,12 @@
    "risk_tier": "writes_reports",
    "requires_owner_approval": true,
    "triggerable": true,
-   "inputs": {},
+   "inputs": {
+    "bootstrap_receipts": {
+     "type": "boolean",
+     "default": false
+    }
+   },
    "generated": true,
    "notes": "Generated from .github/workflows/buddy-continuous-repair.yml."
   },
@@ -1048,6 +1066,18 @@
    "covered_by_curated_job": "fleet_health"
   },
   {
+   "id": "wf_buddy_game_companion_tests",
+   "family": "workflow",
+   "title": "Buddy Game Companion Tests",
+   "workflow": "buddy-game-companion-tests.yml",
+   "risk_tier": "read_only",
+   "requires_owner_approval": false,
+   "triggerable": true,
+   "inputs": {},
+   "generated": true,
+   "notes": "Generated from .github/workflows/buddy-game-companion-tests.yml."
+  },
+  {
    "id": "gap_closure_research",
    "family": "workflow",
    "title": "Buddy Gap Closure - 24h Research Loop",
@@ -1144,6 +1174,24 @@
    "inputs": {},
    "generated": true,
    "notes": "Generated from .github/workflows/buddy-inhouse-capability-certification.yml."
+  },
+  {
+   "id": "wf_buddy_isolated_branch_recovery",
+   "family": "workflow",
+   "title": "Buddy Isolated Branch Recovery",
+   "workflow": "buddy-isolated-branch-recovery.yml",
+   "risk_tier": "writes_code",
+   "requires_owner_approval": true,
+   "triggerable": false,
+   "inputs": {
+    "create_recovery_pr": {
+     "type": "boolean",
+     "default": false
+    }
+   },
+   "generated": true,
+   "notes": "required free-text input(s) source_branch need an anchored pattern in the registry",
+   "blocked_reason": "required free-text input(s) source_branch need an anchored pattern in the registry"
   },
   {
    "id": "wf_buddy_learning_income_tests",
@@ -3888,6 +3936,19 @@
    "inputs": {},
    "generated": true,
    "notes": "Generated from .github/workflows/production-closure-audit.yml."
+  },
+  {
+   "id": "wf_production_readiness_registry",
+   "family": "workflow",
+   "title": "Whole Repository Production Readiness Registry",
+   "workflow": "production-readiness-registry.yml",
+   "risk_tier": "writes_code",
+   "requires_owner_approval": true,
+   "triggerable": false,
+   "inputs": {},
+   "generated": true,
+   "notes": "pushes to main; writes_code jobs must be PR-only",
+   "blocked_reason": "pushes to main; writes_code jobs must be PR-only"
   },
   {
    "id": "goals_gates",
