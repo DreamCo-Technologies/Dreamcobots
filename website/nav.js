@@ -115,6 +115,8 @@
     { href: 'learning-methods.html', label: 'Learning methods' },
     { href: 'world-map.html', label: '3D world map' },
     { href: 'game-builder.html', label: 'Game builder' },
+    { href: 'vibe-game-builder.html', label: 'Make a game from words' },
+    { href: 'simulation-4d.html', label: '4D simulation' },
     { href: 'wrappers.html', label: 'Your wrappers' },
     { href: 'bootcamp-wrappers.html', label: 'Step wrappers' },
     { href: 'school-proof.html', label: 'School proof' },

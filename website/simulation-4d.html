@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>4D simulation | DreamCo</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .four { max-width: 760px; padding-block: 24px 64px; }
+    .four canvas { width: 100%; aspect-ratio: 1; display: block; border-radius: 16px; background: #0b1020; touch-action: none; cursor: grab; }
+    .four-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .four-row button { min-height: 44px; }
+    .four button[aria-pressed="true"] { outline: 3px solid var(--primary, #7eb6ff); outline-offset: 1px; }
+    .four label { display: grid; gap: 4px; margin: 12px 0; }
+    .four input[type=range] { width: 100%; min-height: 32px; }
+    .four select { min-height: 44px; padding: 8px; font: inherit; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 10px; }
+    nav[aria-label="Personal and business tasks"] { position: static; } main h1, main h2, main canvas { scroll-margin-top: 96px; }
+  </style>
+</head>
+<body>
+  <div id="nav-placeholder"></div>
+  <script src="nav.js"></script>
+  <main class="container four">
+    <h1>4D simulation</h1>
+    <div class="four-row" role="group" aria-label="Kind of 4D">
+      <button id="mode-time" class="btn btn-outline" type="button" aria-pressed="true">3D + time</button>
+      <button id="mode-space" class="btn btn-outline" type="button" aria-pressed="false">Fourth direction</button>
+    </div>
+    <p id="about"></p>
+    <canvas id="stage" role="img" aria-label="4D view. Drag to turn it."></canvas>
+    <p>Drag the picture to turn it.</p>
+    <section id="time-tools">
+      <label><span>Time: <output id="clock">0.0 s</output></span><input id="time" type="range" min="0" max="720" value="0"></label>
+      <div class="four-row">
+        <button id="play" class="btn btn-primary" type="button">Pause</button>
+        <button id="back" class="btn btn-outline" type="button">Play backwards</button>
+      </div>
+      <label>Gravity <select id="gravity"><option value="9.81">Earth</option><option value="3.71">Mars</option><option value="1.62">Moon</option><option value="0">None</option></select></label>
+      <label><span>Balls: <output id="balls-out">6</output></span><input id="balls" type="range" min="1" max="14" value="6"></label>
+      <label><span>Bounce: <output id="bounce-out">80%</output></span><input id="bounce" type="range" min="0" max="100" step="5" value="80"></label>
+    </section>
+    <section id="space-tools" hidden>
+      <label>Shape <select id="shape"><option value="tesseract">Tesseract (4D cube)</option><option value="simplex">5-cell (4D pyramid)</option><option value="cross">16-cell (4D diamond)</option><option value="24-cell">24-cell (only exists in 4D)</option></select></label>
+      <label>Turn through the 4th direction, sideways<input id="xw" type="range" min="0" max="360" value="20"></label>
+      <label>Turn through the 4th direction, up<input id="yw" type="range" min="0" max="360" value="0"></label>
+      <label>Turn through the 4th direction, forward<input id="zw" type="range" min="0" max="360" value="0"></label>
+      <div class="four-row"><button id="spin" class="btn btn-primary" type="button">Stop turning</button></div>
+      <p id="facts"></p>
+    </section>
+  </main>
+  <script src="space-4d.js"></script>
+  <script src="simulation-4d.js"></script>
+</body>
+</html>

@@ -1088,9 +1088,50 @@
     }
   }
 
+  // Buddy's own game maker and 4D simulation run in the browser: no model, sign-in or cost.
+  async function answerWithBuilder(objective) {
+    if (/^(?:(?:open|show|start|run|play)\b.*)?\b4d\b.*\bsimulat(?:ion|or)\W*$/i.test(objective)) {
+      return { text: 'The 4D simulation is ready. You can move through time, or turn shapes through a real fourth direction.', page: 'simulation-4d.html', label: 'Open the 4D simulation' };
+    }
+    if (!/\bgame\b/i.test(objective)) return null;
+    try {
+      await import(new URL('game-rules.js', document.baseURI).href);
+      await import(new URL('vibe-maker.js', document.baseURI).href);
+      if (!window.DreamVibe.wants(objective)) return null;
+      const made = window.DreamVibe.make(objective);
+      const built = made.did.concat(made.note || []).map((item) => '- ' + item).join('\n');
+      return {
+        text: 'Your game is ready to play. You collect everything, dodge enemies and reach the exit.\n\n' + built,
+        page: 'vibe-game-builder.html#idea=' + encodeURIComponent(objective),
+        label: 'Play and change it',
+      };
+    } catch (error) {
+      console.warn('Game maker unavailable; using normal routing.', error);
+      return null;
+    }
+  }
+
   async function send(options = {}) {
     const objective = input.value.trim();
     if (!objective) return;
+
+    const built = await answerWithBuilder(objective);
+    if (input.value.trim() !== objective) return;
+    if (built) {
+      welcome.hidden = true;
+      addUserMessage(objective);
+      input.value = '';
+      const row = addAssistantMarkdownMessage(built.text);
+      const link = document.createElement('a');
+      link.className = 'buddy-built-link';
+      link.href = built.page;
+      link.textContent = built.label;
+      row.querySelector('.buddy-chat-bubble').append(link);
+      routeStatus.textContent = 'Made in your browser · no model call · no cost.';
+      input.focus();
+      row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      return;
+    }
 
     if (modelMode === 'premium') {
       welcome.hidden = true;

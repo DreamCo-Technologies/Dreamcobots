@@ -1,5 +1,5 @@
-const SHELL_CACHE = 'buddy-shell-v76';
-const RUNTIME_CACHE = 'buddy-runtime-v76';
+const SHELL_CACHE = 'buddy-shell-v77';
+const RUNTIME_CACHE = 'buddy-runtime-v77';
 const APP_SHELL = [
   './',
   './buddy.html',
@@ -8,7 +8,17 @@ const APP_SHELL = [
   './buddy-interface-studio.css?v=2',
   './buddy-interface-studio.js?v=2',
   './data/buddy-ui-interface-manifest.json',
-  './buddy.js?v=37',
+  './buddy.js?v=38',
+  './game-rules.js',
+  './vibe-maker.js',
+  './game-pad.js',
+  './vibe-game-builder.js',
+  './vibe-game-builder.html',
+  './game-builder.html',
+  './game-builder.js',
+  './simulation-4d.html',
+  './simulation-4d.js',
+  './space-4d.js',
   './actions.html',
   './actions.css?v=4',
   './actions.js?v=7',

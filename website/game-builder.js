@@ -6,7 +6,7 @@
   const status = document.getElementById("status");
   let tool = "wall";
   let mode = "edit";
-  let facing = "up";
+  let design = null;
   let level = DreamGame.preset("collect");
   document.getElementById("title").value = level.title;
 
@@ -28,52 +28,41 @@
     draw3d();
   }
 
-  function camera() {
-    const yaw = { up: Math.PI, down: 0, right: Math.PI / 2, left: -Math.PI / 2 }[facing];
-    return { x: level.player.x + 0.5, y: level.player.y + 0.5, z: 0.7, yaw: yaw };
-  }
-
+  // The camera follows from behind and above, so the player and the way ahead are always in view.
   function draw3d() {
-    const cam = camera();
-    const faces = [];
-    function addFace(points, color, depth) {
-      const flat = points.map(function (point) { return DreamGame.project(point, cam); });
+    const style = look();
+    const cam = { x: level.player.x + 0.5, y: level.player.y + 6, z: 5.2, yaw: Math.PI, pitch: 0.72 };
+    function face(points, color, light) {
+      const flat = points.map(function (point) { return DreamGame.project({ x: point[0], y: point[1], z: point[2] }, cam); });
       if (flat.some(function (point) { return !point; })) return;
-      faces.push({ flat: flat, color: color, depth: depth });
+      gl.fillStyle = DreamGame.shade(color, light * style.light);
+      gl.beginPath();
+      flat.forEach(function (point) { gl.lineTo(view.width / 2 - point.x * 560, view.height * 0.46 - point.y * 560); });
+      gl.fill();
     }
     function block(x, y, size, z0, z1, color) {
-      const depth = Math.hypot(x + size / 2 - cam.x, y + size / 2 - cam.y);
-      addFace([{ x: x, y: y, z: z1 }, { x: x + size, y: y, z: z1 }, { x: x + size, y: y + size, z: z1 }, { x: x, y: y + size, z: z1 }], DreamGame.shade(color, style.light), depth);
-      addFace([{ x: x, y: y + size, z: z0 }, { x: x + size, y: y + size, z: z0 }, { x: x + size, y: y + size, z: z1 }, { x: x, y: y + size, z: z1 }], DreamGame.shade(color, 0.72 * style.light), depth + 0.2);
-      addFace([{ x: x + size, y: y, z: z0 }, { x: x + size, y: y + size, z: z0 }, { x: x + size, y: y + size, z: z1 }, { x: x + size, y: y, z: z1 }], DreamGame.shade(color, 0.45 * style.light), depth + 0.3);
+      const side = x + size / 2 < cam.x ? x + size : x;
+      face([[side, y, z0], [side, y + size, z0], [side, y + size, z1], [side, y, z1]], color, 0.5);
+      face([[x, y + size, z0], [x + size, y + size, z0], [x + size, y + size, z1], [x, y + size, z1]], color, 0.72);
+      face([[x, y, z1], [x + size, y, z1], [x + size, y + size, z1], [x, y + size, z1]], color, 1);
     }
-    const style = look();
-    for (let y = 0; y < level.rows; y += 1) {
-      for (let x = 0; x < level.cols; x += 1) {
-        const cell = level.cells[y][x];
-        block(x, y, 1, 0, 0.05, style.floor);
-        if (cell === "wall") block(x, y, 1, 0, style.wallHeight, style.wall);
-        if (cell === "coin") block(x + 0.3, y + 0.3, 0.4, 0.2, 0.7, style.coin);
-        if (cell === "goal") block(x, y, 1, 0, 0.12, style.goal);
-        if (cell === "hazard") block(x, y, 1, 0, 0.35, style.hazard);
-      }
-    }
-    block(level.player.x + 0.25, level.player.y + 0.25, 0.5, 0, 0.8, style.player);
-    faces.sort(function (a, b) { return b.depth - a.depth; });
     gl.fillStyle = style.sky;
     gl.fillRect(0, 0, view.width, view.height);
-    faces.forEach(function (face) {
-      gl.beginPath();
-      face.flat.forEach(function (point, index) {
-        const sx = view.width / 2 + point.x * 280;
-        const sy = view.height / 2 - point.y * 280;
-        if (index === 0) gl.moveTo(sx, sy);
-        else gl.lineTo(sx, sy);
+    for (let y = 0; y < level.rows; y += 1) for (let x = 0; x < level.cols; x += 1) {
+      const color = level.cells[y][x] === "goal" ? style.goal : style.floor;
+      face([[x, y, 0], [x + 1, y, 0], [x + 1, y + 1, 0], [x, y + 1, 0]], color, (x + y) % 2 ? 1 : 0.88);
+    }
+    // Far rows first, and the outside of each row first, so near blocks cover far ones.
+    for (let y = 0; y < level.rows; y += 1) {
+      const row = level.cells[y].map(function (cell, x) { return x; }).sort(function (a, b) { return Math.abs(b + 0.5 - cam.x) - Math.abs(a + 0.5 - cam.x); });
+      row.forEach(function (x) {
+        const cell = level.cells[y][x];
+        if (cell === "wall") block(x, y, 1, 0, style.wallHeight, style.wall);
+        if (cell === "coin") block(x + 0.33, y + 0.33, 0.34, 0.15, 0.5, style.coin);
+        if (cell === "hazard") block(x + 0.12, y + 0.12, 0.76, 0, 0.7, style.hazard);
+        if (level.player.x === x && level.player.y === y) block(x + 0.22, y + 0.22, 0.56, 0, 0.9, style.player);
       });
-      gl.closePath();
-      gl.fillStyle = face.color;
-      gl.fill();
-    });
+    }
   }
 
   function setStatus(text) { status.textContent = text; }
@@ -123,8 +112,7 @@
   });
   document.querySelectorAll("[data-preset]").forEach(function (button) {
     button.addEventListener("click", function () {
-      mode = "edit";
-      facing = "up";
+      backToDesign();
       const kept = look();
       level = DreamGame.preset(button.dataset.preset);
       level.style = kept;
@@ -136,30 +124,39 @@
   });
   ["sky", "floor", "wall", "coin", "goal", "hazard", "player", "wall-height", "light", "win-line"].forEach(function (id) {
     document.getElementById(id).addEventListener("input", function () {
+      backToDesign();
       readLook();
       draw();
     });
   });
   document.getElementById("cols").addEventListener("change", function () {
+    backToDesign();
     level = DreamGame.resize(level, Number(document.getElementById("cols").value), Number(document.getElementById("rows").value));
     showLook();
     draw();
   });
   document.getElementById("rows").addEventListener("change", function () {
+    backToDesign();
     level = DreamGame.resize(level, Number(document.getElementById("cols").value), Number(document.getElementById("rows").value));
     showLook();
     draw();
   });
 
   document.getElementById("play").addEventListener("click", function () {
+    if (mode === "play") backToDesign();
+    design = JSON.parse(JSON.stringify(level));
     mode = "play";
-    setStatus("Playing in 3D. Arrow keys move and turn the camera. Collect the coins, then step on the goal.");
+    draw();
+    view.scrollIntoView({ block: "center" });
+    setStatus("Playing in 3D. Use the buttons, swipe the 3D view, or press the arrow keys. Collect everything, then step on the goal.");
   });
   document.getElementById("stop").addEventListener("click", function () {
-    mode = "edit";
+    backToDesign();
+    draw();
     setStatus("Editing. The 3D view stays in sync.");
   });
   document.getElementById("save").addEventListener("click", function () {
+    backToDesign();
     level.title = document.getElementById("title").value.trim() || "Untitled";
     readLook();
     level.view = "3d";
@@ -174,36 +171,53 @@
     const file = event.target.files && event.target.files[0];
     if (!file) return;
     file.text().then(function (text) {
-      const loaded = JSON.parse(text);
-      if (!loaded.cells || !loaded.player) throw new Error("bad");
+      const loaded = DreamGame.clean(JSON.parse(text));
+      backToDesign();
       level = loaded;
       document.getElementById("title").value = level.title || "Untitled";
-      mode = "edit";
       showLook();
       draw();
       setStatus("Loaded " + level.title + ".");
     }).catch(function () { setStatus("That file is not a DreamCo game."); });
   });
 
-  window.addEventListener("keydown", function (event) {
-    const dirs = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down", a: "left", d: "right", w: "up", s: "down" };
-    const dir = dirs[event.key];
-    if (mode !== "play" || !dir) return;
-    event.preventDefault();
-    facing = dir;
+  function move(dir) {
+    if (mode !== "play") return false;
     const result = DreamGame.step(level, dir);
     level = result.level;
-    draw();
-    if (result.status === "won") {
-      mode = "edit";
-      setStatus(look().win);
-    } else if (result.status === "lost") {
-      mode = "edit";
-      setStatus("A hazard hit the player. Press a preset to try again.");
+    if (result.status !== "playing") {
+      const line = result.status === "won" ? look().win : "An enemy got you. Press Play to try again.";
+      backToDesign();
+      setStatus(line);
     }
-  });
+    draw();
+    return true;
+  }
 
+  // Playing uses up coins and moves enemies, so the design is kept apart and put back.
+  function backToDesign() {
+    if (design) level = design;
+    design = null;
+    mode = "edit";
+  }
+
+  DreamPad.attach(document.getElementById("pad"), view, move);
+
+  function openShared() {
+    const shared = location.hash.indexOf("#game=") === 0 && location.hash.slice(6);
+    if (!shared) return false;
+    level = DreamGame.clean(JSON.parse(decodeURIComponent(shared)));
+    document.getElementById("title").value = level.title;
+    return true;
+  }
+
+  let opened = "Editing Collect. Change any color, the wall height, the light, the room size, or the win line.";
+  try {
+    if (openShared()) opened = "Editing " + level.title + ". Press Play, or change anything.";
+  } catch (error) {
+    opened = "That game link is broken, so here is a starter room.";
+  }
   showLook();
   draw();
-  setStatus("Editing Collect. Change any color, the wall height, the light, the room size, or the win line.");
+  setStatus(opened);
 })();
