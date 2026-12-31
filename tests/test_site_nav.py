@@ -7,7 +7,11 @@ WEBSITE = Path(__file__).resolve().parents[1] / "website"
 class SiteNavTests(unittest.TestCase):
     def test_shared_menu_opens_the_library_and_institute(self):
         menu = (WEBSITE / "nav.js").read_text(encoding="utf-8")
-        for page in ("documentation-library.html", "dreamco-institute.html"):
+        for page in (
+            "documentation-library.html",
+            "dreamco-institute.html",
+            "industries.html",
+        ):
             self.assertIn(f"href: '{page}'", menu)
             self.assertTrue((WEBSITE / page).is_file())
 

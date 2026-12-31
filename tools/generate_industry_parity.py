@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from buddy.industries.funding import funding_record
+from buddy.industries.funding import PUBLIC_SOURCES, funding_record
 from buddy.industries.specs import INDUSTRY_SPECS
 
 PACK_ROOT = ROOT / "config" / "industries"
@@ -373,8 +373,9 @@ def write_static_assets() -> None:
   };
   Promise.all([
     fetch(`data/industries/${id}.json`, { cache: 'no-store' }).then((r) => r.json()),
+    fetch('data/industries/funding.json', { cache: 'no-store' }).then((r) => r.json()),
     fetch('data/bot-fleet-catalog.json', { cache: 'no-store' }).then((r) => r.json()).catch(() => ({ bots: [] })),
-  ]).then(([pack, fleet]) => {
+  ]).then(([pack, fundingIndex, fleet]) => {
     const form = document.getElementById('iw-calc');
     form.innerHTML = pack.calculator.inputs.map((field) => `<label>${esc(field.label)}<input name="${esc(field.id)}" type="number" step="any" value="${esc(field.default)}" /></label>`).join('') + '<button class="btn btn-primary" type="submit">Calculate</button>';
     const run = () => {
@@ -392,19 +393,21 @@ def write_static_assets() -> None:
       ? bots.map((bot) => `<p><a href="bots.html?prospectus=${encodeURIComponent(bot.identity.slug || bot.slug || '')}">${esc(bot.identity.displayName || bot.identity.slug)}</a></p>`).join('')
       : '<p>No fleet roster is registered for this industry yet.</p>';
     document.getElementById('iw-lifecycle').innerHTML = pack.lifecycle.map((step) => `<li>${esc(step)}</li>`).join('');
-    const funding = pack.funding;
-    const block = (title, node) => {
-      const sources = (node.sources || []).map((source) => `<p class="iw-source"><a href="${esc(source.url)}">${esc(source.title)}</a></p>`).join('') || '<p>No copied opportunity list.</p>';
-      return `<h3>${esc(title)} <span class="iw-status">${esc(node.status)}</span></h3>${sources}${node.note ? `<p>${esc(node.note)}</p>` : ''}`;
-    };
+    const funding = fundingIndex.industries[id];
+    const sourceByUrl = Object.fromEntries(Object.values(fundingIndex.sources).map((source) => [source.url, source]));
+    const links = (idsOrUrls) => (idsOrUrls || []).map((key) => {
+      const source = fundingIndex.sources[key] || sourceByUrl[key];
+      return source ? `<p class="iw-source"><a href="${esc(source.url)}">${esc(source.title)}</a></p>` : '';
+    }).join('') || '<p>No copied opportunity list.</p>';
+    const block = (title, status, idsOrUrls, note) => `<h3>${esc(title)} <span class="iw-status">${esc(status)}</span></h3>${links(idsOrUrls)}${note ? `<p>${esc(note)}</p>` : ''}`;
     document.getElementById('iw-funding-body').innerHTML =
-      block('Federal grants', funding.grants.federal) +
-      block('State grants', funding.grants.state) +
-      block('Foundation grants', funding.grants.foundation) +
-      block('SBA loans', funding.loans.sba) +
-      block('Industry loans', funding.loans.industry) +
-      block('SAM.gov contracts', funding.contracts.sam_gov) +
-      block('Private RFPs', funding.contracts.private_rfp);
+      block('Federal grants', 'source_linked', [...fundingIndex.shared.federal, ...(funding.industry_grant_urls || [])]) +
+      block('State grants', 'source_linked', fundingIndex.shared.state, funding.state_note) +
+      block('Foundation grants', funding.foundation_status, fundingIndex.shared.foundation, funding.foundation_note) +
+      block('SBA loans', 'source_linked', fundingIndex.shared.sba) +
+      block('Industry loans', funding.industry_loan_status, funding.industry_loan_urls, funding.industry_loan_note) +
+      block('SAM.gov contracts', 'source_linked', fundingIndex.shared.sam, funding.sam_note) +
+      block('Private RFPs', funding.private_rfp_status, [], funding.private_rfp_note);
   }).catch((error) => {
     document.getElementById('iw-calc-result').textContent = `Workspace data unavailable: ${error.message}`;
   });
@@ -420,6 +423,7 @@ def generate() -> dict:
     DATA.mkdir(parents=True, exist_ok=True)
     write_static_assets()
     pages = ["industry-packs.html"]
+    funding_index: dict[str, dict] = {}
     for spec in INDUSTRY_SPECS:
         funding = funding_record(spec["id"], spec["grants_keyword"])
         pack = pack_for(spec)
@@ -435,27 +439,68 @@ def generate() -> dict:
         (DOC_ROOT / f"{spec['id']}.md").write_text(
             docs_for(spec, funding), encoding="utf-8"
         )
-        (DATA / f"{spec['id']}.json").write_text(dump(pack), encoding="utf-8")
+        public_pack = dict(pack)
+        public_pack.pop("funding", None)
+        (DATA / f"{spec['id']}.json").write_text(dump(public_pack), encoding="utf-8")
+        funding_index[spec["id"]] = funding
         page_name = f"industry-{spec['id']}.html"
         (WEB / page_name).write_text(page_for(spec), encoding="utf-8")
         pages.append(page_name)
     (WEB / "industry-packs.html").write_text(
         index_page(INDUSTRY_SPECS), encoding="utf-8"
     )
-    catalog = {
-        "schema": "dreamco.industry_catalog.v1",
-        "count": len(INDUSTRY_SPECS),
-        "industries": [
+    (DATA / "funding.json").write_text(
+        dump(
             {
-                "id": spec["id"],
-                "name": spec["name"],
-                "page": f"industry-{spec['id']}.html",
+                "schema": "dreamco.industry_funding_index.v1",
+                "sources": PUBLIC_SOURCES,
+                "shared": {
+                    "federal": [
+                        "grants_gov",
+                        "sam_assistance",
+                        "usa_gov_grants_loans",
+                        "simpler_grants",
+                    ],
+                    "state": ["usa_gov_states"],
+                    "foundation": ["irs_teos"],
+                    "sba": ["sba_loans", "sba_lender_match", "govloans"],
+                    "sam": ["sam_contracts", "apex", "usaspending"],
+                },
+                "industries": {
+                    industry_id: {
+                        "search_keyword": record["grants"]["federal"]["search_keyword"],
+                        "industry_loan_status": record["loans"]["industry"]["status"],
+                        "industry_loan_note": record["loans"]["industry"]["note"],
+                        "industry_loan_urls": [
+                            source["url"]
+                            for source in record["loans"]["industry"]["sources"]
+                        ],
+                        "industry_grant_urls": [
+                            source["url"]
+                            for source in record["grants"]["federal"]["sources"]
+                            if source["url"]
+                            not in {
+                                "https://www.grants.gov/",
+                                "https://sam.gov/assistance-listings",
+                                "https://www.usa.gov/government-grants-and-loans",
+                                "https://simpler.grants.gov/developer",
+                            }
+                        ],
+                        "foundation_status": record["grants"]["foundation"]["status"],
+                        "foundation_note": record["grants"]["foundation"]["note"],
+                        "private_rfp_status": record["contracts"]["private_rfp"][
+                            "status"
+                        ],
+                        "private_rfp_note": record["contracts"]["private_rfp"]["note"],
+                        "sam_note": record["contracts"]["sam_gov"]["note"],
+                        "state_note": record["grants"]["state"]["note"],
+                    }
+                    for industry_id, record in funding_index.items()
+                },
             }
-            for spec in INDUSTRY_SPECS
-        ],
-        "production_ready": False,
-    }
-    (DATA / "catalog.json").write_text(dump(catalog), encoding="utf-8")
+        ),
+        encoding="utf-8",
+    )
     dream3d = CURRICULA / "dream3d.json"
     if not dream3d.exists():
         dream3d.write_text(dump(dream3d_curriculum()), encoding="utf-8")
