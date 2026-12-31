@@ -1762,11 +1762,6 @@
     },
     {
       "from": "buddy:learning-os",
-      "to": "repo:79395d0d184adf11",
-      "type": "routes_to"
-    },
-    {
-      "from": "buddy:learning-os",
       "to": "repo:eb0251d1d3e9ed63",
       "type": "routes_to"
     },
@@ -21527,20 +21522,6 @@
       "name": "agent-warehouse.html",
       "readiness": "source_verified",
       "source_path": "agent-warehouse.html",
-      "status": "connected"
-    },
-    {
-      "categories": [
-        "benchmarks"
-      ],
-      "evidence": [
-        "artifacts/benchmark-mastery/65-lane-readiness-plan.json"
-      ],
-      "id": "repo:79395d0d184adf11",
-      "kind": "repository_component",
-      "name": "65-lane-readiness-plan.json",
-      "readiness": "source_verified",
-      "source_path": "artifacts/benchmark-mastery/65-lane-readiness-plan.json",
       "status": "connected"
     },
     {
@@ -63308,7 +63289,7 @@
   "summary": {
     "category_counts": {
       "agents": 40,
-      "benchmarks": 308,
+      "benchmarks": 307,
       "interfaces": 982,
       "learning": 273,
       "memory": 280,
@@ -63320,19 +63301,19 @@
       "wrappers_adapters": 111
     },
     "competitor_or_baseline_reference_count": 2170,
-    "edge_count": 3304,
+    "edge_count": 3303,
     "external_reference_count": 11381,
-    "node_count": 3305,
+    "node_count": 3304,
     "readiness_counts": {
       "adapter_ready": 10,
       "credentials_required": 3,
       "owner_export_required": 1,
       "repository_verified": 1,
-      "source_verified": 3289,
+      "source_verified": 3288,
       "terms_and_authorization_required": 1
     },
     "status_counts": {
-      "connected": 3290,
+      "connected": 3289,
       "partial": 15
     },
     "unlinked_node_count": 0
