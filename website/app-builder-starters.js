@@ -13,13 +13,15 @@ input,textarea{display:block;width:100%;margin-top:4px;padding:12px;font:inherit
 button,.button{display:inline-block;min-height:44px;padding:10px 18px;font:inherit;font-weight:600;border:0;border-radius:10px;background:var(--main);color:var(--page);text-decoration:none;cursor:pointer}
 button.quiet{background:transparent;color:var(--main);padding:10px}
 `;
+  // Named here because it belongs to the generated app, not to a page of this site.
+  const STYLE_FILE = "style.css";
   const page = (title, body) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title}</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="${STYLE_FILE}">
 </head>
 <body>
 <main>

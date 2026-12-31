@@ -30,6 +30,8 @@ ALIASES = {
     "chatterbox-tts": "chatterbox",
     "rpds-py": "rpds",
     "et-xmlfile": "et_xmlfile",
+    "pyjwt": "jwt",
+    "markdown-it-py": "markdown_it",
 }
 
 

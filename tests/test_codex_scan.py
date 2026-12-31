@@ -101,6 +101,26 @@ const override = require(process.env.ADAPTER || "fallback-package");
             )
             self.assertEqual(2, len(data["dynamic"]))
 
+    def test_packages_with_a_different_import_name_count_as_declared(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "requirements.txt").write_text(
+                "PyJWT[crypto]>=2.9,<3\nmarkdown-it-py==4.4.0\n"
+            )
+            (root / "app.py").write_text(
+                "import jwt\nimport markdown_it\nimport nope\n"
+            )
+            with patch.object(codex_scan, "ROOT", root):
+                result = codex_scan.audit(
+                    ["requirements.txt", "app.py"], node="/nonexistent-node"
+                )
+            undeclared = [
+                e["module"]
+                for e in result["errors"]
+                if e["kind"] == "python_undeclared_import"
+            ]
+            self.assertEqual(["nope"], undeclared)
+
     def test_nested_manifest_lock_required(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
