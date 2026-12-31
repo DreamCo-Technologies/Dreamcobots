@@ -1,11 +1,15 @@
 """Build 120 daily category-specific Bootcamp packages without claiming execution."""
 
 from __future__ import annotations
-import argparse, html, json, re
-from collections import Counter
-from datetime import date as calendar_date
+
+import argparse
 import hashlib
+import html
+import json
+import re
+from collections import Counter
 from datetime import date
+from datetime import date as calendar_date
 from pathlib import Path
 
 SCHEMA = "dreamco.buddy.daily_bootcamp_package.v1"
@@ -117,7 +121,7 @@ def load_targets(path):
     master = root.get("masterbot_models")
     ref = root.get("domain_registry")
     if not isinstance(master, list) or not isinstance(ref, str):
-        raise ValueError("invalid fleet registry")
+        raise ValueError("invalid fleet registry")  # noqa: TRY004
     domain_path = Path(ref)
     if not domain_path.is_absolute():
         candidate = path.parent / domain_path
@@ -145,7 +149,7 @@ def load_targets(path):
             )
             mid = row.get("model_id")
             if not isinstance(name, str) or not isinstance(mid, str):
-                raise ValueError("invalid target identity")
+                raise ValueError("invalid target identity")  # noqa: TRY004
             if row.get("parameter_count_target") != 45038208:
                 raise ValueError(
                     f"{mid}: target parameter count must be exactly 45,038,208"
