@@ -87,6 +87,7 @@ def _run(lockfile, public_pem=None, *extra):
             "--lockfile",
             str(lockfile),
         ],
+        check=False,
         text=True,
         capture_output=True,
         env=env,
@@ -156,6 +157,7 @@ def test_downloading_is_disabled(tmp_path):
     env["DREAMCO_WEIGHTS_LOCK_PUBLIC_KEY_PEM"] = public_pem
     result = subprocess.run(
         [sys.executable, str(VERIFIER), "--lockfile", str(lockfile)],
+        check=False,
         text=True,
         capture_output=True,
         env=env,
