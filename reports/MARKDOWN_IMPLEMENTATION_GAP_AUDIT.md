@@ -1,18 +1,18 @@
 # Markdown-to-Implementation Gap Audit
 
-Generated: 2026-12-31T01:34:01Z
+Generated: 2026-12-31T03:51:53Z
 
 This is a live inventory of Git-tracked Markdown requirements and their linked repository paths. Counts are computed from the current Git tree; no document, claim, or reference count is a fixed ceiling.
 
 ## Current derived summary
 
-- Markdown documents scanned: 2144
-- Actionable claim lines detected: 17530
+- Markdown documents scanned: 2145
+- Actionable claim lines detected: 17541
 - Documents with missing path references: 126
 - Path-template references (not concrete repository paths): 48 across 28 documents
 - Machine-local absolute paths (not repository paths): 110 across 6 documents
 - Documents without implementation references: 1942
-- Documents with implementation references but no test references: 161
+- Documents with implementation references but no test references: 162
 - Documents with inventory count claims: 234
 - Inventory count claims requiring review: 681
 
@@ -15761,6 +15761,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Path templates: None detected
 - Machine-local paths: None detected
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/AGENT_WAREHOUSE_SPEC.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 11
+- Implementation paths: website/agent-warehouse.html, website/buddy-command-center.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/AGI_CAPABILITY_ARCHITECTURE.md
