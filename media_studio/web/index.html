@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>DreamCo Media Studio — Consent Console</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#131e30;--line:#2a3a52;--text:#e8eef8;--muted:#a7b5c9;--blue:#3979d6;--red:#9f343e;--green:#267a5a}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,sans-serif}
+    main{max-width:920px;margin:0 auto;padding:28px 18px 64px}header{margin-bottom:24px}h1{font-size:1.65rem;margin:0 0 6px}h2{font-size:1.15rem;margin:0 0 12px}p{color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;margin:16px 0}
+    label{display:block;font-size:.9rem;color:var(--muted);margin:12px 0 5px}input{width:100%;padding:11px;border:1px solid var(--line);border-radius:7px;background:#0a1424;color:var(--text);font:inherit}
+    button{border:0;border-radius:7px;padding:10px 14px;background:var(--blue);color:white;font:inherit;font-weight:650;cursor:pointer;margin:12px 8px 0 0}button.secondary{background:#33445d}button.danger{background:var(--red)}button:disabled{opacity:.55;cursor:not-allowed}
+    pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#080e18;border:1px solid var(--line);border-radius:7px;padding:12px;min-height:42px;color:#d6e5fa}
+    .notice{border-left:4px solid #c18b36;padding:10px 14px;background:#211d16;color:#f0dfbd;border-radius:4px}.status{font-weight:700}.muted{color:var(--muted);font-size:.9rem}.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:640px){.row{grid-template-columns:1fr}main{padding:20px 12px 48px}}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>DreamCo Media Studio</h1>
+    <p>CAP-11 consent ledger console</p>
+    <p class="notice">This release supports consent-ledger operations only. Voice/face uploads, collaborator acceptance, model generation, storyboards, commercial ownership certificates, and MP4 exports are not enabled. An invite token is not an acceptance link.</p>
+  </header>
+  <section class="panel" aria-labelledby="connection-title">
+    <h2 id="connection-title">Secure session</h2>
+    <p class="muted">Use a short-lived RS256 access token issued by your trusted identity provider. The token is held only in this page's memory and is not saved in browser storage.</p>
+    <label for="accessToken">Bearer access token</label>
+    <input id="accessToken" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your short-lived access token">
+    <div class="row">
+      <div><label for="projectId">Project ID</label><input id="projectId" maxlength="128" autocomplete="off" placeholder="your-project-id"></div>
+      <div><label for="identityId">Identity ID (for revocation)</label><input id="identityId" maxlength="64" autocomplete="off" placeholder="id_…"></div>
+    </div>
+    <button id="checkStatus" class="secondary" type="button">Check service readiness</button>
+    <button id="clearSession" class="secondary" type="button">Clear session token and invite</button>
+    <p id="readiness" class="status" role="status" aria-live="polite">Readiness not checked.</p>
+  </section>
+  <section class="panel" aria-labelledby="invite-title">
+    <h2 id="invite-title">Create project access invite</h2>
+    <p class="muted">Requires the <code>projects:invite</code> scope and project grant. The token is single-use and returned once. This service does not provide a public redemption page or biometric enrollment endpoint.</p>
+    <label for="ttlHours">Invite expiry (hours, 1–168)</label>
+    <input id="ttlHours" type="number" min="1" max="168" step="1" value="48">
+    <button id="createInvite" type="button">Create one-time invite token</button>
+    <button id="copyInvite" class="secondary" type="button" disabled>Copy token</button>
+    <pre id="inviteResult" aria-live="polite">No invite created.</pre>
+  </section>
+  <section class="panel" aria-labelledby="revoke-title">
+    <h2 id="revoke-title">Revoke identity consent</h2>
+    <p class="muted">Requires the identity owner, matching tenant/project grant, and <code>consent:revoke</code> scope. Revocation is permanent for this identity record.</p>
+    <button id="revokeConsent" class="danger" type="button">Revoke consent</button>
+    <pre id="revokeResult" aria-live="polite">No revocation requested.</pre>
+  </section>
+  <p class="muted">Security: use HTTPS outside loopback development. Never share access tokens or invite tokens in screenshots, support tickets, or public channels. Readiness confirms the consent ledger only; it does not mean model inference or production media generation is ready.</p>
+</main>
+<script src="/assets/app.js" defer></script>
+</body>
+</html>
