@@ -98,7 +98,7 @@
     ".svg": 2,
     ".swift": 1,
     ".toml": 5,
-    ".ts": 289,
+    ".ts": 290,
     ".tsv": 2,
     ".tsx": 101,
     ".txt": 203,
@@ -122,7 +122,7 @@
     "reference_asset": 153,
     "server_source": 56,
     "shared_contract": 45,
-    "test": 1256,
+    "test": 1257,
     "web_asset": 247,
     "web_page": 328,
     "workflow": 348
@@ -31065,7 +31065,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 21518,
+      "bytes": 21590,
       "kind": "project_file",
       "path": "package.json",
       "suite_id": "repository-contracts"
@@ -39306,6 +39306,12 @@
       "bytes": 934,
       "kind": "test",
       "path": "tests/shared-schema-communication-twin-contract.test.mjs",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3253,
+      "kind": "test",
+      "path": "tests/signinpage-appshell-app.test.ts",
       "suite_id": "repository-contracts"
     },
     {
@@ -55805,7 +55811,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "1aa66bc5528d293fc7777fa2",
+  "scan_id": "3422d60110fc7ca58d3b01c2",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -56464,13 +56470,13 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 14,
-    "files_scanned": 8718,
+    "files_scanned": 8719,
     "literal_api_routes": 312,
     "locally_testable_suites": 26,
     "platform_modules": 33,
     "provider_adapters": 17,
     "shared_route_contracts": 23,
-    "test_files": 1256,
+    "test_files": 1257,
     "test_suites": 28,
     "web_pages": 328,
     "workflows": 348
