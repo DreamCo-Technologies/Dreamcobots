@@ -2,7 +2,6 @@
 
 import json
 import os
-import shutil
 import sqlite3
 import struct
 import subprocess
@@ -14,8 +13,6 @@ from reverse_engineer import native
 from reverse_engineer.__main__ import main
 
 MINE = {"authorized": True, "target_kind": "user_owned"}
-GCC = pytest.mark.skipif(not shutil.which("gcc"), reason="needs gcc")
-GO = pytest.mark.skipif(not shutil.which("go"), reason="needs Go")
 
 
 @pytest.fixture
@@ -74,7 +71,6 @@ def test_permission_is_required(tmp_path):
             native.inspect(tmp_path / "x", permission)
 
 
-@GCC
 def test_linux_program(program):
     good, weak, lib = (
         native.inspect(program / name, MINE) for name in ("app", "weak", "lib.so")
@@ -99,7 +95,6 @@ def test_linux_program(program):
     )
 
 
-@GO
 def test_windows_and_mac_programs(tmp_path):
     windows, mac = (
         native.inspect(go_build(tmp_path, "windows"), MINE),
@@ -153,7 +148,6 @@ def test_damaged_files_never_crash(tmp_path):
             assert native.inspect(tmp_path / "bad", MINE)["executed"] is False
 
 
-@GCC
 def test_damaged_program_never_crashes(program):
     data = (program / "app").read_bytes()
     for at in range(0, 1200, 3):
@@ -161,7 +155,6 @@ def test_damaged_program_never_crashes(program):
         native.inspect(program / "bad", MINE)
 
 
-@GCC
 def test_command_line(program, capsys):
     assert (
         main(
@@ -181,8 +174,6 @@ def test_command_line(program, capsys):
     assert main([str(program / "app")]) == 1
 
 
-@GCC
-@pytest.mark.skipif(not shutil.which("nm"), reason="needs nm")
 def test_exports_match_the_compiler_tools(program):
     for name in ("app", "weak", "lib.so"):
         listed = subprocess.run(

@@ -201,6 +201,41 @@
   "focused_test_mappings": [
     {
       "sources": [
+        "website/film-export.js",
+        "website/simulation-4d.js"
+      ],
+      "tests": [
+        "tests/film-export-and-4d-page.test.mjs"
+      ]
+    },
+    {
+      "sources": [
+        "website/mp4-writer.js",
+        "website/taste.js"
+      ],
+      "tests": [
+        "tests/my-studio.test.mjs"
+      ]
+    },
+    {
+      "sources": [
+        "website/vibe-maker.js"
+      ],
+      "tests": [
+        "tests/buddy-game-and-4d.test.mjs"
+      ]
+    },
+    {
+      "sources": [
+        "buddy/industries/funding.py",
+        "buddy/industries/specs.py"
+      ],
+      "tests": [
+        "tests/test_industry_parity.py"
+      ]
+    },
+    {
+      "sources": [
         "website/bots.html",
         "website/divisions.html"
       ],

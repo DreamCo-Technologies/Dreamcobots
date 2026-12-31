@@ -12,6 +12,7 @@ from buddy.industries.engine import (
     normalize_signal,
     run_review_workflow,
 )
+from buddy.industries.funding import funding_record
 from buddy.industries.specs import INDUSTRY_SPECS, spec_by_id
 from tools.check_industry_parity import build_scorecard
 
@@ -80,6 +81,15 @@ class IndustryParityTests(unittest.TestCase):
             "dreamrealestate", record, now="2026-12-31T00:00:00+00:00"
         )
         self.assertEqual(signal["status"], "rejected")
+
+    def test_committed_funding_files_match_the_source_catalog(self):
+        for spec in INDUSTRY_SPECS:
+            path = ROOT / "config/industries" / spec["id"] / "funding.json"
+            self.assertEqual(
+                json.loads(path.read_text(encoding="utf-8")),
+                funding_record(spec["id"], spec["grants_keyword"]),
+                spec["id"],
+            )
 
     def test_funding_sources_are_official_and_unverified_where_needed(self):
         funding = json.loads(
