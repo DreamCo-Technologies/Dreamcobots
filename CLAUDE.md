@@ -58,7 +58,8 @@ Do not investigate these again unless the message changes.
 
 ## Traps
 
-- Generated files go stale after most changes. Run the generator; never edit the output by hand.
+- Generated files go stale after most changes. Commit your work, then run `tools/settle_generated_catalogs.sh`; never edit the output by hand.
+- The public site may not exceed 52 MiB. Make generators write compact JSON instead of raising the limit.
 - `config/implementation-quality-allowlist.json` stores line numbers, so moving code can break it.
 - Merge with a merge commit. Squashing breaks the documentation check.
 - `media_studio` tests need `cd media_studio` with `PYTHONPATH=.` and PyTorch, torchvision, torchaudio, and PyAV.

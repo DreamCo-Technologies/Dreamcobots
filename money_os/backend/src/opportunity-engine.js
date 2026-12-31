@@ -70,7 +70,7 @@ function parseRss(xml, source) {
   }).filter(Boolean);
 }
 
-async function fetchSource(source, env, fetchImpl) {
+async function fetchSource(source, env, fetchImpl, now) {
   let url = safeUrl(source.url);
   if (!url) throw new Error('source URL must be a direct HTTPS endpoint without redirects or shorteners');
   const headers = { accept: source.type === 'rss' ? 'application/rss+xml, application/atom+xml, application/xml' : 'application/json', ...(source.headers || {}) };
@@ -137,7 +137,7 @@ async function fetchSource(source, env, fetchImpl) {
       const closeDate = hit.closeDate || synopsis.closeDate || null;
       const closeMatch = typeof closeDate === 'string' ? closeDate.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/) : null;
       const closeDateIso = closeMatch ? closeMatch[3] + '-' + closeMatch[1].padStart(2, '0') + '-' + closeMatch[2].padStart(2, '0') : closeDate && Number.isFinite(Date.parse(closeDate)) ? new Date(closeDate).toISOString().slice(0, 10) : null;
-      const todayEastern = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+      const todayEastern = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
       const sourceStatus = String(hit.oppStatus || '').toLowerCase();
       const status = ['closed', 'archived'].includes(sourceStatus) || (closeDateIso && closeDateIso < todayEastern)
         ? 'closed'
@@ -260,7 +260,7 @@ async function performDiscovery({ sourcesPath = DEFAULT_SOURCES, storePath = DEF
   const sourceResults = [];
   for (const source of sources) {
     try {
-      const records = await fetchSource(source, env, fetchImpl);
+      const records = await fetchSource(source, env, fetchImpl, now);
       for (const item of records) { item.score = scoreOpportunity(item, now.getTime()); found.set(item.id, { ...found.get(item.id), ...item }); }
       sourceResults.push({ source_id: source.id, status: 'ok', found: records.length });
     } catch (error) { sourceResults.push({ source_id: source.id, status: 'error', found: 0, error_class: error?.name || 'SourceError' }); }

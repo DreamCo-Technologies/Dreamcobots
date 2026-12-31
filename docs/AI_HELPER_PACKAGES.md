@@ -13,13 +13,22 @@ Everything must stay free. If a helper asks for a card, a paid plan, or a key, s
 
 ## ChatGPT
 
-### Job 1: finish #21091
+Decided 2026-12-30: ChatGPT fixes failures and old pull requests. Claude builds. Never work on a branch the other one is using.
+
+### Job 1: fix failures in batches by root cause
 
 ```text
-Work in DreamCo-Technologies/Dreamcobots. Read CLAUDE.md and AGENTS.md first.
-Finish pull request #21091. Merge the newest main into it with a normal merge commit. Resolve every conflict by keeping both sides' behavior. Rerun its checks.
-Keep it a draft. Do not merge it, weaken a test, or approve a secret-scan exception; only the owner can do that.
-Finish with: what passed, what failed and why, and what you did not test.
+Work in DreamCo-Technologies/Dreamcobots. Read CLAUDE.md and AGENTS.md first. CLAUDE.md lists failures that are already explained; do not investigate those again.
+The failures are already grouped in docs/engineering/ROOT_CAUSE_RECOVERY_REGISTER.md (RC-01 onward) and docs/ISSUE_ROOT_CAUSE_AUDIT_2026-12.md. Do not rescan the repository.
+Another session owns #21186. Do not push to its branch. If it is still open, start with step 1 and do not open anything that overlaps it.
+1. Finish these small drafts, one at a time: #21181 (missing test dependencies, the cause of the red "CPU contract" test step), #21182, #21183, #21180.
+2. After #21186 is merged, compare #21177 and #21178 with the new main. Keep only what main still lacks.
+3. Then #21171 and #21176. Both conflict with main and are large, so move their unique changes to fresh branches from main.
+4. Then take the next OPEN group in the register. One root cause, one branch, one pull request.
+For each one: reproduce the failure, fix the cause, add a test, commit, run tools/settle_generated_catalogs.sh, then run "npx tsx tools/run_universal_verification.ts".
+If the website size check fails, make a generator write compact JSON. Do not raise the 52 MiB limit.
+Do not weaken a test, skip a check, approve a secret-scan exception, or merge.
+Finish each one with: the cause, what passed on which commit, what still fails and why, and an updated status line in the register.
 ```
 
 ### Job 2: calm down GitHub Actions
@@ -96,7 +105,7 @@ Send back the whole changed files or a zip. Claude checks and adds them.
 
 ## Claude
 
-1. Merge #21106, then continue the old pull requests in tested groups.
+1. Build the unfinished parts of [the production plan](PRODUCTION_READINESS_PLAN.md). Progress is in [the kickoff results](PRODUCTION_READINESS_KICKOFF.md#build-progress).
 2. Check every result from the other helpers before it reaches `main`.
 3. Prepare Google's next folder and update this page.
 
