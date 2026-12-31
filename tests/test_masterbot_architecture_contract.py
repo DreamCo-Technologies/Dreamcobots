@@ -57,18 +57,28 @@ class MasterbotArchitectureContractTests(unittest.TestCase):
         decision = report["decision"]
         self.assertEqual(decision["status"], "RESOLVED")
         self.assertFalse(decision["training_execution_allowed"])
-        self.assertEqual(decision["parameter_count_target"], REGISTERED_PARAMETER_TARGET)
+        self.assertEqual(
+            decision["parameter_count_target"], REGISTERED_PARAMETER_TARGET
+        )
         resolution = decision["resolution"]
         self.assertEqual(resolution["decision_id"], "APR-022")
         self.assertEqual(resolution["status"], "OWNER_APPROVED")
         self.assertIn("120", resolution["scope"])
         self.assertFalse(resolution["training_authorized"])
-        self.assertEqual(count_parameters(resolution["architecture"]), CANONICAL_FORMULA_COUNT)
+        self.assertEqual(
+            count_parameters(resolution["architecture"]), CANONICAL_FORMULA_COUNT
+        )
         self.assertEqual(resolution["parameter_count_target"], CANONICAL_FORMULA_COUNT)
         alternatives = {row["id"]: row for row in decision["alternatives"]}
-        self.assertEqual(alternatives["APR-020"]["status"], "SUPERSEDED_BY_APR_022_NOT_USED")
-        self.assertEqual(count_parameters(alternatives["APR-020"]["architecture"]), LEGACY_45M_COUNT)
-        self.assertEqual(alternatives["LATER_PROJECT_REQUIREMENT"]["status"], "APPROVED_AS_APR_022")
+        self.assertEqual(
+            alternatives["APR-020"]["status"], "SUPERSEDED_BY_APR_022_NOT_USED"
+        )
+        self.assertEqual(
+            count_parameters(alternatives["APR-020"]["architecture"]), LEGACY_45M_COUNT
+        )
+        self.assertEqual(
+            alternatives["LATER_PROJECT_REQUIREMENT"]["status"], "APPROVED_AS_APR_022"
+        )
         evidence = decision["runtime_parameter_count_evidence"]
         self.assertEqual(evidence["status"], "NOT_MEASURED_NO_VERIFIED_MODEL_INSTANCE")
         self.assertIsNone(evidence["measured_parameter_count"])

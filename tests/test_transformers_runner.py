@@ -2,7 +2,13 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from buddy.datasets.transformers_runner import TrainingExecutionError, validate_job, _load_rows, _hash_tree
+
+from buddy.datasets.transformers_runner import (
+    TrainingExecutionError,
+    _hash_tree,
+    _load_rows,
+    validate_job,
+)
 
 
 def valid_job():
@@ -43,7 +49,11 @@ class TransformersRunnerContractTests(unittest.TestCase):
     def test_training_worker_rejects_private_test_rows(self):
         with tempfile.TemporaryDirectory() as temp:
             dataset = Path(temp) / "training.jsonl"
-            dataset.write_text(json.dumps({"split": "test", "masterbot_id": 1, "text": "private"}) + "\n", encoding="utf-8")
+            dataset.write_text(
+                json.dumps({"split": "test", "masterbot_id": 1, "text": "private"})
+                + "\n",
+                encoding="utf-8",
+            )
             with self.assertRaisesRegex(TrainingExecutionError, "private holdout"):
                 _load_rows(dataset)
 
@@ -66,7 +76,9 @@ class TransformersRunnerContractTests(unittest.TestCase):
     def test_wrong_parameter_count_is_rejected_before_dataset_access(self):
         job = valid_job()
         job["division_model"]["target_parameter_count"] = 25000000
-        with self.assertRaisesRegex(TrainingExecutionError, "independent 54M full-weight"):
+        with self.assertRaisesRegex(
+            TrainingExecutionError, "independent 54M full-weight"
+        ):
             validate_job(job, "compute-approval-1")
 
     def test_frozen_or_adapter_only_configuration_is_rejected(self):

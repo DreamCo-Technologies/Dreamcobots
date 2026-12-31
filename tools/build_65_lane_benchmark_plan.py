@@ -174,7 +174,8 @@ def build_plan(root: Path = ROOT) -> dict[str, Any]:
         (resource_map.get("resource_contract") or {}).get("model_strategy", "")
     )
     resource_strategy_ok = (
-        "Under APR-022 each of the 65 canonical MasterBots and each of the 55 Domain Models" in resource_strategy
+        "Under APR-022 each of the 65 canonical MasterBots and each of the 55 Domain Models"
+        in resource_strategy
         and "54,342,144-parameter full-weight model" in resource_strategy
         and "32,000-token tokenizer" in resource_strategy
         and "No shared trainable weights" in resource_strategy
@@ -434,9 +435,11 @@ def build_plan(root: Path = ROOT) -> dict[str, Any]:
                     "requires_model_revision_and_license_evidence": True,
                     "requires_quality_safety_latency_memory_cost_and_reliability": True,
                 },
-                "status": "blocked_pending_real_adapter_and_evidence"
-                if blockers
-                else "ready_for_owner_review",
+                "status": (
+                    "blocked_pending_real_adapter_and_evidence"
+                    if blockers
+                    else "ready_for_owner_review"
+                ),
                 "blockers": blockers,
                 "benchmark_execution_verified": False,
                 "independent_holdout_verified": False,

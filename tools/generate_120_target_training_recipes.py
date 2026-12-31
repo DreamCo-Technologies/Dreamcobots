@@ -14,7 +14,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 FOUNDRY_DIR = ROOT / "stages" / "05_model_foundry"
 sys.path.insert(0, str(FOUNDRY_DIR))
-from local_byte_tokenizer import SPECIAL_TOKENS  # noqa: E402
+from local_byte_tokenizer import SPECIAL_TOKENS
 
 FLEET_PATH = Path("config/model-fleet-120-registry.json")
 DOMAIN_PATH = Path("config/domain-55-training-registry.json")
@@ -28,7 +28,7 @@ TRAINING_BLOCKED = "OWNER_APPROVED_ARCHITECTURE_TRAINING_NOT_AUTHORIZED"
 def read_json(root: Path, relative: Path) -> dict[str, Any]:
     value = json.loads((root / relative).read_text(encoding="utf-8"))
     if not isinstance(value, dict):
-        raise ValueError(f"{relative} must contain a JSON object")
+        raise ValueError(f"{relative} must contain a JSON object")  # noqa: TRY004
     return value
 
 
@@ -70,11 +70,20 @@ def make_recipe(
 ) -> dict[str, Any]:
     artifacts = row.get("artifacts") or {}
     if artifacts.get("status") != "PLANNED_PATHS_NOT_CREATED":
-        raise ValueError(f"{kind}:{target_id}: artifacts must remain explicitly uncreated")
+        raise ValueError(
+            f"{kind}:{target_id}: artifacts must remain explicitly uncreated"
+        )
     required_artifacts = {
-        "root", "weights", "tokenizer", "lineage", "optimizer_state",
-        "checkpoint", "dataset_manifest", "training_receipt",
-        "private_holdout", "evaluation_report",
+        "root",
+        "weights",
+        "tokenizer",
+        "lineage",
+        "optimizer_state",
+        "checkpoint",
+        "dataset_manifest",
+        "training_receipt",
+        "private_holdout",
+        "evaluation_report",
     }
     if not required_artifacts.issubset(artifacts):
         raise ValueError(f"{kind}:{target_id}: missing planned artifact paths")
@@ -146,7 +155,9 @@ def make_recipe(
     }
 
 
-def build_recipes(root: Path = ROOT) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
+def build_recipes(
+    root: Path = ROOT,
+) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
     fleet = read_json(root, FLEET_PATH)
     domains = read_json(root, DOMAIN_PATH)
     fleet_version = str(fleet.get("version", ""))
@@ -158,7 +169,9 @@ def build_recipes(root: Path = ROOT) -> tuple[dict[str, dict[str, Any]], dict[st
     fleet_domains = fleet.get("domain_models", [])
     domain_rows = domains.get("domains", [])
     if len(masterbots) != 65 or len(fleet_domains) != 55 or len(domain_rows) != 55:
-        raise ValueError("the canonical training recipe generator requires 65 MasterBots and 55 separate domain models")
+        raise ValueError(
+            "the canonical training recipe generator requires 65 MasterBots and 55 separate domain models"
+        )
 
     domain_by_id = {row.get("domain_id"): row for row in domain_rows}
     if len(domain_by_id) != 55:
@@ -170,7 +183,11 @@ def build_recipes(root: Path = ROOT) -> tuple[dict[str, dict[str, Any]], dict[st
 
     for row in masterbots:
         masterbot_id = row.get("masterbot_id")
-        if isinstance(masterbot_id, bool) or not isinstance(masterbot_id, int) or not 1 <= masterbot_id <= 65:
+        if (
+            isinstance(masterbot_id, bool)
+            or not isinstance(masterbot_id, int)
+            or not 1 <= masterbot_id <= 65
+        ):
             raise ValueError("MasterBot target IDs must be integers from 1 through 65")
         target_id = f"{masterbot_id:03d}"
         name = row["masterbot_name"]
@@ -178,7 +195,9 @@ def build_recipes(root: Path = ROOT) -> tuple[dict[str, dict[str, Any]], dict[st
         recipe = make_recipe(row, kind, target_id, name, fleet_version, domain_version)
         expected_id = f"dreamco/masterbot/{masterbot_id:03d}-{name.lower().replace(' ', '')}-54342144"
         if recipe["model_id"] != expected_id:
-            raise ValueError(f"{kind}:{target_id}: model ID does not match the canonical MasterBot identity")
+            raise ValueError(
+                f"{kind}:{target_id}: model ID does not match the canonical MasterBot identity"
+            )
         recipes[f"{kind}-{target_id}.json"] = recipe
 
     for row in fleet_domains:
@@ -187,13 +206,28 @@ def build_recipes(root: Path = ROOT) -> tuple[dict[str, dict[str, Any]], dict[st
             raise ValueError("domain model targets require a stable domain_id")
         canonical = domain_by_id.get(target_id)
         if not canonical:
-            raise ValueError(f"domain model {target_id} is absent from the separate 55-domain registry")
+            raise ValueError(
+                f"domain model {target_id} is absent from the separate 55-domain registry"
+            )
         for key in ("model_id", "model_version", "training_seed"):
             if row.get(key) != canonical.get(key):
-                raise ValueError(f"domain model {target_id} disagrees with the domain registry for {key}")
-        if row.get("artifacts", {}).get("root") != canonical.get("artifacts", {}).get("root"):
-            raise ValueError(f"domain model {target_id} has inconsistent independent artifact roots")
-        recipe = make_recipe(row, "domain_model", target_id, row["domain_name"], fleet_version, domain_version)
+                raise ValueError(
+                    f"domain model {target_id} disagrees with the domain registry for {key}"
+                )
+        if row.get("artifacts", {}).get("root") != canonical.get("artifacts", {}).get(
+            "root"
+        ):
+            raise ValueError(
+                f"domain model {target_id} has inconsistent independent artifact roots"
+            )
+        recipe = make_recipe(
+            row,
+            "domain_model",
+            target_id,
+            row["domain_name"],
+            fleet_version,
+            domain_version,
+        )
         recipes[f"domain-{target_id}.json"] = recipe
 
     for filename, recipe in recipes.items():
@@ -207,7 +241,9 @@ def build_recipes(root: Path = ROOT) -> tuple[dict[str, dict[str, Any]], dict[st
         seeds.add(seed)
 
     if len(recipes) != 120:
-        raise ValueError(f"expected 120 independent training recipes, got {len(recipes)}")
+        raise ValueError(
+            f"expected 120 independent training recipes, got {len(recipes)}"
+        )
     index = {
         "schema": "dreamco.training_recipe_index.v1",
         "status": "OWNER_APPROVED_ARCHITECTURE_NOT_TRAINED",
@@ -254,13 +290,20 @@ def check_file(root: Path = ROOT) -> list[str]:
     expected = json.dumps(render_bundle(root), indent=2, sort_keys=True) + "\n"
     target = output_path(root)
     if not target.is_file():
-        return [f"missing generated 120-target training recipe bundle: {target.relative_to(root)}"]
+        return [
+            f"missing generated 120-target training recipe bundle: {target.relative_to(root)}"
+        ]
     actual = target.read_text(encoding="utf-8")
     if actual != expected:
-        diff = list(difflib.unified_diff(
-            actual.splitlines(), expected.splitlines(),
-            fromfile="committed", tofile="generated", lineterm="",
-        ))
+        diff = list(
+            difflib.unified_diff(
+                actual.splitlines(),
+                expected.splitlines(),
+                fromfile="committed",
+                tofile="generated",
+                lineterm="",
+            )
+        )
         summary = f"stale generated 120-target training recipe bundle: {target.relative_to(root)}"
         summary += f" (committed_sha256={hashlib.sha256(actual.encode()).hexdigest()}, generated_sha256={hashlib.sha256(expected.encode()).hexdigest()})"
         return [summary, *diff[:80]]
@@ -270,14 +313,25 @@ def check_file(root: Path = ROOT) -> list[str]:
 def write_file(root: Path = ROOT) -> None:
     target = output_path(root)
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(render_bundle(root), indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    target.write_text(
+        json.dumps(render_bundle(root), indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--write", action="store_true", help="write the generated 120-target recipe bundle")
-    mode.add_argument("--check", action="store_true", help="fail if the generated recipe bundle is missing or stale")
+    mode.add_argument(
+        "--write",
+        action="store_true",
+        help="write the generated 120-target recipe bundle",
+    )
+    mode.add_argument(
+        "--check",
+        action="store_true",
+        help="fail if the generated recipe bundle is missing or stale",
+    )
     args = parser.parse_args()
     if args.write:
         write_file()
