@@ -1088,7 +1088,7 @@
     }
   }
 
-  // Buddy's own game maker, 4D simulation and reverse engineering run in the browser: no model, sign-in or cost.
+  // Buddy's own studio, game maker, 4D simulation and reverse engineering run in the browser: no model, sign-in or cost.
   async function answerWithBuilder(objective) {
     if (/^(?:(?:open|show|start|run|play)\b.*)?\b4d\b.*\bsimulat(?:ion|or)\W*$/i.test(objective)) {
       return { text: 'The 4D simulation is ready. You can move through time, or turn shapes through a real fourth direction.', page: 'simulation-4d.html', label: 'Open the 4D simulation' };
@@ -1099,6 +1099,17 @@
         text: 'Let\'s study how it works and build your own version. First tell me why you may study it. Then open its file, or write down what you see.',
         page: 'reverse-engineer.html#study=' + encodeURIComponent(study[1].replace(/^(?:my|this|the|an?)\s+/i, '').replace(/[.?!]+$/, '').slice(0, 80)),
         label: 'Start the study',
+      };
+    }
+    const studio = objective.match(/^(?:(?:hey |hi )?buddy[ ,]+|please |(?:can|could|will) you |i want (?:you to )?)*(?:make|create|build|generate|produce|cook|give|write)\b(?: up| me| us)*(?:\s+[\w&'-]+){0,9}?\s+(beat|instrumental|song|track|music video|movie|short film|cartoon|playlist)s?\b/i);
+    if (studio && !/\b(website|app|page|plan|contract|script|lyrics|list of|review|game)\b/i.test(objective)) {
+      const kind = studio[1].toLowerCase();
+      return {
+        text: kind === 'playlist' ? 'I can build that from what you save and what you like. It all stays on your device.'
+          : /movie|film|cartoon/.test(kind) ? 'I can make that as a short animated movie with its own music. It is drawn, not filmed.'
+          : kind === 'music video' ? 'I can make the beat and an animated video that cuts to it. You can add your own lyrics, pictures and clips.'
+          : 'I can make that as an original beat. I can\'t sing, but you can record your own voice on it.',
+        page: 'my-studio.html#idea=' + encodeURIComponent(objective), label: 'Open it in My studio',
       };
     }
     if (/\b(?:app|site|website|page|calculator|tracker|list|dashboard|portfolio|quiz)\b/i.test(objective) && !/\bgame\b/i.test(objective)) {
