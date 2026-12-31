@@ -53,8 +53,7 @@ def gh(
             continue
 
         raise RuntimeError(
-            f"GitHub CLI request failed (exit {result.returncode}): "
-            f"{safe_error[:1000]}"
+            f"GitHub CLI request failed (exit {result.returncode}): {safe_error[:1000]}"
         )
 
     raise RuntimeError("GitHub CLI request exhausted its retry budget")
