@@ -22,9 +22,9 @@
     "ai_organization_records": 296,
     "alliance_directory_members": 196,
     "dynamic_model_discovery_sources": 20,
-    "referenced_resource_hosts": 1374,
+    "referenced_resource_hosts": 1375,
     "verified_live_resource_hosts": 0,
-    "source_files_scanned_for_resources": 7886,
+    "source_files_scanned_for_resources": 7889,
     "robot_division_archetypes": 45
   },
   "questionnaire": [
@@ -5281,7 +5281,7 @@
     "secure_key_intake": "authenticated_loopback_to_macos_keychain"
   },
   "resource_inventory": {
-    "source_files_scanned": 7886,
+    "source_files_scanned": 7889,
     "resources": [
       {
         "id": "resource-12ca17b49af22894",
@@ -6394,6 +6394,15 @@
         "id": "resource-72d02867743c29f7",
         "host": "brokercheck.finra.org",
         "mention_count": 2,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-d0cdf76299ac9d83",
+        "host": "buddy.example",
+        "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -9336,7 +9345,7 @@
       {
         "id": "resource-9c180de0cd699ee7",
         "host": "evil.example",
-        "mention_count": 17,
+        "mention_count": 19,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
