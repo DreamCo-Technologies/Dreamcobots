@@ -271,6 +271,10 @@ failure total vs the local ~1,800. STOP and re-plan with owner if Step 0 counts 
 failures are not concentrated in the §9 roots.
 ```
 
+> **Update, 2026-12-31 02:00 CST:** #21191 has merged and carries the CPU audit, site size and trusted-code
+> fixes. The table below is the state before that merge. The failing `certify` unit test came from
+> database connections that `buddy/datasets/hub.py` never closed.
+
 ## 10. Lane execution results — 2026-12-31 ~01:51 CST
 
 Owner approved fixing all remaining failures in parallel lanes. Open PRs: **28 (16 draft)**.
