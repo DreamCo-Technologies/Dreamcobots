@@ -1,0 +1,6198 @@
+{
+ "schema": "dreamco.bot_training_courses.v1",
+ "generated_by": "tools/starter_model/courses.py build",
+ "courses": [
+  {
+   "id": "domain-commandcore",
+   "name": "CommandCore",
+   "kind": "domain",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "division-commandcore"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/commandcore.json",
+    "docs/industries/commandcore.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-commandcore",
+   "name": "CommandCore",
+   "kind": "masterbot",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-015"
+   ],
+   "sources": [
+    "docs/industries/commandcore.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-dreamadmin",
+   "name": "DreamAdmin",
+   "kind": "domain",
+   "wave": "Wave 5: business and operations",
+   "limit": "Research and simulation only (government and public administration)",
+   "program_ids": [
+    "division-dreamadmin"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreamadmin.json",
+    "docs/industries/dreamadmin.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreamadmin",
+   "name": "DreamAdmin",
+   "kind": "masterbot",
+   "wave": "Wave 5: business and operations",
+   "limit": "Research and simulation only (government and public administration)",
+   "program_ids": [
+    "masterbot-037"
+   ],
+   "sources": [
+    "docs/industries/dreamadmin.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-dreamaffiliate",
+   "name": "DreamAffiliate",
+   "kind": "domain",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "division-dreamaffiliate"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreamaffiliate.json",
+    "docs/industries/dreamaffiliate.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "domain-dreamagency",
+   "name": "DreamAgency",
+   "kind": "domain",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "division-dreamagency"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreamagency.json",
+    "docs/industries/dreamagency.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "domain-dreamagents",
+   "name": "DreamAgents",
+   "kind": "domain",
+   "wave": "Wave 3: builders (vibe coding and reverse engineering)",
+   "limit": "Standard gates",
+   "program_ids": [
+    "division-dreamagents"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreamagents.json",
+    "docs/industries/dreamagents.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreamagents",
+   "name": "DreamAgents",
+   "kind": "masterbot",
+   "wave": "Wave 3: builders (vibe coding and reverse engineering)",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-045"
+   ],
+   "sources": [
+    "docs/industries/dreamagents.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-dreamagriculture",
+   "name": "DreamAgriculture",
+   "kind": "domain",
+   "wave": "Wave 4: research, health and science",
+   "limit": "Standard gates",
+   "program_ids": [
+    "division-dreamagriculture"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreamagriculture.json",
+    "docs/industries/dreamagriculture.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreamagriculture",
+   "name": "DreamAgriculture",
+   "kind": "masterbot",
+   "wave": "Wave 4: research, health and science",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-033"
+   ],
+   "sources": [
+    "docs/industries/dreamagriculture.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-dreamaiinfra",
+   "name": "DreamAIInfra",
+   "kind": "domain",
+   "wave": "Wave 3: builders (vibe coding and reverse engineering)",
+   "limit": "Standard gates",
+   "program_ids": [
+    "division-dreamaiinfra"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreamaiinfra.json",
+    "docs/industries/dreamaiinfra.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreamaiinfra",
+   "name": "DreamAIInfra",
+   "kind": "masterbot",
+   "wave": "Wave 3: builders (vibe coding and reverse engineering)",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-004"
+   ],
+   "sources": [
+    "docs/industries/dreamaiinfra.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-dreamarts",
+   "name": "DreamArts",
+   "kind": "domain",
+   "wave": "Wave 2: media and music",
+   "limit": "Standard gates",
+   "program_ids": [
+    "division-dreamarts"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreamarts.json",
+    "docs/industries/dreamarts.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreamarts",
+   "name": "DreamArts",
+   "kind": "masterbot",
+   "wave": "Wave 2: media and music",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-031"
+   ],
+   "sources": [
+    "docs/industries/dreamarts.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-dreamautomation",
+   "name": "DreamAutomation",
+   "kind": "domain",
+   "wave": "Wave 3: builders (vibe coding and reverse engineering)",
+   "limit": "Standard gates",
+   "program_ids": [
+    "division-dreamautomation"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreamautomation.json",
+    "docs/industries/dreamautomation.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreamautomation",
+   "name": "DreamAutomation",
+   "kind": "masterbot",
+   "wave": "Wave 3: builders (vibe coding and reverse engineering)",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-009"
+   ],
+   "sources": [
+    "docs/industries/dreamautomation.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "masterbot-dreambenchmark",
+   "name": "DreamBenchmark",
+   "kind": "masterbot",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-047"
+   ],
+   "sources": [],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-dreambiotech",
+   "name": "DreamBiotech",
+   "kind": "domain",
+   "wave": "Wave 4: research, health and science",
+   "limit": "Research and simulation only (biotechnology)",
+   "program_ids": [],
+   "sources": [],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-dreambizlaunch",
+   "name": "DreamBizLaunch",
+   "kind": "domain",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "division-dreambizlaunch"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreambizlaunch.json",
+    "docs/industries/dreambizlaunch.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreambizlaunch",
+   "name": "DreamBizLaunch",
+   "kind": "masterbot",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-040"
+   ],
+   "sources": [
+    "docs/industries/dreambizlaunch.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-dreamcodelab",
+   "name": "DreamCodeLab",
+   "kind": "domain",
+   "wave": "Wave 3: builders (vibe coding and reverse engineering)",
+   "limit": "Standard gates",
+   "program_ids": [
+    "division-dreamcodelab"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreamcodelab.json",
+    "docs/industries/dreamcodelab.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreamcodelab",
+   "name": "DreamCodeLab",
+   "kind": "masterbot",
+   "wave": "Wave 3: builders (vibe coding and reverse engineering)",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-041"
+   ],
+   "sources": [
+    "docs/industries/dreamcodelab.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-dreamconstruction",
+   "name": "DreamConstruction",
+   "kind": "domain",
+   "wave": "Wave 1: learning by doing",
+   "limit": "Standard gates",
+   "program_ids": [
+    "division-dreamconstruction"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreamconstruction.json",
+    "docs/industries/dreamconstruction.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreamconstruction",
+   "name": "DreamConstruction",
+   "kind": "masterbot",
+   "wave": "Wave 1: learning by doing",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-027"
+   ],
+   "sources": [
+    "docs/industries/dreamconstruction.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-dreamcontent",
+   "name": "DreamContent",
+   "kind": "domain",
+   "wave": "Wave 2: media and music",
+   "limit": "Standard gates",
+   "program_ids": [
+    "division-dreamcontent"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreamcontent.json",
+    "docs/industries/dreamcontent.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreamcontent",
+   "name": "DreamContent",
+   "kind": "masterbot",
+   "wave": "Wave 2: media and music",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-011"
+   ],
+   "sources": [
+    "docs/industries/dreamcontent.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-dreamcrypto",
+   "name": "DreamCrypto",
+   "kind": "domain",
+   "wave": "Wave 5: business and operations",
+   "limit": "Research and simulation only (crypto assets)",
+   "program_ids": [
+    "division-dreamcrypto"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreamcrypto.json",
+    "docs/industries/dreamcrypto.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreamcrypto",
+   "name": "DreamCrypto",
+   "kind": "masterbot",
+   "wave": "Wave 5: business and operations",
+   "limit": "Research and simulation only (crypto assets)",
+   "program_ids": [
+    "masterbot-038"
+   ],
+   "sources": [
+    "docs/industries/dreamcrypto.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-dreamcustintel",
+   "name": "DreamCustIntel",
+   "kind": "domain",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "division-dreamcustintel"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreamcustintel.json",
+    "docs/industries/dreamcustintel.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreamcustintel",
+   "name": "DreamCustIntel",
+   "kind": "masterbot",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-022"
+   ],
+   "sources": [
+    "docs/industries/dreamcustintel.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-dreamcyber",
+   "name": "DreamCyber",
+   "kind": "domain",
+   "wave": "Wave 3: builders (vibe coding and reverse engineering)",
+   "limit": "Standard gates",
+   "program_ids": [
+    "division-dreamcyber"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreamcyber.json",
+    "docs/industries/dreamcyber.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreamcyber",
+   "name": "DreamCyber",
+   "kind": "masterbot",
+   "wave": "Wave 3: builders (vibe coding and reverse engineering)",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-024"
+   ],
+   "sources": [
+    "docs/industries/dreamcyber.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-dreamdata",
+   "name": "DreamData",
+   "kind": "domain",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "division-dreamdata"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreamdata.json",
+    "docs/industries/dreamdata.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreamdata",
+   "name": "DreamData",
+   "kind": "masterbot",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-007"
+   ],
+   "sources": [
+    "docs/industries/dreamdata.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-dreamdecision",
+   "name": "DreamDecision",
+   "kind": "domain",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "division-dreamdecision"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreamdecision.json",
+    "docs/industries/dreamdecision.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreamdecision",
+   "name": "DreamDecision",
+   "kind": "masterbot",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-018"
+   ],
+   "sources": [
+    "docs/industries/dreamdecision.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "masterbot-dreamdiscovery",
+   "name": "DreamDiscovery",
+   "kind": "masterbot",
+   "wave": "Wave 4: research, health and science",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-062"
+   ],
+   "sources": [],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-dreameducation",
+   "name": "DreamEducation",
+   "kind": "domain",
+   "wave": "Wave 1: learning by doing",
+   "limit": "Standard gates",
+   "program_ids": [
+    "division-dreameducation"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreameducation.json",
+    "docs/industries/dreameducation.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreameducation",
+   "name": "DreamEducation",
+   "kind": "masterbot",
+   "wave": "Wave 1: learning by doing",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-026"
+   ],
+   "sources": [
+    "docs/industries/dreameducation.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-dreamempire",
+   "name": "DreamEmpire",
+   "kind": "domain",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "division-dreamempire"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreamempire.json",
+    "docs/industries/dreamempire.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreamempire",
+   "name": "DreamEmpire",
+   "kind": "masterbot",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-010"
+   ],
+   "sources": [
+    "docs/industries/dreamempire.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-dreamentfinance",
+   "name": "DreamEntFinance",
+   "kind": "domain",
+   "wave": "Wave 5: business and operations",
+   "limit": "Research and simulation only (corporate finance)",
+   "program_ids": [
+    "division-dreamentfinance"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreamentfinance.json",
+    "docs/industries/dreamentfinance.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreamentfinance",
+   "name": "DreamEntFinance",
+   "kind": "masterbot",
+   "wave": "Wave 5: business and operations",
+   "limit": "Research and simulation only (corporate finance)",
+   "program_ids": [
+    "masterbot-021"
+   ],
+   "sources": [
+    "docs/industries/dreamentfinance.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "masterbot-dreamevolution",
+   "name": "DreamEvolution",
+   "kind": "masterbot",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-049"
+   ],
+   "sources": [],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "masterbot-dreamexperiment",
+   "name": "DreamExperiment",
+   "kind": "masterbot",
+   "wave": "Wave 4: research, health and science",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-060"
+   ],
+   "sources": [],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-dreamfinance",
+   "name": "DreamFinance",
+   "kind": "domain",
+   "wave": "Wave 5: business and operations",
+   "limit": "Research and simulation only (investing)",
+   "program_ids": [
+    "division-dreamfinance"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreamfinance.json",
+    "docs/industries/dreamfinance.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreamfinance",
+   "name": "DreamFinance",
+   "kind": "masterbot",
+   "wave": "Wave 5: business and operations",
+   "limit": "Research and simulation only (investing)",
+   "program_ids": [
+    "masterbot-001"
+   ],
+   "sources": [
+    "docs/industries/dreamfinance.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-dreamflow",
+   "name": "DreamFlow",
+   "kind": "domain",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "division-dreamflow"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreamflow.json",
+    "docs/industries/dreamflow.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreamflow",
+   "name": "DreamFlow",
+   "kind": "masterbot",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-013"
+   ],
+   "sources": [
+    "docs/industries/dreamflow.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-dreamfood",
+   "name": "DreamFood",
+   "kind": "domain",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "division-dreamfood"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreamfood.json",
+    "docs/industries/dreamfood.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreamfood",
+   "name": "DreamFood",
+   "kind": "masterbot",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-029"
+   ],
+   "sources": [
+    "docs/industries/dreamfood.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-dreamfoundry",
+   "name": "DreamFoundry",
+   "kind": "domain",
+   "wave": "Wave 3: builders (vibe coding and reverse engineering)",
+   "limit": "Standard gates",
+   "program_ids": [
+    "division-dreamfoundry"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreamfoundry.json",
+    "docs/industries/dreamfoundry.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "domain-dreamfranchise",
+   "name": "DreamFranchise",
+   "kind": "domain",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "division-dreamfranchise"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreamfranchise.json",
+    "docs/industries/dreamfranchise.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreamfuture",
+   "name": "DreamFuture",
+   "kind": "masterbot",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-065"
+   ],
+   "sources": [],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-dreamglobal",
+   "name": "DreamGlobal",
+   "kind": "domain",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "division-dreamglobal"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreamglobal.json",
+    "docs/industries/dreamglobal.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreamglobal",
+   "name": "DreamGlobal",
+   "kind": "masterbot",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-008"
+   ],
+   "sources": [
+    "docs/industries/dreamglobal.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-dreamhealth",
+   "name": "DreamHealth",
+   "kind": "domain",
+   "wave": "Wave 4: research, health and science",
+   "limit": "Research and simulation only (medicine and medical imaging)",
+   "program_ids": [
+    "division-dreamhealth"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreamhealth.json",
+    "docs/industries/dreamhealth.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreamhealth",
+   "name": "DreamHealth",
+   "kind": "masterbot",
+   "wave": "Wave 4: research, health and science",
+   "limit": "Research and simulation only (medicine and medical imaging)",
+   "program_ids": [
+    "masterbot-025"
+   ],
+   "sources": [
+    "docs/industries/dreamhealth.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "masterbot-dreamhuman",
+   "name": "DreamHuman",
+   "kind": "masterbot",
+   "wave": "Wave 1: learning by doing",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-055"
+   ],
+   "sources": [],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-dreaminfluence",
+   "name": "DreamInfluence",
+   "kind": "domain",
+   "wave": "Wave 2: media and music",
+   "limit": "Standard gates",
+   "program_ids": [
+    "division-dreaminfluence"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreaminfluence.json",
+    "docs/industries/dreaminfluence.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreaminfluence",
+   "name": "DreamInfluence",
+   "kind": "masterbot",
+   "wave": "Wave 2: media and music",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-017"
+   ],
+   "sources": [
+    "docs/industries/dreaminfluence.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "masterbot-dreamintegration",
+   "name": "DreamIntegration",
+   "kind": "masterbot",
+   "wave": "Wave 3: builders (vibe coding and reverse engineering)",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-050"
+   ],
+   "sources": [
+    "docs/industries/dreamintegrations.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-dreamintegrations",
+   "name": "DreamIntegrations",
+   "kind": "domain",
+   "wave": "Wave 3: builders (vibe coding and reverse engineering)",
+   "limit": "Standard gates",
+   "program_ids": [
+    "division-dreamintegrations"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreamintegrations.json",
+    "docs/industries/dreamintegrations.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreamknowledge",
+   "name": "DreamKnowledge",
+   "kind": "masterbot",
+   "wave": "Wave 1: learning by doing",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-048"
+   ],
+   "sources": [],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-dreamlegal",
+   "name": "DreamLegal",
+   "kind": "domain",
+   "wave": "Wave 5: business and operations",
+   "limit": "Research and simulation only (law)",
+   "program_ids": [
+    "division-dreamlegal"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreamlegal.json",
+    "docs/industries/dreamlegal.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreamlegal",
+   "name": "DreamLegal",
+   "kind": "masterbot",
+   "wave": "Wave 5: business and operations",
+   "limit": "Research and simulation only (law)",
+   "program_ids": [
+    "masterbot-023"
+   ],
+   "sources": [
+    "docs/industries/dreamlegal.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-dreamlicensing",
+   "name": "DreamLicensing",
+   "kind": "domain",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "division-dreamlicensing"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreamlicensing.json",
+    "docs/industries/dreamlicensing.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "domain-dreamloans",
+   "name": "DreamLoans",
+   "kind": "domain",
+   "wave": "Wave 5: business and operations",
+   "limit": "Research and simulation only (lending)",
+   "program_ids": [
+    "division-dreamloans"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreamloans.json",
+    "docs/industries/dreamloans.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreamloans",
+   "name": "DreamLoans",
+   "kind": "masterbot",
+   "wave": "Wave 5: business and operations",
+   "limit": "Research and simulation only (lending)",
+   "program_ids": [
+    "masterbot-042"
+   ],
+   "sources": [
+    "docs/industries/dreamloans.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-dreammaintenance",
+   "name": "DreamMaintenance",
+   "kind": "domain",
+   "wave": "Wave 1: learning by doing",
+   "limit": "Standard gates",
+   "program_ids": [
+    "division-dreammaintenance"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreammaintenance.json",
+    "docs/industries/dreammaintenance.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreammaintenance",
+   "name": "DreamMaintenance",
+   "kind": "masterbot",
+   "wave": "Wave 1: learning by doing",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-034"
+   ],
+   "sources": [
+    "docs/industries/dreammaintenance.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-dreammarket",
+   "name": "DreamMarket",
+   "kind": "domain",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "division-dreammarket"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreammarket.json",
+    "docs/industries/dreammarket.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreammarket",
+   "name": "DreamMarket",
+   "kind": "masterbot",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-014"
+   ],
+   "sources": [
+    "docs/industries/dreammarket.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-dreammilitary",
+   "name": "DreamMilitary",
+   "kind": "domain",
+   "wave": "Wave 5: business and operations",
+   "limit": "Research and simulation only (defense)",
+   "program_ids": [
+    "division-dreammilitary"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreammilitary.json",
+    "docs/industries/dreammilitary.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreammilitary",
+   "name": "DreamMilitary",
+   "kind": "masterbot",
+   "wave": "Wave 5: business and operations",
+   "limit": "Research and simulation only (defense)",
+   "program_ids": [
+    "masterbot-044"
+   ],
+   "sources": [
+    "docs/industries/dreammilitary.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "masterbot-dreamoperations",
+   "name": "DreamOperations",
+   "kind": "masterbot",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-058"
+   ],
+   "sources": [],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-dreamops",
+   "name": "DreamOps",
+   "kind": "domain",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "division-dreamops"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreamops.json",
+    "docs/industries/dreamops.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreamops",
+   "name": "DreamOps",
+   "kind": "masterbot",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-019"
+   ],
+   "sources": [
+    "docs/industries/dreamops.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-dreampayments",
+   "name": "DreamPayments",
+   "kind": "domain",
+   "wave": "Wave 5: business and operations",
+   "limit": "Research and simulation only (payments)",
+   "program_ids": [
+    "division-dreampayments"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreampayments.json",
+    "docs/DREAMPAYMENTS_WORLD_CLASS_PLAN.md",
+    "docs/dreampayments_benchmark.md",
+    "docs/industries/dreampayments.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreampayments",
+   "name": "DreamPayments",
+   "kind": "masterbot",
+   "wave": "Wave 5: business and operations",
+   "limit": "Research and simulation only (payments)",
+   "program_ids": [
+    "masterbot-039"
+   ],
+   "sources": [
+    "docs/DREAMPAYMENTS_WORLD_CLASS_PLAN.md",
+    "docs/dreampayments_benchmark.md",
+    "docs/industries/dreampayments.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "domain-dreampersonalcare",
+   "name": "DreamPersonalCare",
+   "kind": "domain",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "division-dreampersonalcare"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreampersonalcare.json",
+    "docs/industries/dreampersonalcare.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreampersonalcare",
+   "name": "DreamPersonalCare",
+   "kind": "masterbot",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-043"
+   ],
+   "sources": [
+    "docs/industries/dreampersonalcare.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-dreamplanetary",
+   "name": "DreamPlanetary",
+   "kind": "domain",
+   "wave": "Wave 4: research, health and science",
+   "limit": "Standard gates",
+   "program_ids": [
+    "division-dreamplanetary"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreamplanetary.json",
+    "docs/industries/dreamplanetary.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreamplanetary",
+   "name": "DreamPlanetary",
+   "kind": "masterbot",
+   "wave": "Wave 4: research, health and science",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-020"
+   ],
+   "sources": [
+    "docs/industries/dreamplanetary.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "masterbot-dreamproduct",
+   "name": "DreamProduct",
+   "kind": "masterbot",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-057"
+   ],
+   "sources": [
+    "docs/industries/dreamproduction.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-dreamproduction",
+   "name": "DreamProduction",
+   "kind": "domain",
+   "wave": "Wave 2: media and music",
+   "limit": "Standard gates",
+   "program_ids": [
+    "division-dreamproduction"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreamproduction.json",
+    "docs/industries/dreamproduction.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreamproduction",
+   "name": "DreamProduction",
+   "kind": "masterbot",
+   "wave": "Wave 2: media and music",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-035"
+   ],
+   "sources": [
+    "docs/industries/dreamproduction.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-dreamproservices",
+   "name": "DreamProServices",
+   "kind": "domain",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "division-dreamproservices"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreamproservices.json",
+    "docs/industries/dreamproservices.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreamproservices",
+   "name": "DreamProServices",
+   "kind": "masterbot",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-006"
+   ],
+   "sources": [
+    "docs/industries/dreamproservices.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-dreamprotection",
+   "name": "DreamProtection",
+   "kind": "domain",
+   "wave": "Wave 5: business and operations",
+   "limit": "Research and simulation only (security and safety)",
+   "program_ids": [
+    "division-dreamprotection"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreamprotection.json",
+    "docs/industries/dreamprotection.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreamprotection",
+   "name": "DreamProtection",
+   "kind": "masterbot",
+   "wave": "Wave 5: business and operations",
+   "limit": "Research and simulation only (security and safety)",
+   "program_ids": [
+    "masterbot-032"
+   ],
+   "sources": [
+    "docs/industries/dreamprotection.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "masterbot-dreamquality",
+   "name": "DreamQuality",
+   "kind": "masterbot",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-063"
+   ],
+   "sources": [],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-dreamrealestate",
+   "name": "DreamRealEstate",
+   "kind": "domain",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "division-dreamrealestate"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreamrealestate.json",
+    "docs/industries/dreamrealestate.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreamrealestate",
+   "name": "DreamRealEstate",
+   "kind": "masterbot",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-002"
+   ],
+   "sources": [
+    "docs/industries/dreamrealestate.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "masterbot-dreamreason",
+   "name": "DreamReason",
+   "kind": "masterbot",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-051"
+   ],
+   "sources": [],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "masterbot-dreamresearch",
+   "name": "DreamResearch",
+   "kind": "masterbot",
+   "wave": "Wave 4: research, health and science",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-046"
+   ],
+   "sources": [],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "masterbot-dreamresource",
+   "name": "DreamResource",
+   "kind": "masterbot",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-064"
+   ],
+   "sources": [],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-dreamretail",
+   "name": "DreamRetail",
+   "kind": "domain",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "division-dreamretail"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreamretail.json",
+    "docs/industries/dreamretail.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreamretail",
+   "name": "DreamRetail",
+   "kind": "masterbot",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-005"
+   ],
+   "sources": [
+    "docs/industries/dreamretail.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-dreamrobotics",
+   "name": "DreamRobotics",
+   "kind": "domain",
+   "wave": "Wave 4: research, health and science",
+   "limit": "Research and simulation only (physical robots)",
+   "program_ids": [
+    "division-dreamrobotics"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreamrobotics.json",
+    "docs/industries/dreamrobotics.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "domain-dreamsaas",
+   "name": "DreamSaaS",
+   "kind": "domain",
+   "wave": "Wave 3: builders (vibe coding and reverse engineering)",
+   "limit": "Standard gates",
+   "program_ids": [
+    "division-dreamsaas"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreamsaas.json",
+    "docs/industries/dreamsaas.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "domain-dreamsalespro",
+   "name": "DreamSalesPro",
+   "kind": "domain",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "division-dreamsalespro"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreamsalespro.json",
+    "docs/industries/dreamsalespro.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreamsalespro",
+   "name": "DreamSalesPro",
+   "kind": "masterbot",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-003"
+   ],
+   "sources": [
+    "docs/industries/dreamsalespro.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-dreamscience",
+   "name": "DreamScience",
+   "kind": "domain",
+   "wave": "Wave 4: research, health and science",
+   "limit": "Research and simulation only (clinical and laboratory science)",
+   "program_ids": [
+    "division-dreamscience"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreamscience.json",
+    "docs/industries/dreamscience.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreamscience",
+   "name": "DreamScience",
+   "kind": "masterbot",
+   "wave": "Wave 4: research, health and science",
+   "limit": "Research and simulation only (clinical and laboratory science)",
+   "program_ids": [
+    "masterbot-030"
+   ],
+   "sources": [
+    "docs/industries/dreamscience.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "masterbot-dreamsecurity",
+   "name": "DreamSecurity",
+   "kind": "masterbot",
+   "wave": "Wave 3: builders (vibe coding and reverse engineering)",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-056"
+   ],
+   "sources": [],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "masterbot-dreamsimulation",
+   "name": "DreamSimulation",
+   "kind": "masterbot",
+   "wave": "Wave 1: learning by doing",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-061"
+   ],
+   "sources": [],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-dreamsocial",
+   "name": "DreamSocial",
+   "kind": "domain",
+   "wave": "Wave 2: media and music",
+   "limit": "Standard gates",
+   "program_ids": [
+    "division-dreamsocial"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreamsocial.json",
+    "docs/industries/dreamsocial.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreamsocial",
+   "name": "DreamSocial",
+   "kind": "masterbot",
+   "wave": "Wave 2: media and music",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-036"
+   ],
+   "sources": [
+    "docs/industries/dreamsocial.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "masterbot-dreamstrategy",
+   "name": "DreamStrategy",
+   "kind": "masterbot",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-059"
+   ],
+   "sources": [],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-dreamstreaming",
+   "name": "DreamStreaming",
+   "kind": "domain",
+   "wave": "Wave 2: media and music",
+   "limit": "Standard gates",
+   "program_ids": [
+    "division-dreamstreaming"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreamstreaming.json",
+    "docs/industries/dreamstreaming.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "domain-dreamtrade",
+   "name": "DreamTrade",
+   "kind": "domain",
+   "wave": "Wave 5: business and operations",
+   "limit": "Research and simulation only (trading)",
+   "program_ids": [
+    "division-dreamtrade"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreamtrade.json",
+    "docs/DREAMTRADE_PAPER_TRADING_SANDBOX.md",
+    "docs/industries/dreamtrade.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreamtrade",
+   "name": "DreamTrade",
+   "kind": "masterbot",
+   "wave": "Wave 5: business and operations",
+   "limit": "Research and simulation only (trading)",
+   "program_ids": [
+    "masterbot-012"
+   ],
+   "sources": [
+    "docs/DREAMTRADE_PAPER_TRADING_SANDBOX.md",
+    "docs/industries/dreamtrade.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "domain-dreamtransport",
+   "name": "DreamTransport",
+   "kind": "domain",
+   "wave": "Wave 5: business and operations",
+   "limit": "Research and simulation only (transport safety)",
+   "program_ids": [
+    "division-dreamtransport"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreamtransport.json",
+    "docs/industries/dreamtransport.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreamtransport",
+   "name": "DreamTransport",
+   "kind": "masterbot",
+   "wave": "Wave 5: business and operations",
+   "limit": "Research and simulation only (transport safety)",
+   "program_ids": [
+    "masterbot-028"
+   ],
+   "sources": [
+    "docs/industries/dreamtransport.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-dreamtravel",
+   "name": "DreamTravel",
+   "kind": "domain",
+   "wave": "Wave 5: business and operations",
+   "limit": "Standard gates",
+   "program_ids": [
+    "division-dreamtravel"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/dreamtravel.json",
+    "docs/industries/dreamtravel.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-dreamvision",
+   "name": "DreamVision",
+   "kind": "masterbot",
+   "wave": "Wave 2: media and music",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-053"
+   ],
+   "sources": [],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "masterbot-dreamvoice",
+   "name": "DreamVoice",
+   "kind": "masterbot",
+   "wave": "Wave 2: media and music",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-054"
+   ],
+   "sources": [],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "masterbot-dreamworld",
+   "name": "DreamWorld",
+   "kind": "masterbot",
+   "wave": "Wave 1: learning by doing",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-052"
+   ],
+   "sources": [],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  },
+  {
+   "id": "domain-gametitan",
+   "name": "GameTitan",
+   "kind": "domain",
+   "wave": "Wave 1: learning by doing",
+   "limit": "Standard gates",
+   "program_ids": [
+    "division-gametitan"
+   ],
+   "sources": [
+    "data/dreamco_training/division_curricula/gametitan.json",
+    "docs/industries/gametitan.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": true
+  },
+  {
+   "id": "masterbot-gametitan",
+   "name": "GameTitan",
+   "kind": "masterbot",
+   "wave": "Wave 1: learning by doing",
+   "limit": "Standard gates",
+   "program_ids": [
+    "masterbot-016"
+   ],
+   "sources": [
+    "docs/industries/gametitan.md"
+   ],
+   "stages": [
+    {
+     "id": "T0",
+     "name": "Start from the shared starter model",
+     "runnable": true
+    },
+    {
+     "id": "T1",
+     "name": "Approved domain reading",
+     "runnable": true
+    },
+    {
+     "id": "T2",
+     "name": "Continued pretraining",
+     "runnable": true
+    },
+    {
+     "id": "T3",
+     "name": "Learn-by-doing practice",
+     "runnable": false
+    },
+    {
+     "id": "T4",
+     "name": "Method contest",
+     "runnable": false
+    },
+    {
+     "id": "T5",
+     "name": "Unseen tests and safety",
+     "runnable": false
+    },
+    {
+     "id": "T6",
+     "name": "Promotion review",
+     "runnable": false
+    }
+   ],
+   "ready_to_run": false
+  }
+ ]
+}

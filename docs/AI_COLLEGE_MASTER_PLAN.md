@@ -56,6 +56,16 @@ The owner chose Python for the first model. It will be one small, widely trainab
 - Build it to be trained many ways: full fine-tuning, adapters (LoRA), instruction tuning, preference tuning and distillation. Each method gets its own test.
 - **Measure it:** score on held-out lesson records and on unseen learn-by-doing jobs, compared with a plain baseline. Write no "trained" claim without that score.
 
+#### First results (2026-12-31, this workspace, 2 CPUs, one seed)
+
+The owner approved DreamCo's own writing as training data. `tools/starter_model/` trains a byte-level BPE tokenizer (384 tokens) and a 191,104-parameter tester model on 1.5 MB of DreamCo documents, then races three methods under the same budget: next-token prediction, label smoothing, and a JEPA-style latent target. On 150 KB of held-out text, after 3,000 steps per method, next-token prediction scored about 1.6 bits per byte, against 3.69 for a bigram baseline and 5.62 for a uniform guess (lower is better). In an earlier corpus run, the ranking changed between 1,500 and 5,500 steps, so method rankings are re-measured every day, not decided once.
+
+Each bot's division course is kept out of the starter corpus so every course can be scored on lines the starter model never read. In test runs, four domain courses improved on that unseen text: DreamFood from 2.91 to 2.04, DreamHealth from 3.04 to 1.74, GameTitan from 2.96 to 1.24 and DreamLegal from 2.69 to 1.47 bits per byte. Because the division lessons are still templates, much of this gain is learning the template. Real lessons (stage 1) are what will make these numbers mean real skill.
+
+#### Run buttons
+
+`config/bot-training-courses.json` lists 121 courses, one per model: 65 MasterBots, 55 domain models and DreamBiotech, each with its own checkpoint (APR-022). To train one, open Actions, choose **Run a Bot's Training Course**, press **Run workflow**, pick the bot and press Run. 57 courses have enough approved material today. The other 64, mostly MasterBots, refuse to run and say they need lessons first. `.github/workflows/starter-model-daily.yml` keeps the starter model training every day. The [fleet roadmap](FLEET_TRAINING_ROADMAP.md) lists every model's stage and limits.
+
 ### Stage 3: Learn-by-doing in 3D and in games (weeks 4 to 10)
 
 - Connect the simulator to the game builder and the 4D space so a job can be played as a scene, not only as choices. The job file stays the same and the scene reads from it.
