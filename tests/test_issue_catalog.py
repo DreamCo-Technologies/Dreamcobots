@@ -639,6 +639,23 @@ class IssueCatalogTests(unittest.TestCase):
         )
         self.assertIn("Private repository names", markdown)
 
+    def test_machine_readable_catalog_is_artifact_only(self):
+        root = Path(__file__).resolve().parents[1]
+        workflow = (root / ".github/workflows/issue-catalog.yml").read_text(
+            encoding="utf-8"
+        )
+        ignored = (root / ".gitignore").read_text(encoding="utf-8").splitlines()
+        self.assertIn("/reports/issue-catalog.json", ignored)
+        upload, publication = workflow.split(
+            "      - name: Publish catalog updates as a reviewable pull request", 1
+        )
+        self.assertIn("uses: actions/upload-artifact@v4", upload)
+        self.assertIn("path: reports/issue-catalog.json", upload)
+        self.assertIn("if-no-files-found: error", upload)
+        staged_paths = publication.split("add-paths: |", 1)[1]
+        self.assertNotIn("reports/issue-catalog.json", staged_paths)
+        self.assertIn("docs/ISSUE_CATALOG.md", staged_paths)
+
 
 if __name__ == "__main__":
     unittest.main()
