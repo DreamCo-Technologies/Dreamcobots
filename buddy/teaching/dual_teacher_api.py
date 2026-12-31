@@ -12,7 +12,6 @@ import json
 import os
 import sqlite3
 import time
-import uuid
 from contextlib import contextmanager
 from dataclasses import asdict
 from pathlib import Path
