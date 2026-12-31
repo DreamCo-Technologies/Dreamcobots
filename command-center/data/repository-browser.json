@@ -42189,6 +42189,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_buddy_daily_summary_workflow.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_buddy_data_study.py",
       "protected": false
     },
@@ -45934,6 +45940,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_pretrained_model_catalog.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_problem_registry_workflow.py",
       "protected": false
     },
     {
@@ -56662,7 +56674,7 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 9335,
+    "files": 9337,
     "pages": 328,
     "protected_paths": 4
   }
