@@ -188,6 +188,17 @@
   "focused_test_mappings": [
     {
       "sources": [
+        "buddy/games/__init__.py",
+        "buddy/games/contracts.py",
+        "buddy/games/fortnite.py"
+      ],
+      "tests": [
+        "tests/test_buddy_game_adapters.py"
+      ],
+      "reason": "Buddy provider-neutral game companion contracts, explicit adapter registration, and Fortnite aggregate-metrics validation."
+    },
+    {
+      "sources": [
         "website/buddy-command-center.js"
       ],
       "tests": [
