@@ -1,9 +1,10 @@
 import copy
 import json
-from pathlib import Path
 import tempfile
 import unittest
 import zipfile
+from pathlib import Path
+
 from tools import fleet_daily_factory as factory
 
 

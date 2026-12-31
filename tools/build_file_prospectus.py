@@ -155,12 +155,13 @@ SECRET_RE = re.compile(
     r"(?<![A-Za-z0-9])(sk-[A-Za-z0-9_-]{8,}|gh[pousr]_[A-Za-z0-9]{20,}|xox[abp]-[A-Za-z0-9-]+|AKIA[0-9A-Z]{12,})"
 )
 PY_IMPORT_RE = re.compile(
-    r"^\s*(?:from\s+(\.*[\w.]*)\s+import\s+([\w*, ()]+)|import\s+([\w., ]+))", re.M
+    r"^\s*(?:from\s+(\.*[\w.]*)\s+import\s+([\w*, ()]+)|import\s+([\w., ]+))",
+    re.MULTILINE,
 )
 JS_IMPORT_RE = re.compile(
     r"""(?:import\s[^'"]*?from\s*|import\s*\(\s*|require\s*\(\s*|import\s+|export\s[^'"]*?from\s*)['"]([^'"]+)['"]"""
 )
-HTML_REF_RE = re.compile(r"""(?:src|href)\s*=\s*["']([^"'#?]+)""", re.I)
+HTML_REF_RE = re.compile(r"""(?:src|href)\s*=\s*["']([^"'#?]+)""", re.IGNORECASE)
 PATH_TOKEN_RE = re.compile(
     r"""(?<![\w/.-])((?:\.github/|[A-Za-z0-9_][\w.-]*/)[\w./-]*\.[A-Za-z0-9]{1,10})"""
 )
@@ -389,7 +390,7 @@ def header_purpose(path: str, ftype: str, text: str) -> tuple[str, str] | None:
             head = comment_header(text, ("/*", "//"))
             return (first_sentence(head), "header") if head else None
         if ftype == "workflow":
-            m = re.search(r"^name:\s*[\"']?(.+?)[\"']?\s*$", text, re.M)
+            m = re.search(r"^name:\s*[\"']?(.+?)[\"']?\s*$", text, re.MULTILINE)
             head = comment_header(text, ("#",))
             parts = [
                 p
@@ -408,7 +409,7 @@ def header_purpose(path: str, ftype: str, text: str) -> tuple[str, str] | None:
                 m = re.search(
                     r"^(?:description|purpose|title|name):\s*[\"']?(.+?)[\"']?\s*$",
                     text,
-                    re.M,
+                    re.MULTILINE,
                 )
                 return (m.group(1), "header") if m else None
             if base == "text":
@@ -418,7 +419,7 @@ def header_purpose(path: str, ftype: str, text: str) -> tuple[str, str] | None:
                 )
             return None
         if base in {"markdown", "readme"}:
-            title = re.search(r"^#{1,3}\s+(.+)$", text, re.M)
+            title = re.search(r"^#{1,3}\s+(.+)$", text, re.MULTILINE)
             body = ""
             for para in re.split(r"\n\s*\n", text):
                 p = re.sub(r"^(?:#{1,6} [^\n]*\n)+", "", para.strip() + "\n").strip()
@@ -441,11 +442,11 @@ def header_purpose(path: str, ftype: str, text: str) -> tuple[str, str] | None:
             parts = [x for x in ((title.group(1) if title else ""), body) if x]
             return (": ".join(parts), "header") if parts else None
         if base == "html":
-            title = re.search(r"<title>(.*?)</title>", text, re.S | re.I)
+            title = re.search(r"<title>(.*?)</title>", text, re.DOTALL | re.IGNORECASE)
             desc = re.search(
                 r"<meta\s+name=[\"']description[\"']\s+content=[\"']([^\"']+)",
                 text,
-                re.I,
+                re.IGNORECASE,
             )
             parts = [
                 x.strip()
@@ -484,7 +485,7 @@ def header_purpose(path: str, ftype: str, text: str) -> tuple[str, str] | None:
                             f"{key}: {val}" if key in {"schema", "name"} else val
                         ), "header"
             return None
-    except Exception:  # never let one odd file break the index
+    except Exception:  # noqa: BLE001 - never let one odd file break the index
         return None
     return None
 
@@ -554,8 +555,7 @@ def build_references(
     for f in files:
         if f.endswith(".py"):
             mod = f[:-3].replace("/", ".")
-            if mod.endswith(".__init__"):
-                mod = mod[: -len(".__init__")]
+            mod = mod.removesuffix(".__init__")
             py_index.setdefault(mod, f)
             # top-level tools/ and tests/ scripts are imported with sys.path hacks by bare name
             if f.count("/") == 1 and f.startswith(("tools/", "tests/")):
@@ -581,8 +581,7 @@ def build_references(
                                     f,
                                     py_index,
                                 )
-                                if t.endswith(f"/{name}.py")
-                                or t.endswith(f"/{name}/__init__.py")
+                                if t.endswith((f"/{name}.py", f"/{name}/__init__.py"))
                             )
                 else:
                     for mod in m.group(3).split(","):
@@ -707,7 +706,7 @@ def build(files: list[str] | None = None) -> dict[str, Any]:
         if t is not None
     }
     used_by = build_references(files, types, texts)
-    manifest_owner, slugs, divisions = owners_from_manifests()
+    manifest_owner, slugs, _divisions = owners_from_manifests()
     bot_state, folder_verdict, wf_status, by_division = readiness_maps()
     overrides = (
         json.loads(OVERRIDES.read_text(encoding="utf-8")).get("entries", {})
@@ -942,6 +941,7 @@ def main(argv: list[str] | None = None) -> int:
             cwd=ROOT,
             capture_output=True,
             text=True,
+            check=False,
         )
         if diff.returncode != 0:
             print(

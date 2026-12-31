@@ -8,10 +8,10 @@ import copy
 import hashlib
 import json
 import os
-from pathlib import Path
 import re
 import tempfile
 import unicodedata
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "config/proposals/master-registry.json"
@@ -104,12 +104,11 @@ def bootstrap(sources):
                     source["attachment_sha256"] = excerpt["attachment_sha256"]
                 caps = [row[3].strip()] if row else []
                 candidate = entry(number, match[2].strip(), caps, source, "recovered")
-                if systems[number]["name"]:
-                    if (
-                        systems[number]["name"] != candidate["name"]
-                        or systems[number]["capabilities"] != candidate["capabilities"]
-                    ):
-                        raise ValueError(f"Conflicting source for {number}")
+                if systems[number]["name"] and (
+                    systems[number]["name"] != candidate["name"]
+                    or systems[number]["capabilities"] != candidate["capabilities"]
+                ):
+                    raise ValueError(f"Conflicting source for {number}")
                 systems[number] = candidate
                 active = number if heading else None
             elif active and line.startswith("- "):
@@ -186,7 +185,7 @@ def validate(data):
             "workflows",
         ):
             if not isinstance(s[field], list):
-                raise ValueError(f"{field} must be a list")
+                raise ValueError(f"{field} must be a list")  # noqa: TRY004
         if s["risk_review"] != "pending":
             raise ValueError("Proposal generation cannot approve risk")
     return data

@@ -1,7 +1,7 @@
 import json
 import unittest
-from pathlib import Path
-from tools.build_superbot_crosswalk import build, ROOT, OUTPUT
+
+from tools.build_superbot_crosswalk import OUTPUT, ROOT, build
 
 
 class SuperbotCrosswalkTests(unittest.TestCase):

@@ -3,12 +3,12 @@
 
 import argparse
 import ast
-from collections import Counter, defaultdict
 import hashlib
 import json
-from pathlib import Path
 import re
 import subprocess
+from collections import Counter, defaultdict
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 

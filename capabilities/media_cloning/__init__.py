@@ -24,7 +24,7 @@ def __getattr__(name):
 __all__ = [
     "ConsentError",
     "ConsentRecord",
-    "require_consent",
-    "clone_voice",
     "clone_image",
+    "clone_voice",
+    "require_consent",
 ]

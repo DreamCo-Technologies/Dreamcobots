@@ -5,25 +5,50 @@ This organizational crosswalk never promotes a claimed capability to implemented
 """
 
 from __future__ import annotations
+
 import argparse
-from collections import Counter
 import hashlib
 import json
 import math
-from pathlib import Path
 import re
 import sys
+from collections import Counter
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from tools.normalize_legacy_portfolios import build_legacy_portfolios, DIVISION_ALIASES
-from tools.proposal_registry import validate
+from tools.normalize_legacy_portfolios import DIVISION_ALIASES, build_legacy_portfolios
 from tools.place_original_bots import SYSTEM_DEFAULT
+from tools.proposal_registry import validate
 
 OUTPUT = ROOT / "config/generated/superbot-crosswalk.json"
-STOP = set(
-    "ai bot bots assistant engine intelligence intelligent universal system systems dreamco the and for with from into of a an to research coordinate manage generate".split()
-)
+STOP = {
+    "ai",
+    "bot",
+    "bots",
+    "assistant",
+    "engine",
+    "intelligence",
+    "intelligent",
+    "universal",
+    "system",
+    "systems",
+    "dreamco",
+    "the",
+    "and",
+    "for",
+    "with",
+    "from",
+    "into",
+    "of",
+    "a",
+    "an",
+    "to",
+    "research",
+    "coordinate",
+    "manage",
+    "generate",
+}
 
 
 def tokens(text):

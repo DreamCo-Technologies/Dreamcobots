@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT))
 
-import build_file_prospectus as bfp  # noqa: E402
+import build_file_prospectus as bfp
 
 INDEX = json.loads((ROOT / "config/generated/file-prospectus/index.json").read_text())
 
@@ -124,7 +124,7 @@ def test_reference_graph_python_js_alias_and_html():
         "website/index.html": '<script src="app.js"></script>',
         "tests/test_core.py": "from pkg import core\n",
         "big.json": json.dumps(
-            {"paths": [f"pkg/core.py"] + [f"x{i}/y.py" for i in range(200)]}
+            {"paths": ["pkg/core.py"] + [f"x{i}/y.py" for i in range(200)]}
         ),
         **{f"x{i}/y.py": "" for i in range(200)},
         "pkg/core.py": "",

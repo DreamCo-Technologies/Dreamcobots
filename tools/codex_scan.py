@@ -5,14 +5,14 @@ from __future__ import annotations
 
 import argparse
 import ast
-from collections import defaultdict
 import hashlib
-from html.parser import HTMLParser
 import json
-from pathlib import Path
 import re
 import subprocess
 import sys
+from collections import defaultdict
+from html.parser import HTMLParser
+from pathlib import Path
 
 # Scan-only includes avoiding Python cache writes inside the checkout.
 sys.dont_write_bytecode = True
@@ -275,6 +275,7 @@ def audit(files, node="node"):
             input=json.dumps([*jsfiles, *inline_scripts]),
             text=True,
             capture_output=True,
+            check=False,
             timeout=120,
         )
         if result.returncode:

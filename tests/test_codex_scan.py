@@ -1,11 +1,11 @@
 import ast
-import json
 import hashlib
+import json
 import os
-from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from tools import codex_scan
@@ -25,6 +25,7 @@ class CodexScanTests(unittest.TestCase):
         result = subprocess.run(
             [os.sys.executable, str(codex_scan.ROOT / "tools/codex_scan.py")],
             cwd=codex_scan.ROOT,
+            check=False,
             capture_output=True,
             text=True,
             timeout=120,
@@ -128,6 +129,7 @@ const override = require(process.env.ADAPTER || "fallback-package");
                 "const {chromium}=require('playwright'); if(typeof chromium.launch!=='function') process.exit(1)",
             ],
             cwd=codex_scan.ROOT,
+            check=False,
             capture_output=True,
             text=True,
         )
