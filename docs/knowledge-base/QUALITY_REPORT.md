@@ -4,12 +4,12 @@
 
 | Measure | Result |
 |---|---:|
-| Tracked source Markdown documents | 2,218 |
+| Tracked source Markdown documents | 2,219 |
 | Primary categories | 18 |
 | Exact duplicate-content groups | 2 |
 | Documents in classification review | 189 (8.5%) |
-| Documents with evidence status `not_assessed` | 2,218 (100%) |
-| Source snapshot | `2127097f4a968570a1abfd1610f490dec05c2e79` |
+| Documents with evidence status `not_assessed` | 2,219 (100%) |
+| Source snapshot | `9d410764c34505aba44b426d1c826aaf5de41caf` |
 
 ## Category distribution
 
@@ -25,7 +25,7 @@
 | AI Models & Research | 51 | 2.3% |
 | Product, UX & Web Experience | 43 | 1.9% |
 | Data Engineering & Analytics | 37 | 1.7% |
-| Infrastructure & DevOps | 34 | 1.5% |
+| Infrastructure & DevOps | 35 | 1.6% |
 | Strategy, Roadmaps & Delivery | 24 | 1.1% |
 | Commercial, Finance & Payments | 22 | 1.0% |
 | Media & Creative Systems | 20 | 0.9% |
@@ -38,7 +38,7 @@ Percentages are rounded to one decimal place and may not sum to exactly 100%.
 
 ## Data-quality interpretation
 
-1. **High class imbalance:** the largest category contains 1,174 of 2,218 documents (52.9%). This is a review signal, not proof that the distribution is wrong.
+1. **High class imbalance:** the largest category contains 1,174 of 2,219 documents (52.9%). This is a review signal, not proof that the distribution is wrong.
 2. **Artifact type is separate from subject domain:** a bot profile or agent instruction describes document form/ownership, not necessarily subject matter. Data science, analytics, model evaluation, trading, or education content should remain discoverable by subject-domain tags even when its artifact type is a profile.
 3. **Data-science coverage requires content review:** the Data Engineering & Analytics category currently contains 37 documents (1.7%). This is a path/title-derived first pass; dataset cards, feature engineering, metrics, experiment design, statistical methods, telemetry, and analytics material may be classified elsewhere.
 4. **Evidence is intentionally unassessed:** 100% of records remain `not_assessed`. A document's presence, title, or profile text does not prove that a capability, dataset, model, test, or deployment exists.
