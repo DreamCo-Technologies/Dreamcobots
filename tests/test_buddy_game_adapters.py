@@ -155,7 +155,9 @@ class GameCompanionPageTests(unittest.TestCase):
 
     def test_actions_page_links_to_authorized_buddy_run_console(self):
         actions_page = (ROOT / "website" / "actions.html").read_text(encoding="utf-8")
-        control_script = (ROOT / "website" / "buddy-control.js").read_text(encoding="utf-8")
+        control_script = (ROOT / "website" / "buddy-control.js").read_text(
+            encoding="utf-8"
+        )
         self.assertIn('id="authorized-run-console"', actions_page)
         self.assertIn('id="buddy-run-from-device"', actions_page)
         self.assertIn('href="buddy-control.html"', actions_page)
@@ -164,7 +166,9 @@ class GameCompanionPageTests(unittest.TestCase):
         self.assertNotIn("GH_TOKEN", control_script)
         self.assertNotIn("github_pat_", control_script)
         control_plane = json.loads(
-            (ROOT / "website" / "data" / "buddy-control-plane.json").read_text(encoding="utf-8")
+            (ROOT / "website" / "data" / "buddy-control-plane.json").read_text(
+                encoding="utf-8"
+            )
         )
         run_everything = next(
             job for job in control_plane["jobs"] if job["id"] == "onet_catalog"
@@ -173,12 +177,13 @@ class GameCompanionPageTests(unittest.TestCase):
         self.assertEqual(run_everything["workflow"], "run-everything-now.yml")
         self.assertEqual(run_everything["inputs"]["mode"]["default"], "maximum")
 
-    def test_companion_uses_local_session_storage_without_claiming_console_install(self):
+    def test_companion_uses_local_session_storage_without_claiming_console_install(
+        self,
+    ):
         page = (ROOT / "website" / "game-companion.html").read_text(encoding="utf-8")
         self.assertIn("localStorage", page)
         self.assertIn("second screen", page.lower().replace("-", " "))
         self.assertNotIn("install on xbox", page.lower())
-
 
 
 if __name__ == "__main__":

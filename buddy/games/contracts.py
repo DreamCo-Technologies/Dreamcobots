@@ -30,7 +30,9 @@ def _validate_timestamp(value: str, field_name: str) -> None:
 
 def _freeze_json(value: Any) -> Any:
     if isinstance(value, dict):
-        return MappingProxyType({key: _freeze_json(item) for key, item in value.items()})
+        return MappingProxyType(
+            {key: _freeze_json(item) for key, item in value.items()}
+        )
     if isinstance(value, list):
         return tuple(_freeze_json(item) for item in value)
     return value
@@ -63,7 +65,9 @@ class GameEvent:
     def __post_init__(self) -> None:
         if not isinstance(self.game_id, str) or not _GAME_ID.fullmatch(self.game_id):
             raise ValueError("game_id must be a lowercase stable identifier")
-        if not isinstance(self.event_name, str) or not _EVENT_NAME.fullmatch(self.event_name):
+        if not isinstance(self.event_name, str) or not _EVENT_NAME.fullmatch(
+            self.event_name
+        ):
             raise ValueError("event_name must be a short identifier")
         if not isinstance(self.source, str) or not _SOURCE_ID.fullmatch(self.source):
             raise ValueError("source must be a stable lowercase identifier")
@@ -82,7 +86,9 @@ class GameSession:
     def __post_init__(self) -> None:
         if not isinstance(self.game_id, str) or not _GAME_ID.fullmatch(self.game_id):
             raise ValueError("game_id must be a lowercase stable identifier")
-        if not isinstance(self.platform, str) or not _PLATFORM_ID.fullmatch(self.platform):
+        if not isinstance(self.platform, str) or not _PLATFORM_ID.fullmatch(
+            self.platform
+        ):
             raise ValueError("platform must be a stable lowercase identifier")
         _validate_timestamp(self.started_at, "started_at")
 

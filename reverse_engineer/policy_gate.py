@@ -6,7 +6,7 @@ from typing import Any, ClassVar
 
 SECRET = [
     re.compile(
-        r"""(?i)(api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|secret)\s*[:=]\s*['\"]?[^\s,'\";}]+"""
+        r"""(?i)(api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|secret[_-]?access[_-]?key|password|secret)\s*[:=]\s*['\"]?[^\s,'\";}]+"""
     ),
     re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}\b"),
     re.compile(r"\bsk-[A-Za-z0-9_-]{20,}\b"),

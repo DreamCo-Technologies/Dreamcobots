@@ -8,6 +8,7 @@ import stat
 from collections import Counter
 from pathlib import Path
 
+from .policy_gate import PolicyGate
 from .service import analyze
 
 MAX_BYTES = 512 * 1024
@@ -36,6 +37,13 @@ def _extract(filename, content, permission):
         )
     if not isinstance(content, str) or len(content.encode("utf-8")) > MAX_BYTES:
         raise ValueError("Artifact exceeds the bounded UTF-8 input contract.")
+    # Check before parsing: redacted text may no longer parse, which would hide the cause.
+    # Denied permissions fall through so that analyze() raises its PermissionError.
+    gate = PolicyGate().authorize_and_scrub(content, permission)
+    if gate.allowed and gate.findings:
+        raise ValueError(
+            "Redaction was required; review and remove sensitive inputs before comparison."
+        )
     try:
         blueprint = analyze(filename, content, permission, "Local contract audit")
     except PermissionError:
