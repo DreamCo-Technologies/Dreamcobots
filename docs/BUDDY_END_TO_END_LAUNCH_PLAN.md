@@ -4,7 +4,7 @@ Built by `tools/build_end_to_end_plan.py` from `config/end-to-end-plan-source.js
 
 ## The short version
 
-The repository has 2,232 Markdown files. Grouped into 14 product areas, 0 are real end to end, 11 are partly built, 2 are only written plans, and 1 contradicts itself.
+The repository has 2,235 Markdown files. Grouped into 14 product areas, 0 are real end to end, 11 are partly built, 2 are only written plans, and 1 contradicts itself.
 
 Nothing is ready for a paying stranger yet. The fastest honest route to money is three services a person checks before delivery. Each one uses parts that already work and costs nothing to run.
 
@@ -26,7 +26,7 @@ Nothing is ready for a paying stranger yet. The fastest honest route to money is
 | Reverse engineering | 4 | PARTIAL | DreamCo's own reader and study method work and pass tests on the unmerged branch claude/buddy-own-tools. It cannot decompile programs or watch running ones. | `reverse_engineer/native.py`, `website/reverse-engineer.html`, `tests/reverse-engineer.test.mjs`, `tests/test_reverse_engineer_native.py` |
 | GitHub Actions and checks | 36 | CONTRADICTORY | 335 workflows, and 231 can start on one pull request. That burns the hourly API limit and fails checks that found nothing. Several checks stay red on purpose because they truthfully report untrained models. | `.github/workflows`, `CLAUDE.md` |
 | Competitors and research | 52 | PARTIAL | A ten-competitor table exists. Most cells still say Not checked. | `docs/COMPETITOR_COMPARISON.md` |
-| Everything else | 554 | Not grouped | Bot pages, reports and notes that fit no area | |
+| Everything else | 557 | Not grouped | Bot pages, reports and notes that fit no area | |
 
 ## The three money paths
 
