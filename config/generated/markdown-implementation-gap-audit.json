@@ -1,22 +1,22 @@
 {
   "schema": "dreamco.buddy.markdown_implementation_gap_audit.v1",
-  "generated_at": "2026-12-31T07:15:37Z",
+  "generated_at": "2026-12-31T14:26:00Z",
   "inventory_mode": "all_tracked_markdown_files",
-  "document_count": 2238,
-  "actionable_claim_lines": 17873,
-  "documents_with_count_claims": 242,
-  "numeric_inventory_claim_count": 712,
+  "document_count": 2240,
+  "actionable_claim_lines": 17909,
+  "documents_with_count_claims": 246,
+  "numeric_inventory_claim_count": 721,
   "gap_status_counts": {
     "broken_path_references": 109,
-    "implementation_and_test_paths_referenced_not_verified": 31,
-    "implementation_reference_missing": 1780,
+    "implementation_and_test_paths_referenced_not_verified": 32,
+    "implementation_reference_missing": 1781,
     "reference_only": 104,
     "test_reference_missing": 214
   },
   "structured_capability_compilation": {
     "schema": "dreamco.markdown_capability_compilation.v1",
     "canonical_lane_count": 65,
-    "markdown_documents_scanned": 2161,
+    "markdown_documents_scanned": 2163,
     "specifications_found": 0,
     "valid_specifications": 0,
     "candidate_ready": 0,
@@ -32,7 +32,7 @@
   "path_template_reference_count": 48,
   "documents_with_external_paths": 6,
   "external_path_reference_count": 110,
-  "documents_without_implementation_references": 1959,
+  "documents_without_implementation_references": 1960,
   "documents_without_test_references": 235,
   "documents": [
     {
@@ -722,7 +722,7 @@
     {
       "path": "AGENTS.md",
       "title": "DreamCo Agent Instructions",
-      "sha256": "e875343968fdeb77cbd2f4d67818de23961b7e9f8cc553007f2919ba1fd9b70c",
+      "sha256": "bf7ae9f66068a3564d9e73b58ca60eed1b5a77a67e694a21258ebd15436337c6",
       "actionable_claim_lines": 14,
       "numeric_inventory_claims": [
         {
@@ -759,7 +759,7 @@
     {
       "path": "ARCHITECTURE.md",
       "title": "DreamCo Architecture",
-      "sha256": "6feedfa497d9f8e28cb840fa8b2dd70f944b6396b779a503b61f1fa7bddcf431",
+      "sha256": "3fa2ebc63f759c26c770febfca9ae08cad4e08ff449cfc4209ff73f30272d449",
       "actionable_claim_lines": 11,
       "numeric_inventory_claims": [
         {
@@ -812,7 +812,7 @@
     {
       "path": "BUDDY_ENGINEERING_INDEX.md",
       "title": "DreamCo / Buddy Engineering Index",
-      "sha256": "614640b170eccd04be3c24ed9ebe408a67553110c1d352cb6fc4668227f5d745",
+      "sha256": "da7f432642db03b5fb9d884a0ee8ccdbe09812c88e0c79aedf186f5fad439888",
       "actionable_claim_lines": 5,
       "numeric_inventory_claims": [
         {
@@ -914,7 +914,7 @@
     {
       "path": "BUDDY_NEXT_CHAT_HANDOFF.md",
       "title": "DreamCo / Buddy — Next Chat Handoff",
-      "sha256": "e14aa0c1790541f5c2f11005d0ff64f4f9b6399d5429295592cd82aea24b2cef",
+      "sha256": "6344bb9fa2de80f29e4faa54032716c57356e82243524a2f0130f03d27e49bf2",
       "actionable_claim_lines": 42,
       "numeric_inventory_claims": [
         {
@@ -985,8 +985,8 @@
     {
       "path": "CLAUDE.md",
       "title": "DreamCo project map",
-      "sha256": "a60d44534fb690687f24c4922dc1e746cb4be0e4fc13ba1e10e47872d56cdaee",
-      "actionable_claim_lines": 9,
+      "sha256": "0d50ed88d78411d6b4ea90e041a1be2dc670c43426c998a8be702f2cdf0f4188",
+      "actionable_claim_lines": 10,
       "numeric_inventory_claims": [
         {
           "line": 9,
@@ -1001,13 +1001,19 @@
           "review_required": true
         },
         {
-          "line": 40,
+          "line": 39,
+          "match": "120 models",
+          "excerpt": "- **Model size:** APR-022 (2026-12-31): all 120 models use one 54,342,144-parameter shape (vocab 32,000, hidden 512, 12 layers, 8 heads, FFN 1,376). It is recorded in `config/model-architecture-decision.json` and [the fleet page](docs/architecture/CANONICAL_120_MODEL_FLEET_543421",
+          "review_required": true
+        },
+        {
+          "line": 41,
           "match": "330 division",
           "excerpt": "- **Lessons:** the 330 division lessons are outlines built from one pattern. DreamLegal and DreamFood lessons were about 80% the same text in a sampled comparison. They need real teaching, examples, and answers.",
           "review_required": true
         },
         {
-          "line": 73,
+          "line": 75,
           "match": "334 workflows",
           "excerpt": "- Of 334 workflows, 231 can start on a pull request.",
           "review_required": true
@@ -1021,10 +1027,14 @@
         "config/industry-parity-scorecard.json",
         "config/masterbot-65-mission-contracts.json",
         "config/masterbot-65-registry.json",
+        "config/model-architecture-decision.json",
         "data/training/source_registry.json",
         "docs/KNOWLEDGE_CATALOG.json",
+        "server/api-auth.ts",
+        "tests/api-auth-middleware.test.ts",
         "tools/build_dreamco_institute_programs.py",
         "tools/build_end_to_end_plan.py",
+        "tools/settle_generated_catalogs.sh",
         "website/app-builder-core.js",
         "website/app-builder.js",
         "website/data/dreamco-institute-programs.json",
@@ -1038,8 +1048,10 @@
       "path_templates": [],
       "external_paths": [],
       "implementation_paths": [
+        "server/api-auth.ts",
         "tools/build_dreamco_institute_programs.py",
         "tools/build_end_to_end_plan.py",
+        "tools/settle_generated_catalogs.sh",
         "website/app-builder-core.js",
         "website/app-builder.js",
         "website/data/dreamco-institute-programs.json",
@@ -1049,7 +1061,9 @@
         "website/space-4d.js",
         "website/vibe-maker.js"
       ],
-      "test_paths": [],
+      "test_paths": [
+        "tests/api-auth-middleware.test.ts"
+      ],
       "workflow_paths": [
         ".github/workflows/deploy-buddy-pages.yml"
       ],
@@ -1058,13 +1072,14 @@
         "config/implementation-quality-allowlist.json",
         "config/industry-parity-scorecard.json",
         "config/masterbot-65-mission-contracts.json",
-        "config/masterbot-65-registry.json"
+        "config/masterbot-65-registry.json",
+        "config/model-architecture-decision.json"
       ],
       "documentation_paths": [
         "docs/KNOWLEDGE_CATALOG.json"
       ],
-      "gap_status": "test_reference_missing",
-      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "gap_status": "implementation_and_test_paths_referenced_not_verified",
+      "next_action": "Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.",
       "execution_verified": false
     },
     {
@@ -1090,7 +1105,7 @@
     {
       "path": "CONTRIBUTING.md",
       "title": "Contributing to DreamCo",
-      "sha256": "575c3a773ba41d4069b34d3c1ead429f6b12ce96ed844d98e94d11cbc50c1b00",
+      "sha256": "e9dbdc8fc633530f085ac847b02f8f3cb78d73f8271bf974f2d78ef3f23c6c64",
       "actionable_claim_lines": 6,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -1382,7 +1397,7 @@
     {
       "path": "REPOSITORY_INVENTORY.md",
       "title": "Repository Inventory",
-      "sha256": "ba5de25f6e851a3eaf64003248f7c857478360731521728a0c0fafbd3c1b0121",
+      "sha256": "356caa095b28bfa513c9b8287bd794465d458937a8c4d0fd10c147ab73655550",
       "actionable_claim_lines": 3,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -1563,7 +1578,7 @@
     {
       "path": "SYSTEM_ARCHITECTURE.md",
       "title": "DreamCo Empire OS",
-      "sha256": "631dd6057c57c9fbf43197dcad31882230702da55fe9dff87f57b3f95ded21ce",
+      "sha256": "e325c2b6c4b99ba89eb51211edf0bd1e0f5cc68093142c009a1d372a3565890d",
       "actionable_claim_lines": 3,
       "numeric_inventory_claims": [
         {
@@ -24328,7 +24343,7 @@
     {
       "path": "buddy/bootcamp/README.md",
       "title": "Buddy Mastery Bootcamp",
-      "sha256": "715f23cf5ebeaff9113b690d783907f770129dfb81f95378b3b031cda0602829",
+      "sha256": "407917b14fff0f28782b178ad3493a7064f3f6faf9792c5d8541b5f5228d02de",
       "actionable_claim_lines": 23,
       "numeric_inventory_claims": [
         {
@@ -24435,7 +24450,7 @@
     {
       "path": "buddy/bootcamp/sources/DREAMCO_MODEL_FOUNDRY_ROADMAP.md",
       "title": "DreamCo Model Foundry: owner-controlled training roadmap",
-      "sha256": "22dc8e62800a23b753ebcc9579de70e5f88e255d9e1663d6f8e1f2ec77eb7381",
+      "sha256": "9d0b40ebc672c73772397951b008c2747e0ddf169547b6b12f917b07bead2f25",
       "actionable_claim_lines": 8,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -24464,7 +24479,7 @@
     {
       "path": "buddy/bootcamp/sources/MULTI_SOURCE_STUDY_AND_MODEL_BUILD.md",
       "title": "DreamCo multi-source study, transcript and model-building program",
-      "sha256": "d28af521cbe07bd31c973ba91bb5ef039f67a8cbf26dd02603f86f1fb1b167e6",
+      "sha256": "ad33340a6865275f92ecd3205975ba2e27c47007c2367470de4ec829e4a29588",
       "actionable_claim_lines": 18,
       "numeric_inventory_claims": [
         {
@@ -25043,7 +25058,7 @@
     {
       "path": "buddy/learning/continuous_learning_policy.md",
       "title": "Buddy Continuous Learning Policy",
-      "sha256": "15d021a4eead43191e229fb1a39e4e1043ce365a65f69bfc6a5ce74c3cfcf862",
+      "sha256": "fad12e5a37d81037d658de7aaf952d6b624ef6d60aa2e52a442c480dbb742e76",
       "actionable_claim_lines": 8,
       "numeric_inventory_claims": [
         {
@@ -25169,8 +25184,8 @@
     {
       "path": "buddy/reasoning/README.md",
       "title": "Buddy 100-Strategy Reasoning Engine",
-      "sha256": "48c13ad698d8356da6d11b35d5a468756f3c6b8baed1b4dfe249c8e2fc227d48",
-      "actionable_claim_lines": 7,
+      "sha256": "56d9f2b7d1b043ab603022b8cf6a25519710575b1b9836fdeaccc146b5e61f3a",
+      "actionable_claim_lines": 8,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
       "referenced_paths": [],
@@ -26259,8 +26274,8 @@
     },
     {
       "path": "docs/65_INDEPENDENT_45M_OFFLINE_TRAINING.md",
-      "title": "65 Independent DreamCo 45M MasterBot Models",
-      "sha256": "832001dda9564dba2a01c1a281fc703ab62bbe9ff332486e6388f597b79b1baa",
+      "title": "65 Independent DreamCo 54M MasterBot Models",
+      "sha256": "acb848e2b038668568be23fce1b20e21c0ef1bcf62fd3116f9b1cc0c9a1542c8",
       "actionable_claim_lines": 4,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -26286,10 +26301,17 @@
     {
       "path": "docs/65_LANE_BENCHMARK_HOLDOUT_AND_FRONTIER_PLAN.md",
       "title": "65-MasterBot Benchmark, Holdout and Frontier Readiness",
-      "sha256": "41414c844820e621e8c3bc912ced4ffd747c460db3dc70b6abb53bf5a4bd730a",
-      "actionable_claim_lines": 7,
-      "numeric_inventory_claims": [],
-      "count_claim_review_required": false,
+      "sha256": "2a49558784d36fe65a13a2f4cde6ff7bdfaae0d409655c417762085d23e02919",
+      "actionable_claim_lines": 6,
+      "numeric_inventory_claims": [
+        {
+          "line": 33,
+          "match": "120 models",
+          "excerpt": "The planner requires the owner-approved APR-022 architecture: every one of the 120 models (65 MasterBots and 55 domain models) is a 54,342,144-parameter full-weight model with its own 32,000-token tokenizer and its own resources. Until the canonical policy and generated resource ",
+          "review_required": true
+        }
+      ],
+      "count_claim_review_required": true,
       "referenced_paths": [],
       "missing_paths": [],
       "path_templates": [],
@@ -26543,11 +26565,11 @@
     {
       "path": "docs/AI_HELPER_PACKAGES.md",
       "title": "Packages for ChatGPT, Grok, and Google",
-      "sha256": "391145fac398ba358f0ffbe76757449c0ae868ed218dfea76ff398f3b66fa4dc",
-      "actionable_claim_lines": 12,
+      "sha256": "bc652f1886556a5940131539be16115f39d650ea58017739f3fc003e041005fb",
+      "actionable_claim_lines": 14,
       "numeric_inventory_claims": [
         {
-          "line": 29,
+          "line": 38,
           "match": "334 workflows",
           "excerpt": "Problem: 231 of 334 workflows can start on a pull request. On #21106 they used up GitHub's hourly API limit, so CodeQL and the triage check failed without finding a problem.",
           "review_required": true
@@ -26675,7 +26697,7 @@
     {
       "path": "docs/ARCHITECTURE_RECONCILIATION.md",
       "title": "Architecture Documentation Reconciliation Register",
-      "sha256": "b122cb2d67182a8baf779aef6d44dc9148639a49bdf910869a58b35ca8301ab7",
+      "sha256": "e2a7c82833ae1569305d17dea8891d2e5da4cd6cf65771d1b165bb12780660c5",
       "actionable_claim_lines": 12,
       "numeric_inventory_claims": [
         {
@@ -27756,7 +27778,7 @@
     {
       "path": "docs/BUDDY_AI_COLLEGE_TRAINING_STANDARD.md",
       "title": "DreamCo Buddy AI College: curriculum and authoring standard",
-      "sha256": "8f45f231b5e47decc3a9fb90122aad7b4d94197396b15d524cb25163de2bd07f",
+      "sha256": "71d3e376ec2b45c850deee457aea1e243595b7c90a546e49a51e2054e2e536cc",
       "actionable_claim_lines": 14,
       "numeric_inventory_claims": [
         {
@@ -27768,7 +27790,7 @@
         {
           "line": 133,
           "match": "120 models",
-          "excerpt": "Buddy AI College serves both the 55 domain-specialist models and the 65 MasterBot models. Every domain profile is trained as its own model, even when its curriculum and routing relationship maps to a same-named or collaborator MasterBot. Each of the 120 models targets exactly 45,",
+          "excerpt": "Buddy AI College serves both the 55 domain-specialist models and the 65 MasterBot models. Every domain profile is trained as its own model, even when its curriculum and routing relationship maps to a same-named or collaborator MasterBot. Each of the 120 models targets exactly 54,",
           "review_required": true
         }
       ],
@@ -28600,7 +28622,7 @@
     {
       "path": "docs/BUDDY_DAILY_DISTILLATION_MEASUREMENT_RUNBOOK.md",
       "title": "Buddy daily distillation measurement runbook",
-      "sha256": "0a4ffa1c71ea68661d1518a7386685b3556f3eaff994f7261595d063a95dcf28",
+      "sha256": "f50834a1e6aa56ba93bf09550c9da4182bc335100849ed9382d77f9d625c6f3a",
       "actionable_claim_lines": 9,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -28632,7 +28654,7 @@
     {
       "path": "docs/BUDDY_DAILY_RUN_OPERATING_MODEL.md",
       "title": "Buddy Daily Distillation, Repository Intelligence, and Bootcamp Operating Model",
-      "sha256": "66a02888698d3c77fcd9bb180b0f9180da63bb4dcd4e757b4518fddac5a3133f",
+      "sha256": "0baf04b3dce7421aaeba7421551da5a2a8020537116c44548750c9191d6c8842",
       "actionable_claim_lines": 20,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -28696,7 +28718,7 @@
     {
       "path": "docs/BUDDY_DATASET_FACTORY_FAMILY_COMPILER.md",
       "title": "Buddy Dataset Factory: family compilation",
-      "sha256": "e081f68b065a807a6d4d09b168a9ed3e5e3eee6c03faf9904d3707fb3fc8fbbf",
+      "sha256": "3f5203e16df08f97dc7bbe4b56639f87873c894283b4d61234796d329092d6a0",
       "actionable_claim_lines": 14,
       "numeric_inventory_claims": [
         {
@@ -29191,7 +29213,7 @@
     {
       "path": "docs/BUDDY_EVIDENCE_PRIORITY_LEARNING_QUEUE.md",
       "title": "Buddy Evidence-Priority Learning Queue",
-      "sha256": "4ab3c93b7e6f64ec5fbcff42bc35912957df630e1d23ec761d32f0748ee40b05",
+      "sha256": "71d257bf788b9e035d4558af61f78076f9f042f15ec59a212dcf50a98f1b2781",
       "actionable_claim_lines": 3,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -29535,7 +29557,7 @@
     {
       "path": "docs/BUDDY_GITHUB_CPU_TRAINING_PROOF.md",
       "title": "Buddy GitHub CPU Training Proof and Production Training Path",
-      "sha256": "03999086e5c176bd88d4978a09b09afb53a5389cd85f8a543edae75e6467282a",
+      "sha256": "b8a3a09e67dfd6d57536e0d596932050b4a2cfdfcb9709e63884cc69abf487d9",
       "actionable_claim_lines": 8,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -29803,13 +29825,13 @@
     {
       "path": "docs/BUDDY_GPT_STYLE_MODEL_BOOTCAMP.md",
       "title": "Buddy Bootcamp: GPT-Style Model Engineering Track",
-      "sha256": "eea3708bb33ebbabc35e633b4ab9704a22e1d45e7b766bdac72e68faa7d7709c",
+      "sha256": "e5eeeff1e55e0970d09b56daaa977f5ab8fa9c394cae3fc5fe740e71fd5ba117",
       "actionable_claim_lines": 21,
       "numeric_inventory_claims": [
         {
           "line": 121,
           "match": "120 model",
-          "excerpt": "This is a training-engine smoke proof only. It does not complete the 45M GPT-style course, train any canonical MasterBot/domain model, certify Bootcamp mastery, or create a commercial asset. The canonical 120 model program still requires the signed, per-division Foundry data/tick",
+          "excerpt": "This is a training-engine smoke proof only. It does not complete the 54M GPT-style course, train any canonical MasterBot/domain model, certify Bootcamp mastery, or create a commercial asset. The canonical 120 model program still requires the signed, per-division Foundry data/tick",
           "review_required": true
         }
       ],
@@ -30211,7 +30233,7 @@
     {
       "path": "docs/BUDDY_MASTER_BOOTCAMP_DATA_PIPELINE.md",
       "title": "Buddy Master Bootcamp Data Pipeline",
-      "sha256": "981e8578e96d5cad665843c342ead93be431c9331e5f47d98ce398054b48f167",
+      "sha256": "7e1f44caa28ed8f3f8c50877c7e6e8f89b5f94c4f9cf390b5a400bd8c11b5363",
       "actionable_claim_lines": 5,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -30275,7 +30297,7 @@
     {
       "path": "docs/BUDDY_MODEL_REGISTRY_AND_USER_DEFINED_SIZES.md",
       "title": "Buddy model registry, custom sizes, and marketplace gates",
-      "sha256": "bb3edd7eb98150495f290adeb27a9cbb0e8ec13c95d360136a13fe1ff0a44bf8",
+      "sha256": "eed8eacf31db7839225c81da738c561dc4fb1831f4210e3b33e98275108b1b3c",
       "actionable_claim_lines": 3,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -32313,7 +32335,7 @@
     {
       "path": "docs/CHAT_20_COMPLETION_EXECUTION_PLAN_2026-12-16.md",
       "title": "DreamCo 20-Conversation Completion and Production Execution Plan",
-      "sha256": "e878a7124fa59e8c5c880ef32435d51ee014d2adfc8f6ad84194a47b891b792b",
+      "sha256": "e7c2318c698b0766d90c6e1a46ad65c7acbec476cdf3a7d4fb18cee1dd9770bb",
       "actionable_claim_lines": 20,
       "numeric_inventory_claims": [
         {
@@ -32594,12 +32616,20 @@
     {
       "path": "docs/CONVERSATION_APPROVAL_REGISTER.md",
       "title": "DreamCo conversation approval register",
-      "sha256": "2e1caaa9f4b7b1c701b3b7e394ee5d4f8eeb4d8943ce6573b84e4ea09f43add6",
+      "sha256": "25b99f94d53a9f9abf12a32cdc0d5a8370528b58757206f9f32736fa9bbaafc3",
       "actionable_claim_lines": 11,
-      "numeric_inventory_claims": [],
-      "count_claim_review_required": false,
+      "numeric_inventory_claims": [
+        {
+          "line": 87,
+          "match": "120 models",
+          "excerpt": "| APR-022 | All 120 models (65 MasterBots and 55 domain models) use one 54,342,144-parameter decoder: vocab 32,000, hidden 512, 12 layers, 8 heads, FFN 1,376. Owner's words on 2026-12-31: \"54 m is for all the models and masterbots\". | OWNER APPROVED — CANONICAL TARGET | Follow `d",
+          "review_required": true
+        }
+      ],
+      "count_claim_review_required": true,
       "referenced_paths": [
         "buddy/server/creator_studio_api.py",
+        "config/model-architecture-decision.json",
         "media_studio/services/creator_pipeline.py",
         "media_studio/services/storyboard_planner.py"
       ],
@@ -32614,7 +32644,9 @@
       ],
       "test_paths": [],
       "workflow_paths": [],
-      "configuration_paths": [],
+      "configuration_paths": [
+        "config/model-architecture-decision.json"
+      ],
       "documentation_paths": [],
       "gap_status": "broken_path_references",
       "next_action": "Repair or explicitly supersede the missing repository path references.",
@@ -32710,7 +32742,7 @@
     {
       "path": "docs/CUSTOM_COURSE_TO_MODEL.md",
       "title": "Custom course → trained model",
-      "sha256": "acd777907cddbd230104b5f0625d7e67e8b1f0519c366a1646378e942bfc50f4",
+      "sha256": "19ed54b1e6384ed6a51190b9c414f1af9e7ad5b962fd7a0ddb3be659c86c35e4",
       "actionable_claim_lines": 6,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -32862,7 +32894,7 @@
     {
       "path": "docs/DREAMCO-RSN-201.md",
       "title": "DREAMCO-RSN-201 — Universal Reasoning Mastery Curriculum",
-      "sha256": "533364591ec6204dbfbd5e59c680d923defe1a3f6c28f4f1089ebb1c0a54fe88",
+      "sha256": "1db9fcbdfd33054b55f9c3e9d6985a0fda9ab997fea5c3ebc488ee771b3bdc2e",
       "actionable_claim_lines": 14,
       "numeric_inventory_claims": [
         {
@@ -32898,7 +32930,7 @@
     {
       "path": "docs/DREAMCO_10_PILLAR_OPERATIONS.md",
       "title": "DreamCo 10-Pillar Operations Guide",
-      "sha256": "eb9be482a31ecc2215758ad27ced5a204462eeffadf08d8d2b4591f67b5ca055",
+      "sha256": "f6d4faa0b6e03e526b06274f522245006810690e48cc55932a08cfa9ff474abc",
       "actionable_claim_lines": 6,
       "numeric_inventory_claims": [
         {
@@ -33459,7 +33491,7 @@
     {
       "path": "docs/DREAMCO_DIVISION_MODEL_LIFECYCLE.md",
       "title": "DreamCo division model lifecycle",
-      "sha256": "a2301b08ea51cda271ca56395d7844b947c713961ff326ea86fe1c9654b208c2",
+      "sha256": "f99f2d604a6927b8a57ceb7cf510ec81d7683d47e2ac0c9f176e5f8f348cb972",
       "actionable_claim_lines": 8,
       "numeric_inventory_claims": [
         {
@@ -33758,7 +33790,7 @@
     {
       "path": "docs/DREAMCO_INDEPENDENT_DIVISION_MODEL_LIFECYCLE.md",
       "title": "DreamCo independent division model lifecycle",
-      "sha256": "64db8135df35cecfc6ba31ecaa74104edc06a708181ece98af8c9d77b09624be",
+      "sha256": "dc9f6f277538ecd2919831652208412acc67636842dfb2f11be889858def2890",
       "actionable_claim_lines": 10,
       "numeric_inventory_claims": [
         {
@@ -33848,7 +33880,7 @@
     {
       "path": "docs/DREAMCO_INSTITUTE_MODEL_FOUNDRY.md",
       "title": "DreamCo Institute — Turnkey AI Model Foundry & Curriculum-in-a-Box",
-      "sha256": "4b93500549b3344413ab9c6f7cfd01de290856b2984d9c7f7b3dccade8515d8f",
+      "sha256": "25197affcef04ba000df4bd1ca2a3b98206873d61f437118931dfed1e0086b0c",
       "actionable_claim_lines": 4,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -33905,7 +33937,7 @@
     {
       "path": "docs/DREAMCO_LOCAL_MODEL_RUNTIME_AND_HUB_ARCHITECTURE.md",
       "title": "DreamCo Model Platform: Local Runtime + Open Model Hub",
-      "sha256": "9c09fc5eed727d89240c447af9876a3e00a1a60b4c03e248d2060e8f1c91c657",
+      "sha256": "7e676f6d3c53d875dadfa551aef5376e8ef4d05bb7a0b6ec8013c698e9ecfcf7",
       "actionable_claim_lines": 2,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -33958,13 +33990,13 @@
     {
       "path": "docs/DREAMCO_MASTER_CONSOLIDATION_2026-12-03.md",
       "title": "DreamCo Master Consolidation — 2026-12-03",
-      "sha256": "cabbcdace0d000bd67872ccbc3fc63f907a6590148d0e45cd1feaeeab1df76ec",
+      "sha256": "e44b39c9e8898c937cd95d62b1a111e8aebc27d3fa23c79ae784c342f5ee4607",
       "actionable_claim_lines": 16,
       "numeric_inventory_claims": [
         {
           "line": 9,
           "match": "65 divisions",
-          "excerpt": "- Preserve the 65 divisions and the user's current target of 65 independently trained 45M division models. Do not silently replace this with a shared-backbone/adapter plan.",
+          "excerpt": "- Preserve the 65 divisions and the user's current target of 65 independently trained 54M division models. Do not silently replace this with a shared-backbone/adapter plan.",
           "review_required": true
         },
         {
@@ -33976,7 +34008,7 @@
         {
           "line": 67,
           "match": "65 divisions",
-          "excerpt": "| #19005 | Full-weight 45M training for 65 divisions | Open; API reported not mergeable |",
+          "excerpt": "| #19005 | Full-weight 54M training for 65 divisions | Open; API reported not mergeable |",
           "review_required": true
         },
         {
@@ -34385,13 +34417,13 @@
     {
       "path": "docs/DREAMCO_PRODUCTION_CONSOLIDATION_BUDDY_PIVEX_GENOMICS_2026-12-09.md",
       "title": "DreamCo Production Consolidation — Buddy, Pivex, and Biomedical/Genomics",
-      "sha256": "e0b8652609c1d1f3f678286d89ffbdd9375e578dbe1ace6b58959501f4370a2f",
+      "sha256": "9d87d718ad862681f4a1c8b8797c9c7b02e872091a43dd97e5d50d06b49d4706",
       "actionable_claim_lines": 29,
       "numeric_inventory_claims": [
         {
           "line": 11,
           "match": "65 divisions",
-          "excerpt": "- Keep the existing 65 divisions, the 300-capability target, and 14 specialist responsibilities distinct. Keep the user's approved 65 independent 45M division-model target; do not silently replace it with a shared-backbone/adapter strategy.",
+          "excerpt": "- Keep the existing 65 divisions, the 300-capability target, and 14 specialist responsibilities distinct. Keep the user's approved 65 independent 54M division-model target; do not silently replace it with a shared-backbone/adapter strategy.",
           "review_required": true
         }
       ],
@@ -34527,7 +34559,7 @@
     {
       "path": "docs/DREAMCO_TECHNOLOGIES_BUDDY_BOOTCAMP_COMPLETE_PROPRIETARY_EDUCATION_DIRECTIVE.md",
       "title": "DREAMCO TECHNOLOGIES — BUDDY BOOTCAMP COMPLETE PROPRIETARY EDUCATION, AI DISTILLATION, MODEL OWNERSHIP & PRODUCTION READINESS DIRECTIVE",
-      "sha256": "d8e527ea501271d6386c2ec99fc27cea2604344de79ea54e0648756471ef3016",
+      "sha256": "0c3d48eb8128bc8c10f20365f8cf8a753a1842b322700a324cc37838403a6409",
       "actionable_claim_lines": 21,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -34593,7 +34625,7 @@
     {
       "path": "docs/DREAMCO_UNIFIED_8_PR_PRODUCTION_EXECUTION_PLAN.md",
       "title": "DreamCo Unified Eight-PR Production Execution Plan",
-      "sha256": "d7f8d7e9da4b875441aa0162fc5c13e817c1ebee20beb88998fb3cf4ad6d822e",
+      "sha256": "e05f13e19ebbe00827568a3c59f3a7d0e3b86b08303ddaef2dd6bbc54fc539ab",
       "actionable_claim_lines": 45,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -34636,7 +34668,7 @@
     {
       "path": "docs/DREAMCO_UNIFIED_PRODUCTION_READINESS_MASTER_PLAN.md",
       "title": "DreamCo unified production-readiness master plan",
-      "sha256": "462a30857a65e6cf659304fb887904c7e3d0671fad56b38fb14c789822271c33",
+      "sha256": "5bf68afedda0cce588f67b41afdc1b6b831687b3414f69a4daf7a38805e85c23",
       "actionable_claim_lines": 47,
       "numeric_inventory_claims": [
         {
@@ -34687,7 +34719,7 @@
     {
       "path": "docs/DREAMCO_UNIVERSAL_BOT_LEARNING_FOUNDRY.md",
       "title": "DreamCo Universal Bot Learning Foundry",
-      "sha256": "93837bdbd9b37d30af6c2a9e25efe29d36fd1b0724fd1633fa1ac71e92c77424",
+      "sha256": "c0c79ead1473f222f62f5c6974d22c281ca2f02e9bba5eff73ee45f4404f5fac",
       "actionable_claim_lines": 4,
       "numeric_inventory_claims": [
         {
@@ -34829,9 +34861,52 @@
       "execution_verified": false
     },
     {
+      "path": "docs/FAILURE_TRIAGE_1800.md",
+      "title": "Failure Triage: the \"~1,800 failures\" — root causes & parallel-lane fix plan",
+      "sha256": "e19dd63e0fc6c30f12f9bf228fe506c4c794590fdda4371f378a925d1ca7f55f",
+      "actionable_claim_lines": 27,
+      "numeric_inventory_claims": [
+        {
+          "line": 60,
+          "match": "323 workflow",
+          "excerpt": "| R8 | **Workflow fan-out / queue saturation** — 323 workflow YAMLs, ~50–100 check-runs per PR, most queued | Not failures, but makes every signal slow and expensive | Check-run counts in §1; #20020 | Medium | Muse (integrator, Lane G) |",
+          "review_required": true
+        },
+        {
+          "line": 122,
+          "match": "21185 task",
+          "excerpt": "| C | **Google Antigravity** | `requirements*.txt`, `requirements/`, CI install steps | Dependency audit: one install command that makes collection errors = 0; pin/fragmentation fix per #21185 task 1.9 | Fresh-env `pytest --collect-only` has 0 import errors |",
+          "review_required": true
+        },
+        {
+          "line": 251,
+          "match": "21185 task",
+          "excerpt": "LANE C — Antigravity (dependencies): Read docs/FAILURE_TRIAGE_1800.md §9 + #21185 task 1.9.",
+          "review_required": true
+        }
+      ],
+      "count_claim_review_required": true,
+      "referenced_paths": [
+        "tools/settle_generated_catalogs.sh"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "tools/settle_generated_catalogs.sh"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
       "path": "docs/FAST_TRACK_MASTERY.md",
       "title": "DreamCo Fast-Track Knowledge Index and Router Baseline",
-      "sha256": "83b2e423c00ddc91b69a36432dfba805b6e20e1132158c56ff2d87b1fdf660ea",
+      "sha256": "97e4f5e2bf56a4dc4e31d6e7a9f31894a07f904d72b44ca8fc6f925c444ad01f",
       "actionable_claim_lines": 4,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -34921,7 +34996,7 @@
     {
       "path": "docs/FOUNDRY_RUN_TICKETS.md",
       "title": "DreamCo Model Foundry Run Tickets",
-      "sha256": "423ef3946d08edeb2dac83e2cf60fbd7e35b4cd2a1e825ecb0d43ef07f15323e",
+      "sha256": "4d541ae52a60423f6d96b04b7e88fe2e94814b893bce04bb7acc78f43cead9c8",
       "actionable_claim_lines": 3,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -34969,7 +35044,7 @@
     {
       "path": "docs/FOUNDRY_TOKENIZER_PRETRAIN_POSTTRAIN.md",
       "title": "DreamCo Foundry: tokenizer, pretraining and post-training",
-      "sha256": "9b87e12d2217e0c62ea99350df67d2806e8dc9b4cd8f02933c79694a4628b55a",
+      "sha256": "b0ec8ccc72bb73d7e9ceaefec353df0353496b3557d01f22a5a5024b20d72e13",
       "actionable_claim_lines": 12,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -36134,7 +36209,7 @@
     {
       "path": "docs/LOCAL_MODEL_WEIGHT_DISTRIBUTION.md",
       "title": "DreamCo Local Model Weights and Hardware-Aware Distribution",
-      "sha256": "88f42e04d6c35fb5c95255843635deb44f10dfbdb3aa533563480d50e78b16bc",
+      "sha256": "35c5902c012b1a6986bb3733e9e635e1d0e068d4e6951adb5d9efdcba558ce83",
       "actionable_claim_lines": 6,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -36154,7 +36229,7 @@
     {
       "path": "docs/MARKDOWN_CATEGORY_INDEX.md",
       "title": "DreamCo / Buddy Markdown Category Index",
-      "sha256": "c8d0da548c66042a7857e58a8f5ce6e39158d0420ac5268ed53e265f0c54a526",
+      "sha256": "d508df16374060badcceea0a2234f0d94db2a1e7a042f09eca672be7fca9f1c8",
       "actionable_claim_lines": 5,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -36174,7 +36249,7 @@
     {
       "path": "docs/MARKDOWN_DOCUMENTATION_CATALOG.md",
       "title": "DreamCo Markdown Documentation Catalog",
-      "sha256": "338d78223554304d7257426c1f14b19d711d1d59f16a53fbbd235079527c7b74",
+      "sha256": "800c3f0f95e4ea8eff882bc0325fe2a892a8a98bf05d1feb0a9b2c957e74dfd3",
       "actionable_claim_lines": 6,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -36258,7 +36333,7 @@
     {
       "path": "docs/MARKDOWN_TO_CODE_TRACEABILITY_INVENTORY.md",
       "title": "Markdown-to-code traceability inventory",
-      "sha256": "734d33d0a41d8df54139d23aa24547bd538661fb8b41ba2136bd0dde6af91da5",
+      "sha256": "8db6559fcc4c73c2634289682899d51987212a89d779280124813386ae62da86",
       "actionable_claim_lines": 18,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -37056,13 +37131,13 @@
     {
       "path": "docs/PRODUCTION_READINESS_EXECUTION_PLAN.md",
       "title": "DreamCo / Buddy Production Readiness Execution Plan",
-      "sha256": "cdb8943411646801e48096a82260abac357f6247d46173876c6243b51bd75f97",
+      "sha256": "aa9745d7263d666ebb10296d0643c8e18b6cbae22caed9c8cc73488125cb68bd",
       "actionable_claim_lines": 46,
       "numeric_inventory_claims": [
         {
           "line": 143,
           "match": "65 divisions",
-          "excerpt": "| #19005 | Enforce full-weight 45M training jobs for all 65 divisions | Model Foundry |",
+          "excerpt": "| #19005 | Enforce full-weight 54M training jobs for all 65 divisions | Model Foundry |",
           "review_required": true
         },
         {
@@ -37114,8 +37189,8 @@
     {
       "path": "docs/PRODUCTION_READINESS_KICKOFF.md",
       "title": "Production-readiness kickoff results",
-      "sha256": "0b483a7a0bb2df59bf5fe4f62aab2e8c361a58d31d7642ee60ec3d14b4d53ee1",
-      "actionable_claim_lines": 18,
+      "sha256": "20cd2182632a7dc28a70e51fd730111ee3557226b48d82e2472306f7d0120881",
+      "actionable_claim_lines": 22,
       "numeric_inventory_claims": [
         {
           "line": 20,
@@ -37132,7 +37207,7 @@
         {
           "line": 146,
           "match": "65 divisions",
-          "excerpt": "| #19005 | 2026-12-02 | no | Unassigned | Rebase or close | Enforce full-weight 45M training jobs for all 65 divisions |",
+          "excerpt": "| #19005 | 2026-12-02 | no | Unassigned | Rebase or close | Enforce full-weight 54M training jobs for all 65 divisions |",
           "review_required": true
         },
         {
@@ -37186,6 +37261,8 @@
       ],
       "count_claim_review_required": true,
       "referenced_paths": [
+        "buddy/builder/verified_change.py",
+        "buddy/reasoning/local_executor.py",
         "config/change-impact-test-policy.json",
         "config/implementation-quality-allowlist.json",
         "config/runtime-connection-evidence.json",
@@ -37217,6 +37294,8 @@
       "path_templates": [],
       "external_paths": [],
       "implementation_paths": [
+        "buddy/builder/verified_change.py",
+        "buddy/reasoning/local_executor.py",
         "tools/run_system_speed_accuracy_benchmarks.py",
         "website/branch-health.html",
         "website/buddy-live-demos.html",
@@ -37273,7 +37352,7 @@
     {
       "path": "docs/PRODUCTION_READINESS_PLAN.md",
       "title": "Dreamcobots Production-Readiness Plan",
-      "sha256": "6dbff749e3fdfbc999a6aa81be02f63f1c3d64b4dcb41494fbc038d35fb098fc",
+      "sha256": "fac08bfcf62629e08995be671c2ee3cba41991a3af10f185e5061a7b040f178b",
       "actionable_claim_lines": 33,
       "numeric_inventory_claims": [
         {
@@ -37341,7 +37420,7 @@
     {
       "path": "docs/PRODUCTION_READY_DEFINITION_AND_CONTRIBUTOR_CONTRACT.md",
       "title": "DreamCo production-readiness definition and contributor contract",
-      "sha256": "a6013982dc93af8c73317b612a6a2fcaffbce28035281ca85afb0a7ffe8a483c",
+      "sha256": "3b88b35457f47cbae119d9c9e2ab4191e16897aceb2819b3a7fb213bdf027c94",
       "actionable_claim_lines": 18,
       "numeric_inventory_claims": [
         {
@@ -37488,7 +37567,7 @@
     {
       "path": "docs/PROPOSED_65_LANE_CURRICULUM_GENERATOR.md",
       "title": "Proposed 65-lane curriculum generator",
-      "sha256": "42c942708120a96769106e4ddcce8d9322ffd0992a88c4480dbbb54e1fd6c4d3",
+      "sha256": "97bde91533d1ee9bdcdc0fd2e9e739281e0166bba53235b3a88fb2787f26e80e",
       "actionable_claim_lines": 1,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -37760,7 +37839,7 @@
     {
       "path": "docs/README.md",
       "title": "DreamCo / Buddy Documentation Index",
-      "sha256": "29bc60aa82f8d829dd0af4591e03ca38985d59ca3710e40b9568baa7b20a411c",
+      "sha256": "558f2cb73693ae1d353f329341301006f9a78466b7284e98752643a3322aea41",
       "actionable_claim_lines": 8,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -38071,7 +38150,7 @@
     {
       "path": "docs/REPOSITORY_PROBLEM_CATALOG_2026-12-09.md",
       "title": "Dreamcobots Repository Problem Catalog — 2026-12-09",
-      "sha256": "1212edca29d4d53f09123188d1d44532446582cffc792f7228168cf3c9665946",
+      "sha256": "6d0547a742d3fc8f4644937e9fb63f6222eca8bd6d30d5f99cbbd9ae688356b0",
       "actionable_claim_lines": 48,
       "numeric_inventory_claims": [
         {
@@ -38113,7 +38192,7 @@
         {
           "line": 375,
           "match": "65 divisions",
-          "excerpt": "- #19005 — Enforce full-weight 45M training jobs for all 65 divisions — `fix/enforce-independent-45m-training-runs-20261202` → `main` (draft)",
+          "excerpt": "- #19005 — Enforce full-weight 54M training jobs for all 65 divisions — `fix/enforce-independent-45m-training-runs-20261202` → `main` (draft)",
           "review_required": true
         }
       ],
@@ -38134,7 +38213,7 @@
     {
       "path": "docs/REPOSITORY_STATUS_AND_TESTING_GUIDE.md",
       "title": "Repository Status, Testing, and Sandbox Guide",
-      "sha256": "38dffce4b0181cffa20b167182728e248571c42f3668335c1719aceb257f1d48",
+      "sha256": "42ed96198a67e14acb25c70b1ff53bbbdb7fa892882d4de2a19e47667678836b",
       "actionable_claim_lines": 34,
       "numeric_inventory_claims": [
         {
@@ -38331,7 +38410,7 @@
     {
       "path": "docs/SELF_CONTAINED_LOCAL_FOUNDRY.md",
       "title": "Self-contained local tokenizer path",
-      "sha256": "97160dc5c850a9fc95e419693624af9ca6a23368070c0881ab6f36c42a974958",
+      "sha256": "89fe43c2b6382851a793d6dcfbf35e8ffa032ef0231550f160a96590dc0b493d",
       "actionable_claim_lines": 4,
       "numeric_inventory_claims": [
         {
@@ -38685,7 +38764,7 @@
     {
       "path": "docs/TRAINING_READINESS_GATE.md",
       "title": "Buddy five-prerequisite Training Readiness Gate",
-      "sha256": "0976e84790badd71f30c9360570e23930094f3272cf072bbe6167f7e6cde064e",
+      "sha256": "9cc1b8018de38cdff4b9032a4c8226e180d0af461bc2b5af123344e681f7ed5b",
       "actionable_claim_lines": 9,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -39738,19 +39817,19 @@
       "execution_verified": false
     },
     {
-      "path": "docs/architecture/CANONICAL_120_MODEL_FLEET_54342144.md",
+      "path": "docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md",
       "title": "Legacy APR-020 Proposal — 120-Target Fleet Architecture Conflict",
-      "sha256": "21ddf31a7c4f3ccc9b87e6989cc6c689802c1bf4046a00dbc4bcb20f08f37710",
+      "sha256": "8be87ac4b86583da8ce8015fcd3c8c52535f86a0cb3b9ed08eaf206cfb6b52f3",
       "actionable_claim_lines": 8,
       "numeric_inventory_claims": [
         {
-          "line": 46,
+          "line": 48,
           "match": "120 models",
           "excerpt": "Every one of the 120 models must have:",
           "review_required": true
         },
         {
-          "line": 65,
+          "line": 67,
           "match": "120 models",
           "excerpt": "This architecture approval does not grant data rights, authorize a particular dataset, approve paid compute, or claim any training has occurred. Each of the 120 models remains individually blocked until its own data manifest, rights review, compute budget, run ticket, tokenizer, ",
           "review_required": true
@@ -39780,9 +39859,56 @@
       "execution_verified": false
     },
     {
+      "path": "docs/architecture/CANONICAL_120_MODEL_FLEET_54342144.md",
+      "title": "120-Model Fleet Architecture (APR-022)",
+      "sha256": "5b0b200d1fdb7cb27bc6a7c324b3a0dfc8648ee18739d7b9dbdee5b4b1627095",
+      "actionable_claim_lines": 2,
+      "numeric_inventory_claims": [
+        {
+          "line": 62,
+          "match": "65 models",
+          "excerpt": "- APR-019: 65 models at 45,000,000. Superseded.",
+          "review_required": true
+        },
+        {
+          "line": 63,
+          "match": "120 models",
+          "excerpt": "- APR-020: 120 models at 45,038,208 (vocab 512, hidden 384, 19 layers, FFN 1,536). Superseded; see [the old page](CANONICAL_120_MODEL_FLEET_45038208.md).",
+          "review_required": true
+        },
+        {
+          "line": 65,
+          "match": "120 models",
+          "excerpt": "- APR-022: 54,342,144 for all 120 models with one tokenizer size. Current.",
+          "review_required": true
+        }
+      ],
+      "count_claim_review_required": true,
+      "referenced_paths": [
+        "config/domain-55-training-registry.json",
+        "config/masterbot-65-registry.json",
+        "config/model-architecture-decision.json"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [
+        "config/domain-55-training-registry.json",
+        "config/masterbot-65-registry.json",
+        "config/model-architecture-decision.json"
+      ],
+      "documentation_paths": [],
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
+      "execution_verified": false
+    },
+    {
       "path": "docs/architecture/CANONICAL_65_INDEPENDENT_45M_MASTERBOT_ARCHITECTURE.md",
-      "title": "Canonical Model Architecture Decision — 65 Independent 45M MasterBots",
-      "sha256": "e0cbd41a4e965e5c1cd7ca2ef6b386bd2ecd3ff6fe0f23413401daa9eeeaaa02",
+      "title": "Canonical Model Architecture Decision — 65 Independent 54M MasterBots",
+      "sha256": "290441797a4f6afb5d54d37c2b3ef687248f7b838d1ce2376db8abfbd7d1a6b8",
       "actionable_claim_lines": 10,
       "numeric_inventory_claims": [
         {
@@ -39864,7 +39990,7 @@
     {
       "path": "docs/architecture/DREAMCO_DIVISION_RESOURCE_READINESS.md",
       "title": "DreamCo Division Resource Readiness",
-      "sha256": "34362c489101c6602c99438f1e5199a5a072fc1b749cc0aa4c997e8795667866",
+      "sha256": "64579f33c454014acc88f8b51773c3a4fe34c3c01da6f231fda191bd243433be",
       "actionable_claim_lines": 3,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -39972,7 +40098,7 @@
     {
       "path": "docs/architecture/DREAMCO_UNIVERSAL_DIVISION_MASTERY_STANDARD.md",
       "title": "DreamCo Universal Division Mastery & Autonomous Foundry Standard",
-      "sha256": "57a9a25a4b786c81832fb0b9924c17b80671750f214458369737f3d174a79930",
+      "sha256": "020e8107a886dd248670f5e046f8c38e9cb42dd1937f37138a90e9368341e20e",
       "actionable_claim_lines": 5,
       "numeric_inventory_claims": [
         {
@@ -40056,7 +40182,7 @@
     {
       "path": "docs/architecture/PROPRIETARY_DIVISION_MODEL_PROGRAM.md",
       "title": "DreamCo Proprietary MasterBot Model Program",
-      "sha256": "d295ed8ef3cec9643af754b90d6760a4c53ad32a7a89f56fde58174a7f7a88aa",
+      "sha256": "ccf09522008f08502eeb0a6b2f144c5da705c481f67600c72300d7f876d109af",
       "actionable_claim_lines": 22,
       "numeric_inventory_claims": [
         {
@@ -40117,14 +40243,14 @@
     },
     {
       "path": "docs/architecture/SHARED_45M_BACKBONE_65_ADAPTER_PLAN.md",
-      "title": "Research-Only: Shared 45M Backbone + 65 Division Adapters",
-      "sha256": "b34cb14a586a0e22b1bdf4ff1302fe7d66435fd917f1729f7176f578d0eb7080",
+      "title": "Research-Only: Shared 54M Backbone + 65 Division Adapters",
+      "sha256": "3b803da81829d26f364995e37da373552d3fe338fc101359faaa8cfa7d809e08",
       "actionable_claim_lines": 10,
       "numeric_inventory_claims": [
         {
           "line": 3,
           "match": "65 Division",
-          "excerpt": "# Research-Only: Shared 45M Backbone + 65 Division Adapters",
+          "excerpt": "# Research-Only: Shared 54M Backbone + 65 Division Adapters",
           "review_required": true
         }
       ],
@@ -40194,7 +40320,7 @@
     {
       "path": "docs/audits/BATCH_01_TOP_20_ROOT_CAUSES_2026-12-12.md",
       "title": "Batch 01 — top 20 issue root causes",
-      "sha256": "5c0431241f29f02f5db11ad151ffcc1db96d35d584374920fdb7d8b3b2a1f3e8",
+      "sha256": "b9a50d4b87946cd2e7f6b43c70a67a573245c2ca1057fa8f9b5a52c2f4fdedb6",
       "actionable_claim_lines": 16,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -40542,7 +40668,7 @@
     {
       "path": "docs/bootcamp/CI_CD_AND_MLOPS_COLLEGE_STANDARD.md",
       "title": "Buddy College Standard: CI/CD, Platform Engineering, and MLOps",
-      "sha256": "74c618c681e437af1c5d654d87bb4160ca492d4dcdbfa9cda31b53e1078f4575",
+      "sha256": "03302af7ff5d1796dbe75b9d115d018c78349b12fc44b896c9908435796c4fc1",
       "actionable_claim_lines": 31,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -40981,7 +41107,7 @@
     {
       "path": "docs/buddy-bootcamp-resource-foundry.md",
       "title": "Buddy Bootcamp 100-resource Foundry",
-      "sha256": "b95c21f6336e0ce1a32e7577175d3ff76b3d7da60ca4772203d7e2a6eb5b26e4",
+      "sha256": "50d070c3133f4d4f1c20b8bfbf9eb9c0a89047c248a8c4ec751b811980d30279",
       "actionable_claim_lines": 5,
       "numeric_inventory_claims": [
         {
@@ -44831,7 +44957,7 @@
     {
       "path": "docs/institute/COMPETITIVE_MODEL_LAB.md",
       "title": "DreamCo Institute Competitive Model Laboratory",
-      "sha256": "5962d03a2fed655e8c3b89698cc06cdc973074f222d9a7df986092fff93d7fe0",
+      "sha256": "3da56fea03a66a326b4390c875e7b7972d577a026c15ae4003a75b0708606cb0",
       "actionable_claim_lines": 7,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -44850,8 +44976,8 @@
     },
     {
       "path": "docs/institute/VERIFIED_45M_ARTIFACT_CONTRACT.md",
-      "title": "Verified 45M checkpoint and competitor evidence contract",
-      "sha256": "87910bef3f5f45bc05b3b90459310eb546d822f05452b1cb872dfe80bf6dc756",
+      "title": "Verified 54M checkpoint and competitor evidence contract",
+      "sha256": "de1078b29d7845b92416a0e77463bf928600b9f35f437bd985f2a45a6d384fe5",
       "actionable_claim_lines": 2,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -44901,7 +45027,7 @@
     {
       "path": "docs/knowledge/CORE_OPERATING_HANDBOOK.md",
       "title": "DreamCo / Buddy Core Operating Handbook",
-      "sha256": "f9488f62e49ed534ed93d823bedc8debcc54cab9c9332eb2556c5ab5feb7daf0",
+      "sha256": "ffb59fcd64e346cefddc941ed53c805dc0ecf5dabb296c331b0519bd02dafe1d",
       "actionable_claim_lines": 54,
       "numeric_inventory_claims": [
         {
@@ -45018,7 +45144,7 @@
     {
       "path": "docs/knowledge/README.md",
       "title": "DreamCo Knowledge Library",
-      "sha256": "b6caf6877b5847974cc1068ab2c2dfb5f497156b727f642565f639119e7675dc",
+      "sha256": "df0d27f4454176555f7a7a55d0c008fe452171a09b00b245762d09f086d8dfdd",
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -45052,7 +45178,7 @@
     {
       "path": "docs/knowledge-base/QUALITY_REPORT.md",
       "title": "Markdown Knowledge-Base Quality Report",
-      "sha256": "1b285ef3f6a0e1a0fa62cb592fd65d68974915b9fcc24c07f1f25937af39d92f",
+      "sha256": "55eb3b93a5f58bed3d805058f7bbb9a36b35b33e1d43b1ad988ec66628a05150",
       "actionable_claim_lines": 2,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -45072,7 +45198,7 @@
     {
       "path": "docs/knowledge-base/README.md",
       "title": "DreamCo Markdown Knowledge Base",
-      "sha256": "4ddf389bfa6a1bd4a7c9e9cfff1d9c9543f2496e0c0456a5b6aeffdf11e17a01",
+      "sha256": "bf2b969d9c630b27d974c1b64396bd575cda19c24d8c61eb8fd571fb03139d06",
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -45092,7 +45218,7 @@
     {
       "path": "docs/knowledge-base/TAXONOMY.md",
       "title": "Markdown Knowledge Taxonomy",
-      "sha256": "b3d09eb6df64b405eae77478778af3162c048699a0d31bb418449f3d162ff459",
+      "sha256": "cd4661d6141998fc35f475b2d88947201b4ffff6820b0883f5be4992f16cf248",
       "actionable_claim_lines": 9,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -45132,7 +45258,7 @@
     {
       "path": "docs/knowledge-base/categories/architecture-governance.md",
       "title": "Architecture & Governance",
-      "sha256": "134357f064032b9d31afa0d0d2e4812a70a3a8a735cc98126461c126c5514aa4",
+      "sha256": "d79259de33b015fd65216666c44f408e60c48f2dd1ee89ced3faa0f80ff4006d",
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -45152,7 +45278,7 @@
     {
       "path": "docs/knowledge-base/categories/benchmarks-evaluation.md",
       "title": "Benchmarks & Evaluation",
-      "sha256": "aa6691f17d11e40d5fdbc9e2cee09ad55a1a1ebf2e3f14e36efacbd02d199ff4",
+      "sha256": "724e35b876406a553b450ef5d4b8d239146c83e9c694fef61916152eb3125ac1",
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -45212,7 +45338,7 @@
     {
       "path": "docs/knowledge-base/categories/infrastructure-devops.md",
       "title": "Infrastructure & DevOps",
-      "sha256": "16e5d9b1e5d7233d89d51fef02e25ce10c01ec24ee0d43d48ceadc905d8d0873",
+      "sha256": "eaf3d867d90fe642962576df83282ead98c818340dc60307f39638c77ae64a0d",
       "actionable_claim_lines": 1,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -45272,7 +45398,7 @@
     {
       "path": "docs/knowledge-base/categories/models-ai-research.md",
       "title": "AI Models & Research",
-      "sha256": "2a92fc28e722e722cd9405faebb20eb09c8c25869d90a911ecaa38dae275412e",
+      "sha256": "d70a79604a4847272fae2fd6cca9cbadf07fa59064ad0355565dac55f251b57b",
       "actionable_claim_lines": 50,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -45312,7 +45438,7 @@
     {
       "path": "docs/knowledge-base/categories/other-review.md",
       "title": "Needs Classification Review",
-      "sha256": "1f0a1bbd3277c6ad100bfa720f384e6fdfa5c25589ca0d198b65caf1925aa299",
+      "sha256": "12342a05d7689ba06613e0b644a408cfa2d0d3a86b72f2f870babd88e86fd055",
       "actionable_claim_lines": 1,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -45332,7 +45458,7 @@
     {
       "path": "docs/knowledge-base/categories/product-experience.md",
       "title": "Product, UX & Web Experience",
-      "sha256": "b098c39358e0abc0762a9d77473c018b15b91982ebea1f65a95cd5fd8c9d1bd4",
+      "sha256": "b1cf3bf70dea0cece7585e56ec32aaebf9e48b816d739893eae9702f7b7dbddd",
       "actionable_claim_lines": 42,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -45372,7 +45498,7 @@
     {
       "path": "docs/knowledge-base/categories/reference-knowledge.md",
       "title": "Reference & Knowledge Library",
-      "sha256": "640c8e42145d2107b52daa68820d9c25d82137fb03adf167931fef9b05c56a1a",
+      "sha256": "ac7023cb9be43a182376d15d66975ff6d63eebbfca0004a5c59fde68af216780",
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -45452,7 +45578,7 @@
     {
       "path": "docs/knowledge-base/categories/training-education.md",
       "title": "Training, Curriculum & Learning",
-      "sha256": "965e56b48fce30d37a1764b8407392626498b9d54f61a4e0893b153cf3f5bd9d",
+      "sha256": "2754a65d6194d8e1bf4f19909fc70a8b9c03ab1c35e1a1e1e695108e1f775584",
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -46379,7 +46505,7 @@
     {
       "path": "docs/volumes/01-ARCHITECTURE.md",
       "title": "Volume 01 — DreamCo System Architecture",
-      "sha256": "cd79e326fe510b6a5477df600d5a8a656e370c5aed2f230f8c8eb5ba82cca632",
+      "sha256": "c18276514aa5fb4846e16a47466891cbce5fca8576e1ab65f73d78dca84f9282",
       "actionable_claim_lines": 11,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -46481,7 +46607,7 @@
     {
       "path": "docs/volumes/03-TRAINING-MODEL-FOUNDRY.md",
       "title": "Volume 03 — Training, Bootcamp, and Model Foundry",
-      "sha256": "5c1ca2d89f6a7a833c29a437612d8055a67fc807bbe3f612614ae8703e51eada",
+      "sha256": "819c98d95f911d0c690e5d67e5c7b3ca17ce129e9b5300ecc727578a88c2a144",
       "actionable_claim_lines": 6,
       "numeric_inventory_claims": [
         {
@@ -46837,7 +46963,7 @@
     {
       "path": "evals/README.md",
       "title": "DreamCo held-out evaluations",
-      "sha256": "af69b08c609c702b8dfe987f0cd2d7f25fa8f10d0103a2fff9a356065ebe1bef",
+      "sha256": "73e2c24eeca945c29a1e34ef1dcfe900357ad94b2bdb2686cead4db83147f583",
       "actionable_claim_lines": 1,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -49454,7 +49580,7 @@
     {
       "path": "reports/BUDDY_SUCCESS_PROGRAM.md",
       "title": "Buddy Success Program",
-      "sha256": "bc32ef45fecc95ad091f25f527687478a159a9aa99ac047022d9a58c39eeef34",
+      "sha256": "f7fdbc9118cb41e0f2f5b22aa80880b4da24e660c0d9112edb890ee2cedb0bfe",
       "actionable_claim_lines": 2,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -50080,7 +50206,7 @@
     {
       "path": "reports/DREAMCO_SEARCH_INDEX.md",
       "title": "DreamSearch Index",
-      "sha256": "f13b04d8ba708b100b98e4d596a0f35dd6fed0be61cb9572e1b559e09a13745d",
+      "sha256": "1b2c06a7e8d66068ff88e3980dd27caac330988394f1859b06997c20a9b02899",
       "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -50435,13 +50561,12 @@
     {
       "path": "reports/FLEET_RUNTIME_AUDIT.md",
       "title": "Fleet Runtime Truth Audit",
-      "sha256": "cf21d9e0f21f3f25c3d2d75804fa8ff07dae965d4c4463359c221af8b54e2ed1",
+      "sha256": "4ae6ab108b10730ff4b21009e897779f443a392f7334c35c1fcdedc8462a2259",
       "actionable_claim_lines": 4,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
       "referenced_paths": [
         "buddy/fleet_runtime/divisions.py",
-        "buddy/fleet_runtime/fixtures.py",
         "config/bots/bot-manifests.generated.json",
         "config/bots/division-manifests.generated.json",
         "eval/edu_benchmark/bootcamp/BC-universal-1000-smoke.packet.json",
@@ -50454,7 +50579,6 @@
       "external_paths": [],
       "implementation_paths": [
         "buddy/fleet_runtime/divisions.py",
-        "buddy/fleet_runtime/fixtures.py",
         "tools/fleet_runtime_audit.py",
         "tools/generate_bot_manifests.py"
       ],
