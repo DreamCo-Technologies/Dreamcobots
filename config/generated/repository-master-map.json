@@ -15896,7 +15896,7 @@
       "suite": "repository"
     },
     {
-      "bytes": 1238756,
+      "bytes": 1238894,
       "kind": "repository_file",
       "path": "command-center/data/repository-browser.json",
       "suite": "repository"
@@ -19340,7 +19340,7 @@
       "suite": "configuration"
     },
     {
-      "bytes": 165429,
+      "bytes": 165582,
       "kind": "config",
       "path": "config/generated/file-prospectus/tests.json",
       "suite": "configuration"
@@ -19430,7 +19430,7 @@
       "suite": "configuration"
     },
     {
-      "bytes": 1316464,
+      "bytes": 1316608,
       "kind": "config",
       "path": "config/generated/repository_test_registry.json",
       "suite": "configuration"
@@ -37718,7 +37718,7 @@
       "suite": "benchmarks-and-tests"
     },
     {
-      "bytes": 15274,
+      "bytes": 24523,
       "kind": "test",
       "path": "tests/test_buddy_pr_triage.py",
       "suite": "benchmarks-and-tests"
@@ -40400,6 +40400,12 @@
       "suite": "benchmarks-and-tests"
     },
     {
+      "bytes": 1765,
+      "kind": "test",
+      "path": "tests/test_pages_nav_links.py",
+      "suite": "benchmarks-and-tests"
+    },
+    {
       "bytes": 8878,
       "kind": "test",
       "path": "tests/test_paper_trading_sandbox.py",
@@ -42038,7 +42044,7 @@
       "suite": "tools"
     },
     {
-      "bytes": 22521,
+      "bytes": 30267,
       "kind": "tool",
       "path": "tools/buddy_pr_triage.py",
       "suite": "tools"
@@ -46628,7 +46634,7 @@
       "suite": "github-pages"
     },
     {
-      "bytes": 892351,
+      "bytes": 892447,
       "kind": "pages_asset",
       "path": "website/data/command-center/repository-browser.json",
       "suite": "github-pages"
@@ -47984,7 +47990,7 @@
       "suite": "github-pages"
     },
     {
-      "bytes": 17068,
+      "bytes": 17551,
       "kind": "pages_asset",
       "path": "website/nav.js",
       "suite": "github-pages"
@@ -48578,7 +48584,7 @@
       "suite": "github-pages"
     },
     {
-      "bytes": 3420,
+      "bytes": 4184,
       "kind": "pages_asset",
       "path": "website/sitemap.xml",
       "suite": "github-pages"
@@ -49715,7 +49721,7 @@
     "website/wrappers.js",
     "website/your-model.html"
   ],
-  "scan_digest": "3fad276fad309b80c00595d6224629a5f7f9336c96e500456f8dbeb60ef9a534",
+  "scan_digest": "7b72f67bed68b2ca19652bef943a9e17471a78062284d2ae905371ff463e7479",
   "schema": "dreamco.repository-master-map.v1",
   "summary": {
     "action": 335,
@@ -49723,15 +49729,15 @@
     "bot": 1207,
     "config": 773,
     "documentation": 1000,
-    "files_scanned": 8167,
+    "files_scanned": 8168,
     "frontend": 124,
     "pages_asset": 703,
     "pages_assets": 703,
     "platform": 33,
     "repository_file": 2271,
     "shared_contract": 45,
-    "test": 1085,
-    "test_files": 1085,
+    "test": 1086,
+    "test_files": 1086,
     "tool": 500,
     "workflows": 335
   },
@@ -50610,6 +50616,7 @@
     "tests/test_ownership_curriculum_builder.py",
     "tests/test_pack_tokens.py",
     "tests/test_pages_feature_audit.py",
+    "tests/test_pages_nav_links.py",
     "tests/test_paper_trading_sandbox.py",
     "tests/test_permissioned_study_worker.py",
     "tests/test_pipeline_contracts.py",
