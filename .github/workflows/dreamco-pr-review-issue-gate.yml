@@ -42,17 +42,39 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           REPOSITORY: ${{ github.repository }}
           EXPECTED_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          EXPECTED_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          EXPECTED_MERGE_SHA: ${{ github.sha }}
         shell: bash
         run: |
           set -euo pipefail
           [[ "$REPOSITORY" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]
           [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]]
           [[ "$EXPECTED_BASE_SHA" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$EXPECTED_HEAD_SHA" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$EXPECTED_MERGE_SHA" =~ ^[a-f0-9]{40}$ ]]
           mkdir -p artifacts/pr-audit
-          # The API refuses diffs over 20,000 lines, so compare the merge commit with its base locally.
-          # The PR's files are read as data and never checked out.
-          git fetch --quiet --no-tags --depth=2 origin "refs/pull/${PR_NUMBER}/merge"
-          git diff --no-ext-diff --no-textconv --no-color 'FETCH_HEAD^1' FETCH_HEAD > artifacts/pr-audit/pr.patch
+          status=blocked
+          reason=fetch_failed
+          trap 'rm -f artifacts/pr-audit/pr.patch.tmp; printf "status=%s\nreason=%s\nbase=%s\nhead=%s\nmerge=%s\n" "$status" "$reason" "$EXPECTED_BASE_SHA" "$EXPECTED_HEAD_SHA" "$EXPECTED_MERGE_SHA" > artifacts/pr-audit/patch-fetch-status.txt' EXIT
+
+          # A merge ref can move or disappear before this job starts. Fetch the
+          # immutable event merge object first, and never audit a different one.
+          # No PR code is checked out, including on the ref fallback.
+          if ! git fetch --quiet --no-tags --depth=2 origin "$EXPECTED_MERGE_SHA"; then
+            git fetch --quiet --no-tags --depth=2 origin "refs/pull/${PR_NUMBER}/merge"
+          fi
+          reason=revision_mismatch
+          [[ "$(git rev-parse FETCH_HEAD)" == "$EXPECTED_MERGE_SHA" ]]
+          read -r -a parents <<< "$(git rev-list --parents -n 1 FETCH_HEAD)"
+          [[ "${#parents[@]}" == 3 ]]
+          [[ "${parents[1]}" == "$EXPECTED_BASE_SHA" ]]
+          [[ "${parents[2]}" == "$EXPECTED_HEAD_SHA" ]]
+          reason=diff_failed
+          # Local diff avoids the API's 20,000-line cap.
+          git diff --no-ext-diff --no-textconv --no-color 'FETCH_HEAD^1' FETCH_HEAD > artifacts/pr-audit/pr.patch.tmp
+          mv artifacts/pr-audit/pr.patch.tmp artifacts/pr-audit/pr.patch
+          status=verified
+          reason=exact_event_merge
 
       - name: Run trusted patch auditor
         id: audit

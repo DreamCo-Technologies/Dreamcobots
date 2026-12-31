@@ -26,7 +26,11 @@ def test_pr_review_job_uses_trusted_default_branch_and_never_checks_out_pr_head(
     assert "refs/pull/${PR_NUMBER}/merge" in job
     assert "git diff --no-ext-diff --no-textconv" in job
     assert not re.search(r"git (checkout|switch|merge|reset|worktree|restore)", job)
-    assert "github.event.pull_request.head.sha" not in job
+    assert "EXPECTED_HEAD_SHA: ${{ github.event.pull_request.head.sha }}" in job
+    assert "EXPECTED_MERGE_SHA: ${{ github.sha }}" in job
+    assert "ref: ${{ github.event.pull_request.head.sha }}" not in job
+    assert "ref: ${{ github.sha }}" not in job
+    assert '[[ "${parents[2]}" == "$EXPECTED_HEAD_SHA" ]]' in job
 
 
 def test_write_operations_are_limited_to_same_repository_prs():
