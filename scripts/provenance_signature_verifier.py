@@ -2,6 +2,7 @@
 
 Self-reported signature_status and receipt strings are never accepted as proof.
 """
+
 from __future__ import annotations
 
 import base64
@@ -9,7 +10,8 @@ import hashlib
 import json
 import os
 import re
-from typing import Any, Mapping
+from collections.abc import Mapping
+from typing import Any
 
 
 class ProvenanceVerificationError(ValueError):
@@ -29,7 +31,9 @@ def canonical_payload(manifest: Mapping[str, Any]) -> bytes:
             payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False
         ).encode("utf-8")
     except (TypeError, ValueError) as exc:
-        raise ProvenanceVerificationError("manifest is not canonical JSON data") from exc
+        raise ProvenanceVerificationError(
+            "manifest is not canonical JSON data"
+        ) from exc
 
 
 def verify_provenance_signature(
@@ -51,7 +55,9 @@ def verify_provenance_signature(
     public_pem = manifest.get("provenance_public_key_pem")
     encoded_signature = manifest.get("provenance_signature_base64")
     if not isinstance(receipt, str) or not receipt.strip():
-        raise ProvenanceVerificationError("signed provenance receipt reference is missing")
+        raise ProvenanceVerificationError(
+            "signed provenance receipt reference is missing"
+        )
     if not isinstance(public_pem, str) or not public_pem.strip():
         raise ProvenanceVerificationError("provenance public key is missing")
     if not isinstance(encoded_signature, str) or not encoded_signature.strip():
@@ -60,13 +66,17 @@ def verify_provenance_signature(
     public_bytes = public_pem.encode("utf-8")
     fingerprint = hashlib.sha256(public_bytes).hexdigest()
     if fingerprint != expected:
-        raise ProvenanceVerificationError("provenance public key does not match the externally pinned fingerprint")
+        raise ProvenanceVerificationError(
+            "provenance public key does not match the externally pinned fingerprint"
+        )
 
     try:
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
         from cryptography.hazmat.primitives.serialization import load_pem_public_key
     except ImportError as exc:
-        raise ProvenanceVerificationError("cryptography is required for provenance verification") from exc
+        raise ProvenanceVerificationError(
+            "cryptography is required for provenance verification"
+        ) from exc
 
     try:
         key = load_pem_public_key(public_bytes)
@@ -78,7 +88,9 @@ def verify_provenance_signature(
     except ProvenanceVerificationError:
         raise
     except Exception as exc:
-        raise ProvenanceVerificationError("Ed25519 provenance signature verification failed") from exc
+        raise ProvenanceVerificationError(
+            "Ed25519 provenance signature verification failed"
+        ) from exc
 
     return {
         "manifest_sha256": hashlib.sha256(payload).hexdigest(),

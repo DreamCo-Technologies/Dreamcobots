@@ -1,14 +1,13 @@
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github/workflows/documentation-catalog.yml"
 
 
 def test_documentation_catalog_workflow_is_scoped_to_documentation_inputs():
     text = WORKFLOW.read_text(encoding="utf-8")
-    assert 'pull_request:\n    paths:' in text
-    assert 'push:\n    branches: [main]\n    paths:' in text
+    assert "pull_request:\n    paths:" in text
+    assert "push:\n    branches: [main]\n    paths:" in text
     assert text.count('"**/*.md"') == 2
     assert text.count('"**/*.mdx"') == 2
     assert text.count('"docs/knowledge-base/**"') == 2
@@ -24,4 +23,4 @@ def test_knowledge_base_generator_runs_in_documentation_workflow():
     text = WORKFLOW.read_text(encoding="utf-8")
     assert "run: python3 scripts/build_markdown_knowledge_base.py" in text
     assert "tests.test_markdown_knowledge_base_generator" in text
-    assert 'scripts/build_markdown_knowledge_base.py' in text
+    assert "scripts/build_markdown_knowledge_base.py" in text
