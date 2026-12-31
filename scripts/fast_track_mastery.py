@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
 """Deterministic knowledge indexing and a fail-closed lexical routing baseline.
 
-This is not a 54M neural trainer. Only explicitly labelled, rights-eligible
+This is not a 45M neural trainer. Only explicitly labelled, rights-eligible
 train records fit the router; holdout records are evaluation-only.
 """
-
 from __future__ import annotations
-
 import argparse
 import hashlib
 import json
@@ -19,54 +17,18 @@ from pathlib import Path
 from typing import Any
 
 SOURCE_DIRS = (
-    "books",
-    "videos",
-    "transcripts",
-    "bootcamp",
-    "curriculum",
-    "data/curriculum",
-    "data/ai_college",
-    "data/ai_college_deep",
-    "data/omni_learning",
-    "config",
-    "evidence",
-    "resources",
-    "resources/211",
-    "data/resources",
-    "data/resource_routes",
-    "data/211",
+    "books", "videos", "transcripts", "bootcamp", "curriculum",
+    "data/curriculum", "data/ai_college", "data/ai_college_deep",
+    "data/omni_learning", "config", "evidence", "resources",
+    "resources/211", "data/resources", "data/resource_routes", "data/211",
 )
-TEXT_KEYS = (
-    "prompt",
-    "question",
-    "task",
-    "description",
-    "content",
-    "title",
-    "summary",
-    "lesson",
-    "body",
-    "completion",
-    "text",
-)
-ROUTE_KEYS = (
-    "target_route",
-    "specialist_repo",
-    "target_repos",
-    "division",
-    "college",
-    "execution_mode",
-    "route",
-    "destination",
-)
+TEXT_KEYS = ("prompt", "question", "task", "description", "content",
+             "title", "summary", "lesson", "body", "completion", "text")
+ROUTE_KEYS = ("target_route", "specialist_repo", "target_repos", "division",
+              "college", "execution_mode", "route", "destination")
 RESTRICTED = {"restricted", "prohibited", "denied", "not_permitted"}
-APPROVED = {
-    "approved",
-    "owned",
-    "public_domain",
-    "permissive",
-    "dreamco_generated_internal",
-}
+APPROVED = {"approved", "owned", "public_domain", "permissive",
+            "dreamco_generated_internal"}
 TOKEN_RE = re.compile(r"[a-z0-9_]{2,}")
 
 
@@ -80,31 +42,20 @@ def tokens(value: str) -> list[str]:
 
 def rights_status(record: dict[str, Any]) -> str:
     value = record.get("rights_status", record.get("training_rights", "unknown"))
-    return (
-        value.strip().casefold().replace("-", "_").replace(" ", "_")
-        if isinstance(value, str)
-        else "unknown"
-    )
+    return value.strip().casefold().replace("-", "_").replace(" ", "_") if isinstance(value, str) else "unknown"
 
 
 def training_allowed(record: dict[str, Any]) -> bool:
-    return (
-        rights_status(record) in APPROVED
-        or str(record.get("license", "")).strip().casefold()
-        == "dreamco_generated_internal"
-    )
+    return rights_status(record) in APPROVED or str(record.get("license", "")).strip().casefold() == "dreamco_generated_internal"
 
 
 def route_labels(record: dict[str, Any]) -> dict[str, str]:
     """Build independent targets for each routing dimension present in a record."""
     labels: dict[str, str] = {}
     for head, key in (
-        ("execution_mode", "execution_mode"),
-        ("division", "division"),
-        ("college", "college"),
-        ("specialist_repo", "specialist_repo"),
-        ("primary_route", "target_route"),
-        ("route", "route"),
+        ("execution_mode", "execution_mode"), ("division", "division"),
+        ("college", "college"), ("specialist_repo", "specialist_repo"),
+        ("primary_route", "target_route"), ("route", "route"),
         ("destination", "destination"),
     ):
         value = record.get(key)
@@ -120,21 +71,13 @@ def route_labels(record: dict[str, Any]) -> dict[str, str]:
 
 
 def record_text(record: dict[str, Any], label: str | None = None) -> str:
-    parts = [
-        record[key].strip()
-        for key in TEXT_KEYS
-        if isinstance(record.get(key), str) and record[key].strip()
-    ]
+    parts = [record[key].strip() for key in TEXT_KEYS
+             if isinstance(record.get(key), str) and record[key].strip()]
     if not parts:
-        parts = [
-            value.strip()
-            for key, value in record.items()
-            if key not in ROUTE_KEYS
-            and key
-            not in {"id", "split", "license", "rights_status", "training_rights"}
-            and isinstance(value, str)
-            and value.strip()
-        ]
+        parts = [value.strip() for key, value in record.items()
+                 if key not in ROUTE_KEYS and key not in {
+                     "id", "split", "license", "rights_status", "training_rights"
+                 } and isinstance(value, str) and value.strip()]
     text = " ".join(parts)
     if label:
         value = label.split(":", 1)[-1]
@@ -164,7 +107,6 @@ def json_records(value: Any):
 
 class NaiveBayesRouter:
     """Explainable CPU baseline; explicitly not a neural model."""
-
     def __init__(self):
         self.class_docs = Counter()
         self.class_tokens = defaultdict(Counter)
@@ -204,10 +146,8 @@ class NaiveBayesRouter:
             "training_documents": self.total_docs,
             "vocabulary_size": len(self.vocabulary),
             "classes": {
-                label: {
-                    "documents": self.class_docs[label],
-                    "token_counts": dict(sorted(self.class_tokens[label].items())),
-                }
+                label: {"documents": self.class_docs[label],
+                        "token_counts": dict(sorted(self.class_tokens[label].items()))}
                 for label in sorted(self.class_docs)
             },
         }
@@ -235,12 +175,7 @@ class FastTrackMasteryEngine:
                 continue
             for path in sorted(folder.rglob("*")):
                 if not path.is_file() or path.suffix.casefold() not in {
-                    ".json",
-                    ".jsonl",
-                    ".md",
-                    ".txt",
-                    ".vtt",
-                    ".srt",
+                    ".json", ".jsonl", ".md", ".txt", ".vtt", ".srt"
                 }:
                     continue
                 if "fast_track_brain" in path.parts:
@@ -249,25 +184,17 @@ class FastTrackMasteryEngine:
                 try:
                     if path.suffix.casefold() == ".jsonl":
                         rows = []
-                        for line_no, line in enumerate(
-                            path.read_text(encoding="utf-8").splitlines(), 1
-                        ):
+                        for line_no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
                             if line.strip():
                                 try:
                                     rows.extend(json_records(json.loads(line)))
                                 except json.JSONDecodeError as exc:
                                     raise ValueError(f"line {line_no}: {exc}") from exc
                     elif path.suffix.casefold() == ".json":
-                        rows = list(
-                            json_records(json.loads(path.read_text(encoding="utf-8")))
-                        )
+                        rows = list(json_records(json.loads(path.read_text(encoding="utf-8"))))
                     else:
                         content = path.read_text(encoding="utf-8").strip()
-                        rows = (
-                            [{"title": path.stem, "content": content}]
-                            if content
-                            else []
-                        )
+                        rows = [{"title": path.stem, "content": content}] if content else []
                     for row in rows:
                         self._add(row, relative)
                 except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as exc:
@@ -296,28 +223,19 @@ class FastTrackMasteryEngine:
         if feature_hash and split in {"train", "holdout"}:
             prior = self.content_splits.get(feature_hash)
             if prior and prior["split"] != split:
-                self.split_leakage.append(
-                    {
-                        "content_sha256": feature_hash,
-                        "first_split": prior["split"],
-                        "conflicting_split": split,
-                        "first_source": prior["source"],
-                        "conflicting_source": source,
-                    }
-                )
+                self.split_leakage.append({
+                    "content_sha256": feature_hash,
+                    "first_split": prior["split"],
+                    "conflicting_split": split,
+                    "first_source": prior["source"],
+                    "conflicting_source": source,
+                })
                 return
-            self.content_splits.setdefault(
-                feature_hash, {"split": split, "source": source}
-            )
+            self.content_splits.setdefault(feature_hash, {"split": split, "source": source})
         entry = {
-            "uid": uid,
-            "source_files": [source],
-            "split": split,
-            "rights_status": rights,
-            "training_eligible": eligible,
-            "target_routes": labels,
-            "text": text,
-            "payload": row,
+            "uid": uid, "source_files": [source], "split": split,
+            "rights_status": rights, "training_eligible": eligible,
+            "target_routes": labels, "text": text, "payload": row,
         }
         self.records[uid] = entry
         for token in set(tokens(text)):
@@ -353,23 +271,15 @@ class FastTrackMasteryEngine:
                 continue
             inverse = math.log(1 + (n - df + 0.5) / (df + 0.5))
             for uid in ids:
-                tf_map = frequencies.setdefault(
-                    uid, Counter(tokens(self.records[uid]["text"]))
-                )
+                tf_map = frequencies.setdefault(uid, Counter(tokens(self.records[uid]["text"])))
                 tf = tf_map[term]
                 norm = 1 - b + b * lengths[uid] / max(avg_len, 1)
                 scores[uid] += inverse * (tf * (k1 + 1)) / (tf + k1 * norm)
         ranked = sorted(scores, key=lambda uid: (-scores[uid], uid))[:limit]
-        return [
-            {
-                "uid": uid,
-                "score": round(scores[uid], 6),
-                "source_files": self.records[uid]["source_files"],
-                "rights_status": self.records[uid]["rights_status"],
-                "payload": self.records[uid]["payload"],
-            }
-            for uid in ranked
-        ]
+        return [{"uid": uid, "score": round(scores[uid], 6),
+                 "source_files": self.records[uid]["source_files"],
+                 "rights_status": self.records[uid]["rights_status"],
+                 "payload": self.records[uid]["payload"]} for uid in ranked]
 
     def certify(self, threshold=1.0, minimum_holdout=20):
         failures = []
@@ -408,12 +318,8 @@ class FastTrackMasteryEngine:
             "router_algorithm": "multinomial_naive_bayes_per_route_dimension",
             "router_maturity": "baseline_not_neural",
             "routing_dimensions": per_head,
-            "training_records": sum(
-                router.total_docs for router in self.routers.values()
-            ),
-            "trained_routes": sum(
-                len(router.class_docs) for router in self.routers.values()
-            ),
+            "training_records": sum(router.total_docs for router in self.routers.values()),
+            "trained_routes": sum(len(router.class_docs) for router in self.routers.values()),
             "holdout_records": sum(len(rows) for rows in self.holdout_rows.values()),
             "required_accuracy": threshold,
             "minimum_holdout_records_per_dimension": minimum_holdout,
@@ -431,9 +337,7 @@ class FastTrackMasteryEngine:
 
     def write_outputs(self, output_dir, evidence_path, report):
         output_dir.mkdir(parents=True, exist_ok=True)
-        with (output_dir / "knowledge_index.jsonl").open(
-            "w", encoding="utf-8"
-        ) as handle:
+        with (output_dir / "knowledge_index.jsonl").open("w", encoding="utf-8") as handle:
             for uid in sorted(self.records):
                 row = self.records[uid]
                 # Keep retrieval text in memory for this run. Persist content only
@@ -451,42 +355,24 @@ class FastTrackMasteryEngine:
                     safe_row.update({"text": row["text"], "payload": row["payload"]})
                 else:
                     safe_row["content_omitted"] = True
-                handle.write(
-                    json.dumps(safe_row, ensure_ascii=False, sort_keys=True) + "\n"
-                )
+                handle.write(json.dumps(safe_row, ensure_ascii=False, sort_keys=True) + "\n")
         (output_dir / "buddy_router_model.json").write_text(
-            json.dumps(
-                {
-                    "algorithm": "multi_head_naive_bayes",
-                    "maturity": "baseline_not_neural",
-                    "heads": {
-                        head: router.export()
-                        for head, router in sorted(self.routers.items())
-                    },
-                },
-                ensure_ascii=False,
-                indent=2,
-                sort_keys=True,
-            )
-            + "\n",
-            encoding="utf-8",
-        )
+            json.dumps({
+                "algorithm": "multi_head_naive_bayes",
+                "maturity": "baseline_not_neural",
+                "heads": {head: router.export() for head, router in sorted(self.routers.items())},
+            }, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8")
         evidence_path.parent.mkdir(parents=True, exist_ok=True)
-        evidence_path.write_text(
-            json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
-            encoding="utf-8",
-        )
+        evidence_path.write_text(json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+                                 encoding="utf-8")
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path("."))
-    parser.add_argument(
-        "--output-dir", type=Path, default=Path("artifacts/fast_track_brain")
-    )
-    parser.add_argument(
-        "--evidence", type=Path, default=Path("evidence/buddy_fast_track_mastery.json")
-    )
+    parser.add_argument("--output-dir", type=Path, default=Path("artifacts/fast_track_brain"))
+    parser.add_argument("--evidence", type=Path, default=Path("evidence/buddy_fast_track_mastery.json"))
     parser.add_argument("--pass-threshold", type=float, default=1.0)
     parser.add_argument("--minimum-holdout", type=int, default=20)
     args = parser.parse_args(argv)
@@ -499,7 +385,7 @@ def main(argv=None):
         engine.train()
         report = engine.certify(args.pass_threshold, args.minimum_holdout)
         engine.write_outputs(root / args.output_dir, root / args.evidence, report)
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         # Keep pipeline crashes distinct from an expected NOT_CERTIFIED result.
         failure = {
             "status": "PIPELINE_ERROR",
@@ -510,20 +396,12 @@ def main(argv=None):
         }
         evidence_path = root / args.evidence
         evidence_path.parent.mkdir(parents=True, exist_ok=True)
-        evidence_path.write_text(
-            json.dumps(failure, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-        )
-        print(
-            f"Fast-track pipeline error ({type(exc).__name__}): {exc}", file=sys.stderr
-        )
+        evidence_path.write_text(json.dumps(failure, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"Fast-track pipeline error ({type(exc).__name__}): {exc}", file=sys.stderr)
         print(json.dumps(failure, ensure_ascii=False, indent=2))
         return 2
     print(json.dumps(report, ensure_ascii=False, indent=2))
-    return (
-        2
-        if engine.parse_errors or engine.split_leakage
-        else (0 if report["status"] == "PASS" else 1)
-    )
+    return 2 if engine.parse_errors or engine.split_leakage else (0 if report["status"] == "PASS" else 1)
 
 
 if __name__ == "__main__":
