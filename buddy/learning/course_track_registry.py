@@ -269,33 +269,35 @@ def _rows(
                 if not candidate_id or not candidate_name:
                     continue
                 categories = ", ".join(candidate.get("categories", []))
-                rows.append({
-                    "id": f"candidate-discovery-{candidate_id}",
-                    "title": f"Discover and verify {candidate_name}",
-                    "objective": (
-                        f"Verify the identity and purpose of the {candidate_name} candidate from {categories}. "
-                        "Find first-party documentation, determine whether it is a library, framework, SDK, API, "
-                        "runtime, platform or concept, pin an exact version, review maintenance and license terms, "
-                        "then author an original guide with relevant O*NET, Hugging Face and benchmark crosswalks."
-                    ),
-                    "practice": (
-                        "Use approved metadata-only registry discovery and first-party documentation. "
-                        "Do not download package source, execute code, fetch model weights or datasets, "
-                        "or infer evaluation/training permission. Create a review-required guide draft."
-                    ),
-                    "assessment": (
-                        "Pass canonical identity, official source, version, API inventory coverage, license/terms, "
-                        "security, exercises, relevant O*NET/Hugging Face mapping, task-matched benchmark, holdout "
-                        "and regression review. Candidate discovery alone is not mastery."
-                    ),
-                    "benchmark": "Library candidate provenance and study-guide evidence benchmark.",
-                    "source_url": "",  # Internal DreamCo lesson; provenance stays in the seed catalog.
-                    "learner_visible": True,
-                    "rights_mode": "metadata_discovery_only_no_download_no_execution",
-                    "content_status": "metadata_only",
-                    "review_status": "review_required",
-                    "training_eligibility": "not_authorized",
-                })
+                rows.append(
+                    {
+                        "id": f"candidate-discovery-{candidate_id}",
+                        "title": f"Discover and verify {candidate_name}",
+                        "objective": (
+                            f"Verify the identity and purpose of the {candidate_name} candidate from {categories}. "
+                            "Find first-party documentation, determine whether it is a library, framework, SDK, API, "
+                            "runtime, platform or concept, pin an exact version, review maintenance and license terms, "
+                            "then author an original guide with relevant O*NET, Hugging Face and benchmark crosswalks."
+                        ),
+                        "practice": (
+                            "Use approved metadata-only registry discovery and first-party documentation. "
+                            "Do not download package source, execute code, fetch model weights or datasets, "
+                            "or infer evaluation/training permission. Create a review-required guide draft."
+                        ),
+                        "assessment": (
+                            "Pass canonical identity, official source, version, API inventory coverage, license/terms, "
+                            "security, exercises, relevant O*NET/Hugging Face mapping, task-matched benchmark, holdout "
+                            "and regression review. Candidate discovery alone is not mastery."
+                        ),
+                        "benchmark": "Library candidate provenance and study-guide evidence benchmark.",
+                        "source_url": "",  # Internal DreamCo lesson; provenance stays in the seed catalog.
+                        "learner_visible": True,
+                        "rights_mode": "metadata_discovery_only_no_download_no_execution",
+                        "content_status": "metadata_only",
+                        "review_status": "review_required",
+                        "training_eligibility": "not_authorized",
+                    }
+                )
         return rows
     if parser == "global_programming_language_catalog":
         from buddy.learning.programming_language_registry import curriculum_rows

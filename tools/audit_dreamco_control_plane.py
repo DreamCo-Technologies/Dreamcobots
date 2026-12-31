@@ -9,7 +9,7 @@ import json
 import os
 import subprocess
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -200,7 +200,9 @@ def workflow_inventory(root: Path) -> dict:
                 {
                     "path": path.relative_to(root).as_posix(),
                     "sha256": hashlib.sha256(raw.encode()).hexdigest(),
-                    "system_group": classify_workflow(path.stem, path.relative_to(root).as_posix()),
+                    "system_group": classify_workflow(
+                        path.stem, path.relative_to(root).as_posix()
+                    ),
                     "lines": len(raw.splitlines()),
                     "name": next(
                         (
@@ -251,7 +253,7 @@ def main() -> int:
     args = parser.parse_args()
     report = {
         "schema": "dreamco.control_plane_audit.v1",
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
         "commit_sha": git("rev-parse", "HEAD"),
         "branch": git("branch", "--show-current"),
         "repository": inventory(ROOT),

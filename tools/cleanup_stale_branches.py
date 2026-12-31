@@ -99,7 +99,8 @@ def open_pr_refs(base, token):
 
 def validate_git_inventory(git_inventory, repository, audit):
     if not isinstance(git_inventory, dict):
-        raise ValueError("Git-native inventory must be a JSON object")  # noqa: TRY004
+        message = "Git-native inventory must be a JSON object"
+        raise ValueError(message)  # noqa: TRY004
     if (
         git_inventory.get("schema") != "dreamco.buddy.branch_recovery_inventory.v1"
         or git_inventory.get("repository") != repository
@@ -112,11 +113,13 @@ def validate_git_inventory(git_inventory, repository, audit):
         )
     branches = git_inventory.get("branches")
     if not isinstance(branches, list):
-        raise ValueError("Git-native inventory is missing its branch records")  # noqa: TRY004
+        message = "Git-native inventory is missing its branch records"
+        raise ValueError(message)  # noqa: TRY004
     rows = {}
     for row in branches:
         if not isinstance(row, dict):
-            raise ValueError("Git-native inventory contains a malformed branch record")  # noqa: TRY004
+            message = "Git-native inventory contains a malformed branch record"
+            raise ValueError(message)  # noqa: TRY004
         name = row.get("branch")
         head_sha = row.get("head_sha")
         if not isinstance(name, str) or not name:

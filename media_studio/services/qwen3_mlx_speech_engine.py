@@ -4,6 +4,7 @@ The engine uses the Apache-2.0 Qwen3-TTS Base checkpoint through MLX-Audio.
 It never handles consent itself: VoiceStudio must authorize and decrypt the
 reference asset before calling this engine.
 """
+
 from __future__ import annotations
 
 import io
@@ -11,8 +12,8 @@ import platform
 import tempfile
 import threading
 import wave
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
 MODEL_ID = "mlx-community/Qwen3-TTS-12Hz-0.6B-Base-8bit"
 
@@ -76,7 +77,9 @@ class Qwen3MLXSpeechEngine:
         if not text.strip() or len(text) > 12000:
             raise ValueError("text must contain 1 to 12000 characters")
         if not reference_text.strip() or len(reference_text) > 4000:
-            raise ValueError("reference_text must contain the accurate transcript of the consented voice sample")
+            raise ValueError(
+                "reference_text must contain the accurate transcript of the consented voice sample"
+            )
         if not reference_audio:
             raise ValueError("a consent-authorized reference recording is required")
         self.load()
@@ -84,11 +87,15 @@ class Qwen3MLXSpeechEngine:
         try:
             import numpy as np
         except ImportError as exc:
-            raise Qwen3MLXEngineError("NumPy is required by the MLX audio runtime.") from exc
+            raise Qwen3MLXEngineError(
+                "NumPy is required by the MLX audio runtime."
+            ) from exc
 
         reference_path = None
         try:
-            with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as reference_file:
+            with tempfile.NamedTemporaryFile(
+                suffix=".wav", delete=False
+            ) as reference_file:
                 reference_file.write(reference_audio)
                 reference_path = reference_file.name
             with self._lock:
@@ -103,14 +110,23 @@ class Qwen3MLXSpeechEngine:
                 raise Qwen3MLXEngineError("Qwen3-TTS returned no audio segments.")
             sample_rates = {int(result.sample_rate) for result in results}
             if len(sample_rates) != 1:
-                raise Qwen3MLXEngineError("Qwen3-TTS returned inconsistent audio sample rates.")
+                raise Qwen3MLXEngineError(
+                    "Qwen3-TTS returned inconsistent audio sample rates."
+                )
             sample_rate = sample_rates.pop()
             if not 16000 <= sample_rate <= 96000:
-                raise Qwen3MLXEngineError("Qwen3-TTS returned an unsupported sample rate.")
-            segments = [np.asarray(result.audio, dtype=np.float32).reshape(-1) for result in results]
+                raise Qwen3MLXEngineError(
+                    "Qwen3-TTS returned an unsupported sample rate."
+                )
+            segments = [
+                np.asarray(result.audio, dtype=np.float32).reshape(-1)
+                for result in results
+            ]
             audio = np.concatenate(segments)
             if audio.size == 0 or not np.isfinite(audio).all():
-                raise Qwen3MLXEngineError("Qwen3-TTS returned empty or non-finite audio.")
+                raise Qwen3MLXEngineError(
+                    "Qwen3-TTS returned empty or non-finite audio."
+                )
             pcm = (np.clip(audio, -1.0, 1.0) * 32767.0).astype("<i2").tobytes()
             output = io.BytesIO()
             with wave.open(output, "wb") as wav:

@@ -218,10 +218,14 @@ class VoiceStudio:
                 "attribution_text must be a string of at most 2000 characters"
             )
         if not isinstance(reference_text, str) or len(reference_text) > 4000:
-            raise ValueError("reference_text must be a string of at most 4000 characters")
+            raise ValueError(
+                "reference_text must be a string of at most 4000 characters"
+            )
         needs_reference_text = getattr(self.engine, "requires_reference_text", False)
         if needs_reference_text and not reference_text.strip():
-            raise ValueError("this speech engine needs the exact transcript of the voice sample")
+            raise ValueError(
+                "this speech engine needs the exact transcript of the voice sample"
+            )
         consent = self.consent_store.authorize(
             tenant_id=tenant_id,
             authenticated_requester_id=authenticated_requester_id,
@@ -247,7 +251,9 @@ class VoiceStudio:
             attribution_included=bool(attribution_text.strip()),
         )
         inspect_pcm_wav(reference)
-        engine_options = {"reference_text": reference_text} if needs_reference_text else {}
+        engine_options = (
+            {"reference_text": reference_text} if needs_reference_text else {}
+        )
         output = self.engine.synthesize(
             text=text, reference_audio=reference, **engine_options
         )

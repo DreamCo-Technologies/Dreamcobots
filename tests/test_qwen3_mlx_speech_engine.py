@@ -20,7 +20,12 @@ class FakeQwenModel:
         with open(ref_audio, "rb") as source:
             assert source.read() == b"consented-reference-audio"
         self.calls.append((text, ref_text))
-        return [SimpleNamespace(audio=np.asarray([0.0, 0.2, -0.2, 0.1], dtype=np.float32), sample_rate=24000)]
+        return [
+            SimpleNamespace(
+                audio=np.asarray([0.0, 0.2, -0.2, 0.1], dtype=np.float32),
+                sample_rate=24000,
+            )
+        ]
 
 
 def test_qwen3_mlx_engine_generates_pcm_wav_from_consent_reference():

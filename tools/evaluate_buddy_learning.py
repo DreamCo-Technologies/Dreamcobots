@@ -7,7 +7,7 @@ import argparse
 import json
 import re
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from buddy.teaching.adaptive_learning import LearningAssessment, assess_and_adapt
@@ -30,7 +30,7 @@ def load_jsonl(path: Path) -> tuple[list[dict], list[dict]]:
         try:
             item = json.loads(line)
             if not isinstance(item, dict):
-                raise ValueError("record must be a JSON object")
+                raise ValueError("record must be a JSON object")  # noqa: TRY004
             rows.append(item)
         except (json.JSONDecodeError, ValueError) as exc:
             errors.append({"line": line_number, "reason": str(exc)})
@@ -172,7 +172,7 @@ def evaluate(registry_path: Path, evidence_path: Path) -> dict:
     )
     return {
         "schema": "dreamco.buddy_learning_evaluation.v1",
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
         "status": status,
         "canonical_model_count": 120,
         "measured_model_count": len(measured),

@@ -3,6 +3,7 @@
 The host must inject its verified principal dependency and production media services.
 No request body field can select a tenant, user, educator, or identity owner.
 """
+
 from __future__ import annotations
 
 import base64
@@ -12,10 +13,10 @@ import json
 import os
 import sqlite3
 import time
+from collections.abc import Callable
 from contextlib import contextmanager
 from dataclasses import asdict
 from pathlib import Path
-from typing import Callable
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -35,7 +36,9 @@ class LessonCreateRequest(BaseModel):
     model_target_completion: str = Field(default="", max_length=50000)
     verification_test_code: str = Field(default="", max_length=30000)
     assigned_student_ids: list[str] = Field(default_factory=list, max_length=500)
-    dataset_split: str = Field(default="unassigned", pattern="^(unassigned|train|validation|holdout)$")
+    dataset_split: str = Field(
+        default="unassigned", pattern="^(unassigned|train|validation|holdout)$"
+    )
     training_rights_confirmed: bool = False
     source_license: str | None = None
     source_provenance: str | None = None
@@ -65,7 +68,9 @@ class VoiceRequest(BaseModel):
     asset_id: str = Field(min_length=1, max_length=256)
     text: str = Field(min_length=1, max_length=12000)
     reference_text: str = Field(min_length=1, max_length=4000)
-    purpose: str = Field(default="persona", pattern="^(persona|creator_video|social|commercials)$")
+    purpose: str = Field(
+        default="persona", pattern="^(persona|creator_video|social|commercials)$"
+    )
     commercial_use: bool = False
     channel: str | None = Field(default=None, max_length=128)
     territory: str | None = Field(default=None, max_length=128)
@@ -106,7 +111,8 @@ def create_dual_teacher_router(
             db.close()
 
     with connect() as db:
-        db.executescript("""
+        db.executescript(
+            """
         CREATE TABLE IF NOT EXISTS dual_teacher_lessons (
           tenant_id TEXT NOT NULL, lesson_id TEXT NOT NULL, educator_id TEXT NOT NULL,
           assigned_students_json TEXT NOT NULL, payload_json TEXT NOT NULL,
@@ -119,7 +125,8 @@ def create_dual_teacher_router(
           PRIMARY KEY(tenant_id, lesson_id, student_id),
           FOREIGN KEY(tenant_id, lesson_id) REFERENCES dual_teacher_lessons(tenant_id, lesson_id)
         );
-        """)
+        """
+        )
 
     os.chmod(db_path, 0o600)
 
@@ -130,14 +137,26 @@ def create_dual_teacher_router(
 
     def student_lesson_view(payload: dict) -> dict:
         # Never disclose model targets, verification code, or training prompts to learners.
-        visible = ("lesson_id", "topic", "audience", "teacher_id", "human_script",
-                   "human_hints", "audio_output_path", "avatar_video_path", "evidence_sha256")
+        visible = (
+            "lesson_id",
+            "topic",
+            "audience",
+            "teacher_id",
+            "human_script",
+            "human_hints",
+            "audio_output_path",
+            "avatar_video_path",
+            "evidence_sha256",
+        )
         return {key: payload.get(key) for key in visible if key in payload}
 
     @router.get("/session")
     def session(principal: AuthenticatedPrincipal = Depends(principal_dependency)):
-        return {"tenant_id": principal.tenant_id, "user_id": principal.user_id,
-                "role": "educator" if educator_authorizer(principal) is True else "student"}
+        return {
+            "tenant_id": principal.tenant_id,
+            "user_id": principal.user_id,
+            "role": "educator" if educator_authorizer(principal) is True else "student",
+        }
 
     @router.post("/lessons", status_code=201)
     def create_lesson(
@@ -149,44 +168,75 @@ def create_dual_teacher_router(
         if req.audience in ("human", "both") and (
             not req.human_script.strip() or len(req.human_hints) != 3
         ):
-            raise HTTPException(status_code=422, detail="Human lessons require a script and exactly three progressive hints.")
+            raise HTTPException(
+                status_code=422,
+                detail="Human lessons require a script and exactly three progressive hints.",
+            )
         assigned = sorted(set(req.assigned_student_ids))
         if assigned and student_membership_verifier is None:
-            raise HTTPException(status_code=503, detail="Tenant roster verification is not configured; student assignment is blocked.")
+            raise HTTPException(
+                status_code=503,
+                detail="Tenant roster verification is not configured; student assignment is blocked.",
+            )
         try:
             membership_results = [
                 student_membership_verifier(principal.tenant_id, student_id)
                 for student_id in assigned
             ]
         except Exception as exc:
-            raise HTTPException(status_code=503, detail="Tenant roster verification failed; assignment is blocked.") from exc
+            raise HTTPException(
+                status_code=503,
+                detail="Tenant roster verification failed; assignment is blocked.",
+            ) from exc
         if any(result is not True for result in membership_results):
-            raise HTTPException(status_code=422, detail="One or more assigned learners are not verified members of this tenant.")
+            raise HTTPException(
+                status_code=422,
+                detail="One or more assigned learners are not verified members of this tenant.",
+            )
         try:
             artifact = engine.create_dual_lesson(
-                topic=req.topic, requester_id=principal.user_id,
-                teacher_owner_id=principal.user_id, human_script=req.human_script,
+                topic=req.topic,
+                requester_id=principal.user_id,
+                teacher_owner_id=principal.user_id,
+                human_script=req.human_script,
                 human_hints=req.human_hints,
                 model_training_prompt=req.model_training_prompt,
                 model_target_completion=req.model_target_completion,
                 verification_test_code=req.verification_test_code,
-                audience=req.audience, use_voice=False, use_avatar=False,
+                audience=req.audience,
+                use_voice=False,
+                use_avatar=False,
                 dataset_split=req.dataset_split,
                 training_rights_confirmed=req.training_rights_confirmed,
-                source_license=req.source_license, source_provenance=req.source_provenance,
-                privacy_reviewed=req.privacy_reviewed, attribution_notice=req.attribution_notice,
+                source_license=req.source_license,
+                source_provenance=req.source_provenance,
+                privacy_reviewed=req.privacy_reviewed,
+                attribution_notice=req.attribution_notice,
             )
         except (ValueError, PermissionError) as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
         payload = asdict(artifact)
-        digest = hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        digest = hashlib.sha256(
+            json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
+        ).hexdigest()
         with connect() as db:
             db.execute(
                 "INSERT INTO dual_teacher_lessons VALUES (?,?,?,?,?,?,?)",
-                (principal.tenant_id, artifact.lesson_id, principal.user_id,
-                 json.dumps(assigned), json.dumps(payload, sort_keys=True), digest, time.time()),
+                (
+                    principal.tenant_id,
+                    artifact.lesson_id,
+                    principal.user_id,
+                    json.dumps(assigned),
+                    json.dumps(payload, sort_keys=True),
+                    digest,
+                    time.time(),
+                ),
             )
-        return {"lesson": payload, "payload_sha256": digest, "assigned_students": len(assigned)}
+        return {
+            "lesson": payload,
+            "payload_sha256": digest,
+            "assigned_students": len(assigned),
+        }
 
     @router.get("/lessons")
     def list_lessons(principal: AuthenticatedPrincipal = Depends(principal_dependency)):
@@ -199,19 +249,37 @@ def create_dual_teacher_router(
         result = []
         for row in rows:
             assigned = json.loads(row["assigned_students_json"])
-            if row["educator_id"] != principal.user_id and principal.user_id not in assigned:
+            if (
+                row["educator_id"] != principal.user_id
+                and principal.user_id not in assigned
+            ):
                 continue
             payload = json.loads(row["payload_json"])
-            if hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest() != row["payload_sha256"]:
-                raise HTTPException(status_code=500, detail="Lesson integrity verification failed.")
+            if (
+                hashlib.sha256(
+                    json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
+                ).hexdigest()
+                != row["payload_sha256"]
+            ):
+                raise HTTPException(
+                    status_code=500, detail="Lesson integrity verification failed."
+                )
             is_educator = row["educator_id"] == principal.user_id
-            result.append({"lesson": payload if is_educator else student_lesson_view(payload),
-                           "educator_id": row["educator_id"],
-                           "created_at": row["created_at"], "is_educator": is_educator})
+            result.append(
+                {
+                    "lesson": payload if is_educator else student_lesson_view(payload),
+                    "educator_id": row["educator_id"],
+                    "created_at": row["created_at"],
+                    "is_educator": is_educator,
+                }
+            )
         return {"lessons": result}
 
     @router.get("/lessons/{lesson_id}")
-    def get_lesson(lesson_id: str, principal: AuthenticatedPrincipal = Depends(principal_dependency)):
+    def get_lesson(
+        lesson_id: str,
+        principal: AuthenticatedPrincipal = Depends(principal_dependency),
+    ):
         with connect() as db:
             row = db.execute(
                 "SELECT * FROM dual_teacher_lessons WHERE tenant_id=? AND lesson_id=?",
@@ -220,27 +288,46 @@ def create_dual_teacher_router(
         if row is None:
             raise HTTPException(status_code=404, detail="Lesson not found.")
         assigned = json.loads(row["assigned_students_json"])
-        if row["educator_id"] != principal.user_id and principal.user_id not in assigned:
+        if (
+            row["educator_id"] != principal.user_id
+            and principal.user_id not in assigned
+        ):
             raise HTTPException(status_code=404, detail="Lesson not found.")
         payload = json.loads(row["payload_json"])
-        actual = hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        actual = hashlib.sha256(
+            json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
+        ).hexdigest()
         if actual != row["payload_sha256"]:
-            raise HTTPException(status_code=500, detail="Lesson integrity verification failed.")
+            raise HTTPException(
+                status_code=500, detail="Lesson integrity verification failed."
+            )
         is_educator = row["educator_id"] == principal.user_id
-        return {"lesson": payload if is_educator else student_lesson_view(payload),
-                "is_educator": is_educator}
+        return {
+            "lesson": payload if is_educator else student_lesson_view(payload),
+            "is_educator": is_educator,
+        }
 
     @router.put("/educator/lessons/{lesson_id}/assignments")
     def update_assignments(
-        lesson_id: str, req: AssignmentRequest,
+        lesson_id: str,
+        req: AssignmentRequest,
         principal: AuthenticatedPrincipal = Depends(principal_dependency),
     ):
         require_educator(principal)
         assigned = sorted(set(req.student_ids))
         if assigned and student_membership_verifier is None:
-            raise HTTPException(status_code=503, detail="Tenant roster verification is not configured; student assignment is blocked.")
-        if any(not student_membership_verifier(principal.tenant_id, student_id) for student_id in assigned):
-            raise HTTPException(status_code=422, detail="One or more assigned learners are not verified members of this tenant.")
+            raise HTTPException(
+                status_code=503,
+                detail="Tenant roster verification is not configured; student assignment is blocked.",
+            )
+        if any(
+            not student_membership_verifier(principal.tenant_id, student_id)
+            for student_id in assigned
+        ):
+            raise HTTPException(
+                status_code=422,
+                detail="One or more assigned learners are not verified members of this tenant.",
+            )
         with connect() as db:
             row = db.execute(
                 "SELECT educator_id FROM dual_teacher_lessons WHERE tenant_id=? AND lesson_id=?",
@@ -272,58 +359,101 @@ def create_dual_teacher_router(
                 "WHERE tenant_id=? AND lesson_id=? ORDER BY submitted_at DESC",
                 (principal.tenant_id, lesson_id),
             ).fetchall()
-        return {"lesson_id": lesson_id, "submissions": [
-            {"student_id": row["student_id"], "answer": row["answer"],
-             "grade": json.loads(row["grade_json"]), "submitted_at": row["submitted_at"]}
-            for row in rows
-        ]}
+        return {
+            "lesson_id": lesson_id,
+            "submissions": [
+                {
+                    "student_id": row["student_id"],
+                    "answer": row["answer"],
+                    "grade": json.loads(row["grade_json"]),
+                    "submitted_at": row["submitted_at"],
+                }
+                for row in rows
+            ],
+        }
 
     @router.get("/educator/overview")
-    def educator_overview(principal: AuthenticatedPrincipal = Depends(principal_dependency)):
+    def educator_overview(
+        principal: AuthenticatedPrincipal = Depends(principal_dependency),
+    ):
         require_educator(principal)
         with connect() as db:
             lessons = db.execute(
                 "SELECT lesson_id,assigned_students_json FROM dual_teacher_lessons "
-                "WHERE tenant_id=? AND educator_id=?", (principal.tenant_id, principal.user_id),
+                "WHERE tenant_id=? AND educator_id=?",
+                (principal.tenant_id, principal.user_id),
             ).fetchall()
             submissions = db.execute(
                 "SELECT grade_json FROM dual_teacher_submissions WHERE tenant_id=? "
                 "AND lesson_id IN (SELECT lesson_id FROM dual_teacher_lessons WHERE tenant_id=? AND educator_id=?)",
                 (principal.tenant_id, principal.tenant_id, principal.user_id),
             ).fetchall()
-        grades = [json.loads(row["grade_json"]).get("status", "UNKNOWN") for row in submissions]
-        return {"lesson_count": len(lessons),
-                "assigned_learner_count": len({student for row in lessons for student in json.loads(row["assigned_students_json"])}),
-                "submission_count": len(submissions),
-                "graded_pass_count": grades.count("PASS"),
-                "graded_fail_count": grades.count("FAIL"),
-                "not_graded_count": grades.count("NOT_GRADED")}
+        grades = [
+            json.loads(row["grade_json"]).get("status", "UNKNOWN")
+            for row in submissions
+        ]
+        return {
+            "lesson_count": len(lessons),
+            "assigned_learner_count": len(
+                {
+                    student
+                    for row in lessons
+                    for student in json.loads(row["assigned_students_json"])
+                }
+            ),
+            "submission_count": len(submissions),
+            "graded_pass_count": grades.count("PASS"),
+            "graded_fail_count": grades.count("FAIL"),
+            "not_graded_count": grades.count("NOT_GRADED"),
+        }
 
     @router.post("/lessons/{lesson_id}/submit")
     def submit_assessment(
-        lesson_id: str, req: AssessmentRequest,
+        lesson_id: str,
+        req: AssessmentRequest,
         principal: AuthenticatedPrincipal = Depends(principal_dependency),
     ):
         with connect() as db:
             row = db.execute(
                 "SELECT educator_id,assigned_students_json,payload_json FROM dual_teacher_lessons "
-                "WHERE tenant_id=? AND lesson_id=?", (principal.tenant_id, lesson_id),
+                "WHERE tenant_id=? AND lesson_id=?",
+                (principal.tenant_id, lesson_id),
             ).fetchone()
-            if row is None or principal.user_id not in json.loads(row["assigned_students_json"]):
-                raise HTTPException(status_code=404, detail="Assigned lesson not found.")
+            if row is None or principal.user_id not in json.loads(
+                row["assigned_students_json"]
+            ):
+                raise HTTPException(
+                    status_code=404, detail="Assigned lesson not found."
+                )
             lesson = json.loads(row["payload_json"])
             if assessment_grader is None:
-                grade = {"status": "NOT_GRADED", "reason": "No verified assessment grader is configured."}
+                grade = {
+                    "status": "NOT_GRADED",
+                    "reason": "No verified assessment grader is configured.",
+                }
             else:
                 grade = assessment_grader(lesson, req.answer)
-                if not isinstance(grade, dict) or grade.get("status") not in {"PASS", "FAIL", "REVIEW"}:
-                    raise HTTPException(status_code=503, detail="Assessment grader returned an invalid evidence result.")
+                if not isinstance(grade, dict) or grade.get("status") not in {
+                    "PASS",
+                    "FAIL",
+                    "REVIEW",
+                }:
+                    raise HTTPException(
+                        status_code=503,
+                        detail="Assessment grader returned an invalid evidence result.",
+                    )
             db.execute(
                 "INSERT INTO dual_teacher_submissions VALUES (?,?,?,?,?,?) "
                 "ON CONFLICT(tenant_id,lesson_id,student_id) DO UPDATE SET "
                 "answer=excluded.answer,grade_json=excluded.grade_json,submitted_at=excluded.submitted_at",
-                (principal.tenant_id, lesson_id, principal.user_id, req.answer,
-                 json.dumps(grade, sort_keys=True), time.time()),
+                (
+                    principal.tenant_id,
+                    lesson_id,
+                    principal.user_id,
+                    req.answer,
+                    json.dumps(grade, sort_keys=True),
+                    time.time(),
+                ),
             )
         return {"lesson_id": lesson_id, "grade": grade}
 
@@ -336,14 +466,29 @@ def create_dual_teacher_router(
             ).fetchall()
             submissions = db.execute(
                 "SELECT lesson_id,grade_json,submitted_at FROM dual_teacher_submissions "
-                "WHERE tenant_id=? AND student_id=?", (principal.tenant_id, principal.user_id),
+                "WHERE tenant_id=? AND student_id=?",
+                (principal.tenant_id, principal.user_id),
             ).fetchall()
-        assigned = [row["lesson_id"] for row in lessons
-                    if row["educator_id"] == principal.user_id or principal.user_id in json.loads(row["assigned_students_json"])]
-        by_id = {row["lesson_id"]: {"grade": json.loads(row["grade_json"]), "submitted_at": row["submitted_at"]}
-                 for row in submissions}
-        return {"assigned_count": len(assigned), "submitted_count": len(set(assigned) & by_id.keys()),
-                "submissions": [dict(lesson_id=k, **v) for k, v in by_id.items() if k in assigned]}
+        assigned = [
+            row["lesson_id"]
+            for row in lessons
+            if row["educator_id"] == principal.user_id
+            or principal.user_id in json.loads(row["assigned_students_json"])
+        ]
+        by_id = {
+            row["lesson_id"]: {
+                "grade": json.loads(row["grade_json"]),
+                "submitted_at": row["submitted_at"],
+            }
+            for row in submissions
+        }
+        return {
+            "assigned_count": len(assigned),
+            "submitted_count": len(set(assigned) & by_id.keys()),
+            "submissions": [
+                dict(lesson_id=k, **v) for k, v in by_id.items() if k in assigned
+            ],
+        }
 
     @router.post("/voice/enroll", status_code=201)
     def enroll_voice(
@@ -353,13 +498,23 @@ def create_dual_teacher_router(
         studio: VoiceStudio = Depends(voice_studio_dependency),
     ):
         try:
-            reference_audio = base64.b64decode(req.reference_audio_base64, validate=True)
+            reference_audio = base64.b64decode(
+                req.reference_audio_base64, validate=True
+            )
         except (binascii.Error, ValueError) as exc:
-            raise HTTPException(status_code=422, detail="Reference audio must be valid base64.") from exc
+            raise HTTPException(
+                status_code=422, detail="Reference audio must be valid base64."
+            ) from exc
         if not reference_audio or len(reference_audio) > 15_000_000:
-            raise HTTPException(status_code=413, detail="Reference audio must be between 1 byte and 15 MB.")
+            raise HTTPException(
+                status_code=413,
+                detail="Reference audio must be between 1 byte and 15 MB.",
+            )
         if bool(req.allowed_channels) != bool(req.allowed_territories):
-            raise HTTPException(status_code=422, detail="Commercial channels and territories must be supplied together.")
+            raise HTTPException(
+                status_code=422,
+                detail="Commercial channels and territories must be supplied together.",
+            )
         digest = hashlib.sha256(reference_audio).hexdigest()
         consent_id = None
         try:
@@ -401,11 +556,20 @@ def create_dual_teacher_router(
                         status_code=503,
                         detail="Voice enrollment failed and consent cleanup could not be verified; asset generation remains blocked.",
                     ) from revoke_exc
-            raise HTTPException(status_code=422, detail=f"Voice enrollment was denied: {type(exc).__name__}") from exc
-        return {"asset_id": req.asset_id, "consent_id": consent_id,
-                "asset_sha256": digest, "status": "ENROLLED",
-                "sample_rate": report.sample_rate, "duration_seconds": report.duration_seconds,
-                "channels": report.channels, "commercial_permitted": req.commercial_use}
+            raise HTTPException(
+                status_code=422,
+                detail=f"Voice enrollment was denied: {type(exc).__name__}",
+            ) from exc
+        return {
+            "asset_id": req.asset_id,
+            "consent_id": consent_id,
+            "asset_sha256": digest,
+            "status": "ENROLLED",
+            "sample_rate": report.sample_rate,
+            "duration_seconds": report.duration_seconds,
+            "channels": report.channels,
+            "commercial_permitted": req.commercial_use,
+        }
 
     @router.get("/media/health")
     def media_health(
@@ -415,13 +579,22 @@ def create_dual_teacher_router(
         engine = studio.engine
         load = getattr(engine, "load", None)
         if not callable(load):
-            raise HTTPException(status_code=503, detail="Configured speech engine does not expose a load/health operation.")
+            raise HTTPException(
+                status_code=503,
+                detail="Configured speech engine does not expose a load/health operation.",
+            )
         try:
             load()
         except Exception as exc:
-            raise HTTPException(status_code=503, detail=f"Speech model failed its load check: {type(exc).__name__}") from exc
-        return {"status": "MODEL_LOADED", "model_id": engine.model_id,
-                "tenant_id": principal.tenant_id}
+            raise HTTPException(
+                status_code=503,
+                detail=f"Speech model failed its load check: {type(exc).__name__}",
+            ) from exc
+        return {
+            "status": "MODEL_LOADED",
+            "model_id": engine.model_id,
+            "tenant_id": principal.tenant_id,
+        }
 
     @router.post("/voice/synthesize")
     def synthesize_voice(
@@ -430,25 +603,45 @@ def create_dual_teacher_router(
         studio: VoiceStudio = Depends(voice_studio_dependency),
     ):
         if req.commercial_use and (not req.channel or not req.territory):
-            raise HTTPException(status_code=422, detail="Commercial voice use requires an authorized channel and territory.")
+            raise HTTPException(
+                status_code=422,
+                detail="Commercial voice use requires an authorized channel and territory.",
+            )
         try:
             generated = studio.synthesize(
-                tenant_id=principal.tenant_id, authenticated_requester_id=principal.user_id,
-                voice_asset_id=req.asset_id, text=req.text, purpose=req.purpose,
-                require_commercial=req.commercial_use, asset_name=req.asset_name,
-                reference_text=req.reference_text, channel=req.channel, territory=req.territory,
+                tenant_id=principal.tenant_id,
+                authenticated_requester_id=principal.user_id,
+                voice_asset_id=req.asset_id,
+                text=req.text,
+                purpose=req.purpose,
+                require_commercial=req.commercial_use,
+                asset_name=req.asset_name,
+                reference_text=req.reference_text,
+                channel=req.channel,
+                territory=req.territory,
                 synthetic_disclosure_text=req.synthetic_disclosure_text,
                 attribution_text=req.attribution_text,
             )
         except ConsentPolicyError as exc:
-            raise HTTPException(status_code=403, detail="Voice consent does not authorize this operation.") from exc
+            raise HTTPException(
+                status_code=403,
+                detail="Voice consent does not authorize this operation.",
+            ) from exc
         except (VoiceStudioError, ValueError, RuntimeError) as exc:
-            raise HTTPException(status_code=503, detail=f"Voice backend unavailable or output invalid: {type(exc).__name__}") from exc
-        return {"sha256": generated.sha256, "sample_rate": generated.sample_rate,
-                "channels": generated.channels, "duration_seconds": generated.duration_seconds,
-                "model_id": generated.model_id, "audio_base64": base64.b64encode(generated.audio).decode("ascii"),
-                "synthetic_disclosure": req.synthetic_disclosure_text,
-                "attribution": req.attribution_text}
+            raise HTTPException(
+                status_code=503,
+                detail=f"Voice backend unavailable or output invalid: {type(exc).__name__}",
+            ) from exc
+        return {
+            "sha256": generated.sha256,
+            "sample_rate": generated.sample_rate,
+            "channels": generated.channels,
+            "duration_seconds": generated.duration_seconds,
+            "model_id": generated.model_id,
+            "audio_base64": base64.b64encode(generated.audio).decode("ascii"),
+            "synthetic_disclosure": req.synthetic_disclosure_text,
+            "attribution": req.attribution_text,
+        }
 
     @router.post("/consent/{asset_id}/revoke")
     def revoke_consent(
@@ -458,8 +651,11 @@ def create_dual_teacher_router(
     ):
         # ConsentPolicyStore derives ownership from its signed ledger and the
         # authenticated principal; no owner ID is accepted from the client.
-        store.revoke(tenant_id=principal.tenant_id,
-                     authenticated_actor_id=principal.user_id, asset_id=asset_id)
+        store.revoke(
+            tenant_id=principal.tenant_id,
+            authenticated_actor_id=principal.user_id,
+            asset_id=asset_id,
+        )
         return {"asset_id": asset_id, "status": "REVOKED"}
 
     return router

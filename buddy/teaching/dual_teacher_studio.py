@@ -15,10 +15,11 @@ import sqlite3
 import time
 import uuid
 import wave
-from threading import local
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Callable, Literal
+from threading import local
+from typing import Literal
 
 AssetType = Literal["voice", "image", "both"]
 ConsentStatus = Literal["PENDING", "GRANTED", "REVOKED"]

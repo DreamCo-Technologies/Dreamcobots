@@ -1,6 +1,8 @@
-import json
 import hashlib
+import json
 import wave
+from pathlib import Path
+
 import pytest
 
 from buddy.teaching.dual_teacher_studio import (
@@ -118,7 +120,7 @@ def test_real_backend_output_is_hashed_and_receipted(tmp_path):
         use_voice=True,
     )
     assert lesson.audio_output_path
-    assert hashlib.sha256(open(lesson.audio_output_path, "rb").read()).hexdigest()
+    assert hashlib.sha256(Path(lesson.audio_output_path).read_bytes()).hexdigest()
     with studio._connect() as conn:
         assert conn.execute("SELECT COUNT(*) FROM media_receipts").fetchone()[0] == 1
 

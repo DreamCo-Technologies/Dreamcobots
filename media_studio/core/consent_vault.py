@@ -105,7 +105,8 @@ class ConsentVault:
     def _init_db(self):
         with self._connect() as db:
             db.execute("PRAGMA journal_mode=WAL")
-            db.executescript("""
+            db.executescript(
+                """
             CREATE TABLE IF NOT EXISTS invites(
               token_hash TEXT PRIMARY KEY, requester_id TEXT NOT NULL,
               project_id TEXT NOT NULL, expires_at REAL NOT NULL,
@@ -136,7 +137,8 @@ class ConsentVault:
             CREATE TRIGGER IF NOT EXISTS audit_events_no_delete
             BEFORE DELETE ON audit_events
             BEGIN SELECT RAISE(ABORT, 'audit_events_are_append_only'); END;
-            """)
+            """
+            )
             invite_columns = {
                 row[1] for row in db.execute("PRAGMA table_info(invites)").fetchall()
             }
@@ -746,9 +748,11 @@ class ConsentVault:
         from an interrupted prior migration are cleaned after the database commit.
         """
         with self._connect() as db:
-            rows = db.execute("""SELECT identity_id,owner_id,project_id,display_name,identity_type,status,
+            rows = db.execute(
+                """SELECT identity_id,owner_id,project_id,display_name,identity_type,status,
                 face_path,voice_path,face_sha256,voice_sha256,created_at,signature
-                FROM identities""").fetchall()
+                FROM identities"""
+            ).fetchall()
         migrated = 0
         for row in rows:
             (
