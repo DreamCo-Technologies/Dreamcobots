@@ -1699,6 +1699,18 @@
    "covered_by_curated_job": "business_data_trade_readiness"
   },
   {
+   "id": "wf_cap11_daily_gate",
+   "family": "workflow",
+   "title": "CAP-11 Media Studio Daily Verification Gate",
+   "workflow": "cap11-daily-gate.yml",
+   "risk_tier": "writes_reports",
+   "requires_owner_approval": true,
+   "triggerable": true,
+   "inputs": {},
+   "generated": true,
+   "notes": "Generated from .github/workflows/cap11-daily-gate.yml."
+  },
+  {
    "id": "wf_cap11_media_studio_phase1",
    "family": "workflow",
    "title": "CAP-11 Media Studio Phase 1",
@@ -1982,8 +1994,8 @@
    "family": "workflow",
    "title": "Dependency Review",
    "workflow": "dependency-review.yml",
-   "risk_tier": "writes_reports",
-   "requires_owner_approval": true,
+   "risk_tier": "read_only",
+   "requires_owner_approval": false,
    "triggerable": false,
    "inputs": {},
    "generated": true,

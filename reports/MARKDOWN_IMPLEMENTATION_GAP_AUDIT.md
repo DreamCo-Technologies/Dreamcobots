@@ -1,18 +1,18 @@
 # Markdown-to-Implementation Gap Audit
 
-Generated: 2026-12-31T00:43:16Z
+Generated: 2026-12-31T00:54:36Z
 
 This is a live inventory of Git-tracked Markdown requirements and their linked repository paths. Counts are computed from the current Git tree; no document, claim, or reference count is a fixed ceiling.
 
 ## Current derived summary
 
-- Markdown documents scanned: 2142
-- Actionable claim lines detected: 17497
-- Documents with missing path references: 125
+- Markdown documents scanned: 2144
+- Actionable claim lines detected: 17529
+- Documents with missing path references: 126
 - Path-template references (not concrete repository paths): 48 across 28 documents
 - Machine-local absolute paths (not repository paths): 110 across 6 documents
-- Documents without implementation references: 1941
-- Documents with implementation references but no test references: 160
+- Documents without implementation references: 1942
+- Documents with implementation references but no test references: 161
 - Documents with inventory count claims: 234
 - Inventory count claims requiring review: 681
 
@@ -18559,6 +18559,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Add focused tests and acceptance evidence for the referenced implementation.
 - Execution verified: No; run-specific evidence is required.
 
+### docs/DOCUMENTATION_CATEGORY_BUNDLES.md
+
+- Status: broken_path_references
+- Actionable claim lines: 3
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: ../website/documentation-library.html
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Repair or explicitly supersede the missing repository path references.
+- Execution verified: No; run-specific evidence is required.
+
 ### docs/DREAMCO-RSN-201.md
 
 - Status: implementation_and_test_paths_referenced_not_verified
@@ -19189,7 +19201,7 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Actionable claim lines: 45
 - Implementation paths: buddy/media/nl_script_writer.py, buddy/orchestrator/master_frontier_engine.py, buddy/persona/custom_persona_studio.py
 - Test paths: None detected
-- Missing paths: buddy/foundry/custom_model_foundry.py, buddy/governance/production_readiness.py, buddy/persona/duplex_persona_engine.py, buddy/routing/command_core_division_bridge.py, buddy/server/app_wiring.py, buddy/server/command_center_api.py, buddy/server/production_gateway.py, buddy/training/local_checkpoint_trainer.py, buddy_os/master_ecosystem_hub.py, client/mesh_control_center.html, config/specialist_repos_catalog.json, media_studio/server/app.py, scripts/select_division_batch.py, scripts/verify_7_pillars.py
+- Missing paths: buddy/foundry/custom_model_foundry.py, buddy/governance/production_readiness.py, buddy/persona/duplex_persona_engine.py, buddy/routing/command_core_division_bridge.py, buddy/server/app_wiring.py, buddy/server/command_center_api.py, buddy/server/production_gateway.py, buddy/training/local_checkpoint_trainer.py, buddy_os/master_ecosystem_hub.py, client/mesh_control_center.html, config/specialist_repos_catalog.json, scripts/select_division_batch.py, scripts/verify_7_pillars.py
 - Path templates: None detected
 - Machine-local paths: None detected
 - Next action: Repair or explicitly supersede the missing repository path references.
@@ -19701,14 +19713,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/IMAGE_DISTILLATION.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
+- Status: test_reference_missing
+- Actionable claim lines: 8
+- Implementation paths: buddy/evaluation/vision_evaluator.py, buddy/training/vision_training.py
 - Test paths: None detected
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/IMPLEMENTATION_ENVIRONMENT_MATRIX.md
@@ -23924,6 +23936,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Execution verified: No; run-specific evidence is required.
 
 ### media_studio/README.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 27
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### media_studio/docs/API_SERVER.md
 
 - Status: implementation_reference_missing
 - Actionable claim lines: 10

@@ -1327,6 +1327,12 @@
     {
       "area": ".github",
       "kind": "delivery",
+      "path": ".github/workflows/cap11-daily-gate.yml",
+      "protected": false
+    },
+    {
+      "area": ".github",
+      "kind": "delivery",
       "path": ".github/workflows/cap11-media-studio-phase1.yml",
       "protected": false
     },
@@ -14329,6 +14335,12 @@
     {
       "area": "(root)",
       "kind": "supporting",
+      "path": "buddy_cache_crypto.py",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
       "path": "buddy_cache_embeddings.py",
       "protected": false
     },
@@ -16154,6 +16166,12 @@
       "area": "command-center",
       "kind": "generated_evidence",
       "path": "command-center/data/benchmarks.json",
+      "protected": false
+    },
+    {
+      "area": "command-center",
+      "kind": "generated_evidence",
+      "path": "command-center/data/bootcamp-readiness.json",
       "protected": false
     },
     {
@@ -27445,6 +27463,18 @@
     {
       "area": "media_studio",
       "kind": "supporting",
+      "path": "media_studio/Dockerfile",
+      "protected": false
+    },
+    {
+      "area": "media_studio",
+      "kind": "supporting",
+      "path": "media_studio/Dockerfile.dockerignore",
+      "protected": false
+    },
+    {
+      "area": "media_studio",
+      "kind": "supporting",
       "path": "media_studio/README.md",
       "protected": false
     },
@@ -27512,6 +27542,18 @@
       "area": "media_studio",
       "kind": "supporting",
       "path": "media_studio/creator/router.py",
+      "protected": false
+    },
+    {
+      "area": "media_studio",
+      "kind": "supporting",
+      "path": "media_studio/docker-compose.yml",
+      "protected": false
+    },
+    {
+      "area": "media_studio",
+      "kind": "supporting",
+      "path": "media_studio/docs/API_SERVER.md",
       "protected": false
     },
     {
@@ -27673,6 +27715,18 @@
     {
       "area": "media_studio",
       "kind": "supporting",
+      "path": "media_studio/server/__init__.py",
+      "protected": false
+    },
+    {
+      "area": "media_studio",
+      "kind": "supporting",
+      "path": "media_studio/server/app.py",
+      "protected": false
+    },
+    {
+      "area": "media_studio",
+      "kind": "supporting",
       "path": "media_studio/services/__init__.py",
       "protected": false
     },
@@ -27733,6 +27787,12 @@
     {
       "area": "media_studio",
       "kind": "supporting",
+      "path": "media_studio/tests/test_cap11_media_server_audit.py",
+      "protected": false
+    },
+    {
+      "area": "media_studio",
+      "kind": "supporting",
       "path": "media_studio/tests/test_checkpoint_loader.py",
       "protected": false
     },
@@ -27758,6 +27818,12 @@
       "area": "media_studio",
       "kind": "supporting",
       "path": "media_studio/tests/test_consent_vault.py",
+      "protected": false
+    },
+    {
+      "area": "media_studio",
+      "kind": "supporting",
+      "path": "media_studio/tests/test_consent_vault_security.py",
       "protected": false
     },
     {
@@ -27865,6 +27931,18 @@
     {
       "area": "media_studio",
       "kind": "supporting",
+      "path": "media_studio/tests/test_server_api.py",
+      "protected": false
+    },
+    {
+      "area": "media_studio",
+      "kind": "supporting",
+      "path": "media_studio/tests/test_server_init_consent_vault_security.py",
+      "protected": false
+    },
+    {
+      "area": "media_studio",
+      "kind": "supporting",
       "path": "media_studio/tests/test_services_package.py",
       "protected": false
     },
@@ -27889,6 +27967,12 @@
     {
       "area": "media_studio",
       "kind": "supporting",
+      "path": "media_studio/tests/test_weights_lock_verifier.py",
+      "protected": false
+    },
+    {
+      "area": "media_studio",
+      "kind": "supporting",
       "path": "media_studio/training/__init__.py",
       "protected": false
     },
@@ -27908,6 +27992,18 @@
       "area": "media_studio",
       "kind": "supporting",
       "path": "media_studio/training/train_visual_music.py",
+      "protected": false
+    },
+    {
+      "area": "media_studio",
+      "kind": "supporting",
+      "path": "media_studio/web/app.js",
+      "protected": false
+    },
+    {
+      "area": "media_studio",
+      "kind": "supporting",
+      "path": "media_studio/web/index.html",
       "protected": false
     },
     {
@@ -28010,6 +28106,12 @@
       "area": "migrations",
       "kind": "supporting",
       "path": "migrations/20261217_sales_action_reconciliation_exceptions.sql",
+      "protected": false
+    },
+    {
+      "area": "migrations",
+      "kind": "supporting",
+      "path": "migrations/20261222_buddy_profiles_alert_rules.sql",
       "protected": false
     },
     {
@@ -29461,6 +29563,12 @@
     {
       "area": "reverse_engineer",
       "kind": "supporting",
+      "path": "reverse_engineer/contract_gap.py",
+      "protected": false
+    },
+    {
+      "area": "reverse_engineer",
+      "kind": "supporting",
       "path": "reverse_engineer/intake/router.py",
       "protected": false
     },
@@ -29965,6 +30073,12 @@
     {
       "area": "scripts",
       "kind": "supporting",
+      "path": "scripts/cap11_media_server_audit.py",
+      "protected": false
+    },
+    {
+      "area": "scripts",
+      "kind": "supporting",
       "path": "scripts/check_training_readiness.py",
       "protected": false
     },
@@ -30038,6 +30152,12 @@
       "area": "scripts",
       "kind": "supporting",
       "path": "scripts/fast_track_mastery.py",
+      "protected": false
+    },
+    {
+      "area": "scripts",
+      "kind": "supporting",
+      "path": "scripts/fetch_and_verify_weights.py",
       "protected": false
     },
     {
@@ -37441,6 +37561,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_buddy_cache_crypto.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_buddy_cache_embeddings.py",
       "protected": false
     },
@@ -38150,6 +38276,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_buddy_platform_expansion.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_buddy_platform_schema_migration.py",
       "protected": false
     },
     {
@@ -41396,6 +41528,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_reverse_engineer_parsers.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_reverse_engineering_contract_gap.py",
       "protected": false
     },
     {
@@ -47077,6 +47215,12 @@
     {
       "area": "website",
       "kind": "public_ui",
+      "path": "website/data/command-center/bootcamp-readiness.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
       "path": "website/data/command-center/bots.json",
       "protected": false
     },
@@ -49774,7 +49918,7 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 8201,
+    "files": 8225,
     "pages": 252,
     "protected_paths": 4
   }
