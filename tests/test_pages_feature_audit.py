@@ -1,14 +1,18 @@
 """Pages feature audit: features a page advertises must link to real code, data or routes."""
+
 from __future__ import annotations
 
 import json
+import re
 import sys
+import unittest
 from pathlib import Path
+from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
-import audit_pages_features as apf  # noqa: E402
+import audit_pages_features as apf
 
 
 def test_verdicts_on_a_synthetic_site(tmp_path, monkeypatch):
@@ -21,7 +25,7 @@ def test_verdicts_on_a_synthetic_site(tmp_path, monkeypatch):
         "api_backend.html": "<script>fetch('/api/x')</script>",
         "missing.html": "<script>fetch('data/none.json')</script>",
         "form.html": '<form id="f"><button id="s" type="submit">Send</button></form>'
-                     '<script>document.getElementById("f").addEventListener("submit",()=>0)</script>',
+        '<script>document.getElementById("f").addEventListener("submit",()=>0)</script>',
         "soon.html": "<main><p>Coming soon</p></main>",
     }
     for name, html in pages.items():
@@ -50,7 +54,9 @@ def test_page_truth_marks_stubs_from_the_audit_on_every_nav_page():
     assert "data/pages-feature-audit.json" in truth and "stub" in truth
     assert "backend_route" in truth and "deployment, database migrations, secrets" in truth
     audit = json.loads((ROOT / "website/data/pages-feature-audit.json").read_text())
-    assert audit["pages"] == len([p for p in (ROOT / "website").rglob("*.html") if "node_modules" not in p.parts])
+    assert audit["pages"] == len(
+        [p for p in (ROOT / "website").rglob("*.html") if "node_modules" not in p.parts]
+    )
     assert {r["verdict"] for r in audit["rows"]} <= set(apf.VERDICT_RANK)
 
 
@@ -81,5 +87,59 @@ def test_sales_ledger_is_server_backed_but_not_production_certified():
 
 def test_every_non_working_page_labels_itself():
     audit = json.loads((ROOT / "website/data/pages-feature-audit.json").read_text())
-    unlabeled = [r["page"] for r in audit["rows"] if r["verdict"] != "working" and not r["has_page_truth"]]
-    assert unlabeled == [], f"pages that are stub/broken but do not load page-truth.js: {unlabeled}"
+    unlabeled = [
+        r["page"]
+        for r in audit["rows"]
+        if r["verdict"] != "working" and not r["has_page_truth"]
+    ]
+    assert not unlabeled, f"Unlabeled stub/broken pages: {unlabeled}"
+
+
+WEB = ROOT / "website"
+BASE = "https://dreamco-technologies.github.io/Dreamcobots/"
+PRODUCT_PAGES = (
+    "buddy-bootcamp.html",
+    "buddy-live-demos.html",
+    "bot-scores.html",
+    "three-categories.html",
+    "go-live.html",
+    "production-checklist.html",
+    "fail-closed-routes.html",
+    "division-status.html",
+)
+
+
+class PagesNavLinkTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        nav = (WEB / "nav.js").read_text(encoding="utf-8")
+        cls.hrefs = re.findall(r"\{\s*href:\s*'([^']+\.html)'", nav)
+        root = ET.parse(WEB / "sitemap.xml").getroot()
+        cls.urls = [
+            node.text
+            for node in root.findall(
+                "{http://www.sitemaps.org/schemas/sitemap/0.9}url/"
+                "{http://www.sitemaps.org/schemas/sitemap/0.9}loc"
+            )
+        ]
+
+    def test_every_nav_link_is_an_existing_page(self):
+        self.assertTrue(self.hrefs)
+        self.assertEqual([h for h in self.hrefs if not (WEB / h).is_file()], [])
+
+    def test_nav_and_sitemap_links_are_unique(self):
+        self.assertEqual(len(self.hrefs), len(set(self.hrefs)))
+        self.assertEqual(len(self.urls), len(set(self.urls)))
+
+    def test_linked_product_pages_have_canonical_sitemap_urls(self):
+        for page in PRODUCT_PAGES:
+            with self.subTest(page=page):
+                self.assertIn(page, self.hrefs)
+                self.assertIn(BASE + page, self.urls)
+
+    def test_every_sitemap_url_maps_to_a_real_deployable_page(self):
+        for url in self.urls:
+            with self.subTest(url=url):
+                self.assertTrue(url.startswith(BASE))
+                path = url.removeprefix(BASE) or "index.html"
+                self.assertTrue((WEB / path).is_file())
