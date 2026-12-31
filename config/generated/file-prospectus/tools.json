@@ -185,7 +185,7 @@
 ["tools/build_government_signal_gap_backlog.py",43,"auto-summary: python file 'build government signal gap backlog' in tools",0,31,0,["tools/run_everything_now.py"],1,[],24],
 ["tools/build_grok_bot_twins.py",43,"Create a Grok twin profile for every canonical App bots slug.",1,31,0,[".github/workflows/build-updates-now.yml",".github/workflows/grok-twins-hf-study.yml"],6,["tests/test_build_grok_bot_twins.py","tests/test_route_grok_twins.py"],24],
 ["tools/build_grok_caretakers.py",43,"Give every canonical bot, system package, and proposed division a Grok caretaker.",1,31,0,["tests/test_build_grok_caretakers.py"],1,["tests/test_build_grok_caretakers.py"],24],
-["tools/build_grok_package.py",43,"Read-only repository inventory and division-sized implementation handoff.",1,31,0,[],0,[],24],
+["tools/build_grok_package.py",43,"Read-only repository inventory and division-sized implementation handoff.",1,31,0,["tests/test_build_grok_package.py"],1,["tests/test_build_grok_package.py"],24],
 ["tools/build_hf_capability_packs.py",43,"Materialize Hugging Face capability study-pack folders (metadata only).",1,31,0,[".github/workflows/grok-twins-hf-study.yml","config/buddy/resource-registry.json"],5,["tests/test_build_hf_capability_packs.py"],24],
 ["tools/build_hf_download_packages.py",43,"Build downloadable Hugging Face capability package manifests.",1,31,0,["study_packs/hub/evidence/drills.json","tests/test_build_hf_download_packages.py"],3,["tests/test_build_hf_download_packages.py"],24],
 ["tools/build_industry_playbooks.py",43,"Build website/data/industry-playbooks.json from config/industry playbooks/ .txt.",1,31,0,["tests/industry-playbooks.test.mjs","website/data/industry-playbooks.json"],2,["tests/industry-playbooks.test.mjs"],24],

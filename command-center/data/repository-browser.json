@@ -43185,6 +43185,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_build_grok_package.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_build_hf_capability_packs.py",
       "protected": false
     },
@@ -56325,7 +56331,7 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 9279,
+    "files": 9280,
     "pages": 327,
     "protected_paths": 4
   }

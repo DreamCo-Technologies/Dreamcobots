@@ -91,7 +91,7 @@
     ".npz": 2,
     ".png": 7,
     ".ps1": 1,
-    ".py": 2472,
+    ".py": 2473,
     ".selfplay": 1,
     ".sh": 10,
     ".sql": 21,
@@ -122,7 +122,7 @@
     "reference_asset": 153,
     "server_source": 55,
     "shared_contract": 45,
-    "test": 1223,
+    "test": 1224,
     "web_asset": 245,
     "web_page": 327,
     "workflow": 348
@@ -20775,7 +20775,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1213706,
+      "bytes": 1214063,
       "kind": "configuration",
       "path": "config/markdown-requirements-audit.json",
       "suite_id": "repository-contracts"
@@ -30993,7 +30993,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 21488,
+      "bytes": 21518,
       "kind": "project_file",
       "path": "package.json",
       "suite_id": "repository-contracts"
@@ -41271,6 +41271,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 3434,
+      "kind": "test",
+      "path": "tests/test_build_grok_package.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 3969,
       "kind": "test",
       "path": "tests/test_build_hf_capability_packs.py",
@@ -41553,7 +41559,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 5141,
+      "bytes": 5191,
       "kind": "test",
       "path": "tests/test_codex_scan.py",
       "suite_id": "code-lab"
@@ -42363,7 +42369,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 5800,
+      "bytes": 5785,
       "kind": "test",
       "path": "tests/test_file_prospectus.py",
       "suite_id": "repository-contracts"
@@ -42393,7 +42399,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 2524,
+      "bytes": 2525,
       "kind": "test",
       "path": "tests/test_fleet_daily_factory.py",
       "suite_id": "bot-fleet"
@@ -44595,7 +44601,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 2863,
+      "bytes": 2839,
       "kind": "test",
       "path": "tests/test_superbot_crosswalk.py",
       "suite_id": "bot-fleet"
@@ -46155,7 +46161,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 36456,
+      "bytes": 36481,
       "kind": "generator_or_tool",
       "path": "tools/build_file_prospectus.py",
       "suite_id": "repository-contracts"
@@ -46461,7 +46467,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 11956,
+      "bytes": 12115,
       "kind": "generator_or_tool",
       "path": "tools/build_superbot_crosswalk.py",
       "suite_id": "bot-fleet"
@@ -46713,7 +46719,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 18225,
+      "bytes": 18250,
       "kind": "generator_or_tool",
       "path": "tools/codex_scan.py",
       "suite_id": "code-lab"
@@ -47007,7 +47013,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 11850,
+      "bytes": 11811,
       "kind": "generator_or_tool",
       "path": "tools/fleet_daily_factory.py",
       "suite_id": "bot-fleet"
@@ -47619,7 +47625,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 15780,
+      "bytes": 15760,
       "kind": "generator_or_tool",
       "path": "tools/proposal_registry.py",
       "suite_id": "repository-contracts"
@@ -55463,7 +55469,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "89b9a4dc7301da49c3fc3764",
+  "scan_id": "324bde0182a36f1bfc9da0f7",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -56122,13 +56128,13 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 14,
-    "files_scanned": 8661,
+    "files_scanned": 8662,
     "literal_api_routes": 312,
     "locally_testable_suites": 26,
     "platform_modules": 33,
     "provider_adapters": 17,
     "shared_route_contracts": 23,
-    "test_files": 1223,
+    "test_files": 1224,
     "test_suites": 28,
     "web_pages": 327,
     "workflows": 348
