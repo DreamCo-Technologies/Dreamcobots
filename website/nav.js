@@ -40,6 +40,7 @@
     { href: 'dashboard.html', label: '📊 Dashboard' },
     { href: 'buddy-expert-mode.html', label: '🎓 Expert Mode' },
     { href: 'buddy-invention-lab.html', label: '💡 Idea-to-Store' },
+    { href: 'invention-studio-3d.html', label: '🧊 3D Invention Studio' },
     { href: 'actions.html', label: '⚙️ Actions' },
     { href: 'self-training.html', label: '🧪 Self-training' },
     { href: 'model-hub.html', label: '📦 Model hub' },
