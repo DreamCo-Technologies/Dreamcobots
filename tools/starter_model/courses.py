@@ -72,7 +72,7 @@ def build() -> list[dict]:
         for c in courses:
             t, h = course_text(c)
             c["ready_to_run"] = len(t) >= 5000 and len(h) >= 300
-    COURSES.write_text(json.dumps({"schema": "dreamco.bot_training_courses.v1", "generated_by": "tools/starter_model/courses.py build", "courses": courses}, indent=1) + "\n")
+    COURSES.write_text(json.dumps({"schema": "dreamco.bot_training_courses.v1", "generated_by": "tools/starter_model/courses.py build", "college_standard": "config/ai-college-carryover.json", "courses": courses}, indent=1) + "\n")
     options = "\n".join(f"          - {c['id']}" for c in courses)
     WORKFLOW.write_text(f"""name: Run a Bot's Training Course
 

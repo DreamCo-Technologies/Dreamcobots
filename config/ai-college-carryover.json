@@ -1,0 +1,1956 @@
+{
+ "schema": "dreamco.ai_college_carryover.v1",
+ "generated_by": "tools/build_ai_college_carryover.py",
+ "purpose": "Every rule and message from the earlier colleges, carried into the AI College so nothing is missing.",
+ "sources": [
+  "docs/BUDDY_AI_COLLEGE_TRAINING_STANDARD.md",
+  "config/buddy-college-curriculum.json",
+  "docs/AI_COLLEGE_FOUR_TIER_EXECUTION.md",
+  "config/ai-college-task-routing-policy.json",
+  "docs/DREAMCO_INSTITUTE_ACADEMIC_MODEL.md",
+  "docs/TRAINING_STRATEGY_COLLEGE.md",
+  "config/college_subject_gap_program.json"
+ ],
+ "counts": {
+  "items": 68,
+  "before_merge_present": 9,
+  "before_merge_partial": 21,
+  "before_merge_missing": 38,
+  "enforced_by_code_or_data": 27,
+  "written_rule_only": 41
+ },
+ "truth_boundary": "Carrying a rule into the college is not the same as meeting it. 'enforced_by' names the file that checks or implements it today; items without one are written rules that still need code.",
+ "items": [
+  {
+   "id": "C-001",
+   "group": "mission",
+   "source": "docs/BUDDY_AI_COLLEGE_TRAINING_STANDARD.md",
+   "says": "ChatGPT is the teacher, curriculum designer, explainer, question setter and reviewer. Buddy is the student and must prove it understands through its own work, labs, unseen tasks, delayed retests and teach-back.",
+   "before_merge": "missing",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-001",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#rules-this-plan-keeps"
+   ],
+   "enforced_by": null
+  },
+  {
+   "id": "C-002",
+   "group": "mission",
+   "source": "docs/BUDDY_AI_COLLEGE_TRAINING_STANDARD.md",
+   "says": "The program is benchmarked against strong open curricula, university open courseware, official vendor academies, professional standards and maintained repositories.",
+   "before_merge": "partial",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-002",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#rules-this-plan-keeps"
+   ],
+   "enforced_by": null
+  },
+  {
+   "id": "C-003",
+   "group": "mission",
+   "source": "docs/BUDDY_AI_COLLEGE_TRAINING_STANDARD.md",
+   "says": "This is an internal learning program, not an accredited degree, professional license or third-party certification. Never claim to beat every training provider without an independent, measured comparison.",
+   "before_merge": "present",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-003",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#rules-this-plan-keeps"
+   ],
+   "enforced_by": null
+  },
+  {
+   "id": "C-004",
+   "group": "mission",
+   "source": "config/buddy-college-curriculum.json",
+   "says": "After coding mastery is shown, Buddy studies broad college-level knowledge through prerequisite graphs, active practice, assessment, retrieval, projects and teach-back.",
+   "before_merge": "missing",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-004",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#rules-this-plan-keeps"
+   ],
+   "enforced_by": "config/buddy-coding-mastery-gate.json"
+  },
+  {
+   "id": "C-005",
+   "group": "mission",
+   "source": "config/buddy-college-curriculum.json",
+   "says": "A curriculum file defines the plan. It does not contain or license every textbook, lecture, paper or course; getting sources must follow their rights and terms.",
+   "before_merge": "present",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-005",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#rules-this-plan-keeps"
+   ],
+   "enforced_by": null
+  },
+  {
+   "id": "C-006",
+   "group": "mission",
+   "source": "config/ai-college-task-routing-policy.json",
+   "says": "Shortcuts that are never allowed (listed in the values).",
+   "before_merge": "partial",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-006",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#rules-this-plan-keeps"
+   ],
+   "enforced_by": "config/ai-college-task-routing-policy.json",
+   "values": [
+    "Treating a catalog entry as task mastery",
+    "Treating a generated manifest as a completed course",
+    "Treating a hash digest as a digital signature",
+    "Treating public availability as training permission",
+    "Treating simulation as physical safety certification",
+    "Automatically routing licensed or high-stakes decisions to AI"
+   ]
+  },
+  {
+   "id": "C-007",
+   "group": "mission",
+   "source": "docs/TRAINING_STRATEGY_COLLEGE.md",
+   "says": "A registry entry is not an implementation. A compiled program is not a correct one. A passing unit test is not a finished benchmark. A benchmark winner is not approved training data.",
+   "before_merge": "present",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-007",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#rules-this-plan-keeps"
+   ],
+   "enforced_by": null
+  },
+  {
+   "id": "C-008",
+   "group": "mission",
+   "source": "docs/BUDDY_AI_COLLEGE_TRAINING_STANDARD.md",
+   "says": "Publish a weekly coverage report by source family, artifact type, subject, division, task and rights state: resources found, guides finished, unclassified topics, training eligibility, study attempts, passes, failures, fixes, cost, speed and compute. Show the gaps; never hide them. The next curriculum version is a draft until it is independently checked.",
+   "before_merge": "partial",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-008",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#rules-this-plan-keeps"
+   ],
+   "enforced_by": null
+  },
+  {
+   "id": "C-010",
+   "group": "structure",
+   "source": "docs/BUDDY_AI_COLLEGE_TRAINING_STANDARD.md",
+   "says": "Every course stacks four levels: 100 Foundation (words, basics, guided practice), 200 Practitioner (routine independent work and tested projects), 300 Advanced (complex work, exceptions, integrations, professional standards), 400 Specialist and Research (own design, original research, advanced capstone, review and teach-back).",
+   "before_merge": "missing",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-010",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#how-the-earlier-colleges-fit"
+   ],
+   "enforced_by": null
+  },
+  {
+   "id": "C-011",
+   "group": "structure",
+   "source": "docs/DREAMCO_INSTITUTE_ACADEMIC_MODEL.md",
+   "says": "The DreamCo Institute of Autonomous Systems has five colleges: Cognitive & Algorithmic Sciences (CS), Autonomous Robotics & Physical Systems (ROBO), Systems Security & Trust Governance (GOV), Human-Machine Interaction & Design (HMI) and Autonomous Enterprise & Operations (OPS). The 55 divisions are placed in them for navigation only; this changes no ownership and approves no MasterBot mapping.",
+   "before_merge": "partial",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-011",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#how-the-earlier-colleges-fit"
+   ],
+   "enforced_by": "tests/test_dreamco_institute_registrar.py"
+  },
+  {
+   "id": "C-012",
+   "group": "structure",
+   "source": "docs/BUDDY_AI_COLLEGE_TRAINING_STANDARD.md",
+   "says": "New subjects outside known lists go to an unclassified review queue. They are never thrown away.",
+   "before_merge": "missing",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-012",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#how-the-earlier-colleges-fit"
+   ],
+   "enforced_by": null
+  },
+  {
+   "id": "C-013",
+   "group": "structure",
+   "source": "docs/BUDDY_AI_COLLEGE_TRAINING_STANDARD.md",
+   "says": "Links from the university map to the 55 divisions are suggestions until the owner reviews them.",
+   "before_merge": "partial",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-013",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#how-the-earlier-colleges-fit"
+   ],
+   "enforced_by": null
+  },
+  {
+   "id": "C-014",
+   "group": "structure",
+   "source": "config/buddy-college-curriculum.json",
+   "says": "All 55 divisions may start diagnostics, foundations, source discovery and rights-cleared study paths at the same time.",
+   "before_merge": "missing",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-014",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#how-the-earlier-colleges-fit"
+   ],
+   "enforced_by": null
+  },
+  {
+   "id": "C-015",
+   "group": "structure",
+   "source": "config/buddy-college-curriculum.json",
+   "says": "The coding mastery gate controls advanced production software work and high-risk privileges only, not basic exposure or unrelated subjects.",
+   "before_merge": "missing",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-015",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#how-the-earlier-colleges-fit"
+   ],
+   "enforced_by": "config/buddy-coding-mastery-gate.json"
+  },
+  {
+   "id": "C-016",
+   "group": "structure",
+   "source": "config/buddy-college-curriculum.json",
+   "says": "Regulated, licensed, financial, medical, legal, public-benefit and government actions need separate competence, credentials, authorization and human approval.",
+   "before_merge": "partial",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-016",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#how-the-earlier-colleges-fit"
+   ],
+   "enforced_by": null
+  },
+  {
+   "id": "C-017",
+   "group": "structure",
+   "source": "docs/BUDDY_AI_COLLEGE_TRAINING_STANDARD.md",
+   "says": "Five lessons a day means five verified original lesson packages per division, not five records or placeholders. Each week, every source with evaluation permission is assessed at least once and gaps are retested. The schedule fits the available capacity and never rewards shallow completion.",
+   "before_merge": "missing",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-017",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#how-the-earlier-colleges-fit"
+   ],
+   "enforced_by": null
+  },
+  {
+   "id": "C-018",
+   "group": "structure",
+   "source": "config/buddy-college-curriculum.json",
+   "says": "Pick the next lesson, exercise, resource and test from the prerequisite graph and the mistakes seen so far. Go back to weak prerequisites before moving on.",
+   "before_merge": "missing",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-018",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#how-the-earlier-colleges-fit"
+   ],
+   "enforced_by": null
+  },
+  {
+   "id": "C-020",
+   "group": "teaching",
+   "source": "docs/BUDDY_AI_COLLEGE_TRAINING_STANDARD.md",
+   "says": "The teacher-student loop: diagnostic, prerequisite check, original explanation, worked example, guided practice, independent practice, retrieval quiz, teach-back, unseen transfer, capstone, independent scoring, remediation, spaced review, versioned progress record.",
+   "before_merge": "partial",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-020",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#how-the-earlier-colleges-fit"
+   ],
+   "enforced_by": null
+  },
+  {
+   "id": "C-021",
+   "group": "teaching",
+   "source": "config/buddy-college-curriculum.json",
+   "says": "The learning loop (values copied from the curriculum file).",
+   "before_merge": "partial",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-021",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#how-the-earlier-colleges-fit"
+   ],
+   "enforced_by": null,
+   "values": [
+    "diagnose",
+    "plan",
+    "learn",
+    "retrieve",
+    "practice",
+    "apply",
+    "assess",
+    "critique",
+    "remediate",
+    "retest",
+    "teach_back",
+    "mastery_update"
+   ]
+  },
+  {
+   "id": "C-022",
+   "group": "teaching",
+   "source": "config/buddy-college-curriculum.json",
+   "says": "The teaching sequence (values copied from the curriculum file).",
+   "before_merge": "partial",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-022",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#how-the-earlier-colleges-fit"
+   ],
+   "enforced_by": null,
+   "values": [
+    "diagnostic",
+    "prerequisites",
+    "lecture_or_original_summary",
+    "guided_example",
+    "retrieval_practice",
+    "sandbox_lab",
+    "independent_exercise",
+    "project",
+    "assessment",
+    "feedback",
+    "remediation",
+    "delayed_retest",
+    "teach_back"
+   ]
+  },
+  {
+   "id": "C-023",
+   "group": "teaching",
+   "source": "config/buddy-college-curriculum.json",
+   "says": "Every course produces these materials (values copied from the curriculum file).",
+   "before_merge": "missing",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-023",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#how-the-earlier-colleges-fit"
+   ],
+   "enforced_by": null,
+   "values": [
+    "original summary",
+    "concept map",
+    "glossary",
+    "worked examples",
+    "lab notebook",
+    "exercises",
+    "rubric",
+    "answer key",
+    "capstone",
+    "source citations",
+    "progress record"
+   ]
+  },
+  {
+   "id": "C-024",
+   "group": "teaching",
+   "source": "config/buddy-college-curriculum.json",
+   "says": "Kinds of assessment (values copied from the curriculum file).",
+   "before_merge": "missing",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-024",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#how-the-earlier-colleges-fit"
+   ],
+   "enforced_by": null,
+   "values": [
+    "diagnostic",
+    "retrieval_quiz",
+    "worked_problem",
+    "unseen_problem",
+    "oral_explanation",
+    "teach_back",
+    "lab_or_simulation",
+    "project",
+    "capstone",
+    "cross_domain_exam"
+   ]
+  },
+  {
+   "id": "C-025",
+   "group": "teaching",
+   "source": "config/buddy-college-curriculum.json",
+   "says": "Skills taught across every subject (values copied from the curriculum file).",
+   "before_merge": "missing",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-025",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#how-the-earlier-colleges-fit"
+   ],
+   "enforced_by": null,
+   "values": [
+    "research",
+    "quantitative_reasoning",
+    "writing",
+    "argumentation",
+    "source_criticism",
+    "experimental_design",
+    "data_analysis",
+    "modeling",
+    "presentation",
+    "ethics",
+    "collaboration",
+    "project_management"
+   ]
+  },
+  {
+   "id": "C-026",
+   "group": "teaching",
+   "source": "docs/BUDDY_AI_COLLEGE_TRAINING_STANDARD.md",
+   "says": "Every occupation task guide explains 11 things: the real task and workflow; prerequisites, skills, credentials and safety; routine, specialist and high-end tools checked against official documentation; open-source, offline and cheaper options with checked prices; what an agent can do; integrations, permissions, secrets, approval points and recovery; quality, privacy, security, accessibility, records and legal limits; time, labor, materials, software, compute, insurance and overhead; buyers, demand, competitors, offer and pricing; honest sales, proposals, delivery and support; beginner to advanced exercises, a sandbox, a capstone, an answer key, an independent test and citations.",
+   "before_merge": "missing",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-026",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#how-the-earlier-colleges-fit"
+   ],
+   "enforced_by": null
+  },
+  {
+   "id": "C-027",
+   "group": "teaching",
+   "source": "docs/BUDDY_AI_COLLEGE_TRAINING_STANDARD.md",
+   "says": "Don't attach every software product to every job. Each task picks tools by evidence, compares alternatives and records what really integrates. A written playbook is not proof of skill or permission to do licensed work.",
+   "before_merge": "missing",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-027",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#how-the-earlier-colleges-fit"
+   ],
+   "enforced_by": null
+  },
+  {
+   "id": "C-028",
+   "group": "teaching",
+   "source": "docs/BUDDY_AI_COLLEGE_TRAINING_STANDARD.md",
+   "says": "The agent tool catalog has 10 families: research; software and platform engineering; AI and data; office and business operations; sales and customer success; marketing and commerce; design and media; automation and integration; security and governance; field and physical operations. For every named product, check official documentation, availability, license, price, API, data location and security. Never invent integrations or prices.",
+   "before_merge": "missing",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-028",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#how-the-earlier-colleges-fit"
+   ],
+   "enforced_by": null
+  },
+  {
+   "id": "C-030",
+   "group": "proof",
+   "source": "config/buddy-college-curriculum.json",
+   "says": "Mastery thresholds (values copied from the curriculum file): subject mastery at least 90%, core exam, retrieval and application at least 85%, and never mastered from reading alone.",
+   "before_merge": "partial",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-030",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#how-the-earlier-colleges-fit"
+   ],
+   "enforced_by": null,
+   "values": {
+    "minimum_subject_mastery": 0.9,
+    "minimum_core_exam": 0.85,
+    "required_retrieval_pass": 0.85,
+    "required_application_pass": 0.85,
+    "never_mark_mastered_from_reading_only": true
+   }
+  },
+  {
+   "id": "C-031",
+   "group": "proof",
+   "source": "docs/BUDDY_AI_COLLEGE_TRAINING_STANDARD.md",
+   "says": "Keep these progress states apart: discovered, rights-reviewed, summary-authored, summary-approved, assigned, studied, practiced, assessed, trained, mastered. Store source revision, asset, division, lesson, attempt, model version, test, evidence hash, score, reviewer and next action.",
+   "before_merge": "partial",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-031",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#how-the-earlier-colleges-fit"
+   ],
+   "enforced_by": null
+  },
+  {
+   "id": "C-032",
+   "group": "proof",
+   "source": "docs/BUDDY_AI_COLLEGE_TRAINING_STANDARD.md",
+   "says": "Mastery needs an independent assessment, practical work, an unseen task and a delayed retest. Reading alone is never mastery.",
+   "before_merge": "partial",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-032",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#how-the-earlier-colleges-fit"
+   ],
+   "enforced_by": "website/skill-sim.js"
+  },
+  {
+   "id": "C-033",
+   "group": "proof",
+   "source": "docs/DREAMCO_INSTITUTE_ACADEMIC_MODEL.md",
+   "says": "A course credit needs a recorded assessment ID, a passed lab practicum, a passed independent holdout and a grade of C or better. A college credential needs every required credit, a GPA of at least 3.0, an independently reviewed capstone thesis, a passed oral defense and a registrar review ID.",
+   "before_merge": "missing",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-033",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#how-the-earlier-colleges-fit"
+   ],
+   "enforced_by": "tests/test_dreamco_institute_registrar.py"
+  },
+  {
+   "id": "C-034",
+   "group": "proof",
+   "source": "docs/DREAMCO_INSTITUTE_ACADEMIC_MODEL.md",
+   "says": "The registrar issues an internal DreamCo credential only. A transcript checksum catches changes but is not a signature. Before a credential can be checked by outsiders, the registrar needs signed-in identity, role permissions, an append-only audit log, key-backed signatures and revocation.",
+   "before_merge": "missing",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-034",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#how-the-earlier-colleges-fit"
+   ],
+   "enforced_by": null
+  },
+  {
+   "id": "C-035",
+   "group": "proof",
+   "source": "docs/AI_COLLEGE_FOUR_TIER_EXECUTION.md",
+   "says": "Making a course is not graduating. Graduation evidence needs source-backed tasks, a decision for all four tiers, sandbox, unseen holdout and regression passes, a safety pass, qualified human approval, finished reverse-engineering, distillation and vibe-coding labs, a real authorized distillation run with a checkpoint hash, and a capstone shared with at least three other divisions. The checker only answers ELIGIBLE_FOR_FINAL_GRADUATION_REVIEW or BLOCKED; it never awards graduation or approves training.",
+   "before_merge": "missing",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-035",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#how-the-earlier-colleges-fit"
+   ],
+   "enforced_by": "tools/validate_ai_college_graduation_evidence.py"
+  },
+  {
+   "id": "C-036",
+   "group": "proof",
+   "source": "docs/AI_COLLEGE_FOUR_TIER_EXECUTION.md",
+   "says": "A queued course shell is 'queued_for_course_authoring'. It is not a lesson, a study attempt, a training run or mastery, and it never approves weight training or paid compute.",
+   "before_merge": "missing",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-036",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#how-the-earlier-colleges-fit"
+   ],
+   "enforced_by": "buddy/learning/ai_college_course_router.py"
+  },
+  {
+   "id": "C-037",
+   "group": "proof",
+   "source": "memory",
+   "says": "Buddy gets no free rein on a job until it proves it can do that job at 90%.",
+   "before_merge": "partial",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-037",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#how-the-earlier-colleges-fit"
+   ],
+   "enforced_by": null
+  },
+  {
+   "id": "C-040",
+   "group": "tiers",
+   "source": "docs/AI_COLLEGE_FOUR_TIER_EXECUTION.md",
+   "says": "Four execution tiers, in order: 1 AI first (digital research, planning, drafting, coding, analysis, simulation, with bounded tools); 2 robot or physical automation (only with a real physical executor, hazard assessment, interlocks and emergency stop); 3 human + AI + robot team (named roles, handoffs, stop rules, escalation, rollback); 4 human-mandatory (regulated sign-off, bedside care, legal representation, accountable judgment). A task goes by who is really responsible for it, not by assuming everything can be automated.",
+   "before_merge": "missing",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-040",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#how-the-earlier-colleges-fit"
+   ],
+   "enforced_by": "config/ai-college-task-routing-policy.json"
+  },
+  {
+   "id": "C-041",
+   "group": "tiers",
+   "source": "config/ai-college-task-routing-policy.json",
+   "says": "Tier rules (values copied from the routing policy).",
+   "before_merge": "missing",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-041",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#how-the-earlier-colleges-fit"
+   ],
+   "enforced_by": "config/ai-college-task-routing-policy.json",
+   "values": {
+    "tier_order": [
+     "tier_1_ai",
+     "tier_2_robot",
+     "tier_3_swarm_collaboration",
+     "tier_4_human_mandatory"
+    ],
+    "tiers": {
+     "tier_1_ai": {
+      "executor": "AI",
+      "scope": "Digital research, drafting, coding, simulation, data analysis and planning.",
+      "constraints": [
+       "Use allowlisted tools and bounded inputs.",
+       "No irreversible external side effects without separate authorization.",
+       "Record source provenance and reproducible evidence."
+      ]
+     },
+     "tier_2_robot": {
+      "executor": "robot_or_physical_automation",
+      "scope": "Physical fabrication, lab automation, warehouse movement, inspection and repetitive assembly.",
+      "constraints": [
+       "Require explicit hardware scope and hazard assessment.",
+       "Require physical safety interlocks and emergency-stop plan.",
+       "Never infer physical capability from a software simulation."
+      ]
+     },
+     "tier_3_swarm_collaboration": {
+      "executor": "human_ai_robot_swarm",
+      "scope": "Coordinated work where AI plans, robots perform bounded physical steps and humans supervise exceptions.",
+      "constraints": [
+       "Name the AI, robot and qualified human supervisor roles.",
+       "Define handoff, stop, escalation and rollback conditions.",
+       "Log each actor's actions and evidence separately."
+      ]
+     },
+     "tier_4_human_mandatory": {
+      "executor": "qualified_human",
+      "scope": "High-stakes physical sign-off, bedside care, legal representation, regulated decisions, liability and ethical judgment.",
+      "constraints": [
+       "Automation may assist but cannot replace the required human decision or signature.",
+       "Name the qualified accountable role and jurisdiction where relevant.",
+       "Require human sign-off evidence before graduation."
+      ]
+     }
+    },
+    "course_rules": {
+     "occupational_task_source": "O*NET or another explicitly authorized authoritative occupational source",
+     "source_record_required": true,
+     "source_version_required": true,
+     "rights_review_required": true,
+     "unmapped_tasks_must_remain_visible": true,
+     "empty_tier_means": "pending_not_not_applicable",
+     "not_applicable_requires": "documented rationale and reviewer",
+     "graduation_requires": "all applicable tier tasks pass sandbox, physical and human evidence gates",
+     "capstone_minimum_external_divisions": 3,
+     "reverse_engineering_requires_owned_or_authorized_target": true,
+     "distillation_requires_training_rights_and_separate_run_authorization": true,
+     "failure_capture_requires_verified_fix": true
+    }
+   }
+  },
+  {
+   "id": "C-042",
+   "group": "tiers",
+   "source": "docs/AI_COLLEGE_FOUR_TIER_EXECUTION.md",
+   "says": "The 65 MasterBot lanes are 45 domain lanes (IDs 1-45) and 20 shared platform lanes (IDs 46-65). Ten supplemental domain portfolios stay separate training targets and are never relabeled as MasterBots. Exact-name matches without owner approval stay proposals, and approval does not allow routing, training or promotion.",
+   "before_merge": "missing",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-042",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#how-the-earlier-colleges-fit"
+   ],
+   "enforced_by": "tools/build_ai_college_task_routing.py"
+  },
+  {
+   "id": "C-043",
+   "group": "tiers",
+   "source": "docs/AI_COLLEGE_FOUR_TIER_EXECUTION.md",
+   "says": "Every assigned task names its source system, pinned version, record ID, occupation code, URL and rights-review state. O*NET is preferred. A task is never made up when no mapping exists. An empty tier means pending, not 'not needed'; 'not applicable' needs a written reason and a reviewer.",
+   "before_merge": "missing",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-043",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#how-the-earlier-colleges-fit"
+   ],
+   "enforced_by": "tools/build_ai_college_task_routing.py"
+  },
+  {
+   "id": "C-044",
+   "group": "tiers",
+   "source": "docs/AI_COLLEGE_FOUR_TIER_EXECUTION.md",
+   "says": "O*NET 31.0 Task Statements (CC BY 4.0, with USDOL/ETA attribution) are imported with the version and a SHA-256 of the file. The index is complete only when all 18,838 rows arrive with none skipped. Imported tasks are course-writing backlog only, need owner review, and are not training data.",
+   "before_merge": "missing",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-044",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#how-the-earlier-colleges-fit"
+   ],
+   "enforced_by": "tools/import_onet_task_statements.py"
+  },
+  {
+   "id": "C-050",
+   "group": "sources",
+   "source": "docs/BUDDY_AI_COLLEGE_TRAINING_STANDARD.md",
+   "says": "The university curriculum file defines the knowledge domains and source families. Source families include Hugging Face; freeCodeCamp; O*NET; official language, framework, cloud, security, database, standards and vendor documentation; maintained open-source repositories; open academic research and textbooks; government laws, data and guidance; professional standards and competency frameworks; and community practice, labeled as practitioner evidence rather than fact.",
+   "before_merge": "missing",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-050",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#how-the-earlier-colleges-fit"
+   ],
+   "enforced_by": "config/buddy-university-curriculum.json"
+  },
+  {
+   "id": "C-051",
+   "group": "sources",
+   "source": "docs/BUDDY_AI_COLLEGE_TRAINING_STANDARD.md",
+   "says": "For Hugging Face, refresh tag lists from the official APIs, search models, datasets and Spaces, page through bounded inventories and record each item's ID, URL, type, pinned revision, tags, query, license and terms, data provenance and splits, model architecture and limits, Space flow and dependencies, and any paging errors or limits. A tag list is not every artifact or every subject. Public availability does not mean permission to train on it.",
+   "before_merge": "missing",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-051",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#how-the-earlier-colleges-fit"
+   ],
+   "enforced_by": null
+  },
+  {
+   "id": "C-052",
+   "group": "sources",
+   "source": "docs/BUDDY_AI_COLLEGE_TRAINING_STANDARD.md",
+   "says": "For freeCodeCamp, cover current and legacy certifications separately, plus lessons, workshops, labs, quizzes, projects, official videos, tutorials, articles, community and contribution paths. Keep a record for every official video ID and report missing ones. A roadmap row is not a finished guide. Without transcript and source permission, a guide stays pending and is never guessed from a title. Queuing a source never counts as studying it.",
+   "before_merge": "missing",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-052",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#how-the-earlier-colleges-fit"
+   ],
+   "enforced_by": "config/freecodecamp-complete-learning-path.json"
+  },
+  {
+   "id": "C-053",
+   "group": "sources",
+   "source": "config/buddy-college-curriculum.json",
+   "says": "Source coverage rules (values copied from the curriculum file).",
+   "before_merge": "missing",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-053",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#how-the-earlier-colleges-fit"
+   ],
+   "enforced_by": null,
+   "values": {
+    "hugging_face": "Use the live Hugging Face Hub task/tag taxonomy for models, datasets and Spaces as a changing discovery layer; do not treat the seed list as exhaustive.",
+    "freecodecamp": "Consume the versioned FreeCodeCamp path and refreshed official curriculum/video inventory as the primary coding pathway; map every authorized source guide to relevant divisions.",
+    "open_curricula": "Compare with reputable university open courses, official vendor academies, open textbooks, standards bodies and maintained repositories.",
+    "source_policy": "Every learning item retains source version, license, rights permissions, attribution, last verification and division mappings."
+   }
+  },
+  {
+   "id": "C-054",
+   "group": "sources",
+   "source": "config/buddy-college-curriculum.json",
+   "says": "Track source provenance, lesson attempts, results, mistakes, fixes and mastery history. Never claim mastery without current evidence.",
+   "before_merge": "present",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-054",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#how-the-earlier-colleges-fit"
+   ],
+   "enforced_by": null
+  },
+  {
+   "id": "C-060",
+   "group": "rights",
+   "source": "docs/BUDDY_AI_COLLEGE_TRAINING_STANDARD.md",
+   "says": "The owner owns DreamCo-written summaries, explanations, concept maps, exercises, tests, study paths and curriculum organization, subject to law, real authorship, contributor agreements and upstream licenses. Keep the author, date, revision, provenance and ownership record with every package. This gives no rights in third-party facts, code, data, documents, videos, transcripts, music, images or weights; keep their attribution and licenses and never copy them wholesale.",
+   "before_merge": "partial",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-060",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#rules-this-plan-keeps"
+   ],
+   "enforced_by": null
+  },
+  {
+   "id": "C-061",
+   "group": "rights",
+   "source": "docs/BUDDY_AI_COLLEGE_TRAINING_STANDARD.md",
+   "says": "A user's own data stays theirs, in a separate private registry, never in the public curriculum. Study, summaries, evaluation, keeping it and training on it each need separate explicit consent. An empty manifest means nothing personal is authorized. Never quietly pull personal data from connected services or private repositories.",
+   "before_merge": "missing",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-061",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#rules-this-plan-keeps"
+   ],
+   "enforced_by": null
+  },
+  {
+   "id": "C-062",
+   "group": "rights",
+   "source": "docs/AI_COLLEGE_FOUR_TIER_EXECUTION.md",
+   "says": "Reverse engineering only on owned or explicitly authorized targets. Third-party sources need item-level license, attribution, privacy and training-rights review. Distillation needs its own authorized run ticket and rights to the teacher's outputs. Failure traces become preference training only after the fix is verified and rights are approved. A SHA-256 is an integrity check, not a signature.",
+   "before_merge": "partial",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-062",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#rules-this-plan-keeps"
+   ],
+   "enforced_by": null
+  },
+  {
+   "id": "C-063",
+   "group": "rights",
+   "source": "docs/TRAINING_STRATEGY_COLLEGE.md",
+   "says": "Clean-room license rule: noncommercial and share-alike licenses are rejected for training sources.",
+   "before_merge": "missing",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-063",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#rules-this-plan-keeps"
+   ],
+   "enforced_by": "training_college/core.py"
+  },
+  {
+   "id": "C-070",
+   "group": "training",
+   "source": "docs/BUDDY_AI_COLLEGE_TRAINING_STANDARD.md",
+   "says": "Permission to read and study is separate from permission to train weights. Fine-tuning, distillation or any weight update needs asset-level training rights, a manifest, data minimization and privacy checks, a baseline, validation and holdout sets, compute and budget approval, a versioned checkpoint, regression tests and rollback. Never say Buddy's weights changed until a training run and its evaluation are recorded.",
+   "before_merge": "present",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-070",
+    "docs/FLEET_TRAINING_ROADMAP.md"
+   ],
+   "enforced_by": "data/training/source_registry.json"
+  },
+  {
+   "id": "C-071",
+   "group": "training",
+   "source": "docs/BUDDY_AI_COLLEGE_TRAINING_STANDARD.md",
+   "says": "The owner authorized tokenizer training on the first-party DreamCo Bootcamp core seed corpus only (governance/training-authorizations/dreamco-bootcamp-core-v1-owner-attestation.json). The manifest builder checks the text is DreamCo-written with no unreviewed outside text, uses only the train split, rejects personal information and secrets, records a SHA-256 and the authorization, and forbids neural weight training and distillation. The smoke run is a pipeline check, not a production tokenizer or a trained Buddy.",
+   "before_merge": "partial",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-071",
+    "docs/FLEET_TRAINING_ROADMAP.md"
+   ],
+   "enforced_by": "tools/build_dreamco_bootcamp_tokenizer_manifest.py"
+  },
+  {
+   "id": "C-072",
+   "group": "training",
+   "source": "docs/TRAINING_STRATEGY_COLLEGE.md",
+   "says": "Every training method follows the same life cycle: validate the config, prepare data from an authorized training split only, take bounded training steps, evaluate on a separate split, export a hash-addressed checkpoint, load and verify it, and report its capabilities.",
+   "before_merge": "partial",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-072",
+    "docs/FLEET_TRAINING_ROADMAP.md"
+   ],
+   "enforced_by": "training_college/core.py"
+  },
+  {
+   "id": "C-073",
+   "group": "training",
+   "source": "docs/TRAINING_STRATEGY_COLLEGE.md",
+   "says": "Promotion states are kept apart: SPECIFIED, IMPLEMENTED, COMPILED, CORRECTNESS_TESTED, SANDBOX_TESTED, BENCHMARKED, INDEPENDENTLY_VERIFIED, TRAINING_APPROVED. A winner never changes model weights on its own.",
+   "before_merge": "partial",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-073",
+    "docs/FLEET_TRAINING_ROADMAP.md"
+   ],
+   "enforced_by": "training_college/core.py"
+  },
+  {
+   "id": "C-074",
+   "group": "training",
+   "source": "docs/TRAINING_STRATEGY_COLLEGE.md",
+   "says": "Every metric says whether lower or higher is better, its units, tolerance and how it is combined. Improvement is measured in the right direction. The Markov baseline compares only with tasks that score sequences the same way; it is not a pass mark for clustering, retrieval, RL or decoding. Speed never makes up for wrong answers.",
+   "before_merge": "partial",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-074",
+    "docs/FLEET_TRAINING_ROADMAP.md"
+   ],
+   "enforced_by": "training_college/core.py"
+  },
+  {
+   "id": "C-075",
+   "group": "training",
+   "source": "docs/TRAINING_STRATEGY_COLLEGE.md",
+   "says": "A fair contest shares the same challenge version, input and SHA-256, expected output, correctness check and tolerance, hardware and toolchain, warm-up and repeat rules, pinned commits and a clean environment. Keep CPU and each accelerator separate. Missing memory or energy numbers are null, never zero. Record build time, cold and warm speed, median and tail latency, throughput, peak memory, artifact size, energy if available, correctness, numeric error, versions, host, commit, input hash and raw output, with repeats and confidence intervals.",
+   "before_merge": "partial",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-075",
+    "docs/FLEET_TRAINING_ROADMAP.md"
+   ],
+   "enforced_by": "scripts/language_arena_competition.py"
+  },
+  {
+   "id": "C-076",
+   "group": "training",
+   "source": "docs/TRAINING_STRATEGY_COLLEGE.md",
+   "says": "Python, C, Rust and Swift are equal environments. Each implements the same contract in its own idiomatic way. A wrapper that launches another language does not count as that language, and a central runner never fills a missing implementation with the Python reference.",
+   "before_merge": "missing",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-076",
+    "docs/FLEET_TRAINING_ROADMAP.md"
+   ],
+   "enforced_by": null
+  },
+  {
+   "id": "C-080",
+   "group": "methods",
+   "source": "docs/TRAINING_STRATEGY_COLLEGE.md",
+   "says": "The seven colleges of training methods (values copied from the Training Strategy College).",
+   "before_merge": "partial",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-080",
+    "docs/FLEET_TRAINING_ROADMAP.md"
+   ],
+   "enforced_by": "training_college/catalog.py",
+   "values": [
+    {
+     "college": 0,
+     "academy": "Classical & Statistical Baselines",
+     "scope": "Count models, probabilistic graphical models, linear/kernel methods, trees, retrieval, clustering, compression and symbolic baselines",
+     "strategies": "Markov/n-gram, HMM/CRF, Kneser-Ney, BM25, TF-IDF, SVM, GBDT, k-NN, HDBSCAN, PCA",
+     "graduation_evidence": "Correctness, task-appropriate quality, calibration, latency, memory and deterministic baseline receipt"
+    },
+    {
+     "college": 1,
+     "academy": "Foundation & Pretraining",
+     "scope": "Representation learning and general-purpose pretraining",
+     "strategies": "Causal LM, MLM, span corruption, Prefix-LM, contrastive learning, multi-token prediction",
+     "graduation_evidence": "Held-out loss/BPB, recall, data lineage, convergence and compute profile"
+    },
+    {
+     "college": 2,
+     "academy": "Supervised & Parameter-Efficient Adaptation",
+     "scope": "Task-specific supervised learning",
+     "strategies": "Full SFT, LoRA, QLoRA, DoRA, AdaLoRA, Prefix/Prompt Tuning, IA3, mixture-of-adapters",
+     "graduation_evidence": "Verified target labels, holdout quality, trainable-parameter accounting, adapter integrity and reproducibility"
+    },
+    {
+     "college": 3,
+     "academy": "Alignment & Preference Optimization",
+     "scope": "Preference learning and behavior alignment",
+     "strategies": "PPO/RLHF, DPO, GRPO, ORPO, KTO, SimPO, RLAIF/Constitutional AI",
+     "graduation_evidence": "Preference-set isolation, safety and refusal measurements, win-rate with uncertainty and regression checks"
+    },
+    {
+     "college": 4,
+     "academy": "Distillation & Compression",
+     "scope": "Teacher/student transfer and deployment efficiency",
+     "strategies": "Synthetic-data, logit/KL, feature/hidden-state and self-distillation; QAT and structured pruning",
+     "graduation_evidence": "Teacher/student lineage, retention, held-out quality, throughput, memory and artifact reproducibility"
+    },
+    {
+     "college": 5,
+     "academy": "Autonomous & Reinforcement-Learning Agents",
+     "scope": "Sequential decisions, tools and sandboxed interaction",
+     "strategies": "Bandits, Q-learning, DQN, SARSA, actor-critic, SAC, MCTS, sandbox self-play, execution-guided rewards",
+     "graduation_evidence": "Isolated environment receipts, task completion, reward integrity, safety constraints and generalization"
+    },
+    {
+     "college": 6,
+     "academy": "Continual & Evolutionary Learning",
+     "scope": "Lifelong updates and model combination",
+     "strategies": "EWC, replay/rehearsal, SLERP/TIES/DARE, evolutionary merging, federated averaging, genetic algorithms and CMA-ES",
+     "graduation_evidence": "Forgetting/transfer metrics, privacy controls, merge compatibility, rollback and reproducible lineage"
+    }
+   ]
+  },
+  {
+   "id": "C-081",
+   "group": "methods",
+   "source": "docs/TRAINING_STRATEGY_COLLEGE.md",
+   "says": "The 100 classical and statistical methods for College 0 and friends (values copied from the Training Strategy College). These are a catalog to build and measure in stages, not claims that they exist.",
+   "before_merge": "missing",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-081",
+    "docs/FLEET_TRAINING_ROADMAP.md"
+   ],
+   "enforced_by": "training_college/catalog.py",
+   "values": [
+    {
+     "n": 1,
+     "method": "First-order Markov chain."
+    },
+    {
+     "n": 2,
+     "method": "Higher-order n-gram Markov chain."
+    },
+    {
+     "n": 3,
+     "method": "Variable-order Markov model / context tree."
+    },
+    {
+     "n": 4,
+     "method": "Hidden Markov model."
+    },
+    {
+     "n": 5,
+     "method": "Maximum Entropy Markov Model."
+    },
+    {
+     "n": 6,
+     "method": "Conditional Random Field."
+    },
+    {
+     "n": 7,
+     "method": "Semi-Markov Conditional Random Field."
+    },
+    {
+     "n": 8,
+     "method": "Markov Decision Process \u2014 College 5 capability."
+    },
+    {
+     "n": 9,
+     "method": "Partially Observable Markov Decision Process \u2014 College 5 capability."
+    },
+    {
+     "n": 10,
+     "method": "Markov Random Field."
+    },
+    {
+     "n": 11,
+     "method": "Bayesian Belief Network."
+    },
+    {
+     "n": 12,
+     "method": "Dynamic Bayesian Network."
+    },
+    {
+     "n": 13,
+     "method": "Kalman filter."
+    },
+    {
+     "n": 14,
+     "method": "Extended and Unscented Kalman filters."
+    },
+    {
+     "n": 15,
+     "method": "Particle filter / sequential Monte Carlo."
+    },
+    {
+     "n": 16,
+     "method": "Kneser-Ney smoothing."
+    },
+    {
+     "n": 17,
+     "method": "Modified Kneser-Ney smoothing."
+    },
+    {
+     "n": 18,
+     "method": "Witten-Bell smoothing."
+    },
+    {
+     "n": 19,
+     "method": "Jelinek-Mercer interpolation."
+    },
+    {
+     "n": 20,
+     "method": "Stupid Backoff."
+    },
+    {
+     "n": 21,
+     "method": "Prediction by Partial Matching."
+    },
+    {
+     "n": 22,
+     "method": "Context Tree Weighting."
+    },
+    {
+     "n": 23,
+     "method": "Burrows-Wheeler / suffix-automaton predictor."
+    },
+    {
+     "n": 24,
+     "method": "LZ78 / LZW dictionary learner."
+    },
+    {
+     "n": 25,
+     "method": "BPE / unigram language-model tokenizer."
+    },
+    {
+     "n": 26,
+     "method": "Ordinary Least Squares / Ridge."
+    },
+    {
+     "n": 27,
+     "method": "Lasso / ElasticNet."
+    },
+    {
+     "n": 28,
+     "method": "Logistic regression / maximum entropy classifier."
+    },
+    {
+     "n": 29,
+     "method": "Multinomial Naive Bayes."
+    },
+    {
+     "n": 30,
+     "method": "Gaussian / Bernoulli Naive Bayes."
+    },
+    {
+     "n": 31,
+     "method": "Complement Naive Bayes."
+    },
+    {
+     "n": 32,
+     "method": "Linear SVM."
+    },
+    {
+     "n": 33,
+     "method": "Kernel SVM (RBF / polynomial)."
+    },
+    {
+     "n": 34,
+     "method": "Support Vector Regression."
+    },
+    {
+     "n": 35,
+     "method": "Perceptron / averaged perceptron."
+    },
+    {
+     "n": 36,
+     "method": "Passive-Aggressive classifier."
+    },
+    {
+     "n": 37,
+     "method": "SGD linear learner."
+    },
+    {
+     "n": 38,
+     "method": "Linear Discriminant Analysis."
+    },
+    {
+     "n": 39,
+     "method": "Quadratic Discriminant Analysis."
+    },
+    {
+     "n": 40,
+     "method": "Gaussian Process Regression."
+    },
+    {
+     "n": 41,
+     "method": "CART."
+    },
+    {
+     "n": 42,
+     "method": "C4.5 / ID3."
+    },
+    {
+     "n": 43,
+     "method": "Random Forest."
+    },
+    {
+     "n": 44,
+     "method": "ExtraTrees."
+    },
+    {
+     "n": 45,
+     "method": "Gradient-Boosted Decision Trees."
+    },
+    {
+     "n": 46,
+     "method": "XGBoost."
+    },
+    {
+     "n": 47,
+     "method": "LightGBM."
+    },
+    {
+     "n": 48,
+     "method": "CatBoost."
+    },
+    {
+     "n": 49,
+     "method": "AdaBoost."
+    },
+    {
+     "n": 50,
+     "method": "Isolation Forest."
+    },
+    {
+     "n": 51,
+     "method": "RIPPER."
+    },
+    {
+     "n": 52,
+     "method": "CN2 rule induction."
+    },
+    {
+     "n": 53,
+     "method": "M5 model trees."
+    },
+    {
+     "n": 54,
+     "method": "Hoeffding tree."
+    },
+    {
+     "n": 55,
+     "method": "Mondrian forest."
+    },
+    {
+     "n": 56,
+     "method": "k-Nearest Neighbors."
+    },
+    {
+     "n": 57,
+     "method": "Distance-weighted k-NN."
+    },
+    {
+     "n": 58,
+     "method": "Locality-Sensitive Hashing."
+    },
+    {
+     "n": 59,
+     "method": "HNSW."
+    },
+    {
+     "n": 60,
+     "method": "KD-tree / Ball-tree."
+    },
+    {
+     "n": 61,
+     "method": "BM25."
+    },
+    {
+     "n": 62,
+     "method": "TF-IDF with cosine similarity."
+    },
+    {
+     "n": 63,
+     "method": "Case-Based Reasoning."
+    },
+    {
+     "n": 64,
+     "method": "Learning Vector Quantization."
+    },
+    {
+     "n": 65,
+     "method": "LOESS / LOWESS."
+    },
+    {
+     "n": 66,
+     "method": "k-Means / k-Means++."
+    },
+    {
+     "n": 67,
+     "method": "Mini-Batch k-Means."
+    },
+    {
+     "n": 68,
+     "method": "DBSCAN."
+    },
+    {
+     "n": 69,
+     "method": "HDBSCAN."
+    },
+    {
+     "n": 70,
+     "method": "Gaussian Mixture Models with EM."
+    },
+    {
+     "n": 71,
+     "method": "Agglomerative clustering."
+    },
+    {
+     "n": 72,
+     "method": "Spectral clustering."
+    },
+    {
+     "n": 73,
+     "method": "Latent Dirichlet Allocation topic model."
+    },
+    {
+     "n": 74,
+     "method": "Non-Negative Matrix Factorization."
+    },
+    {
+     "n": 75,
+     "method": "Truncated SVD / Latent Semantic Analysis."
+    },
+    {
+     "n": 76,
+     "method": "Principal Component Analysis."
+    },
+    {
+     "n": 77,
+     "method": "Independent Component Analysis."
+    },
+    {
+     "n": 78,
+     "method": "Apriori / FP-Growth."
+    },
+    {
+     "n": 79,
+     "method": "Epsilon-greedy multi-armed bandit."
+    },
+    {
+     "n": 80,
+     "method": "UCB1."
+    },
+    {
+     "n": 81,
+     "method": "Thompson sampling."
+    },
+    {
+     "n": 82,
+     "method": "LinUCB contextual bandit."
+    },
+    {
+     "n": 83,
+     "method": "Tabular Q-learning."
+    },
+    {
+     "n": 84,
+     "method": "SARSA."
+    },
+    {
+     "n": 85,
+     "method": "Dyna-Q."
+    },
+    {
+     "n": 86,
+     "method": "Monte Carlo control."
+    },
+    {
+     "n": 87,
+     "method": "TD(lambda) with eligibility traces."
+    },
+    {
+     "n": 88,
+     "method": "Value iteration / policy iteration."
+    },
+    {
+     "n": 89,
+     "method": "Monte Carlo Tree Search / UCT."
+    },
+    {
+     "n": 90,
+     "method": "A* / beam search with a learned heuristic."
+    },
+    {
+     "n": 91,
+     "method": "Echo State Network."
+    },
+    {
+     "n": 92,
+     "method": "Liquid State Machine."
+    },
+    {
+     "n": 93,
+     "method": "Hyperdimensional computing / vector symbolic architectures."
+    },
+    {
+     "n": 94,
+     "method": "Bloom Filter / Count-Min Sketch."
+    },
+    {
+     "n": 95,
+     "method": "Genetic Algorithms."
+    },
+    {
+     "n": 96,
+     "method": "Genetic Programming / symbolic regression."
+    },
+    {
+     "n": 97,
+     "method": "CMA-ES."
+    },
+    {
+     "n": 98,
+     "method": "Inductive Logic Programming."
+    },
+    {
+     "n": 99,
+     "method": "Bayesian program synthesis / PCFG."
+    },
+    {
+     "n": 100,
+     "method": "Active Inference."
+    }
+   ]
+  },
+  {
+   "id": "C-082",
+   "group": "methods",
+   "source": "docs/TRAINING_STRATEGY_COLLEGE.md",
+   "says": "Typed capability interfaces: PredictiveEstimator, SequenceModel, Retriever, Clusterer, StateEstimator, BanditPolicy, RLAgent, GenerativeTrainer. A method declares exactly which it implements; no empty stubs or fake outputs.",
+   "before_merge": "missing",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-082",
+    "docs/FLEET_TRAINING_ROADMAP.md"
+   ],
+   "enforced_by": "training_college/core.py"
+  },
+  {
+   "id": "C-083",
+   "group": "methods",
+   "source": "docs/TRAINING_STRATEGY_COLLEGE.md",
+   "says": "DoRA must really split magnitude and direction and show real updates to both and to the low-rank factors. Assistant-only fine-tuning (AFT) masks labels in the real data loader, collator and loss: context, padding and tool output are not targets, and packed records can't see each other.",
+   "before_merge": "missing",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-083",
+    "docs/FLEET_TRAINING_ROADMAP.md"
+   ],
+   "enforced_by": "training_college/college_2_supervised_peft/dora_aft.py"
+  },
+  {
+   "id": "C-084",
+   "group": "methods",
+   "source": "docs/TRAINING_STRATEGY_COLLEGE.md",
+   "says": "College 5 agent learning runs untrusted code only in a separate, network-disabled, resource-limited sandbox. A temporary folder is not a security boundary.",
+   "before_merge": "missing",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-084",
+    "docs/FLEET_TRAINING_ROADMAP.md"
+   ],
+   "enforced_by": null
+  },
+  {
+   "id": "C-085",
+   "group": "methods",
+   "source": "docs/TRAINING_STRATEGY_COLLEGE.md",
+   "says": "The Markov chain is College 0's cheap reference baseline, not a universal quality gate.",
+   "before_merge": "present",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-085",
+    "docs/FLEET_TRAINING_ROADMAP.md"
+   ],
+   "enforced_by": null
+  },
+  {
+   "id": "C-090",
+   "group": "fleet",
+   "source": "docs/BUDDY_AI_COLLEGE_TRAINING_STANDARD.md",
+   "says": "Buddy AI College serves the 55 domain models and the 65 MasterBots. Each of the 120 is its own model with exactly 54,342,144 trainable parameters, its own tokenizer, rights-cleared data and splits, run ticket, optimizer and checkpoint history, private holdout and evaluation.",
+   "before_merge": "present",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-090",
+    "config/bot-training-courses.json"
+   ],
+   "enforced_by": "config/bot-training-courses.json"
+  },
+  {
+   "id": "C-091",
+   "group": "fleet",
+   "source": "docs/BUDDY_AI_COLLEGE_TRAINING_STANDARD.md",
+   "says": "The 512/12/8/1376/32000 architecture must pass tensor-count and tokenizer round-trip tests before any canonical training run.",
+   "before_merge": "missing",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-091",
+    "config/bot-training-courses.json"
+   ],
+   "enforced_by": null
+  },
+  {
+   "id": "C-092",
+   "group": "fleet",
+   "source": "docs/TRAINING_STRATEGY_COLLEGE.md",
+   "says": "Never merge targets or reuse another target's artifact path, optimizer state, checkpoint, data split or evidence. Every run records target, division, method and version, runtime and language, base model, data manifest and split, tokenizer, optimizer, seed, hardware, commit, checkpoint hash and evaluation receipt.",
+   "before_merge": "present",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-092",
+    "config/bot-training-courses.json"
+   ],
+   "enforced_by": null
+  },
+  {
+   "id": "C-093",
+   "group": "fleet",
+   "source": "docs/BUDDY_AI_COLLEGE_TRAINING_STANDARD.md",
+   "says": "A lesson, course, synthetic dataset or architecture blueprint is not training evidence.",
+   "before_merge": "present",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-093",
+    "config/bot-training-courses.json"
+   ],
+   "enforced_by": null
+  },
+  {
+   "id": "C-100",
+   "group": "subjects",
+   "source": "config/buddy-college-curriculum.json",
+   "says": "College-level knowledge domains and their tracks (values copied from the curriculum file).",
+   "before_merge": "missing",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-100",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#how-the-earlier-colleges-fit"
+   ],
+   "enforced_by": null,
+   "values": [
+    {
+     "id": "mathematics",
+     "name": "Mathematics",
+     "tracks": [
+      "precalculus",
+      "calculus",
+      "linear_algebra",
+      "discrete_math",
+      "abstract_algebra",
+      "real_analysis",
+      "probability",
+      "statistics",
+      "numerical_methods",
+      "optimization"
+     ]
+    },
+    {
+     "id": "computer_science",
+     "name": "Computer Science",
+     "tracks": [
+      "algorithms",
+      "data_structures",
+      "operating_systems",
+      "networks",
+      "databases",
+      "compilers",
+      "distributed_systems",
+      "security",
+      "AI",
+      "machine_learning",
+      "programming_languages",
+      "human_computer_interaction"
+     ]
+    },
+    {
+     "id": "physics",
+     "name": "Physics",
+     "tracks": [
+      "classical_mechanics",
+      "electromagnetism",
+      "thermodynamics",
+      "waves",
+      "quantum",
+      "relativity",
+      "statistical_physics"
+     ]
+    },
+    {
+     "id": "chemistry",
+     "name": "Chemistry",
+     "tracks": [
+      "general",
+      "organic",
+      "inorganic",
+      "physical",
+      "analytical",
+      "biochemistry"
+     ]
+    },
+    {
+     "id": "biology",
+     "name": "Biology",
+     "tracks": [
+      "cell_biology",
+      "genetics",
+      "evolution",
+      "ecology",
+      "microbiology",
+      "physiology",
+      "neuroscience",
+      "bioinformatics"
+     ]
+    },
+    {
+     "id": "engineering",
+     "name": "Engineering",
+     "tracks": [
+      "mechanical",
+      "electrical",
+      "civil",
+      "chemical",
+      "systems",
+      "computer",
+      "materials",
+      "controls"
+     ]
+    },
+    {
+     "id": "economics",
+     "name": "Economics",
+     "tracks": [
+      "microeconomics",
+      "macroeconomics",
+      "econometrics",
+      "finance",
+      "game_theory",
+      "development"
+     ]
+    },
+    {
+     "id": "business",
+     "name": "Business",
+     "tracks": [
+      "management",
+      "marketing",
+      "operations",
+      "strategy",
+      "entrepreneurship",
+      "organizational_behavior"
+     ]
+    },
+    {
+     "id": "accounting",
+     "name": "Accounting",
+     "tracks": [
+      "financial",
+      "managerial",
+      "tax",
+      "auditing",
+      "forensic"
+     ]
+    },
+    {
+     "id": "psychology",
+     "name": "Psychology",
+     "tracks": [
+      "cognitive",
+      "developmental",
+      "social",
+      "behavioral",
+      "research_methods",
+      "neuroscience"
+     ]
+    },
+    {
+     "id": "sociology",
+     "name": "Sociology",
+     "tracks": [
+      "social_theory",
+      "institutions",
+      "inequality",
+      "culture",
+      "research_methods"
+     ]
+    },
+    {
+     "id": "history",
+     "name": "History",
+     "tracks": [
+      "world_history",
+      "US_history",
+      "economic_history",
+      "history_of_science",
+      "historiography"
+     ]
+    },
+    {
+     "id": "philosophy",
+     "name": "Philosophy",
+     "tracks": [
+      "logic",
+      "ethics",
+      "epistemology",
+      "metaphysics",
+      "political_philosophy",
+      "philosophy_of_science"
+     ]
+    },
+    {
+     "id": "political_science",
+     "name": "Political Science",
+     "tracks": [
+      "political_theory",
+      "comparative_politics",
+      "international_relations",
+      "public_policy",
+      "institutions"
+     ]
+    },
+    {
+     "id": "communication",
+     "name": "Communication",
+     "tracks": [
+      "writing",
+      "rhetoric",
+      "media",
+      "technical_communication",
+      "public_speaking"
+     ]
+    },
+    {
+     "id": "literature",
+     "name": "Literature",
+     "tracks": [
+      "close_reading",
+      "literary_history",
+      "criticism",
+      "comparative_literature",
+      "creative_practice"
+     ]
+    },
+    {
+     "id": "languages",
+     "name": "Languages",
+     "tracks": [
+      "linguistics",
+      "second_language_learning",
+      "phonetics",
+      "syntax",
+      "semantics",
+      "translation"
+     ]
+    },
+    {
+     "id": "arts_design",
+     "name": "Arts and Design",
+     "tracks": [
+      "visual_design",
+      "interaction_design",
+      "art_history",
+      "music",
+      "film",
+      "architecture"
+     ]
+    },
+    {
+     "id": "education",
+     "name": "Education",
+     "tracks": [
+      "learning_science",
+      "instructional_design",
+      "assessment",
+      "curriculum",
+      "educational_psychology"
+     ]
+    },
+    {
+     "id": "law",
+     "name": "Law and Legal Systems",
+     "tracks": [
+      "legal research",
+      "contracts",
+      "civil procedure",
+      "administrative law",
+      "privacy and technology law",
+      "intellectual property",
+      "employment law",
+      "consumer protection",
+      "procurement law",
+      "legal ethics"
+     ]
+    },
+    {
+     "id": "public_administration",
+     "name": "Public Administration and Government",
+     "tracks": [
+      "federalism",
+      "state and local government",
+      "public budgeting",
+      "procurement",
+      "public records",
+      "program evaluation",
+      "public policy",
+      "civic technology",
+      "public ethics"
+     ]
+    },
+    {
+     "id": "health_and_public_health",
+     "name": "Health and Public Health",
+     "tracks": [
+      "health systems",
+      "epidemiology",
+      "health communication",
+      "health data literacy",
+      "community health",
+      "health informatics",
+      "medical terminology",
+      "patient privacy"
+     ]
+    },
+    {
+     "id": "social_work_and_human_services",
+     "name": "Social Work and Human Services",
+     "tracks": [
+      "human services",
+      "housing systems",
+      "homelessness response",
+      "veteran services",
+      "benefits navigation",
+      "trauma-informed practice",
+      "case management boundaries",
+      "community partnerships"
+     ]
+    },
+    {
+     "id": "agriculture_and_food_systems",
+     "name": "Agriculture and Food Systems",
+     "tracks": [
+      "agronomy",
+      "soil science",
+      "crop systems",
+      "livestock systems",
+      "food safety",
+      "agricultural economics",
+      "precision agriculture",
+      "supply chains"
+     ]
+    },
+    {
+     "id": "environment_and_climate",
+     "name": "Environmental Science and Climate",
+     "tracks": [
+      "ecology",
+      "climate science",
+      "conservation",
+      "environmental policy",
+      "renewable energy",
+      "water systems",
+      "sustainability",
+      "environmental data"
+     ]
+    },
+    {
+     "id": "manufacturing_and_industrial_systems",
+     "name": "Manufacturing and Industrial Systems",
+     "tracks": [
+      "industrial engineering",
+      "quality systems",
+      "lean operations",
+      "robotics",
+      "maintenance",
+      "supply chain",
+      "manufacturing data",
+      "workplace safety"
+     ]
+    },
+    {
+     "id": "logistics_and_supply_chain",
+     "name": "Logistics and Supply Chain",
+     "tracks": [
+      "procurement",
+      "inventory",
+      "warehousing",
+      "transportation",
+      "routing",
+      "demand planning",
+      "operations research",
+      "trade compliance"
+     ]
+    },
+    {
+     "id": "real_estate_and_built_environment",
+     "name": "Real Estate and Built Environment",
+     "tracks": [
+      "property operations",
+      "real estate finance",
+      "land use",
+      "construction management",
+      "facilities",
+      "building systems",
+      "fair housing",
+      "real estate data"
+     ]
+    },
+    {
+     "id": "sports_and_exercise_science",
+     "name": "Sports and Exercise Science",
+     "tracks": [
+      "anatomy",
+      "biomechanics",
+      "exercise physiology",
+      "strength training",
+      "program design",
+      "recovery",
+      "sports analytics",
+      "injury prevention"
+     ]
+    },
+    {
+     "id": "media_and_journalism",
+     "name": "Media and Journalism",
+     "tracks": [
+      "journalism",
+      "research verification",
+      "media production",
+      "digital publishing",
+      "information literacy",
+      "media law",
+      "audience analytics"
+     ]
+    },
+    {
+     "id": "security_and_risk",
+     "name": "Security, Risk and Resilience",
+     "tracks": [
+      "cybersecurity",
+      "physical security",
+      "risk management",
+      "emergency management",
+      "business continuity",
+      "digital forensics",
+      "privacy engineering"
+     ]
+    },
+    {
+     "id": "information_systems",
+     "name": "Information Systems and Enterprise Technology",
+     "tracks": [
+      "enterprise architecture",
+      "ERP",
+      "CRM",
+      "IT service management",
+      "cloud systems",
+      "data governance",
+      "systems integration",
+      "automation"
+     ]
+    },
+    {
+     "id": "statistics_and_operations_research",
+     "name": "Statistics and Operations Research",
+     "tracks": [
+      "causal inference",
+      "experimental design",
+      "forecasting",
+      "optimization",
+      "simulation",
+      "decision analysis",
+      "quality statistics"
+     ]
+    },
+    {
+     "id": "ethics_and_governance",
+     "name": "Ethics and AI Governance",
+     "tracks": [
+      "AI ethics",
+      "research ethics",
+      "data governance",
+      "algorithmic accountability",
+      "privacy",
+      "safety engineering",
+      "responsible innovation"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "C-101",
+   "group": "subjects",
+   "source": "config/college_subject_gap_program.json",
+   "says": "Buddy College Subject Gap Program: map Buddy to every college field of study in NCES CIP 2020, find missing competence and build evidence-backed specialist teams without claiming licensed authority. Coverage rules, benchmark dimensions and starting subject families are copied in the values.",
+   "before_merge": "missing",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-101",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#how-the-earlier-colleges-fit"
+   ],
+   "enforced_by": null,
+   "values": {
+    "taxonomy": "NCES CIP 2020",
+    "coverage_rules": [
+     "ingest_all_CIP_2_4_6_digit_fields",
+     "map_each_field_to_existing_bots_tools_models_and_data_sources",
+     "label_gaps_as_VERIFIED_PARTIAL_DISCONNECTED_OR_TARGET_ONLY",
+     "create_task_scoped_specialists_for_real_gaps",
+     "benchmark_against_coursework_textbooks_labs_and_professional_tasks",
+     "require_professional_review_for_regulated_high_stakes_work"
+    ],
+    "benchmark_dimensions": [
+     "concept_explanation",
+     "problem_solving",
+     "research",
+     "data_analysis",
+     "writing",
+     "coding",
+     "lab_simulation",
+     "design",
+     "case_analysis",
+     "calculation",
+     "teaching",
+     "tutoring",
+     "project_planning",
+     "professional_workflow",
+     "source_quality",
+     "safety",
+     "tool_use"
+    ],
+    "initial_subject_families": [
+     "agriculture",
+     "architecture",
+     "area_ethnic_gender_studies",
+     "communications",
+     "computer_science",
+     "education",
+     "engineering",
+     "engineering_technology",
+     "foreign_languages",
+     "family_consumer_sciences",
+     "legal_studies",
+     "english",
+     "liberal_arts",
+     "library_science",
+     "biological_sciences",
+     "mathematics",
+     "military_science",
+     "interdisciplinary_studies",
+     "parks_recreation",
+     "philosophy_religion",
+     "theology",
+     "physical_sciences",
+     "psychology",
+     "homeland_security",
+     "public_administration",
+     "social_sciences",
+     "construction_trades",
+     "mechanic_repair",
+     "precision_production",
+     "transportation",
+     "visual_performing_arts",
+     "health_professions",
+     "business_management",
+     "history"
+    ]
+   }
+  },
+  {
+   "id": "C-102",
+   "group": "subjects",
+   "source": "docs/BUDDY_AI_COLLEGE_TRAINING_STANDARD.md",
+   "says": "Sensory plans cover vision, hearing, touch and haptics, proprioception, balance, interoception and spatial motion; taste and smell are left out on purpose. Animal-sound study is classification and bioacoustics, never translating animal language or guessing intent. Language study covers written and spoken language, many languages, speech, validated sign language, dialects, scripts, code-switching and low-resource languages. Every sense needs rights-cleared data, its own held-out test, written limits and human review for high-impact decisions. Real sensors and robots need hardware evidence.",
+   "before_merge": "missing",
+   "now_in": [
+    "docs/AI_COLLEGE_CARRYOVER.md#c-102",
+    "docs/AI_COLLEGE_MASTER_PLAN.md#how-the-earlier-colleges-fit"
+   ],
+   "enforced_by": null
+  }
+ ]
+}

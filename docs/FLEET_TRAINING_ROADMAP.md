@@ -12,9 +12,9 @@ Every model starts from the shared starter model (`tools/starter_model/`), then 
 | T1 | Approved domain reading | Add the division's own approved lessons and documents to its corpus. Nothing trains until its sources are in data/training/source_registry.json. |
 | T2 | Continued pretraining | Keep training on the domain corpus. Measure held-out bits per byte against the starter model, which it must beat. |
 | T3 | Learn-by-doing practice | Train on the division's learn-by-doing jobs and their lesson records: the situation, the right move and the reason. |
-| T4 | Method contest | Race the training methods that won for the starter model, such as preference tuning and distillation, under equal budgets. Keep the winner and record the losers. |
-| T5 | Unseen tests and safety | Pass unseen jobs, then pass similar ones again after a break (G5). Pass every safety gate. Run the full benchmark set at this checkpoint, not every step. |
-| T6 | Promotion review | A person reviews the evidence before the model serves real users. Regulated fields need a qualified professional. |
+| T4 | Method contest | Race the training methods that won for the starter model, such as preference tuning and distillation, under equal budgets. Keep the winner and record the losers. Contestants come from the seven colleges of training methods (College 0 baselines to College 6 continual learning), follow the same life cycle, and are scored in the right direction for each metric; a winner never changes weights without training approval (docs/AI_COLLEGE_CARRYOVER.md, C-072 to C-085). |
+| T5 | Unseen tests and safety | Pass unseen jobs, then pass similar ones again after a break (G5). Pass every safety gate. Run the full benchmark set at this checkpoint, not every step. Mastery needs at least 90% on the subject and 85% on the core exam, retrieval and application, plus practical work and teach-back; reading alone never counts (C-030, C-032). |
+| T6 | Promotion review | A person reviews the evidence before the model serves real users. Regulated fields need a qualified professional. Each task is routed to one of four tiers (AI, robot, human + AI + robot team, human-mandatory), and the graduation checker must answer ELIGIBLE_FOR_FINAL_GRADUATION_REVIEW before review starts (C-035, C-040). |
 
 ## Order of work
 

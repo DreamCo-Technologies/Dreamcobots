@@ -85,6 +85,21 @@ The owner's order: game building, vibe coding and reverse engineering, then voic
 
 All jobs join one world where people pick a real path, such as mechanic, landlord or cook, and practice jobs in order. Earning money in the world must use the existing checkout and money rules and stays off until payments are configured and checked.
 
+## How the earlier colleges fit
+
+This college keeps everything the earlier colleges said. [Everything carried over](AI_COLLEGE_CARRYOVER.md) lists every rule and message, one by one, with where it came from and which file enforces it today. The builder reads the old files directly, so nothing can be dropped without its check failing. The main pieces fit together like this:
+
+- **Teacher and student.** ChatGPT teaches, explains, sets questions and reviews. Buddy is the student and proves what it knows with its own work (C-001). Learn-by-doing jobs are where that proof happens.
+- **Four course levels inside the seven stages.** Every course still stacks 100 Foundation, 200 Practitioner, 300 Advanced and 400 Specialist and Research (C-010). In the study paths, G0 to G2 cover the 100 level, G3 the 200 level, G4 the 300 level, and G5 to G6 the 400 level.
+- **The teaching loop.** Diagnostic, prerequisites, explanation, worked example, guided and independent practice, retrieval quiz, teach-back, unseen task, capstone, independent scoring, remediation, spaced review and a versioned progress record (C-020 to C-022). A learn-by-doing job is the practice and unseen-task part of that loop, not a replacement for the rest.
+- **Proof and grades.** Mastery needs at least 90% on the subject and 85% on the core exam, retrieval and application, plus practical work, an unseen task and a delayed retest (C-030, C-032). Two clean runs a day apart is how a job shows the delayed retest. Progress states stay separate from discovered to mastered (C-031). Credits, credentials and graduation keep the Institute's rules and the graduation checker (C-033 to C-036). Buddy gets no free rein on a job until it proves it can do that job at 90% (C-037).
+- **Who does the work.** Every task goes to one of four tiers: AI first, robot, a human + AI + robot team, or human-mandatory (C-040 to C-044). Occupation tasks come from O*NET with their source and version, and are never made up.
+- **What is studied.** The 45 university knowledge domains and their source families, the 34 college domains and their tracks, and every field of study in the Subject Gap Program (C-050 to C-054, C-100, C-101). New subjects go to a review queue and are never thrown away (C-012). All 55 divisions can start foundations at once; the coding mastery gate only controls advanced software work (C-014, C-015).
+- **Senses and languages.** Vision, hearing, touch, balance and motion plans; animal sounds as classification, never translation; spoken, written and sign languages (C-102).
+- **How models are trained.** The seven stages T0 to T6 in the [fleet roadmap](FLEET_TRAINING_ROADMAP.md) now name the Training Strategy College's seven colleges of methods at the method contest, the mastery thresholds at unseen tests, and the four tiers and graduation checker at promotion (C-070 to C-093).
+
+Of the 68 items, 41 are written rules that no code checks yet. They are listed on the carry-over page so they can be built next, not assumed.
+
 ## How the programming-language repositories fit
 
 The [four-language arena](FOUR_LANGUAGE_ARENA.md) already measures Python, C, Rust and Swift on the same tasks with real speed and memory numbers. Next, add C++ and the new Blood language as contestants. The scoreboard ranks repositories job by job and never deletes one. A repository stays as long as it wins at something. These results are published so anyone can see which language did best on which job, from DreamCo's own tests rather than opinion.
@@ -95,3 +110,7 @@ The [four-language arena](FOUR_LANGUAGE_ARENA.md) already measures Python, C, Ru
 - Nothing trains without approved, rights-reviewed sources.
 - Spending, publishing, merging and turning on training need the owner's approval.
 - Lessons don't replace an owner's manual, product instructions or a qualified professional. Every job page says so.
+- This is an internal learning program, not an accredited degree, license or certification (C-003). A credential checksum is not a signature (C-034).
+- The owner owns DreamCo-written lessons and study material; outside sources keep their own rights and attribution (C-060). A user's own data stays private and needs separate consent for each use (C-061).
+- Reverse engineering only on owned or authorized targets, and distillation only with its own authorized run (C-062). Shortcuts listed in C-006 are never allowed.
+- Publish a weekly coverage report that shows the gaps (C-008).
