@@ -67,6 +67,7 @@ Do not investigate these again unless the message changes.
 ## Traps
 
 - Generated files go stale after most changes. Commit your work, then run `tools/settle_generated_catalogs.sh`; never edit the output by hand.
+- The Markdown library index (`docs/library/index.json`, built by `tools/build_md_library.py`) counts words in files that settling regenerates. After settling, rebuild the index; if it changed, commit and settle again, until neither changes anything.
 - The public site may not exceed 52 MiB. Make generators write compact JSON instead of raising the limit.
 - `config/implementation-quality-allowlist.json` stores line numbers, so moving code can break it.
 - Merge with a merge commit. Squashing breaks the documentation check.
