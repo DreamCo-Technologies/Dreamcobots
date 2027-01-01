@@ -1,5 +1,5 @@
 {"schema":"dreamco.file_prospectus.shard.v1","shard":"buddy","rows":[
-["buddy/__init__.py",43,"auto-summary: python file '  init  ' in buddy",0,10,0,["tests/test_all_benchmarks.py","tests/test_buddy_global_programming_language_bootcamp.py"],7,["tests/test_all_benchmarks.py","tests/test_buddy_global_programming_language_bootcamp.py","tests/test_buddy_live_learning_bridge.py"],19],
+["buddy/__init__.py",43,"auto-summary: python file '  init  ' in buddy",0,10,0,["tests/test_all_benchmarks.py","tests/test_buddy_global_programming_language_bootcamp.py"],8,["tests/test_all_benchmarks.py","tests/test_buddy_global_programming_language_bootcamp.py","tests/test_buddy_live_learning_bridge.py"],19],
 ["buddy/accounts/code_practice_index.json",10,"schema: dreamco.code practice index.v1",2,10,0,[],0,[],19],
 ["buddy/accounts/course_study.py",43,"Permissioned course study.",1,10,0,["buddy/accounts/plugin_manager_test.py"],1,[],19],
 ["buddy/accounts/daily_profile.py",43,"Daily Buddy profile.",1,10,0,[".github/workflows/daily-buddy-profile.yml","buddy/accounts/daily_profile_test.py"],2,[],19],
@@ -516,6 +516,7 @@
 ["buddy/safety/guardrails.py",43,"Public checks.",1,10,0,["buddy/fleet_runtime/executor.py","tests/test_buddy_safety_guardrails.py"],4,["tests/test_buddy_safety_guardrails.py","tests/test_fleet_runtime_executor.py"],19],
 ["buddy/safety/user_guardrails.py",43,"User guardrails sit on top of locks that cannot be removed.",1,10,0,["website/data/this-chat.json"],1,[],19],
 ["buddy/sandbox/buddy_sandbox.py",43,"Deterministic sandbox harness for Buddy study experiments.",1,10,0,[],0,[],19],
+["buddy/security/local_file_inspection.py",43,"Read-only, offline file inspection against an explicitly pinned IOC manifest.",1,10,0,["tests/test_buddy_security_local_file_inspection.py"],1,["tests/test_buddy_security_local_file_inspection.py"],19],
 ["buddy/security/production_checklist.py",43,"Lookup for the production checklist.",1,10,0,[],0,[],19],
 ["buddy/security/secret_store.py",43,"Host-only authenticated secret store.",1,10,0,[".github/workflows/secret-store-security.yml","buddy/security/secret_store_test.py"],2,[],19],
 ["buddy/security/secret_store_test.py",43,"auto-summary: python file 'secret store test' in buddy/security",0,10,0,[".github/workflows/secret-store-security.yml"],1,[],19],
