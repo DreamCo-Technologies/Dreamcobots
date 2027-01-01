@@ -1,0 +1,5 @@
+# Jekyll renders docs/ for the public site. The categorized library is published by
+# tools/build_public_library.py instead, which applies the privacy exclusions, so Jekyll skips it.
+exclude:
+  - library
+  - LIBRARY_INDEX.md

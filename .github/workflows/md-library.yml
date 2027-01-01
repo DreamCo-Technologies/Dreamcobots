@@ -1,0 +1,31 @@
+name: Markdown library
+
+# Rebuilds the library volumes (not committed), keeps docs/library/index.json and
+# docs/LIBRARY_INDEX.md in step with the original
+# Markdown files, and proves no paragraph was lost.
+
+on:
+  pull_request:
+    paths: ["**/*.md", "tools/build_md_library.py", "tools/check_md_library.py"]
+  push:
+    branches: [main]
+    paths: ["**/*.md", "tools/build_md_library.py", "tools/check_md_library.py"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild the library
+        run: python3 tools/build_md_library.py
+      - name: Check nothing was lost
+        run: python3 tools/check_md_library.py
+      - name: Check the committed library is up to date
+        run: |
+          git diff --exit-code -- docs/library/index.json docs/LIBRARY_INDEX.md \
+            || { echo "Run: python3 tools/build_md_library.py and commit the result."; exit 1; }

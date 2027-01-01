@@ -9720,6 +9720,12 @@
     },
     {
       "basis": "conservative_path_rule",
+      "path": "docs/LIBRARY_INDEX.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
       "path": "docs/LOCAL_BACKEND.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
@@ -9733,12 +9739,6 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/LOCAL_MODEL_WEIGHT_DISTRIBUTION.md",
-      "reason": "no verified test evidence is registered for this document",
-      "status": "needs_testing"
-    },
-    {
-      "basis": "conservative_path_rule",
-      "path": "docs/MAKE_ANYTHING.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
     },
@@ -12828,6 +12828,12 @@
     },
     {
       "basis": "conservative_path_rule",
+      "path": "reports/PRIVACY_CHECK.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
       "path": "reports/PRODUCTION_CERT_GATE.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
@@ -13475,7 +13481,7 @@
   },
   "repository_areas": [
     {
-      "file_count": 410,
+      "file_count": 409,
       "path": "(root)"
     },
     {
@@ -13491,7 +13497,7 @@
       "path": ".githooks"
     },
     {
-      "file_count": 371,
+      "file_count": 372,
       "path": ".github"
     },
     {
@@ -13563,7 +13569,7 @@
       "path": "command-center"
     },
     {
-      "file_count": 1031,
+      "file_count": 1033,
       "path": "config"
     },
     {
@@ -13595,7 +13601,7 @@
       "path": "docker"
     },
     {
-      "file_count": 755,
+      "file_count": 758,
       "path": "docs"
     },
     {
@@ -13707,7 +13713,7 @@
       "path": "registry"
     },
     {
-      "file_count": 130,
+      "file_count": 131,
       "path": "reports"
     },
     {
@@ -13715,7 +13721,7 @@
       "path": "requirements"
     },
     {
-      "file_count": 14,
+      "file_count": 13,
       "path": "reverse_engineer"
     },
     {
@@ -13771,11 +13777,11 @@
       "path": "team"
     },
     {
-      "file_count": 1227,
+      "file_count": 1223,
       "path": "tests"
     },
     {
-      "file_count": 560,
+      "file_count": 564,
       "path": "tools"
     },
     {
@@ -13787,7 +13793,7 @@
       "path": "videos"
     },
     {
-      "file_count": 922,
+      "file_count": 909,
       "path": "website"
     }
   ],
@@ -13795,12 +13801,12 @@
   "scope": "All Git-tracked Markdown files; full repository path inventory remains in repository-browser.json.",
   "summary": {
     "classification_coverage_percent_tenths": 1000,
-    "classified_markdown_count": 2242,
-    "markdown_file_count": 2242,
-    "repository_file_count": 9385,
+    "classified_markdown_count": 2243,
+    "markdown_file_count": 2243,
+    "repository_file_count": 9377,
     "status_counts": {
       "needs_testing": {
-        "count": 2162,
+        "count": 2163,
         "percent_tenths": 964
       },
       "needs_work": {
@@ -13819,5 +13825,5 @@
     "top_level_areas": 79,
     "verified_tested_documents": 0
   },
-  "tree_paths_sha256": "c6551d8e8d36e480dc8978801b8c363c387d67f425f393c4c41306d233324458"
+  "tree_paths_sha256": "c18955cf2064d89545379ab4011cb6e64b9342ed4820b8805ce31491e506cb23"
 }

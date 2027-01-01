@@ -1362,6 +1362,11 @@
     },
     {
       "from": "buddy:learning-os",
+      "to": "repo:742a03667f114882",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
       "to": "repo:4f254fe769cfa73d",
       "type": "routes_to"
     },
@@ -10162,6 +10167,11 @@
     },
     {
       "from": "buddy:learning-os",
+      "to": "repo:0c8e762bf214a02b",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
       "to": "repo:4317bfb5a9df7f5d",
       "type": "routes_to"
     },
@@ -10412,12 +10422,22 @@
     },
     {
       "from": "buddy:learning-os",
+      "to": "repo:550fca6b60f55a82",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
       "to": "repo:be9d8543018473d3",
       "type": "routes_to"
     },
     {
       "from": "buddy:learning-os",
       "to": "repo:3ac62b047b8cb651",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
+      "to": "repo:24fab0ac9f98208b",
       "type": "routes_to"
     },
     {
@@ -11873,6 +11893,11 @@
     {
       "from": "buddy:learning-os",
       "to": "repo:55347ea6afc49fd3",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
+      "to": "repo:4f056827e46066e5",
       "type": "routes_to"
     },
     {
@@ -14267,16 +14292,6 @@
     },
     {
       "from": "buddy:learning-os",
-      "to": "repo:56b27e0486ac7baf",
-      "type": "routes_to"
-    },
-    {
-      "from": "buddy:learning-os",
-      "to": "repo:0c4659af9c771fd6",
-      "type": "routes_to"
-    },
-    {
-      "from": "buddy:learning-os",
       "to": "repo:9083e780e8750292",
       "type": "routes_to"
     },
@@ -15092,36 +15107,6 @@
     },
     {
       "from": "buddy:learning-os",
-      "to": "repo:af69263159a31490",
-      "type": "routes_to"
-    },
-    {
-      "from": "buddy:learning-os",
-      "to": "repo:b626ce382db19668",
-      "type": "routes_to"
-    },
-    {
-      "from": "buddy:learning-os",
-      "to": "repo:ad328d16439b54f4",
-      "type": "routes_to"
-    },
-    {
-      "from": "buddy:learning-os",
-      "to": "repo:b42770683f0ab776",
-      "type": "routes_to"
-    },
-    {
-      "from": "buddy:learning-os",
-      "to": "repo:78548bc4e3fa94d9",
-      "type": "routes_to"
-    },
-    {
-      "from": "buddy:learning-os",
-      "to": "repo:c315995cedc0dbbb",
-      "type": "routes_to"
-    },
-    {
-      "from": "buddy:learning-os",
       "to": "repo:aceebb21dae3981d",
       "type": "routes_to"
     },
@@ -15697,11 +15682,6 @@
     },
     {
       "from": "buddy:learning-os",
-      "to": "repo:de57665a6928efcb",
-      "type": "routes_to"
-    },
-    {
-      "from": "buddy:learning-os",
       "to": "repo:4b71d56f42199fcd",
       "type": "routes_to"
     },
@@ -16172,11 +16152,6 @@
     },
     {
       "from": "buddy:learning-os",
-      "to": "repo:09b73b3c7a3461dd",
-      "type": "routes_to"
-    },
-    {
-      "from": "buddy:learning-os",
       "to": "repo:a75bbcdc32d0fe9c",
       "type": "routes_to"
     },
@@ -16197,27 +16172,12 @@
     },
     {
       "from": "buddy:learning-os",
-      "to": "repo:c6e4e83c7b1741ef",
-      "type": "routes_to"
-    },
-    {
-      "from": "buddy:learning-os",
-      "to": "repo:beecd4478143ae21",
-      "type": "routes_to"
-    },
-    {
-      "from": "buddy:learning-os",
       "to": "repo:57771a0572d203ef",
       "type": "routes_to"
     },
     {
       "from": "buddy:learning-os",
       "to": "repo:aaf9d2d6fbdaac52",
-      "type": "routes_to"
-    },
-    {
-      "from": "buddy:learning-os",
-      "to": "repo:4674f549d5bf54c8",
       "type": "routes_to"
     },
     {
@@ -20195,6 +20155,20 @@
       "name": "masterbot-routing-audit.yml",
       "readiness": "source_verified",
       "source_path": ".github/workflows/masterbot-routing-audit.yml",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "runtime_workflows"
+      ],
+      "evidence": [
+        ".github/workflows/md-library.yml"
+      ],
+      "id": "repo:742a03667f114882",
+      "kind": "repository_component",
+      "name": "md-library.yml",
+      "readiness": "source_verified",
+      "source_path": ".github/workflows/md-library.yml",
       "status": "connected"
     },
     {
@@ -45048,6 +45022,20 @@
     },
     {
       "categories": [
+        "tools"
+      ],
+      "evidence": [
+        "tools/build_md_library.py"
+      ],
+      "id": "repo:0c8e762bf214a02b",
+      "kind": "repository_component",
+      "name": "build_md_library.py",
+      "readiness": "source_verified",
+      "source_path": "tools/build_md_library.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
         "models",
         "benchmarks",
         "tools"
@@ -45766,6 +45754,20 @@
     },
     {
       "categories": [
+        "tools"
+      ],
+      "evidence": [
+        "tools/check_md_library.py"
+      ],
+      "id": "repo:550fca6b60f55a82",
+      "kind": "repository_component",
+      "name": "check_md_library.py",
+      "readiness": "source_verified",
+      "source_path": "tools/check_md_library.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
         "resources",
         "tools"
       ],
@@ -45791,6 +45793,20 @@
       "name": "check_pages_discovery.py",
       "readiness": "source_verified",
       "source_path": "tools/check_pages_discovery.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "tools"
+      ],
+      "evidence": [
+        "tools/check_public_privacy.py"
+      ],
+      "id": "repo:24fab0ac9f98208b",
+      "kind": "repository_component",
+      "name": "check_public_privacy.py",
+      "readiness": "source_verified",
+      "source_path": "tools/check_public_privacy.py",
       "status": "connected"
     },
     {
@@ -49929,6 +49945,20 @@
       "name": "video_scan_manifest.py",
       "readiness": "source_verified",
       "source_path": "tools/video_scan_manifest.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "tools"
+      ],
+      "evidence": [
+        "tools/withhold_public_docs.py"
+      ],
+      "id": "repo:4f056827e46066e5",
+      "kind": "repository_component",
+      "name": "withhold_public_docs.py",
+      "readiness": "source_verified",
+      "source_path": "tools/withhold_public_docs.py",
       "status": "connected"
     },
     {
@@ -56739,34 +56769,6 @@
         "interfaces"
       ],
       "evidence": [
-        "website/dream-maker.html"
-      ],
-      "id": "repo:56b27e0486ac7baf",
-      "kind": "repository_component",
-      "name": "dream-maker.html",
-      "readiness": "source_verified",
-      "source_path": "website/dream-maker.html",
-      "status": "connected"
-    },
-    {
-      "categories": [
-        "interfaces"
-      ],
-      "evidence": [
-        "website/dream-maker.js"
-      ],
-      "id": "repo:0c4659af9c771fd6",
-      "kind": "repository_component",
-      "name": "dream-maker.js",
-      "readiness": "source_verified",
-      "source_path": "website/dream-maker.js",
-      "status": "connected"
-    },
-    {
-      "categories": [
-        "interfaces"
-      ],
-      "evidence": [
         "website/dream-search.js"
       ],
       "id": "repo:9083e780e8750292",
@@ -59053,90 +59055,6 @@
         "interfaces"
       ],
       "evidence": [
-        "website/maker-invent.js"
-      ],
-      "id": "repo:af69263159a31490",
-      "kind": "repository_component",
-      "name": "maker-invent.js",
-      "readiness": "source_verified",
-      "source_path": "website/maker-invent.js",
-      "status": "connected"
-    },
-    {
-      "categories": [
-        "interfaces"
-      ],
-      "evidence": [
-        "website/maker-lesson.js"
-      ],
-      "id": "repo:b626ce382db19668",
-      "kind": "repository_component",
-      "name": "maker-lesson.js",
-      "readiness": "source_verified",
-      "source_path": "website/maker-lesson.js",
-      "status": "connected"
-    },
-    {
-      "categories": [
-        "interfaces"
-      ],
-      "evidence": [
-        "website/maker-people.js"
-      ],
-      "id": "repo:ad328d16439b54f4",
-      "kind": "repository_component",
-      "name": "maker-people.js",
-      "readiness": "source_verified",
-      "source_path": "website/maker-people.js",
-      "status": "connected"
-    },
-    {
-      "categories": [
-        "interfaces"
-      ],
-      "evidence": [
-        "website/maker-share.js"
-      ],
-      "id": "repo:b42770683f0ab776",
-      "kind": "repository_component",
-      "name": "maker-share.js",
-      "readiness": "source_verified",
-      "source_path": "website/maker-share.js",
-      "status": "connected"
-    },
-    {
-      "categories": [
-        "interfaces"
-      ],
-      "evidence": [
-        "website/maker-study.js"
-      ],
-      "id": "repo:78548bc4e3fa94d9",
-      "kind": "repository_component",
-      "name": "maker-study.js",
-      "readiness": "source_verified",
-      "source_path": "website/maker-study.js",
-      "status": "connected"
-    },
-    {
-      "categories": [
-        "interfaces"
-      ],
-      "evidence": [
-        "website/maker-words.js"
-      ],
-      "id": "repo:c315995cedc0dbbb",
-      "kind": "repository_component",
-      "name": "maker-words.js",
-      "readiness": "source_verified",
-      "source_path": "website/maker-words.js",
-      "status": "connected"
-    },
-    {
-      "categories": [
-        "interfaces"
-      ],
-      "evidence": [
         "website/manifest.html"
       ],
       "id": "repo:aceebb21dae3981d",
@@ -60771,20 +60689,6 @@
         "interfaces"
       ],
       "evidence": [
-        "website/reverse-deep.js"
-      ],
-      "id": "repo:de57665a6928efcb",
-      "kind": "repository_component",
-      "name": "reverse-deep.js",
-      "readiness": "source_verified",
-      "source_path": "website/reverse-deep.js",
-      "status": "connected"
-    },
-    {
-      "categories": [
-        "interfaces"
-      ],
-      "evidence": [
         "website/reverse-engineer.html"
       ],
       "id": "repo:4b71d56f42199fcd",
@@ -62103,20 +62007,6 @@
         "interfaces"
       ],
       "evidence": [
-        "website/world-engine.js"
-      ],
-      "id": "repo:09b73b3c7a3461dd",
-      "kind": "repository_component",
-      "name": "world-engine.js",
-      "readiness": "source_verified",
-      "source_path": "website/world-engine.js",
-      "status": "connected"
-    },
-    {
-      "categories": [
-        "interfaces"
-      ],
-      "evidence": [
         "website/world-lens.html"
       ],
       "id": "repo:a75bbcdc32d0fe9c",
@@ -62173,34 +62063,6 @@
         "interfaces"
       ],
       "evidence": [
-        "website/world-play.js"
-      ],
-      "id": "repo:c6e4e83c7b1741ef",
-      "kind": "repository_component",
-      "name": "world-play.js",
-      "readiness": "source_verified",
-      "source_path": "website/world-play.js",
-      "status": "connected"
-    },
-    {
-      "categories": [
-        "interfaces"
-      ],
-      "evidence": [
-        "website/world-sims.js"
-      ],
-      "id": "repo:beecd4478143ae21",
-      "kind": "repository_component",
-      "name": "world-sims.js",
-      "readiness": "source_verified",
-      "source_path": "website/world-sims.js",
-      "status": "connected"
-    },
-    {
-      "categories": [
-        "interfaces"
-      ],
-      "evidence": [
         "website/world-source-center.html"
       ],
       "id": "repo:57771a0572d203ef",
@@ -62222,20 +62084,6 @@
       "name": "world-source-center.js",
       "readiness": "source_verified",
       "source_path": "website/world-source-center.js",
-      "status": "connected"
-    },
-    {
-      "categories": [
-        "interfaces"
-      ],
-      "evidence": [
-        "website/world-view.js"
-      ],
-      "id": "repo:4674f549d5bf54c8",
-      "kind": "repository_component",
-      "name": "world-view.js",
-      "readiness": "source_verified",
-      "source_path": "website/world-view.js",
       "status": "connected"
     },
     {
@@ -62532,13 +62380,13 @@
         "learning",
         "benchmarks"
       ],
-      "competitor_or_baseline_count": 2170,
+      "competitor_or_baseline_count": 2407,
       "evidence": [],
       "id": "referenced-source-index",
       "kind": "referenced_source_index",
       "name": "Repository study and benchmark source index",
       "readiness": "terms_and_authorization_required",
-      "reference_count": 11391,
+      "reference_count": 11520,
       "resolution": "Rebuild the graph to resolve each individual tracked URL from repository source before use.",
       "source_path": "tools/build_buddy_learning_os_connection_graph.py",
       "status": "partial"
@@ -62550,30 +62398,30 @@
     "category_counts": {
       "agents": 39,
       "benchmarks": 306,
-      "interfaces": 996,
+      "interfaces": 983,
       "learning": 281,
       "memory": 281,
       "models": 326,
       "ontology": 16,
       "resources": 213,
-      "runtime_workflows": 494,
-      "tools": 718,
+      "runtime_workflows": 495,
+      "tools": 722,
       "wrappers_adapters": 111
     },
-    "competitor_or_baseline_reference_count": 2170,
-    "edge_count": 3264,
-    "external_reference_count": 11391,
-    "node_count": 3265,
+    "competitor_or_baseline_reference_count": 2407,
+    "edge_count": 3256,
+    "external_reference_count": 11520,
+    "node_count": 3257,
     "readiness_counts": {
       "adapter_ready": 10,
       "credentials_required": 3,
       "owner_export_required": 1,
       "repository_verified": 1,
-      "source_verified": 3249,
+      "source_verified": 3241,
       "terms_and_authorization_required": 1
     },
     "status_counts": {
-      "connected": 3250,
+      "connected": 3242,
       "partial": 15
     },
     "unlinked_node_count": 0
