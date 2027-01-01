@@ -216,7 +216,7 @@ class AutonomyLadder:
             try:
                 if self.consume_approval(approval_id) is not True:
                     return False
-            except Exception:
+            except Exception:  # noqa: BLE001 - any failure of the host store must refuse the approval
                 return False
         self.used_approvals.add(approval_id)
         return True
