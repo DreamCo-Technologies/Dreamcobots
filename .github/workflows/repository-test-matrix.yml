@@ -182,6 +182,9 @@ jobs:
           python -m unittest tests.test_repository_test_matrix_rls -v
           node --test tests/sql-migration-extension-policy.test.mjs
       - name: Verify Buddy conversation RLS on PostgreSQL
+        env:
+          DATABASE_ADMIN_URL: ${{ env.BUDDY_RLS_TEST_ADMIN_DATABASE_URL }}
+          BUDDY_APP_DATABASE_URL: ${{ env.BUDDY_RLS_TEST_DATABASE_URL }}
         run: npm run test:oauth-login
       - name: Verify Buddy model progress center
         run: npm run buddy:model-progress
@@ -247,7 +250,14 @@ jobs:
       - name: Final repository test registry reconciliation after all generated evidence
         run: python3 tools/generate_repository_test_registry.py
       - name: Run DreamCo Universal Verification Engine
-        run: npx tsx tools/run_universal_verification.ts
+        env:
+          VERIFY_EVENT: ${{ github.event_name }}
+        run: |
+          if [[ "$VERIFY_EVENT" == schedule || "$VERIFY_EVENT" == workflow_dispatch ]]; then
+            node --import tsx tools/run_universal_verification.ts --full
+          else
+            node --import tsx tools/run_universal_verification.ts
+          fi
       - name: Keep generated repository registry as inspectable CI evidence
         run: |
           git status --short config/generated/repository_test_registry.json website/data/repository-test-registry.json

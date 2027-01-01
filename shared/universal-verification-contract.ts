@@ -35,6 +35,8 @@ export const universalVerificationReportSchema = z.object({
     skipped: z.number().int().min(0),
     blocked: z.number().int().min(0),
   }).strict(),
+  // Optional for backward-compatible validation of historical reports.
+  softwareVerified: z.boolean().optional(),
   mergeReady: z.boolean(),
   productionReady: z.boolean(),
 }).strict();

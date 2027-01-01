@@ -209,7 +209,7 @@ test("conversation storage enforces owner isolation for list, get, messages and 
 
 
 test("Command Center backup restore is owner-bound, merge-only, and idempotent", {
-  skip: !databaseReady && "DATABASE_URL is required for PostgreSQL integration coverage",
+  skip: !databaseReady && "DATABASE_ADMIN_URL and BUDDY_APP_DATABASE_URL are required for PostgreSQL integration coverage",
 }, async () => {
   process.env.DATABASE_URL = process.env.BUDDY_APP_DATABASE_URL!;
   const [{ pool }, { withBuddyConversationOwner }, { commandCenterRecords }, { eq, sql }] = await Promise.all([
