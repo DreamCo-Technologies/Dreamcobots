@@ -1,0 +1,32 @@
+// SAYS: no claim
+// CLAIM: Generate a sequence by always picking the most likely next token
+// WANT: 2
+// WANT: 1
+// WANT: 3
+// WANT: 0
+fn next_token(table: &[f64; 16], now: usize) -> usize {
+    let mut best: usize = 0;
+    let mut i: usize = 1;
+    while i < 4 {
+        if table[now * 4 + i] > table[now * 4 + best] { best = i; }
+        i += 1;
+    }
+    best
+}
+
+fn main() -> i32 {
+    let table: [f64; 16] = [
+        0.1, 0.2, 0.6, 0.1,
+        0.1, 0.1, 0.2, 0.6,
+        0.1, 0.7, 0.1, 0.1,
+        0.9, 0.0, 0.1, 0.0
+    ];
+    let mut t: usize = 0;
+    let mut step: i32 = 0;
+    while step < 4 {
+        t = next_token(&table, t);
+        println_int(t as i32);
+        step += 1;
+    }
+    0
+}

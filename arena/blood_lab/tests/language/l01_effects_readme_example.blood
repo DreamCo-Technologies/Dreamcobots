@@ -1,0 +1,30 @@
+// SAYS: works
+// CLAIM: Algebraic effects: side effects are declared and handled by user code
+// SOURCE: README.md quick example (program from the README)
+// WANT: 3
+effect Counter {
+    op tick() -> i32;
+}
+
+deep handler Count for Counter {
+    let mut n: i32
+
+    return(x) { x }
+
+    op tick() {
+        n += 1;
+        resume(n)
+    }
+}
+
+fn three_ticks() -> i32 / {Counter} {
+    perform Counter.tick();
+    perform Counter.tick();
+    perform Counter.tick()
+}
+
+fn main() -> i32 {
+    let total: i32 = with Count { n: 0 } handle { three_ticks() };
+    println_int(total);
+    0
+}

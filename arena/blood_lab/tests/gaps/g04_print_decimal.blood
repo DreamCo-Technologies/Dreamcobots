@@ -1,0 +1,10 @@
+// SAYS: missing
+// CLAIM: print_f64 prints a decimal number without a new line
+// SOURCE: docs/KNOWN_LIMITATIONS.md GAP-12
+// WANT: 2.5
+// GAP: undefined reference
+fn main() -> i32 {
+    print_f64(2.5);
+    println("");
+    0
+}

@@ -1,0 +1,15 @@
+// SAYS: works
+// CLAIM: A function that performs an effect it does not declare will not compile
+// SOURCE: README.md quick example
+// WANT_REJECT: undeclared effect
+effect Email {
+    op send(id: i32) -> i32;
+}
+
+fn looks_harmless(id: i32) -> i32 {
+    perform Email.send(id)
+}
+
+fn main() -> i32 {
+    0
+}

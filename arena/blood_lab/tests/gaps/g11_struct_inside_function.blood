@@ -1,0 +1,11 @@
+// SAYS: missing
+// CLAIM: A struct can be declared inside a function
+// SOURCE: docs/KNOWN_LIMITATIONS.md, Local declarations inside function bodies
+// WANT: 4
+// GAP: build failed
+fn main() -> i32 {
+    struct Tiny { n: i32 }
+    let t: Tiny = Tiny { n: 4 };
+    println_int(t.n);
+    0
+}

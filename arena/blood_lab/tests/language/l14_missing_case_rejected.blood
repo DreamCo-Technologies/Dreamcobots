@@ -1,0 +1,14 @@
+// SAYS: works
+// CLAIM: A match that forgets a case will not compile
+// SOURCE: README.md status table, Type Checking
+// WANT_REJECT: non-exhaustive patterns
+enum Job { Idle, Running, Failed }
+
+fn code(j: Job) -> i32 {
+    match j {
+        Job.Idle => 0,
+        Job.Running => 1,
+    }
+}
+
+fn main() -> i32 { code(Job.Idle) }

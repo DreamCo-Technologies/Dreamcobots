@@ -1,0 +1,10 @@
+// SAYS: works
+// CLAIM: An at-most-once value cannot be used twice
+// SOURCE: README.md status table, Linear & Affine Types
+// WANT_REJECT: affine value used more than once
+fn main() -> i32 {
+    let pass: affine i32 = 8;
+    let first: affine i32 = pass;
+    let second: affine i32 = pass;
+    0
+}
