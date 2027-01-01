@@ -341,7 +341,7 @@
 
   async function routePrompt(objective) {
     const fallback = localRoute(objective);
-    const staticPreview = location.hostname.endsWith('github.io') || location.port === '8765';
+    const staticPreview = location.hostname.endsWith('.github.io') || location.port === '8765';
     if (!location.protocol.startsWith('http') || staticPreview) {
       return { ...fallback, previewOnly: true, providerCallExecuted: false };
     }
@@ -1063,7 +1063,7 @@
   }
 
   async function restoreBuddyConversation() {
-    if (location.hostname.endsWith('github.io') || location.hostname.endsWith('vercel.app') || location.port === '8765') return;
+    if (location.hostname.endsWith('.github.io') || location.hostname.endsWith('.vercel.app') || location.port === '8765') return;
     if (params.get('new') === '1') {
       try { localStorage.removeItem(conversationStorageKey); } catch (_) {}
       return;
@@ -2006,7 +2006,7 @@
     routeStatus.textContent = `Ready to route across ${Number(index.summary.profiles).toLocaleString()} verified specialists in local-only mode.`;
   }
   const pagesPreviewNotice = document.getElementById('buddy-pages-preview-notice');
-  if (pagesPreviewNotice && location.hostname.endsWith('github.io')) pagesPreviewNotice.hidden = false;
+  if (pagesPreviewNotice && location.hostname.endsWith('.github.io')) pagesPreviewNotice.hidden = false;
   renderBehaviorControls();
   renderCurrentTasks();
   renderSchedules();
