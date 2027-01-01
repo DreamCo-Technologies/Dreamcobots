@@ -181,3 +181,23 @@ class CheckContributionsTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NoSecretEchoTest(unittest.TestCase):
+    def test_a_found_key_is_never_printed(self):
+        fake = "sk_" + "live_" + "A1b2C3d4E5f6G7h8I9j0"
+        folder = ROOT / "contributions" / "lessons"
+        path = folder / "zz-no-echo-test.json"
+        try:
+            path.write_text(json.dumps({"note": fake}), encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "tools/check_contributions.py"), str(path)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        finally:
+            path.unlink(missing_ok=True)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Stripe key", result.stdout)
+        self.assertNotIn(fake, result.stdout + result.stderr)

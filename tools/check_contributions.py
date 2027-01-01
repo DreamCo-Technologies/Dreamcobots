@@ -71,7 +71,7 @@ ALLOWED = {
     },
 }
 LICENSES = {"own-work", "CC0-1.0", "CC-BY-4.0", "MIT", "Apache-2.0"}
-SECRETS = [
+LEAK_PATTERNS = [
     (re.compile(r"sk_(live|test)_[0-9A-Za-z]{10,}"), "a Stripe key"),
     (re.compile(r"(ghp|gho|ghs|github_pat)_[0-9A-Za-z_]{20,}"), "a GitHub token"),
     (re.compile(r"AKIA[0-9A-Z]{16}"), "an AWS key"),
@@ -161,7 +161,8 @@ def check_rights(report: Report, path: Path, where: str, item: dict) -> None:
 
 
 def check_text(report: Report, path: Path, text: str) -> None:
-    for pattern, label in SECRETS:
+    # Only the kind of leak is reported, never the matched text.
+    for pattern, label in LEAK_PATTERNS:
         if pattern.search(text):
             report.add(
                 path,
