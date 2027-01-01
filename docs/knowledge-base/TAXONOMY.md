@@ -12,7 +12,7 @@ This taxonomy organizes the repository's Markdown corpus as a governed knowledge
 | `agents-bot-fleet` | Agents & Specialist Fleet | Bot profiles, agent instructions, specialist roles, division identities, and orchestration contracts. | 1,174 |
 | `data-analytics` | Data Engineering & Analytics | Data sources, schemas, analytics, metrics, telemetry, pipelines, and data quality. | 37 |
 | `models-ai-research` | AI Models & Research | Model architecture, model providers, AI research, model strategy, and technical research. | 51 |
-| `training-education` | Training, Curriculum & Learning | Bootcamp materials, courses, study packs, curricula, learning paths, and knowledge transfer. | 193 |
+| `training-education` | Training, Curriculum & Learning | Bootcamp materials, courses, study packs, curricula, learning paths, and knowledge transfer. | 194 |
 | `benchmarks-evaluation` | Benchmarks & Evaluation | Benchmark suites, evaluations, scoring, model comparisons, and reproducibility. | 52 |
 | `security-trust-compliance` | Security, Trust & Compliance | Security, privacy, consent, governance controls, licensing, legal obligations, and risk. | 12 |
 | `integrations-platform` | Integrations, APIs & Platform | APIs, adapters, connectors, external services, platform contracts, and interoperability. | 14 |
@@ -23,9 +23,9 @@ This taxonomy organizes the repository's Markdown corpus as a governed knowledge
 | `media-creative` | Media & Creative Systems | Audio, video, image, creator tools, media pipelines, and creative production. | 20 |
 | `product-experience` | Product, UX & Web Experience | Product requirements, interfaces, accessibility, websites, user journeys, and client experience. | 43 |
 | `strategy-planning` | Strategy, Roadmaps & Delivery | Strategic plans, roadmaps, proposals, milestones, initiatives, and delivery sequencing. | 24 |
-| `reports-evidence` | Reports, Audits & Evidence | Generated reports, audit findings, evidence records, status summaries, and decision support. | 76 |
+| `reports-evidence` | Reports, Audits & Evidence | Generated reports, audit findings, evidence records, status summaries, and decision support. | 77 |
 | `reference-knowledge` | Reference & Knowledge Library | Reference material, source notes, historical context, and general knowledge documents. | 172 |
-| `other-review` | Needs Classification Review | Documents whose path and title do not provide enough signal for a confident primary-domain assignment. | 193 |
+| `other-review` | Needs Classification Review | Documents whose path and title do not provide enough signal for a confident primary-domain assignment. | 209 |
 
 ## Metadata dimensions
 
