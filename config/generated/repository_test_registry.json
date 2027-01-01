@@ -96,7 +96,7 @@
     ".npz": 2,
     ".png": 7,
     ".ps1": 1,
-    ".py": 2537,
+    ".py": 2539,
     ".rs": 1,
     ".selfplay": 1,
     ".sh": 11,
@@ -128,7 +128,7 @@
     "reference_asset": 153,
     "server_source": 58,
     "shared_contract": 45,
-    "test": 1271,
+    "test": 1273,
     "web_asset": 247,
     "web_page": 328,
     "workflow": 350
@@ -40287,6 +40287,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 1947,
+      "kind": "test",
+      "path": "tests/test_blood_lab_bench.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 3325,
       "kind": "test",
       "path": "tests/test_bootcamp_candidate_hydrator.py",
@@ -43171,6 +43177,12 @@
       "kind": "test",
       "path": "tests/test_first_bootcamp_pass.py",
       "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4526,
+      "kind": "test",
+      "path": "tests/test_first_model_race.py",
+      "suite_id": "model-routing"
     },
     {
       "bytes": 499,
@@ -56447,7 +56459,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "8ae2c1ee1ad7a97c7a9ea0a6",
+  "scan_id": "cb6938f74b92cb55cb5a8e63",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -57106,13 +57118,13 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 14,
-    "files_scanned": 8824,
+    "files_scanned": 8826,
     "literal_api_routes": 312,
     "locally_testable_suites": 26,
     "platform_modules": 33,
     "provider_adapters": 17,
     "shared_route_contracts": 23,
-    "test_files": 1271,
+    "test_files": 1273,
     "test_suites": 28,
     "web_pages": 328,
     "workflows": 350

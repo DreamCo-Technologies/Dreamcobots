@@ -8652,6 +8652,11 @@
     },
     {
       "from": "buddy:learning-os",
+      "to": "repo:6b671733364db002",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
       "to": "repo:ff95fc9edb4f7dc4",
       "type": "routes_to"
     },
@@ -40723,6 +40728,20 @@
     },
     {
       "categories": [
+        "models"
+      ],
+      "evidence": [
+        "tests/test_first_model_race.py"
+      ],
+      "id": "repo:6b671733364db002",
+      "kind": "repository_component",
+      "name": "test_first_model_race.py",
+      "readiness": "source_verified",
+      "source_path": "tests/test_first_model_race.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
         "runtime_workflows"
       ],
       "evidence": [
@@ -62440,7 +62459,7 @@
       "interfaces": 983,
       "learning": 281,
       "memory": 281,
-      "models": 332,
+      "models": 333,
       "ontology": 16,
       "resources": 213,
       "runtime_workflows": 496,
@@ -62448,19 +62467,19 @@
       "wrappers_adapters": 111
     },
     "competitor_or_baseline_reference_count": 2170,
-    "edge_count": 3258,
+    "edge_count": 3259,
     "external_reference_count": 11391,
-    "node_count": 3259,
+    "node_count": 3260,
     "readiness_counts": {
       "adapter_ready": 10,
       "credentials_required": 3,
       "owner_export_required": 1,
       "repository_verified": 1,
-      "source_verified": 3243,
+      "source_verified": 3244,
       "terms_and_authorization_required": 1
     },
     "status_counts": {
-      "connected": 3244,
+      "connected": 3245,
       "partial": 15
     },
     "unlinked_node_count": 0
