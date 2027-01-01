@@ -7608,9 +7608,21 @@
     },
     {
       "basis": "conservative_path_rule",
+      "path": "docs/AI_COLLEGE_CARRYOVER.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
       "path": "docs/AI_COLLEGE_FOUR_TIER_EXECUTION.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/AI_COLLEGE_MASTER_PLAN.md",
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
@@ -9439,6 +9451,12 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/FLEET_ONE_WEEK_BUILD_PLAN.md",
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/FLEET_TRAINING_ROADMAP.md",
       "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
       "status": "plan"
     },
@@ -13485,7 +13503,7 @@
       "path": ".githooks"
     },
     {
-      "file_count": 371,
+      "file_count": 373,
       "path": ".github"
     },
     {
@@ -13557,7 +13575,7 @@
       "path": "command-center"
     },
     {
-      "file_count": 1031,
+      "file_count": 1033,
       "path": "config"
     },
     {
@@ -13573,7 +13591,7 @@
       "path": "courses"
     },
     {
-      "file_count": 127,
+      "file_count": 131,
       "path": "data"
     },
     {
@@ -13589,7 +13607,7 @@
       "path": "docker"
     },
     {
-      "file_count": 754,
+      "file_count": 757,
       "path": "docs"
     },
     {
@@ -13765,11 +13783,11 @@
       "path": "team"
     },
     {
-      "file_count": 1221,
+      "file_count": 1225,
       "path": "tests"
     },
     {
-      "file_count": 560,
+      "file_count": 566,
       "path": "tools"
     },
     {
@@ -13781,7 +13799,7 @@
       "path": "videos"
     },
     {
-      "file_count": 909,
+      "file_count": 913,
       "path": "website"
     }
   ],
@@ -13789,21 +13807,21 @@
   "scope": "All Git-tracked Markdown files; full repository path inventory remains in repository-browser.json.",
   "summary": {
     "classification_coverage_percent_tenths": 1000,
-    "classified_markdown_count": 2241,
-    "markdown_file_count": 2241,
-    "repository_file_count": 9363,
+    "classified_markdown_count": 2244,
+    "markdown_file_count": 2244,
+    "repository_file_count": 9388,
     "status_counts": {
       "needs_testing": {
-        "count": 2161,
-        "percent_tenths": 964
+        "count": 2162,
+        "percent_tenths": 963
       },
       "needs_work": {
         "count": 1,
         "percent_tenths": 0
       },
       "plan": {
-        "count": 79,
-        "percent_tenths": 35
+        "count": 81,
+        "percent_tenths": 36
       },
       "tested": {
         "count": 0,
@@ -13813,5 +13831,5 @@
     "top_level_areas": 79,
     "verified_tested_documents": 0
   },
-  "tree_paths_sha256": "52437d199d6ea0bee125cba08e9b3144f5d83dc67a47f0e5098c3db61b4a5978"
+  "tree_paths_sha256": "c460db6d51076902b254ffaf4748e9d80be044bf0eb7b64a8ce64c28f9cbc374"
 }
