@@ -58,3 +58,21 @@ body[data-buddy-shell="corkboard"] .buddy-simple-thread { background-image:radia
 
 .buddy-interface-provenance { display:inline-flex; align-items:center; max-width:210px; padding:4px 7px; border:1px solid #9a713b; border-radius:999px; color:#e7c58d; background:#2b2115; font-size:.62rem; line-height:1.25; }
 .buddy-interface-provenance[hidden] { display:none; }
+
+/* Studio catalog page (buddy-interface-studio.html) */
+.bis-shell { max-width: 1180px; margin: auto; padding: 24px 5% 64px; background: var(--buddy-ui-background); color: var(--buddy-ui-text); font-family: var(--buddy-ui-font); }
+.bis-hero { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+.bis-panel { border: 1px solid var(--buddy-ui-border); border-radius: 16px; background: var(--buddy-ui-surface); padding: 20px; }
+.bis-eyebrow { color: var(--buddy-ui-accent); text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; }
+.bis-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 16px 0; }
+.bis-metric { border: 1px solid var(--buddy-ui-border); border-radius: 16px; background: var(--buddy-ui-surface); padding: 16px; display: grid; gap: 4px; }
+.bis-metric strong { font-size: 1.8rem; }
+.bis-metric span, .bis-status, .bis-footnote { color: var(--buddy-ui-muted); }
+.bis-toolbar { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.bis-toolbar input, .bis-toolbar select { font: inherit; min-height: 44px; border-radius: 10px; border: 1px solid var(--buddy-ui-border); background: var(--buddy-ui-surface); color: var(--buddy-ui-text); padding: 8px 12px; }
+.bis-layout { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; align-items: start; }
+.bis-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.bis-detail { position: sticky; top: 16px; }
+.bis-detail a { color: var(--buddy-ui-accent); }
+.hidden { position: absolute; left: -9999px; }
+@media (max-width: 800px) { .bis-hero, .bis-layout, .bis-toolbar { grid-template-columns: 1fr; } .bis-detail { position: static; } }
