@@ -16,9 +16,11 @@ The exact contract is in [SPEC.md](SPEC.md).
 Every language must get the same answer as the Python reference. That is what makes a speed
 or memory win mean something. `judge.py` checks it on every run and never assumes it.
 
-## Status (run on 2027-01-01, Linux x86-64, 2 cores)
+## Status (run on 2027-01-01)
 
-Full results: [results-2027-01-01-linux/SCOREBOARD.md](results-2027-01-01-linux/SCOREBOARD.md).
+Full results: [local Linux, 2 cores](results-2027-01-01-linux/SCOREBOARD.md) (the numbers below),
+plus GitHub Actions run 53171145739 at commit `69ab830`: [Linux, 4 cores, all 8 languages](results-2027-01-01-ci-linux/SCOREBOARD.md)
+and [macOS on Apple silicon](results-2027-01-01-ci-macos/SCOREBOARD.md).
 
 | Language | Job it is built for | Status |
 |---|---|---|
@@ -28,7 +30,7 @@ Full results: [results-2027-01-01-linux/SCOREBOARD.md](results-2027-01-01-linux/
 | Rust | Safe concurrency: `#![forbid(unsafe_code)]`, scoped threads | Repository-tested |
 | Go | Distributed and backend: goroutines, plus `serve` (an offline HTTP model service) | Repository-tested |
 | JavaScript | Browser and web AI: one core file runs in Node and in a web page ([browser.html](javascript/browser.html)) | Repository-tested |
-| Swift | Apple devices: Accelerate kernels on a Mac, plain loops elsewhere | Implemented; builds only on the macOS CI job, not yet run |
+| Swift | Apple devices: Accelerate kernels on a Mac, plain loops elsewhere | Repository-tested in CI (macOS and Linux, run 53171145739) |
 | Blood | Experimental language and compiler benchmarking | Repository-tested on the `conf` size only (see limits below) |
 
 What the run showed:
@@ -57,6 +59,12 @@ What the run showed:
   Peak memory was about 880 to 940 MB in Rust, C++, Go and JavaScript, 1.09 GB in C and
   2.36 GB in Python. C is plain single-threaded loops with no fast-math, which would break
   matching answers.
+- **Swift and the machine matter.** On GitHub's Apple-silicon runner, Swift with Accelerate
+  matched Python within 4.8e-8, passed every check, and took the full 54M step in **0.35 s**.
+  That is the fastest of any language on any machine so far; Python took 2.56 s on the same
+  Mac. On GitHub's 4-core Linux runner, with all eight languages including Blood and Swift's
+  plain loops, the threaded kernels closed most of the gap to NumPy: Python 1.0 s, Rust 1.5 s,
+  C++ 1.9 s. This is why Buddy's routing is read from each machine's own measurements.
 
 **None of the 54M models is trained.** The full-size rows prove the shape builds, trains and
 fits. Learning is proven on the small sizes only. Training the full model needs two things:
@@ -110,8 +118,8 @@ Go `cd go && go build -o starter .` · JavaScript `node javascript/starter.mjs` 
 - **Energy is not measured.** The runner has no power counter, so the judge reports CPU
   seconds instead. It never reports an energy figure it did not measure.
 - **GPU work** is not built. The C++ kernels are the place a GPU build would go.
-- **Swift** has never been compiled. This machine has no Swift toolchain, so the first real
-  check is the macOS job in `.github/workflows/native-starter-models.yml`.
+- **Swift** was checked only in CI, because the local machine has no Swift toolchain. The
+  daily `native-starter-models.yml` workflow builds it on macOS (Accelerate) and Linux (loops).
 - **Blood today:** it computes in f64 and reads tokens as text. It can't save an exact
   checkpoint, since it has no binary file writing and `f64_to_string` keeps about 6 digits.
   It runs the `conf` size only, where 20 steps take about 11 s against about 35 ms in C. Writing this
@@ -127,5 +135,5 @@ Go `cd go && go build -o starter .` · JavaScript `node javascript/starter.mjs` 
 | `judge.py` | Builds, checks and measures every language; writes SCOREBOARD.md, scoreboard.json, routing.json |
 | `<language>/` | One native package per language |
 | `curriculum/` | Rights-free practice text, and the rights-checked bridge to the bootcamp and courses |
-| `results-2027-01-01-linux/` | The run quoted above |
+| `results-2027-01-01-*/` | The runs quoted above (local Linux, CI Linux, CI macOS) |
 | `../tests/test_native_starter_models.py` | Repository tests (APR-022 size, gradient check, guard rule, cross-language match) |
