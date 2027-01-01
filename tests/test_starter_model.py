@@ -11,6 +11,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools/starter_model"))
 
 import build_corpus
+import rights
 from train_tester import METHODS, TinyLM, fast_encode, windows
 
 from buddy.learning.byte_bpe_trainer import encode, train_byte_bpe
@@ -65,11 +66,15 @@ class StarterModelTests(unittest.TestCase):
         )
         self.assertFalse(build_corpus.SECRET.search("Loosen the lug nuts half a turn."))
 
-    def test_owner_approval_is_recorded(self):
+    def test_training_waits_for_the_owners_approval(self):
         registry = json.loads((ROOT / "data/training/source_registry.json").read_text())
         source = registry["sources"]["dreamco-first-party-2026-12-31"]
-        self.assertEqual(source["status"], "APPROVED_PROPRIETARY")
         self.assertIn("docs/**/*.md", source["paths"])
+        if source["status"] != "APPROVED_PROPRIETARY":
+            with self.assertRaises(rights.RightsError):
+                rights.approval()
+            with self.assertRaises(rights.RightsError):
+                build_corpus.build(1000, Path(tempfile.mkdtemp()))
 
     def test_every_bot_has_its_own_course_and_run_button(self):
         courses = json.loads((ROOT / "config/bot-training-courses.json").read_text())[

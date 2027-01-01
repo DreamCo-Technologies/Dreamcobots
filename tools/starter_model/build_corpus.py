@@ -5,7 +5,8 @@ documents. Each bot's own division course is kept out, so its course can be scor
 the starter model never read. Each file is scanned for secret-like text and skipped if any is found.
 About one file in ten is held out by a stable hash, so no held-out text is ever trained on.
 
-Owner approval: 2026-12-31, recorded in data/training/source_registry.json.
+Needs the owner's approval in data/training/source_registry.json; without it this refuses to run.
+Every file must be inside that approval's listed paths.
 """
 
 from __future__ import annotations
@@ -14,7 +15,11 @@ import argparse
 import hashlib
 import json
 import re
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import rights
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT_DIR = ROOT / "data/buddy-authorized-corpora"
@@ -58,8 +63,11 @@ def is_holdout(relative: str) -> bool:
 
 
 def build(max_train_bytes: int, out_dir: Path = OUT_DIR) -> dict:
+    entry = rights.approval()
+    allowed = rights.approved_files(entry, ROOT)
     out_dir.mkdir(parents=True, exist_ok=True)
     train, holdout, skipped, used = [], [], [], {}
+    source_files = {"train": [], "holdout": []}
     total = 0
     for source_id, patterns in SOURCES.items():
         files = sorted(
@@ -69,6 +77,9 @@ def build(max_train_bytes: int, out_dir: Path = OUT_DIR) -> dict:
         for path in files:
             relative = path.relative_to(ROOT).as_posix()
             if EXCLUDE.search(relative):
+                continue
+            if relative not in allowed:
+                skipped.append({"path": relative, "reason": "outside_owner_approval"})
                 continue
             try:
                 text = file_text(path)
@@ -83,8 +94,10 @@ def build(max_train_bytes: int, out_dir: Path = OUT_DIR) -> dict:
                 continue
             if is_holdout(relative):
                 holdout.append(text)
+                source_files["holdout"].append(relative)
             elif total < max_train_bytes:
                 train.append(text)
+                source_files["train"].append(relative)
                 total += len(text.encode())
                 used[source_id] += 1
     corpus = {
@@ -106,7 +119,7 @@ def build(max_train_bytes: int, out_dir: Path = OUT_DIR) -> dict:
                 "privacy_reviewed": True,
                 "holdout": split == "holdout",
                 "sensitive": False,
-                "license_evidence_ref": "data/training/source_registry.json#dreamco-first-party-2026-12-31",
+                "license_evidence_ref": f"data/training/source_registry.json#{rights.APPROVAL_KEY}",
                 "bytes": path.stat().st_size,
             }
         )
@@ -115,6 +128,7 @@ def build(max_train_bytes: int, out_dir: Path = OUT_DIR) -> dict:
         "corpora": [e for e in entries if not e["holdout"]],
         "holdout": [e for e in entries if e["holdout"]],
         "files_used": used,
+        "source_files": source_files,
         "files_skipped": skipped,
     }
     (out_dir / "starter-v1-manifest.json").write_text(
@@ -127,7 +141,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--max-train-bytes", type=int, default=1_500_000)
     args = parser.parse_args()
-    result = build(args.max_train_bytes)
+    try:
+        result = build(args.max_train_bytes)
+    except rights.RightsError as exc:
+        raise SystemExit(f"Refusing to build the training corpus: {exc}") from exc
     print(
         json.dumps(
             {k: result[k] for k in ("files_used",)}

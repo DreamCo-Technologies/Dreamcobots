@@ -24,6 +24,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/starter_model"))
+import rights
 from build_corpus import SECRET, file_text
 from build_fleet_roadmap import REGULATED, STAGES, wave_of
 from train_tester import TinyLM, fast_encode, windows
@@ -226,6 +227,8 @@ def course_text(course: dict) -> tuple[bytes, bytes]:
                 f"{job['title']}. Don't: {w['do']}. Because: {w['why']}"
                 for w in step["wrong"]
             ]
+    # The course's own files must be inside the owner's approval, checked now.
+    rights.require_in_scope(list(course["sources"]))
     for rel in course["sources"]:
         text = file_text(ROOT / rel)
         if not SECRET.search(text):
@@ -275,13 +278,25 @@ def run(course_id: str, minutes: float, steps: int) -> dict:
     model = TinyLM(tokenizer["vocab_size"])
     base = TinyLM(tokenizer["vocab_size"])
     base.load(STARTER / f"{method}.npz")
+    tok_sha = hashlib.sha256((STARTER / "tokenizer.json").read_bytes()).hexdigest()
     ckpt = out / "model.npz"
-    meta = (
-        model.load(ckpt)
-        if ckpt.exists()
-        else model.load(STARTER / f"{method}.npz") | {"course_steps": 0}
-    )
+    meta = model.load(ckpt) if ckpt.exists() else None
+    if meta is not None and meta.get("tokenizer_sha256") != tok_sha:
+        # Token ids only mean something with the tokenizer they were learned on.
+        print(
+            "the starter tokenizer changed, so this course starts again from the starter"
+        )
+        meta = None
+    if meta is None:
+        model = TinyLM(tokenizer["vocab_size"])
+        meta = model.load(STARTER / f"{method}.npz") | {"course_steps": 0}
     meta.setdefault("course_steps", 0)
+    meta["tokenizer_sha256"] = tok_sha
+    sample = np.random.default_rng(7).integers(0, len(Yte), min(20000, len(Yte)))
+    before = bpb(base.loss(Xte[sample], Yte[sample]))
+    # The bar to beat is what the model about to train scores on this course's
+    # held-out text today: the starter on a first run, the kept checkpoint after.
+    best_before = bpb(model.loss(Xte[sample], Yte[sample]))
     rng = np.random.default_rng(5000 + meta["course_steps"])
     t0, done = time.time(), 0
     for _ in range(steps):
@@ -290,13 +305,8 @@ def run(course_id: str, minutes: float, steps: int) -> dict:
         idx = rng.integers(0, len(Ytr), 256)
         model.step(Xtr[idx], Ytr[idx], method, 1e-3)
         done += 1
-    sample = np.random.default_rng(7).integers(0, len(Yte), min(20000, len(Yte)))
-    before, after = (
-        bpb(base.loss(Xte[sample], Yte[sample])),
-        bpb(model.loss(Xte[sample], Yte[sample])),
-    )
+    after = bpb(model.loss(Xte[sample], Yte[sample]))
     # Keep only the best checkpoint: a course may never leave a bot worse than it started.
-    best_before = meta.get("best_bits_per_byte", before)
     improved = after < best_before
     if improved:
         meta["course_steps"] += done
@@ -364,6 +374,9 @@ if __name__ == "__main__":
     else:
         if not a.confirm_authorized_training:
             raise SystemExit(
-                "Refusing to train: pass --confirm-authorized-training (owner approval is in data/training/source_registry.json)."
+                "Refusing to train: pass --confirm-authorized-training (the owner's approval must be in data/training/source_registry.json)."
             )
-        run(a.bot, a.minutes, a.steps)
+        try:
+            run(a.bot, a.minutes, a.steps)
+        except rights.RightsError as exc:
+            raise SystemExit(f"Refusing to train: {exc}") from exc

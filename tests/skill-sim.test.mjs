@@ -101,3 +101,31 @@ test("played runs become lesson records that wait for review", () => {
   assert.match(records[0].reason, /park/);
   assert.ok(records.every((r) => r.training_status === "REVIEW_PENDING_NOT_TRAINING_APPROVED"));
 });
+
+test("a step marked both safety and risky does not count as its own safety step", () => {
+  const sim = structuredClone(tire);
+  const risky = sim.steps.findIndex((step) => step.hazard);
+  assert.ok(risky >= 0);
+  for (const step of sim.steps) step.safety = false;
+  sim.steps[risky].safety = true;
+  assert.ok(S.check(sim).some((problem) => /no safety step comes before it/.test(problem)));
+});
+
+test("a right move without its tool keeps its reason in the lesson record", () => {
+  const step = tire.steps.find((s) => (s.uses || []).length);
+  const index = tire.steps.indexOf(step);
+  let run = S.start(tire, "learner");
+  for (let i = 0; i < index; i += 1) {
+    for (const item of tire.steps[i].uses || []) ({ run } = S.pick(tire, run, item));
+    ({ run } = S.act(tire, run, tire.steps[i].do));
+  }
+  ({ run } = S.act(tire, run, step.do));
+  ({ run } = S.act(tire, run, "Something that isn't a choice"));
+  const records = S.lessonRecords(tire, run);
+  const missing = records.find((r) => r.kind === "missing_tool");
+  assert.ok(missing);
+  assert.match(missing.reason, /needs the/);
+  assert.ok(missing.missing.length >= 1);
+  const unknown = records.find((r) => r.kind === "unknown_choice");
+  assert.ok(unknown && unknown.reason.length > 0);
+});

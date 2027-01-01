@@ -13,11 +13,6 @@ on:
       minutes:
         description: "Minutes of training per method"
         default: "15"
-  push:
-    branches: [claude/learn-by-doing-college-20261231]
-    paths:
-      - "tools/starter_model/**"
-      - ".github/workflows/starter-model-daily.yml"
 
 permissions:
   contents: read
@@ -37,29 +32,41 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Check the owner's training approval
+        id: rights
+        run: |
+          if python tools/starter_model/rights.py; then
+            echo "approved=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "approved=false" >> "$GITHUB_OUTPUT"
+            { echo "# Starter model"; echo; echo "Skipped: the owner hasn't approved the training sources in data/training/source_registry.json yet."; } >> "$GITHUB_STEP_SUMMARY"
+          fi
       - run: python -m pip install "numpy>=1.26,<3"
       - name: Restore the latest checkpoint
+        if: steps.rights.outputs.approved == 'true'
         uses: actions/cache/restore@v4
         with:
           path: artifacts/starter_model
           key: starter-model-v1-${{ github.run_id }}
           restore-keys: starter-model-v1-
       - name: Build the approved first-party corpus
+        if: steps.rights.outputs.approved == 'true'
         run: python tools/starter_model/build_corpus.py
       - name: Run the starter model unit tests
         run: python -m unittest tests.test_starter_model -v
       - name: Train every method for the same time and score on held-out text
+        if: steps.rights.outputs.approved == 'true'
         run: |
           python tools/starter_model/train_tester.py --confirm-authorized-training \
             --steps 1000000 --minutes "${{ github.event.inputs.minutes || '15' }}"
       - name: Save the checkpoint for tomorrow
-        if: success()
+        if: success() && steps.rights.outputs.approved == 'true'
         uses: actions/cache/save@v4
         with:
           path: artifacts/starter_model
           key: starter-model-v1-${{ github.run_id }}
       - name: Write the daily summary
-        if: always()
+        if: always() && steps.rights.outputs.approved == 'true'
         run: |
           python - <<'PY'
           import json, os, pathlib
@@ -77,7 +84,7 @@ jobs:
               out.write_text("\n".join(lines) + "\n")
           PY
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && steps.rights.outputs.approved == 'true'
         with:
           name: starter-model-report-${{ github.run_id }}
           path: |

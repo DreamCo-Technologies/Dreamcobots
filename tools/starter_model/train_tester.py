@@ -30,6 +30,9 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from buddy.learning.byte_bpe_trainer import train_from_manifest
 
+sys.path.insert(0, str(ROOT / "tools/starter_model"))
+import rights
+
 CORPUS = ROOT / "data/buddy-authorized-corpora"
 METHODS = ("next_token", "label_smoothing", "jepa_aux")
 
@@ -197,10 +200,17 @@ def main() -> int:
     a = ap.parse_args()
     if not a.confirm_authorized_training:
         raise SystemExit(
-            "Refusing to train: pass --confirm-authorized-training (owner approval is recorded in data/training/source_registry.json)."
+            "Refusing to train: pass --confirm-authorized-training (the owner's approval must be in data/training/source_registry.json)."
         )
     a.out.mkdir(parents=True, exist_ok=True)
     manifest = json.loads((CORPUS / "starter-v1-manifest.json").read_text())
+    # Checked on every run, whether or not the tokenizer is already cached:
+    # the registry approval, every source file's scope, and each corpus file's
+    # rights flags and hash.
+    try:
+        rights.require_training_manifest(manifest, ROOT)
+    except (PermissionError, ValueError, FileNotFoundError) as exc:
+        raise SystemExit(f"Refusing to train: {exc}") from exc
 
     tok_path = a.out / "tokenizer.json"
     if tok_path.exists():
@@ -228,6 +238,8 @@ def main() -> int:
         nats / math.log(2) / bytes_per_token
     )  # bits per byte, comparable across tokenizers
 
+    holdout_sha = manifest["holdout"][0]["sha256"]
+    sample = np.random.default_rng(7).integers(0, len(Yte), 20000)
     results = {}
     for method in a.methods.split(","):
         model = TinyLM(vocab)
@@ -236,7 +248,7 @@ def main() -> int:
         tok_sha = hashlib.sha256(tok_path.read_bytes()).hexdigest()
         if ckpt.exists():
             meta = model.load(ckpt)
-            if meta.get("tokenizer_sha256", tok_sha) != tok_sha:
+            if meta.get("tokenizer_sha256") != tok_sha:
                 # A checkpoint only makes sense with the tokenizer it learned; start fresh instead of resuming garbage.
                 print(
                     f"{method}: tokenizer changed, starting this method from scratch",
@@ -247,6 +259,13 @@ def main() -> int:
                     {"method": method, "steps_total": 0, "seconds_total": 0.0},
                 )
         meta["tokenizer_sha256"] = tok_sha
+        # Score the kept checkpoint on today's held-out text. A number saved on
+        # different held-out text can't be compared with a new score.
+        before = (
+            to_bpb(model.loss(Xte[sample], Yte[sample]))
+            if meta["steps_total"]
+            else None
+        )
         rng = np.random.default_rng(1000 + meta["steps_total"])
         t0 = time.time()
         done = 0
@@ -257,26 +276,32 @@ def main() -> int:
             lr = 3e-3 * min(1.0, (meta["steps_total"] + done + 1) / 200)
             model.step(Xtr[idx], Ytr[idx], method, lr)
             done += 1
-        meta["steps_total"] += done
-        meta["seconds_total"] += time.time() - t0
-        sample = np.random.default_rng(7).integers(0, len(Yte), 20000)
         test_nats = model.loss(Xte[sample], Yte[sample])
         score = to_bpb(test_nats)
-        best = meta.get("best_bits_per_byte")
-        if best is None or score < best:
+        if before is None or score < before:
+            meta["steps_total"] += done
+            meta["seconds_total"] += time.time() - t0
             meta.update(
                 heldout_nats_per_token=test_nats,
                 heldout_bits_per_byte=score,
                 best_bits_per_byte=score,
+                holdout_sha256=holdout_sha,
             )
             model.save(ckpt, meta)
         else:
             # This session made it worse on held-out text (usually memorizing), so keep the best checkpoint.
             print(
-                f"{method}: this session scored {score:.3f}, worse than the best {best:.3f}; kept the best checkpoint",
+                f"{method}: this session scored {score:.3f}, worse than the kept {before:.3f}; kept the checkpoint",
                 flush=True,
             )
             meta = model.load(ckpt)
+            meta.update(
+                heldout_bits_per_byte=before,
+                best_bits_per_byte=before,
+                holdout_sha256=holdout_sha,
+                tokenizer_sha256=tok_sha,
+            )
+            model.save(ckpt, meta)
         results[method] = {
             **meta,
             "parameters": model.count(),

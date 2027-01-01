@@ -131,3 +131,19 @@ test('v60 visitors upgrade nav and fleet data, retire old caches, and keep the n
   }
   assert.equal(worker.requests.length, requestsAfterInstall, 'new shell is available without another network request');
 });
+
+test('v80 visitors get the new menu (learn-by-doing link) after the worker updates', async () => {
+  const worker = workerHarness();
+  const shellName = source.match(/const SHELL_CACHE = '([^']+)'/)[1];
+  const runtimeName = source.match(/const RUNTIME_CACHE = '([^']+)'/)[1];
+  assert.notEqual(shellName, 'buddy-shell-v80', 'the menu changed, so the shell cache version must change');
+  assert.notEqual(runtimeName, 'buddy-runtime-v80');
+  const oldShell = await worker.caches.open('buddy-shell-v80');
+  await oldShell.put('./nav.js', new Response('v80 navigation without learn-by-doing'));
+  assert.equal(await (await worker.request('nav.js')).text(), 'v80 navigation without learn-by-doing');
+  await worker.lifecycle('install');
+  await worker.lifecycle('activate');
+  assert.ok(!(await worker.caches.keys()).includes('buddy-shell-v80'), 'the v80 shell is retired');
+  const nav = await (await worker.request('nav.js')).text();
+  assert.notEqual(nav, 'v80 navigation without learn-by-doing');
+});

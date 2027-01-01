@@ -1,5 +1,5 @@
-const SHELL_CACHE = 'buddy-shell-v80';
-const RUNTIME_CACHE = 'buddy-runtime-v80';
+const SHELL_CACHE = 'buddy-shell-v81';
+const RUNTIME_CACHE = 'buddy-runtime-v81';
 const APP_SHELL = [
   './',
   './buddy.html',

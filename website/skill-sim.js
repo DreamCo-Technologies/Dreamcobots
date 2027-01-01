@@ -64,8 +64,9 @@
       list(step.uses).forEach(function (item) {
         if (!toolbox.has(item)) problems.push(where + " uses \"" + item + "\", which isn't in the tools or parts list.");
       });
-      if (step.safety) safetyDone = true;
+      // A risky step needs a safety step before it; marking one step as both doesn't count.
       if (step.hazard && !safetyDone) problems.push(where + " is risky, but no safety step comes before it.");
+      if (step.safety) safetyDone = true;
     });
     return problems;
   }
@@ -236,6 +237,11 @@
     return run.log.filter(function (entry) { return entry.act; }).map(function (entry) {
       const step = sim.steps[entry.step];
       const wrong = step.wrong.find(function (option) { return text(option.do) === entry.act; });
+      let reason = "";
+      if (entry.right) reason = text(step.why);
+      else if (entry.missing && entry.missing.length) reason = "Right move, but it needs the " + entry.missing.join(" and ") + " first.";
+      else if (wrong) reason = text(wrong.why);
+      else reason = "That isn't one of the choices for this step.";
       return {
         schema: "dreamco.skill_sim_record.v1",
         sim: sim.id,
@@ -243,7 +249,9 @@
         situation: text(step.do),
         chosen: entry.act,
         correct: entry.right,
-        reason: entry.right ? text(step.why) : wrong ? text(wrong.why) : "",
+        reason: reason,
+        kind: entry.right ? "right" : entry.missing && entry.missing.length ? "missing_tool" : wrong ? "wrong_move" : "unknown_choice",
+        missing: entry.missing ? entry.missing.slice() : [],
         training_status: "REVIEW_PENDING_NOT_TRAINING_APPROVED"
       };
     });
