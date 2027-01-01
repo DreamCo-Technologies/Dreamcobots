@@ -72,38 +72,40 @@
     }
   ],
   "extensions": {
-    ".blood": 53,
-    ".c": 3,
+    ".blood": 54,
+    ".c": 4,
     ".cjs": 17,
-    ".cpp": 1,
+    ".cpp": 2,
     ".css": 43,
     ".csv": 4,
     ".dockerignore": 1,
     ".env": 1,
     ".example": 5,
-    ".go": 1,
-    ".html": 669,
+    ".go": 2,
+    ".html": 670,
     ".ini": 1,
     ".js": 222,
-    ".json": 1784,
+    ".json": 1786,
     ".jsonc": 1,
     ".jsonl": 22,
+    ".lock": 1,
     ".log": 13,
-    ".md": 2187,
-    ".mjs": 135,
+    ".md": 2190,
+    ".mjs": 137,
+    ".mod": 1,
     ".nix": 1,
     ".npz": 2,
     ".png": 7,
     ".ps1": 1,
-    ".py": 2570,
-    ".rs": 1,
+    ".py": 2575,
+    ".rs": 2,
     ".selfplay": 1,
     ".sh": 11,
     ".sql": 21,
     ".svg": 2,
-    ".swift": 2,
+    ".swift": 4,
     ".symbols": 1,
-    ".toml": 5,
+    ".toml": 6,
     ".ts": 295,
     ".tsv": 2,
     ".tsx": 101,
@@ -112,26 +114,26 @@
     ".webmanifest": 1,
     ".xml": 3,
     ".yaml": 118,
-    ".yml": 366,
-    "[none]": 46
+    ".yml": 367,
+    "[none]": 49
   },
   "file_kinds": {
     "bot_source": 1207,
     "client_source": 114,
     "configuration": 895,
-    "documentation": 1054,
+    "documentation": 1057,
     "generator_or_tool": 570,
     "platform_module": 33,
     "policy": 29,
-    "project_file": 2514,
+    "project_file": 2536,
     "provider_adapter": 17,
     "reference_asset": 153,
     "server_source": 58,
     "shared_contract": 46,
-    "test": 1291,
+    "test": 1292,
     "web_asset": 261,
     "web_page": 330,
-    "workflow": 356
+    "workflow": 357
   },
   "files": [
     {
@@ -2131,6 +2133,12 @@
       "kind": "workflow",
       "path": ".github/workflows/native-local-foundry-contract.yml",
       "suite_id": "github"
+    },
+    {
+      "bytes": 3497,
+      "kind": "workflow",
+      "path": ".github/workflows/native-starter-models.yml",
+      "suite_id": "model-routing"
     },
     {
       "bytes": 552,
@@ -16239,7 +16247,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 10396,
+      "bytes": 10860,
       "kind": "documentation",
       "path": "CLAUDE.md",
       "suite_id": "repository-contracts"
@@ -18711,7 +18719,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 152253,
+      "bytes": 152608,
       "kind": "configuration",
       "path": "config/buddy/run-with-buddy.generated.json",
       "suite_id": "repository-contracts"
@@ -19269,7 +19277,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 222367,
+      "bytes": 223567,
       "kind": "configuration",
       "path": "config/divisions/dreamagents.json",
       "suite_id": "bot-fleet"
@@ -19281,7 +19289,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 258752,
+      "bytes": 259952,
       "kind": "configuration",
       "path": "config/divisions/dreamaiinfra.json",
       "suite_id": "bot-fleet"
@@ -19341,7 +19349,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 198902,
+      "bytes": 200102,
       "kind": "configuration",
       "path": "config/divisions/dreamdata.json",
       "suite_id": "bot-fleet"
@@ -19497,7 +19505,7 @@
       "suite_id": "leads"
     },
     {
-      "bytes": 226592,
+      "bytes": 227792,
       "kind": "configuration",
       "path": "config/divisions/dreamscience.json",
       "suite_id": "bot-fleet"
@@ -35049,6 +35057,156 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 9,
+      "kind": "project_file",
+      "path": "starter_models/.gitignore",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 22764,
+      "kind": "project_file",
+      "path": "starter_models/blood/starter.blood",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 39272,
+      "kind": "project_file",
+      "path": "starter_models/c/starter.c",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 38656,
+      "kind": "project_file",
+      "path": "starter_models/cpp/starter.cpp",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 3748,
+      "kind": "project_file",
+      "path": "starter_models/curriculum/courses.py",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 4560,
+      "kind": "project_file",
+      "path": "starter_models/curriculum/synthetic.py",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 32,
+      "kind": "project_file",
+      "path": "starter_models/go/go.mod",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 27841,
+      "kind": "project_file",
+      "path": "starter_models/go/starter.go",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 3564,
+      "kind": "project_file",
+      "path": "starter_models/javascript/browser.html",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 21186,
+      "kind": "project_file",
+      "path": "starter_models/javascript/starter-core.mjs",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 4930,
+      "kind": "project_file",
+      "path": "starter_models/javascript/starter.mjs",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 25036,
+      "kind": "project_file",
+      "path": "starter_models/judge.py",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 22865,
+      "kind": "project_file",
+      "path": "starter_models/python/starter.py",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 7796,
+      "kind": "documentation",
+      "path": "starter_models/README.md",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 1623,
+      "kind": "project_file",
+      "path": "starter_models/results-2027-01-01-linux/routing.json",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 19119,
+      "kind": "project_file",
+      "path": "starter_models/results-2027-01-01-linux/scoreboard.json",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 4609,
+      "kind": "documentation",
+      "path": "starter_models/results-2027-01-01-linux/SCOREBOARD.md",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 8,
+      "kind": "project_file",
+      "path": "starter_models/rust/.gitignore",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 159,
+      "kind": "project_file",
+      "path": "starter_models/rust/Cargo.lock",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 290,
+      "kind": "project_file",
+      "path": "starter_models/rust/Cargo.toml",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 37677,
+      "kind": "project_file",
+      "path": "starter_models/rust/src/main.rs",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 7557,
+      "kind": "documentation",
+      "path": "starter_models/SPEC.md",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 8,
+      "kind": "project_file",
+      "path": "starter_models/swift/.gitignore",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 290,
+      "kind": "project_file",
+      "path": "starter_models/swift/Package.swift",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 32525,
+      "kind": "project_file",
+      "path": "starter_models/swift/Sources/Starter/main.swift",
+      "suite_id": "model-routing"
+    },
+    {
       "bytes": 241,
       "kind": "project_file",
       "path": "status.html",
@@ -44767,6 +44925,12 @@
       "kind": "test",
       "path": "tests/test_native_repository_workspace.py",
       "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 8286,
+      "kind": "test",
+      "path": "tests/test_native_starter_models.py",
+      "suite_id": "model-routing"
     },
     {
       "bytes": 7115,
@@ -57071,7 +57235,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "04e087cd4becdecae19e56f3",
+  "scan_id": "8b766d0f02066a7a1efa1d1d",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -57730,15 +57894,15 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 14,
-    "files_scanned": 8928,
+    "files_scanned": 8955,
     "literal_api_routes": 312,
     "locally_testable_suites": 26,
     "platform_modules": 33,
     "provider_adapters": 17,
     "shared_route_contracts": 23,
-    "test_files": 1291,
+    "test_files": 1292,
     "test_suites": 28,
     "web_pages": 330,
-    "workflows": 356
+    "workflows": 357
   }
 }

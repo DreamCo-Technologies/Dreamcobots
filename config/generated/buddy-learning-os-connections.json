@@ -1457,6 +1457,11 @@
     },
     {
       "from": "buddy:learning-os",
+      "to": "repo:c138d18dc87e1b23",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
       "to": "repo:c11d97a561a5dbf0",
       "type": "routes_to"
     },
@@ -6627,6 +6632,51 @@
     },
     {
       "from": "buddy:learning-os",
+      "to": "repo:851d3bd117ab1d7d",
+      "type": "trained_by"
+    },
+    {
+      "from": "buddy:learning-os",
+      "to": "repo:f2e3adb710436743",
+      "type": "trained_by"
+    },
+    {
+      "from": "buddy:learning-os",
+      "to": "repo:40a782b4f541d07d",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
+      "to": "repo:0039393655add290",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
+      "to": "repo:016d9c7d1ff022fa",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
+      "to": "repo:1b32ca184d6f8fef",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
+      "to": "repo:a18450b9457910e4",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
+      "to": "repo:508b11a6c0fdb4ae",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
+      "to": "repo:5cf88d730c25062b",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
       "to": "repo:89dbf5a17a2aa360",
       "type": "routes_to"
     },
@@ -8938,6 +8988,11 @@
     {
       "from": "buddy:learning-os",
       "to": "repo:f91a7c10b3d6062c",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
+      "to": "repo:2ac35b97f717191b",
       "type": "routes_to"
     },
     {
@@ -20640,6 +20695,21 @@
       "name": "native-local-foundry-contract.yml",
       "readiness": "source_verified",
       "source_path": ".github/workflows/native-local-foundry-contract.yml",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "models",
+        "runtime_workflows"
+      ],
+      "evidence": [
+        ".github/workflows/native-starter-models.yml"
+      ],
+      "id": "repo:c138d18dc87e1b23",
+      "kind": "repository_component",
+      "name": "native-starter-models.yml",
+      "readiness": "source_verified",
+      "source_path": ".github/workflows/native-starter-models.yml",
       "status": "connected"
     },
     {
@@ -35244,6 +35314,134 @@
     },
     {
       "categories": [
+        "models",
+        "learning"
+      ],
+      "evidence": [
+        "starter_models/curriculum/courses.py"
+      ],
+      "id": "repo:851d3bd117ab1d7d",
+      "kind": "repository_component",
+      "name": "courses.py",
+      "readiness": "source_verified",
+      "source_path": "starter_models/curriculum/courses.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "models",
+        "learning"
+      ],
+      "evidence": [
+        "starter_models/curriculum/synthetic.py"
+      ],
+      "id": "repo:f2e3adb710436743",
+      "kind": "repository_component",
+      "name": "synthetic.py",
+      "readiness": "source_verified",
+      "source_path": "starter_models/curriculum/synthetic.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "models"
+      ],
+      "evidence": [
+        "starter_models/javascript/browser.html"
+      ],
+      "id": "repo:40a782b4f541d07d",
+      "kind": "repository_component",
+      "name": "browser.html",
+      "readiness": "source_verified",
+      "source_path": "starter_models/javascript/browser.html",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "models"
+      ],
+      "evidence": [
+        "starter_models/javascript/starter-core.mjs"
+      ],
+      "id": "repo:0039393655add290",
+      "kind": "repository_component",
+      "name": "starter-core.mjs",
+      "readiness": "source_verified",
+      "source_path": "starter_models/javascript/starter-core.mjs",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "models"
+      ],
+      "evidence": [
+        "starter_models/javascript/starter.mjs"
+      ],
+      "id": "repo:016d9c7d1ff022fa",
+      "kind": "repository_component",
+      "name": "starter.mjs",
+      "readiness": "source_verified",
+      "source_path": "starter_models/javascript/starter.mjs",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "models"
+      ],
+      "evidence": [
+        "starter_models/judge.py"
+      ],
+      "id": "repo:1b32ca184d6f8fef",
+      "kind": "repository_component",
+      "name": "judge.py",
+      "readiness": "source_verified",
+      "source_path": "starter_models/judge.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "models"
+      ],
+      "evidence": [
+        "starter_models/python/starter.py"
+      ],
+      "id": "repo:a18450b9457910e4",
+      "kind": "repository_component",
+      "name": "starter.py",
+      "readiness": "source_verified",
+      "source_path": "starter_models/python/starter.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "models"
+      ],
+      "evidence": [
+        "starter_models/results-2027-01-01-linux/routing.json"
+      ],
+      "id": "repo:508b11a6c0fdb4ae",
+      "kind": "repository_component",
+      "name": "routing.json",
+      "readiness": "source_verified",
+      "source_path": "starter_models/results-2027-01-01-linux/routing.json",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "models"
+      ],
+      "evidence": [
+        "starter_models/results-2027-01-01-linux/scoreboard.json"
+      ],
+      "id": "repo:5cf88d730c25062b",
+      "kind": "repository_component",
+      "name": "scoreboard.json",
+      "readiness": "source_verified",
+      "source_path": "starter_models/results-2027-01-01-linux/scoreboard.json",
+      "status": "connected"
+    },
+    {
+      "categories": [
         "models"
       ],
       "evidence": [
@@ -41742,6 +41940,20 @@
       "name": "test_model_route_integrity.py",
       "readiness": "source_verified",
       "source_path": "tests/test_model_route_integrity.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "models"
+      ],
+      "evidence": [
+        "tests/test_native_starter_models.py"
+      ],
+      "id": "repo:2ac35b97f717191b",
+      "kind": "repository_component",
+      "name": "test_native_starter_models.py",
+      "readiness": "source_verified",
+      "source_path": "tests/test_native_starter_models.py",
       "status": "connected"
     },
     {
@@ -63223,29 +63435,29 @@
       "agents": 39,
       "benchmarks": 306,
       "interfaces": 1001,
-      "learning": 281,
+      "learning": 283,
       "memory": 281,
-      "models": 343,
+      "models": 354,
       "ontology": 16,
       "resources": 213,
-      "runtime_workflows": 502,
+      "runtime_workflows": 503,
       "tools": 730,
       "wrappers_adapters": 111
     },
     "competitor_or_baseline_reference_count": 2426,
-    "edge_count": 3299,
+    "edge_count": 3310,
     "external_reference_count": 11553,
-    "node_count": 3300,
+    "node_count": 3311,
     "readiness_counts": {
       "adapter_ready": 10,
       "credentials_required": 3,
       "owner_export_required": 1,
       "repository_verified": 1,
-      "source_verified": 3284,
+      "source_verified": 3295,
       "terms_and_authorization_required": 1
     },
     "status_counts": {
-      "connected": 3285,
+      "connected": 3296,
       "partial": 15
     },
     "unlinked_node_count": 0

@@ -294,6 +294,10 @@
     },
     {
       "description": "Supporting repository files",
+      "id": "starter_models"
+    },
+    {
+      "description": "Supporting repository files",
       "id": "study_packs"
     },
     {
@@ -2326,6 +2330,12 @@
       "area": ".github",
       "kind": "delivery",
       "path": ".github/workflows/native-local-foundry-contract.yml",
+      "protected": false
+    },
+    {
+      "area": ".github",
+      "kind": "delivery",
+      "path": ".github/workflows/native-starter-models.yml",
       "protected": false
     },
     {
@@ -36997,6 +37007,156 @@
       "protected": false
     },
     {
+      "area": "starter_models",
+      "kind": "supporting",
+      "path": "starter_models/.gitignore",
+      "protected": false
+    },
+    {
+      "area": "starter_models",
+      "kind": "supporting",
+      "path": "starter_models/README.md",
+      "protected": false
+    },
+    {
+      "area": "starter_models",
+      "kind": "supporting",
+      "path": "starter_models/SPEC.md",
+      "protected": false
+    },
+    {
+      "area": "starter_models",
+      "kind": "supporting",
+      "path": "starter_models/blood/starter.blood",
+      "protected": false
+    },
+    {
+      "area": "starter_models",
+      "kind": "supporting",
+      "path": "starter_models/c/starter.c",
+      "protected": false
+    },
+    {
+      "area": "starter_models",
+      "kind": "supporting",
+      "path": "starter_models/cpp/starter.cpp",
+      "protected": false
+    },
+    {
+      "area": "starter_models",
+      "kind": "supporting",
+      "path": "starter_models/curriculum/courses.py",
+      "protected": false
+    },
+    {
+      "area": "starter_models",
+      "kind": "supporting",
+      "path": "starter_models/curriculum/synthetic.py",
+      "protected": false
+    },
+    {
+      "area": "starter_models",
+      "kind": "supporting",
+      "path": "starter_models/go/go.mod",
+      "protected": false
+    },
+    {
+      "area": "starter_models",
+      "kind": "supporting",
+      "path": "starter_models/go/starter.go",
+      "protected": false
+    },
+    {
+      "area": "starter_models",
+      "kind": "supporting",
+      "path": "starter_models/javascript/browser.html",
+      "protected": false
+    },
+    {
+      "area": "starter_models",
+      "kind": "supporting",
+      "path": "starter_models/javascript/starter-core.mjs",
+      "protected": false
+    },
+    {
+      "area": "starter_models",
+      "kind": "supporting",
+      "path": "starter_models/javascript/starter.mjs",
+      "protected": false
+    },
+    {
+      "area": "starter_models",
+      "kind": "supporting",
+      "path": "starter_models/judge.py",
+      "protected": false
+    },
+    {
+      "area": "starter_models",
+      "kind": "supporting",
+      "path": "starter_models/python/starter.py",
+      "protected": false
+    },
+    {
+      "area": "starter_models",
+      "kind": "supporting",
+      "path": "starter_models/results-2027-01-01-linux/SCOREBOARD.md",
+      "protected": false
+    },
+    {
+      "area": "starter_models",
+      "kind": "supporting",
+      "path": "starter_models/results-2027-01-01-linux/routing.json",
+      "protected": false
+    },
+    {
+      "area": "starter_models",
+      "kind": "supporting",
+      "path": "starter_models/results-2027-01-01-linux/scoreboard.json",
+      "protected": false
+    },
+    {
+      "area": "starter_models",
+      "kind": "supporting",
+      "path": "starter_models/rust/.gitignore",
+      "protected": false
+    },
+    {
+      "area": "starter_models",
+      "kind": "supporting",
+      "path": "starter_models/rust/Cargo.lock",
+      "protected": false
+    },
+    {
+      "area": "starter_models",
+      "kind": "supporting",
+      "path": "starter_models/rust/Cargo.toml",
+      "protected": false
+    },
+    {
+      "area": "starter_models",
+      "kind": "supporting",
+      "path": "starter_models/rust/src/main.rs",
+      "protected": false
+    },
+    {
+      "area": "starter_models",
+      "kind": "supporting",
+      "path": "starter_models/swift/.gitignore",
+      "protected": false
+    },
+    {
+      "area": "starter_models",
+      "kind": "supporting",
+      "path": "starter_models/swift/Package.swift",
+      "protected": false
+    },
+    {
+      "area": "starter_models",
+      "kind": "supporting",
+      "path": "starter_models/swift/Sources/Starter/main.swift",
+      "protected": false
+    },
+    {
       "area": "(root)",
       "kind": "supporting",
       "path": "status.html",
@@ -46708,6 +46868,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_native_repository_workspace.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_native_starter_models.py",
       "protected": false
     },
     {
@@ -57990,7 +58156,7 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 9554,
+    "files": 9581,
     "pages": 330,
     "protected_paths": 4
   }

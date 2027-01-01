@@ -3978,6 +3978,18 @@
    "blocked_reason": "no workflow_dispatch trigger; add one to run it from Buddy"
   },
   {
+   "id": "wf_native_starter_models",
+   "family": "workflow",
+   "title": "Native Starter Models",
+   "workflow": "native-starter-models.yml",
+   "risk_tier": "read_only",
+   "requires_owner_approval": false,
+   "triggerable": true,
+   "inputs": {},
+   "generated": true,
+   "notes": "Generated from .github/workflows/native-starter-models.yml."
+  },
+  {
    "id": "wf_note_model_hourly",
    "family": "workflow",
    "title": "Note model hourly proof",
