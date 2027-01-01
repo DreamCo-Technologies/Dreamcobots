@@ -22539,6 +22539,12 @@
     {
       "area": "config",
       "kind": "configuration",
+      "path": "config/public-library-approvals.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
       "path": "config/public-library-exclusions.json",
       "protected": false
     },
@@ -50889,6 +50895,12 @@
     {
       "area": "tools",
       "kind": "tooling",
+      "path": "tools/withhold_public_docs.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
       "path": "tools/workbench_bridge.py",
       "protected": false
     },
@@ -56902,7 +56914,7 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 9375,
+    "files": 9377,
     "pages": 328,
     "protected_paths": 4
   }

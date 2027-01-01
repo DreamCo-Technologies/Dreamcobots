@@ -11897,6 +11897,11 @@
     },
     {
       "from": "buddy:learning-os",
+      "to": "repo:4f056827e46066e5",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
       "to": "repo:3591ac94ddbf4045",
       "type": "routes_to"
     },
@@ -49944,6 +49949,20 @@
     },
     {
       "categories": [
+        "tools"
+      ],
+      "evidence": [
+        "tools/withhold_public_docs.py"
+      ],
+      "id": "repo:4f056827e46066e5",
+      "kind": "repository_component",
+      "name": "withhold_public_docs.py",
+      "readiness": "source_verified",
+      "source_path": "tools/withhold_public_docs.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
         "wrappers_adapters",
         "tools"
       ],
@@ -62386,23 +62405,23 @@
       "ontology": 16,
       "resources": 213,
       "runtime_workflows": 495,
-      "tools": 721,
+      "tools": 722,
       "wrappers_adapters": 111
     },
     "competitor_or_baseline_reference_count": 2407,
-    "edge_count": 3255,
+    "edge_count": 3256,
     "external_reference_count": 11520,
-    "node_count": 3256,
+    "node_count": 3257,
     "readiness_counts": {
       "adapter_ready": 10,
       "credentials_required": 3,
       "owner_export_required": 1,
       "repository_verified": 1,
-      "source_verified": 3240,
+      "source_verified": 3241,
       "terms_and_authorization_required": 1
     },
     "status_counts": {
-      "connected": 3241,
+      "connected": 3242,
       "partial": 15
     },
     "unlinked_node_count": 0
