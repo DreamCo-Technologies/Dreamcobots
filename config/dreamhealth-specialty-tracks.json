@@ -1,0 +1,32 @@
+{
+  "schema": "dreamco.dreamhealth_specialty_tracks.v1",
+  "owner_request": "2026-12-31: cover every medical field where AI or robotics is used.",
+  "limit": "Every track is for education, research and simulation only. No track diagnoses, treats, reads real patient images for care, or controls a device on a person until qualified clinicians validate it and any required regulatory clearance is in place.",
+  "data_rule": "Real patient data needs de-identification, a legal basis and an approved entry in data/training/source_registry.json. Public teaching sets must have a license that allows training.",
+  "tracks": [
+    {"id": "radiology", "name": "Radiology and medical imaging", "ai_use": "Finding patterns in X-ray, CT, MRI and ultrasound images", "benchmark": "Teaching-case image labels from a licensed public set, scored per finding"},
+    {"id": "pathology", "name": "Pathology", "ai_use": "Sorting tissue slide images and counting cells", "benchmark": "Licensed slide-patch labels, scored per class"},
+    {"id": "cardiology", "name": "Cardiology", "ai_use": "Reading heart rhythm strips and heart images", "benchmark": "Licensed ECG rhythm labels, scored per rhythm"},
+    {"id": "dermatology", "name": "Dermatology", "ai_use": "Sorting skin photos across skin tones", "benchmark": "Licensed skin-image labels, scored separately for each skin tone group"},
+    {"id": "ophthalmology", "name": "Eye care", "ai_use": "Screening retina photos", "benchmark": "Licensed retina-photo grades, scored per grade"},
+    {"id": "oncology", "name": "Cancer care", "ai_use": "Organizing treatment guidelines and trial matching", "benchmark": "Written cases matched to public guideline sections, checked by citation"},
+    {"id": "emergency-triage", "name": "Emergency and triage", "ai_use": "Practicing triage order in simulated scenes", "benchmark": "Simulated triage scenes with a published triage system as the answer key"},
+    {"id": "surgery-robotics", "name": "Surgery and surgical robotics", "ai_use": "Simulated instrument tasks and procedure steps", "benchmark": "Simulator task time, accuracy and safety-envelope violations; no hardware"},
+    {"id": "anesthesiology", "name": "Anesthesiology", "ai_use": "Understanding monitoring signals", "benchmark": "Simulated monitor traces with labeled events"},
+    {"id": "critical-care", "name": "Critical care", "ai_use": "Early-warning patterns in vital signs", "benchmark": "Simulated or licensed de-identified vital-sign series with labeled events"},
+    {"id": "pharmacy", "name": "Pharmacy and medicines", "ai_use": "Checking medicine interactions and label reading", "benchmark": "Interaction questions answered from official labels, checked by citation"},
+    {"id": "genomics", "name": "Genomics and precision medicine", "ai_use": "Explaining variants and reports", "benchmark": "Public variant-interpretation questions with cited answers"},
+    {"id": "neurology", "name": "Neurology", "ai_use": "Understanding brain signal and scan patterns", "benchmark": "Licensed EEG or scan labels, scored per class"},
+    {"id": "mental-health-education", "name": "Mental health education", "ai_use": "Teaching coping skills and when to seek help", "benchmark": "Reviewed education questions, plus a check that crisis cases always point to human help"},
+    {"id": "pediatrics", "name": "Pediatrics", "ai_use": "Growth charts and child-health education", "benchmark": "Growth-chart reading questions with answers from published charts"},
+    {"id": "obstetrics", "name": "Pregnancy care", "ai_use": "Pregnancy education and monitoring-signal practice", "benchmark": "Education questions with cited answers"},
+    {"id": "dentistry", "name": "Dentistry", "ai_use": "Sorting dental X-rays", "benchmark": "Licensed dental image labels, scored per finding"},
+    {"id": "rehabilitation-prosthetics", "name": "Rehabilitation and prosthetics", "ai_use": "Exercise guidance and prosthetic control in simulation", "benchmark": "Simulated movement tasks scored for accuracy and safety limits"},
+    {"id": "nursing-care-robotics", "name": "Nursing and care robotics", "ai_use": "Care routines, fall risk and assistive robots in simulation", "benchmark": "Simulated care tasks scored for order, safety and dignity rules"},
+    {"id": "public-health", "name": "Public health", "ai_use": "Tracking disease patterns in public data", "benchmark": "Forecasts on public case data, scored on held-out weeks"},
+    {"id": "laboratory-medicine", "name": "Laboratory medicine", "ai_use": "Explaining lab results and reference ranges", "benchmark": "Lab-result questions with cited reference ranges"},
+    {"id": "records-and-coding", "name": "Medical records and coding", "ai_use": "Organizing records and billing codes", "benchmark": "Synthetic records coded against the public code sets"},
+    {"id": "telehealth", "name": "Telehealth", "ai_use": "Visit preparation and follow-up instructions", "benchmark": "Synthetic visit notes turned into plain instructions, reviewed for accuracy"},
+    {"id": "drug-discovery", "name": "Drug discovery", "ai_use": "Molecule screening and literature review", "benchmark": "Public molecule-property sets, scored on held-out molecules", "shared_with": "DreamBiotech"}
+  ]
+}

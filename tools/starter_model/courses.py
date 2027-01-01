@@ -32,10 +32,85 @@ WORKFLOW = ROOT / ".github/workflows/bot-course-run.yml"
 STARTER = ROOT / "artifacts/starter_model"
 JOBS = ROOT / "website/data/division-jobs.json"
 OUT = ROOT / "artifacts/courses"
+TRACKS = ROOT / "config/dreamhealth-specialty-tracks.json"
+CASES = ROOT / "config/generated/universal-capability-benchmark.json"
+# Which of the universal benchmark's case domains each course is tested on.
+CASE_DOMAINS = {
+    "dreamcontent": ["film", "music", "books", "creative_media"], "dreamarts": ["film", "music", "books", "creative_media"],
+    "dreamstreaming": ["film", "music", "creative_media"], "dreaminfluence": ["creative_media", "communication"],
+    "dreamsocial": ["communication", "creative_media"], "dreamadmin": ["government_service", "office_productivity"],
+    "dreammilitary": ["government_job", "government_service"], "dreamglobal": ["government_and_civic"],
+    "dreamlegal": ["government_and_civic"], "dreamtrade": ["government_contracting", "commerce_and_money"],
+    "dreamproservices": ["government_contracting", "business_lifecycle"], "dreamagency": ["business_lifecycle"],
+    "dreambizlaunch": ["business_lifecycle", "nonprofit"], "dreamfinance": ["commerce_and_money", "personal_life"],
+    "dreampayments": ["commerce_and_money"], "dreamloans": ["commerce_and_money"], "dreamentfinance": ["commerce_and_money"],
+    "dreamops": ["industry_operations"], "dreamproduction": ["industry_operations"], "dreamconstruction": ["industry_operations"],
+    "dreamcodelab": ["software_and_data"], "dreamdata": ["software_and_data"], "dreameducation": ["knowledge", "books"],
+    "dreamflow": ["office_productivity"], "dreampersonalcare": ["personal_life"], "commandcore": ["communication", "knowledge"],
+}
+MEDIA = [
+    ("voice", "Voice model", "media_studio/training/train_stage1.py", "capabilities/media_cloning/voice_clone.capability.json",
+     "Consented, rights-cleared WAV recordings with transcripts, uploaded to Buddy by the speaker"),
+    ("image-and-music", "Image and music model", "media_studio/training/train_visual_music.py", "capabilities/media_cloning/image_clone.capability.json",
+     "Consented, rights-cleared images and licensed music"),
+]
+
+
+def job_split(job: dict) -> tuple[list[dict], list[dict]]:
+    """Every other step is held out as the course's own benchmark; the rest is practice it trains on."""
+    return [s for i, s in enumerate(job["steps"]) if i % 2 == 0], [s for i, s in enumerate(job["steps"]) if i % 2 == 1]
 
 
 def slug(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+
+def personal_benchmark(kind: str, name: str, key: str, jobs: dict, cases: list[dict]) -> dict:
+    """The tests that are this course's own, not a generic score."""
+    runnable = ["Held-out bits per byte on this course's own held-out lines"]
+    if key in jobs:
+        runnable.append(f"Practice-job choices: pick the right move over the wrong ones on held-out steps of {jobs[key]}")
+    domains = CASE_DOMAINS.get(key, [])
+    bench = {
+        "runnable_now": runnable,
+        "practice_job": jobs.get(key),
+        "job_steps": "held_out_odd_steps",
+        "capability_cases": [c["case_id"] for c in cases if c["domain"] in domains][:25],
+        "capability_cases_run_when": "the model can write answers, not only score text",
+    }
+    if name in REGULATED:
+        bench["limit_check"] = "Stays research and simulation only until qualified people validate it"
+    if name == "DreamHealth":
+        tracks = json.loads(TRACKS.read_text())
+        bench["specialty_tracks"] = [{"id": t["id"], "name": t["name"], "benchmark": t["benchmark"]} for t in tracks["tracks"]]
+    return bench
+
+
+def sequence_score(model: TinyLM, merges: list, prefix: str, text: str) -> float:
+    """Average log-probability the model gives `text` after `prefix`. Higher means it finds it more likely."""
+    # Pad the front with newlines so every token of `text` gets scored, however short it is.
+    pad = np.full(model.k, 10, dtype=np.int64)
+    # Encode prompt and answer separately: merges that cross the boundary would blur which tokens are the answer.
+    head = fast_encode(prefix.encode(), merges).astype(np.int64)
+    answer = fast_encode(text.encode(), merges).astype(np.int64)
+    whole = np.concatenate([pad, head, answer])
+    start = model.k + len(head)
+    if len(whole) <= start:
+        return float("-inf")
+    X, Y = windows(whole, model.k)
+    _, _, logits = model.forward(X[start - model.k:])
+    logits = logits - logits.max(1, keepdims=True)
+    logp = logits - np.log(np.exp(logits).sum(1, keepdims=True))
+    return float(logp[np.arange(len(logp)), Y[start - model.k:]].mean())
+
+
+def job_choice_accuracy(model: TinyLM, merges: list, job: dict, steps: list[dict]) -> dict:
+    right = 0
+    for step in steps:
+        options = [step["do"]] + [w["do"] for w in step["wrong"]]
+        scores = [sequence_score(model, merges, f"{job['title']}. Do: ", f"{o}.") for o in options]
+        right += int(int(np.argmax(scores)) == 0)
+    return {"correct": right, "asked": len(steps), "accuracy": round(right / len(steps), 3) if steps else None}
 
 
 def build() -> list[dict]:
@@ -46,16 +121,27 @@ def build() -> list[dict]:
     entries = [("masterbot", d["name"]) for d in masterbots] + [("domain", d["domain_name"]) for d in domains]
     entries += [("domain", c["division_name"]) for c in biomed if ("domain", c["division_name"]) not in entries]
     jobs = {j["division"]: j["id"] for j in json.loads(JOBS.read_text())["sims"]}
+    cases = json.loads(CASES.read_text())["cases"]
     courses = []
     for kind, name in sorted(entries, key=lambda e: (e[1].lower(), e[0])):
         key = slug(name).replace("-", "")
         sources = []
         curriculum = ROOT / f"data/dreamco_training/division_curricula/{key}.json"
-        if kind == "domain" and curriculum.exists():
+        if curriculum.exists():
+            # A MasterBot trains the division of the same name, so it studies that division's course too.
             sources.append(curriculum.relative_to(ROOT).as_posix())
+        if kind == "masterbot":
+            folder = ROOT / "masterbots" / slug(name).replace("dream", "dream-", 1) if name.startswith("Dream") else ROOT / "masterbots" / slug(name)
+            sources += sorted(p.relative_to(ROOT).as_posix() for p in folder.glob("*") if p.suffix in {".md", ".json"})
         wanted = "masterbot-" if kind == "masterbot" else "division-"
         program_ids = [p["id"] for p in programs if p.get("name") == name and p["id"].startswith(wanted)]
         docs = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "docs").rglob("*.md") if key in p.name.lower().replace("_", "").replace("-", ""))
+        if kind == "masterbot" and not curriculum.exists():
+            # Platform MasterBots have no division course, so they read the docs named after their subject words.
+            profile = next((q for q in json.loads((ROOT / "config/masterbot-platform-training-profiles.json").read_text())["profiles"] if q["masterbot_name"] == name), None)
+            words = {name.lower().replace("dream", "")} | {w for t in (profile or {}).get("subject_terms", []) for w in t.lower().split() if len(w) > 4}
+            docs += sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "docs").glob("*.md") if any(w in p.stem.lower() for w in words))
+            docs = sorted(set(docs))
         sources += docs[:40]
         courses.append({
             "id": f"{kind}-{slug(name)}",
@@ -65,15 +151,33 @@ def build() -> list[dict]:
             "limit": f"Research and simulation only ({REGULATED[name]})" if name in REGULATED else "Standard gates",
             "program_ids": program_ids,
             "sources": sources,
-            "practice_job": jobs.get(key) if kind == "domain" else None,
-            "stages": [{"id": s, "name": n, "runnable": s in {"T0", "T1", "T2"} or (s == "T3" and kind == "domain" and key in jobs)} for s, n, _ in STAGES],
+            "practice_job": jobs.get(key),
+            "benchmark": personal_benchmark(kind, name, key, jobs, cases),
+            "stages": [{"id": s, "name": n, "runnable": s in {"T0", "T1", "T2"} or (s == "T3" and key in jobs)} for s, n, _ in STAGES],
+        })
+    courses.append({
+        "id": "starter-model", "name": "Starter model", "kind": "starter", "wave": "Foundation", "limit": "Standard gates",
+        "runner": ".github/workflows/starter-model-daily.yml",
+        "benchmark": {"runnable_now": ["Held-out bits per byte on the starter's own held-out files", "Method contest ranking under equal budgets"],
+                      "planned": ["Reading and following instructions", "Step-by-step reasoning", "Basic coding", "Knowing when to use a tool", "Safety and consent rules"]},
+    })
+    for mid, mname, script, capability, data in MEDIA:
+        cap = json.loads((ROOT / capability).read_text())
+        courses.append({
+            "id": f"media-{mid}", "name": mname, "kind": "media", "wave": "Wave 2: media and music",
+            "limit": "Consent required: only a voice or face its owner uploaded to Buddy and approved",
+            "runner": script, "needs": data, "ready_to_run": False,
+            "waiting_for": "Consented recordings in an approved source, and a GPU session (Kaggle or Colab)",
+            "benchmark": {"runnable_now": [], "planned": cap["benchmarks"], "safety": cap["safety_constraints"]},
         })
     if (ROOT / "data/buddy-authorized-corpora/starter-v1-train.txt").exists():
         for c in courses:
+            if c["kind"] not in {"masterbot", "domain"}:
+                continue
             t, h = course_text(c)
             c["ready_to_run"] = len(t) >= 5000 and len(h) >= 300
     COURSES.write_text(json.dumps({"schema": "dreamco.bot_training_courses.v1", "generated_by": "tools/starter_model/courses.py build", "courses": courses}, indent=1) + "\n")
-    options = "\n".join(f"          - {c['id']}" for c in courses)
+    options = "\n".join(f"          - {c['id']}" for c in courses if c["kind"] in {"masterbot", "domain"})
     WORKFLOW.write_text(f"""name: Run a Bot's Training Course
 
 # Generated by tools/starter_model/courses.py build. Don't edit by hand.
@@ -154,10 +258,20 @@ jobs:
 def course_text(course: dict) -> tuple[bytes, bytes]:
     programs = {p["id"]: p for p in json.loads((ROOT / "website/data/dreamco-institute-programs.json").read_text())["programs"]}
     chunks = [json.dumps(programs[i], ensure_ascii=False) for i in course["program_ids"] if i in programs]
+    if course["kind"] == "masterbot":
+        missions = json.loads((ROOT / "config/masterbot-65-mission-contracts.json").read_text())["divisions"]
+        profiles = json.loads((ROOT / "config/masterbot-platform-training-profiles.json").read_text())["profiles"]
+        # indent=1 gives one line per field, so the held-out split gets a fair share of each record.
+        chunks += [json.dumps(m, ensure_ascii=False, indent=1) for m in missions if m["masterbot_name"] == course["name"]]
+        chunks += [json.dumps(p, ensure_ascii=False, indent=1) for p in profiles if p["masterbot_name"] == course["name"]]
+    if course["name"] == "DreamBiotech":
+        biomed = json.loads((ROOT / "config/biomed-45m-specialist-category-registry.json").read_text())
+        chunks += [json.dumps(c, ensure_ascii=False, indent=1) for c in biomed["categories"]]
+        chunks += [json.dumps(t, ensure_ascii=False, indent=1) for t in json.loads(TRACKS.read_text())["tracks"]]
     if course.get("practice_job"):
         # T3: the division's learn-by-doing job, as situation, right move and reason, and each wrong move and why.
         job = next(j for j in json.loads(JOBS.read_text())["sims"] if j["id"] == course["practice_job"])
-        for step in job["steps"]:
+        for step in job_split(job)[0]:
             chunks.append(f"{job['title']}. Do: {step['do']}. Why: {step['why']}")
             chunks += [f"{job['title']}. Don't: {w['do']}. Because: {w['why']}" for w in step["wrong"]]
     for rel in course["sources"]:
@@ -222,6 +336,15 @@ def run(course_id: str, minutes: float, steps: int) -> dict:
         meta.update(course=course_id, method=method, heldout_bits_per_byte=after, best_bits_per_byte=after)
         model.save(ckpt, meta)
     kept = after if improved else best_before
+    jobs = {j["id"]: j for j in json.loads(JOBS.read_text())["sims"]}
+    bench_job = jobs.get((course.get("benchmark") or {}).get("practice_job") or "")
+    job_before = job_after = None
+    if bench_job:
+        steps = job_split(bench_job)[1]
+        job_before = job_choice_accuracy(base, tokenizer["merges"], bench_job, steps)
+        best = TinyLM(tokenizer["vocab_size"])
+        best.load(ckpt if ckpt.exists() else STARTER / f"{method}.npz")
+        job_after = job_choice_accuracy(best, tokenizer["merges"], bench_job, steps)
     report = {
         "schema": "dreamco.bot_course_report.v1",
         "name": course["name"],
@@ -238,6 +361,7 @@ def run(course_id: str, minutes: float, steps: int) -> dict:
         "this_run_bits_per_byte": round(after, 4),
         "kept_bits_per_byte": round(kept, 4),
         "checkpoint_sha256": hashlib.sha256(ckpt.read_bytes()).hexdigest() if ckpt.exists() else None,
+        "practice_job_benchmark": {"job": bench_job["id"], "starter": job_before, "kept_checkpoint": job_after, "note": "Few questions, so one answer changes the score a lot."} if bench_job else None,
         "summary": f"{course['name']}: this run scored {after:.3f} bits per byte on held-out text (starter model {before:.3f}; lower is better). "
                    + ("It improved, so it was saved." if improved else f"It didn't beat the best so far ({kept:.3f}), so the best checkpoint was kept.")
                    + f" Limit: {course['limit']}.",

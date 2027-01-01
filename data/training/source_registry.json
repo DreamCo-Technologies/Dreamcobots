@@ -6,16 +6,24 @@
       "status": "APPROVED_PROPRIETARY",
       "approved_by": "owner (Irean Jordan)",
       "approved_at": "2026-12-31",
-      "scope": "DreamCo-written text only: learn-by-doing jobs, institute study plans, division curricula and repository docs. Third-party notices and licenses excluded. Files with secret-like text are skipped.",
+      "scope": "DreamCo-written text only: learn-by-doing jobs, institute study plans, division curricula, repository docs, MasterBot mission contracts, MasterBot folders and training profiles (DreamCo's own text, not the outside datasets the profiles list for discovery), and the biomedical and DreamHealth track registries. Third-party notices and licenses excluded. Files with secret-like text are skipped.",
       "paths": [
         "website/data/skill-sims.json",
         "website/data/division-jobs.json",
         "website/data/dreamco-institute-programs.json",
         "data/dreamco_training/division_curricula/*.json",
-        "docs/**/*.md"
+        "docs/**/*.md",
+        "data/dreamco_training/division_jobs/*.txt",
+        "config/masterbot-65-mission-contracts.json",
+        "config/masterbot-platform-training-profiles.json",
+        "masterbots/*/README.md",
+        "masterbots/*/manifest.json",
+        "config/biomed-45m-specialist-category-registry.json",
+        "config/dreamhealth-specialty-tracks.json"
       ],
       "built_by": "tools/starter_model/build_corpus.py",
-      "holdout": "about 1 file in 10 by stable hash; never trained on"
+      "holdout": "about 1 file in 10 by stable hash; never trained on",
+      "extended_at": "2027-01-01"
     }
   }
 }

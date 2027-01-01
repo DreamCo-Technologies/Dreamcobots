@@ -69,10 +69,56 @@ class StarterModelTests(unittest.TestCase):
         self.assertEqual(sum(c["kind"] == "masterbot" for c in courses), 65)
         self.assertGreaterEqual(sum(c["kind"] == "domain" for c in courses), 55)
         workflow = (ROOT / ".github/workflows/bot-course-run.yml").read_text()
-        for course_id in ids:
-            self.assertIn(f"          - {course_id}\n", workflow)
+        for course in courses:
+            if course["kind"] in {"masterbot", "domain"}:
+                self.assertIn(f"          - {course['id']}\n", workflow)
         health = next(c for c in courses if c["id"] == "domain-dreamhealth")
         self.assertTrue(health["limit"].startswith("Research and simulation only"))
+
+    def test_every_course_has_its_own_benchmark(self):
+        courses = json.loads((ROOT / "config/bot-training-courses.json").read_text())["courses"]
+        kinds = {c["kind"] for c in courses}
+        self.assertTrue({"masterbot", "domain", "media", "starter"} <= kinds)
+        for c in courses:
+            self.assertTrue(c["benchmark"]["runnable_now"] or c["benchmark"]["planned"], c["id"])
+        health = next(c for c in courses if c["id"] == "domain-dreamhealth")
+        self.assertEqual(len(health["benchmark"]["specialty_tracks"]), 24)
+        text_courses = [c for c in courses if c["kind"] in {"masterbot", "domain"}]
+        self.assertEqual([c["id"] for c in text_courses if not c.get("ready_to_run")], [])
+        for media in (c for c in courses if c["kind"] == "media"):
+            self.assertFalse(media["ready_to_run"])
+            self.assertIn("Consent gate cannot be bypassed", media["benchmark"]["planned"])
+
+    def test_benchmark_steps_are_never_trained_on(self):
+        import courses as course_tool
+        jobs = {j["id"]: j for j in json.loads((ROOT / "website/data/division-jobs.json").read_text())["sims"]}
+        starter_sources = [p for ps in build_corpus.SOURCES.values() for p in ps]
+        self.assertNotIn("website/data/division-jobs.json", starter_sources)
+        course = json.loads((ROOT / "config/bot-training-courses.json").read_text())["courses"]
+        food = next(c for c in course if c["id"] == "domain-dreamfood")
+        job = jobs[food["practice_job"]]
+        practice, held = course_tool.job_split(job)
+        self.assertTrue(held and practice)
+        chunks = []
+        for step in practice:
+            chunks.append(step["do"])
+        for step in held:
+            self.assertNotIn(step["do"], chunks)
+
+    def test_choice_scoring_prefers_text_the_model_learned(self):
+        import courses as course_tool
+        text = ("Wash your hands with soap. " * 60).encode()
+        tokenizer = train_byte_bpe([text], 280)
+        ids = fast_encode(text, tokenizer["merges"]).astype(np.int64)
+        X, Y = windows(ids, 6)
+        model = TinyLM(tokenizer["vocab_size"], dim=8, hidden=32, seed=3)
+        rng = np.random.default_rng(0)
+        for _ in range(300):
+            idx = rng.integers(0, len(Y), 64)
+            model.step(X[idx], Y[idx], "next_token", 1e-2)
+        good = course_tool.sequence_score(model, tokenizer["merges"], "Wash your hands ", "with soap.")
+        bad = course_tool.sequence_score(model, tokenizer["merges"], "Wash your hands ", "qzx vvv.")
+        self.assertGreater(good, bad)
 
 
 if __name__ == "__main__":

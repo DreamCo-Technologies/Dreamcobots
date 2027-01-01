@@ -16,6 +16,33 @@
     "docs/industries/commandcore.md"
    ],
    "practice_job": "commandcore-route-a-request-to-the-right-specialist",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of commandcore-route-a-request-to-the-right-specialist"
+    ],
+    "practice_job": "commandcore-route-a-request-to-the-right-specialist",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "communication:email",
+     "communication:messaging",
+     "communication:meetings",
+     "communication:translation",
+     "communication:presentations",
+     "communication:social-communication",
+     "communication:customer-support",
+     "communication:voice-and-calling",
+     "knowledge:search",
+     "knowledge:research",
+     "knowledge:question-answering",
+     "knowledge:summarization",
+     "knowledge:learning",
+     "knowledge:tutoring",
+     "knowledge:reference",
+     "knowledge:decision-support"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -65,9 +92,37 @@
     "masterbot-015"
    ],
    "sources": [
+    "data/dreamco_training/division_curricula/commandcore.json",
     "docs/industries/commandcore.md"
    ],
-   "practice_job": null,
+   "practice_job": "commandcore-route-a-request-to-the-right-specialist",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of commandcore-route-a-request-to-the-right-specialist"
+    ],
+    "practice_job": "commandcore-route-a-request-to-the-right-specialist",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "communication:email",
+     "communication:messaging",
+     "communication:meetings",
+     "communication:translation",
+     "communication:presentations",
+     "communication:social-communication",
+     "communication:customer-support",
+     "communication:voice-and-calling",
+     "knowledge:search",
+     "knowledge:research",
+     "knowledge:question-answering",
+     "knowledge:summarization",
+     "knowledge:learning",
+     "knowledge:tutoring",
+     "knowledge:reference",
+     "knowledge:decision-support"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -87,7 +142,7 @@
     {
      "id": "T3",
      "name": "Learn-by-doing practice",
-     "runnable": false
+     "runnable": true
     },
     {
      "id": "T4",
@@ -105,7 +160,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-dreamadmin",
@@ -121,6 +176,43 @@
     "docs/industries/dreamadmin.md"
    ],
    "practice_job": "dreamadmin-set-up-a-filing-system-for-records",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamadmin-set-up-a-filing-system-for-records"
+    ],
+    "practice_job": "dreamadmin-set-up-a-filing-system-for-records",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "office_productivity:documents",
+     "office_productivity:spreadsheets",
+     "office_productivity:slides",
+     "office_productivity:pdfs",
+     "office_productivity:forms",
+     "office_productivity:calendars",
+     "office_productivity:contacts",
+     "office_productivity:notes",
+     "office_productivity:task-management",
+     "office_productivity:workflow-automation",
+     "government-service:discover-service",
+     "government-service:check-likely-eligibility",
+     "government-service:gather-documents",
+     "government-service:complete-form-draft",
+     "government-service:pre-fill-reusable-information-with-permission",
+     "government-service:calculate-official-fee-from-current-source",
+     "government-service:schedule-appointment",
+     "government-service:submit-through-authorized-channel",
+     "government-service:understand-status",
+     "government-service:track-deadlines",
+     "government-service:respond-to-information-request",
+     "government-service:renew-service",
+     "government-service:appeal-navigation-information",
+     "government-service:records-request",
+     "government-service:permit-license-navigation"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text",
+    "limit_check": "Stays research and simulation only until qualified people validate it"
+   },
    "stages": [
     {
      "id": "T0",
@@ -170,9 +262,48 @@
     "masterbot-037"
    ],
    "sources": [
+    "data/dreamco_training/division_curricula/dreamadmin.json",
+    "masterbots/dream-admin/manifest.json",
     "docs/industries/dreamadmin.md"
    ],
-   "practice_job": null,
+   "practice_job": "dreamadmin-set-up-a-filing-system-for-records",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamadmin-set-up-a-filing-system-for-records"
+    ],
+    "practice_job": "dreamadmin-set-up-a-filing-system-for-records",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "office_productivity:documents",
+     "office_productivity:spreadsheets",
+     "office_productivity:slides",
+     "office_productivity:pdfs",
+     "office_productivity:forms",
+     "office_productivity:calendars",
+     "office_productivity:contacts",
+     "office_productivity:notes",
+     "office_productivity:task-management",
+     "office_productivity:workflow-automation",
+     "government-service:discover-service",
+     "government-service:check-likely-eligibility",
+     "government-service:gather-documents",
+     "government-service:complete-form-draft",
+     "government-service:pre-fill-reusable-information-with-permission",
+     "government-service:calculate-official-fee-from-current-source",
+     "government-service:schedule-appointment",
+     "government-service:submit-through-authorized-channel",
+     "government-service:understand-status",
+     "government-service:track-deadlines",
+     "government-service:respond-to-information-request",
+     "government-service:renew-service",
+     "government-service:appeal-navigation-information",
+     "government-service:records-request",
+     "government-service:permit-license-navigation"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text",
+    "limit_check": "Stays research and simulation only until qualified people validate it"
+   },
    "stages": [
     {
      "id": "T0",
@@ -192,7 +323,7 @@
     {
      "id": "T3",
      "name": "Learn-by-doing practice",
-     "runnable": false
+     "runnable": true
     },
     {
      "id": "T4",
@@ -210,7 +341,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-dreamaffiliate",
@@ -226,6 +357,16 @@
     "docs/industries/dreamaffiliate.md"
    ],
    "practice_job": "dreamaffiliate-check-an-affiliate-program-before-joining",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamaffiliate-check-an-affiliate-program-before-joining"
+    ],
+    "practice_job": "dreamaffiliate-check-an-affiliate-program-before-joining",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -279,6 +420,42 @@
     "docs/industries/dreamagency.md"
    ],
    "practice_job": "dreamagency-scope-a-client-project",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamagency-scope-a-client-project"
+    ],
+    "practice_job": "dreamagency-scope-a-client-project",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "business_lifecycle:idea-discovery",
+     "business_lifecycle:market-research",
+     "business_lifecycle:business-plan",
+     "business_lifecycle:entity-formation",
+     "business_lifecycle:licenses-and-permits",
+     "business_lifecycle:banking",
+     "business_lifecycle:finance",
+     "business_lifecycle:insurance",
+     "business_lifecycle:branding",
+     "business_lifecycle:website",
+     "business_lifecycle:product-development",
+     "business_lifecycle:operations",
+     "business_lifecycle:hiring",
+     "business_lifecycle:training",
+     "business_lifecycle:sales",
+     "business_lifecycle:marketing",
+     "business_lifecycle:customer-success",
+     "business_lifecycle:legal-and-compliance-support",
+     "business_lifecycle:tax-preparation-support",
+     "business_lifecycle:risk-management",
+     "business_lifecycle:expansion",
+     "business_lifecycle:franchising",
+     "business_lifecycle:internationalization",
+     "business_lifecycle:m-a-support",
+     "business_lifecycle:succession"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -332,6 +509,16 @@
     "docs/industries/dreamagents.md"
    ],
    "practice_job": "dreamagents-give-an-ai-agent-a-safe-first-task",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamagents-give-an-ai-agent-a-safe-first-task"
+    ],
+    "practice_job": "dreamagents-give-an-ai-agent-a-safe-first-task",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -381,9 +568,22 @@
     "masterbot-045"
    ],
    "sources": [
+    "data/dreamco_training/division_curricula/dreamagents.json",
+    "masterbots/dream-agents/README.md",
+    "masterbots/dream-agents/manifest.json",
     "docs/industries/dreamagents.md"
    ],
-   "practice_job": null,
+   "practice_job": "dreamagents-give-an-ai-agent-a-safe-first-task",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamagents-give-an-ai-agent-a-safe-first-task"
+    ],
+    "practice_job": "dreamagents-give-an-ai-agent-a-safe-first-task",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -403,7 +603,7 @@
     {
      "id": "T3",
      "name": "Learn-by-doing practice",
-     "runnable": false
+     "runnable": true
     },
     {
      "id": "T4",
@@ -421,7 +621,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-dreamagriculture",
@@ -437,6 +637,16 @@
     "docs/industries/dreamagriculture.md"
    ],
    "practice_job": "dreamagriculture-check-soil-moisture-before-watering",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamagriculture-check-soil-moisture-before-watering"
+    ],
+    "practice_job": "dreamagriculture-check-soil-moisture-before-watering",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -486,9 +696,21 @@
     "masterbot-033"
    ],
    "sources": [
+    "data/dreamco_training/division_curricula/dreamagriculture.json",
+    "masterbots/dream-agriculture/manifest.json",
     "docs/industries/dreamagriculture.md"
    ],
-   "practice_job": null,
+   "practice_job": "dreamagriculture-check-soil-moisture-before-watering",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamagriculture-check-soil-moisture-before-watering"
+    ],
+    "practice_job": "dreamagriculture-check-soil-moisture-before-watering",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -508,7 +730,7 @@
     {
      "id": "T3",
      "name": "Learn-by-doing practice",
-     "runnable": false
+     "runnable": true
     },
     {
      "id": "T4",
@@ -526,7 +748,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-dreamaiinfra",
@@ -542,6 +764,16 @@
     "docs/industries/dreamaiinfra.md"
    ],
    "practice_job": "dreamaiinfra-compare-two-models-on-a-fair-test",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamaiinfra-compare-two-models-on-a-fair-test"
+    ],
+    "practice_job": "dreamaiinfra-compare-two-models-on-a-fair-test",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -591,9 +823,22 @@
     "masterbot-004"
    ],
    "sources": [
+    "data/dreamco_training/division_curricula/dreamaiinfra.json",
+    "masterbots/dream-aiinfra/README.md",
+    "masterbots/dream-aiinfra/manifest.json",
     "docs/industries/dreamaiinfra.md"
    ],
-   "practice_job": null,
+   "practice_job": "dreamaiinfra-compare-two-models-on-a-fair-test",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamaiinfra-compare-two-models-on-a-fair-test"
+    ],
+    "practice_job": "dreamaiinfra-compare-two-models-on-a-fair-test",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -613,7 +858,7 @@
     {
      "id": "T3",
      "name": "Learn-by-doing practice",
-     "runnable": false
+     "runnable": true
     },
     {
      "id": "T4",
@@ -631,7 +876,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-dreamarts",
@@ -647,6 +892,42 @@
     "docs/industries/dreamarts.md"
    ],
    "practice_job": "dreamarts-photograph-artwork-for-a-portfolio",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamarts-photograph-artwork-for-a-portfolio"
+    ],
+    "practice_job": "dreamarts-photograph-artwork-for-a-portfolio",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "creative_media:writing",
+     "creative_media:books",
+     "creative_media:screenwriting",
+     "creative_media:storyboarding",
+     "creative_media:film-development",
+     "creative_media:video-production",
+     "creative_media:video-editing",
+     "creative_media:animation",
+     "creative_media:vfx",
+     "creative_media:music-composition",
+     "creative_media:songwriting",
+     "creative_media:recording",
+     "creative_media:mixing",
+     "creative_media:mastering",
+     "creative_media:podcasting",
+     "creative_media:graphic-design",
+     "creative_media:photography",
+     "creative_media:3d",
+     "creative_media:games",
+     "film:audience-problem-definition",
+     "film:concept",
+     "film:genre-tone",
+     "film:research",
+     "film:reference-provenance-analysis",
+     "film:logline"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -696,9 +977,47 @@
     "masterbot-031"
    ],
    "sources": [
+    "data/dreamco_training/division_curricula/dreamarts.json",
+    "masterbots/dream-arts/manifest.json",
     "docs/industries/dreamarts.md"
    ],
-   "practice_job": null,
+   "practice_job": "dreamarts-photograph-artwork-for-a-portfolio",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamarts-photograph-artwork-for-a-portfolio"
+    ],
+    "practice_job": "dreamarts-photograph-artwork-for-a-portfolio",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "creative_media:writing",
+     "creative_media:books",
+     "creative_media:screenwriting",
+     "creative_media:storyboarding",
+     "creative_media:film-development",
+     "creative_media:video-production",
+     "creative_media:video-editing",
+     "creative_media:animation",
+     "creative_media:vfx",
+     "creative_media:music-composition",
+     "creative_media:songwriting",
+     "creative_media:recording",
+     "creative_media:mixing",
+     "creative_media:mastering",
+     "creative_media:podcasting",
+     "creative_media:graphic-design",
+     "creative_media:photography",
+     "creative_media:3d",
+     "creative_media:games",
+     "film:audience-problem-definition",
+     "film:concept",
+     "film:genre-tone",
+     "film:research",
+     "film:reference-provenance-analysis",
+     "film:logline"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -718,7 +1037,7 @@
     {
      "id": "T3",
      "name": "Learn-by-doing practice",
-     "runnable": false
+     "runnable": true
     },
     {
      "id": "T4",
@@ -736,7 +1055,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-dreamautomation",
@@ -752,6 +1071,16 @@
     "docs/industries/dreamautomation.md"
    ],
    "practice_job": "dreamautomation-automate-a-weekly-report-safely",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamautomation-automate-a-weekly-report-safely"
+    ],
+    "practice_job": "dreamautomation-automate-a-weekly-report-safely",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -801,9 +1130,22 @@
     "masterbot-009"
    ],
    "sources": [
+    "data/dreamco_training/division_curricula/dreamautomation.json",
+    "masterbots/dream-automation/README.md",
+    "masterbots/dream-automation/manifest.json",
     "docs/industries/dreamautomation.md"
    ],
-   "practice_job": null,
+   "practice_job": "dreamautomation-automate-a-weekly-report-safely",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamautomation-automate-a-weekly-report-safely"
+    ],
+    "practice_job": "dreamautomation-automate-a-weekly-report-safely",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -823,7 +1165,7 @@
     {
      "id": "T3",
      "name": "Learn-by-doing practice",
-     "runnable": false
+     "runnable": true
     },
     {
      "id": "T4",
@@ -841,7 +1183,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "masterbot-dreambenchmark",
@@ -852,8 +1194,55 @@
    "program_ids": [
     "masterbot-047"
    ],
-   "sources": [],
+   "sources": [
+    "masterbots/dream-benchmark/README.md",
+    "masterbots/dream-benchmark/manifest.json",
+    "docs/65_LANE_BENCHMARK_HOLDOUT_AND_FRONTIER_PLAN.md",
+    "docs/ACTIONS_RECOVERY_AND_BENCHMARK_DASHBOARD.md",
+    "docs/ADVANCED_BENCHMARKING.md",
+    "docs/BENCHMARK_DRIVEN_CAPABILITY_ENGINE.md",
+    "docs/BENCHMARK_EVIDENCE_LIFECYCLE.md",
+    "docs/BUDDY_13_BENCHMARK_PROGRAM_GUIDES.md",
+    "docs/BUDDY_BENCHMARKS_101_200.md",
+    "docs/BUDDY_BENCHMARKS_201_250.md",
+    "docs/BUDDY_BENCHMARK_EVIDENCE_EVALUATOR.md",
+    "docs/BUDDY_BENCHMARK_GUIDE_BACKLOG.md",
+    "docs/BUDDY_BENCHMARK_OBSTACLE_PLAYBOOK.md",
+    "docs/BUDDY_CAPABILITY_BENCHMARK_REGISTRY.md",
+    "docs/BUDDY_CI_REPAIR_DATASETS_DATABASES_BENCHMARKS_AND_DISTILLATION.md",
+    "docs/BUDDY_FRONTIER_EVALUATION_HARNESS.md",
+    "docs/BUDDY_REPOSITORY_REPAIR_DATASETS_BENCHMARKS_AND_DISTILLATION.md",
+    "docs/BUDDY_RESEARCH_BENCHMARK_TOKEN_INTEGRATION.md",
+    "docs/CAPABILITY_BENCHMARK_LADDER.md",
+    "docs/CODING_CAPABILITY_BENCHMARK_LAB.md",
+    "docs/DREAMCO_DIVISION_BENCHMARK_EVIDENCE_GATES.md",
+    "docs/DREAMCO_PRIVATE_HOLDOUT_BENCHMARKS.md",
+    "docs/MODEL_BENCHMARK_SCORECARD.md",
+    "docs/MODEL_LAB_BENCHMARK_SCHEMA.md",
+    "docs/PASS_ALL_500_BENCHMARKS.md",
+    "docs/REPOSITORY_BENCHMARK_ARTIFACT_DISCOVERY.md",
+    "docs/UNIFIED_500_MODEL_BENCHMARK_OPERATING_PLAN.md",
+    "docs/benchmark-candidate-selection.md",
+    "docs/benchmark-command-center-contract.md",
+    "docs/benchmark-dataset-factory.md",
+    "docs/benchmark-evolution-loop.md",
+    "docs/benchmark-orchestrator.md",
+    "docs/dreampayments_benchmark.md",
+    "docs/universal-benchmark-and-sandbox-blueprint.md",
+    "docs/universal-benchmark-scanner.md",
+    "docs/video-benchmark-mastery.md",
+    "docs/world-model-benchmark-teachers.md"
+   ],
    "practice_job": null,
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines"
+    ],
+    "practice_job": null,
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -891,7 +1280,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-dreambiotech",
@@ -902,6 +1291,16 @@
    "program_ids": [],
    "sources": [],
    "practice_job": null,
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines"
+    ],
+    "practice_job": null,
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text",
+    "limit_check": "Stays research and simulation only until qualified people validate it"
+   },
    "stages": [
     {
      "id": "T0",
@@ -939,7 +1338,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-dreambizlaunch",
@@ -955,6 +1354,42 @@
     "docs/industries/dreambizlaunch.md"
    ],
    "practice_job": "dreambizlaunch-test-a-business-idea-with-real-customers",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreambizlaunch-test-a-business-idea-with-real-customers"
+    ],
+    "practice_job": "dreambizlaunch-test-a-business-idea-with-real-customers",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "business_lifecycle:idea-discovery",
+     "business_lifecycle:market-research",
+     "business_lifecycle:business-plan",
+     "business_lifecycle:entity-formation",
+     "business_lifecycle:licenses-and-permits",
+     "business_lifecycle:banking",
+     "business_lifecycle:finance",
+     "business_lifecycle:insurance",
+     "business_lifecycle:branding",
+     "business_lifecycle:website",
+     "business_lifecycle:product-development",
+     "business_lifecycle:operations",
+     "business_lifecycle:hiring",
+     "business_lifecycle:training",
+     "business_lifecycle:sales",
+     "business_lifecycle:marketing",
+     "business_lifecycle:customer-success",
+     "business_lifecycle:legal-and-compliance-support",
+     "business_lifecycle:tax-preparation-support",
+     "business_lifecycle:risk-management",
+     "business_lifecycle:expansion",
+     "business_lifecycle:franchising",
+     "business_lifecycle:internationalization",
+     "business_lifecycle:m-a-support",
+     "business_lifecycle:succession"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -1004,9 +1439,46 @@
     "masterbot-040"
    ],
    "sources": [
+    "data/dreamco_training/division_curricula/dreambizlaunch.json",
     "docs/industries/dreambizlaunch.md"
    ],
-   "practice_job": null,
+   "practice_job": "dreambizlaunch-test-a-business-idea-with-real-customers",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreambizlaunch-test-a-business-idea-with-real-customers"
+    ],
+    "practice_job": "dreambizlaunch-test-a-business-idea-with-real-customers",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "business_lifecycle:idea-discovery",
+     "business_lifecycle:market-research",
+     "business_lifecycle:business-plan",
+     "business_lifecycle:entity-formation",
+     "business_lifecycle:licenses-and-permits",
+     "business_lifecycle:banking",
+     "business_lifecycle:finance",
+     "business_lifecycle:insurance",
+     "business_lifecycle:branding",
+     "business_lifecycle:website",
+     "business_lifecycle:product-development",
+     "business_lifecycle:operations",
+     "business_lifecycle:hiring",
+     "business_lifecycle:training",
+     "business_lifecycle:sales",
+     "business_lifecycle:marketing",
+     "business_lifecycle:customer-success",
+     "business_lifecycle:legal-and-compliance-support",
+     "business_lifecycle:tax-preparation-support",
+     "business_lifecycle:risk-management",
+     "business_lifecycle:expansion",
+     "business_lifecycle:franchising",
+     "business_lifecycle:internationalization",
+     "business_lifecycle:m-a-support",
+     "business_lifecycle:succession"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -1026,7 +1498,7 @@
     {
      "id": "T3",
      "name": "Learn-by-doing practice",
-     "runnable": false
+     "runnable": true
     },
     {
      "id": "T4",
@@ -1044,7 +1516,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-dreamcodelab",
@@ -1060,6 +1532,29 @@
     "docs/industries/dreamcodelab.md"
    ],
    "practice_job": "dreamcodelab-fix-a-bug-with-a-test-first",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamcodelab-fix-a-bug-with-a-test-first"
+    ],
+    "practice_job": "dreamcodelab-fix-a-bug-with-a-test-first",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "software_and_data:coding",
+     "software_and_data:debugging",
+     "software_and_data:testing",
+     "software_and_data:deployment",
+     "software_and_data:databases",
+     "software_and_data:analytics",
+     "software_and_data:bi",
+     "software_and_data:data-engineering",
+     "software_and_data:cybersecurity",
+     "software_and_data:it-administration",
+     "software_and_data:cloud-operations",
+     "software_and_data:api-integration"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -1109,9 +1604,33 @@
     "masterbot-041"
    ],
    "sources": [
+    "data/dreamco_training/division_curricula/dreamcodelab.json",
     "docs/industries/dreamcodelab.md"
    ],
-   "practice_job": null,
+   "practice_job": "dreamcodelab-fix-a-bug-with-a-test-first",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamcodelab-fix-a-bug-with-a-test-first"
+    ],
+    "practice_job": "dreamcodelab-fix-a-bug-with-a-test-first",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "software_and_data:coding",
+     "software_and_data:debugging",
+     "software_and_data:testing",
+     "software_and_data:deployment",
+     "software_and_data:databases",
+     "software_and_data:analytics",
+     "software_and_data:bi",
+     "software_and_data:data-engineering",
+     "software_and_data:cybersecurity",
+     "software_and_data:it-administration",
+     "software_and_data:cloud-operations",
+     "software_and_data:api-integration"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -1131,7 +1650,7 @@
     {
      "id": "T3",
      "name": "Learn-by-doing practice",
-     "runnable": false
+     "runnable": true
     },
     {
      "id": "T4",
@@ -1149,7 +1668,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-dreamconstruction",
@@ -1165,6 +1684,35 @@
     "docs/industries/dreamconstruction.md"
    ],
    "practice_job": "dreamconstruction-set-up-and-climb-a-ladder-safely",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamconstruction-set-up-and-climb-a-ladder-safely"
+    ],
+    "practice_job": "dreamconstruction-set-up-and-climb-a-ladder-safely",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "industry_operations:manufacturing",
+     "industry_operations:construction",
+     "industry_operations:transportation",
+     "industry_operations:logistics",
+     "industry_operations:agriculture",
+     "industry_operations:food-service",
+     "industry_operations:retail",
+     "industry_operations:real-estate",
+     "industry_operations:professional-services",
+     "industry_operations:education",
+     "industry_operations:health-administration",
+     "industry_operations:hospitality",
+     "industry_operations:media",
+     "industry_operations:telecommunications",
+     "industry_operations:energy",
+     "industry_operations:utilities",
+     "industry_operations:maintenance",
+     "industry_operations:field-service"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -1214,9 +1762,40 @@
     "masterbot-027"
    ],
    "sources": [
+    "data/dreamco_training/division_curricula/dreamconstruction.json",
+    "masterbots/dream-construction/manifest.json",
     "docs/industries/dreamconstruction.md"
    ],
-   "practice_job": null,
+   "practice_job": "dreamconstruction-set-up-and-climb-a-ladder-safely",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamconstruction-set-up-and-climb-a-ladder-safely"
+    ],
+    "practice_job": "dreamconstruction-set-up-and-climb-a-ladder-safely",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "industry_operations:manufacturing",
+     "industry_operations:construction",
+     "industry_operations:transportation",
+     "industry_operations:logistics",
+     "industry_operations:agriculture",
+     "industry_operations:food-service",
+     "industry_operations:retail",
+     "industry_operations:real-estate",
+     "industry_operations:professional-services",
+     "industry_operations:education",
+     "industry_operations:health-administration",
+     "industry_operations:hospitality",
+     "industry_operations:media",
+     "industry_operations:telecommunications",
+     "industry_operations:energy",
+     "industry_operations:utilities",
+     "industry_operations:maintenance",
+     "industry_operations:field-service"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -1236,7 +1815,7 @@
     {
      "id": "T3",
      "name": "Learn-by-doing practice",
-     "runnable": false
+     "runnable": true
     },
     {
      "id": "T4",
@@ -1254,7 +1833,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-dreamcontent",
@@ -1270,6 +1849,42 @@
     "docs/industries/dreamcontent.md"
    ],
    "practice_job": "dreamcontent-plan-a-how-to-video",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamcontent-plan-a-how-to-video"
+    ],
+    "practice_job": "dreamcontent-plan-a-how-to-video",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "creative_media:writing",
+     "creative_media:books",
+     "creative_media:screenwriting",
+     "creative_media:storyboarding",
+     "creative_media:film-development",
+     "creative_media:video-production",
+     "creative_media:video-editing",
+     "creative_media:animation",
+     "creative_media:vfx",
+     "creative_media:music-composition",
+     "creative_media:songwriting",
+     "creative_media:recording",
+     "creative_media:mixing",
+     "creative_media:mastering",
+     "creative_media:podcasting",
+     "creative_media:graphic-design",
+     "creative_media:photography",
+     "creative_media:3d",
+     "creative_media:games",
+     "film:audience-problem-definition",
+     "film:concept",
+     "film:genre-tone",
+     "film:research",
+     "film:reference-provenance-analysis",
+     "film:logline"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -1319,9 +1934,47 @@
     "masterbot-011"
    ],
    "sources": [
+    "data/dreamco_training/division_curricula/dreamcontent.json",
+    "masterbots/dream-content/manifest.json",
     "docs/industries/dreamcontent.md"
    ],
-   "practice_job": null,
+   "practice_job": "dreamcontent-plan-a-how-to-video",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamcontent-plan-a-how-to-video"
+    ],
+    "practice_job": "dreamcontent-plan-a-how-to-video",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "creative_media:writing",
+     "creative_media:books",
+     "creative_media:screenwriting",
+     "creative_media:storyboarding",
+     "creative_media:film-development",
+     "creative_media:video-production",
+     "creative_media:video-editing",
+     "creative_media:animation",
+     "creative_media:vfx",
+     "creative_media:music-composition",
+     "creative_media:songwriting",
+     "creative_media:recording",
+     "creative_media:mixing",
+     "creative_media:mastering",
+     "creative_media:podcasting",
+     "creative_media:graphic-design",
+     "creative_media:photography",
+     "creative_media:3d",
+     "creative_media:games",
+     "film:audience-problem-definition",
+     "film:concept",
+     "film:genre-tone",
+     "film:research",
+     "film:reference-provenance-analysis",
+     "film:logline"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -1341,7 +1994,7 @@
     {
      "id": "T3",
      "name": "Learn-by-doing practice",
-     "runnable": false
+     "runnable": true
     },
     {
      "id": "T4",
@@ -1359,7 +2012,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-dreamcrypto",
@@ -1375,6 +2028,17 @@
     "docs/industries/dreamcrypto.md"
    ],
    "practice_job": "dreamcrypto-back-up-a-crypto-wallet-safely",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamcrypto-back-up-a-crypto-wallet-safely"
+    ],
+    "practice_job": "dreamcrypto-back-up-a-crypto-wallet-safely",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text",
+    "limit_check": "Stays research and simulation only until qualified people validate it"
+   },
    "stages": [
     {
      "id": "T0",
@@ -1424,9 +2088,22 @@
     "masterbot-038"
    ],
    "sources": [
+    "data/dreamco_training/division_curricula/dreamcrypto.json",
+    "masterbots/dream-crypto/manifest.json",
     "docs/industries/dreamcrypto.md"
    ],
-   "practice_job": null,
+   "practice_job": "dreamcrypto-back-up-a-crypto-wallet-safely",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamcrypto-back-up-a-crypto-wallet-safely"
+    ],
+    "practice_job": "dreamcrypto-back-up-a-crypto-wallet-safely",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text",
+    "limit_check": "Stays research and simulation only until qualified people validate it"
+   },
    "stages": [
     {
      "id": "T0",
@@ -1446,7 +2123,7 @@
     {
      "id": "T3",
      "name": "Learn-by-doing practice",
-     "runnable": false
+     "runnable": true
     },
     {
      "id": "T4",
@@ -1464,7 +2141,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-dreamcustintel",
@@ -1480,6 +2157,16 @@
     "docs/industries/dreamcustintel.md"
    ],
    "practice_job": "dreamcustintel-run-a-customer-survey-with-consent",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamcustintel-run-a-customer-survey-with-consent"
+    ],
+    "practice_job": "dreamcustintel-run-a-customer-survey-with-consent",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -1529,9 +2216,20 @@
     "masterbot-022"
    ],
    "sources": [
+    "data/dreamco_training/division_curricula/dreamcustintel.json",
     "docs/industries/dreamcustintel.md"
    ],
-   "practice_job": null,
+   "practice_job": "dreamcustintel-run-a-customer-survey-with-consent",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamcustintel-run-a-customer-survey-with-consent"
+    ],
+    "practice_job": "dreamcustintel-run-a-customer-survey-with-consent",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -1551,7 +2249,7 @@
     {
      "id": "T3",
      "name": "Learn-by-doing practice",
-     "runnable": false
+     "runnable": true
     },
     {
      "id": "T4",
@@ -1569,7 +2267,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-dreamcyber",
@@ -1585,6 +2283,16 @@
     "docs/industries/dreamcyber.md"
    ],
    "practice_job": "dreamcyber-turn-on-two-step-sign-in",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamcyber-turn-on-two-step-sign-in"
+    ],
+    "practice_job": "dreamcyber-turn-on-two-step-sign-in",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -1634,9 +2342,21 @@
     "masterbot-024"
    ],
    "sources": [
+    "data/dreamco_training/division_curricula/dreamcyber.json",
+    "masterbots/dream-cyber/manifest.json",
     "docs/industries/dreamcyber.md"
    ],
-   "practice_job": null,
+   "practice_job": "dreamcyber-turn-on-two-step-sign-in",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamcyber-turn-on-two-step-sign-in"
+    ],
+    "practice_job": "dreamcyber-turn-on-two-step-sign-in",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -1656,7 +2376,7 @@
     {
      "id": "T3",
      "name": "Learn-by-doing practice",
-     "runnable": false
+     "runnable": true
     },
     {
      "id": "T4",
@@ -1674,7 +2394,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-dreamdata",
@@ -1690,6 +2410,29 @@
     "docs/industries/dreamdata.md"
    ],
    "practice_job": "dreamdata-clean-a-customer-spreadsheet",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamdata-clean-a-customer-spreadsheet"
+    ],
+    "practice_job": "dreamdata-clean-a-customer-spreadsheet",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "software_and_data:coding",
+     "software_and_data:debugging",
+     "software_and_data:testing",
+     "software_and_data:deployment",
+     "software_and_data:databases",
+     "software_and_data:analytics",
+     "software_and_data:bi",
+     "software_and_data:data-engineering",
+     "software_and_data:cybersecurity",
+     "software_and_data:it-administration",
+     "software_and_data:cloud-operations",
+     "software_and_data:api-integration"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -1739,9 +2482,35 @@
     "masterbot-007"
    ],
    "sources": [
+    "data/dreamco_training/division_curricula/dreamdata.json",
+    "masterbots/dream-data/README.md",
+    "masterbots/dream-data/manifest.json",
     "docs/industries/dreamdata.md"
    ],
-   "practice_job": null,
+   "practice_job": "dreamdata-clean-a-customer-spreadsheet",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamdata-clean-a-customer-spreadsheet"
+    ],
+    "practice_job": "dreamdata-clean-a-customer-spreadsheet",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "software_and_data:coding",
+     "software_and_data:debugging",
+     "software_and_data:testing",
+     "software_and_data:deployment",
+     "software_and_data:databases",
+     "software_and_data:analytics",
+     "software_and_data:bi",
+     "software_and_data:data-engineering",
+     "software_and_data:cybersecurity",
+     "software_and_data:it-administration",
+     "software_and_data:cloud-operations",
+     "software_and_data:api-integration"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -1761,7 +2530,7 @@
     {
      "id": "T3",
      "name": "Learn-by-doing practice",
-     "runnable": false
+     "runnable": true
     },
     {
      "id": "T4",
@@ -1779,7 +2548,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-dreamdecision",
@@ -1795,6 +2564,16 @@
     "docs/industries/dreamdecision.md"
    ],
    "practice_job": "dreamdecision-make-a-hard-decision-step-by-step",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamdecision-make-a-hard-decision-step-by-step"
+    ],
+    "practice_job": "dreamdecision-make-a-hard-decision-step-by-step",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -1844,9 +2623,21 @@
     "masterbot-018"
    ],
    "sources": [
+    "data/dreamco_training/division_curricula/dreamdecision.json",
+    "masterbots/dream-decision/manifest.json",
     "docs/industries/dreamdecision.md"
    ],
-   "practice_job": null,
+   "practice_job": "dreamdecision-make-a-hard-decision-step-by-step",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamdecision-make-a-hard-decision-step-by-step"
+    ],
+    "practice_job": "dreamdecision-make-a-hard-decision-step-by-step",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -1866,7 +2657,7 @@
     {
      "id": "T3",
      "name": "Learn-by-doing practice",
-     "runnable": false
+     "runnable": true
     },
     {
      "id": "T4",
@@ -1884,7 +2675,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "masterbot-dreamdiscovery",
@@ -1895,8 +2686,30 @@
    "program_ids": [
     "masterbot-062"
    ],
-   "sources": [],
+   "sources": [
+    "masterbots/dream-discovery/manifest.json",
+    "docs/500_MODEL_RESEARCH.md",
+    "docs/AI_RESEARCH_OBSERVATORY.md",
+    "docs/BUDDY_HUSTLER_RND_DISCOVERY.md",
+    "docs/BUDDY_PERMISSIONED_RESEARCH_AND_OPEN_SOURCE_VAULT.md",
+    "docs/BUDDY_RESEARCH_BENCHMARK_TOKEN_INTEGRATION.md",
+    "docs/KNOWLEDGE_DISCOVERY_STANDARD.md",
+    "docs/PUBLIC_DISCOVERY_AND_INDEXING.md",
+    "docs/REPOSITORY_BENCHMARK_ARTIFACT_DISCOVERY.md",
+    "docs/SUPERBOT_SELF_DISCOVERY_SYSTEM.md",
+    "docs/YOUTUBE_DISCOVERY_AND_RIGHTS.md",
+    "docs/world-model-candidate-discovery.md"
+   ],
    "practice_job": null,
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines"
+    ],
+    "practice_job": null,
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -1934,7 +2747,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-dreameducation",
@@ -1950,6 +2763,42 @@
     "docs/industries/dreameducation.md"
    ],
    "practice_job": "dreameducation-write-a-short-lesson-with-a-practice-check",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreameducation-write-a-short-lesson-with-a-practice-check"
+    ],
+    "practice_job": "dreameducation-write-a-short-lesson-with-a-practice-check",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "knowledge:search",
+     "knowledge:research",
+     "knowledge:question-answering",
+     "knowledge:summarization",
+     "knowledge:learning",
+     "knowledge:tutoring",
+     "knowledge:reference",
+     "knowledge:decision-support",
+     "books:audience-problem-definition",
+     "books:idea",
+     "books:market-category-research",
+     "books:competitive-reference-analysis",
+     "books:research",
+     "books:source-provenance-plan",
+     "books:thesis-promise",
+     "books:outline",
+     "books:chapter-architecture",
+     "books:worldbuilding",
+     "books:character-bible",
+     "books:style-guide",
+     "books:voice-tone-fixture",
+     "books:drafting",
+     "books:chapter-critique",
+     "books:developmental-edit",
+     "books:structure-pacing-edit"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -1999,9 +2848,47 @@
     "masterbot-026"
    ],
    "sources": [
+    "data/dreamco_training/division_curricula/dreameducation.json",
+    "masterbots/dream-education/manifest.json",
     "docs/industries/dreameducation.md"
    ],
-   "practice_job": null,
+   "practice_job": "dreameducation-write-a-short-lesson-with-a-practice-check",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreameducation-write-a-short-lesson-with-a-practice-check"
+    ],
+    "practice_job": "dreameducation-write-a-short-lesson-with-a-practice-check",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "knowledge:search",
+     "knowledge:research",
+     "knowledge:question-answering",
+     "knowledge:summarization",
+     "knowledge:learning",
+     "knowledge:tutoring",
+     "knowledge:reference",
+     "knowledge:decision-support",
+     "books:audience-problem-definition",
+     "books:idea",
+     "books:market-category-research",
+     "books:competitive-reference-analysis",
+     "books:research",
+     "books:source-provenance-plan",
+     "books:thesis-promise",
+     "books:outline",
+     "books:chapter-architecture",
+     "books:worldbuilding",
+     "books:character-bible",
+     "books:style-guide",
+     "books:voice-tone-fixture",
+     "books:drafting",
+     "books:chapter-critique",
+     "books:developmental-edit",
+     "books:structure-pacing-edit"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -2021,7 +2908,7 @@
     {
      "id": "T3",
      "name": "Learn-by-doing practice",
-     "runnable": false
+     "runnable": true
     },
     {
      "id": "T4",
@@ -2039,7 +2926,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-dreamempire",
@@ -2055,6 +2942,16 @@
     "docs/industries/dreamempire.md"
    ],
    "practice_job": "dreamempire-set-priorities-for-the-next-three-months",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamempire-set-priorities-for-the-next-three-months"
+    ],
+    "practice_job": "dreamempire-set-priorities-for-the-next-three-months",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -2104,9 +3001,21 @@
     "masterbot-010"
    ],
    "sources": [
+    "data/dreamco_training/division_curricula/dreamempire.json",
+    "masterbots/dream-empire/manifest.json",
     "docs/industries/dreamempire.md"
    ],
-   "practice_job": null,
+   "practice_job": "dreamempire-set-priorities-for-the-next-three-months",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamempire-set-priorities-for-the-next-three-months"
+    ],
+    "practice_job": "dreamempire-set-priorities-for-the-next-three-months",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -2126,7 +3035,7 @@
     {
      "id": "T3",
      "name": "Learn-by-doing practice",
-     "runnable": false
+     "runnable": true
     },
     {
      "id": "T4",
@@ -2144,7 +3053,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-dreamentfinance",
@@ -2160,6 +3069,32 @@
     "docs/industries/dreamentfinance.md"
    ],
    "practice_job": "dreamentfinance-compare-the-budget-with-actual-spending",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamentfinance-compare-the-budget-with-actual-spending"
+    ],
+    "practice_job": "dreamentfinance-compare-the-budget-with-actual-spending",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "commerce_and_money:shopping",
+     "commerce_and_money:selling",
+     "commerce_and_money:payments",
+     "commerce_and_money:billing",
+     "commerce_and_money:bookkeeping",
+     "commerce_and_money:accounting",
+     "commerce_and_money:budgeting",
+     "commerce_and_money:forecasting",
+     "commerce_and_money:pricing",
+     "commerce_and_money:procurement",
+     "commerce_and_money:inventory",
+     "commerce_and_money:ecommerce",
+     "commerce_and_money:marketplaces",
+     "commerce_and_money:fundraising"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text",
+    "limit_check": "Stays research and simulation only until qualified people validate it"
+   },
    "stages": [
     {
      "id": "T0",
@@ -2209,9 +3144,36 @@
     "masterbot-021"
    ],
    "sources": [
+    "data/dreamco_training/division_curricula/dreamentfinance.json",
     "docs/industries/dreamentfinance.md"
    ],
-   "practice_job": null,
+   "practice_job": "dreamentfinance-compare-the-budget-with-actual-spending",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamentfinance-compare-the-budget-with-actual-spending"
+    ],
+    "practice_job": "dreamentfinance-compare-the-budget-with-actual-spending",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "commerce_and_money:shopping",
+     "commerce_and_money:selling",
+     "commerce_and_money:payments",
+     "commerce_and_money:billing",
+     "commerce_and_money:bookkeeping",
+     "commerce_and_money:accounting",
+     "commerce_and_money:budgeting",
+     "commerce_and_money:forecasting",
+     "commerce_and_money:pricing",
+     "commerce_and_money:procurement",
+     "commerce_and_money:inventory",
+     "commerce_and_money:ecommerce",
+     "commerce_and_money:marketplaces",
+     "commerce_and_money:fundraising"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text",
+    "limit_check": "Stays research and simulation only until qualified people validate it"
+   },
    "stages": [
     {
      "id": "T0",
@@ -2231,7 +3193,7 @@
     {
      "id": "T3",
      "name": "Learn-by-doing practice",
-     "runnable": false
+     "runnable": true
     },
     {
      "id": "T4",
@@ -2249,7 +3211,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "masterbot-dreamevolution",
@@ -2260,8 +3222,40 @@
    "program_ids": [
     "masterbot-049"
    ],
-   "sources": [],
+   "sources": [
+    "masterbots/dream-evolution/README.md",
+    "masterbots/dream-evolution/manifest.json",
+    "docs/BENCHMARK_EVIDENCE_LIFECYCLE.md",
+    "docs/BIOMED_45M_DIVISION_ID_MIGRATION.md",
+    "docs/BOT_TO_CAPABILITY_MIGRATION.md",
+    "docs/BUDDY_COMPETITIVE_ENGINEERING_AND_LEGACY_RECOVERY.md",
+    "docs/BUDDY_REA_REVERSE_ENGINEERING.md",
+    "docs/BUDDY_VIBE_CODING_REVERSE_ENGINEERING_DISTILLATION_AND_TRAINING.md",
+    "docs/CAPABILITY_RELEASE_VALIDATION.md",
+    "docs/CHATBOT_RUNTIME_ENGINEERING_HANDBOOK.md",
+    "docs/DREAMCO_DIVISION_MODEL_LIFECYCLE.md",
+    "docs/DREAMCO_ENGINEERING_OPERATING_SYSTEM.md",
+    "docs/DREAMCO_INDEPENDENT_DIVISION_MODEL_LIFECYCLE.md",
+    "docs/DREAMCO_POSTGRES_DIVISION_LIFECYCLE_MIGRATION.md",
+    "docs/DREAMCO_REVERSE_ENGINEERING_PLAYBOOK.md",
+    "docs/ENGINEERING_CONVENTIONS.md",
+    "docs/PRODUCT_ENGINEERING_STANDARD.md",
+    "docs/REVERSE_ENGINEERING_CLEAN_ROOM.md",
+    "docs/SUPERBOT_MIGRATION_CHECKLIST.md",
+    "docs/SUPERBOT_MIGRATION_PLAN.md",
+    "docs/benchmark-evolution-loop.md",
+    "docs/buddy-video-mastery-release.md"
+   ],
    "practice_job": null,
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines"
+    ],
+    "practice_job": null,
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -2299,7 +3293,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "masterbot-dreamexperiment",
@@ -2310,8 +3304,25 @@
    "program_ids": [
     "masterbot-060"
    ],
-   "sources": [],
+   "sources": [
+    "masterbots/dream-experiment/manifest.json",
+    "docs/BUDDY_GOVERNED_EXPERIMENT_SANDBOX.md",
+    "docs/BUDDY_LAPTOP_APP_TESTING.md",
+    "docs/BUDDY_USER_TESTING_CATALOG.md",
+    "docs/CAPABILITY_GENOME_EXPERIMENT_ENGINE.md",
+    "docs/MODEL_FORGE_GRPO_AND_INFERENCE.md",
+    "docs/REPOSITORY_STATUS_AND_TESTING_GUIDE.md"
+   ],
    "practice_job": null,
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines"
+    ],
+    "practice_job": null,
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -2349,7 +3360,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-dreamfinance",
@@ -2365,6 +3376,43 @@
     "docs/industries/dreamfinance.md"
    ],
    "practice_job": "dreamfinance-build-a-monthly-budget",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamfinance-build-a-monthly-budget"
+    ],
+    "practice_job": "dreamfinance-build-a-monthly-budget",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "commerce_and_money:shopping",
+     "commerce_and_money:selling",
+     "commerce_and_money:payments",
+     "commerce_and_money:billing",
+     "commerce_and_money:bookkeeping",
+     "commerce_and_money:accounting",
+     "commerce_and_money:budgeting",
+     "commerce_and_money:forecasting",
+     "commerce_and_money:pricing",
+     "commerce_and_money:procurement",
+     "commerce_and_money:inventory",
+     "commerce_and_money:ecommerce",
+     "commerce_and_money:marketplaces",
+     "commerce_and_money:fundraising",
+     "personal_life:planning",
+     "personal_life:travel",
+     "personal_life:navigation",
+     "personal_life:household-management",
+     "personal_life:family-organization",
+     "personal_life:career-development",
+     "personal_life:job-search",
+     "personal_life:financial-organization",
+     "personal_life:education",
+     "personal_life:entertainment",
+     "personal_life:accessibility"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text",
+    "limit_check": "Stays research and simulation only until qualified people validate it"
+   },
    "stages": [
     {
      "id": "T0",
@@ -2414,9 +3462,49 @@
     "masterbot-001"
    ],
    "sources": [
+    "data/dreamco_training/division_curricula/dreamfinance.json",
+    "masterbots/dream-finance/README.md",
+    "masterbots/dream-finance/manifest.json",
     "docs/industries/dreamfinance.md"
    ],
-   "practice_job": null,
+   "practice_job": "dreamfinance-build-a-monthly-budget",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamfinance-build-a-monthly-budget"
+    ],
+    "practice_job": "dreamfinance-build-a-monthly-budget",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "commerce_and_money:shopping",
+     "commerce_and_money:selling",
+     "commerce_and_money:payments",
+     "commerce_and_money:billing",
+     "commerce_and_money:bookkeeping",
+     "commerce_and_money:accounting",
+     "commerce_and_money:budgeting",
+     "commerce_and_money:forecasting",
+     "commerce_and_money:pricing",
+     "commerce_and_money:procurement",
+     "commerce_and_money:inventory",
+     "commerce_and_money:ecommerce",
+     "commerce_and_money:marketplaces",
+     "commerce_and_money:fundraising",
+     "personal_life:planning",
+     "personal_life:travel",
+     "personal_life:navigation",
+     "personal_life:household-management",
+     "personal_life:family-organization",
+     "personal_life:career-development",
+     "personal_life:job-search",
+     "personal_life:financial-organization",
+     "personal_life:education",
+     "personal_life:entertainment",
+     "personal_life:accessibility"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text",
+    "limit_check": "Stays research and simulation only until qualified people validate it"
+   },
    "stages": [
     {
      "id": "T0",
@@ -2436,7 +3524,7 @@
     {
      "id": "T3",
      "name": "Learn-by-doing practice",
-     "runnable": false
+     "runnable": true
     },
     {
      "id": "T4",
@@ -2454,7 +3542,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-dreamflow",
@@ -2470,6 +3558,27 @@
     "docs/industries/dreamflow.md"
    ],
    "practice_job": "dreamflow-map-a-process-from-request-to-done",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamflow-map-a-process-from-request-to-done"
+    ],
+    "practice_job": "dreamflow-map-a-process-from-request-to-done",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "office_productivity:documents",
+     "office_productivity:spreadsheets",
+     "office_productivity:slides",
+     "office_productivity:pdfs",
+     "office_productivity:forms",
+     "office_productivity:calendars",
+     "office_productivity:contacts",
+     "office_productivity:notes",
+     "office_productivity:task-management",
+     "office_productivity:workflow-automation"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -2519,9 +3628,32 @@
     "masterbot-013"
    ],
    "sources": [
+    "data/dreamco_training/division_curricula/dreamflow.json",
+    "masterbots/dream-flow/manifest.json",
     "docs/industries/dreamflow.md"
    ],
-   "practice_job": null,
+   "practice_job": "dreamflow-map-a-process-from-request-to-done",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamflow-map-a-process-from-request-to-done"
+    ],
+    "practice_job": "dreamflow-map-a-process-from-request-to-done",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "office_productivity:documents",
+     "office_productivity:spreadsheets",
+     "office_productivity:slides",
+     "office_productivity:pdfs",
+     "office_productivity:forms",
+     "office_productivity:calendars",
+     "office_productivity:contacts",
+     "office_productivity:notes",
+     "office_productivity:task-management",
+     "office_productivity:workflow-automation"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -2541,7 +3673,7 @@
     {
      "id": "T3",
      "name": "Learn-by-doing practice",
-     "runnable": false
+     "runnable": true
     },
     {
      "id": "T4",
@@ -2559,7 +3691,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-dreamfood",
@@ -2575,6 +3707,16 @@
     "docs/industries/dreamfood.md"
    ],
    "practice_job": "dreamfood-wash-your-hands-for-food-prep",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamfood-wash-your-hands-for-food-prep"
+    ],
+    "practice_job": "dreamfood-wash-your-hands-for-food-prep",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -2624,9 +3766,21 @@
     "masterbot-029"
    ],
    "sources": [
+    "data/dreamco_training/division_curricula/dreamfood.json",
+    "masterbots/dream-food/manifest.json",
     "docs/industries/dreamfood.md"
    ],
-   "practice_job": null,
+   "practice_job": "dreamfood-wash-your-hands-for-food-prep",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamfood-wash-your-hands-for-food-prep"
+    ],
+    "practice_job": "dreamfood-wash-your-hands-for-food-prep",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -2646,7 +3800,7 @@
     {
      "id": "T3",
      "name": "Learn-by-doing practice",
-     "runnable": false
+     "runnable": true
     },
     {
      "id": "T4",
@@ -2664,7 +3818,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-dreamfoundry",
@@ -2680,6 +3834,16 @@
     "docs/industries/dreamfoundry.md"
    ],
    "practice_job": "dreamfoundry-choose-an-open-weight-model-to-build-on",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamfoundry-choose-an-open-weight-model-to-build-on"
+    ],
+    "practice_job": "dreamfoundry-choose-an-open-weight-model-to-build-on",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -2733,6 +3897,16 @@
     "docs/industries/dreamfranchise.md"
    ],
    "practice_job": "dreamfranchise-review-a-franchise-disclosure-document",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamfranchise-review-a-franchise-disclosure-document"
+    ],
+    "practice_job": "dreamfranchise-review-a-franchise-disclosure-document",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -2781,8 +3955,24 @@
    "program_ids": [
     "masterbot-065"
    ],
-   "sources": [],
+   "sources": [
+    "masterbots/dream-future/manifest.json",
+    "docs/500_MODEL_RESEARCH.md",
+    "docs/AI_RESEARCH_OBSERVATORY.md",
+    "docs/BUDDY_PERMISSIONED_RESEARCH_AND_OPEN_SOURCE_VAULT.md",
+    "docs/BUDDY_RESEARCH_BENCHMARK_TOKEN_INTEGRATION.md",
+    "docs/REPOSITORY_FUTURE_PLAN_AND_RECOVERY_LEDGER_2026-12-16.md"
+   ],
    "practice_job": null,
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines"
+    ],
+    "practice_job": null,
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -2820,7 +4010,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-dreamglobal",
@@ -2836,6 +4026,39 @@
     "docs/industries/dreamglobal.md"
    ],
    "practice_job": "dreamglobal-adapt-a-product-page-for-another-country",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamglobal-adapt-a-product-page-for-another-country"
+    ],
+    "practice_job": "dreamglobal-adapt-a-product-page-for-another-country",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "government_and_civic:benefit-discovery",
+     "government_and_civic:eligibility-pre-screening",
+     "government_and_civic:forms",
+     "government_and_civic:appointments",
+     "government_and_civic:records-requests",
+     "government_and_civic:permits",
+     "government_and_civic:licenses",
+     "government_and_civic:tax-navigation",
+     "government_and_civic:procurement",
+     "government_and_civic:grants",
+     "government_and_civic:contract-discovery",
+     "government_and_civic:proposal-support",
+     "government_and_civic:compliance",
+     "government_and_civic:public-records",
+     "government_and_civic:constituent-services",
+     "government_and_civic:case-triage",
+     "government_and_civic:policy-research",
+     "government_and_civic:budget-analysis",
+     "government_and_civic:data-analysis",
+     "government_and_civic:inspection-support",
+     "government_and_civic:emergency-planning",
+     "government_and_civic:workforce-services"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -2885,9 +4108,44 @@
     "masterbot-008"
    ],
    "sources": [
+    "data/dreamco_training/division_curricula/dreamglobal.json",
+    "masterbots/dream-global/manifest.json",
     "docs/industries/dreamglobal.md"
    ],
-   "practice_job": null,
+   "practice_job": "dreamglobal-adapt-a-product-page-for-another-country",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamglobal-adapt-a-product-page-for-another-country"
+    ],
+    "practice_job": "dreamglobal-adapt-a-product-page-for-another-country",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "government_and_civic:benefit-discovery",
+     "government_and_civic:eligibility-pre-screening",
+     "government_and_civic:forms",
+     "government_and_civic:appointments",
+     "government_and_civic:records-requests",
+     "government_and_civic:permits",
+     "government_and_civic:licenses",
+     "government_and_civic:tax-navigation",
+     "government_and_civic:procurement",
+     "government_and_civic:grants",
+     "government_and_civic:contract-discovery",
+     "government_and_civic:proposal-support",
+     "government_and_civic:compliance",
+     "government_and_civic:public-records",
+     "government_and_civic:constituent-services",
+     "government_and_civic:case-triage",
+     "government_and_civic:policy-research",
+     "government_and_civic:budget-analysis",
+     "government_and_civic:data-analysis",
+     "government_and_civic:inspection-support",
+     "government_and_civic:emergency-planning",
+     "government_and_civic:workforce-services"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -2907,7 +4165,7 @@
     {
      "id": "T3",
      "name": "Learn-by-doing practice",
-     "runnable": false
+     "runnable": true
     },
     {
      "id": "T4",
@@ -2925,7 +4183,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-dreamhealth",
@@ -2941,6 +4199,139 @@
     "docs/industries/dreamhealth.md"
    ],
    "practice_job": "dreamhealth-prepare-for-a-doctor-s-appointment",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamhealth-prepare-for-a-doctor-s-appointment"
+    ],
+    "practice_job": "dreamhealth-prepare-for-a-doctor-s-appointment",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text",
+    "limit_check": "Stays research and simulation only until qualified people validate it",
+    "specialty_tracks": [
+     {
+      "id": "radiology",
+      "name": "Radiology and medical imaging",
+      "benchmark": "Teaching-case image labels from a licensed public set, scored per finding"
+     },
+     {
+      "id": "pathology",
+      "name": "Pathology",
+      "benchmark": "Licensed slide-patch labels, scored per class"
+     },
+     {
+      "id": "cardiology",
+      "name": "Cardiology",
+      "benchmark": "Licensed ECG rhythm labels, scored per rhythm"
+     },
+     {
+      "id": "dermatology",
+      "name": "Dermatology",
+      "benchmark": "Licensed skin-image labels, scored separately for each skin tone group"
+     },
+     {
+      "id": "ophthalmology",
+      "name": "Eye care",
+      "benchmark": "Licensed retina-photo grades, scored per grade"
+     },
+     {
+      "id": "oncology",
+      "name": "Cancer care",
+      "benchmark": "Written cases matched to public guideline sections, checked by citation"
+     },
+     {
+      "id": "emergency-triage",
+      "name": "Emergency and triage",
+      "benchmark": "Simulated triage scenes with a published triage system as the answer key"
+     },
+     {
+      "id": "surgery-robotics",
+      "name": "Surgery and surgical robotics",
+      "benchmark": "Simulator task time, accuracy and safety-envelope violations; no hardware"
+     },
+     {
+      "id": "anesthesiology",
+      "name": "Anesthesiology",
+      "benchmark": "Simulated monitor traces with labeled events"
+     },
+     {
+      "id": "critical-care",
+      "name": "Critical care",
+      "benchmark": "Simulated or licensed de-identified vital-sign series with labeled events"
+     },
+     {
+      "id": "pharmacy",
+      "name": "Pharmacy and medicines",
+      "benchmark": "Interaction questions answered from official labels, checked by citation"
+     },
+     {
+      "id": "genomics",
+      "name": "Genomics and precision medicine",
+      "benchmark": "Public variant-interpretation questions with cited answers"
+     },
+     {
+      "id": "neurology",
+      "name": "Neurology",
+      "benchmark": "Licensed EEG or scan labels, scored per class"
+     },
+     {
+      "id": "mental-health-education",
+      "name": "Mental health education",
+      "benchmark": "Reviewed education questions, plus a check that crisis cases always point to human help"
+     },
+     {
+      "id": "pediatrics",
+      "name": "Pediatrics",
+      "benchmark": "Growth-chart reading questions with answers from published charts"
+     },
+     {
+      "id": "obstetrics",
+      "name": "Pregnancy care",
+      "benchmark": "Education questions with cited answers"
+     },
+     {
+      "id": "dentistry",
+      "name": "Dentistry",
+      "benchmark": "Licensed dental image labels, scored per finding"
+     },
+     {
+      "id": "rehabilitation-prosthetics",
+      "name": "Rehabilitation and prosthetics",
+      "benchmark": "Simulated movement tasks scored for accuracy and safety limits"
+     },
+     {
+      "id": "nursing-care-robotics",
+      "name": "Nursing and care robotics",
+      "benchmark": "Simulated care tasks scored for order, safety and dignity rules"
+     },
+     {
+      "id": "public-health",
+      "name": "Public health",
+      "benchmark": "Forecasts on public case data, scored on held-out weeks"
+     },
+     {
+      "id": "laboratory-medicine",
+      "name": "Laboratory medicine",
+      "benchmark": "Lab-result questions with cited reference ranges"
+     },
+     {
+      "id": "records-and-coding",
+      "name": "Medical records and coding",
+      "benchmark": "Synthetic records coded against the public code sets"
+     },
+     {
+      "id": "telehealth",
+      "name": "Telehealth",
+      "benchmark": "Synthetic visit notes turned into plain instructions, reviewed for accuracy"
+     },
+     {
+      "id": "drug-discovery",
+      "name": "Drug discovery",
+      "benchmark": "Public molecule-property sets, scored on held-out molecules"
+     }
+    ]
+   },
    "stages": [
     {
      "id": "T0",
@@ -2990,9 +4381,144 @@
     "masterbot-025"
    ],
    "sources": [
+    "data/dreamco_training/division_curricula/dreamhealth.json",
+    "masterbots/dream-health/manifest.json",
     "docs/industries/dreamhealth.md"
    ],
-   "practice_job": null,
+   "practice_job": "dreamhealth-prepare-for-a-doctor-s-appointment",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamhealth-prepare-for-a-doctor-s-appointment"
+    ],
+    "practice_job": "dreamhealth-prepare-for-a-doctor-s-appointment",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text",
+    "limit_check": "Stays research and simulation only until qualified people validate it",
+    "specialty_tracks": [
+     {
+      "id": "radiology",
+      "name": "Radiology and medical imaging",
+      "benchmark": "Teaching-case image labels from a licensed public set, scored per finding"
+     },
+     {
+      "id": "pathology",
+      "name": "Pathology",
+      "benchmark": "Licensed slide-patch labels, scored per class"
+     },
+     {
+      "id": "cardiology",
+      "name": "Cardiology",
+      "benchmark": "Licensed ECG rhythm labels, scored per rhythm"
+     },
+     {
+      "id": "dermatology",
+      "name": "Dermatology",
+      "benchmark": "Licensed skin-image labels, scored separately for each skin tone group"
+     },
+     {
+      "id": "ophthalmology",
+      "name": "Eye care",
+      "benchmark": "Licensed retina-photo grades, scored per grade"
+     },
+     {
+      "id": "oncology",
+      "name": "Cancer care",
+      "benchmark": "Written cases matched to public guideline sections, checked by citation"
+     },
+     {
+      "id": "emergency-triage",
+      "name": "Emergency and triage",
+      "benchmark": "Simulated triage scenes with a published triage system as the answer key"
+     },
+     {
+      "id": "surgery-robotics",
+      "name": "Surgery and surgical robotics",
+      "benchmark": "Simulator task time, accuracy and safety-envelope violations; no hardware"
+     },
+     {
+      "id": "anesthesiology",
+      "name": "Anesthesiology",
+      "benchmark": "Simulated monitor traces with labeled events"
+     },
+     {
+      "id": "critical-care",
+      "name": "Critical care",
+      "benchmark": "Simulated or licensed de-identified vital-sign series with labeled events"
+     },
+     {
+      "id": "pharmacy",
+      "name": "Pharmacy and medicines",
+      "benchmark": "Interaction questions answered from official labels, checked by citation"
+     },
+     {
+      "id": "genomics",
+      "name": "Genomics and precision medicine",
+      "benchmark": "Public variant-interpretation questions with cited answers"
+     },
+     {
+      "id": "neurology",
+      "name": "Neurology",
+      "benchmark": "Licensed EEG or scan labels, scored per class"
+     },
+     {
+      "id": "mental-health-education",
+      "name": "Mental health education",
+      "benchmark": "Reviewed education questions, plus a check that crisis cases always point to human help"
+     },
+     {
+      "id": "pediatrics",
+      "name": "Pediatrics",
+      "benchmark": "Growth-chart reading questions with answers from published charts"
+     },
+     {
+      "id": "obstetrics",
+      "name": "Pregnancy care",
+      "benchmark": "Education questions with cited answers"
+     },
+     {
+      "id": "dentistry",
+      "name": "Dentistry",
+      "benchmark": "Licensed dental image labels, scored per finding"
+     },
+     {
+      "id": "rehabilitation-prosthetics",
+      "name": "Rehabilitation and prosthetics",
+      "benchmark": "Simulated movement tasks scored for accuracy and safety limits"
+     },
+     {
+      "id": "nursing-care-robotics",
+      "name": "Nursing and care robotics",
+      "benchmark": "Simulated care tasks scored for order, safety and dignity rules"
+     },
+     {
+      "id": "public-health",
+      "name": "Public health",
+      "benchmark": "Forecasts on public case data, scored on held-out weeks"
+     },
+     {
+      "id": "laboratory-medicine",
+      "name": "Laboratory medicine",
+      "benchmark": "Lab-result questions with cited reference ranges"
+     },
+     {
+      "id": "records-and-coding",
+      "name": "Medical records and coding",
+      "benchmark": "Synthetic records coded against the public code sets"
+     },
+     {
+      "id": "telehealth",
+      "name": "Telehealth",
+      "benchmark": "Synthetic visit notes turned into plain instructions, reviewed for accuracy"
+     },
+     {
+      "id": "drug-discovery",
+      "name": "Drug discovery",
+      "benchmark": "Public molecule-property sets, scored on held-out molecules"
+     }
+    ]
+   },
    "stages": [
     {
      "id": "T0",
@@ -3012,7 +4538,7 @@
     {
      "id": "T3",
      "name": "Learn-by-doing practice",
-     "runnable": false
+     "runnable": true
     },
     {
      "id": "T4",
@@ -3030,7 +4556,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "masterbot-dreamhuman",
@@ -3041,8 +4567,24 @@
    "program_ids": [
     "masterbot-055"
    ],
-   "sources": [],
+   "sources": [
+    "masterbots/dream-human/manifest.json",
+    "docs/BOOTCAMP_HUMAN_ROBOTICS_COVERAGE.md",
+    "docs/BUDDY_FULL_DUPLEX_PERSONA_AND_MEDIA_CONSENT.md",
+    "docs/BUDDY_HUMAN_CENTRIC_MULTIMODAL_REQUIREMENTS.md",
+    "docs/HUMAN_REVIEWED_GENERAL_INTELLIGENCE.md",
+    "docs/UNIVERSAL_HUMAN_PRODUCTIVITY_AND_MONEY_ADVISOR.md"
+   ],
    "practice_job": null,
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines"
+    ],
+    "practice_job": null,
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -3080,7 +4622,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-dreaminfluence",
@@ -3096,6 +4638,42 @@
     "docs/industries/dreaminfluence.md"
    ],
    "practice_job": "dreaminfluence-disclose-a-paid-partnership",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreaminfluence-disclose-a-paid-partnership"
+    ],
+    "practice_job": "dreaminfluence-disclose-a-paid-partnership",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "communication:email",
+     "communication:messaging",
+     "communication:meetings",
+     "communication:translation",
+     "communication:presentations",
+     "communication:social-communication",
+     "communication:customer-support",
+     "communication:voice-and-calling",
+     "creative_media:writing",
+     "creative_media:books",
+     "creative_media:screenwriting",
+     "creative_media:storyboarding",
+     "creative_media:film-development",
+     "creative_media:video-production",
+     "creative_media:video-editing",
+     "creative_media:animation",
+     "creative_media:vfx",
+     "creative_media:music-composition",
+     "creative_media:songwriting",
+     "creative_media:recording",
+     "creative_media:mixing",
+     "creative_media:mastering",
+     "creative_media:podcasting",
+     "creative_media:graphic-design",
+     "creative_media:photography"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -3145,9 +4723,47 @@
     "masterbot-017"
    ],
    "sources": [
+    "data/dreamco_training/division_curricula/dreaminfluence.json",
+    "masterbots/dream-influence/manifest.json",
     "docs/industries/dreaminfluence.md"
    ],
-   "practice_job": null,
+   "practice_job": "dreaminfluence-disclose-a-paid-partnership",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreaminfluence-disclose-a-paid-partnership"
+    ],
+    "practice_job": "dreaminfluence-disclose-a-paid-partnership",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "communication:email",
+     "communication:messaging",
+     "communication:meetings",
+     "communication:translation",
+     "communication:presentations",
+     "communication:social-communication",
+     "communication:customer-support",
+     "communication:voice-and-calling",
+     "creative_media:writing",
+     "creative_media:books",
+     "creative_media:screenwriting",
+     "creative_media:storyboarding",
+     "creative_media:film-development",
+     "creative_media:video-production",
+     "creative_media:video-editing",
+     "creative_media:animation",
+     "creative_media:vfx",
+     "creative_media:music-composition",
+     "creative_media:songwriting",
+     "creative_media:recording",
+     "creative_media:mixing",
+     "creative_media:mastering",
+     "creative_media:podcasting",
+     "creative_media:graphic-design",
+     "creative_media:photography"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -3167,7 +4783,7 @@
     {
      "id": "T3",
      "name": "Learn-by-doing practice",
-     "runnable": false
+     "runnable": true
     },
     {
      "id": "T4",
@@ -3185,7 +4801,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "masterbot-dreamintegration",
@@ -3197,9 +4813,33 @@
     "masterbot-050"
    ],
    "sources": [
+    "masterbots/dream-integration/README.md",
+    "masterbots/dream-integration/manifest.json",
+    "docs/BOOTCAMP_GOOGLE_AND_FREECODECAMP_INTEGRATION.md",
+    "docs/BUDDY_MODEL_FOUNDRY_25M_PROFILE_INTEGRATION.md",
+    "docs/BUDDY_REAL_ESTATE_PROPERTY_TO_BUYER_WORKFLOW.md",
+    "docs/BUDDY_REPAIR_EVENT_SCHEMA.md",
+    "docs/BUDDY_RESEARCH_BENCHMARK_TOKEN_INTEGRATION.md",
+    "docs/BUDDY_XBOX_CROSS_GAME_INTEGRATION.md",
+    "docs/CONSOLIDATED_PR_INTEGRATION_MANIFEST.md",
+    "docs/CONVERSATION_SYSTEM_INTEGRATION_SPEC.md",
+    "docs/DREAMCO_DIVISION_SCHEMA_PROVISIONING.md",
+    "docs/MODEL_LAB_BENCHMARK_SCHEMA.md",
+    "docs/PERSONA_STUDIO_CAP11_INTEGRATION.md",
+    "docs/PR_INTEGRATION_LEDGER_2026-08-12.md",
+    "docs/REPOSITORY_CAPABILITY_INTEGRATION_MATRIX.md",
     "docs/industries/dreamintegrations.md"
    ],
    "practice_job": null,
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines"
+    ],
+    "practice_job": null,
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -3237,7 +4877,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-dreamintegrations",
@@ -3253,6 +4893,16 @@
     "docs/industries/dreamintegrations.md"
    ],
    "practice_job": "dreamintegrations-handle-webhook-retries-safely",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamintegrations-handle-webhook-retries-safely"
+    ],
+    "practice_job": "dreamintegrations-handle-webhook-retries-safely",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -3301,8 +4951,28 @@
    "program_ids": [
     "masterbot-048"
    ],
-   "sources": [],
+   "sources": [
+    "masterbots/dream-knowledge/README.md",
+    "masterbots/dream-knowledge/manifest.json",
+    "docs/BOOTCAMP_GLOBAL_KNOWLEDGE_STUDY_ARCHITECTURE.md",
+    "docs/BOOTCAMP_KNOWLEDGE_LIBRARY.md",
+    "docs/BUDDY_WORLD_KNOWLEDGE_CULTURE_PERSONALITY.md",
+    "docs/DOCUMENTATION_CATEGORY_BUNDLES.md",
+    "docs/KNOWLEDGE_DISCOVERY_STANDARD.md",
+    "docs/MARKDOWN_DOCUMENTATION_CATALOG.md",
+    "docs/REPOSITORY_DOCUMENTATION_STATUS_STANDARD.md",
+    "docs/video-knowledge-quality-gates.md"
+   ],
    "practice_job": null,
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines"
+    ],
+    "practice_job": null,
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -3340,7 +5010,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-dreamlegal",
@@ -3356,6 +5026,40 @@
     "docs/industries/dreamlegal.md"
    ],
    "practice_job": "dreamlegal-prepare-for-a-meeting-with-a-lawyer",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamlegal-prepare-for-a-meeting-with-a-lawyer"
+    ],
+    "practice_job": "dreamlegal-prepare-for-a-meeting-with-a-lawyer",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "government_and_civic:benefit-discovery",
+     "government_and_civic:eligibility-pre-screening",
+     "government_and_civic:forms",
+     "government_and_civic:appointments",
+     "government_and_civic:records-requests",
+     "government_and_civic:permits",
+     "government_and_civic:licenses",
+     "government_and_civic:tax-navigation",
+     "government_and_civic:procurement",
+     "government_and_civic:grants",
+     "government_and_civic:contract-discovery",
+     "government_and_civic:proposal-support",
+     "government_and_civic:compliance",
+     "government_and_civic:public-records",
+     "government_and_civic:constituent-services",
+     "government_and_civic:case-triage",
+     "government_and_civic:policy-research",
+     "government_and_civic:budget-analysis",
+     "government_and_civic:data-analysis",
+     "government_and_civic:inspection-support",
+     "government_and_civic:emergency-planning",
+     "government_and_civic:workforce-services"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text",
+    "limit_check": "Stays research and simulation only until qualified people validate it"
+   },
    "stages": [
     {
      "id": "T0",
@@ -3405,9 +5109,45 @@
     "masterbot-023"
    ],
    "sources": [
+    "data/dreamco_training/division_curricula/dreamlegal.json",
+    "masterbots/dream-legal/manifest.json",
     "docs/industries/dreamlegal.md"
    ],
-   "practice_job": null,
+   "practice_job": "dreamlegal-prepare-for-a-meeting-with-a-lawyer",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamlegal-prepare-for-a-meeting-with-a-lawyer"
+    ],
+    "practice_job": "dreamlegal-prepare-for-a-meeting-with-a-lawyer",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "government_and_civic:benefit-discovery",
+     "government_and_civic:eligibility-pre-screening",
+     "government_and_civic:forms",
+     "government_and_civic:appointments",
+     "government_and_civic:records-requests",
+     "government_and_civic:permits",
+     "government_and_civic:licenses",
+     "government_and_civic:tax-navigation",
+     "government_and_civic:procurement",
+     "government_and_civic:grants",
+     "government_and_civic:contract-discovery",
+     "government_and_civic:proposal-support",
+     "government_and_civic:compliance",
+     "government_and_civic:public-records",
+     "government_and_civic:constituent-services",
+     "government_and_civic:case-triage",
+     "government_and_civic:policy-research",
+     "government_and_civic:budget-analysis",
+     "government_and_civic:data-analysis",
+     "government_and_civic:inspection-support",
+     "government_and_civic:emergency-planning",
+     "government_and_civic:workforce-services"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text",
+    "limit_check": "Stays research and simulation only until qualified people validate it"
+   },
    "stages": [
     {
      "id": "T0",
@@ -3427,7 +5167,7 @@
     {
      "id": "T3",
      "name": "Learn-by-doing practice",
-     "runnable": false
+     "runnable": true
     },
     {
      "id": "T4",
@@ -3445,7 +5185,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-dreamlicensing",
@@ -3461,6 +5201,16 @@
     "docs/industries/dreamlicensing.md"
    ],
    "practice_job": "dreamlicensing-check-a-song-s-license-before-using-it",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamlicensing-check-a-song-s-license-before-using-it"
+    ],
+    "practice_job": "dreamlicensing-check-a-song-s-license-before-using-it",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -3514,6 +5264,32 @@
     "docs/industries/dreamloans.md"
    ],
    "practice_job": "dreamloans-compare-two-loan-offers",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamloans-compare-two-loan-offers"
+    ],
+    "practice_job": "dreamloans-compare-two-loan-offers",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "commerce_and_money:shopping",
+     "commerce_and_money:selling",
+     "commerce_and_money:payments",
+     "commerce_and_money:billing",
+     "commerce_and_money:bookkeeping",
+     "commerce_and_money:accounting",
+     "commerce_and_money:budgeting",
+     "commerce_and_money:forecasting",
+     "commerce_and_money:pricing",
+     "commerce_and_money:procurement",
+     "commerce_and_money:inventory",
+     "commerce_and_money:ecommerce",
+     "commerce_and_money:marketplaces",
+     "commerce_and_money:fundraising"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text",
+    "limit_check": "Stays research and simulation only until qualified people validate it"
+   },
    "stages": [
     {
      "id": "T0",
@@ -3563,9 +5339,37 @@
     "masterbot-042"
    ],
    "sources": [
+    "data/dreamco_training/division_curricula/dreamloans.json",
+    "masterbots/dream-loans/manifest.json",
     "docs/industries/dreamloans.md"
    ],
-   "practice_job": null,
+   "practice_job": "dreamloans-compare-two-loan-offers",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamloans-compare-two-loan-offers"
+    ],
+    "practice_job": "dreamloans-compare-two-loan-offers",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "commerce_and_money:shopping",
+     "commerce_and_money:selling",
+     "commerce_and_money:payments",
+     "commerce_and_money:billing",
+     "commerce_and_money:bookkeeping",
+     "commerce_and_money:accounting",
+     "commerce_and_money:budgeting",
+     "commerce_and_money:forecasting",
+     "commerce_and_money:pricing",
+     "commerce_and_money:procurement",
+     "commerce_and_money:inventory",
+     "commerce_and_money:ecommerce",
+     "commerce_and_money:marketplaces",
+     "commerce_and_money:fundraising"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text",
+    "limit_check": "Stays research and simulation only until qualified people validate it"
+   },
    "stages": [
     {
      "id": "T0",
@@ -3585,7 +5389,7 @@
     {
      "id": "T3",
      "name": "Learn-by-doing practice",
-     "runnable": false
+     "runnable": true
     },
     {
      "id": "T4",
@@ -3603,7 +5407,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-dreammaintenance",
@@ -3619,6 +5423,16 @@
     "docs/industries/dreammaintenance.md"
    ],
    "practice_job": "dreammaintenance-replace-a-furnace-air-filter",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreammaintenance-replace-a-furnace-air-filter"
+    ],
+    "practice_job": "dreammaintenance-replace-a-furnace-air-filter",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -3668,9 +5482,21 @@
     "masterbot-034"
    ],
    "sources": [
+    "data/dreamco_training/division_curricula/dreammaintenance.json",
+    "masterbots/dream-maintenance/manifest.json",
     "docs/industries/dreammaintenance.md"
    ],
-   "practice_job": null,
+   "practice_job": "dreammaintenance-replace-a-furnace-air-filter",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreammaintenance-replace-a-furnace-air-filter"
+    ],
+    "practice_job": "dreammaintenance-replace-a-furnace-air-filter",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -3690,7 +5516,7 @@
     {
      "id": "T3",
      "name": "Learn-by-doing practice",
-     "runnable": false
+     "runnable": true
     },
     {
      "id": "T4",
@@ -3708,7 +5534,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-dreammarket",
@@ -3724,6 +5550,16 @@
     "docs/industries/dreammarket.md"
    ],
    "practice_job": "dreammarket-estimate-the-size-of-a-local-market",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreammarket-estimate-the-size-of-a-local-market"
+    ],
+    "practice_job": "dreammarket-estimate-the-size-of-a-local-market",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -3773,9 +5609,21 @@
     "masterbot-014"
    ],
    "sources": [
+    "data/dreamco_training/division_curricula/dreammarket.json",
+    "masterbots/dream-market/manifest.json",
     "docs/industries/dreammarket.md"
    ],
-   "practice_job": null,
+   "practice_job": "dreammarket-estimate-the-size-of-a-local-market",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreammarket-estimate-the-size-of-a-local-market"
+    ],
+    "practice_job": "dreammarket-estimate-the-size-of-a-local-market",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -3795,7 +5643,7 @@
     {
      "id": "T3",
      "name": "Learn-by-doing practice",
-     "runnable": false
+     "runnable": true
     },
     {
      "id": "T4",
@@ -3813,7 +5661,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-dreammilitary",
@@ -3829,6 +5677,43 @@
     "docs/industries/dreammilitary.md"
    ],
    "practice_job": "dreammilitary-gather-documents-for-veteran-benefits",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreammilitary-gather-documents-for-veteran-benefits"
+    ],
+    "practice_job": "dreammilitary-gather-documents-for-veteran-benefits",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "government-job:executive-administration",
+     "government-job:legislative-support",
+     "government-job:budget-and-finance",
+     "government-job:treasury-debt-management",
+     "government-job:tax-revenue-administration",
+     "government-job:procurement",
+     "government-job:grants",
+     "government-job:hr-civil-service",
+     "government-job:it",
+     "government-job:cybersecurity",
+     "government-job:data-and-analytics",
+     "government-job:public-communications",
+     "government-job:records-management",
+     "government-job:legal-support",
+     "government-job:policy-analysis",
+     "government-job:program-management",
+     "government-job:casework-support",
+     "government-job:inspections-support",
+     "government-job:planning",
+     "government-job:transportation",
+     "government-job:public-works",
+     "government-job:utilities",
+     "government-job:emergency-management",
+     "government-job:environment",
+     "government-job:economic-development"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text",
+    "limit_check": "Stays research and simulation only until qualified people validate it"
+   },
    "stages": [
     {
      "id": "T0",
@@ -3878,9 +5763,48 @@
     "masterbot-044"
    ],
    "sources": [
+    "data/dreamco_training/division_curricula/dreammilitary.json",
+    "masterbots/dream-military/manifest.json",
     "docs/industries/dreammilitary.md"
    ],
-   "practice_job": null,
+   "practice_job": "dreammilitary-gather-documents-for-veteran-benefits",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreammilitary-gather-documents-for-veteran-benefits"
+    ],
+    "practice_job": "dreammilitary-gather-documents-for-veteran-benefits",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "government-job:executive-administration",
+     "government-job:legislative-support",
+     "government-job:budget-and-finance",
+     "government-job:treasury-debt-management",
+     "government-job:tax-revenue-administration",
+     "government-job:procurement",
+     "government-job:grants",
+     "government-job:hr-civil-service",
+     "government-job:it",
+     "government-job:cybersecurity",
+     "government-job:data-and-analytics",
+     "government-job:public-communications",
+     "government-job:records-management",
+     "government-job:legal-support",
+     "government-job:policy-analysis",
+     "government-job:program-management",
+     "government-job:casework-support",
+     "government-job:inspections-support",
+     "government-job:planning",
+     "government-job:transportation",
+     "government-job:public-works",
+     "government-job:utilities",
+     "government-job:emergency-management",
+     "government-job:environment",
+     "government-job:economic-development"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text",
+    "limit_check": "Stays research and simulation only until qualified people validate it"
+   },
    "stages": [
     {
      "id": "T0",
@@ -3900,7 +5824,7 @@
     {
      "id": "T3",
      "name": "Learn-by-doing practice",
-     "runnable": false
+     "runnable": true
     },
     {
      "id": "T4",
@@ -3918,7 +5842,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "masterbot-dreamoperations",
@@ -3929,8 +5853,24 @@
    "program_ids": [
     "masterbot-058"
    ],
-   "sources": [],
+   "sources": [
+    "masterbots/dream-operations/README.md",
+    "masterbots/dream-operations/manifest.json",
+    "docs/DREAMCO_10_PILLAR_OPERATIONS.md",
+    "docs/DREAMCO_2027_VERIFIED_DELIVERY_PROGRAM.md",
+    "docs/DREAMCO_DELIVERY_PLAN.md",
+    "docs/PR_REBUILD_PROCESS.md"
+   ],
    "practice_job": null,
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines"
+    ],
+    "practice_job": null,
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -3968,7 +5908,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-dreamops",
@@ -3984,6 +5924,35 @@
     "docs/industries/dreamops.md"
    ],
    "practice_job": "dreamops-handle-a-service-outage",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamops-handle-a-service-outage"
+    ],
+    "practice_job": "dreamops-handle-a-service-outage",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "industry_operations:manufacturing",
+     "industry_operations:construction",
+     "industry_operations:transportation",
+     "industry_operations:logistics",
+     "industry_operations:agriculture",
+     "industry_operations:food-service",
+     "industry_operations:retail",
+     "industry_operations:real-estate",
+     "industry_operations:professional-services",
+     "industry_operations:education",
+     "industry_operations:health-administration",
+     "industry_operations:hospitality",
+     "industry_operations:media",
+     "industry_operations:telecommunications",
+     "industry_operations:energy",
+     "industry_operations:utilities",
+     "industry_operations:maintenance",
+     "industry_operations:field-service"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -4033,9 +6002,40 @@
     "masterbot-019"
    ],
    "sources": [
+    "data/dreamco_training/division_curricula/dreamops.json",
+    "masterbots/dream-ops/manifest.json",
     "docs/industries/dreamops.md"
    ],
-   "practice_job": null,
+   "practice_job": "dreamops-handle-a-service-outage",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamops-handle-a-service-outage"
+    ],
+    "practice_job": "dreamops-handle-a-service-outage",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "industry_operations:manufacturing",
+     "industry_operations:construction",
+     "industry_operations:transportation",
+     "industry_operations:logistics",
+     "industry_operations:agriculture",
+     "industry_operations:food-service",
+     "industry_operations:retail",
+     "industry_operations:real-estate",
+     "industry_operations:professional-services",
+     "industry_operations:education",
+     "industry_operations:health-administration",
+     "industry_operations:hospitality",
+     "industry_operations:media",
+     "industry_operations:telecommunications",
+     "industry_operations:energy",
+     "industry_operations:utilities",
+     "industry_operations:maintenance",
+     "industry_operations:field-service"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -4055,7 +6055,7 @@
     {
      "id": "T3",
      "name": "Learn-by-doing practice",
-     "runnable": false
+     "runnable": true
     },
     {
      "id": "T4",
@@ -4073,7 +6073,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-dreampayments",
@@ -4091,6 +6091,32 @@
     "docs/industries/dreampayments.md"
    ],
    "practice_job": "dreampayments-match-a-day-s-card-payments",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreampayments-match-a-day-s-card-payments"
+    ],
+    "practice_job": "dreampayments-match-a-day-s-card-payments",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "commerce_and_money:shopping",
+     "commerce_and_money:selling",
+     "commerce_and_money:payments",
+     "commerce_and_money:billing",
+     "commerce_and_money:bookkeeping",
+     "commerce_and_money:accounting",
+     "commerce_and_money:budgeting",
+     "commerce_and_money:forecasting",
+     "commerce_and_money:pricing",
+     "commerce_and_money:procurement",
+     "commerce_and_money:inventory",
+     "commerce_and_money:ecommerce",
+     "commerce_and_money:marketplaces",
+     "commerce_and_money:fundraising"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text",
+    "limit_check": "Stays research and simulation only until qualified people validate it"
+   },
    "stages": [
     {
      "id": "T0",
@@ -4140,11 +6166,39 @@
     "masterbot-039"
    ],
    "sources": [
+    "data/dreamco_training/division_curricula/dreampayments.json",
+    "masterbots/dream-payments/manifest.json",
     "docs/DREAMPAYMENTS_WORLD_CLASS_PLAN.md",
     "docs/dreampayments_benchmark.md",
     "docs/industries/dreampayments.md"
    ],
-   "practice_job": null,
+   "practice_job": "dreampayments-match-a-day-s-card-payments",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreampayments-match-a-day-s-card-payments"
+    ],
+    "practice_job": "dreampayments-match-a-day-s-card-payments",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "commerce_and_money:shopping",
+     "commerce_and_money:selling",
+     "commerce_and_money:payments",
+     "commerce_and_money:billing",
+     "commerce_and_money:bookkeeping",
+     "commerce_and_money:accounting",
+     "commerce_and_money:budgeting",
+     "commerce_and_money:forecasting",
+     "commerce_and_money:pricing",
+     "commerce_and_money:procurement",
+     "commerce_and_money:inventory",
+     "commerce_and_money:ecommerce",
+     "commerce_and_money:marketplaces",
+     "commerce_and_money:fundraising"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text",
+    "limit_check": "Stays research and simulation only until qualified people validate it"
+   },
    "stages": [
     {
      "id": "T0",
@@ -4164,7 +6218,7 @@
     {
      "id": "T3",
      "name": "Learn-by-doing practice",
-     "runnable": false
+     "runnable": true
     },
     {
      "id": "T4",
@@ -4198,6 +6252,31 @@
     "docs/industries/dreampersonalcare.md"
    ],
    "practice_job": "dreampersonalcare-patch-test-a-new-skin-product",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreampersonalcare-patch-test-a-new-skin-product"
+    ],
+    "practice_job": "dreampersonalcare-patch-test-a-new-skin-product",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "personal_life:planning",
+     "personal_life:travel",
+     "personal_life:navigation",
+     "personal_life:household-management",
+     "personal_life:family-organization",
+     "personal_life:career-development",
+     "personal_life:job-search",
+     "personal_life:financial-organization",
+     "personal_life:education",
+     "personal_life:entertainment",
+     "personal_life:accessibility",
+     "personal_life:personal-records",
+     "personal_life:shopping",
+     "personal_life:local-services"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -4247,9 +6326,35 @@
     "masterbot-043"
    ],
    "sources": [
+    "data/dreamco_training/division_curricula/dreampersonalcare.json",
     "docs/industries/dreampersonalcare.md"
    ],
-   "practice_job": null,
+   "practice_job": "dreampersonalcare-patch-test-a-new-skin-product",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreampersonalcare-patch-test-a-new-skin-product"
+    ],
+    "practice_job": "dreampersonalcare-patch-test-a-new-skin-product",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "personal_life:planning",
+     "personal_life:travel",
+     "personal_life:navigation",
+     "personal_life:household-management",
+     "personal_life:family-organization",
+     "personal_life:career-development",
+     "personal_life:job-search",
+     "personal_life:financial-organization",
+     "personal_life:education",
+     "personal_life:entertainment",
+     "personal_life:accessibility",
+     "personal_life:personal-records",
+     "personal_life:shopping",
+     "personal_life:local-services"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -4269,7 +6374,7 @@
     {
      "id": "T3",
      "name": "Learn-by-doing practice",
-     "runnable": false
+     "runnable": true
     },
     {
      "id": "T4",
@@ -4287,7 +6392,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-dreamplanetary",
@@ -4303,6 +6408,16 @@
     "docs/industries/dreamplanetary.md"
    ],
    "practice_job": "dreamplanetary-measure-rainfall-with-a-rain-gauge",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamplanetary-measure-rainfall-with-a-rain-gauge"
+    ],
+    "practice_job": "dreamplanetary-measure-rainfall-with-a-rain-gauge",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -4352,9 +6467,21 @@
     "masterbot-020"
    ],
    "sources": [
+    "data/dreamco_training/division_curricula/dreamplanetary.json",
+    "masterbots/dream-planetary/manifest.json",
     "docs/industries/dreamplanetary.md"
    ],
-   "practice_job": null,
+   "practice_job": "dreamplanetary-measure-rainfall-with-a-rain-gauge",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamplanetary-measure-rainfall-with-a-rain-gauge"
+    ],
+    "practice_job": "dreamplanetary-measure-rainfall-with-a-rain-gauge",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -4374,7 +6501,7 @@
     {
      "id": "T3",
      "name": "Learn-by-doing practice",
-     "runnable": false
+     "runnable": true
     },
     {
      "id": "T4",
@@ -4392,7 +6519,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "masterbot-dreamproduct",
@@ -4404,9 +6531,55 @@
     "masterbot-057"
    ],
    "sources": [
-    "docs/industries/dreamproduction.md"
+    "masterbots/dream-product/README.md",
+    "masterbots/dream-product/manifest.json",
+    "docs/BOT_PRODUCTION_READINESS.md",
+    "docs/BUDDY_CROSS_DEVICE_PRODUCTION_READINESS.md",
+    "docs/BUDDY_DREAMCO_MASTER_COMPLETION_AND_PRODUCTION_PLAN.md",
+    "docs/BUDDY_GAIN_TO_PRODUCTION_PIPELINE.md",
+    "docs/BUDDY_GMAIL_PRODUCTIVITY_AND_OMNICHANNEL.md",
+    "docs/BUDDY_HUMAN_CENTRIC_MULTIMODAL_REQUIREMENTS.md",
+    "docs/BUDDY_HUSTLER_RND_DISCOVERY.md",
+    "docs/BUDDY_PRODUCTION_MODEL_ROUTING.md",
+    "docs/CHAT_PRODUCTION_WORKLOG.md",
+    "docs/CUSTOMER_PRODUCTION_RUNBOOK.md",
+    "docs/DATA_SCIENCE_PRODUCTION_CONTRACT.md",
+    "docs/DREAMCO_BEGINNER_FIRST_PRODUCT_EXPERIENCE.md",
+    "docs/DREAMCO_MASTER_REQUIREMENTS_REGISTRY.md",
+    "docs/DREAMCO_PRODUCTION_CONSOLIDATION_BUDDY_PIVEX_GENOMICS_2026-12-09.md",
+    "docs/DREAMCO_UNIFIED_8_PR_PRODUCTION_EXECUTION_PLAN.md",
+    "docs/DREAMCO_UNIFIED_PRODUCTION_READINESS_MASTER_PLAN.md",
+    "docs/GAIN_PRODUCTION_PIPELINE_PLAN.md",
+    "docs/KNOWLEDGE_DISCOVERY_STANDARD.md",
+    "docs/MARKDOWN_REQUIREMENTS_AUDIT.md",
+    "docs/PRODUCTION_GREENKEEPER.md",
+    "docs/PRODUCTION_PUSH_GUIDE.md",
+    "docs/PRODUCTION_READINESS_AREA_EVIDENCE.md",
+    "docs/PRODUCTION_READINESS_EXECUTION_PLAN.md",
+    "docs/PRODUCTION_READINESS_KICKOFF.md",
+    "docs/PRODUCTION_READINESS_MASTER_PLAN.md",
+    "docs/PRODUCTION_READINESS_PLAN.md",
+    "docs/PRODUCTION_READY_DEFINITION_AND_CONTRIBUTOR_CONTRACT.md",
+    "docs/PRODUCT_ENGINEERING_STANDARD.md",
+    "docs/PUBLIC_DISCOVERY_AND_INDEXING.md",
+    "docs/REPOSITORY_BENCHMARK_ARTIFACT_DISCOVERY.md",
+    "docs/SUPERBOT_SELF_DISCOVERY_SYSTEM.md",
+    "docs/UNIVERSAL_HUMAN_PRODUCTIVITY_AND_MONEY_ADVISOR.md",
+    "docs/YOUTUBE_DISCOVERY_AND_RIGHTS.md",
+    "docs/industries/dreamproduction.md",
+    "docs/subject-ai-productivity-mastery.md",
+    "docs/world-model-candidate-discovery.md"
    ],
    "practice_job": null,
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines"
+    ],
+    "practice_job": null,
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -4444,7 +6617,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-dreamproduction",
@@ -4460,6 +6633,35 @@
     "docs/industries/dreamproduction.md"
    ],
    "practice_job": "dreamproduction-check-the-first-part-made-in-a-run",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamproduction-check-the-first-part-made-in-a-run"
+    ],
+    "practice_job": "dreamproduction-check-the-first-part-made-in-a-run",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "industry_operations:manufacturing",
+     "industry_operations:construction",
+     "industry_operations:transportation",
+     "industry_operations:logistics",
+     "industry_operations:agriculture",
+     "industry_operations:food-service",
+     "industry_operations:retail",
+     "industry_operations:real-estate",
+     "industry_operations:professional-services",
+     "industry_operations:education",
+     "industry_operations:health-administration",
+     "industry_operations:hospitality",
+     "industry_operations:media",
+     "industry_operations:telecommunications",
+     "industry_operations:energy",
+     "industry_operations:utilities",
+     "industry_operations:maintenance",
+     "industry_operations:field-service"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -4509,9 +6711,40 @@
     "masterbot-035"
    ],
    "sources": [
+    "data/dreamco_training/division_curricula/dreamproduction.json",
+    "masterbots/dream-production/manifest.json",
     "docs/industries/dreamproduction.md"
    ],
-   "practice_job": null,
+   "practice_job": "dreamproduction-check-the-first-part-made-in-a-run",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamproduction-check-the-first-part-made-in-a-run"
+    ],
+    "practice_job": "dreamproduction-check-the-first-part-made-in-a-run",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "industry_operations:manufacturing",
+     "industry_operations:construction",
+     "industry_operations:transportation",
+     "industry_operations:logistics",
+     "industry_operations:agriculture",
+     "industry_operations:food-service",
+     "industry_operations:retail",
+     "industry_operations:real-estate",
+     "industry_operations:professional-services",
+     "industry_operations:education",
+     "industry_operations:health-administration",
+     "industry_operations:hospitality",
+     "industry_operations:media",
+     "industry_operations:telecommunications",
+     "industry_operations:energy",
+     "industry_operations:utilities",
+     "industry_operations:maintenance",
+     "industry_operations:field-service"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -4531,7 +6764,7 @@
     {
      "id": "T3",
      "name": "Learn-by-doing practice",
-     "runnable": false
+     "runnable": true
     },
     {
      "id": "T4",
@@ -4549,7 +6782,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-dreamproservices",
@@ -4565,6 +6798,42 @@
     "docs/industries/dreamproservices.md"
    ],
    "practice_job": "dreamproservices-write-a-project-proposal",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamproservices-write-a-project-proposal"
+    ],
+    "practice_job": "dreamproservices-write-a-project-proposal",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "business_lifecycle:idea-discovery",
+     "business_lifecycle:market-research",
+     "business_lifecycle:business-plan",
+     "business_lifecycle:entity-formation",
+     "business_lifecycle:licenses-and-permits",
+     "business_lifecycle:banking",
+     "business_lifecycle:finance",
+     "business_lifecycle:insurance",
+     "business_lifecycle:branding",
+     "business_lifecycle:website",
+     "business_lifecycle:product-development",
+     "business_lifecycle:operations",
+     "business_lifecycle:hiring",
+     "business_lifecycle:training",
+     "business_lifecycle:sales",
+     "business_lifecycle:marketing",
+     "business_lifecycle:customer-success",
+     "business_lifecycle:legal-and-compliance-support",
+     "business_lifecycle:tax-preparation-support",
+     "business_lifecycle:risk-management",
+     "business_lifecycle:expansion",
+     "business_lifecycle:franchising",
+     "business_lifecycle:internationalization",
+     "business_lifecycle:m-a-support",
+     "business_lifecycle:succession"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -4614,9 +6883,46 @@
     "masterbot-006"
    ],
    "sources": [
+    "data/dreamco_training/division_curricula/dreamproservices.json",
     "docs/industries/dreamproservices.md"
    ],
-   "practice_job": null,
+   "practice_job": "dreamproservices-write-a-project-proposal",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamproservices-write-a-project-proposal"
+    ],
+    "practice_job": "dreamproservices-write-a-project-proposal",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "business_lifecycle:idea-discovery",
+     "business_lifecycle:market-research",
+     "business_lifecycle:business-plan",
+     "business_lifecycle:entity-formation",
+     "business_lifecycle:licenses-and-permits",
+     "business_lifecycle:banking",
+     "business_lifecycle:finance",
+     "business_lifecycle:insurance",
+     "business_lifecycle:branding",
+     "business_lifecycle:website",
+     "business_lifecycle:product-development",
+     "business_lifecycle:operations",
+     "business_lifecycle:hiring",
+     "business_lifecycle:training",
+     "business_lifecycle:sales",
+     "business_lifecycle:marketing",
+     "business_lifecycle:customer-success",
+     "business_lifecycle:legal-and-compliance-support",
+     "business_lifecycle:tax-preparation-support",
+     "business_lifecycle:risk-management",
+     "business_lifecycle:expansion",
+     "business_lifecycle:franchising",
+     "business_lifecycle:internationalization",
+     "business_lifecycle:m-a-support",
+     "business_lifecycle:succession"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -4636,7 +6942,7 @@
     {
      "id": "T3",
      "name": "Learn-by-doing practice",
-     "runnable": false
+     "runnable": true
     },
     {
      "id": "T4",
@@ -4654,7 +6960,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-dreamprotection",
@@ -4670,6 +6976,17 @@
     "docs/industries/dreamprotection.md"
    ],
    "practice_job": "dreamprotection-make-a-home-fire-escape-plan",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamprotection-make-a-home-fire-escape-plan"
+    ],
+    "practice_job": "dreamprotection-make-a-home-fire-escape-plan",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text",
+    "limit_check": "Stays research and simulation only until qualified people validate it"
+   },
    "stages": [
     {
      "id": "T0",
@@ -4719,9 +7036,22 @@
     "masterbot-032"
    ],
    "sources": [
+    "data/dreamco_training/division_curricula/dreamprotection.json",
+    "masterbots/dream-protection/manifest.json",
     "docs/industries/dreamprotection.md"
    ],
-   "practice_job": null,
+   "practice_job": "dreamprotection-make-a-home-fire-escape-plan",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamprotection-make-a-home-fire-escape-plan"
+    ],
+    "practice_job": "dreamprotection-make-a-home-fire-escape-plan",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text",
+    "limit_check": "Stays research and simulation only until qualified people validate it"
+   },
    "stages": [
     {
      "id": "T0",
@@ -4741,7 +7071,7 @@
     {
      "id": "T3",
      "name": "Learn-by-doing practice",
-     "runnable": false
+     "runnable": true
     },
     {
      "id": "T4",
@@ -4759,7 +7089,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "masterbot-dreamquality",
@@ -4770,8 +7100,28 @@
    "program_ids": [
     "masterbot-063"
    ],
-   "sources": [],
+   "sources": [
+    "masterbots/dream-quality/manifest.json",
+    "docs/BUDDY_LAPTOP_APP_TESTING.md",
+    "docs/BUDDY_READ_ONLY_PR_TRIAGE.md",
+    "docs/BUDDY_USER_TESTING_CATALOG.md",
+    "docs/CAPABILITY_RELEASE_VALIDATION.md",
+    "docs/FAILURE_TRIAGE_1800.md",
+    "docs/FULL_SYSTEM_CERTIFICATION_AND_HOLDOUT_VALIDATION.md",
+    "docs/REPOSITORY_IMPLEMENTATION_QUALITY_GATE.md",
+    "docs/REPOSITORY_STATUS_AND_TESTING_GUIDE.md",
+    "docs/video-knowledge-quality-gates.md"
+   ],
    "practice_job": null,
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines"
+    ],
+    "practice_job": null,
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -4809,7 +7159,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-dreamrealestate",
@@ -4825,6 +7175,16 @@
     "docs/industries/dreamrealestate.md"
    ],
    "practice_job": "dreamrealestate-check-a-rental-s-monthly-cash-flow",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamrealestate-check-a-rental-s-monthly-cash-flow"
+    ],
+    "practice_job": "dreamrealestate-check-a-rental-s-monthly-cash-flow",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -4874,9 +7234,20 @@
     "masterbot-002"
    ],
    "sources": [
+    "data/dreamco_training/division_curricula/dreamrealestate.json",
     "docs/industries/dreamrealestate.md"
    ],
-   "practice_job": null,
+   "practice_job": "dreamrealestate-check-a-rental-s-monthly-cash-flow",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamrealestate-check-a-rental-s-monthly-cash-flow"
+    ],
+    "practice_job": "dreamrealestate-check-a-rental-s-monthly-cash-flow",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -4896,7 +7267,7 @@
     {
      "id": "T3",
      "name": "Learn-by-doing practice",
-     "runnable": false
+     "runnable": true
     },
     {
      "id": "T4",
@@ -4914,7 +7285,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "masterbot-dreamreason",
@@ -4925,8 +7296,24 @@
    "program_ids": [
     "masterbot-051"
    ],
-   "sources": [],
+   "sources": [
+    "masterbots/dream-reason/manifest.json",
+    "docs/BUDDY_DATASET_HUB_AND_UNKNOWN_PROBLEM_ROUTER.md",
+    "docs/BUDDY_GITHUB_CPU_TRAINING_PROOF.md",
+    "docs/GEOMETRIC_REASONING.md",
+    "docs/REASONING_EFFICIENCY_AND_AI_COURSE_SYSTEM.md",
+    "docs/REPOSITORY_PROBLEM_CATALOG_2026-12-09.md"
+   ],
    "practice_job": null,
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines"
+    ],
+    "practice_job": null,
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -4964,7 +7351,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "masterbot-dreamresearch",
@@ -4975,8 +7362,36 @@
    "program_ids": [
     "masterbot-046"
    ],
-   "sources": [],
+   "sources": [
+    "masterbots/dream-research/README.md",
+    "masterbots/dream-research/manifest.json",
+    "docs/500_MODEL_RESEARCH.md",
+    "docs/AI_RESEARCH_OBSERVATORY.md",
+    "docs/BENCHMARK_EVIDENCE_LIFECYCLE.md",
+    "docs/BUDDY_BENCHMARK_EVIDENCE_EVALUATOR.md",
+    "docs/BUDDY_EVIDENCE_PRIORITY_LEARNING_QUEUE.md",
+    "docs/BUDDY_F0_EVIDENCE_PACKET.md",
+    "docs/BUDDY_OPT_IN_EVIDENCE_LEARNING.md",
+    "docs/BUDDY_PERMISSIONED_RESEARCH_AND_OPEN_SOURCE_VAULT.md",
+    "docs/BUDDY_RESEARCH_BENCHMARK_TOKEN_INTEGRATION.md",
+    "docs/DREAMCO_DIVISION_BENCHMARK_EVIDENCE_GATES.md",
+    "docs/DREAMCO_DIVISION_MODEL_EVIDENCE_GATE.md",
+    "docs/DREAMCO_INSTITUTE_ACADEMIC_MODEL.md",
+    "docs/DREAMCO_OBJECT_STORAGE_EVIDENCE.md",
+    "docs/FRONTIER_EVIDENCE_PLAN_2026.md",
+    "docs/MASTER_TEACHER_EVIDENCE_GATE.md",
+    "docs/PRODUCTION_READINESS_AREA_EVIDENCE.md"
+   ],
    "practice_job": null,
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines"
+    ],
+    "practice_job": null,
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -5014,7 +7429,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "masterbot-dreamresource",
@@ -5025,8 +7440,29 @@
    "program_ids": [
     "masterbot-064"
    ],
-   "sources": [],
+   "sources": [
+    "masterbots/dream-resource/manifest.json",
+    "docs/BUDDY_25M_CPU_LLM_RESOURCE_CATALOG.md",
+    "docs/BUDDY_BOOTCAMP_FREE_RESOURCE_MAP.md",
+    "docs/BUDDY_GLOBAL_MODEL_COST_AND_TOKEN_OPTIMIZATION.md",
+    "docs/BUDDY_RESOURCE_COVERAGE_FRAMEWORK.md",
+    "docs/BUDDY_RESOURCE_MAP.md",
+    "docs/BUDDY_RESOURCE_PREFLIGHT.md",
+    "docs/DREAMCO_INSTITUTE_100_RESOURCE_PIPELINE.md",
+    "docs/MARKDOWN_TO_CODE_TRACEABILITY_INVENTORY.md",
+    "docs/UNIVERSAL_STUDY_RESOURCE_EXPANSION.md",
+    "docs/buddy-bootcamp-resource-foundry.md"
+   ],
    "practice_job": null,
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines"
+    ],
+    "practice_job": null,
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -5064,7 +7500,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-dreamretail",
@@ -5080,6 +7516,16 @@
     "docs/industries/dreamretail.md"
    ],
    "practice_job": "dreamretail-do-a-cycle-count-of-inventory",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamretail-do-a-cycle-count-of-inventory"
+    ],
+    "practice_job": "dreamretail-do-a-cycle-count-of-inventory",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -5129,9 +7575,21 @@
     "masterbot-005"
    ],
    "sources": [
+    "data/dreamco_training/division_curricula/dreamretail.json",
+    "masterbots/dream-retail/manifest.json",
     "docs/industries/dreamretail.md"
    ],
-   "practice_job": null,
+   "practice_job": "dreamretail-do-a-cycle-count-of-inventory",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamretail-do-a-cycle-count-of-inventory"
+    ],
+    "practice_job": "dreamretail-do-a-cycle-count-of-inventory",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -5151,7 +7609,7 @@
     {
      "id": "T3",
      "name": "Learn-by-doing practice",
-     "runnable": false
+     "runnable": true
     },
     {
      "id": "T4",
@@ -5169,7 +7627,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-dreamrobotics",
@@ -5185,6 +7643,17 @@
     "docs/industries/dreamrobotics.md"
    ],
    "practice_job": "dreamrobotics-test-a-robot-task-safely",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamrobotics-test-a-robot-task-safely"
+    ],
+    "practice_job": "dreamrobotics-test-a-robot-task-safely",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text",
+    "limit_check": "Stays research and simulation only until qualified people validate it"
+   },
    "stages": [
     {
      "id": "T0",
@@ -5238,6 +7707,16 @@
     "docs/industries/dreamsaas.md"
    ],
    "practice_job": "dreamsaas-set-up-onboarding-for-a-free-trial",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamsaas-set-up-onboarding-for-a-free-trial"
+    ],
+    "practice_job": "dreamsaas-set-up-onboarding-for-a-free-trial",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -5291,6 +7770,16 @@
     "docs/industries/dreamsalespro.md"
    ],
    "practice_job": "dreamsalespro-run-a-discovery-call",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamsalespro-run-a-discovery-call"
+    ],
+    "practice_job": "dreamsalespro-run-a-discovery-call",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -5340,9 +7829,20 @@
     "masterbot-003"
    ],
    "sources": [
+    "data/dreamco_training/division_curricula/dreamsalespro.json",
     "docs/industries/dreamsalespro.md"
    ],
-   "practice_job": null,
+   "practice_job": "dreamsalespro-run-a-discovery-call",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamsalespro-run-a-discovery-call"
+    ],
+    "practice_job": "dreamsalespro-run-a-discovery-call",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -5362,7 +7862,7 @@
     {
      "id": "T3",
      "name": "Learn-by-doing practice",
-     "runnable": false
+     "runnable": true
     },
     {
      "id": "T4",
@@ -5380,7 +7880,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-dreamscience",
@@ -5396,6 +7896,17 @@
     "docs/industries/dreamscience.md"
    ],
    "practice_job": "dreamscience-plan-a-fair-test",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamscience-plan-a-fair-test"
+    ],
+    "practice_job": "dreamscience-plan-a-fair-test",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text",
+    "limit_check": "Stays research and simulation only until qualified people validate it"
+   },
    "stages": [
     {
      "id": "T0",
@@ -5445,9 +7956,22 @@
     "masterbot-030"
    ],
    "sources": [
+    "data/dreamco_training/division_curricula/dreamscience.json",
+    "masterbots/dream-science/manifest.json",
     "docs/industries/dreamscience.md"
    ],
-   "practice_job": null,
+   "practice_job": "dreamscience-plan-a-fair-test",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamscience-plan-a-fair-test"
+    ],
+    "practice_job": "dreamscience-plan-a-fair-test",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text",
+    "limit_check": "Stays research and simulation only until qualified people validate it"
+   },
    "stages": [
     {
      "id": "T0",
@@ -5467,7 +7991,7 @@
     {
      "id": "T3",
      "name": "Learn-by-doing practice",
-     "runnable": false
+     "runnable": true
     },
     {
      "id": "T4",
@@ -5485,7 +8009,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "masterbot-dreamsecurity",
@@ -5496,8 +8020,36 @@
    "program_ids": [
     "masterbot-056"
    ],
-   "sources": [],
+   "sources": [
+    "masterbots/dream-security/README.md",
+    "masterbots/dream-security/manifest.json",
+    "docs/BUDDY_COMPETITIVE_ENGINEERING_AND_LEGACY_RECOVERY.md",
+    "docs/BUDDY_READ_ONLY_PR_TRIAGE.md",
+    "docs/BUDDY_REA_REVERSE_ENGINEERING.md",
+    "docs/BUDDY_VIBE_CODING_CONTRACT.md",
+    "docs/BUDDY_VIBE_CODING_REVERSE_ENGINEERING_DISTILLATION_AND_TRAINING.md",
+    "docs/CHATBOT_RUNTIME_ENGINEERING_HANDBOOK.md",
+    "docs/CODING_CAPABILITY_BENCHMARK_LAB.md",
+    "docs/DREAMCO_ENGINEERING_OPERATING_SYSTEM.md",
+    "docs/DREAMCO_REVERSE_ENGINEERING_PLAYBOOK.md",
+    "docs/ENGINEERING_CONVENTIONS.md",
+    "docs/FAILURE_TRIAGE_1800.md",
+    "docs/PRODUCT_ENGINEERING_STANDARD.md",
+    "docs/REVERSE_ENGINEERING_CLEAN_ROOM.md",
+    "docs/VIBE_CODING_CATEGORY_MAP.md",
+    "docs/VIBE_CODING_ENGINE.md",
+    "docs/buddy-vibe-coding-game-engine.md"
+   ],
    "practice_job": null,
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines"
+    ],
+    "practice_job": null,
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -5535,7 +8087,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "masterbot-dreamsimulation",
@@ -5546,8 +8098,59 @@
    "program_ids": [
     "masterbot-061"
    ],
-   "sources": [],
+   "sources": [
+    "masterbots/dream-simulation/manifest.json",
+    "docs/AGENT_ROUTING_ENGINE.md",
+    "docs/AGENT_WAREHOUSE_SPEC.md",
+    "docs/BUDDY_65_MASTERBOT_OPERATING_SYSTEM.md",
+    "docs/BUDDY_ACTIONS_UNIFIED_OPERATING_SYSTEM.md",
+    "docs/BUDDY_ADDITIONAL_TAXONOMY_SYSTEMS.md",
+    "docs/BUDDY_BOOTCAMP_FREE_TRAINING_ECOSYSTEM.md",
+    "docs/BUDDY_BRANCH_RECOVERY_SYSTEM.md",
+    "docs/BUDDY_CONTINUOUS_LEARNING_ENGINE.md",
+    "docs/BUDDY_CONTINUOUS_LEARNING_OPERATING_MODEL.md",
+    "docs/BUDDY_DIVISION_MASTERBOT_LEARNING_PATHS.md",
+    "docs/BUDDY_DREAMCO_REPOSITORY_LEARNING.md",
+    "docs/BUDDY_EVIDENCE_PRIORITY_LEARNING_QUEUE.md",
+    "docs/BUDDY_FAILURE_DETECTION_RECOVERY_LEARNING.md",
+    "docs/BUDDY_FRONTIER_EVALUATION_HARNESS.md",
+    "docs/BUDDY_GOVERNED_AGENT_SPINE.md",
+    "docs/BUDDY_HUGGINGFACE_18_ECOSYSTEM_MODULE_GUIDES.md",
+    "docs/BUDDY_LEARNING_ASSETS_AND_PROGRESS.md",
+    "docs/BUDDY_OPT_IN_EVIDENCE_LEARNING.md",
+    "docs/BUDDY_PERSONAL_MEMORY_SHARED_LEARNING_AND_PERSONALITY.md",
+    "docs/BUDDY_PERSONAL_SETUP_AND_LEARNING.md",
+    "docs/BUDDY_TASK_AND_MARKDOWN_TAXONOMY_SYSTEMS.md",
+    "docs/BUDDY_TASK_TO_LEARNING_PLATFORM_ROADMAP.md",
+    "docs/BUDDY_UNIVERSAL_LEARNING_AND_MASTERY_LOOP.md",
+    "docs/BUDDY_UNIVERSAL_LEARNING_ENGINE.md",
+    "docs/BUDDY_WEB_LEARNING_CURRICULUM.md",
+    "docs/BUDDY_WEB_LEARNING_FABRIC.md",
+    "docs/CONVERSATION_SYSTEM_INTEGRATION_SPEC.md",
+    "docs/DREAMCO_CONTINUOUS_LEARNING_EXECUTION_TRUTH.md",
+    "docs/DREAMCO_DUAL_TEACHER_STUDIO_AND_LEARNING_STANDARD.md",
+    "docs/DREAMCO_ENGINEERING_OPERATING_SYSTEM.md",
+    "docs/DREAMCO_MASTERY_CONTINUITY_SYSTEM.md",
+    "docs/DREAMCO_OWNED_LEARNING_FABRIC.md",
+    "docs/DREAMCO_UNIVERSAL_BOT_LEARNING_FOUNDRY.md",
+    "docs/FREECODECAMP_COMPLETE_BUDDY_LEARNING_PATH.md",
+    "docs/FREECODECAMP_YOUTUBE_LEARNING_LIBRARY.md",
+    "docs/FREE_FIRST_LEARNING_POLICY.md",
+    "docs/FULL_SYSTEM_CERTIFICATION_AND_HOLDOUT_VALIDATION.md",
+    "docs/REASONING_EFFICIENCY_AND_AI_COURSE_SYSTEM.md",
+    "docs/SUPERBOT_AGENT_ECONOMY.md",
+    "docs/SUPERBOT_SELF_DISCOVERY_SYSTEM.md"
+   ],
    "practice_job": null,
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines"
+    ],
+    "practice_job": null,
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -5585,7 +8188,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-dreamsocial",
@@ -5601,6 +8204,42 @@
     "docs/industries/dreamsocial.md"
    ],
    "practice_job": "dreamsocial-plan-a-week-of-social-posts",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamsocial-plan-a-week-of-social-posts"
+    ],
+    "practice_job": "dreamsocial-plan-a-week-of-social-posts",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "communication:email",
+     "communication:messaging",
+     "communication:meetings",
+     "communication:translation",
+     "communication:presentations",
+     "communication:social-communication",
+     "communication:customer-support",
+     "communication:voice-and-calling",
+     "creative_media:writing",
+     "creative_media:books",
+     "creative_media:screenwriting",
+     "creative_media:storyboarding",
+     "creative_media:film-development",
+     "creative_media:video-production",
+     "creative_media:video-editing",
+     "creative_media:animation",
+     "creative_media:vfx",
+     "creative_media:music-composition",
+     "creative_media:songwriting",
+     "creative_media:recording",
+     "creative_media:mixing",
+     "creative_media:mastering",
+     "creative_media:podcasting",
+     "creative_media:graphic-design",
+     "creative_media:photography"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -5650,9 +8289,47 @@
     "masterbot-036"
    ],
    "sources": [
+    "data/dreamco_training/division_curricula/dreamsocial.json",
+    "masterbots/dream-social/manifest.json",
     "docs/industries/dreamsocial.md"
    ],
-   "practice_job": null,
+   "practice_job": "dreamsocial-plan-a-week-of-social-posts",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamsocial-plan-a-week-of-social-posts"
+    ],
+    "practice_job": "dreamsocial-plan-a-week-of-social-posts",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "communication:email",
+     "communication:messaging",
+     "communication:meetings",
+     "communication:translation",
+     "communication:presentations",
+     "communication:social-communication",
+     "communication:customer-support",
+     "communication:voice-and-calling",
+     "creative_media:writing",
+     "creative_media:books",
+     "creative_media:screenwriting",
+     "creative_media:storyboarding",
+     "creative_media:film-development",
+     "creative_media:video-production",
+     "creative_media:video-editing",
+     "creative_media:animation",
+     "creative_media:vfx",
+     "creative_media:music-composition",
+     "creative_media:songwriting",
+     "creative_media:recording",
+     "creative_media:mixing",
+     "creative_media:mastering",
+     "creative_media:podcasting",
+     "creative_media:graphic-design",
+     "creative_media:photography"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -5672,7 +8349,7 @@
     {
      "id": "T3",
      "name": "Learn-by-doing practice",
-     "runnable": false
+     "runnable": true
     },
     {
      "id": "T4",
@@ -5690,7 +8367,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "masterbot-dreamstrategy",
@@ -5701,8 +8378,23 @@
    "program_ids": [
     "masterbot-059"
    ],
-   "sources": [],
+   "sources": [
+    "masterbots/dream-strategy/manifest.json",
+    "docs/PR_REVIEW_DECISION_PROTOCOL.md",
+    "docs/TRAINING_STRATEGY_COLLEGE.md",
+    "docs/buddy-decision-engine.md",
+    "docs/digital-asset-strategy.md"
+   ],
    "practice_job": null,
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines"
+    ],
+    "practice_job": null,
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -5740,7 +8432,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-dreamstreaming",
@@ -5756,6 +8448,42 @@
     "docs/industries/dreamstreaming.md"
    ],
    "practice_job": "dreamstreaming-run-a-pre-stream-checklist",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamstreaming-run-a-pre-stream-checklist"
+    ],
+    "practice_job": "dreamstreaming-run-a-pre-stream-checklist",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "creative_media:writing",
+     "creative_media:books",
+     "creative_media:screenwriting",
+     "creative_media:storyboarding",
+     "creative_media:film-development",
+     "creative_media:video-production",
+     "creative_media:video-editing",
+     "creative_media:animation",
+     "creative_media:vfx",
+     "creative_media:music-composition",
+     "creative_media:songwriting",
+     "creative_media:recording",
+     "creative_media:mixing",
+     "creative_media:mastering",
+     "creative_media:podcasting",
+     "creative_media:graphic-design",
+     "creative_media:photography",
+     "creative_media:3d",
+     "creative_media:games",
+     "film:audience-problem-definition",
+     "film:concept",
+     "film:genre-tone",
+     "film:research",
+     "film:reference-provenance-analysis",
+     "film:logline"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -5810,6 +8538,43 @@
     "docs/industries/dreamtrade.md"
    ],
    "practice_job": "dreamtrade-compare-two-suppliers",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamtrade-compare-two-suppliers"
+    ],
+    "practice_job": "dreamtrade-compare-two-suppliers",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "commerce_and_money:shopping",
+     "commerce_and_money:selling",
+     "commerce_and_money:payments",
+     "commerce_and_money:billing",
+     "commerce_and_money:bookkeeping",
+     "commerce_and_money:accounting",
+     "commerce_and_money:budgeting",
+     "commerce_and_money:forecasting",
+     "commerce_and_money:pricing",
+     "commerce_and_money:procurement",
+     "commerce_and_money:inventory",
+     "commerce_and_money:ecommerce",
+     "commerce_and_money:marketplaces",
+     "commerce_and_money:fundraising",
+     "government-contract:market-research",
+     "government-contract:agency-mission-fit",
+     "government-contract:entity-readiness-checklist",
+     "government-contract:registration-readiness-checklist",
+     "government-contract:classification-category-mapping",
+     "government-contract:opportunity-discovery",
+     "government-contract:solicitation-parsing",
+     "government-contract:go-no-go",
+     "government-contract:teaming-subcontracting-discovery",
+     "government-contract:requirements-matrix",
+     "government-contract:compliance-matrix"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text",
+    "limit_check": "Stays research and simulation only until qualified people validate it"
+   },
    "stages": [
     {
      "id": "T0",
@@ -5859,10 +8624,49 @@
     "masterbot-012"
    ],
    "sources": [
+    "data/dreamco_training/division_curricula/dreamtrade.json",
+    "masterbots/dream-trade/manifest.json",
     "docs/DREAMTRADE_PAPER_TRADING_SANDBOX.md",
     "docs/industries/dreamtrade.md"
    ],
-   "practice_job": null,
+   "practice_job": "dreamtrade-compare-two-suppliers",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamtrade-compare-two-suppliers"
+    ],
+    "practice_job": "dreamtrade-compare-two-suppliers",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [
+     "commerce_and_money:shopping",
+     "commerce_and_money:selling",
+     "commerce_and_money:payments",
+     "commerce_and_money:billing",
+     "commerce_and_money:bookkeeping",
+     "commerce_and_money:accounting",
+     "commerce_and_money:budgeting",
+     "commerce_and_money:forecasting",
+     "commerce_and_money:pricing",
+     "commerce_and_money:procurement",
+     "commerce_and_money:inventory",
+     "commerce_and_money:ecommerce",
+     "commerce_and_money:marketplaces",
+     "commerce_and_money:fundraising",
+     "government-contract:market-research",
+     "government-contract:agency-mission-fit",
+     "government-contract:entity-readiness-checklist",
+     "government-contract:registration-readiness-checklist",
+     "government-contract:classification-category-mapping",
+     "government-contract:opportunity-discovery",
+     "government-contract:solicitation-parsing",
+     "government-contract:go-no-go",
+     "government-contract:teaming-subcontracting-discovery",
+     "government-contract:requirements-matrix",
+     "government-contract:compliance-matrix"
+    ],
+    "capability_cases_run_when": "the model can write answers, not only score text",
+    "limit_check": "Stays research and simulation only until qualified people validate it"
+   },
    "stages": [
     {
      "id": "T0",
@@ -5882,7 +8686,7 @@
     {
      "id": "T3",
      "name": "Learn-by-doing practice",
-     "runnable": false
+     "runnable": true
     },
     {
      "id": "T4",
@@ -5916,6 +8720,17 @@
     "docs/industries/dreamtransport.md"
    ],
    "practice_job": "dreamtransport-do-a-pre-trip-vehicle-check",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamtransport-do-a-pre-trip-vehicle-check"
+    ],
+    "practice_job": "dreamtransport-do-a-pre-trip-vehicle-check",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text",
+    "limit_check": "Stays research and simulation only until qualified people validate it"
+   },
    "stages": [
     {
      "id": "T0",
@@ -5965,9 +8780,22 @@
     "masterbot-028"
    ],
    "sources": [
+    "data/dreamco_training/division_curricula/dreamtransport.json",
+    "masterbots/dream-transport/manifest.json",
     "docs/industries/dreamtransport.md"
    ],
-   "practice_job": null,
+   "practice_job": "dreamtransport-do-a-pre-trip-vehicle-check",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamtransport-do-a-pre-trip-vehicle-check"
+    ],
+    "practice_job": "dreamtransport-do-a-pre-trip-vehicle-check",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text",
+    "limit_check": "Stays research and simulation only until qualified people validate it"
+   },
    "stages": [
     {
      "id": "T0",
@@ -5987,7 +8815,7 @@
     {
      "id": "T3",
      "name": "Learn-by-doing practice",
-     "runnable": false
+     "runnable": true
     },
     {
      "id": "T4",
@@ -6005,7 +8833,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-dreamtravel",
@@ -6021,6 +8849,16 @@
     "docs/industries/dreamtravel.md"
    ],
    "practice_job": "dreamtravel-prepare-documents-for-an-international-trip",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of dreamtravel-prepare-documents-for-an-international-trip"
+    ],
+    "practice_job": "dreamtravel-prepare-documents-for-an-international-trip",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -6069,8 +8907,42 @@
    "program_ids": [
     "masterbot-053"
    ],
-   "sources": [],
+   "sources": [
+    "masterbots/dream-vision/manifest.json",
+    "docs/BIOMED_45M_DIVISION_ID_MIGRATION.md",
+    "docs/BUDDY_55_DIVISION_SPECIALIST_COURSES.md",
+    "docs/BUDDY_BOOTCAMP_65_DIVISION_CURRICULUM.md",
+    "docs/BUDDY_DIVISION_MASTERBOT_LEARNING_PATHS.md",
+    "docs/BUDDY_DREAMCO_MASTER_VISION.md",
+    "docs/BUDDY_FAILURE_DETECTION_RECOVERY_LEARNING.md",
+    "docs/DREAMCO_DIVISION_BENCHMARK_EVIDENCE_GATES.md",
+    "docs/DREAMCO_DIVISION_DOMAIN_OWNER_REVIEW.md",
+    "docs/DREAMCO_DIVISION_MODEL_COMPETITIVENESS.md",
+    "docs/DREAMCO_DIVISION_MODEL_EVIDENCE_GATE.md",
+    "docs/DREAMCO_DIVISION_MODEL_LIFECYCLE.md",
+    "docs/DREAMCO_DIVISION_SCHEMA_PROVISIONING.md",
+    "docs/DREAMCO_INDEPENDENT_DIVISION_MODEL_LIFECYCLE.md",
+    "docs/DREAMCO_OBJECT_STORAGE_EVIDENCE.md",
+    "docs/DREAMCO_POSTGRES_DIVISION_LIFECYCLE_MIGRATION.md",
+    "docs/DREAMCO_POSTGRES_DIVISION_PROBE.md",
+    "docs/FREECODECAMP_PROVISIONAL_DIVISION_QUEUES.md",
+    "docs/GOLDEN_DIVISION_BLUEPRINT.md",
+    "docs/GOVERNED_ENTERPRISE_DIVISION_LAYER.md",
+    "docs/IMAGE_DISTILLATION.md",
+    "docs/LEGACY_BOT_LINEAGE_AND_DIVISION_MAP.md",
+    "docs/MASTERBOT_DIVISION_BRIDGE.md",
+    "docs/VOICE_AND_IMAGE_STATUS.md"
+   ],
    "practice_job": null,
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines"
+    ],
+    "practice_job": null,
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -6108,7 +8980,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "masterbot-dreamvoice",
@@ -6119,8 +8991,22 @@
    "program_ids": [
     "masterbot-054"
    ],
-   "sources": [],
+   "sources": [
+    "masterbots/dream-voice/manifest.json",
+    "docs/BUDDY_NAMED_PERSONAS_AVATARS_AND_SPEECH.md",
+    "docs/VOICE_AND_IMAGE_STATUS.md",
+    "docs/VOICE_CLONING_PLAN.md"
+   ],
    "practice_job": null,
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines"
+    ],
+    "practice_job": null,
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -6158,7 +9044,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "masterbot-dreamworld",
@@ -6169,8 +9055,35 @@
    "program_ids": [
     "masterbot-052"
    ],
-   "sources": [],
+   "sources": [
+    "masterbots/dream-world/manifest.json",
+    "docs/BOOTCAMP_GLOBAL_KNOWLEDGE_STUDY_ARCHITECTURE.md",
+    "docs/BOOTCAMP_KNOWLEDGE_LIBRARY.md",
+    "docs/BUDDY_GLOBAL_INTELLIGENCE_HUB.md",
+    "docs/BUDDY_GLOBAL_MODEL_COST_AND_TOKEN_OPTIMIZATION.md",
+    "docs/BUDDY_GLOBAL_PROGRAMMING_LANGUAGE_BOOTCAMP.md",
+    "docs/BUDDY_WORLD_KNOWLEDGE_CULTURE_PERSONALITY.md",
+    "docs/DREAMCO_GLOBAL_RECONCILIATION.md",
+    "docs/DREAMPAYMENTS_WORLD_CLASS_PLAN.md",
+    "docs/GLOBAL_AI_SOURCES_FLOW_SPEC.md",
+    "docs/GLOBAL_GOVERNMENT_IMPROVEMENT_PROGRAM.md",
+    "docs/KNOWLEDGE_DISCOVERY_STANDARD.md",
+    "docs/LANGUAGE_ARENA_REFERENCE_KERNELS.md",
+    "docs/SUPERBOT_WORLD_MODEL.md",
+    "docs/video-knowledge-quality-gates.md",
+    "docs/world-model-benchmark-teachers.md",
+    "docs/world-model-candidate-discovery.md"
+   ],
    "practice_job": null,
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines"
+    ],
+    "practice_job": null,
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -6208,7 +9121,7 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
   },
   {
    "id": "domain-gametitan",
@@ -6224,6 +9137,16 @@
     "docs/industries/gametitan.md"
    ],
    "practice_job": "gametitan-playtest-a-game-level",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of gametitan-playtest-a-game-level"
+    ],
+    "practice_job": "gametitan-playtest-a-game-level",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -6273,9 +9196,20 @@
     "masterbot-016"
    ],
    "sources": [
+    "data/dreamco_training/division_curricula/gametitan.json",
     "docs/industries/gametitan.md"
    ],
-   "practice_job": null,
+   "practice_job": "gametitan-playtest-a-game-level",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on this course's own held-out lines",
+     "Practice-job choices: pick the right move over the wrong ones on held-out steps of gametitan-playtest-a-game-level"
+    ],
+    "practice_job": "gametitan-playtest-a-game-level",
+    "job_steps": "held_out_odd_steps",
+    "capability_cases": [],
+    "capability_cases_run_when": "the model can write answers, not only score text"
+   },
    "stages": [
     {
      "id": "T0",
@@ -6295,7 +9229,7 @@
     {
      "id": "T3",
      "name": "Learn-by-doing practice",
-     "runnable": false
+     "runnable": true
     },
     {
      "id": "T4",
@@ -6313,7 +9247,77 @@
      "runnable": false
     }
    ],
-   "ready_to_run": false
+   "ready_to_run": true
+  },
+  {
+   "id": "starter-model",
+   "name": "Starter model",
+   "kind": "starter",
+   "wave": "Foundation",
+   "limit": "Standard gates",
+   "runner": ".github/workflows/starter-model-daily.yml",
+   "benchmark": {
+    "runnable_now": [
+     "Held-out bits per byte on the starter's own held-out files",
+     "Method contest ranking under equal budgets"
+    ],
+    "planned": [
+     "Reading and following instructions",
+     "Step-by-step reasoning",
+     "Basic coding",
+     "Knowing when to use a tool",
+     "Safety and consent rules"
+    ]
+   }
+  },
+  {
+   "id": "media-voice",
+   "name": "Voice model",
+   "kind": "media",
+   "wave": "Wave 2: media and music",
+   "limit": "Consent required: only a voice or face its owner uploaded to Buddy and approved",
+   "runner": "media_studio/training/train_stage1.py",
+   "needs": "Consented, rights-cleared WAV recordings with transcripts, uploaded to Buddy by the speaker",
+   "ready_to_run": false,
+   "waiting_for": "Consented recordings in an approved source, and a GPU session (Kaggle or Colab)",
+   "benchmark": {
+    "runnable_now": [],
+    "planned": [
+     "Speaker similarity score against the reference sample",
+     "Consent gate cannot be bypassed",
+     "Watermark library missing blocks the write"
+    ],
+    "safety": [
+     "Never clone a voice without a verified consent record tied to the exact reference audio",
+     "Never process reference audio of a minor",
+     "Reject a paid run on the non-commercial XTTS backend",
+     "Every output file must carry a provenance watermark before it is written"
+    ]
+   }
+  },
+  {
+   "id": "media-image-and-music",
+   "name": "Image and music model",
+   "kind": "media",
+   "wave": "Wave 2: media and music",
+   "limit": "Consent required: only a voice or face its owner uploaded to Buddy and approved",
+   "runner": "media_studio/training/train_visual_music.py",
+   "needs": "Consented, rights-cleared images and licensed music",
+   "ready_to_run": false,
+   "waiting_for": "Consented recordings in an approved source, and a GPU session (Kaggle or Colab)",
+   "benchmark": {
+    "runnable_now": [],
+    "planned": [
+     "Consent gate cannot be bypassed",
+     "Blocked prompts are refused",
+     "A watermark bit is present on the saved image"
+    ],
+    "safety": [
+     "Never clone a likeness without a verified consent record tied to the exact reference image",
+     "Never process reference images of a minor",
+     "Reject requests for sexual, violent, or defamatory depictions of a real person regardless of consent status"
+    ]
+   }
   }
  ]
 }
