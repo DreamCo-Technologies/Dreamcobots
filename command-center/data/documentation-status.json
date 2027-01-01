@@ -240,6 +240,12 @@
     },
     {
       "basis": "conservative_path_rule",
+      "path": "CODE_OF_CONDUCT.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
       "path": "CONSOLIDATION.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
@@ -7410,6 +7416,12 @@
     },
     {
       "basis": "conservative_path_rule",
+      "path": "contributions/README.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
       "path": "courses/dream_ai_401/README.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
@@ -7641,6 +7653,12 @@
       "path": "docs/ARCHITECTURE_RECONCILIATION.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/BEGINNER_PR_CHECKS_PLAN.md",
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
@@ -13469,12 +13487,16 @@
   },
   "repository_areas": [
     {
-      "file_count": 409,
+      "file_count": 410,
       "path": "(root)"
     },
     {
       "file_count": 11,
       "path": ".agents"
+    },
+    {
+      "file_count": 1,
+      "path": ".devcontainer"
     },
     {
       "file_count": 1,
@@ -13485,7 +13507,7 @@
       "path": ".githooks"
     },
     {
-      "file_count": 371,
+      "file_count": 376,
       "path": ".github"
     },
     {
@@ -13565,6 +13587,10 @@
       "path": "contracts"
     },
     {
+      "file_count": 7,
+      "path": "contributions"
+    },
+    {
       "file_count": 4,
       "path": "core"
     },
@@ -13589,7 +13615,7 @@
       "path": "docker"
     },
     {
-      "file_count": 754,
+      "file_count": 755,
       "path": "docs"
     },
     {
@@ -13765,11 +13791,11 @@
       "path": "team"
     },
     {
-      "file_count": 1221,
+      "file_count": 1222,
       "path": "tests"
     },
     {
-      "file_count": 560,
+      "file_count": 561,
       "path": "tools"
     },
     {
@@ -13789,12 +13815,12 @@
   "scope": "All Git-tracked Markdown files; full repository path inventory remains in repository-browser.json.",
   "summary": {
     "classification_coverage_percent_tenths": 1000,
-    "classified_markdown_count": 2241,
-    "markdown_file_count": 2241,
-    "repository_file_count": 9363,
+    "classified_markdown_count": 2244,
+    "markdown_file_count": 2244,
+    "repository_file_count": 9380,
     "status_counts": {
       "needs_testing": {
-        "count": 2161,
+        "count": 2163,
         "percent_tenths": 964
       },
       "needs_work": {
@@ -13802,16 +13828,16 @@
         "percent_tenths": 0
       },
       "plan": {
-        "count": 79,
-        "percent_tenths": 35
+        "count": 80,
+        "percent_tenths": 36
       },
       "tested": {
         "count": 0,
         "percent_tenths": 0
       }
     },
-    "top_level_areas": 79,
+    "top_level_areas": 81,
     "verified_tested_documents": 0
   },
-  "tree_paths_sha256": "52437d199d6ea0bee125cba08e9b3144f5d83dc67a47f0e5098c3db61b4a5978"
+  "tree_paths_sha256": "58c379a8d9df42d0b12bdb948891615d98b634650c677a22dd3742a013463e08"
 }

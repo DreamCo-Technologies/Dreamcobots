@@ -81,17 +81,17 @@
     ".html": 665,
     ".ini": 1,
     ".js": 208,
-    ".json": 1769,
+    ".json": 1773,
     ".jsonc": 1,
-    ".jsonl": 20,
+    ".jsonl": 22,
     ".log": 13,
-    ".md": 2167,
+    ".md": 2170,
     ".mjs": 126,
     ".nix": 1,
     ".npz": 2,
     ".png": 7,
     ".ps1": 1,
-    ".py": 2531,
+    ".py": 2534,
     ".selfplay": 1,
     ".sh": 11,
     ".sql": 21,
@@ -106,26 +106,26 @@
     ".webmanifest": 1,
     ".xml": 3,
     ".yaml": 118,
-    ".yml": 354,
+    ".yml": 359,
     "[none]": 44
   },
   "file_kinds": {
     "bot_source": 1207,
     "client_source": 114,
     "configuration": 890,
-    "documentation": 1031,
-    "generator_or_tool": 558,
+    "documentation": 1034,
+    "generator_or_tool": 559,
     "platform_module": 33,
     "policy": 29,
-    "project_file": 2414,
+    "project_file": 2424,
     "provider_adapter": 17,
     "reference_asset": 153,
     "server_source": 58,
     "shared_contract": 45,
-    "test": 1271,
+    "test": 1272,
     "web_asset": 247,
     "web_page": 328,
-    "workflow": 348
+    "workflow": 350
   },
   "files": [
     {
@@ -199,6 +199,12 @@
       "kind": "project_file",
       "path": ".coderabbit.yaml",
       "suite_id": "code-lab"
+    },
+    {
+      "bytes": 634,
+      "kind": "project_file",
+      "path": ".devcontainer/devcontainer.json",
+      "suite_id": "repository-contracts"
     },
     {
       "bytes": 2072,
@@ -339,9 +345,21 @@
       "suite_id": "github"
     },
     {
+      "bytes": 634,
+      "kind": "project_file",
+      "path": ".github/ISSUE_TEMPLATE/config.yml",
+      "suite_id": "github"
+    },
+    {
       "bytes": 1038,
       "kind": "project_file",
       "path": ".github/ISSUE_TEMPLATE/feature_request.yml",
+      "suite_id": "github"
+    },
+    {
+      "bytes": 2123,
+      "kind": "project_file",
+      "path": ".github/ISSUE_TEMPLATE/help_train_buddy.yml",
       "suite_id": "github"
     },
     {
@@ -351,7 +369,13 @@
       "suite_id": "github"
     },
     {
-      "bytes": 1470,
+      "bytes": 823,
+      "kind": "project_file",
+      "path": ".github/labels.yml",
+      "suite_id": "github"
+    },
+    {
+      "bytes": 2098,
       "kind": "documentation",
       "path": ".github/pull_request_template.md",
       "suite_id": "github"
@@ -444,6 +468,12 @@
       "bytes": 2689,
       "kind": "workflow",
       "path": ".github/workflows/autonomous-systems-builder.yml",
+      "suite_id": "github"
+    },
+    {
+      "bytes": 3683,
+      "kind": "workflow",
+      "path": ".github/workflows/beginner-pr-check.yml",
       "suite_id": "github"
     },
     {
@@ -2448,6 +2478,12 @@
       "bytes": 1481,
       "kind": "workflow",
       "path": ".github/workflows/watchtower-source-ingestion.yml",
+      "suite_id": "github"
+    },
+    {
+      "bytes": 2058,
+      "kind": "workflow",
+      "path": ".github/workflows/welcome-first-contributors.yml",
       "suite_id": "github"
     },
     {
@@ -15609,7 +15645,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 7150,
+      "bytes": 7424,
       "kind": "documentation",
       "path": "CLAUDE.md",
       "suite_id": "repository-contracts"
@@ -16381,6 +16417,12 @@
       "kind": "project_file",
       "path": "cloudbuild.yaml",
       "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1107,
+      "kind": "documentation",
+      "path": "CODE_OF_CONDUCT.md",
+      "suite_id": "code-lab"
     },
     {
       "bytes": 245,
@@ -18063,7 +18105,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 145605,
+      "bytes": 146406,
       "kind": "configuration",
       "path": "config/buddy/run-with-buddy.generated.json",
       "suite_id": "repository-contracts"
@@ -21873,9 +21915,51 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 2975,
+      "bytes": 4953,
       "kind": "documentation",
       "path": "CONTRIBUTING.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 45,
+      "kind": "project_file",
+      "path": "contributions/arena/_example-submission/main.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 225,
+      "kind": "project_file",
+      "path": "contributions/arena/_example-submission/submission.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 477,
+      "kind": "project_file",
+      "path": "contributions/eval-sets/_example.jsonl",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 607,
+      "kind": "project_file",
+      "path": "contributions/jobs/_example.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 2466,
+      "kind": "project_file",
+      "path": "contributions/lessons/_example.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 480,
+      "kind": "project_file",
+      "path": "contributions/rated-examples/_example.jsonl",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3239,
+      "kind": "documentation",
+      "path": "contributions/README.md",
       "suite_id": "repository-contracts"
     },
     {
@@ -23292,6 +23376,12 @@
       "bytes": 7376,
       "kind": "documentation",
       "path": "docs/audits/ISSUE_ROOT_CAUSE_AUDIT_2026-12-11.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4405,
+      "kind": "documentation",
+      "path": "docs/BEGINNER_PR_CHECKS_PLAN.md",
       "suite_id": "repository-contracts"
     },
     {
@@ -31287,7 +31377,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 14045,
+      "bytes": 14949,
       "kind": "documentation",
       "path": "README.md",
       "suite_id": "repository-contracts"
@@ -41763,6 +41853,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 7548,
+      "kind": "test",
+      "path": "tests/test_check_contributions.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 2248,
       "kind": "test",
       "path": "tests/test_check_must_have_study_resources.py",
@@ -47082,6 +47178,12 @@
       "bytes": 2970,
       "kind": "generator_or_tool",
       "path": "tools/check_coding_tech_workforce_program.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 12998,
+      "kind": "generator_or_tool",
+      "path": "tools/check_contributions.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -55955,7 +56057,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "49f5a4eb61bfe2d5341aeb17",
+  "scan_id": "134990003413f0216794cef8",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -56614,15 +56716,15 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 14,
-    "files_scanned": 8743,
+    "files_scanned": 8760,
     "literal_api_routes": 312,
     "locally_testable_suites": 26,
     "platform_modules": 33,
     "provider_adapters": 17,
     "shared_route_contracts": 23,
-    "test_files": 1271,
+    "test_files": 1272,
     "test_suites": 28,
     "web_pages": 328,
-    "workflows": 348
+    "workflows": 350
   }
 }
