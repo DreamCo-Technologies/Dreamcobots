@@ -2,7 +2,7 @@
 
 Documents whose path and title do not provide enough signal for a confident primary-domain assignment.
 
-**Documents:** 197  
+**Documents:** 199  
 **Classification:** deterministic path/title heuristic; review the catalog before treating this assignment as authoritative.
 
 ## Documents
@@ -25,10 +25,12 @@ Documents whose path and title do not provide enough signal for a confident prim
 - [`arena/blood_lab/README.md`](../../../arena/blood_lab/README.md) — `reference-document`; lifecycle intent: `reference`; 2643 bytes
 - [`arena/blood_lab/results-2026-12-31-linux/REPORT.md`](../../../arena/blood_lab/results-2026-12-31-linux/REPORT.md) — `reference-document`; lifecycle intent: `reference`; 4385 bytes
 - [`arena/first_model_race/METRICS.md`](../../../arena/first_model_race/METRICS.md) — `reference-document`; lifecycle intent: `reference`; 3743 bytes
-- [`arena/first_model_race/README.md`](../../../arena/first_model_race/README.md) — `reference-document`; lifecycle intent: `reference`; 2011 bytes
+- [`arena/first_model_race/README.md`](../../../arena/first_model_race/README.md) — `reference-document`; lifecycle intent: `reference`; 2572 bytes
 - [`arena/first_model_race/REPO_CHECKS.md`](../../../arena/first_model_race/REPO_CHECKS.md) — `reference-document`; lifecycle intent: `reference`; 1718 bytes
 - [`arena/first_model_race/SPEC.md`](../../../arena/first_model_race/SPEC.md) — `reference-document`; lifecycle intent: `reference`; 3367 bytes
+- [`arena/first_model_race/results-2026-12-31-linux/NOTE.md`](../../../arena/first_model_race/results-2026-12-31-linux/NOTE.md) — `reference-document`; lifecycle intent: `reference`; 678 bytes
 - [`arena/first_model_race/results-2026-12-31-linux/SCOREBOARD.md`](../../../arena/first_model_race/results-2026-12-31-linux/SCOREBOARD.md) — `reference-document`; lifecycle intent: `reference`; 1096 bytes
+- [`arena/first_model_race/results-2027-01-01-linux/SCOREBOARD.md`](../../../arena/first_model_race/results-2027-01-01-linux/SCOREBOARD.md) — `reference-document`; lifecycle intent: `reference`; 1110 bytes
 - [`buddy/bench/GOALS.md`](../../../buddy/bench/GOALS.md) — `reference-document`; lifecycle intent: `reference`; 521 bytes
 - [`buddy/easy_github/FOR_ANY_REPOSITORY.md`](../../../buddy/easy_github/FOR_ANY_REPOSITORY.md) — `reference-document`; lifecycle intent: `reference`; 1045 bytes
 - [`buddy/easy_github/MAP.md`](../../../buddy/easy_github/MAP.md) — `reference-document`; lifecycle intent: `reference`; 1057 bytes
