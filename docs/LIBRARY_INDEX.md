@@ -7,7 +7,7 @@ generator: "tools/build_md_library.py"
 
 # DreamCo Markdown Library Index
 
-All 2261 Markdown documents in this repository, sorted into 12 categories. Each entry links to the original file. Each category also has volumes that hold the full text of its documents in a few large files, for reading, search and model training. Machine-readable version: [library/index.json](library/index.json).
+All 2264 Markdown documents in this repository, sorted into 12 categories. Each entry links to the original file. Each category also has volumes that hold the full text of its documents in a few large files, for reading, search and model training. Machine-readable version: [library/index.json](library/index.json).
 
 | Category | Documents | Volumes |
 |---|---|---|
@@ -18,10 +18,10 @@ All 2261 Markdown documents in this repository, sorted into 12 categories. Each 
 | [Divisions, industries and revenue](#divisions-and-business) | 106 | `docs/library/divisions-and-business/volume-01.md` |
 | [Engines and creative studio](#engines-and-creative) | 115 | `docs/library/engines-and-creative/volume-01.md`, `docs/library/engines-and-creative/volume-02.md` |
 | [Language arena](#language-arena) | 8 | `docs/library/language-arena/volume-01.md` |
-| [Architecture and contracts](#architecture-and-contracts) | 95 | `docs/library/architecture-and-contracts/volume-01.md`, `docs/library/architecture-and-contracts/volume-02.md` |
-| [Operations, repository and runbooks](#operations-and-runbooks) | 165 | `docs/library/operations-and-runbooks/volume-01.md`, `docs/library/operations-and-runbooks/volume-02.md`, `docs/library/operations-and-runbooks/volume-03.md` |
+| [Architecture and contracts](#architecture-and-contracts) | 96 | `docs/library/architecture-and-contracts/volume-01.md`, `docs/library/architecture-and-contracts/volume-02.md` |
+| [Operations, repository and runbooks](#operations-and-runbooks) | 166 | `docs/library/operations-and-runbooks/volume-01.md`, `docs/library/operations-and-runbooks/volume-02.md`, `docs/library/operations-and-runbooks/volume-03.md` |
 | [Security, privacy and governance](#security-and-governance) | 18 | `docs/library/security-and-governance/volume-01.md` |
-| [Reports and evidence](#reports-and-evidence) | 123 | `docs/library/reports-and-evidence/volume-01.md`, `docs/library/reports-and-evidence/volume-02.md`, `docs/library/reports-and-evidence/volume-03.md`, `docs/library/reports-and-evidence/volume-04.md` |
+| [Reports and evidence](#reports-and-evidence) | 124 | `docs/library/reports-and-evidence/volume-01.md`, `docs/library/reports-and-evidence/volume-02.md`, `docs/library/reports-and-evidence/volume-03.md`, `docs/library/reports-and-evidence/volume-04.md` |
 | [Reference and knowledge](#reference-and-knowledge) | 7 | `docs/library/reference-and-knowledge/volume-01.md` |
 
 <a id="agents-and-instructions"></a>
@@ -2026,6 +2026,7 @@ System design, decisions, capability contracts, schemas, APIs and integrations.
 - [Integrations, APIs & Platform](knowledge-base/categories/integrations-platform.md) — APIs, adapters, connectors, external services, platform contracts, and interoperability.
 - [Three-month open PR merge audit — 2026-11-06](../integration/three-month-merge-audit-20261106.md) — Scope: open PRs returned by GitHub search is:open created:>=2026-08-06.
 - [Buddy Capability Registry](../schemas/benchmarks/capability.schema.md) — This is the canonical machine-readable design contract for all 1,000 benchmark targets.
+- [DreamCo native starter model: shared contract](../starter_models/SPEC.md) — Every language package under startermodels/<language>/ builds the same model from scratch, in its own language, with no machine-learning library.
 - [Actions Page — Permanent Master Goals & Capability Tracking](ACTIONS_MASTER_GOALS_TRACKER_SPEC.md) *(generated)* — The DreamCo Actions page is the always-visible operating tracker for the goals, capabilities, requirements, projects, bots, divisions, integrations, learning plans, benchmarks, security controls,...
 
 <a id="operations-and-runbooks"></a>
@@ -2189,6 +2190,7 @@ Running the repository: CI, workflows, deployment, scans, readiness, remediation
 - [Local offline repository benchmark harness](../offline-bench/README.md) — This is an additive trusted-local repository readiness/performance tool.
 - [DreamCo Public Radar](../public_radar/README.md) — Public Radar is a deliberately small, fail-closed projection of DreamCo's public-safe system metadata.
 - [DreamCo Empire OS — Settings](../settings/README.md) — This folder contains the settings configuration and documentation for Empire OS.
+- [DreamCo native starter models](../starter_models/README.md) — Each language package here builds DreamCo's starter model from scratch, in that language, with no machine-learning library.
 - [Intelligent Issue Cleaner — read-only evidence review](../tools/issue_cleaner/README.md) — The scheduled job inspects up to 500 open issues per run.
 - [v2 reviewer copy: edu-cs-11.0701 after the Edu-Career-Pathways fixes (PR #12441, claimed commit 8cc1ce1)](../data/dreamco_knowledge/assets/_candidates/edu_cs_11.0701/v2/README.md) *(generated)* — Reviewed 2026-10-02, about 17:20 CT.
 - [v3 reviewer copy: edu-cs-11.0701 at PR #12441 head 687b3c1 (Edu-Career-Pathways)](../data/dreamco_knowledge/assets/_candidates/edu_cs_11.0701/v3/README.md) *(generated)* — Reviewed on 2026-10-02, about 18:08 to 18:25 CT.
@@ -2274,6 +2276,7 @@ Generated reports, audits, scan results, benchmark results and test evidence.
 - [SET 7 — Course-Level Mastery Floors & Holdout Policy](../eval/edu_benchmark/SET7_COURSE_MASTERY_FLOORS_AND_HOLDOUT_POLICY.md) — Owner: Grok-Edu-Benchmark-Planner Status: Draft v0.1 (evidence-aligned; awaiting track lock) Repos of truth overlay: DreamCo-Technologies/Dreamcobots Hard rule: No vanity certs.
 - [Course Mastery Evidence Card: spec v1.0](../eval/edu_mastery_scorecards/docs/EVIDENCE_CARD_SPEC.md) — One card per (course, learner).
 - [DreamCo held-out evaluations](../evals/README.md) — This directory is an evaluation-only plane.
+- [Native starter model scoreboard](../starter_models/results-2027-01-01-linux/SCOREBOARD.md) — 2027-01-01 16:00 UTC.
 - [Fallback vs HF evaluate parity (2026-09-28)](../study_packs/evaluate/evidence/2026-09-28_fallback_parity.md) — This checks the pack's own offline fallbacks against real evaluate==0.4.6 metrics.
 - [evidence/frontier/f0](../evidence/frontier/f0/README.md) *(generated)* — - Store signed packets in packets/f0-.json matching schemas/buddy-f0-evidence-packet.schema.json.
 - [FOUR DOMAIN GATE](../evidence/ledger/FOUR_DOMAIN_GATE.md) *(generated)* — This is an additive certification primitive.
