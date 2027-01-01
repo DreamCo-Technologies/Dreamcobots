@@ -133,6 +133,19 @@ For each focus area, find one free, reliable source: official documentation, a g
 Return CSV columns: masterbot, focus_area, source_title, link, publisher, license, date_checked. Write "Could not confirm" instead of guessing. Do ten MasterBots at a time.
 ```
 
+### Job 3b: find human college textbooks the bots may train on
+
+Added 2027-01-01 at the owner's request.
+
+```text
+Work in DreamCo-Technologies/Dreamcobots. Read CLAUDE.md, config/human-college-sources.json and config/buddy-college-curriculum.json first.
+For each of the 34 college subjects, find up to three college-level textbooks or courses written by people whose exact license allows commercial use: public domain (for example US federal government works or Project Gutenberg), CC0, or CC BY. CC BY-SA is allowed only if you flag it for a share-alike review.
+Good places to look: Open Textbook Library, LibreTexts (use each book's Detailed Licensing page), Wikibooks, US federal agencies' education pages, Project Gutenberg.
+Don't list OpenStax, MIT OpenCourseWare or Khan Academy: they are non-commercial, so the bots can only study them for lesson planning, not train on them. Don't list Coursera, edX, Udemy or YouTube.
+For each title give: id, title, subject (an id from buddy-college-curriculum.json), url of a plain HTML or text version, license (CC0-1.0, CC-BY-4.0, CC-BY-3.0 or public-domain-us), the page that proves the license, attribution text, and path as data/human_college/<id>.txt. Set owner_approved to false.
+Send it back as the "titles" list for config/human-college-approved-titles.json. The owner approves each title; Claude checks the licenses before anything is downloaded.
+```
+
 ### Job 3: check free training limits
 
 ```text

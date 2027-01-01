@@ -120,6 +120,44 @@ class StarterModelTests(unittest.TestCase):
         bad = course_tool.sequence_score(model, tokenizer["merges"], "Wash your hands ", "qzx vvv.")
         self.assertGreater(good, bad)
 
+    def test_every_bot_studies_human_college_subjects(self):
+        courses = json.loads((ROOT / "config/bot-training-courses.json").read_text())["courses"]
+        for c in (c for c in courses if c["kind"] in {"masterbot", "domain"}):
+            ids = [s["id"] for s in c["human_college"]["subjects"]]
+            self.assertGreaterEqual(len(ids), 3, c["id"])
+            self.assertIn("ethics_and_governance", ids)
+        sources = {p["id"]: p["rights"] for p in json.loads((ROOT / "config/human-college-sources.json").read_text())["publishers"]}
+        self.assertEqual(sources["mit-ocw"], "study_only")
+        self.assertEqual(sources["openstax"], "study_only")
+        self.assertEqual(sources["course-platforms"], "blocked")
+
+    def test_fetcher_only_takes_approved_commercial_titles(self):
+        import fetch_college_titles as fetcher
+        with tempfile.TemporaryDirectory() as tmp:
+            book = Path(tmp) / "book.html"
+            book.write_text("<html><body><h1>Supply and demand</h1><p>Prices rise when demand grows.</p><script>x()</script></body></html>")
+            out = "data/human_college/_test_book.txt"
+            titles = Path(tmp) / "titles.json"
+            titles.write_text(json.dumps({"titles": [
+                {"id": "ok", "url": book.as_uri(), "license": "CC-BY-4.0", "owner_approved": True, "path": out, "subject": "economics"},
+                {"id": "nc", "url": book.as_uri(), "license": "CC-BY-NC-SA-4.0", "owner_approved": True, "path": out, "subject": "economics"},
+                {"id": "unapproved", "url": book.as_uri(), "license": "CC-BY-4.0", "owner_approved": False, "path": out, "subject": "economics"},
+                {"id": "escape", "url": book.as_uri(), "license": "CC-BY-4.0", "owner_approved": True, "path": "../outside.txt", "subject": "economics"},
+                {"id": "wrong-hash", "url": book.as_uri(), "license": "CC-BY-4.0", "owner_approved": True, "path": out, "sha256": "0" * 64, "subject": "economics"},
+            ]}))
+            try:
+                results = {r["id"]: r["result"] for r in fetcher.fetch(titles)}
+                saved = (ROOT / out).read_text()
+            finally:
+                (ROOT / out).unlink(missing_ok=True)
+        self.assertEqual(results["ok"], "saved")
+        self.assertIn("Prices rise when demand grows.", saved)
+        self.assertNotIn("x()", saved)
+        self.assertIn("doesn't allow commercial training", results["nc"])
+        self.assertIn("not approved", results["unapproved"])
+        self.assertIn("refused", results["escape"])
+        self.assertIn("sha256", results["wrong-hash"])
+
 
 if __name__ == "__main__":
     unittest.main()

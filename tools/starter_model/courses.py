@@ -33,6 +33,69 @@ STARTER = ROOT / "artifacts/starter_model"
 JOBS = ROOT / "website/data/division-jobs.json"
 OUT = ROOT / "artifacts/courses"
 TRACKS = ROOT / "config/dreamhealth-specialty-tracks.json"
+COLLEGE = ROOT / "config/buddy-college-curriculum.json"
+COLLEGE_SOURCES = ROOT / "config/human-college-sources.json"
+COLLEGE_TITLES = ROOT / "config/human-college-approved-titles.json"
+TRAINABLE = {"CC0-1.0", "CC-BY-4.0", "CC-BY-3.0", "public-domain-us"}
+# The human college subjects each bot studies (ids from config/buddy-college-curriculum.json).
+SUBJECTS = {
+    "commandcore": ["information_systems", "communication", "ethics_and_governance"],
+    "dreamaiinfra": ["computer_science", "information_systems", "statistics_and_operations_research"],
+    "dreamadmin": ["business", "public_administration", "communication"],
+    "dreamagents": ["computer_science", "ethics_and_governance"], "dreamagriculture": ["agriculture_and_food_systems", "biology", "environment_and_climate"],
+    "dreamarts": ["arts_design", "literature", "history"], "dreamautomation": ["computer_science", "information_systems"],
+    "dreambizlaunch": ["business", "economics", "accounting"], "dreamcodelab": ["computer_science", "mathematics"],
+    "dreamconstruction": ["engineering", "real_estate_and_built_environment", "security_and_risk"], "dreamcontent": ["media_and_journalism", "communication", "literature"],
+    "dreamcrypto": ["economics", "computer_science", "mathematics"], "dreamcustintel": ["statistics_and_operations_research", "psychology", "business"],
+    "dreamcyber": ["computer_science", "security_and_risk", "information_systems"], "dreamdata": ["statistics_and_operations_research", "computer_science", "mathematics"],
+    "dreamdecision": ["statistics_and_operations_research", "psychology", "philosophy"], "dreameducation": ["education", "psychology"],
+    "dreamempire": ["business", "economics", "ethics_and_governance"], "dreamentfinance": ["accounting", "economics", "business"],
+    "dreamfinance": ["economics", "accounting", "mathematics"], "dreamflow": ["statistics_and_operations_research", "business"],
+    "dreamfood": ["agriculture_and_food_systems", "health_and_public_health", "business"], "dreamglobal": ["languages", "political_science", "economics"],
+    "dreamhealth": ["health_and_public_health", "biology", "chemistry", "psychology"], "dreaminfluence": ["media_and_journalism", "communication", "psychology"],
+    "dreamlegal": ["law", "political_science", "philosophy"], "dreamloans": ["economics", "accounting", "law"],
+    "dreammaintenance": ["engineering", "manufacturing_and_industrial_systems"], "dreammarket": ["economics", "statistics_and_operations_research", "business"],
+    "dreammilitary": ["history", "political_science", "logistics_and_supply_chain"], "dreamops": ["statistics_and_operations_research", "business", "information_systems"],
+    "dreampayments": ["accounting", "information_systems", "law"], "dreampersonalcare": ["health_and_public_health", "business"],
+    "dreamplanetary": ["environment_and_climate", "physics", "chemistry"], "dreamproservices": ["business", "communication"],
+    "dreamproduction": ["manufacturing_and_industrial_systems", "engineering", "statistics_and_operations_research"], "dreamprotection": ["security_and_risk", "public_administration"],
+    "dreamrealestate": ["real_estate_and_built_environment", "economics", "law"], "dreamretail": ["business", "logistics_and_supply_chain"],
+    "dreamsalespro": ["business", "communication", "psychology"], "dreamscience": ["biology", "chemistry", "physics", "statistics_and_operations_research"],
+    "dreamsocial": ["media_and_journalism", "sociology", "communication"], "dreamtrade": ["economics", "logistics_and_supply_chain", "law"],
+    "dreamtransport": ["logistics_and_supply_chain", "engineering", "security_and_risk"], "gametitan": ["computer_science", "arts_design", "education"],
+    "dreamaffiliate": ["business", "media_and_journalism", "law"], "dreamagency": ["business", "communication"],
+    "dreamfoundry": ["computer_science", "statistics_and_operations_research", "ethics_and_governance"], "dreamfranchise": ["business", "law", "accounting"],
+    "dreamintegrations": ["computer_science", "information_systems"], "dreamlicensing": ["law", "arts_design", "business"],
+    "dreamrobotics": ["engineering", "computer_science", "physics"], "dreamsaas": ["business", "computer_science", "information_systems"],
+    "dreamstreaming": ["media_and_journalism", "arts_design"], "dreamtravel": ["languages", "business", "history"],
+    "dreambiotech": ["biology", "chemistry", "health_and_public_health"],
+    "dreamresearch": ["statistics_and_operations_research", "philosophy", "biology"], "dreambenchmark": ["statistics_and_operations_research", "computer_science"],
+    "dreamknowledge": ["philosophy", "history", "literature"], "dreamevolution": ["biology", "computer_science"], "dreamintegration": ["computer_science", "information_systems"],
+    "dreamreason": ["philosophy", "mathematics"], "dreamworld": ["history", "political_science", "sociology"], "dreamvision": ["computer_science", "arts_design", "physics"],
+    "dreamvoice": ["languages", "communication", "computer_science"], "dreamhuman": ["psychology", "sociology", "social_work_and_human_services"],
+    "dreamsecurity": ["security_and_risk", "computer_science"], "dreamproduct": ["business", "arts_design", "psychology"],
+    "dreamoperations": ["statistics_and_operations_research", "business"], "dreamstrategy": ["business", "economics", "political_science"],
+    "dreamexperiment": ["statistics_and_operations_research", "physics", "biology"], "dreamsimulation": ["computer_science", "physics", "mathematics"],
+    "dreamdiscovery": ["biology", "chemistry", "physics"], "dreamquality": ["statistics_and_operations_research", "manufacturing_and_industrial_systems"],
+    "dreamresource": ["economics", "environment_and_climate", "logistics_and_supply_chain"], "dreamfuture": ["environment_and_climate", "economics", "ethics_and_governance"],
+}
+EVERYONE = ["ethics_and_governance", "communication"]  # Every bot studies these, whatever its field.
+
+
+def human_college(key: str) -> dict:
+    subjects = {d["id"]: d for d in json.loads(COLLEGE.read_text())["domains"]}
+    wanted = list(dict.fromkeys(SUBJECTS.get(key, []) + EVERYONE))
+    sources = json.loads(COLLEGE_SOURCES.read_text())["publishers"]
+    titles = [t for t in json.loads(COLLEGE_TITLES.read_text())["titles"] if t.get("subject") in wanted]
+    return {
+        "subjects": [{"id": s, "name": subjects[s]["name"], "tracks": subjects[s]["tracks"]} for s in wanted if s in subjects],
+        "train_on": [t["path"] for t in titles if t.get("owner_approved") and t.get("license") in TRAINABLE and (ROOT / t["path"]).exists()],
+        "study_only_publishers": [p["id"] for p in sources if p["rights"] == "study_only"],
+        "trainable_publishers": [p["id"] for p in sources if p["rights"] in {"trainable_commercial", "per_title"}],
+        "benchmark": "Unseen exam-style questions DreamCo writes for each subject track, kept out of training, scored like the practice-job test",
+        "status": "studying approved titles" if titles else "waiting for approved titles",
+    }
+
 CASES = ROOT / "config/generated/universal-capability-benchmark.json"
 # Which of the universal benchmark's case domains each course is tested on.
 CASE_DOMAINS = {
@@ -153,6 +216,7 @@ def build() -> list[dict]:
             "sources": sources,
             "practice_job": jobs.get(key),
             "benchmark": personal_benchmark(kind, name, key, jobs, cases),
+            "human_college": human_college(key),
             "stages": [{"id": s, "name": n, "runnable": s in {"T0", "T1", "T2"} or (s == "T3" and key in jobs)} for s, n, _ in STAGES],
         })
     courses.append({
@@ -231,6 +295,8 @@ jobs:
         run: |
           python tools/starter_model/build_corpus.py
           test -f artifacts/starter_model/report.json || python tools/starter_model/train_tester.py --confirm-authorized-training --steps 3000
+      - name: Download owner-approved human college titles
+        run: python tools/starter_model/fetch_college_titles.py
       - name: Train the bot's course
         run: python tools/starter_model/courses.py run "${{{{ github.event.inputs.bot }}}}" --confirm-authorized-training --minutes "${{{{ github.event.inputs.minutes }}}}"
       - name: Save this bot's checkpoint
@@ -274,6 +340,9 @@ def course_text(course: dict) -> tuple[bytes, bytes]:
         for step in job_split(job)[0]:
             chunks.append(f"{job['title']}. Do: {step['do']}. Why: {step['why']}")
             chunks += [f"{job['title']}. Don't: {w['do']}. Because: {w['why']}" for w in step["wrong"]]
+    # Human college textbooks: only owner-approved titles with a commercial-training license.
+    for rel in (course.get("human_college") or {}).get("train_on", []):
+        chunks.append((ROOT / rel).read_text(encoding="utf-8"))
     for rel in course["sources"]:
         text = file_text(ROOT / rel)
         if not SECRET.search(text):
