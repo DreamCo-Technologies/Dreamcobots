@@ -7,7 +7,7 @@ Only what's needed to match money paths is collected. Nothing sensitive
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 RISK_LEVELS = {"low": 0.15, "medium": 0.35, "high": 0.6}
 BANNED_FIELDS = {
@@ -20,6 +20,34 @@ BANNED_FIELDS = {
     "passport",
     "drivers_license",
 }
+
+
+# How people answer the intake, mapped to the catalog's tag names.
+TAG_ALIASES = {
+    "physical_work": "physical",
+    "manual_work": "physical",
+    "heavy_lifting": "physical",
+    "being_on_camera": "on_camera",
+    "camera": "on_camera",
+    "video": "on_camera",
+    "on_video": "on_camera",
+    "drive": "driving",
+    "sales": "selling",
+    "sell": "selling",
+    "in_person_work": "in_person",
+    "outside": "outdoors",
+    "outdoor_work": "outdoors",
+    "talking_to_the_public": "public_facing",
+}
+
+
+def _tags(values) -> tuple[str, ...]:
+    out: list[str] = []
+    for word in _words(values):
+        tag = TAG_ALIASES.get(word, word)
+        if tag not in out:
+            out.append(tag)
+    return tuple(out)
 
 
 def _words(values) -> tuple[str, ...]:
@@ -50,7 +78,6 @@ class PersonProfile:
     wont_do: tuple[str, ...] = ()
     goals: tuple[str, ...] = ()
     monthly_goal_usd: float = 0.0
-    extra: dict = field(default_factory=dict)
 
     @property
     def risk_value(self) -> float:
@@ -71,13 +98,37 @@ class PersonProfile:
         )
 
 
+KNOWN_FIELDS = frozenset(
+    {
+        "name",
+        "skills",
+        "interests",
+        "hours_per_week",
+        "remote_only",
+        "location",
+        "has_vehicle",
+        "starting_budget_usd",
+        "risk_comfort",
+        "will_do",
+        "wont_do",
+        "goals",
+        "monthly_goal_usd",
+    }
+)
+
+
 def intake(answers: dict) -> PersonProfile:
     """Build a profile from intake answers. Refuses sensitive fields outright."""
     if not isinstance(answers, dict):
         raise TypeError("intake answers must be a dict")
-    sensitive = sorted(k for k in answers if k.strip().lower() in BANNED_FIELDS)
+    sensitive = sorted(k for k in answers if str(k).strip().lower() in BANNED_FIELDS)
     if sensitive:
         raise ValueError(f"Buddy never collects these fields: {', '.join(sensitive)}")
+    unknown = sorted(str(k) for k in answers if k not in KNOWN_FIELDS)
+    if unknown:
+        # Only the listed questions are kept; anything else is refused rather
+        # than stored, so nothing sensitive can slip in under another name.
+        raise ValueError(f"Buddy does not keep these fields: {', '.join(unknown)}")
     hours = float(answers.get("hours_per_week", 5))
     budget = float(answers.get("starting_budget_usd", 0))
     goal = float(answers.get("monthly_goal_usd", 0))
@@ -93,25 +144,10 @@ def intake(answers: dict) -> PersonProfile:
     risk = str(answers.get("risk_comfort", "low")).strip().lower()
     if risk not in RISK_LEVELS:
         raise ValueError("risk_comfort must be low, medium or high")
-    will, wont = _words(answers.get("will_do")), _words(answers.get("wont_do"))
+    will, wont = _tags(answers.get("will_do")), _tags(answers.get("wont_do"))
     clash = sorted(set(will) & set(wont))
     if clash:
         raise ValueError(f"listed as both will-do and won't-do: {', '.join(clash)}")
-    known = {
-        "name",
-        "skills",
-        "interests",
-        "hours_per_week",
-        "remote_only",
-        "location",
-        "has_vehicle",
-        "starting_budget_usd",
-        "risk_comfort",
-        "will_do",
-        "wont_do",
-        "goals",
-        "monthly_goal_usd",
-    }
     return PersonProfile(
         name=str(answers.get("name", "")).strip()[:80],
         skills=_words(answers.get("skills")),
@@ -126,7 +162,6 @@ def intake(answers: dict) -> PersonProfile:
         wont_do=wont,
         goals=_words(answers.get("goals")),
         monthly_goal_usd=goal,
-        extra={k: v for k, v in answers.items() if k not in known},
     )
 
 

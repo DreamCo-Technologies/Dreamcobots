@@ -389,3 +389,160 @@ class CompanionTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReviewFixTests(unittest.TestCase):
+    """Regressions for the review findings on the approval gate and intake."""
+
+    def approval_for(self, ladder, job, intent, details, approval_id="ap-9"):
+        req = ladder.approval_request(job, intent, details)
+        return {
+            "action_digest": req["action_digest"],
+            "expires_at": future(),
+            "approval_id": approval_id,
+        }
+
+    def test_an_approval_works_only_once(self):
+        ladder = AutonomyLadder(lambda a, b: True)
+        details = {"amount_usd": 25, "vendor": "supply store"}
+        approval = self.approval_for(ladder, "cleaning", "spend_money", details)
+        first = ladder.request("cleaning", "spend_money", details, approval)
+        again = ladder.request("cleaning", "spend_money", details, approval)
+        self.assertTrue(first.allowed)
+        self.assertFalse(again.allowed)
+        self.assertEqual(again.reason, "approval_already_used")
+
+    def test_host_store_decides_single_use(self):
+        used = set()
+
+        def consume(approval_id):
+            if approval_id in used:
+                return False
+            used.add(approval_id)
+            return True
+
+        details = {"amount_usd": 5}
+        one = AutonomyLadder(lambda a, b: True, consume_approval=consume)
+        approval = self.approval_for(one, "c", "spend_money", details)
+        self.assertTrue(one.request("c", "spend_money", details, approval).allowed)
+        # A second ladder (say, after a restart) shares the host's store.
+        two = AutonomyLadder(lambda a, b: True, consume_approval=consume)
+        self.assertFalse(two.request("c", "spend_money", details, approval).allowed)
+
+    def test_host_store_error_fails_closed(self):
+        def broken(_):
+            raise OSError("store down")
+
+        ladder = AutonomyLadder(lambda a, b: True, consume_approval=broken)
+        details = {"amount_usd": 5}
+        approval = self.approval_for(ladder, "c", "spend_money", details)
+        self.assertFalse(ladder.request("c", "spend_money", details, approval).allowed)
+
+    def test_details_cannot_change_the_action_type(self):
+        ladder = AutonomyLadder(lambda a, b: True)
+        d = ladder.request(
+            "writing",
+            "send_message",
+            {"action_type": "local_draft", "job_type": "other", "to": "sam"},
+        )
+        self.assertFalse(d.allowed)
+        self.assertEqual(d.status, "AWAITING_HUMAN_APPROVAL")
+        req = ladder.approval_request(
+            "writing", "send_message", {"action_type": "local_draft"}
+        )
+        self.assertEqual(req["action"]["action_type"], "external_message_send")
+        self.assertEqual(req["action"]["job_type"], "writing")
+
+    def test_the_draft_is_part_of_what_is_approved(self):
+        buddy = HustleBuddy(person(), approval_verifier=lambda a, b: True)
+        one = buddy.propose_outside_step(
+            "writing", "send_message", {"to": "sam"}, "Hi Sam, want a sample?"
+        )
+        two = buddy.propose_outside_step(
+            "writing", "send_message", {"to": "sam"}, "Hi Sam, here is my price."
+        )
+        self.assertNotEqual(
+            one["request"]["action_digest"], two["request"]["action_digest"]
+        )
+        approval = {
+            "action_digest": one["request"]["action_digest"],
+            "expires_at": future(),
+            "approval_id": "ap-draft",
+        }
+        changed = buddy.do(
+            "writing",
+            "send_message",
+            {"to": "sam", "content": "Hi Sam, here is my price."},
+            approval,
+        )
+        self.assertFalse(changed.allowed)
+        self.assertEqual(changed.reason, "approval_scope_mismatch")
+        sent = buddy.do(
+            "writing",
+            "send_message",
+            {"to": "sam", "content": "Hi Sam, want a sample?"},
+            approval,
+        )
+        self.assertTrue(sent.allowed)
+
+    def test_text_hidden_in_details_is_checked(self):
+        buddy = HustleBuddy(person())
+        r = buddy.propose_outside_step(
+            "writing",
+            "send_message",
+            {"to": "sam", "text": "Guaranteed income of $5,000!"},
+        )
+        self.assertFalse(r["queued"])
+        self.assertEqual(r["reason"], "honesty_check_failed")
+        nested = buddy.propose_outside_step(
+            "writing",
+            "post_publicly",
+            {"post": {"parts": ["Hello", "this is risk-free"]}},
+        )
+        self.assertFalse(nested["queued"])
+        self.assertEqual(buddy.approval_queue, [])
+
+    def test_messages_need_their_words(self):
+        buddy = HustleBuddy(person())
+        r = buddy.propose_outside_step("writing", "send_message", {"to": "sam"})
+        self.assertFalse(r["queued"])
+        self.assertEqual(r["reason"], "outgoing_text_missing")
+
+    def test_line_breaks_do_not_hide_claims(self):
+        for text in (
+            "Guaranteed\nincome of $5,000!",
+            "Guaranteed\r\n\r\n   results",
+            "risk-\nfree".replace("-\n", "-"),
+        ):
+            with self.subTest(text=text):
+                self.assertFalse(check_draft(text)["ok"])
+
+    def test_intake_phrases_match_catalog_tags(self):
+        profile = person(wont_do="physical work, being on camera")
+        self.assertIn("physical", profile.wont_do)
+        self.assertIn("on_camera", profile.wont_do)
+        catalog = {p["id"]: p for p in load_catalog()["paths"]}
+        for item in match(profile, limit=50)["matches"]:
+            tags = set(catalog[item["id"]]["tags"])
+            self.assertFalse(tags & {"physical", "on_camera"}, item["id"])
+
+    def test_unknown_intake_fields_are_refused(self):
+        with self.assertRaises(ValueError):
+            intake({"name": "Ana", "bank_details": {"bank_account": "123"}})
+        with self.assertRaises(ValueError):
+            intake({"name": "Ana", "notes": "anything"})
+
+    def test_listing_price_changes_are_the_persons_step(self):
+        from buddy.hustler_rnd.risk_gate import SAFE_LOCAL_ACTIONS
+
+        for path in load_catalog()["paths"]:
+            for task in path["first_week"]:
+                if task["owner"] == "buddy":
+                    with self.subTest(path=path["id"], task=task["task"]):
+                        self.assertIn(task["action_type"], SAFE_LOCAL_ACTIONS)
+        resell = {p["id"]: p for p in load_catalog()["paths"]}["resell-own-stuff"]
+        day5 = [t for t in resell["first_week"] if t["day"] == 5]
+        self.assertIn(
+            ("human", "store_publish"),
+            {(t["owner"], t["action_type"]) for t in day5},
+        )

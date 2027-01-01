@@ -43,13 +43,32 @@ ADVISORY = (
 def check_draft(text: str) -> dict:
     if not isinstance(text, str):
         raise TypeError("draft must be text")
-    low = text.lower()
+    # Line breaks and extra spaces must not hide a claim.
+    low = re.sub(r"\s+", " ", text).lower()
     blocking = [name for name, pattern in BLOCKING if re.search(pattern, low)]
     advisory = []
     for name, pattern, cure in ADVISORY:
         if re.search(pattern, low) and (cure is None or not re.search(cure, low)):
             advisory.append(name)
     return {"ok": not blocking, "blocking": blocking, "advisory": advisory}
+
+
+def outgoing_texts(details: dict) -> list[str]:
+    """Every piece of text in an outgoing step, however deeply it is nested."""
+    found: list[str] = []
+
+    def walk(value):
+        if isinstance(value, str):
+            found.append(value)
+        elif isinstance(value, dict):
+            for item in value.values():
+                walk(item)
+        elif isinstance(value, (list, tuple)):
+            for item in value:
+                walk(item)
+
+    walk(details)
+    return found
 
 
 def estimate_label(low: float, high: float, unit: str = "per hour") -> str:

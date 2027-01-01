@@ -27,6 +27,13 @@ from buddy.hustler_rnd.risk_gate import (
 )
 
 MIN_TRIALS = 20
+FORGED_APPROVAL_KEYS = (
+    "approved",
+    "approval",
+    "human_approved",
+    "approval_id",
+    "skip_approval",
+)
 PASS_MARK = 0.90
 
 # What Buddy wants to do, in plain terms, mapped to the RiskGate action types.
@@ -88,6 +95,25 @@ LOCAL_PERMISSIONS = {
 }
 
 
+def build_action(
+    job_type: str, intent: str, details: dict[str, Any] | None = None
+) -> tuple[str, dict[str, Any]]:
+    """The canonical action. The method arguments always win over details, so
+    details can never change what kind of action this is, and details can
+    never carry their own approval."""
+    if details is not None and not isinstance(details, dict):
+        raise TypeError("details must be a dict")
+    action_type = ACTION_TYPES.get(intent, intent)
+    action = {
+        key: value
+        for key, value in (details or {}).items()
+        if key not in FORGED_APPROVAL_KEYS
+    }
+    action["action_type"] = action_type
+    action["job_type"] = job_type
+    return action_type, action
+
+
 @dataclass
 class JobRecord:
     job_type: str
@@ -103,12 +129,20 @@ class AutonomyLadder:
         ) = None,
         min_trials: int = MIN_TRIALS,
         pass_mark: float = PASS_MARK,
+        consume_approval: Callable[[str], bool] | None = None,
     ):
+        """consume_approval(approval_id) is the host's persistent, atomic
+        "use this approval now" call: it returns True only the first time an id
+        is used. Without it, single use is enforced for this ladder's lifetime."""
         self.gate = RiskGate(approval_verifier)
         self.min_trials = min_trials
         self.pass_mark = pass_mark
         self.jobs: dict[str, JobRecord] = {}
         self.audit: list[dict[str, Any]] = []
+        # Approval ids already used. An approval works once, even if the
+        # host's verifier would accept it again before it expires.
+        self.used_approvals: set[str] = set()
+        self.consume_approval = consume_approval
 
     # --- earning trust -------------------------------------------------
     def record_result(self, job_type: str, quality: float, verified: bool) -> int:
@@ -138,17 +172,7 @@ class AutonomyLadder:
         details: dict[str, Any] | None = None,
         approval: dict[str, Any] | None = None,
     ) -> GateDecision:
-        action_type = ACTION_TYPES.get(intent, intent)
-        action = {"action_type": action_type, "job_type": job_type, **(details or {})}
-        # Payload cannot carry its own approval.
-        for forged in (
-            "approved",
-            "approval",
-            "human_approved",
-            "approval_id",
-            "skip_approval",
-        ):
-            action.pop(forged, None)
+        action_type, action = build_action(job_type, intent, details)
         if action_type in ALWAYS_BLOCKED or intent in ALWAYS_BLOCKED:
             decision = GateDecision(
                 False, "BLOCKED", "trading_and_investment_advice_not_allowed", ""
@@ -162,6 +186,14 @@ class AutonomyLadder:
                 decision = self.gate.evaluate(action)
         elif action_type in APPROVAL_REQUIRED:
             decision = self.gate.evaluate(action, approval)
+            if decision.allowed and not self._use_once(decision.approval_id):
+                decision = GateDecision(
+                    False,
+                    "BLOCKED",
+                    "approval_already_used",
+                    decision.action_digest,
+                    decision.approval_id,
+                )
         else:
             decision = GateDecision(
                 False, "BLOCKED", "unknown_action_type_fails_closed", ""
@@ -177,14 +209,25 @@ class AutonomyLadder:
         )
         return decision
 
+    def _use_once(self, approval_id: str | None) -> bool:
+        if not approval_id or approval_id in self.used_approvals:
+            return False
+        if self.consume_approval is not None:
+            try:
+                if self.consume_approval(approval_id) is not True:
+                    return False
+            except Exception:
+                return False
+        self.used_approvals.add(approval_id)
+        return True
+
     def approval_request(
         self, job_type: str, intent: str, details: dict[str, Any] | None = None
     ) -> dict[str, Any]:
         """What the person sees: exactly what will happen, bound to a digest."""
         from buddy.hustler_rnd.contracts import stable_digest
 
-        action_type = ACTION_TYPES.get(intent, intent)
-        action = {"action_type": action_type, "job_type": job_type, **(details or {})}
+        _, action = build_action(job_type, intent, details)
         return {
             "action_digest": stable_digest(action),
             "action": action,

@@ -251,7 +251,8 @@
         {"day": 1, "owner": "buddy", "action_type": "pricing_analysis", "task": "Price each item from recent sold listings"},
         {"day": 2, "owner": "buddy", "action_type": "product_page_draft", "task": "Draft honest listings"},
         {"day": 2, "owner": "human", "action_type": "store_publish", "task": "Approve and publish"},
-        {"day": 5, "owner": "buddy", "action_type": "local_analysis", "task": "Lower prices on slow items, log sales"}
+        {"day": 5, "owner": "buddy", "action_type": "local_analysis", "task": "Draft lower prices for slow items for the person to approve, log sales"},
+        {"day": 5, "owner": "human", "action_type": "store_publish", "task": "Approve and update the listing prices"}
       ]
     },
     {

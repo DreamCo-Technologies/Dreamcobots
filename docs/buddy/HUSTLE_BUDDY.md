@@ -94,12 +94,15 @@ Each new level needs fresh proof. Poor results (below 75%) move it down.
 
 The approval is tied to the exact action: change the amount or the recipient and it no longer counts.
 It expires, and it must be confirmed by the host. Flags inside the request can't approve anything.
+The words of a message or post are part of the approved action, so editing a draft after approval needs a new approval.
+An approval works once: using it again is refused. A host can pass `consume_approval` so single use also holds across restarts.
+Details can't change what kind of action it is: `action_type` and `job_type` always come from Buddy's own call.
 
 Trading and investment advice are blocked completely. Unknown actions are blocked.
 
 ## 5. Honesty rules
 
-`check_draft()` runs on every draft before it can reach the approval queue. It blocks:
+`check_draft()` runs on every piece of text in an outside step, wherever it sits, before the step can reach the approval queue. Line breaks can't hide a claim. It blocks:
 
 - promises of guaranteed income
 - fake reviews or pretending to be a customer
