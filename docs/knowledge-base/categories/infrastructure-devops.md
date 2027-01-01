@@ -2,7 +2,7 @@
 
 CI/CD, workflows, deployment, build systems, runtime, hosting, and developer operations.
 
-**Documents:** 35  
+**Documents:** 37  
 **Classification:** deterministic path/title heuristic; review the catalog before treating this assignment as authoritative.
 
 ## Documents
@@ -42,3 +42,5 @@ CI/CD, workflows, deployment, build systems, runtime, hosting, and developer ope
 - [`docs/UNIVERSAL_BOT_RUNTIME_CONTRACT.md`](../../UNIVERSAL_BOT_RUNTIME_CONTRACT.md) — `specification`; lifecycle intent: `operate`; 12700 bytes
 - [`docs/architecture/BUDDY_FAULT_TOLERANT_DIVISION_RUNTIME.md`](../../architecture/BUDDY_FAULT_TOLERANT_DIVISION_RUNTIME.md) — `reference-document`; lifecycle intent: `operate`; 2672 bytes
 - [`docs/engineering/BUDDY_CHAT_RUNTIME_P0_FINDINGS.md`](../../engineering/BUDDY_CHAT_RUNTIME_P0_FINDINGS.md) — `reference-document`; lifecycle intent: `operate`; 7499 bytes
+- [`starter_models/results-2027-01-01-ci-linux/SCOREBOARD.md`](../../../starter_models/results-2027-01-01-ci-linux/SCOREBOARD.md) — `runbook`; lifecycle intent: `operate`; 5049 bytes
+- [`starter_models/results-2027-01-01-ci-macos/SCOREBOARD.md`](../../../starter_models/results-2027-01-01-ci-macos/SCOREBOARD.md) — `runbook`; lifecycle intent: `operate`; 3100 bytes
