@@ -11,6 +11,7 @@ existing lesson validator, so it runs in seconds on any machine.
 
 Exit code 0 = all good, 1 = something to fix.
 """
+
 from __future__ import annotations
 
 import json
@@ -24,11 +25,51 @@ sys.path.insert(0, str(ROOT / "tools"))
 from validate_original_lesson import validate_lesson
 
 MAX_BYTES = 512 * 1024
-MEDIA = {".wav", ".mp3", ".m4a", ".flac", ".ogg", ".aac", ".mp4", ".mov", ".webm", ".avi",
-         ".png", ".jpg", ".jpeg", ".gif", ".webp", ".heic", ".bmp", ".tif", ".tiff"}
-ALLOWED = {"lessons": {".json"}, "rated-examples": {".jsonl"}, "jobs": {".json"},
-           "eval-sets": {".jsonl"}, "arena": {".json", ".py", ".js", ".ts", ".rs", ".c", ".cpp",
-           ".h", ".hpp", ".go", ".swift", ".kt", ".java", ".txt", ".jsonl", ".md"}}
+MEDIA = {
+    ".wav",
+    ".mp3",
+    ".m4a",
+    ".flac",
+    ".ogg",
+    ".aac",
+    ".mp4",
+    ".mov",
+    ".webm",
+    ".avi",
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".gif",
+    ".webp",
+    ".heic",
+    ".bmp",
+    ".tif",
+    ".tiff",
+}
+ALLOWED = {
+    "lessons": {".json"},
+    "rated-examples": {".jsonl"},
+    "jobs": {".json"},
+    "eval-sets": {".jsonl"},
+    "arena": {
+        ".json",
+        ".py",
+        ".js",
+        ".ts",
+        ".rs",
+        ".c",
+        ".cpp",
+        ".h",
+        ".hpp",
+        ".go",
+        ".swift",
+        ".kt",
+        ".java",
+        ".txt",
+        ".jsonl",
+        ".md",
+    },
+}
 LICENSES = {"own-work", "CC0-1.0", "CC-BY-4.0", "MIT", "Apache-2.0"}
 SECRETS = [
     (re.compile(r"sk_(live|test)_[0-9A-Za-z]{10,}"), "a Stripe key"),
@@ -39,7 +80,9 @@ SECRETS = [
     (re.compile(r"xox[baprs]-[0-9A-Za-z-]{10,}"), "a Slack token"),
 ]
 # Simple personal-data patterns. Example domains (example.com) are allowed.
-EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@(?!example\.(com|org)\b)[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+EMAIL = re.compile(
+    r"[A-Za-z0-9._%+-]+@(?!example\.(com|org)\b)[A-Za-z0-9.-]+\.[A-Za-z]{2,}"
+)
 PHONE = re.compile(r"(?<!\d)(\+?1[ .-]?)?\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}(?!\d)")
 
 LESSON_FIXES = {
@@ -65,16 +108,25 @@ class Report:
         self.problems.append((str(path.relative_to(ROOT)), problem, fix))
 
 
-def need(report: Report, path: Path, where: str, item: dict, fields: dict[str, type]) -> bool:
+def need(
+    report: Report, path: Path, where: str, item: dict, fields: dict[str, type]
+) -> bool:
     ok = True
     for name, kind in fields.items():
         value = item.get(name)
         if value is None or (isinstance(value, str) and not value.strip()):
-            report.add(path, f"{where}: '{name}' is missing or empty.", f"Add a '{name}' value.")
+            report.add(
+                path,
+                f"{where}: '{name}' is missing or empty.",
+                f"Add a '{name}' value.",
+            )
             ok = False
         elif not isinstance(value, kind):
-            report.add(path, f"{where}: '{name}' should be {kind.__name__}.",
-                       f"Change '{name}' to a {kind.__name__}.")
+            report.add(
+                path,
+                f"{where}: '{name}' should be {kind.__name__}.",
+                f"Change '{name}' to a {kind.__name__}.",
+            )
             ok = False
     return ok
 
@@ -82,30 +134,50 @@ def need(report: Report, path: Path, where: str, item: dict, fields: dict[str, t
 def check_rights(report: Report, path: Path, where: str, item: dict) -> None:
     rights = item.get("rights")
     if not isinstance(rights, dict):
-        report.add(path, f"{where}: there is no 'rights' section.",
-                   'Add "rights": {"license": "own-work", "i_have_the_right_to_share": true}.')
+        report.add(
+            path,
+            f"{where}: there is no 'rights' section.",
+            'Add "rights": {"license": "own-work", "i_have_the_right_to_share": true}.',
+        )
         return
     if rights.get("license") not in LICENSES:
-        report.add(path, f"{where}: license '{rights.get('license')}' is not on the allowed list.",
-                   f"Use one of: {', '.join(sorted(LICENSES))}.")
+        report.add(
+            path,
+            f"{where}: license '{rights.get('license')}' is not on the allowed list.",
+            f"Use one of: {', '.join(sorted(LICENSES))}.",
+        )
     if rights.get("i_have_the_right_to_share") is not True:
-        report.add(path, f"{where}: you have not confirmed you may share this.",
-                   'Set "i_have_the_right_to_share": true only if it is your own work or openly licensed.')
+        report.add(
+            path,
+            f"{where}: you have not confirmed you may share this.",
+            'Set "i_have_the_right_to_share": true only if it is your own work or openly licensed.',
+        )
     if rights.get("contains_real_person_voice_or_image"):
-        report.add(path, f"{where}: it says it contains a real person's voice or image.",
-                   "Remove it. Voices and faces can only come from the person's own Buddy account, with their approval.")
+        report.add(
+            path,
+            f"{where}: it says it contains a real person's voice or image.",
+            "Remove it. Voices and faces can only come from the person's own Buddy account, with their approval.",
+        )
 
 
 def check_text(report: Report, path: Path, text: str) -> None:
     for pattern, label in SECRETS:
         if pattern.search(text):
-            report.add(path, f"This file looks like it contains {label}.",
-                       "Delete it from the file, and change that key wherever it is used, because it is now exposed.")
+            report.add(
+                path,
+                f"This file looks like it contains {label}.",
+                "Delete it from the file, and change that key wherever it is used, because it is now exposed.",
+            )
     if EMAIL.search(text):
-        report.add(path, "This file contains an email address.",
-                   "Remove personal contact details, or use name@example.com.")
+        report.add(
+            path,
+            "This file contains an email address.",
+            "Remove personal contact details, or use name@example.com.",
+        )
     if PHONE.search(text):
-        report.add(path, "This file contains what looks like a phone number.", "Remove it.")
+        report.add(
+            path, "This file contains what looks like a phone number.", "Remove it."
+        )
 
 
 def read_jsonl(report: Report, path: Path, text: str) -> list[dict]:
@@ -116,8 +188,11 @@ def read_jsonl(report: Report, path: Path, text: str) -> list[dict]:
         try:
             row = json.loads(line)
         except json.JSONDecodeError as err:
-            report.add(path, f"Line {n} is not valid JSON ({err.msg}).",
-                       "Each line must be one complete JSON object. Check for a missing quote, comma or brace.")
+            report.add(
+                path,
+                f"Line {n} is not valid JSON ({err.msg}).",
+                "Each line must be one complete JSON object. Check for a missing quote, comma or brace.",
+            )
             continue
         if not isinstance(row, dict):
             report.add(path, f"Line {n} is not a JSON object.", "Wrap the line in { }.")
@@ -130,7 +205,10 @@ def read_jsonl(report: Report, path: Path, text: str) -> list[dict]:
 
 def check_lesson(report, path, item):
     for err in validate_lesson(item):
-        fix = next((f for key, f in LESSON_FIXES.items() if key in err), "See contributions/lessons/_example.json.")
+        fix = next(
+            (f for key, f in LESSON_FIXES.items() if key in err),
+            "See contributions/lessons/_example.json.",
+        )
         report.add(path, f"Lesson: {err}.", fix)
 
 
@@ -139,24 +217,57 @@ def check_rated(report, path, rows):
         where = f"Line {n}"
         need(report, path, where, row, {"prompt": str, "response": str, "why": str})
         rating = row.get("rating")
-        if not isinstance(rating, int) or isinstance(rating, bool) or not 1 <= rating <= 5:
-            report.add(path, f"{where}: 'rating' must be a whole number from 1 to 5.",
-                       "Use 5 for great, 1 for bad.")
+        if (
+            not isinstance(rating, int)
+            or isinstance(rating, bool)
+            or not 1 <= rating <= 5
+        ):
+            report.add(
+                path,
+                f"{where}: 'rating' must be a whole number from 1 to 5.",
+                "Use 5 for great, 1 for bad.",
+            )
         check_rights(report, path, where, row)
 
 
 def check_job(report, path, item):
-    if need(report, path, "Job", item, {"job_id": str, "division_id": int, "goal": str,
-                                          "steps": list, "done_when": list}):
+    if need(
+        report,
+        path,
+        "Job",
+        item,
+        {
+            "job_id": str,
+            "division_id": int,
+            "goal": str,
+            "steps": list,
+            "done_when": list,
+        },
+    ):
         if not 1 <= item["division_id"] <= 65:
-            report.add(path, "Job: 'division_id' must be from 1 to 65.", "Pick the division this job belongs to.")
+            report.add(
+                path,
+                "Job: 'division_id' must be from 1 to 65.",
+                "Pick the division this job belongs to.",
+            )
         if len(item["steps"]) < 2:
-            report.add(path, "Job: it needs at least 2 steps.", "Break the job into small steps a learner can follow.")
+            report.add(
+                path,
+                "Job: it needs at least 2 steps.",
+                "Break the job into small steps a learner can follow.",
+            )
         if not item["done_when"]:
-            report.add(path, "Job: 'done_when' is empty.", "Say how anyone can check the job was done right.")
+            report.add(
+                path,
+                "Job: 'done_when' is empty.",
+                "Say how anyone can check the job was done right.",
+            )
         if item.get("needs_approval_for") is None:
-            report.add(path, "Job: 'needs_approval_for' is missing.",
-                       'List actions that need a human yes (spending, sending, posting), or use [].')
+            report.add(
+                path,
+                "Job: 'needs_approval_for' is missing.",
+                "List actions that need a human yes (spending, sending, posting), or use [].",
+            )
     check_rights(report, path, "Job", item)
 
 
@@ -166,20 +277,36 @@ def check_eval(report, path, rows):
         where = f"Line {n}"
         need(report, path, where, row, {"id": str, "prompt": str})
         if not (row.get("expected") or row.get("criteria")):
-            report.add(path, f"{where}: it needs 'expected' (the right answer) or 'criteria' (how to judge).",
-                       "Add one of them.")
+            report.add(
+                path,
+                f"{where}: it needs 'expected' (the right answer) or 'criteria' (how to judge).",
+                "Add one of them.",
+            )
         if row.get("id") in seen:
-            report.add(path, f"{where}: id '{row.get('id')}' is used twice.", "Give each line its own id.")
+            report.add(
+                path,
+                f"{where}: id '{row.get('id')}' is used twice.",
+                "Give each line its own id.",
+            )
         seen.add(row.get("id"))
         check_rights(report, path, where, row)
 
 
 def check_arena(report, path, item):
-    need(report, path, "Arena submission", item, {"challenge_id": str, "language": str, "entrypoint": str})
+    need(
+        report,
+        path,
+        "Arena submission",
+        item,
+        {"challenge_id": str, "language": str, "entrypoint": str},
+    )
     entry = item.get("entrypoint")
     if isinstance(entry, str) and entry and not (path.parent / entry).exists():
-        report.add(path, f"Arena submission: the entrypoint file '{entry}' is not in this folder.",
-                   "Add the file, or fix the name in submission.json.")
+        report.add(
+            path,
+            f"Arena submission: the entrypoint file '{entry}' is not in this folder.",
+            "Add the file, or fix the name in submission.json.",
+        )
     check_rights(report, path, "Arena submission", item)
 
 
@@ -194,19 +321,30 @@ def check_file(report: Report, path: Path, examples: bool = False) -> None:
     report.checked += 1
     ext = path.suffix.lower()
     if ext in MEDIA:
-        report.add(path, "Voice, image and video files can't be added here.",
-                   "Upload voices and faces in your own Buddy account, where the owner approves who may use them.")
+        report.add(
+            path,
+            "Voice, image and video files can't be added here.",
+            "Upload voices and faces in your own Buddy account, where the owner approves who may use them.",
+        )
         return
     if kind not in ALLOWED:
-        report.add(path, f"'{rel.parts[0]}' is not a contribution folder.",
-                   f"Put the file in one of: {', '.join(sorted(ALLOWED))}.")
+        report.add(
+            path,
+            f"'{rel.parts[0]}' is not a contribution folder.",
+            f"Put the file in one of: {', '.join(sorted(ALLOWED))}.",
+        )
         return
     if ext not in ALLOWED[kind]:
-        report.add(path, f"A '{ext or 'no extension'}' file doesn't belong in {kind}/.",
-                   f"Use: {', '.join(sorted(ALLOWED[kind]))}.")
+        report.add(
+            path,
+            f"A '{ext or 'no extension'}' file doesn't belong in {kind}/.",
+            f"Use: {', '.join(sorted(ALLOWED[kind]))}.",
+        )
         return
     if path.stat().st_size > MAX_BYTES:
-        report.add(path, "The file is bigger than 512 KB.", "Split it into smaller files.")
+        report.add(
+            path, "The file is bigger than 512 KB.", "Split it into smaller files."
+        )
         return
     try:
         text = path.read_text(encoding="utf-8")
@@ -223,19 +361,28 @@ def check_file(report: Report, path: Path, examples: bool = False) -> None:
     try:
         item = json.loads(text)
     except json.JSONDecodeError as err:
-        report.add(path, f"This is not valid JSON (line {err.lineno}: {err.msg}).",
-                   "Paste it into a JSON checker, or compare with the _example file in the same folder.")
+        report.add(
+            path,
+            f"This is not valid JSON (line {err.lineno}: {err.msg}).",
+            "Paste it into a JSON checker, or compare with the _example file in the same folder.",
+        )
         return
     if not isinstance(item, dict):
         report.add(path, "The file should hold one JSON object.", "Wrap it in { }.")
         return
-    {"lessons": check_lesson, "jobs": check_job, "arena": check_arena}[kind](report, path, item)
+    {"lessons": check_lesson, "jobs": check_job, "arena": check_arena}[kind](
+        report, path, item
+    )
 
 
 def print_divisions() -> int:
     manifest = ROOT / "config/generated/division-model-manifest.json"
     data = json.loads(manifest.read_text(encoding="utf-8"))
-    rows = next(v for v in data.values() if isinstance(v, list)) if isinstance(data, dict) else data
+    rows = (
+        next(v for v in data.values() if isinstance(v, list))
+        if isinstance(data, dict)
+        else data
+    )
     for row in sorted(rows, key=lambda r: r["division_id"]):
         print(f"{row['division_id']:>3}  {row['division_name']}")
     return 0
@@ -261,9 +408,13 @@ def main(argv: list[str]) -> int:
         print(f"Found {len(report.problems)} thing(s) to fix:\n")
         for path, problem, fix in report.problems:
             print(f"  {path}\n    Problem: {problem}\n    Fix:     {fix}\n")
-        print("Push a new commit after fixing and this check runs again. Stuck? Comment on your pull request.")
+        print(
+            "Push a new commit after fixing and this check runs again. Stuck? Comment on your pull request."
+        )
         return 1
-    print(f"All good: {report.checked} contribution file(s) checked. Thank you for helping train Buddy!")
+    print(
+        f"All good: {report.checked} contribution file(s) checked. Thank you for helping train Buddy!"
+    )
     return 0
 
 

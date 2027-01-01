@@ -1,4 +1,5 @@
 """Tests for the friendly "Help train Buddy" contribution checker."""
+
 import json
 import shutil
 import subprocess
@@ -28,7 +29,10 @@ class CheckContributionsTest(unittest.TestCase):
         if isinstance(content, bytes):
             path.write_bytes(content)
         else:
-            path.write_text(content if isinstance(content, str) else json.dumps(content), encoding="utf-8")
+            path.write_text(
+                content if isinstance(content, str) else json.dumps(content),
+                encoding="utf-8",
+            )
         report = cc.Report()
         cc.check_file(report, path)
         return [p for _, p, _ in report.problems], [f for _, _, f in report.problems]
@@ -38,24 +42,42 @@ class CheckContributionsTest(unittest.TestCase):
 
     # Every example must pass, so beginners can copy them safely.
     def test_examples_pass(self):
-        result = subprocess.run([sys.executable, str(ROOT / "tools/check_contributions.py"), "--include-examples"],
-                                capture_output=True, text=True, check=False)
+        result = subprocess.run(
+            [
+                sys.executable,
+                str(ROOT / "tools/check_contributions.py"),
+                "--include-examples",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertIn("6 contribution file(s)", result.stdout)
 
     def test_examples_are_skipped_by_default(self):
-        result = subprocess.run([sys.executable, str(ROOT / "tools/check_contributions.py")],
-                                capture_output=True, text=True, check=False)
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "tools/check_contributions.py")],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
         self.assertEqual(result.returncode, 0, result.stdout)
 
     def test_division_list_prints(self):
-        result = subprocess.run([sys.executable, str(ROOT / "tools/check_contributions.py"), "--divisions"],
-                                capture_output=True, text=True, check=False)
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "tools/check_contributions.py"), "--divisions"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
         self.assertEqual(result.returncode, 0)
         self.assertEqual(len(result.stdout.splitlines()), 65)
 
     def test_good_lesson_copy_passes(self):
-        problems, _ = self.check("lessons", "my-lesson.json", self.example("lessons/_example.json"))
+        problems, _ = self.check(
+            "lessons", "my-lesson.json", self.example("lessons/_example.json")
+        )
         self.assertEqual(problems, [])
 
     def test_lesson_missing_field_gets_plain_fix(self):
