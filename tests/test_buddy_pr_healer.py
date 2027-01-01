@@ -3,6 +3,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from scripts import buddy_pr_healer
 from scripts.buddy_pr_healer import (
     is_healer_owned_pr,
     pytest_gate,
@@ -12,8 +13,6 @@ from scripts.buddy_pr_healer import (
     strip_process_secrets,
 )
 
-from scripts import buddy_pr_healer
-
 
 def test_resolve_token_accepts_dedicated_healer_secret(monkeypatch) -> None:
     monkeypatch.setenv("BUDDY_HEALER_TOKEN", "dedicated-test-token")
@@ -22,7 +21,9 @@ def test_resolve_token_accepts_dedicated_healer_secret(monkeypatch) -> None:
     assert resolve_token() == "dedicated-test-token"
 
 
-def test_strip_process_secrets_removes_dedicated_and_common_credentials(monkeypatch) -> None:
+def test_strip_process_secrets_removes_dedicated_and_common_credentials(
+    monkeypatch,
+) -> None:
     monkeypatch.setenv("BUDDY_HEALER_TOKEN", "dedicated-test-token")
     monkeypatch.setenv("OPENAI_API_KEY", "test-api-key")
     monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "test-aws-key")
@@ -35,7 +36,12 @@ def test_strip_process_secrets_removes_dedicated_and_common_credentials(monkeypa
 
 
 def test_workflow_passes_the_dedicated_secret_name() -> None:
-    workflow = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "buddy-autonomous-pr-healer.yml"
+    workflow = (
+        Path(__file__).resolve().parents[1]
+        / ".github"
+        / "workflows"
+        / "buddy-autonomous-pr-healer.yml"
+    )
     source = workflow.read_text(encoding="utf-8")
     assert "BUDDY_HEALER_TOKEN: ${{ secrets.BUDDY_HEALER_TOKEN }}" in source
     assert "GH_TOKEN: ${{ secrets.BUDDY_HEALER_TOKEN }}" not in source
@@ -65,7 +71,9 @@ def test_redact_removes_common_secret_shapes() -> None:
 
 def test_root_cause_classifies_observed_failure() -> None:
     pr = {"merge_conflict": False, "blocked_checks": []}
-    assert "missing_dependency_or_import" in root_cause(pr, "ModuleNotFoundError: No module named 'yaml'")
+    assert "missing_dependency_or_import" in root_cause(
+        pr, "ModuleNotFoundError: No module named 'yaml'"
+    )
 
 
 def test_root_cause_does_not_treat_approval_gate_as_code_failure() -> None:
@@ -73,7 +81,9 @@ def test_root_cause_does_not_treat_approval_gate_as_code_failure() -> None:
     assert root_cause(pr, "") == ["blocked_workflow_approval"]
 
 
-def test_pytest_gate_uses_network_disabled_read_only_container(tmp_path: Path, monkeypatch) -> None:
+def test_pytest_gate_uses_network_disabled_read_only_container(
+    tmp_path: Path, monkeypatch
+) -> None:
     monkeypatch.setenv("BUDDY_TEST_SANDBOX_IMAGE", "buddy-test:unit")
     calls = []
 
@@ -100,13 +110,18 @@ def test_pytest_gate_uses_network_disabled_read_only_container(tmp_path: Path, m
     assert "--mount" in command
     mount = command[command.index("--mount") + 1]
     assert mount.endswith(",readonly")
-    assert command[-4:] == ["python", "-m", "pytest", "--collect-only"] or "--collect-only" in command
+    assert (
+        command[-4:] == ["python", "-m", "pytest", "--collect-only"]
+        or "--collect-only" in command
+    )
     assert set(kwargs["env"]).issubset({"PATH", "LANG", "LC_ALL"})
     assert "BUDDY_HEALER_TOKEN" not in kwargs["env"]
     assert "GITHUB_TOKEN" not in kwargs["env"]
 
 
-def test_pytest_gate_fails_closed_without_sandbox_image(tmp_path: Path, monkeypatch) -> None:
+def test_pytest_gate_fails_closed_without_sandbox_image(
+    tmp_path: Path, monkeypatch
+) -> None:
     monkeypatch.delenv("BUDDY_TEST_SANDBOX_IMAGE", raising=False)
     passed, output, count, passed_count, skipped_count = pytest_gate(tmp_path)
     assert not passed
@@ -127,13 +142,19 @@ def test_pytest_gate_rejects_empty_collection(tmp_path: Path, monkeypatch) -> No
     assert (count, passed_count, skipped_count) == (0, 0, 0)
     assert "TEST_COLLECTION_FAILED" in output
 
+
 def test_root_cause_classifies_mainline_drift() -> None:
     pr = {"merge_conflict": False, "blocked_checks": [], "behind_main_by": 7}
     assert root_cause(pr, "") == ["mainline_drift"]
 
 
 def test_workflow_triggers_on_failed_check_suite_and_retains_manual_schedule() -> None:
-    workflow = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "buddy-autonomous-pr-healer.yml"
+    workflow = (
+        Path(__file__).resolve().parents[1]
+        / ".github"
+        / "workflows"
+        / "buddy-autonomous-pr-healer.yml"
+    )
     source = workflow.read_text(encoding="utf-8")
     assert "check_suite:" in source
     assert "types: [completed]" in source
@@ -142,29 +163,39 @@ def test_workflow_triggers_on_failed_check_suite_and_retains_manual_schedule() -
     assert "ref: main" in source
     assert "BUDDY_TEST_SANDBOX_IMAGE" in source
     assert "docker build" in source
-    assert "--network=none" in (Path(__file__).resolve().parents[1] / "scripts" / "buddy_pr_healer.py").read_text(encoding="utf-8")
+    assert "--network=none" in (
+        Path(__file__).resolve().parents[1] / "scripts" / "buddy_pr_healer.py"
+    ).read_text(encoding="utf-8")
     assert "schedule:" in source
     assert "workflow_dispatch:" in source
 
 
-
 def test_healer_does_not_select_its_own_pr_or_generated_repair_pr() -> None:
-    assert is_healer_owned_pr("codex/autonomous-pr-healer-distillation", "Add Buddy PR healer")
-    assert is_healer_owned_pr("buddy-healer/pr-123-abcdef12-12345678", "Verified repair")
+    assert is_healer_owned_pr(
+        "codex/autonomous-pr-healer-distillation", "Add Buddy PR healer"
+    )
+    assert is_healer_owned_pr(
+        "buddy-healer/pr-123-abcdef12-12345678", "Verified repair"
+    )
     assert not is_healer_owned_pr("fix/ordinary-test-failure", "Fix failing test")
-
 
 
 def test_list_broken_includes_green_prs_that_are_behind_main(monkeypatch) -> None:
     sha = "a" * 40
     main_sha = "b" * 40
     responses = {
-        "/pulls?state=open&per_page=100&page=1&sort=updated&direction=asc": [{"number": 123}],
+        "/pulls?state=open&per_page=100&page=1&sort=updated&direction=asc": [
+            {"number": 123}
+        ],
         "/issues/123/comments?per_page=100&sort=updated&direction=desc": [],
         "/branches/main": {"commit": {"sha": main_sha}},
         "/pulls/123": {
             "title": "Feature PR",
-            "head": {"sha": sha, "ref": "feature/test", "repo": {"full_name": "DreamCo-Technologies/Dreamcobots"}},
+            "head": {
+                "sha": sha,
+                "ref": "feature/test",
+                "repo": {"full_name": "DreamCo-Technologies/Dreamcobots"},
+            },
             "base": {"ref": "main"},
             "mergeable": True,
             "draft": False,
@@ -172,7 +203,9 @@ def test_list_broken_includes_green_prs_that_are_behind_main(monkeypatch) -> Non
         f"/commits/{sha}/check-runs?per_page=100": {"check_runs": []},
         f"/compare/{main_sha}...{sha}": {"behind_by": 7},
     }
-    monkeypatch.setattr(buddy_pr_healer, "api", lambda path, *args, **kwargs: responses[path])
+    monkeypatch.setattr(
+        buddy_pr_healer, "api", lambda path, *args, **kwargs: responses[path]
+    )
     result = buddy_pr_healer.list_broken(50)
     assert len(result) == 1
     assert result[0]["behind_main_by"] == 7
@@ -180,14 +213,18 @@ def test_list_broken_includes_green_prs_that_are_behind_main(monkeypatch) -> Non
     assert result[0]["failed_checks"] == []
 
 
-def test_list_broken_skips_pr_already_triaged_for_exact_head_and_main(monkeypatch) -> None:
+def test_list_broken_skips_pr_already_triaged_for_exact_head_and_main(
+    monkeypatch,
+) -> None:
     head_sha = "a" * 40
     main_sha = "b" * 40
     signal_sha = buddy_pr_healer.triage_signal_sha([], True, 0)
     marker = buddy_pr_healer.triage_marker(head_sha, main_sha, signal_sha)
     responses = {
         "/branches/main": {"commit": {"sha": main_sha}},
-        "/pulls?state=open&per_page=100&page=1&sort=updated&direction=asc": [{"number": 123}],
+        "/pulls?state=open&per_page=100&page=1&sort=updated&direction=asc": [
+            {"number": 123}
+        ],
         "/pulls/123": {
             "title": "Already triaged PR",
             "head": {
@@ -205,7 +242,9 @@ def test_list_broken_skips_pr_already_triaged_for_exact_head_and_main(monkeypatc
         f"/commits/{head_sha}/check-runs?per_page=100": {"check_runs": []},
         f"/compare/{main_sha}...{head_sha}": {"behind_by": 0},
     }
-    monkeypatch.setattr(buddy_pr_healer, "api", lambda path, *args, **kwargs: responses[path])
+    monkeypatch.setattr(
+        buddy_pr_healer, "api", lambda path, *args, **kwargs: responses[path]
+    )
     assert buddy_pr_healer.list_broken(50) == []
 
 
@@ -214,9 +253,16 @@ def test_record_triage_marker_persists_only_exact_sha_and_result(monkeypatch) ->
     monkeypatch.setattr(
         buddy_pr_healer,
         "api",
-        lambda path, method="GET", payload=None: calls.append((path, method, payload)) or {},
+        lambda path, method="GET", payload=None: (
+            calls.append((path, method, payload)) or {}
+        ),
     )
-    pr = {"number": 123, "sha": "a" * 40, "main_sha": "b" * 40, "triage_signal_sha": "c" * 16}
+    pr = {
+        "number": 123,
+        "sha": "a" * 40,
+        "main_sha": "b" * 40,
+        "triage_signal_sha": "c" * 16,
+    }
     buddy_pr_healer.record_triage_marker(
         pr, {"status": "escalated", "reason": "manual_conflict_review_required"}
     )
@@ -224,7 +270,12 @@ def test_record_triage_marker_persists_only_exact_sha_and_result(monkeypatch) ->
     path, method, payload = calls[0]
     assert path == "/issues/123/comments"
     assert method == "POST"
-    assert buddy_pr_healer.triage_marker(pr["sha"], pr["main_sha"], pr["triage_signal_sha"]) in payload["body"]
+    assert (
+        buddy_pr_healer.triage_marker(
+            pr["sha"], pr["main_sha"], pr["triage_signal_sha"]
+        )
+        in payload["body"]
+    )
     assert "manual_conflict_review_required" in payload["body"]
 
 
@@ -236,7 +287,12 @@ def test_record_triage_marker_does_not_mark_retryable_main_advance(monkeypatch) 
         lambda *args, **kwargs: calls.append((args, kwargs)) or {},
     )
     buddy_pr_healer.record_triage_marker(
-        {"number": 123, "sha": "a" * 40, "main_sha": "b" * 40, "triage_signal_sha": "c" * 16},
+        {
+            "number": 123,
+            "sha": "a" * 40,
+            "main_sha": "b" * 40,
+            "triage_signal_sha": "c" * 16,
+        },
         {
             "status": "escalated",
             "reason": "main_advanced_during_repair_retry_against_latest_main",
@@ -251,7 +307,9 @@ def test_format_python_files_runs_ruff_and_black_only_for_changed_python_files(
     (tmp_path / "src").mkdir()
     (tmp_path / "tests").mkdir()
     (tmp_path / "src" / "app.py").write_text("value=1\\n", encoding="utf-8")
-    (tmp_path / "tests" / "test_app.py").write_text("def test_value():\\n    assert True\\n", encoding="utf-8")
+    (tmp_path / "tests" / "test_app.py").write_text(
+        "def test_value():\\n    assert True\\n", encoding="utf-8"
+    )
     calls = []
 
     def fake_run(command, **kwargs):
@@ -273,7 +331,9 @@ def test_format_python_files_runs_ruff_and_black_only_for_changed_python_files(
     ]
 
 
-def test_format_python_files_fails_closed_on_formatter_error(monkeypatch, tmp_path) -> None:
+def test_format_python_files_fails_closed_on_formatter_error(
+    monkeypatch, tmp_path
+) -> None:
     (tmp_path / "broken.py").write_text("value=1\\n", encoding="utf-8")
     calls = []
 
@@ -296,11 +356,11 @@ def test_format_python_files_skips_non_python_changes(monkeypatch, tmp_path) -> 
         "run",
         lambda *args, **kwargs: calls.append((args, kwargs)),
     )
-    passed, _output = buddy_pr_healer.format_python_files(tmp_path, ["README.md", "src/app.ts"])
+    passed, _output = buddy_pr_healer.format_python_files(
+        tmp_path, ["README.md", "src/app.ts"]
+    )
     assert passed
     assert calls == []
-
-
 
 
 def test_pytest_gate_rejects_all_skipped_test_runs(tmp_path: Path, monkeypatch) -> None:
@@ -321,7 +381,6 @@ def test_pytest_gate_rejects_all_skipped_test_runs(tmp_path: Path, monkeypatch) 
     assert "no test actually passed" in output
 
 
-
 def test_format_python_files_refuses_symlinked_python_targets(tmp_path: Path) -> None:
     outside = tmp_path.parent / "outside-buddy-healer.py"
     outside.write_text("value = 1\\n", encoding="utf-8")
@@ -330,6 +389,7 @@ def test_format_python_files_refuses_symlinked_python_targets(tmp_path: Path) ->
         link.symlink_to(outside)
     except (OSError, NotImplementedError):
         import pytest
+
         pytest.skip("file symlinks are unavailable on this platform")
     passed, output = buddy_pr_healer.format_python_files(tmp_path, ["candidate.py"])
     assert not passed
@@ -342,13 +402,25 @@ def test_missing_token_readiness_is_blocked_without_execution(tmp_path) -> None:
     import os
     import subprocess
 
-    workflow = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "buddy-autonomous-pr-healer.yml"
+    workflow = (
+        Path(__file__).resolve().parents[1]
+        / ".github"
+        / "workflows"
+        / "buddy-autonomous-pr-healer.yml"
+    )
     source = workflow.read_text(encoding="utf-8")
     assert "needs: readiness" in source
     assert "if: needs.readiness.outputs.ready == 'true'" in source
-    assert "github.event_name == 'workflow_dispatch' && steps.token.outputs.ready == 'false'" in source
-    block = source.split("      - name: Check dedicated repair token availability\n", 1)[1].split("      - name:", 1)[0]
-    script = "\n".join(line[10:] for line in block.split("        run: |\n", 1)[1].splitlines())
+    assert (
+        "github.event_name == 'workflow_dispatch' && steps.token.outputs.ready == 'false'"
+        in source
+    )
+    block = source.split(
+        "      - name: Check dedicated repair token availability\n", 1
+    )[1].split("      - name:", 1)[0]
+    script = "\n".join(
+        line[10:] for line in block.split("        run: |\n", 1)[1].splitlines()
+    )
     output = tmp_path / "output"
     summary = tmp_path / "summary"
     for token, expected in [("", "false"), ("test-token", "true")]:
@@ -356,7 +428,12 @@ def test_missing_token_readiness_is_blocked_without_execution(tmp_path) -> None:
         summary.write_text("")
         receipt = tmp_path / "artifacts" / "pr_healing_blocked.json"
         receipt.unlink(missing_ok=True)
-        env = dict(os.environ, BUDDY_HEALER_TOKEN=token, GITHUB_OUTPUT=str(output), GITHUB_STEP_SUMMARY=str(summary))
+        env = dict(
+            os.environ,
+            BUDDY_HEALER_TOKEN=token,
+            GITHUB_OUTPUT=str(output),
+            GITHUB_STEP_SUMMARY=str(summary),
+        )
         subprocess.run(["bash", "-c", script], cwd=tmp_path, env=env, check=True)
         assert output.read_text().strip() == "ready=" + expected
         if not token:
