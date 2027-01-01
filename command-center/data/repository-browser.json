@@ -735,12 +735,6 @@
     {
       "area": ".github",
       "kind": "delivery",
-      "path": ".github/workflows/bot-course-run.yml",
-      "protected": false
-    },
-    {
-      "area": ".github",
-      "kind": "delivery",
       "path": ".github/workflows/bot-production-readiness.yml",
       "protected": false
     },
@@ -2103,6 +2097,12 @@
     {
       "area": ".github",
       "kind": "delivery",
+      "path": ".github/workflows/hustle-buddy.yml",
+      "protected": false
+    },
+    {
+      "area": ".github",
+      "kind": "delivery",
       "path": ".github/workflows/intelligent-issue-cleaner.yml",
       "protected": false
     },
@@ -2548,12 +2548,6 @@
       "area": ".github",
       "kind": "delivery",
       "path": ".github/workflows/specialist-repository-registry.yml",
-      "protected": false
-    },
-    {
-      "area": ".github",
-      "kind": "delivery",
-      "path": ".github/workflows/starter-model-daily.yml",
       "protected": false
     },
     {
@@ -13113,6 +13107,48 @@
     {
       "area": "buddy",
       "kind": "orchestration",
+      "path": "buddy/hustle_buddy/__init__.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/hustle_buddy/autonomy.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/hustle_buddy/companion.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/hustle_buddy/honesty.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/hustle_buddy/matcher.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/hustle_buddy/playbooks.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/hustle_buddy/profile.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
       "path": "buddy/hustler_rnd/.env.example",
       "protected": true
     },
@@ -16947,12 +16983,6 @@
     {
       "area": "config",
       "kind": "configuration",
-      "path": "config/ai-college-carryover.json",
-      "protected": false
-    },
-    {
-      "area": "config",
-      "kind": "configuration",
       "path": "config/ai-college-task-assignments.json",
       "protected": false
     },
@@ -17122,12 +17152,6 @@
       "area": "config",
       "kind": "configuration",
       "path": "config/bot-pr-policy.json",
-      "protected": false
-    },
-    {
-      "area": "config",
-      "kind": "configuration",
-      "path": "config/bot-training-courses.json",
       "protected": false
     },
     {
@@ -20649,6 +20673,12 @@
     {
       "area": "config",
       "kind": "configuration",
+      "path": "config/hustle_buddy/money_paths.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
       "path": "config/implementation-quality-allowlist.json",
       "protected": false
     },
@@ -24015,30 +24045,6 @@
     {
       "area": "data",
       "kind": "supporting",
-      "path": "data/dreamco_training/division_jobs/part1.txt",
-      "protected": false
-    },
-    {
-      "area": "data",
-      "kind": "supporting",
-      "path": "data/dreamco_training/division_jobs/part2.txt",
-      "protected": false
-    },
-    {
-      "area": "data",
-      "kind": "supporting",
-      "path": "data/dreamco_training/division_jobs/part3.txt",
-      "protected": false
-    },
-    {
-      "area": "data",
-      "kind": "supporting",
-      "path": "data/dreamco_training/division_jobs/part4.txt",
-      "protected": false
-    },
-    {
-      "area": "data",
-      "kind": "supporting",
       "path": "data/dreamco_training/lessons/universal_task_mastery_lessons_v1.json",
       "protected": false
     },
@@ -24381,19 +24387,7 @@
     {
       "area": "docs",
       "kind": "documentation",
-      "path": "docs/AI_COLLEGE_CARRYOVER.md",
-      "protected": false
-    },
-    {
-      "area": "docs",
-      "kind": "documentation",
       "path": "docs/AI_COLLEGE_FOUR_TIER_EXECUTION.md",
-      "protected": false
-    },
-    {
-      "area": "docs",
-      "kind": "documentation",
-      "path": "docs/AI_COLLEGE_MASTER_PLAN.md",
       "protected": false
     },
     {
@@ -26229,12 +26223,6 @@
     {
       "area": "docs",
       "kind": "documentation",
-      "path": "docs/FLEET_TRAINING_ROADMAP.md",
-      "protected": false
-    },
-    {
-      "area": "docs",
-      "kind": "documentation",
       "path": "docs/FOUNDRY_GPU_AND_DISTILLATION.md",
       "protected": false
     },
@@ -27646,6 +27634,12 @@
       "area": "docs",
       "kind": "documentation",
       "path": "docs/buddy-video-mastery-release.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/buddy/HUSTLE_BUDDY.md",
       "protected": false
     },
     {
@@ -30394,12 +30388,6 @@
       "area": "(root)",
       "kind": "supporting",
       "path": "leads.html",
-      "protected": false
-    },
-    {
-      "area": "(root)",
-      "kind": "supporting",
-      "path": "learn-by-doing.html",
       "protected": false
     },
     {
@@ -40671,12 +40659,6 @@
     {
       "area": "tests",
       "kind": "verification",
-      "path": "tests/division-jobs.test.mjs",
-      "protected": false
-    },
-    {
-      "area": "tests",
-      "kind": "verification",
       "path": "tests/division-production-policy.test.ts",
       "protected": false
     },
@@ -40852,12 +40834,6 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/lead-engine-storage-contract.test.mjs",
-      "protected": false
-    },
-    {
-      "area": "tests",
-      "kind": "verification",
-      "path": "tests/learn-by-doing.browser.cjs",
       "protected": false
     },
     {
@@ -41355,12 +41331,6 @@
     {
       "area": "tests",
       "kind": "verification",
-      "path": "tests/skill-sim.test.mjs",
-      "protected": false
-    },
-    {
-      "area": "tests",
-      "kind": "verification",
       "path": "tests/specialist-prospectus-page.test.mjs",
       "protected": false
     },
@@ -41578,12 +41548,6 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_agentic_workbench.py",
-      "protected": false
-    },
-    {
-      "area": "tests",
-      "kind": "verification",
-      "path": "tests/test_ai_college_carryover.py",
       "protected": false
     },
     {
@@ -45297,6 +45261,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_hustle_buddy.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_hustle_freebie_watchtower.py",
       "protected": false
     },
@@ -46911,18 +46881,6 @@
     {
       "area": "tests",
       "kind": "verification",
-      "path": "tests/test_starter_model.py",
-      "protected": false
-    },
-    {
-      "area": "tests",
-      "kind": "verification",
-      "path": "tests/test_starter_model_rights.py",
-      "protected": false
-    },
-    {
-      "area": "tests",
-      "kind": "verification",
       "path": "tests/test_state_engine.py",
       "protected": false
     },
@@ -48219,12 +48177,6 @@
     {
       "area": "tools",
       "kind": "tooling",
-      "path": "tools/build_ai_college_carryover.py",
-      "protected": false
-    },
-    {
-      "area": "tools",
-      "kind": "tooling",
       "path": "tools/build_ai_college_task_routing.py",
       "protected": false
     },
@@ -48460,12 +48412,6 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/build_division_huggingface_taxonomy_map.py",
-      "protected": false
-    },
-    {
-      "area": "tools",
-      "kind": "tooling",
-      "path": "tools/build_division_jobs.mjs",
       "protected": false
     },
     {
@@ -50500,36 +50446,6 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/sql-migration-extension-policy.mjs",
-      "protected": false
-    },
-    {
-      "area": "tools",
-      "kind": "tooling",
-      "path": "tools/starter_model/build_corpus.py",
-      "protected": false
-    },
-    {
-      "area": "tools",
-      "kind": "tooling",
-      "path": "tools/starter_model/build_fleet_roadmap.py",
-      "protected": false
-    },
-    {
-      "area": "tools",
-      "kind": "tooling",
-      "path": "tools/starter_model/courses.py",
-      "protected": false
-    },
-    {
-      "area": "tools",
-      "kind": "tooling",
-      "path": "tools/starter_model/rights.py",
-      "protected": false
-    },
-    {
-      "area": "tools",
-      "kind": "tooling",
-      "path": "tools/starter_model/train_tester.py",
       "protected": false
     },
     {
@@ -53157,12 +53073,6 @@
     {
       "area": "website",
       "kind": "public_ui",
-      "path": "website/data/division-jobs.json",
-      "protected": false
-    },
-    {
-      "area": "website",
-      "kind": "public_ui",
       "path": "website/data/divisions-live.json",
       "protected": false
     },
@@ -53860,12 +53770,6 @@
       "area": "website",
       "kind": "public_ui",
       "path": "website/data/school-proof.json",
-      "protected": false
-    },
-    {
-      "area": "website",
-      "kind": "public_ui",
-      "path": "website/data/skill-sims.json",
       "protected": false
     },
     {
@@ -55029,12 +54933,6 @@
     {
       "area": "website",
       "kind": "public_ui",
-      "path": "website/learn-by-doing.html",
-      "protected": false
-    },
-    {
-      "area": "website",
-      "kind": "public_ui",
       "path": "website/learn-failures.html",
       "protected": false
     },
@@ -56115,12 +56013,6 @@
     {
       "area": "website",
       "kind": "public_ui",
-      "path": "website/skill-sim.js",
-      "protected": false
-    },
-    {
-      "area": "website",
-      "kind": "public_ui",
       "path": "website/source-scanner.html",
       "protected": false
     },
@@ -56859,7 +56751,6 @@
     "irean-jordan.html",
     "leaders.html",
     "leads.html",
-    "learn-by-doing.html",
     "learn-failures.html",
     "learn-hf.html",
     "learn.html",
@@ -57005,8 +56896,8 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 9392,
-    "pages": 329,
+    "files": 9374,
+    "pages": 328,
     "protected_paths": 4
   }
 }
