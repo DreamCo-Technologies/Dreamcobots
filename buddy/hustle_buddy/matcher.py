@@ -5,6 +5,7 @@ against budget, days to first dollar, skill fit, risk fit, and the existing
 money.buddy_hustle_engine score for the related opportunity. Every dollar
 figure is an estimate.
 """
+
 from __future__ import annotations
 
 import json
@@ -13,8 +14,17 @@ from pathlib import Path
 
 from .profile import PersonProfile
 
-CATALOG_PATH = Path(__file__).resolve().parents[2] / "config" / "hustle_buddy" / "money_paths.json"
-WEIGHTS = {"hourly": 0.30, "cost": 0.15, "speed": 0.15, "fit": 0.20, "risk": 0.10, "engine": 0.10}
+CATALOG_PATH = (
+    Path(__file__).resolve().parents[2] / "config" / "hustle_buddy" / "money_paths.json"
+)
+WEIGHTS = {
+    "hourly": 0.30,
+    "cost": 0.15,
+    "speed": 0.15,
+    "fit": 0.20,
+    "risk": 0.10,
+    "engine": 0.10,
+}
 
 
 @lru_cache(maxsize=1)
@@ -59,7 +69,9 @@ def blocked_reasons(profile: PersonProfile, path: dict) -> list[str]:
     return reasons
 
 
-def _parts(profile: PersonProfile, path: dict, engine: dict[str, float]) -> dict[str, float]:
+def _parts(
+    profile: PersonProfile, path: dict, engine: dict[str, float]
+) -> dict[str, float]:
     mid = (path["hourly_usd_low"] + path["hourly_usd_high"]) / 2
     cost = path["startup_cost_usd"]
     budget = profile.starting_budget_usd
@@ -78,7 +90,9 @@ def _parts(profile: PersonProfile, path: dict, engine: dict[str, float]) -> dict
     }
 
 
-def match(profile: PersonProfile, limit: int = 5, include_blocked: bool = False) -> dict:
+def match(
+    profile: PersonProfile, limit: int = 5, include_blocked: bool = False
+) -> dict:
     catalog = load_catalog()
     engine = _engine_scores(profile)
     ranked, skipped = [], []
@@ -92,18 +106,26 @@ def match(profile: PersonProfile, limit: int = 5, include_blocked: bool = False)
         total = round(100 * sum(WEIGHTS[k] * v for k, v in parts.items()), 1)
         weekly_low = round(path["hourly_usd_low"] * profile.hours_per_week)
         weekly_high = round(path["hourly_usd_high"] * profile.hours_per_week)
-        ranked.append({
-            "id": path["id"], "name": path["name"], "category": path["category"], "score": total,
-            "score_parts": {k: round(v, 3) for k, v in parts.items()},
-            "estimated_hourly_usd": [path["hourly_usd_low"], path["hourly_usd_high"]],
-            "estimated_weekly_usd": [weekly_low, weekly_high],
-            "startup_cost_usd": path["startup_cost_usd"],
-            "over_budget": path["startup_cost_usd"] > profile.starting_budget_usd,
-            "days_to_first_dollar": path["days_to_first_dollar"],
-            "first_week": path["first_week"],
-            "blocked": bool(reasons),
-            "note": path.get("note", ""),
-        })
+        ranked.append(
+            {
+                "id": path["id"],
+                "name": path["name"],
+                "category": path["category"],
+                "score": total,
+                "score_parts": {k: round(v, 3) for k, v in parts.items()},
+                "estimated_hourly_usd": [
+                    path["hourly_usd_low"],
+                    path["hourly_usd_high"],
+                ],
+                "estimated_weekly_usd": [weekly_low, weekly_high],
+                "startup_cost_usd": path["startup_cost_usd"],
+                "over_budget": path["startup_cost_usd"] > profile.starting_budget_usd,
+                "days_to_first_dollar": path["days_to_first_dollar"],
+                "first_week": path["first_week"],
+                "blocked": bool(reasons),
+                "note": path.get("note", ""),
+            }
+        )
     ranked.sort(key=lambda r: (r["blocked"], -r["score"], r["startup_cost_usd"]))
     return {
         "estimate_notice": catalog["estimate_notice"],

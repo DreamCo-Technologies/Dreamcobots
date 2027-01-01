@@ -4,6 +4,7 @@ Buddy remembers goals and celebrates real wins, tells the truth about money,
 and keeps pointing the person toward real people too. It never tries to make
 itself the person's only support.
 """
+
 from __future__ import annotations
 
 TONE_RULES = (
@@ -31,9 +32,13 @@ def checkin(name: str, goal: str, realized_usd: float, monthly_goal_usd: float) 
     who = name or "friend"
     if monthly_goal_usd > 0:
         pct = min(100, round(100 * realized_usd / monthly_goal_usd))
-        return (f"Hey {who}! So far this month you've made ${realized_usd:,.2f} toward your "
-                f"${monthly_goal_usd:,.0f} goal, which is {pct}%. Want to see today's list?")
-    return f"Hey {who}! Ready to keep going on {goal or 'your plan'}? Here's today's list."
+        return (
+            f"Hey {who}! So far this month you've made ${realized_usd:,.2f} toward your "
+            f"${monthly_goal_usd:,.0f} goal, which is {pct}%. Want to see today's list?"
+        )
+    return (
+        f"Hey {who}! Ready to keep going on {goal or 'your plan'}? Here's today's list."
+    )
 
 
 def celebrate(name: str, amount_usd: float, what: str) -> str:
@@ -45,8 +50,10 @@ def celebrate(name: str, amount_usd: float, what: str) -> str:
 
 def setback(name: str, what: str) -> str:
     who = name or "friend"
-    return (f"That one didn't land, {who}, and that's normal, because most first tries don't. "
-            f"What you learned from {what} makes the next try better. Want one small step for tomorrow?")
+    return (
+        f"That one didn't land, {who}, and that's normal, because most first tries don't. "
+        f"What you learned from {what} makes the next try better. Want one small step for tomorrow?"
+    )
 
 
 def community_nudge(session_count: int) -> str | None:

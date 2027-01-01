@@ -11,13 +11,20 @@ Rules:
   only let Buddy do more of the local work (queueing, scheduling drafts,
   follow-up drafts) without asking first.
 """
+
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from statistics import mean
-from typing import Any, Callable
+from typing import Any
 
-from buddy.hustler_rnd.risk_gate import APPROVAL_REQUIRED, SAFE_LOCAL_ACTIONS, GateDecision, RiskGate
+from buddy.hustler_rnd.risk_gate import (
+    APPROVAL_REQUIRED,
+    SAFE_LOCAL_ACTIONS,
+    GateDecision,
+    RiskGate,
+)
 
 MIN_TRIALS = 20
 PASS_MARK = 0.90
@@ -42,17 +49,40 @@ ACTION_TYPES = {
     "apply_for_credit": "credit_application",
     "submit_bid": "government_bid",
 }
-ALWAYS_BLOCKED = frozenset({"brokerage_trade", "investment_advice", "trade", "crypto_trade"})
+ALWAYS_BLOCKED = frozenset(
+    {"brokerage_trade", "investment_advice", "trade", "crypto_trade"}
+)
 
 LEVELS = (
     (0, "watch", "Buddy researches and drafts only when asked."),
-    (1, "helper", "Buddy researches, drafts and plans on its own and shows the results."),
-    (2, "assistant", "Buddy also keeps the task queue and schedules its own drafting and follow-up drafts."),
-    (3, "partner", "Buddy runs the whole local workflow for this job and brings every external step to the person for approval."),
+    (
+        1,
+        "helper",
+        "Buddy researches, drafts and plans on its own and shows the results.",
+    ),
+    (
+        2,
+        "assistant",
+        "Buddy also keeps the task queue and schedules its own drafting and follow-up drafts.",
+    ),
+    (
+        3,
+        "partner",
+        "Buddy runs the whole local workflow for this job and brings every external step to the person for approval.",
+    ),
 )
 LOCAL_PERMISSIONS = {
     0: frozenset({"research_query", "local_draft"}),
-    1: frozenset({"research_query", "local_draft", "simulation_plan", "pricing_analysis", "local_analysis", "product_page_draft"}),
+    1: frozenset(
+        {
+            "research_query",
+            "local_draft",
+            "simulation_plan",
+            "pricing_analysis",
+            "local_analysis",
+            "product_page_draft",
+        }
+    ),
     2: frozenset(SAFE_LOCAL_ACTIONS),
     3: frozenset(SAFE_LOCAL_ACTIONS),
 }
@@ -66,8 +96,14 @@ class JobRecord:
 
 
 class AutonomyLadder:
-    def __init__(self, approval_verifier: Callable[[dict[str, Any], dict[str, Any]], bool] | None = None,
-                 min_trials: int = MIN_TRIALS, pass_mark: float = PASS_MARK):
+    def __init__(
+        self,
+        approval_verifier: (
+            Callable[[dict[str, Any], dict[str, Any]], bool] | None
+        ) = None,
+        min_trials: int = MIN_TRIALS,
+        pass_mark: float = PASS_MARK,
+    ):
         self.gate = RiskGate(approval_verifier)
         self.min_trials = min_trials
         self.pass_mark = pass_mark
@@ -82,10 +118,10 @@ class AutonomyLadder:
         job = self.jobs.setdefault(job_type, JobRecord(job_type))
         if verified:
             job.scores.append(quality)
-        recent = job.scores[-self.min_trials:]
+        recent = job.scores[-self.min_trials :]
         if len(recent) >= self.min_trials and mean(recent) >= self.pass_mark:
             job.level = min(3, job.level + 1)
-            job.scores.clear()          # each new level needs fresh proof
+            job.scores.clear()  # each new level needs fresh proof
         elif len(recent) >= self.min_trials and mean(recent) < self.pass_mark - 0.15:
             job.level = max(0, job.level - 1)
             job.scores.clear()
@@ -95,32 +131,62 @@ class AutonomyLadder:
         return self.jobs.get(job_type, JobRecord(job_type)).level
 
     # --- acting --------------------------------------------------------
-    def request(self, job_type: str, intent: str, details: dict[str, Any] | None = None,
-                approval: dict[str, Any] | None = None) -> GateDecision:
+    def request(
+        self,
+        job_type: str,
+        intent: str,
+        details: dict[str, Any] | None = None,
+        approval: dict[str, Any] | None = None,
+    ) -> GateDecision:
         action_type = ACTION_TYPES.get(intent, intent)
         action = {"action_type": action_type, "job_type": job_type, **(details or {})}
         # Payload cannot carry its own approval.
-        for forged in ("approved", "approval", "human_approved", "approval_id", "skip_approval"):
+        for forged in (
+            "approved",
+            "approval",
+            "human_approved",
+            "approval_id",
+            "skip_approval",
+        ):
             action.pop(forged, None)
         if action_type in ALWAYS_BLOCKED or intent in ALWAYS_BLOCKED:
-            decision = GateDecision(False, "BLOCKED", "trading_and_investment_advice_not_allowed", "")
+            decision = GateDecision(
+                False, "BLOCKED", "trading_and_investment_advice_not_allowed", ""
+            )
         elif action_type in SAFE_LOCAL_ACTIONS:
             if action_type not in LOCAL_PERMISSIONS[self.level(job_type)]:
-                decision = GateDecision(False, "ASK_FIRST", "level_too_low_for_unprompted_local_work", "")
+                decision = GateDecision(
+                    False, "ASK_FIRST", "level_too_low_for_unprompted_local_work", ""
+                )
             else:
                 decision = self.gate.evaluate(action)
         elif action_type in APPROVAL_REQUIRED:
             decision = self.gate.evaluate(action, approval)
         else:
-            decision = GateDecision(False, "BLOCKED", "unknown_action_type_fails_closed", "")
-        self.audit.append({"job_type": job_type, "intent": intent, "action_type": action_type,
-                           "status": decision.status, "reason": decision.reason})
+            decision = GateDecision(
+                False, "BLOCKED", "unknown_action_type_fails_closed", ""
+            )
+        self.audit.append(
+            {
+                "job_type": job_type,
+                "intent": intent,
+                "action_type": action_type,
+                "status": decision.status,
+                "reason": decision.reason,
+            }
+        )
         return decision
 
-    def approval_request(self, job_type: str, intent: str, details: dict[str, Any] | None = None) -> dict[str, Any]:
+    def approval_request(
+        self, job_type: str, intent: str, details: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
         """What the person sees: exactly what will happen, bound to a digest."""
         from buddy.hustler_rnd.contracts import stable_digest
+
         action_type = ACTION_TYPES.get(intent, intent)
         action = {"action_type": action_type, "job_type": job_type, **(details or {})}
-        return {"action_digest": stable_digest(action), "action": action,
-                "ask": f"Buddy would like to {intent.replace('_', ' ')}: {details or {}}. Approve this one time?"}
+        return {
+            "action_digest": stable_digest(action),
+            "action": action,
+            "ask": f"Buddy would like to {intent.replace('_', ' ')}: {details or {}}. Approve this one time?",
+        }
