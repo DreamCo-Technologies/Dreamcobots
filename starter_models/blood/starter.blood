@@ -1,0 +1,586 @@
+// DreamCo native starter model: the Blood package (experimental language and compiler).
+//
+// Blood's job in the race is to test a young systems language and its compiler on real AI
+// work. This is the same transformer, backward pass and AdamW as every other package, on the
+// `conf` size. Today's Blood limits shape it, and the judge reports each one:
+//   - it computes in f64: a 32-bit decimal constant can crash the compiler (Blood Lab a10),
+//   - it reads tokens as decimal text, because its strings can't hold byte 0,
+//   - it can't save an exact checkpoint yet: there is no binary file writing, and
+//     f64_to_string keeps about 6 digits, so saving would silently change the weights,
+//   - it prints numbers as whole billionths, because it can't print 9 decimal places.
+// Run: starter <train.tokt> <eval.tokt> <steps>  (a .tokt file holds token ids as decimal text)
+// See ../SPEC.md.
+
+const V: usize = 300;
+const D: usize = 32;
+const L: usize = 2;
+const NH: usize = 4;
+const HS: usize = 8;
+const F: usize = 48;
+const T: usize = 16;
+const B: usize = 2;
+// Written as literals: a const built from other consts makes this Blood compiler emit
+// LLVM code that fails verification (found while building this file).
+const LAYER: usize = 8768; // 2*D + 4*D*D + 3*D*F
+const NP: usize = 27168;   // V*D + L*LAYER + D
+
+fn zeros(n: usize) -> Vec<f64> {
+    let mut v: Vec<f64> = Vec.with_capacity(n);
+    let mut i: usize = 0;
+    while i < n { v.push(0.0); i += 1; }
+    v
+}
+
+// Offset of part p (0 attn_norm, 1 wq, 2 wk, 3 wv, 4 wo, 5 mlp_norm, 6 wg, 7 wu, 8 wd) in layer l.
+fn off(l: usize, p: usize) -> usize {
+    let mut o: usize = V * D + l * LAYER;
+    let mut k: usize = 0;
+    while k < p {
+        if k == 0 || k == 5 { o += D; } else if k <= 4 { o += D * D; } else { o += D * F; }
+        k += 1;
+    }
+    o
+}
+
+fn is_norm(i: usize) -> bool {
+    if i >= V * D + L * LAYER { return true; }
+    if i < V * D { return false; }
+    let r: usize = (i - V * D) % LAYER;
+    let m: usize = off(0, 5) - V * D;
+    r < D || (r >= m && r < m + D)
+}
+
+fn init(p: &mut Vec<f64>) {
+    let mut s: u64 = 12345;
+    let mut i: usize = 0;
+    while i < NP {
+        let mut scale: f64 = 1.0 / sqrt(D as f64);
+        if i < V * D { scale = 0.1; }
+        if i >= V * D && i < V * D + L * LAYER && (i - V * D) % LAYER >= off(0, 8) - V * D {
+            scale = 1.0 / sqrt(F as f64);
+        }
+        if is_norm(i) {
+            p[i] = 1.0;
+        } else {
+            s = s * 6364136223846793005 + 1442695040888963407;
+            let u: f64 = ((s >> 11) as f64) / 9007199254740992.0;
+            p[i] = (u * 2.0 - 1.0) * scale;
+        }
+        i += 1;
+    }
+}
+
+// y[t][o] = sum_i x[xo + t*inn + i] * w[wo + i*out + o]
+fn mm(x: &Vec<f64>, xo: usize, inn: usize, w: &Vec<f64>, wo: usize, out: usize, y: &mut Vec<f64>) {
+    unchecked(bounds, generation) {
+    let mut t: usize = 0;
+    while t < T {
+        let mut o: usize = 0;
+        while o < out { y[t * out + o] = 0.0; o += 1; }
+        let mut i: usize = 0;
+        while i < inn {
+            let xv: f64 = x[xo + t * inn + i];
+            let mut o2: usize = 0;
+            while o2 < out { y[t * out + o2] = y[t * out + o2] + xv * w[wo + i * out + o2]; o2 += 1; }
+            i += 1;
+        }
+        t += 1;
+    }
+    }
+}
+
+// dx[t][i] (+)= sum_o dy[t][o] * w[wo + i*out + o]
+fn mm_bt(dy: &Vec<f64>, out: usize, w: &Vec<f64>, wo: usize, inn: usize, dx: &mut Vec<f64>, acc: bool) {
+    unchecked(bounds, generation) {
+    let mut t: usize = 0;
+    while t < T {
+        let mut i: usize = 0;
+        while i < inn {
+            let mut s: f64 = 0.0;
+            let mut o: usize = 0;
+            while o < out { s = s + dy[t * out + o] * w[wo + i * out + o]; o += 1; }
+            if acc { dx[t * inn + i] = dx[t * inn + i] + s; } else { dx[t * inn + i] = s; }
+            i += 1;
+        }
+        t += 1;
+    }
+    }
+}
+
+// g[go + i*out + o] += sum_t x[xo + t*inn + i] * dy[t][o]
+fn mm_at(x: &Vec<f64>, xo: usize, inn: usize, dy: &Vec<f64>, out: usize, g: &mut Vec<f64>, go: usize) {
+    unchecked(bounds, generation) {
+    let mut t: usize = 0;
+    while t < T {
+        let mut i: usize = 0;
+        while i < inn {
+            let xv: f64 = x[xo + t * inn + i];
+            let mut o: usize = 0;
+            while o < out { g[go + i * out + o] = g[go + i * out + o] + xv * dy[t * out + o]; o += 1; }
+            i += 1;
+        }
+        t += 1;
+    }
+    }
+}
+
+fn rmsnorm(x: &Vec<f64>, xo: usize, p: &Vec<f64>, go: usize, y: &mut Vec<f64>, yo: usize, r: &mut Vec<f64>, ro: usize) {
+    let mut t: usize = 0;
+    while t < T {
+        let mut s: f64 = 0.0;
+        let mut i: usize = 0;
+        while i < D { s = s + x[xo + t * D + i] * x[xo + t * D + i]; i += 1; }
+        r[ro + t] = 1.0 / sqrt(s / (D as f64) + 0.00001);
+        i = 0;
+        while i < D { y[yo + t * D + i] = x[xo + t * D + i] * r[ro + t] * p[go + i]; i += 1; }
+        t += 1;
+    }
+}
+
+fn rmsnorm_back(x: &Vec<f64>, xo: usize, r: &Vec<f64>, ro: usize, p: &Vec<f64>, go: usize, dy: &Vec<f64>,
+                g: &mut Vec<f64>, dx: &mut Vec<f64>, acc: bool) {
+    let mut t: usize = 0;
+    while t < T {
+        let rt: f64 = r[ro + t];
+        let mut dot: f64 = 0.0;
+        let mut i: usize = 0;
+        while i < D {
+            g[go + i] = g[go + i] + dy[t * D + i] * x[xo + t * D + i] * rt;
+            dot = dot + dy[t * D + i] * p[go + i] * x[xo + t * D + i];
+            i += 1;
+        }
+        dot = dot / (D as f64);
+        i = 0;
+        while i < D {
+            let v: f64 = rt * dy[t * D + i] * p[go + i] - rt * rt * rt * x[xo + t * D + i] * dot;
+            if acc { dx[t * D + i] = dx[t * D + i] + v; } else { dx[t * D + i] = v; }
+            i += 1;
+        }
+        t += 1;
+    }
+}
+
+fn rope(x: &mut Vec<f64>, xo: usize, cs: &Vec<f64>, sn: &Vec<f64>, back: bool) {
+    let mut t: usize = 0;
+    while t < T {
+        let mut h: usize = 0;
+        while h < NH {
+            let mut i: usize = 0;
+            while i < HS / 2 {
+                let ia: usize = xo + t * D + h * HS + i;
+                let ib: usize = ia + HS / 2;
+                let c: f64 = cs[t * (HS / 2) + i];
+                let s: f64 = sn[t * (HS / 2) + i];
+                let a: f64 = x[ia];
+                let b: f64 = x[ib];
+                if back { x[ia] = a * c + b * s; x[ib] = 0.0 - a * s + b * c; }
+                else { x[ia] = a * c - b * s; x[ib] = a * s + b * c; }
+                i += 1;
+            }
+            h += 1;
+        }
+        t += 1;
+    }
+}
+
+// One window at ids[st..st+T+1]. Adds scale*dloss to g when scale > 0. Returns the loss sum;
+// hits[0] gets the argmax hits. w holds every cache, see the layout in main.
+fn sequence(p: &Vec<f64>, g: &mut Vec<f64>, ids: &Vec<usize>, st: usize, scale: f64, w: &mut Vec<f64>,
+            cs: &Vec<f64>, sn: &Vec<f64>, hits: &mut Vec<usize>) -> f64 {
+    let td: usize = T * D;
+    let tf: usize = T * F;
+    let per: usize = 8 * td + 2 * T + NH * T * T + 4 * tf;
+    // per layer, at base = l * per: xin h q k v att xmid h2 (each td), r1 r2 (T), pr (NH*T*T), a b sg m (tf)
+    let gb: usize = L * per;
+    // globals after the layers: x xf hf (td), rf (T), logits dlog (T*V), tmp (T*F)
+    let gx: usize = gb;
+    let gxf: usize = gx + td;
+    let ghf: usize = gxf + td;
+    let grf: usize = ghf + td;
+    let glg: usize = grf + T;
+    let gdl: usize = glg + T * V;
+    let gtmp: usize = gdl + T * V;
+    let sc: f64 = 1.0 / sqrt(HS as f64);
+    let mut t: usize = 0;
+    while t < T {
+        let mut i: usize = 0;
+        while i < D { w[gx + t * D + i] = p[ids[st + t] * D + i]; i += 1; }
+        t += 1;
+    }
+    let mut tmp: Vec<f64> = zeros(T * F);
+    let mut buf: Vec<f64> = zeros(T * F);
+    let mut buf2: Vec<f64> = zeros(T * F);
+    let mut r1: Vec<f64> = zeros(T);
+    let mut l: usize = 0;
+    while l < L {
+        let b0: usize = l * per;
+        let (xin, h, q, k, vv, att, xmid, h2) = (b0, b0 + td, b0 + 2 * td, b0 + 3 * td, b0 + 4 * td, b0 + 5 * td, b0 + 6 * td, b0 + 7 * td);
+        let r1o: usize = b0 + 8 * td;
+        let r2o: usize = r1o + T;
+        let pro: usize = r2o + T;
+        let ao: usize = pro + NH * T * T;
+        let bo: usize = ao + tf;
+        let sgo: usize = bo + tf;
+        let mo: usize = sgo + tf;
+        let mut i: usize = 0;
+        while i < td { w[xin + i] = w[gx + i]; i += 1; }
+        // h = rmsnorm(x) * attn_norm, written through buf to keep one mutable borrow at a time
+        rmsnorm(&*w, gx, p, off(l, 0), &mut buf, 0, &mut r1, 0);
+        i = 0;
+        while i < td { w[h + i] = buf[i]; i += 1; }
+        i = 0;
+        while i < T { w[r1o + i] = r1[i]; i += 1; }
+        mm(&*w, h, D, p, off(l, 1), D, &mut tmp);
+        i = 0; while i < td { w[q + i] = tmp[i]; i += 1; }
+        mm(&*w, h, D, p, off(l, 2), D, &mut tmp);
+        i = 0; while i < td { w[k + i] = tmp[i]; i += 1; }
+        mm(&*w, h, D, p, off(l, 3), D, &mut tmp);
+        i = 0; while i < td { w[vv + i] = tmp[i]; i += 1; }
+        rope(w, q, cs, sn, false);
+        rope(w, k, cs, sn, false);
+        i = 0; while i < td { w[att + i] = 0.0; i += 1; }
+        let mut hh: usize = 0;
+        while hh < NH {
+            let mut tt: usize = 0;
+            while tt < T {
+                let ro: usize = pro + (hh * T + tt) * T;
+                let mut mx: f64 = 0.0 - 1.0e300;
+                let mut u: usize = 0;
+                while u <= tt {
+                    let mut s: f64 = 0.0;
+                    let mut e: usize = 0;
+                    while e < HS { s = s + w[q + tt * D + hh * HS + e] * w[k + u * D + hh * HS + e]; e += 1; }
+                    w[ro + u] = s * sc;
+                    if w[ro + u] > mx { mx = w[ro + u]; }
+                    u += 1;
+                }
+                let mut sum: f64 = 0.0;
+                u = 0;
+                while u <= tt { w[ro + u] = exp(w[ro + u] - mx); sum = sum + w[ro + u]; u += 1; }
+                u = 0;
+                while u < T { if u <= tt { w[ro + u] = w[ro + u] / sum; } else { w[ro + u] = 0.0; } u += 1; }
+                u = 0;
+                while u <= tt {
+                    let mut e: usize = 0;
+                    while e < HS {
+                        w[att + tt * D + hh * HS + e] = w[att + tt * D + hh * HS + e] + w[ro + u] * w[vv + u * D + hh * HS + e];
+                        e += 1;
+                    }
+                    u += 1;
+                }
+                tt += 1;
+            }
+            hh += 1;
+        }
+        mm(&*w, att, D, p, off(l, 4), D, &mut tmp);
+        i = 0; while i < td { w[gx + i] = w[gx + i] + tmp[i]; w[xmid + i] = w[gx + i]; i += 1; }
+        rmsnorm(&*w, gx, p, off(l, 5), &mut buf, 0, &mut r1, 0);
+        i = 0; while i < td { w[h2 + i] = buf[i]; i += 1; }
+        i = 0; while i < T { w[r2o + i] = r1[i]; i += 1; }
+        mm(&*w, h2, D, p, off(l, 6), F, &mut buf);
+        mm(&*w, h2, D, p, off(l, 7), F, &mut buf2);
+        i = 0;
+        while i < tf {
+            let a: f64 = buf[i];
+            let sg: f64 = 1.0 / (1.0 + exp(0.0 - a));
+            w[ao + i] = a; w[bo + i] = buf2[i]; w[sgo + i] = sg; w[mo + i] = a * sg * buf2[i];
+            i += 1;
+        }
+        mm(&*w, mo, F, p, off(l, 8), D, &mut tmp);
+        i = 0; while i < td { w[gx + i] = w[gx + i] + tmp[i]; i += 1; }
+        l += 1;
+    }
+    let fo: usize = V * D + L * LAYER;
+    let mut i: usize = 0;
+    while i < td { w[gxf + i] = w[gx + i]; i += 1; }
+    rmsnorm(&*w, gxf, p, fo, &mut buf, 0, &mut r1, 0);
+    i = 0; while i < td { w[ghf + i] = buf[i]; i += 1; }
+    i = 0; while i < T { w[grf + i] = r1[i]; i += 1; }
+    let mut logit: Vec<f64> = zeros(T * V);
+    let mut hf: Vec<f64> = zeros(td);
+    i = 0; while i < td { hf[i] = w[ghf + i]; i += 1; }
+    mm_bt(&hf, D, p, 0, V, &mut logit, false);
+    let mut loss: f64 = 0.0;
+    let mut dlog: Vec<f64> = zeros(T * V);
+    hits[0] = 0;
+    let mut tt: usize = 0;
+    while tt < T {
+        let mut mx: f64 = logit[tt * V];
+        let mut best: usize = 0;
+        let mut j: usize = 1;
+        while j < V { if logit[tt * V + j] > mx { mx = logit[tt * V + j]; best = j; } j += 1; }
+        let mut sum: f64 = 0.0;
+        j = 0;
+        while j < V { sum = sum + exp(logit[tt * V + j] - mx); j += 1; }
+        let tg: usize = ids[st + tt + 1];
+        loss = loss + log(sum) - (logit[tt * V + tg] - mx);
+        if best == tg { hits[0] = hits[0] + 1; }
+        j = 0;
+        while j < V { dlog[tt * V + j] = scale * exp(logit[tt * V + j] - mx) / sum; j += 1; }
+        dlog[tt * V + tg] = dlog[tt * V + tg] - scale;
+        tt += 1;
+    }
+    if scale <= 0.0 { return loss; }
+
+    // ---------------- backward
+    let mut dh: Vec<f64> = zeros(td);
+    let mut dx: Vec<f64> = zeros(td);
+    mm_at(&dlog, 0, V, &hf, D, g, 0);
+    // dhf = dlog · embed
+    let mut tt2: usize = 0;
+    while tt2 < T {
+        let mut e: usize = 0;
+        while e < D {
+            let mut s: f64 = 0.0;
+            let mut j: usize = 0;
+            while j < V { s = s + dlog[tt2 * V + j] * p[j * D + e]; j += 1; }
+            dh[tt2 * D + e] = s;
+            e += 1;
+        }
+        tt2 += 1;
+    }
+    let mut rtmp: Vec<f64> = zeros(T);
+    i = 0; while i < T { rtmp[i] = w[grf + i]; i += 1; }
+    let mut xs: Vec<f64> = zeros(td);
+    i = 0; while i < td { xs[i] = w[gxf + i]; i += 1; }
+    rmsnorm_back(&xs, 0, &rtmp, 0, p, fo, &dh, g, &mut dx, false);
+    let mut dm: Vec<f64> = zeros(tf);
+    let mut da: Vec<f64> = zeros(tf);
+    let mut db: Vec<f64> = zeros(tf);
+    let mut datt: Vec<f64> = zeros(td);
+    let mut dq: Vec<f64> = zeros(td);
+    let mut dk: Vec<f64> = zeros(td);
+    let mut dv: Vec<f64> = zeros(td);
+    let mut dp: Vec<f64> = zeros(T);
+    let mut ll: usize = L;
+    while ll > 0 {
+        ll -= 1;
+        let b0: usize = ll * per;
+        let (xin, h, q, k, vv, att, xmid, h2) = (b0, b0 + td, b0 + 2 * td, b0 + 3 * td, b0 + 4 * td, b0 + 5 * td, b0 + 6 * td, b0 + 7 * td);
+        let r1o: usize = b0 + 8 * td;
+        let r2o: usize = r1o + T;
+        let pro: usize = r2o + T;
+        let ao: usize = pro + NH * T * T;
+        let bo: usize = ao + tf;
+        let sgo: usize = bo + tf;
+        let mo: usize = sgo + tf;
+        mm_at(&*w, mo, F, &dx, D, g, off(ll, 8));
+        mm_bt(&dx, D, p, off(ll, 8), F, &mut dm, false);
+        i = 0;
+        while i < tf {
+            let a: f64 = w[ao + i];
+            let sg: f64 = w[sgo + i];
+            da[i] = dm[i] * w[bo + i] * (sg * (1.0 + a * (1.0 - sg)));
+            db[i] = dm[i] * a * sg;
+            i += 1;
+        }
+        mm_at(&*w, h2, D, &da, F, g, off(ll, 6));
+        mm_at(&*w, h2, D, &db, F, g, off(ll, 7));
+        mm_bt(&da, F, p, off(ll, 6), D, &mut dh, false);
+        mm_bt(&db, F, p, off(ll, 7), D, &mut dh, true);
+        i = 0; while i < T { rtmp[i] = w[r2o + i]; i += 1; }
+        i = 0; while i < td { xs[i] = w[xmid + i]; i += 1; }
+        rmsnorm_back(&xs, 0, &rtmp, 0, p, off(ll, 5), &dh, g, &mut dx, true);
+        mm_at(&*w, att, D, &dx, D, g, off(ll, 4));
+        mm_bt(&dx, D, p, off(ll, 4), D, &mut datt, false);
+        i = 0; while i < td { dq[i] = 0.0; dk[i] = 0.0; dv[i] = 0.0; i += 1; }
+        let mut hh: usize = 0;
+        while hh < NH {
+            let o: usize = hh * HS;
+            let mut t3: usize = 0;
+            while t3 < T {
+                let ro: usize = pro + (hh * T + t3) * T;
+                let mut dot: f64 = 0.0;
+                let mut u: usize = 0;
+                while u <= t3 {
+                    let mut s: f64 = 0.0;
+                    let mut e: usize = 0;
+                    while e < HS { s = s + datt[t3 * D + o + e] * w[vv + u * D + o + e]; e += 1; }
+                    dp[u] = s;
+                    dot = dot + w[ro + u] * s;
+                    e = 0;
+                    while e < HS { dv[u * D + o + e] = dv[u * D + o + e] + w[ro + u] * datt[t3 * D + o + e]; e += 1; }
+                    u += 1;
+                }
+                u = 0;
+                while u <= t3 {
+                    let ds: f64 = w[ro + u] * (dp[u] - dot) * sc;
+                    let mut e: usize = 0;
+                    while e < HS {
+                        dq[t3 * D + o + e] = dq[t3 * D + o + e] + ds * w[k + u * D + o + e];
+                        dk[u * D + o + e] = dk[u * D + o + e] + ds * w[q + t3 * D + o + e];
+                        e += 1;
+                    }
+                    u += 1;
+                }
+                t3 += 1;
+            }
+            hh += 1;
+        }
+        rope(&mut dq, 0, cs, sn, true);
+        rope(&mut dk, 0, cs, sn, true);
+        mm_at(&*w, h, D, &dq, D, g, off(ll, 1));
+        mm_at(&*w, h, D, &dk, D, g, off(ll, 2));
+        mm_at(&*w, h, D, &dv, D, g, off(ll, 3));
+        mm_bt(&dq, D, p, off(ll, 1), D, &mut dh, false);
+        mm_bt(&dk, D, p, off(ll, 2), D, &mut dh, true);
+        mm_bt(&dv, D, p, off(ll, 3), D, &mut dh, true);
+        i = 0; while i < T { rtmp[i] = w[r1o + i]; i += 1; }
+        i = 0; while i < td { xs[i] = w[xin + i]; i += 1; }
+        rmsnorm_back(&xs, 0, &rtmp, 0, p, off(ll, 0), &dh, g, &mut dx, true);
+    }
+    let mut t4: usize = 0;
+    while t4 < T {
+        let mut e: usize = 0;
+        while e < D { g[ids[st + t4] * D + e] = g[ids[st + t4] * D + e] + dx[t4 * D + e]; e += 1; }
+        t4 += 1;
+    }
+    loss
+}
+
+fn read_ids(path: &str) -> Vec<usize> {
+    let text: &str = file_read_to_string(path);
+    let b: &[u8] = text.as_bytes();
+    let mut ids: Vec<usize> = Vec.with_capacity(b.len() / 2 + 1);
+    let mut cur: usize = 0;
+    let mut have: bool = false;
+    let mut i: usize = 0;
+    while i < b.len() {
+        let c: u8 = b[i];
+        if c >= 48 && c <= 57 { cur = cur * 10 + ((c - 48) as usize); have = true; }
+        else { if have { ids.push(cur); } cur = 0; have = false; }
+        i += 1;
+    }
+    if have { ids.push(cur); }
+    ids
+}
+
+fn evaluate(p: &Vec<f64>, g: &mut Vec<f64>, ids: &Vec<usize>, w: &mut Vec<f64>, cs: &Vec<f64>, sn: &Vec<f64>,
+            acc: &mut Vec<f64>) -> f64 {
+    let mut hits: Vec<usize> = Vec.with_capacity(1);
+    hits.push(0);
+    let mut loss: f64 = 0.0;
+    let mut correct: usize = 0;
+    let mut used: usize = 0;
+    let mut st: usize = 0;
+    while st + T + 1 <= ids.len() && used < 64 {
+        loss = loss + sequence(p, g, ids, st, 0.0, w, cs, sn, &mut hits);
+        correct += hits[0];
+        used += 1;
+        st += T;
+    }
+    acc[0] = (correct as f64) / ((used * T) as f64);
+    loss / ((used * T) as f64)
+}
+
+fn show(key: &str, x: f64) {
+    print(", \"");
+    print(key);
+    print("_e9\": ");
+    print_i64(floor(x * 1000000000.0 + 0.5) as i64);
+}
+
+fn main() -> i32 {
+    if args_count() < 4 { println("usage: starter <train.tokt> <eval.tokt> <steps>"); return 2; }
+    if !file_exists(args_get(1)) || !file_exists(args_get(2)) { println("error: token file missing"); return 1; }
+    let data: Vec<usize> = read_ids(args_get(1));
+    let ev: Vec<usize> = read_ids(args_get(2));
+    let sb: &[u8] = args_get(3).as_bytes();
+    let mut steps: usize = 0;
+    let mut k: usize = 0;
+    while k < sb.len() {
+        if sb[k] < 48 || sb[k] > 57 { println("error: steps must be a whole number"); return 1; }
+        steps = steps * 10 + ((sb[k] - 48) as usize);
+        k += 1;
+    }
+    if steps < 1 { println("error: steps must be at least 1"); return 1; }
+    k = 0;
+    while k < data.len() { if data[k] >= V { println("error: token outside the vocabulary"); return 1; } k += 1; }
+    k = 0;
+    while k < ev.len() { if ev[k] >= V { println("error: token outside the vocabulary"); return 1; } k += 1; }
+    if data.len() < T + 2 || ev.len() < T + 1 { println("error: data is shorter than one window"); return 1; }
+    let mut p: Vec<f64> = zeros(NP);
+    let mut g: Vec<f64> = zeros(NP);
+    let mut m: Vec<f64> = zeros(NP);
+    let mut v: Vec<f64> = zeros(NP);
+    init(&mut p);
+    let mut start: Vec<f64> = zeros(NP);
+    k = 0; while k < NP { start[k] = p[k]; k += 1; }
+    let per: usize = 8 * T * D + 2 * T + NH * T * T + 4 * T * F;
+    let mut w: Vec<f64> = zeros(L * per + 3 * T * D + T + 2 * T * V + T * F);
+    let mut cs: Vec<f64> = zeros(T * (HS / 2));
+    let mut sn: Vec<f64> = zeros(T * (HS / 2));
+    let mut t: usize = 0;
+    while t < T {
+        let mut i: usize = 0;
+        while i < HS / 2 {
+            let ang: f64 = (t as f64) * pow(10000.0, 0.0 - 2.0 * (i as f64) / (HS as f64));
+            cs[t * (HS / 2) + i] = cos(ang);
+            sn[t * (HS / 2) + i] = sin(ang);
+            i += 1;
+        }
+        t += 1;
+    }
+    let mut acc: Vec<f64> = zeros(1);
+    let eb: f64 = evaluate(&p, &mut g, &ev, &mut w, &cs, &sn, &mut acc);
+    let ab: f64 = acc[0];
+    let mut hits: Vec<usize> = Vec.with_capacity(1);
+    hits.push(0);
+    let t0: u64 = blood_clock_nanos();
+    let mut first: f64 = 0.0;
+    let mut last: f64 = 0.0;
+    let mut s: usize = 0;
+    let n: usize = data.len();
+    while s < steps {
+        k = 0; while k < NP { g[k] = 0.0; k += 1; }
+        let mut total: f64 = 0.0;
+        let mut b: usize = 0;
+        while b < B {
+            let st: usize = ((s * B + b) * T) % (n - T - 1);
+            total = total + sequence(&p, &mut g, &data, st, 1.0 / ((B * T) as f64), &mut w, &cs, &sn, &mut hits);
+            b += 1;
+        }
+        // AdamW with global-norm clipping, exactly as SPEC.md says
+        let mut ss: f64 = 0.0;
+        k = 0; while k < NP { ss = ss + g[k] * g[k]; k += 1; }
+        let mut coef: f64 = 1.0 / (sqrt(ss) + 0.000001);
+        if coef > 1.0 { coef = 1.0; }
+        let ts: f64 = (s + 1) as f64;
+        let bc1: f64 = 1.0 - pow(0.9, ts);
+        let bc2: f64 = 1.0 - pow(0.95, ts);
+        let mut lrt: f64 = 0.003;
+        if s + 1 < 10 { lrt = 0.003 * ts / 10.0; }
+        k = 0;
+        while k < NP {
+            let gr: f64 = g[k] * coef;
+            m[k] = 0.9 * m[k] + 0.1 * gr;
+            v[k] = 0.95 * v[k] + 0.05 * gr * gr;
+            let mut wd: f64 = 0.1;
+            if is_norm(k) { wd = 0.0; }
+            p[k] = p[k] - lrt * ((m[k] / bc1) / (sqrt(v[k] / bc2) + 0.00000001) + wd * p[k]);
+            k += 1;
+        }
+        last = total / ((B * T) as f64);
+        if s == 0 { first = last; }
+        s += 1;
+    }
+    let elapsed: u64 = blood_clock_nanos() - t0;
+    let ea: f64 = evaluate(&p, &mut g, &ev, &mut w, &cs, &sn, &mut acc);
+    let mut delta: f64 = 0.0;
+    k = 0; while k < NP { delta = delta + (p[k] - start[k]) * (p[k] - start[k]); k += 1; }
+    print("{\"params\": ");
+    print_i64(NP as i64);
+    print(", \"steps\": ");
+    print_i64(steps as i64);
+    show("loss_first", first);
+    show("loss_last", last);
+    show("eval_before", eb);
+    show("eval_after", ea);
+    show("acc_before", ab);
+    show("acc_after", acc[0]);
+    show("weight_delta_l2", sqrt(delta));
+    print(", \"train_ms\": ");
+    print_i64((elapsed / 1000000) as i64);
+    println("}");
+    0
+}

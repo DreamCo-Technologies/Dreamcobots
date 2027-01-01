@@ -1,0 +1,16 @@
+[package]
+name = "dreamco-starter"
+version = "0.1.0"
+edition = "2021"
+description = "DreamCo native starter model in Rust (standard library only)"
+license-file = "../../LICENSE"
+publish = false
+
+[[bin]]
+name = "starter"
+path = "src/main.rs"
+
+[dependencies]
+
+[profile.release]
+opt-level = 3

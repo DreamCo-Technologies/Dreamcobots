@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DreamCo starter model in your browser</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; color: #1a1a1a; }
+  textarea { width: 100%; height: 8rem; font: 14px ui-monospace, monospace; }
+  button { font: inherit; padding: .4rem 1rem; margin-right: .5rem; }
+  pre { background: #f4f4f4; padding: .75rem; overflow-x: auto; }
+  .note { color: #555; font-size: .9rem; }
+</style>
+</head>
+<body>
+<h1>Train DreamCo's starter model in this tab</h1>
+<p class="note">The same JavaScript engine the language race measures, running on your device. Nothing is sent
+anywhere. This is the small <code>conf</code> size (27,168 parameters), so it trains in seconds; the full model
+has 54,342,144 and is meant for a server or a long-running job. Open it through a local web server
+(for example <code>python3 -m http.server</code> in <code>starter_models/javascript</code>), because browsers block
+modules opened straight from a file.</p>
+<label for="text">Practice text (your own words, or the sample)</label>
+<textarea id="text"></textarea>
+<p><label>Steps <input id="steps" type="number" value="60" min="1" max="2000"></label>
+<button id="train">Train</button><button id="save" disabled>Save checkpoint</button></p>
+<p><label>Prompt <input id="prompt" value="3+4=" size="24"></label> <button id="gen" disabled>Continue it</button></p>
+<pre id="log">Ready.</pre>
+<script type="module">
+import { Model, PRESETS, bpeTrain, bpeEncode, ckptBytes } from "./starter-core.mjs";
+
+const sample = [];
+for (let a = 1; a < 10; a++) for (let b = 1; b < 10; b++) sample.push(`${a}+${b}=${a + b}`, `${a} boxes of ${b} pens is ${a * b} pens`);
+document.getElementById("text").value = sample.join("\n");
+const log = (s) => { document.getElementById("log").textContent = s; };
+let model = null, merges = null;
+
+document.getElementById("train").onclick = () => {
+  const bytes = new TextEncoder().encode(document.getElementById("text").value);
+  merges = bpeTrain(bytes, PRESETS.conf.vocab);
+  const ids = Uint16Array.from(bpeEncode(bytes, merges));
+  if (ids.length < PRESETS.conf.seq * 3) { log("Please give a little more text."); return; }
+  const cut = Math.floor(ids.length * 0.9), train = ids.subarray(0, cut), test = ids.subarray(cut);
+  model = new Model(PRESETS.conf, true);
+  model.init(12345n);
+  const before = model.evaluate(test);
+  const steps = Math.max(1, Math.min(2000, Number(document.getElementById("steps").value) || 60));
+  const t0 = performance.now();
+  model.train(train, steps);
+  const after = model.evaluate(test);
+  log(`Trained ${steps} steps in ${((performance.now() - t0) / 1000).toFixed(1)} s on ${ids.length} tokens.\n` +
+      `Held-out loss ${before.loss.toFixed(3)} -> ${after.loss.toFixed(3)}, ` +
+      `next-token accuracy ${(before.accuracy * 100).toFixed(1)}% -> ${(after.accuracy * 100).toFixed(1)}%.`);
+  document.getElementById("gen").disabled = document.getElementById("save").disabled = false;
+};
+document.getElementById("gen").onclick = () => {
+  const p = document.getElementById("prompt").value;
+  log(`${p}${model.generate(p, merges, 12)}`);
+};
+document.getElementById("save").onclick = () => {
+  const url = URL.createObjectURL(new Blob([ckptBytes(model, 0, "none", "browser")]));
+  Object.assign(document.createElement("a"), { href: url, download: "starter-conf.safetensors" }).click();
+  URL.revokeObjectURL(url);
+};
+</script>
+</body>
+</html>
