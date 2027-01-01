@@ -2,13 +2,13 @@
 
 Documents whose path and title do not provide enough signal for a confident primary-domain assignment.
 
-**Documents:** 209  
+**Documents:** 212  
 **Classification:** deterministic path/title heuristic; review the catalog before treating this assignment as authoritative.
 
 ## Documents
 
 - [`BUDDY.md`](../../../BUDDY.md) — `reference-document`; lifecycle intent: `reference`; 3584 bytes
-- [`CLAUDE.md`](../../../CLAUDE.md) — `reference-document`; lifecycle intent: `reference`; 10396 bytes
+- [`CLAUDE.md`](../../../CLAUDE.md) — `reference-document`; lifecycle intent: `reference`; 10860 bytes
 - [`CODE_OF_CONDUCT.md`](../../../CODE_OF_CONDUCT.md) — `reference-document`; lifecycle intent: `reference`; 1107 bytes
 - [`CONSOLIDATION.md`](../../../CONSOLIDATION.md) — `reference-document`; lifecycle intent: `reference`; 2890 bytes
 - [`EASY_UPDATE.md`](../../../EASY_UPDATE.md) — `reference-document`; lifecycle intent: `reference`; 2234 bytes
@@ -216,3 +216,6 @@ Documents whose path and title do not provide enough signal for a confident prim
 - [`public_docs/music-studio.md`](../../../public_docs/music-studio.md) — `reference-document`; lifecycle intent: `reference`; 11474 bytes
 - [`public_radar/README.md`](../../../public_radar/README.md) — `reference-document`; lifecycle intent: `reference`; 4176 bytes
 - [`services/opportunity_engine/README.md`](../../../services/opportunity_engine/README.md) — `reference-document`; lifecycle intent: `reference`; 11190 bytes
+- [`starter_models/README.md`](../../../starter_models/README.md) — `reference-document`; lifecycle intent: `reference`; 7796 bytes
+- [`starter_models/SPEC.md`](../../../starter_models/SPEC.md) — `reference-document`; lifecycle intent: `reference`; 7557 bytes
+- [`starter_models/results-2027-01-01-linux/SCOREBOARD.md`](../../../starter_models/results-2027-01-01-linux/SCOREBOARD.md) — `reference-document`; lifecycle intent: `reference`; 4609 bytes
