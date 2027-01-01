@@ -178,6 +178,18 @@
     },
     {
       "evidence_refs": [
+        ".github/workflows/beginner-pr-check.yml"
+      ],
+      "execution_status": "not_checked_by_offline_generator",
+      "id": "beginner-pr-check",
+      "name": "Beginner PR check",
+      "source_refs": [
+        ".github/workflows/beginner-pr-check.yml"
+      ],
+      "status": "implemented"
+    },
+    {
+      "evidence_refs": [
         ".github/workflows/benchmark-65-orchestrator.yml"
       ],
       "execution_status": "not_checked_by_offline_generator",
@@ -365,18 +377,6 @@
       "name": "Google and freeCodeCamp Bootcamp Readiness",
       "source_refs": [
         ".github/workflows/bootcamp-track-readiness.yml"
-      ],
-      "status": "implemented"
-    },
-    {
-      "evidence_refs": [
-        ".github/workflows/bot-course-run.yml"
-      ],
-      "execution_status": "not_checked_by_offline_generator",
-      "id": "bot-course-run",
-      "name": "Run a Bot's Training Course",
-      "source_refs": [
-        ".github/workflows/bot-course-run.yml"
       ],
       "status": "implemented"
     },
@@ -4006,18 +4006,6 @@
     },
     {
       "evidence_refs": [
-        ".github/workflows/starter-model-daily.yml"
-      ],
-      "execution_status": "not_checked_by_offline_generator",
-      "id": "starter-model-daily",
-      "name": "Starter Model Daily Training",
-      "source_refs": [
-        ".github/workflows/starter-model-daily.yml"
-      ],
-      "status": "implemented"
-    },
-    {
-      "evidence_refs": [
         ".github/workflows/startup-factory-contract.yml"
       ],
       "execution_status": "not_checked_by_offline_generator",
@@ -4207,10 +4195,22 @@
         ".github/workflows/watchtower-source-ingestion.yml"
       ],
       "status": "implemented"
+    },
+    {
+      "evidence_refs": [
+        ".github/workflows/welcome-first-contributors.yml"
+      ],
+      "execution_status": "not_checked_by_offline_generator",
+      "id": "welcome-first-contributors",
+      "name": "Welcome first-time contributors",
+      "source_refs": [
+        ".github/workflows/welcome-first-contributors.yml"
+      ],
+      "status": "implemented"
     }
   ],
   "schema": "dreamco.command_center.workflows.v1",
-  "source_sha256": "77aa88eb1854376c99788c20ab33a23d023a39dae4a35e4deba5e621a3f3a301",
+  "source_sha256": "fd91bbccfaab0b0bb640e57fe27b9df15b68dd828c47124e389508e4d6cf95e3",
   "summary": {
     "live_runs_checked": 0,
     "workflow_definitions": 350

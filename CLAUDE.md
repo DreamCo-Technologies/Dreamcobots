@@ -35,6 +35,7 @@ Buddy is the assistant people talk to. Behind Buddy are 65 MasterBots (trainers)
 | Document search | `docs/KNOWLEDGE_CATALOG.json`, `docs/MARKDOWN_CATEGORY_INDEX.md` |
 | Which documents lack code or tests | `config/generated/markdown-implementation-gap-audit.json` |
 | Language race (same first model in 8 languages) and Blood tests | `arena/first_model_race/` (`python3 race.py`), `arena/blood_lab/`; workflows `first-model-race.yml`, `blood-lab.yml` |
+| Outside contributions (lessons, rated examples, jobs, test sets, arena code) | `contributions/`, checked by `tools/check_contributions.py` and the Beginner PR check |
 | Industry parity with real estate | `docs/INDUSTRY_PARITY.md`, `config/industry-parity-scorecard.json`, `python3 tools/generate_industry_parity.py --write` |
 
 ## What is real today
@@ -81,6 +82,7 @@ Do not investigate these again unless the message changes.
 - GitHub refuses pull request diffs over 20,000 lines. Fetch `refs/pull/N/merge` and compare locally.
 - Of 334 workflows, 231 can start on a pull request.
 - A new page in `website/` also needs `python3 tools/sync_pages_discovery.py` (it writes the sitemaps and a short root copy); `settle_generated_catalogs.sh` does not run it, and the build and link-check jobs fail without it.
+- Of 348 workflows, about 242 can start on a pull request, and 23 start even on a contributions-only one (2026-12-31). See `docs/BEGINNER_PR_CHECKS_PLAN.md`.
 
 ## Commands
 

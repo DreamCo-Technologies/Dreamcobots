@@ -240,6 +240,12 @@
     },
     {
       "basis": "conservative_path_rule",
+      "path": "CODE_OF_CONDUCT.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
       "path": "CONSOLIDATION.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
@@ -7410,6 +7416,12 @@
     },
     {
       "basis": "conservative_path_rule",
+      "path": "contributions/README.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
       "path": "courses/dream_ai_401/README.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
@@ -7608,21 +7620,9 @@
     },
     {
       "basis": "conservative_path_rule",
-      "path": "docs/AI_COLLEGE_CARRYOVER.md",
-      "reason": "no verified test evidence is registered for this document",
-      "status": "needs_testing"
-    },
-    {
-      "basis": "conservative_path_rule",
       "path": "docs/AI_COLLEGE_FOUR_TIER_EXECUTION.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
-    },
-    {
-      "basis": "conservative_path_rule",
-      "path": "docs/AI_COLLEGE_MASTER_PLAN.md",
-      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
-      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
@@ -7653,6 +7653,12 @@
       "path": "docs/ARCHITECTURE_RECONCILIATION.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/BEGINNER_PR_CHECKS_PLAN.md",
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
@@ -9451,12 +9457,6 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/FLEET_ONE_WEEK_BUILD_PLAN.md",
-      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
-      "status": "plan"
-    },
-    {
-      "basis": "conservative_path_rule",
-      "path": "docs/FLEET_TRAINING_ROADMAP.md",
       "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
       "status": "plan"
     },
@@ -13496,6 +13496,10 @@
     },
     {
       "file_count": 1,
+      "path": ".devcontainer"
+    },
+    {
+      "file_count": 1,
       "path": ".dreamco"
     },
     {
@@ -13503,7 +13507,7 @@
       "path": ".githooks"
     },
     {
-      "file_count": 373,
+      "file_count": 376,
       "path": ".github"
     },
     {
@@ -13575,12 +13579,16 @@
       "path": "command-center"
     },
     {
-      "file_count": 1033,
+      "file_count": 1031,
       "path": "config"
     },
     {
       "file_count": 12,
       "path": "contracts"
+    },
+    {
+      "file_count": 7,
+      "path": "contributions"
     },
     {
       "file_count": 4,
@@ -13591,7 +13599,7 @@
       "path": "courses"
     },
     {
-      "file_count": 131,
+      "file_count": 127,
       "path": "data"
     },
     {
@@ -13607,7 +13615,7 @@
       "path": "docker"
     },
     {
-      "file_count": 757,
+      "file_count": 755,
       "path": "docs"
     },
     {
@@ -13783,11 +13791,11 @@
       "path": "team"
     },
     {
-      "file_count": 1227,
+      "file_count": 1223,
       "path": "tests"
     },
     {
-      "file_count": 567,
+      "file_count": 561,
       "path": "tools"
     },
     {
@@ -13799,7 +13807,7 @@
       "path": "videos"
     },
     {
-      "file_count": 913,
+      "file_count": 909,
       "path": "website"
     }
   ],
@@ -13809,18 +13817,18 @@
     "classification_coverage_percent_tenths": 1000,
     "classified_markdown_count": 2244,
     "markdown_file_count": 2244,
-    "repository_file_count": 9392,
+    "repository_file_count": 9381,
     "status_counts": {
       "needs_testing": {
-        "count": 2162,
-        "percent_tenths": 963
+        "count": 2163,
+        "percent_tenths": 964
       },
       "needs_work": {
         "count": 1,
         "percent_tenths": 0
       },
       "plan": {
-        "count": 81,
+        "count": 80,
         "percent_tenths": 36
       },
       "tested": {
@@ -13828,8 +13836,8 @@
         "percent_tenths": 0
       }
     },
-    "top_level_areas": 79,
+    "top_level_areas": 81,
     "verified_tested_documents": 0
   },
-  "tree_paths_sha256": "2add70b00c5d153d64235b321b3ccbf1476108e870be28dbd3289a440baaabcc"
+  "tree_paths_sha256": "5057c8f6f2713b28e9498be4cbef3d30433b343fd024a9f6f37bd2169c74e5e9"
 }

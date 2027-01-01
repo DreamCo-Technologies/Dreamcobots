@@ -1,0 +1,45 @@
+name: Welcome first-time contributors
+
+# Posts one friendly comment on a newcomer's first issue or pull request.
+# Uses pull_request_target so it can comment on pull requests from forks. It never checks out
+# or runs the pull request's code, which keeps that safe.
+
+on:
+  pull_request_target:
+    types: [opened]
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  welcome:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const item = context.payload.pull_request || context.payload.issue;
+            const newcomer = ["FIRST_TIME_CONTRIBUTOR", "FIRST_TIMER", "NONE"].includes(item.author_association);
+            if (!newcomer) return;
+            const guide = "https://github.com/DreamCo-Technologies/Dreamcobots/blob/main";
+            const body = context.payload.pull_request
+              ? [
+                  `Welcome, @${item.user.login}, and thank you for your first pull request! 🎉`,
+                  "",
+                  "**What happens next:**",
+                  "1. The **Beginner PR check** runs in a few minutes. If it's red, open it: every problem comes with a fix.",
+                  "2. Some bigger checks may need a maintainer to approve them first. That's normal.",
+                  "3. A maintainer will review your change and may suggest small edits.",
+                  "",
+                  `Questions? Just reply here. Guides: [first pull request](${guide}/CONTRIBUTING.md) · [help train Buddy](${guide}/contributions/README.md)`,
+                ].join("\n")
+              : [
+                  `Welcome, @${item.user.login}, and thanks for opening your first issue!`,
+                  "",
+                  `A maintainer will reply soon. Want to fix it yourself? The [first pull request guide](${guide}/CONTRIBUTING.md) walks you through it.`,
+                ].join("\n");
+            await github.rest.issues.createComment({ ...context.repo, issue_number: item.number, body });

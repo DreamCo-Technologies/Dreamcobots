@@ -11,11 +11,11 @@ This is the navigational and analytical index for the repository's Markdown corp
 | Measure | Value |
 |---|---:|
 | Markdown files indexed | 2,223 |
-| Repository tracked files scanned | 9,392 |
+| Repository tracked files scanned | 9,381 |
 | Primary categories | 18 |
 | Duplicate-content groups flagged | 2 |
-| Documents awaiting classification review | 192 |
-| Source snapshot | `cc9346c0748de47e54f34f2a7f68bf689ee5a40b` |
+| Documents awaiting classification review | 193 |
+| Source snapshot | `cbd8ea2381fc3b0714e055e3bbad41c6581d0bec` |
 
 ## Browse by domain
 
@@ -23,7 +23,7 @@ This is the navigational and analytical index for the repository's Markdown corp
 - [Agents & Specialist Fleet](categories/agents-bot-fleet.md) — 1,174 documents
 - [Data Engineering & Analytics](categories/data-analytics.md) — 37 documents
 - [AI Models & Research](categories/models-ai-research.md) — 51 documents
-- [Training, Curriculum & Learning](categories/training-education.md) — 194 documents
+- [Training, Curriculum & Learning](categories/training-education.md) — 193 documents
 - [Benchmarks & Evaluation](categories/benchmarks-evaluation.md) — 52 documents
 - [Security, Trust & Compliance](categories/security-trust-compliance.md) — 12 documents
 - [Integrations, APIs & Platform](categories/integrations-platform.md) — 14 documents
@@ -36,7 +36,7 @@ This is the navigational and analytical index for the repository's Markdown corp
 - [Strategy, Roadmaps & Delivery](categories/strategy-planning.md) — 24 documents
 - [Reports, Audits & Evidence](categories/reports-evidence.md) — 76 documents
 - [Reference & Knowledge Library](categories/reference-knowledge.md) — 172 documents
-- [Needs Classification Review](categories/other-review.md) — 192 documents
+- [Needs Classification Review](categories/other-review.md) — 193 documents
 
 ## Important interpretation
 

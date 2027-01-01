@@ -13,15 +13,15 @@
     "runtime_unknown_workflows": 350,
     "possible_duplicate_groups": 5,
     "possible_duplicate_workflows": 14,
-    "workflows_with_benchmark_commands": 92,
+    "workflows_with_benchmark_commands": 91,
     "goal_counts": {
-      "Buddy automation": 85,
+      "Buddy automation": 84,
       "benchmarks": 28,
       "build and release": 9,
       "deployment": 5,
       "evidence data": 29,
       "repository health": 16,
-      "repository operations": 125,
+      "repository operations": 126,
       "security": 3,
       "verification": 50
     },
@@ -37,7 +37,7 @@
       "security",
       "verification"
     ],
-    "benchmarked_workflows": 92
+    "benchmarked_workflows": 91
   },
   "controls": [
     {
@@ -1092,6 +1092,55 @@
       "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
     },
     {
+      "workflow": ".github/workflows/beginner-pr-check.yml",
+      "name": "Beginner PR check",
+      "goal": "repository operations",
+      "purpose": "Operate Beginner PR check as a bounded DreamCo repository workflow",
+      "what_happens": [
+        "Install the two small tools this check uses",
+        "List the files this pull request changes",
+        "Check \"Help train Buddy\" contributions",
+        "Check the contribution checker still works",
+        "Check Python style on changed Python files",
+        "Check changed YAML and JSON files can be read",
+        "Write a plain summary"
+      ],
+      "outputs": [
+        "GitHub Actions run log"
+      ],
+      "benchmark_commands": [
+        "tools/check_contributions.py"
+      ],
+      "triggers": [
+        "manual",
+        "pull request"
+      ],
+      "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/beginner-pr-check.yml",
+      "static_status": "static_checks_passed",
+      "runtime_status": "unknown_until_run_evidence_loaded",
+      "errors": [],
+      "warnings": [],
+      "runner_jobs": 1,
+      "controls": {
+        "permissions_declared": true,
+        "concurrency_declared": true,
+        "job_timeouts_declared": 1,
+        "runner_jobs": 1,
+        "artifacts_declared": false
+      },
+      "upgrades": [
+        "Publish machine-readable evidence for every run.",
+        "Keep external writes behind explicit authorization and bounded policy.",
+        "Preserve failures and regressions instead of converting unknown states into passes."
+      ],
+      "possible_duplicate": false,
+      "duplicate_candidate_group": null,
+      "possible_duplicates": [],
+      "progress": "configured",
+      "prospectus_card": "data/run-prospectus.json#wf_beginner_pr_check",
+      "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
+    },
+    {
       "workflow": ".github/workflows/benchmark-65-orchestrator.yml",
       "name": "65 Division Benchmark Orchestrator",
       "goal": "benchmarks",
@@ -1861,57 +1910,6 @@
       "possible_duplicates": [],
       "progress": "configured",
       "prospectus_card": "data/run-prospectus.json#wf_bootcamp_track_readiness",
-      "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
-    },
-    {
-      "workflow": ".github/workflows/bot-course-run.yml",
-      "name": "Run a Bot's Training Course",
-      "goal": "Buddy automation",
-      "purpose": "Operate one governed Buddy capability",
-      "what_happens": [
-        "Restore the starter model",
-        "Restore this bot's last checkpoint",
-        "Make sure a starter model exists",
-        "Train the bot's course",
-        "Save this bot's checkpoint",
-        "Daily summary"
-      ],
-      "outputs": [
-        "GitHub Actions run log",
-        "declared downloadable or deployment artifact"
-      ],
-      "benchmark_commands": [
-        "tools/starter_model/train_tester.py"
-      ],
-      "triggers": [
-        "manual"
-      ],
-      "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/bot-course-run.yml",
-      "static_status": "static_checks_passed",
-      "runtime_status": "unknown_until_run_evidence_loaded",
-      "errors": [],
-      "warnings": [],
-      "runner_jobs": 1,
-      "controls": {
-        "permissions_declared": true,
-        "concurrency_declared": true,
-        "job_timeouts_declared": 1,
-        "runner_jobs": 1,
-        "artifacts_declared": true
-      },
-      "upgrades": [
-        "Publish machine-readable evidence for every run.",
-        "Keep external writes behind explicit authorization and bounded policy.",
-        "Preserve failures and regressions instead of converting unknown states into passes.",
-        "upgrade recommendation: actions/checkout@v4 -> v7",
-        "upgrade recommendation: actions/setup-python@v5 -> v7",
-        "upgrade recommendation: actions/upload-artifact@v4 -> v6"
-      ],
-      "possible_duplicate": false,
-      "duplicate_candidate_group": null,
-      "possible_duplicates": [],
-      "progress": "configured",
-      "prospectus_card": "data/run-prospectus.json#wf_bot_course_run",
       "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
     },
     {
@@ -16709,59 +16707,6 @@
       "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
     },
     {
-      "workflow": ".github/workflows/starter-model-daily.yml",
-      "name": "Starter Model Daily Training",
-      "goal": "repository operations",
-      "purpose": "Operate Starter Model Daily Training as a bounded DreamCo repository workflow",
-      "what_happens": [
-        "Check the owner's training approval",
-        "Restore the latest checkpoint",
-        "Build the approved first-party corpus",
-        "Run the starter model unit tests",
-        "Train every method for the same time and score on held-out text",
-        "Save the checkpoint for tomorrow",
-        "Write the daily summary"
-      ],
-      "outputs": [
-        "GitHub Actions run log",
-        "declared downloadable or deployment artifact"
-      ],
-      "benchmark_commands": [
-        "tools/starter_model/train_tester.py"
-      ],
-      "triggers": [
-        "manual",
-        "schedule"
-      ],
-      "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/starter-model-daily.yml",
-      "static_status": "static_checks_passed",
-      "runtime_status": "unknown_until_run_evidence_loaded",
-      "errors": [],
-      "warnings": [],
-      "runner_jobs": 1,
-      "controls": {
-        "permissions_declared": true,
-        "concurrency_declared": true,
-        "job_timeouts_declared": 1,
-        "runner_jobs": 1,
-        "artifacts_declared": true
-      },
-      "upgrades": [
-        "Publish machine-readable evidence for every run.",
-        "Keep external writes behind explicit authorization and bounded policy.",
-        "Preserve failures and regressions instead of converting unknown states into passes.",
-        "upgrade recommendation: actions/checkout@v4 -> v7",
-        "upgrade recommendation: actions/setup-python@v5 -> v7",
-        "upgrade recommendation: actions/upload-artifact@v4 -> v6"
-      ],
-      "possible_duplicate": false,
-      "duplicate_candidate_group": null,
-      "possible_duplicates": [],
-      "progress": "configured",
-      "prospectus_card": "data/run-prospectus.json#wf_starter_model_daily",
-      "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
-    },
-    {
       "workflow": ".github/workflows/startup-factory-contract.yml",
       "name": "Buddy Startup Factory Contract",
       "goal": "Buddy automation",
@@ -17474,6 +17419,47 @@
       "possible_duplicates": [],
       "progress": "configured",
       "prospectus_card": "data/run-prospectus.json#wf_watchtower_source_ingestion",
+      "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
+    },
+    {
+      "workflow": ".github/workflows/welcome-first-contributors.yml",
+      "name": "Welcome first-time contributors",
+      "goal": "repository operations",
+      "purpose": "Operate Welcome first-time contributors as a bounded DreamCo repository workflow",
+      "what_happens": [
+        "Executes the named workflow steps and records the GitHub Actions result."
+      ],
+      "outputs": [
+        "GitHub Actions run log"
+      ],
+      "benchmark_commands": [],
+      "triggers": [
+        "pull request",
+        "issues"
+      ],
+      "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/welcome-first-contributors.yml",
+      "static_status": "static_checks_passed",
+      "runtime_status": "unknown_until_run_evidence_loaded",
+      "errors": [],
+      "warnings": [],
+      "runner_jobs": 1,
+      "controls": {
+        "permissions_declared": true,
+        "concurrency_declared": false,
+        "job_timeouts_declared": 1,
+        "runner_jobs": 1,
+        "artifacts_declared": false
+      },
+      "upgrades": [
+        "Publish machine-readable evidence for every run.",
+        "Keep external writes behind explicit authorization and bounded policy.",
+        "Preserve failures and regressions instead of converting unknown states into passes."
+      ],
+      "possible_duplicate": false,
+      "duplicate_candidate_group": null,
+      "possible_duplicates": [],
+      "progress": "configured",
+      "prospectus_card": "data/run-prospectus.json#wf_welcome_first_contributors",
       "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
     }
   ],

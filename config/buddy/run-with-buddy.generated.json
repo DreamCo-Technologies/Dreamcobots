@@ -227,6 +227,18 @@
    "blocked_reason": "pushes to main; writes_code jobs must be PR-only"
   },
   {
+   "id": "wf_beginner_pr_check",
+   "family": "workflow",
+   "title": "Beginner PR check",
+   "workflow": "beginner-pr-check.yml",
+   "risk_tier": "read_only",
+   "requires_owner_approval": false,
+   "triggerable": true,
+   "inputs": {},
+   "generated": true,
+   "notes": "Generated from .github/workflows/beginner-pr-check.yml."
+  },
+  {
    "id": "wf_benchmark_65_orchestrator",
    "family": "workflow",
    "title": "65 Division Benchmark Orchestrator",
@@ -4789,6 +4801,19 @@
    "inputs": {},
    "generated": true,
    "notes": "Generated from .github/workflows/watchtower-source-ingestion.yml."
+  },
+  {
+   "id": "wf_welcome_first_contributors",
+   "family": "workflow",
+   "title": "Welcome first-time contributors",
+   "workflow": "welcome-first-contributors.yml",
+   "risk_tier": "writes_reports",
+   "requires_owner_approval": true,
+   "triggerable": false,
+   "inputs": {},
+   "generated": true,
+   "notes": "no workflow_dispatch trigger; add one to run it from Buddy",
+   "blocked_reason": "no workflow_dispatch trigger; add one to run it from Buddy"
   }
  ]
 }

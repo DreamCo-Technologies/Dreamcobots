@@ -7,17 +7,17 @@
 | Tracked source Markdown documents | 2,223 |
 | Primary categories | 18 |
 | Exact duplicate-content groups | 2 |
-| Documents in classification review | 192 (8.6%) |
+| Documents in classification review | 193 (8.7%) |
 | Documents with evidence status `not_assessed` | 2,223 (100%) |
-| Source snapshot | `cc9346c0748de47e54f34f2a7f68bf689ee5a40b` |
+| Source snapshot | `cbd8ea2381fc3b0714e055e3bbad41c6581d0bec` |
 
 ## Category distribution
 
 | Domain | Documents | Share |
 |---|---:|---:|
 | Agents & Specialist Fleet | 1,174 | 52.8% |
-| Training, Curriculum & Learning | 194 | 8.7% |
-| Needs Classification Review | 192 | 8.6% |
+| Needs Classification Review | 193 | 8.7% |
+| Training, Curriculum & Learning | 193 | 8.7% |
 | Reference & Knowledge Library | 172 | 7.7% |
 | Architecture & Governance | 85 | 3.8% |
 | Reports, Audits & Evidence | 76 | 3.4% |
