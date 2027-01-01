@@ -1,0 +1,11 @@
+// SAYS: no claim
+// CLAIM: A constant built from other constants, the usual way to write a model's sizes
+// WANT: 8768
+const D: usize = 32;
+const F: usize = 48;
+const LAYER: usize = 2 * D + 4 * D * D + 3 * D * F;
+
+fn main() -> i32 {
+    println_int(LAYER as i32);
+    0
+}

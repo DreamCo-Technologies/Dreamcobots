@@ -27,7 +27,7 @@ class BloodLabTests(unittest.TestCase):
     def test_every_ai_answer_key_is_confirmed_in_python(self):
         done = run("check_answers.py")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        self.assertIn("17 of 17 AI answer keys confirmed", done.stdout)
+        self.assertIn("18 of 18 AI answer keys confirmed", done.stdout)
 
     def test_runner_gives_the_right_verdict_for_every_outcome(self):
         done = run("selftest.py")
@@ -43,7 +43,7 @@ class BloodLabTests(unittest.TestCase):
 
     def test_every_test_file_states_what_it_checks(self):
         files = sorted(LAB.glob("tests/*/*.blood"))
-        self.assertEqual(len(files), 47)
+        self.assertEqual(len(files), 48)
         for path in files:
             head = path.read_text().splitlines()[:2]
             with self.subTest(test=path.name):

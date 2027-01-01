@@ -14,6 +14,11 @@ what it really does, with extra tests for AI work.
   isn't exact in 32 bits (like `5.166666f32`) makes the compiler write code LLVM rejects.
 - Speed, multiplying two 160 x 160 tables: C 0.8 ms, Blood 39 ms, Python 419 ms.
 
+Added 2027-01-01: `a18`, a constant built from other constants, as model sizes are written
+(`starter_models/blood`). It builds and prints the right answer, but because Blood compiles
+each constant to a small function, LLVM prints a debug-location warning for every use.
+It is a warning, not a bug; it is not in the first run's results above.
+
 Blood also runs DreamCo's first model in the First-Model Race (`../first_model_race`).
 
 Blood is made by Justin Kindrix (`jkindrix/blood`, MIT or Apache-2.0), not by DreamCo.
@@ -37,7 +42,7 @@ The compiler is a prebuilt program from that project. Run it in a sandbox.
 
 | Folder | Tests | Question |
 |---|---|---|
-| `tests/ai` | 17 | Can it train, predict, search, tokenize and control tools? |
+| `tests/ai` | 18 | Can it train, predict, search, tokenize and control tools? |
 | `tests/language` | 19 | Do the features it calls working really work? |
 | `tests/gaps` | 11 | Are the gaps it admits to still there? |
 | `bench` | 1 | How fast is it next to C and Python on the same job? |

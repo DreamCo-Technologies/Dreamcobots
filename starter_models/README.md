@@ -122,9 +122,10 @@ Go `cd go && go build -o starter .` · JavaScript `node javascript/starter.mjs` 
   daily `native-starter-models.yml` workflow builds it on macOS (Accelerate) and Linux (loops).
 - **Blood today:** it computes in f64 and reads tokens as text. It can't save an exact
   checkpoint, since it has no binary file writing and `f64_to_string` keeps about 6 digits.
-  It runs the `conf` size only, where 20 steps take about 11 s against about 35 ms in C. Writing this
-  package also found a **new compiler bug**: a `const` defined from other `const`s compiles to
-  LLVM code that fails verification. The file uses literal values instead.
+  It runs the `conf` size only, where 20 steps take about 11 s against about 35 ms in C. Blood
+  compiles each `const` to a small function, so LLVM prints a debug-location warning for every
+  use while building. The build still succeeds and the answers are right (Blood Lab test a18).
+  An earlier version of this page called that a compiler bug; that was wrong.
 - Generation after 200 small steps is still poor, but identical in every language.
 
 ## Files
