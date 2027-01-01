@@ -115,9 +115,62 @@ test("saved studies come back, and tampered ones cannot claim they passed", asyn
 
 test("the page is connected, private, and needs no outside tool", () => {
   const read = (name) => readFileSync(new URL(`../website/${name}`, import.meta.url), "utf8");
-  for (const file of ["reverse-reader.js", "reverse-studio.js", "reverse-engineer.js"]) {
+  for (const file of ["reverse-reader.js", "reverse-studio.js", "reverse-fetch.js", "reverse-engineer.js"]) {
     assert.ok(read("reverse-engineer.html").includes(`src="${file}"`));
-    assert.doesNotMatch(read(file), /\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|innerHTML|\beval\(/);
+    // Only reverse-fetch.js may touch the network, and only to read a link the user pasted.
+    assert.doesNotMatch(read(file), /XMLHttpRequest|sendBeacon|WebSocket|innerHTML|\beval\(/);
+    if (file !== "reverse-fetch.js") assert.doesNotMatch(read(file), /\bfetch\(/);
   }
   assert.ok(read("nav.js").includes("'reverse-engineer.html'") && read("buddy.js").includes("reverse-engineer.html#study="));
+});
+
+await import("../website/reverse-fetch.js");
+const F = globalThis.DreamFetch;
+const reply = (body, type = "text/plain") => ({
+  ok: true, status: 200,
+  headers: { get: (name) => name === "content-type" ? type : null },
+  json: async () => JSON.parse(body),
+  arrayBuffer: async () => text(body).buffer,
+});
+
+test("fetch plan: GitHub file, repo and plain links; unsafe links refused", () => {
+  assert.equal(F.plan("https://github.com/o/r/blob/main/src/app.js").fetchUrl,
+    "https://raw.githubusercontent.com/o/r/main/src/app.js");
+  assert.deepEqual(F.plan("https://github.com/o/r").kind, "github-repo");
+  assert.equal(F.plan("https://example.com/page").name, "index.html");
+  assert.throws(() => F.plan("ftp://example.com/x.js"), /Only http/);
+  assert.throws(() => F.plan("https://user:pass@example.com/x.js"), /password/);
+});
+
+test("fetch and analyze a raw code file without running it", async () => {
+  const got = await F.fetchAndAnalyze("https://raw.githubusercontent.com/o/r/main/app.js", {
+    fetchImpl: async () => reply("app.get('/orders', list); function list() {}"),
+  });
+  assert.equal(got.items.length, 1);
+  assert.deepEqual(got.items[0].report.routes, ["GET /orders"]);
+  assert.ok(got.items[0].facts.some((fact) => fact.kind === "routes"));
+});
+
+test("fetch and analyze a GitHub repository, skipping vendored code", async () => {
+  const tree = JSON.stringify({ tree: [
+    { type: "blob", path: "src/app.py", size: 40 },
+    { type: "blob", path: "node_modules/x/index.js", size: 10 },
+    { type: "blob", path: "big.js", size: 999999 },
+  ] });
+  const got = await F.fetchAndAnalyze("https://github.com/o/r", {
+    fetchImpl: async (url) => url.includes("/git/trees/") ? reply(tree, "application/json")
+      : url.includes("api.github.com/repos/") ? reply(JSON.stringify({ default_branch: "main" }), "application/json")
+      : reply("def book():\n    pass\n"),
+  });
+  assert.deepEqual(got.items.map((item) => item.name), ["app.py"]);
+  assert.ok(got.items[0].report.functions.includes("book"));
+});
+
+test("a site that blocks cross-site reading gets an honest fallback", async () => {
+  await assert.rejects(
+    F.fetchAndAnalyze("https://example.com/app.js", { fetchImpl: async () => { throw new TypeError("Failed to fetch"); } }),
+    /would not let this page read/);
+  await assert.rejects(
+    F.fetchAndAnalyze("https://example.com/missing.js", { fetchImpl: async () => ({ ok: false, status: 404, headers: { get: () => null } }) }),
+    /nothing is there/);
 });

@@ -1,5 +1,5 @@
-const SHELL_CACHE = 'buddy-shell-v80';
-const RUNTIME_CACHE = 'buddy-runtime-v80';
+const SHELL_CACHE = 'buddy-shell-v81';
+const RUNTIME_CACHE = 'buddy-runtime-v81';
 const APP_SHELL = [
   './',
   './buddy.html',
@@ -25,6 +25,7 @@ const APP_SHELL = [
   './space-4d.js',
   './reverse-engineer.html',
   './reverse-engineer.js',
+  './reverse-fetch.js',
   './reverse-reader.js',
   './reverse-studio.js',
   './my-studio.html',
