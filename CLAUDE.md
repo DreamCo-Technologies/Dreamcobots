@@ -75,6 +75,7 @@ Do not investigate these again unless the message changes.
 - Never push in the same command as a secret scan. Read the scan first.
 - GitHub refuses pull request diffs over 20,000 lines. Fetch `refs/pull/N/merge` and compare locally.
 - Of 334 workflows, 231 can start on a pull request.
+- A new page in `website/` also needs `python3 tools/sync_pages_discovery.py` (it writes the sitemaps and a short root copy); `settle_generated_catalogs.sh` does not run it, and the build and link-check jobs fail without it.
 
 ## Commands
 
