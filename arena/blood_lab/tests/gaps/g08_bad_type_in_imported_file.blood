@@ -1,0 +1,12 @@
+// SAYS: missing
+// CLAIM: A type error inside an imported file stops the build
+// SOURCE: docs/KNOWN_LIMITATIONS.md GAP-16
+// WITH: g08_helper.blood
+// WANT_REJECT: type mismatch
+// GAP: accepted
+mod g08_helper;
+
+fn main() -> i32 {
+    println_int(g08_helper.count());
+    0
+}

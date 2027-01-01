@@ -1,0 +1,68 @@
+// SAYS: no claim
+// CLAIM: Train a small neural network to solve XOR with backpropagation
+// WANT: 0
+// WANT: 1
+// WANT: 1
+// WANT: 0
+fn sigmoid(x: f64) -> f64 { 1.0 / (1.0 + exp(0.0 - x)) }
+
+// Weight layout: 4 hidden cells of (w1, w2, bias), then 4 output weights, then output bias.
+fn forward(w: &Vec<f64>, h: &mut Vec<f64>, a: f64, b: f64) -> f64 {
+    let mut out: f64 = w[16];
+    let mut j: usize = 0;
+    while j < 4 {
+        let v: f64 = sigmoid(w[j * 3] * a + w[j * 3 + 1] * b + w[j * 3 + 2]);
+        h[j] = v;
+        out = out + w[12 + j] * v;
+        j += 1;
+    }
+    sigmoid(out)
+}
+
+fn main() -> i32 {
+    let mut w: Vec<f64> = Vec.new();
+    let mut seed: i64 = 42;
+    let mut i: usize = 0;
+    while i < 17 {
+        seed = (seed * 48271) % 2147483647;
+        w.push((seed as f64) / 2147483647.0 * 2.0 - 1.0);
+        i += 1;
+    }
+    let mut h: Vec<f64> = Vec.new();
+    i = 0;
+    while i < 4 { h.push(0.0); i += 1; }
+
+    let xa: [f64; 4] = [0.0, 0.0, 1.0, 1.0];
+    let xb: [f64; 4] = [0.0, 1.0, 0.0, 1.0];
+    let y: [f64; 4] = [0.0, 1.0, 1.0, 0.0];
+
+    let mut step: i32 = 0;
+    while step < 8000 {
+        let mut s: usize = 0;
+        while s < 4 {
+            let p: f64 = forward(&w, &mut h, xa[s], xb[s]);
+            let d: f64 = (p - y[s]) * p * (1.0 - p);
+            let mut j: usize = 0;
+            while j < 4 {
+                let hv: f64 = h[j];
+                let dh: f64 = d * w[12 + j] * hv * (1.0 - hv);
+                w[12 + j] = w[12 + j] - 0.8 * d * hv;
+                w[j * 3] = w[j * 3] - 0.8 * dh * xa[s];
+                w[j * 3 + 1] = w[j * 3 + 1] - 0.8 * dh * xb[s];
+                w[j * 3 + 2] = w[j * 3 + 2] - 0.8 * dh;
+                j += 1;
+            }
+            w[16] = w[16] - 0.8 * d;
+            s += 1;
+        }
+        step += 1;
+    }
+
+    let mut s: usize = 0;
+    while s < 4 {
+        let p: f64 = forward(&w, &mut h, xa[s], xb[s]);
+        if p > 0.5 { println_int(1); } else { println_int(0); }
+        s += 1;
+    }
+    0
+}

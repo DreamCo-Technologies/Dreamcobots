@@ -33,6 +33,7 @@ Buddy is the assistant people talk to. Behind Buddy are 65 MasterBots (trainers)
 | Plan to launch and who does what | `docs/BUDDY_END_TO_END_LAUNCH_PLAN.md`, built by `tools/build_end_to_end_plan.py` |
 | Document search | `docs/KNOWLEDGE_CATALOG.json`, `docs/MARKDOWN_CATEGORY_INDEX.md` |
 | Which documents lack code or tests | `config/generated/markdown-implementation-gap-audit.json` |
+| Language race (same first model in 8 languages) and Blood tests | `arena/first_model_race/` (`python3 race.py`), `arena/blood_lab/`; workflows `first-model-race.yml`, `blood-lab.yml` |
 | Industry parity with real estate | `docs/INDUSTRY_PARITY.md`, `config/industry-parity-scorecard.json`, `python3 tools/generate_industry_parity.py --write` |
 
 ## What is real today

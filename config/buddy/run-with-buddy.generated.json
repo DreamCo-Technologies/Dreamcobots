@@ -363,6 +363,18 @@
    "notes": "Generated from .github/workflows/benchmark_500_matrix.yml."
   },
   {
+   "id": "wf_blood_lab",
+   "family": "workflow",
+   "title": "Blood lab",
+   "workflow": "blood-lab.yml",
+   "risk_tier": "read_only",
+   "requires_owner_approval": false,
+   "triggerable": true,
+   "inputs": {},
+   "generated": true,
+   "notes": "Generated from .github/workflows/blood-lab.yml."
+  },
+  {
    "id": "wf_bootcamp_completion_stages",
    "family": "workflow",
    "title": "Bootcamp Completion Stages",
@@ -3145,6 +3157,18 @@
    "inputs": {},
    "generated": true,
    "notes": "Generated from .github/workflows/evidence-gate.yml."
+  },
+  {
+   "id": "wf_first_model_race",
+   "family": "workflow",
+   "title": "First-Model Race",
+   "workflow": "first-model-race.yml",
+   "risk_tier": "read_only",
+   "requires_owner_approval": false,
+   "triggerable": true,
+   "inputs": {},
+   "generated": true,
+   "notes": "Generated from .github/workflows/first-model-race.yml."
   },
   {
    "id": "wf_five_minute_repository_health",

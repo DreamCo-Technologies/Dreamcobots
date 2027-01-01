@@ -1,0 +1,39 @@
+// SAYS: no claim
+// CLAIM: Matrix multiply on growable lists
+// WANT: 58000
+// WANT: 64000
+// WANT: 139000
+// WANT: 154000
+fn r3(x: f64) -> i64 { floor(x * 1000.0 + 0.5) as i64 }
+
+fn matmul(a: &Vec<f64>, b: &Vec<f64>, n: usize, k: usize, m: usize) -> Vec<f64> {
+    let mut out: Vec<f64> = Vec.new();
+    let mut i: usize = 0;
+    while i < n {
+        let mut j: usize = 0;
+        while j < m {
+            let mut s: f64 = 0.0;
+            let mut t: usize = 0;
+            while t < k {
+                s = s + a[i * k + t] * b[t * m + j];
+                t += 1;
+            }
+            out.push(s);
+            j += 1;
+        }
+        i += 1;
+    }
+    out
+}
+
+fn main() -> i32 {
+    let mut a: Vec<f64> = Vec.new();
+    let mut b: Vec<f64> = Vec.new();
+    let mut i: i32 = 1;
+    while i <= 6 { a.push(i as f64); i += 1; }
+    while i <= 12 { b.push(i as f64); i += 1; }
+    let c: Vec<f64> = matmul(&a, &b, 2, 3, 2);
+    let mut p: usize = 0;
+    while p < c.len() { println_i64(r3(c[p])); p += 1; }
+    0
+}

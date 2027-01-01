@@ -1,0 +1,10 @@
+// SAYS: works
+// CLAIM: A must-use-once value cannot be used twice
+// SOURCE: README.md status table, Linear & Affine Types
+// WANT_REJECT: linear value used more than once
+fn main() -> i32 {
+    let ticket: linear i32 = 500;
+    let first: linear i32 = ticket;
+    let second: linear i32 = ticket;
+    0
+}

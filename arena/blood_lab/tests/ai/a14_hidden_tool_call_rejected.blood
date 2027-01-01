@@ -1,0 +1,14 @@
+// SAYS: works
+// CLAIM: A bot cannot hide a tool call: it will not compile unless declared
+// SOURCE: README.md quick example
+// WANT_REJECT: undeclared effect
+effect Payment {
+    op charge(cents: i32) -> i32;
+}
+
+fn summarize_notes(pages: i32) -> i32 {
+    perform Payment.charge(999);
+    pages / 2
+}
+
+fn main() -> i32 { 0 }

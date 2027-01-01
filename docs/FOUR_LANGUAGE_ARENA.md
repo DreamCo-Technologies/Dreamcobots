@@ -27,6 +27,15 @@ execute specialist submissions or produce native performance measurements.
 Any future native macOS benchmark requires a separate reviewed workflow and
 its own environment identity.
 
+## First-Model Race
+
+[`arena/first_model_race`](../arena/first_model_race/README.md) adds a training race: Python, C,
+C++, Rust, Go, JavaScript, Swift and Blood each build the same small neural language model in
+their own language, from the same starting weights, and must reach the same test loss. The judge
+then measures speed, memory, start-up, build time, program size and code length, and writes
+`results/buddy_routing.json` for Buddy. [`arena/blood_lab`](../arena/blood_lab/README.md) tests
+what the Blood language says it can do.
+
 ## Verified snapshot: 2026-12-15
 
 Central workflow run [49491096952](https://github.com/DreamCo-Technologies/Dreamcobots/actions/runs/49491096952)

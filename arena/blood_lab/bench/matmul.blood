@@ -1,0 +1,35 @@
+fn main() -> i32 {
+    let n: usize = 160;
+    let mut a: Vec<f64> = Vec.with_capacity(n * n);
+    let mut b: Vec<f64> = Vec.with_capacity(n * n);
+    let mut c: Vec<f64> = Vec.with_capacity(n * n);
+    let mut i: usize = 0;
+    while i < n * n {
+        a.push((i % 7) as f64);
+        b.push((i % 5) as f64);
+        c.push(0.0);
+        i += 1;
+    }
+    let t0: u64 = blood_clock_nanos();
+    i = 0;
+    while i < n {
+        let mut k: usize = 0;
+        while k < n {
+            let x: f64 = a[i * n + k];
+            let mut j: usize = 0;
+            while j < n {
+                c[i * n + j] = c[i * n + j] + x * b[k * n + j];
+                j += 1;
+            }
+            k += 1;
+        }
+        i += 1;
+    }
+    let t1: u64 = blood_clock_nanos();
+    let mut sum: f64 = 0.0;
+    i = 0;
+    while i < n * n { sum = sum + c[i]; i += 1; }
+    println_i64(sum as i64);
+    println_i64((t1 - t0) as i64);
+    0
+}
