@@ -95,7 +95,7 @@
     ".npz": 2,
     ".png": 7,
     ".ps1": 1,
-    ".py": 2570,
+    ".py": 2571,
     ".rs": 1,
     ".selfplay": 1,
     ".sh": 11,
@@ -128,7 +128,7 @@
     "reference_asset": 153,
     "server_source": 58,
     "shared_contract": 46,
-    "test": 1291,
+    "test": 1292,
     "web_asset": 261,
     "web_page": 330,
     "workflow": 356
@@ -19269,7 +19269,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 222367,
+      "bytes": 222410,
       "kind": "configuration",
       "path": "config/divisions/dreamagents.json",
       "suite_id": "bot-fleet"
@@ -19281,7 +19281,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 258752,
+      "bytes": 258795,
       "kind": "configuration",
       "path": "config/divisions/dreamaiinfra.json",
       "suite_id": "bot-fleet"
@@ -19341,7 +19341,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 198902,
+      "bytes": 198945,
       "kind": "configuration",
       "path": "config/divisions/dreamdata.json",
       "suite_id": "bot-fleet"
@@ -19497,7 +19497,7 @@
       "suite_id": "leads"
     },
     {
-      "bytes": 226592,
+      "bytes": 226635,
       "kind": "configuration",
       "path": "config/divisions/dreamscience.json",
       "suite_id": "bot-fleet"
@@ -39723,7 +39723,7 @@
       "suite_id": "leads"
     },
     {
-      "bytes": 2185,
+      "bytes": 3551,
       "kind": "test",
       "path": "tests/learn-by-doing.browser.cjs",
       "suite_id": "repository-contracts"
@@ -45837,6 +45837,12 @@
       "suite_id": "model-routing"
     },
     {
+      "bytes": 11515,
+      "kind": "test",
+      "path": "tests/test_starter_model_gates.py",
+      "suite_id": "model-routing"
+    },
+    {
       "bytes": 3699,
       "kind": "test",
       "path": "tests/test_starter_model_rights.py",
@@ -49461,7 +49467,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 5917,
+      "bytes": 6319,
       "kind": "generator_or_tool",
       "path": "tools/starter_model/build_corpus.py",
       "suite_id": "model-routing"
@@ -49473,19 +49479,19 @@
       "suite_id": "model-routing"
     },
     {
-      "bytes": 15066,
+      "bytes": 17258,
       "kind": "generator_or_tool",
       "path": "tools/starter_model/courses.py",
       "suite_id": "model-routing"
     },
     {
-      "bytes": 4354,
+      "bytes": 7522,
       "kind": "generator_or_tool",
       "path": "tools/starter_model/rights.py",
       "suite_id": "model-routing"
     },
     {
-      "bytes": 13794,
+      "bytes": 15077,
       "kind": "generator_or_tool",
       "path": "tools/starter_model/train_tester.py",
       "suite_id": "model-routing"
@@ -51987,7 +51993,7 @@
       "suite_id": "leads"
     },
     {
-      "bytes": 9919,
+      "bytes": 10294,
       "kind": "web_page",
       "path": "website/learn-by-doing.html",
       "suite_id": "public-site"
@@ -57071,7 +57077,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "04e087cd4becdecae19e56f3",
+  "scan_id": "098518f0a619c6bb81c81f62",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -57730,13 +57736,13 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 14,
-    "files_scanned": 8928,
+    "files_scanned": 8929,
     "literal_api_routes": 312,
     "locally_testable_suites": 26,
     "platform_modules": 33,
     "provider_adapters": 17,
     "shared_route_contracts": 23,
-    "test_files": 1291,
+    "test_files": 1292,
     "test_suites": 28,
     "web_pages": 330,
     "workflows": 356
