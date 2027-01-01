@@ -2187,6 +2187,12 @@
     {
       "area": ".github",
       "kind": "delivery",
+      "path": ".github/workflows/md-library.yml",
+      "protected": false
+    },
+    {
+      "area": ".github",
+      "kind": "delivery",
       "path": ".github/workflows/media-creator-pipeline.yml",
       "protected": false
     },
@@ -22587,6 +22593,18 @@
     {
       "area": "config",
       "kind": "configuration",
+      "path": "config/public-library-approvals.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/public-library-exclusions.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
       "path": "config/public_development_capabilities.json",
       "protected": false
     },
@@ -26517,6 +26535,12 @@
     {
       "area": "docs",
       "kind": "documentation",
+      "path": "docs/LIBRARY_INDEX.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
       "path": "docs/LOCAL_BACKEND.md",
       "protected": false
     },
@@ -27166,6 +27190,12 @@
       "area": "docs",
       "kind": "documentation",
       "path": "docs/YOUTUBE_DISCOVERY_AND_RIGHTS.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/_config.yml",
       "protected": false
     },
     {
@@ -28558,6 +28588,18 @@
       "area": "docs",
       "kind": "documentation",
       "path": "docs/learning/BUDDY_ADAPTIVE_SPACED_REPETITION.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/library/MOVE_PLAN.csv",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/library/index.json",
       "protected": false
     },
     {
@@ -33082,6 +33124,12 @@
       "area": "reports",
       "kind": "supporting",
       "path": "reports/PLUGIN_GAP_BOT.json",
+      "protected": false
+    },
+    {
+      "area": "reports",
+      "kind": "supporting",
+      "path": "reports/PRIVACY_CHECK.md",
       "protected": false
     },
     {
@@ -46245,6 +46293,18 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_public_library_site.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_public_privacy_check.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_public_radar_export.py",
       "protected": false
     },
@@ -48789,6 +48849,12 @@
     {
       "area": "tools",
       "kind": "tooling",
+      "path": "tools/build_md_library.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
       "path": "tools/build_model_benchmark_scorecard.py",
       "protected": false
     },
@@ -49089,6 +49155,12 @@
     {
       "area": "tools",
       "kind": "tooling",
+      "path": "tools/check_md_library.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
       "path": "tools/check_must_have_study_resources.py",
       "protected": false
     },
@@ -49096,6 +49168,12 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/check_pages_discovery.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/check_public_privacy.py",
       "protected": false
     },
     {
@@ -50878,6 +50956,12 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/video_scan_manifest.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/withhold_public_docs.py",
       "protected": false
     },
     {
@@ -56896,7 +56980,7 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 9374,
+    "files": 9388,
     "pages": 328,
     "protected_paths": 4
   }
