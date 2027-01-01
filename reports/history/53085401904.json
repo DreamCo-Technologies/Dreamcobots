@@ -1,0 +1,235 @@
+{
+  "schema": "dreamco.repository_health_audit.v1",
+  "generated_at": "2027-01-01T03:58:56.968435+00:00",
+  "repository": "DreamCo-Technologies/Dreamcobots",
+  "commit_sha": "8ea94ac805b128bc0264a75c7af9f070dccf778f",
+  "workflow_run_id": "53085401904",
+  "mode": "read_only_static_inventory",
+  "counts": {
+    "tracked_files": 9363,
+    "json_files": 2288,
+    "python_files": 2531,
+    "html_files": 665,
+    "workflow_files": 348
+  },
+  "pull_requests": {
+    "available": true,
+    "coverage": "complete",
+    "count": 5,
+    "draft_count": 2,
+    "ready_count": 3,
+    "items": [
+      {
+        "number": 21198,
+        "title": "fix(ci): recover sandbox evidence after cache eviction and keep division files fresh",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/21198",
+        "updated_at": "2026-12-31T16:00:36Z",
+        "head_sha": "8709e9626169dd19b8387bef8b7ce9459c80a0be",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 21199,
+        "title": "fix(ci): investigate skipped tests and verify full scheduled matrix",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/21199",
+        "updated_at": "2026-12-31T17:22:46Z",
+        "head_sha": "9fc65d7d35d204ba5837c09cca796dec6e7ff14c",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 21200,
+        "title": "feat(security): add bounded authorized offline file inspection",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/21200",
+        "updated_at": "2026-12-31T17:23:17Z",
+        "head_sha": "0bdb3d1bdbd34c9ee2faa4ac55a818e482e737ee",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 21201,
+        "title": "feat(reverse): fetch and analyze code from a link",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/21201",
+        "updated_at": "2026-12-31T18:43:44Z",
+        "head_sha": "ca5734fe5e2748e0d65d4126b4193c869b5162ec",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 21202,
+        "title": "feat(maker): make games, songs, movies, ads, inventions and lessons in one place",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/21202",
+        "updated_at": "2026-12-31T19:53:57Z",
+        "head_sha": "77091bc4a39a0a64c92a6db308c6f72039420bc6",
+        "mergeable": null,
+        "mergeable_state": null
+      }
+    ],
+    "pages_fetched": 1,
+    "truncated": false,
+    "reason": null
+  },
+  "goal_registry": {
+    "available": true,
+    "schema": "dreamco.goal_registry.v1",
+    "updated_at": null,
+    "goals": [
+      {
+        "id": "repo-production-readiness",
+        "title": "Make the full repository production-ready",
+        "status": "planned",
+        "owner": "DreamCo maintainers",
+        "target_date": null,
+        "priority": "critical",
+        "success_criteria": [
+          "All tracked source/config files parse",
+          "Required CI checks pass on main",
+          "Generated artifacts are reproducible and current",
+          "Runtime integrations have smoke-test evidence",
+          "Security and dependency findings are triaged"
+        ],
+        "milestones": [
+          {
+            "id": "inventory",
+            "title": "Whole-repository inventory",
+            "status": "in_progress"
+          },
+          {
+            "id": "connections",
+            "title": "Verify cross-component connections",
+            "status": "planned"
+          },
+          {
+            "id": "generators",
+            "title": "Regenerate and validate generated artifacts",
+            "status": "planned"
+          },
+          {
+            "id": "ci",
+            "title": "Resolve required CI failures",
+            "status": "planned"
+          },
+          {
+            "id": "runtime",
+            "title": "Verify runtime and deployment paths",
+            "status": "planned"
+          }
+        ]
+      },
+      {
+        "id": "buddy-learning-loop",
+        "title": "Build a governed Buddy learning and Bootcamp pipeline",
+        "status": "planned",
+        "owner": "DreamCo maintainers",
+        "target_date": null,
+        "priority": "high",
+        "success_criteria": [
+          "Sources are ingested, not merely catalogued",
+          "Licenses, provenance, privacy, and tenant boundaries are enforced",
+          "Courses and reusable learning assets are generated",
+          "Training jobs produce checkpoints and reproducible receipts",
+          "Holdout, regression, and transfer evaluations pass"
+        ],
+        "milestones": [
+          {
+            "id": "source-rights",
+            "title": "Approved source and rights registry",
+            "status": "planned"
+          },
+          {
+            "id": "ingestion",
+            "title": "Content ingestion and course generation",
+            "status": "planned"
+          },
+          {
+            "id": "worker",
+            "title": "Bounded training worker and checkpoint pipeline",
+            "status": "planned"
+          },
+          {
+            "id": "evaluation",
+            "title": "Baseline, holdout, and regression evaluation",
+            "status": "planned"
+          }
+        ]
+      },
+      {
+        "id": "model-routing-quality",
+        "title": "Measure Buddy model routing quality",
+        "status": "planned",
+        "owner": "DreamCo maintainers",
+        "target_date": null,
+        "priority": "high",
+        "success_criteria": [
+          "Provider adapters are implemented and contract-tested",
+          "Task-level quality, reliability, latency, and cost are measured",
+          "Routing decisions are benchmark-backed",
+          "Fallback and failure paths are tested"
+        ],
+        "milestones": [
+          {
+            "id": "adapters",
+            "title": "Provider adapter verification",
+            "status": "planned"
+          },
+          {
+            "id": "benchmarks",
+            "title": "Reproducible task benchmark suite",
+            "status": "planned"
+          },
+          {
+            "id": "routing",
+            "title": "Evidence-based routing and fallback",
+            "status": "planned"
+          }
+        ]
+      },
+      {
+        "id": "pages-observability",
+        "title": "Publish trustworthy project status on GitHub Pages",
+        "status": "in_progress",
+        "owner": "DreamCo maintainers",
+        "target_date": null,
+        "priority": "high",
+        "success_criteria": [
+          "Latest audit report is published to a dedicated results branch",
+          "Pages dashboard displays audit timestamp, revision, findings, goals, and PR inventory",
+          "Unknown or stale data is labelled honestly"
+        ],
+        "milestones": [
+          {
+            "id": "audit",
+            "title": "Five-minute static repository audit",
+            "status": "in_progress"
+          },
+          {
+            "id": "results-branch",
+            "title": "Publish machine-readable results to GitHub",
+            "status": "planned"
+          },
+          {
+            "id": "dashboard",
+            "title": "Pages goals and build-status dashboard",
+            "status": "planned"
+          }
+        ]
+      }
+    ]
+  },
+  "finding_counts": {
+    "critical": 0,
+    "warning": 0
+  },
+  "findings": [],
+  "limitations": [
+    "Static checks do not prove runtime integrations work.",
+    "This five-minute job does not run the entire expensive test suite by default.",
+    "PR inventory does not prove each PR is safe to merge; required checks and review remain separate gates.",
+    "No files are modified and no pull requests are merged automatically."
+  ]
+}
