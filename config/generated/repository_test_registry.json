@@ -72,7 +72,6 @@
     }
   ],
   "extensions": {
-    ".bin": 1,
     ".blood": 53,
     ".c": 3,
     ".cjs": 17,
@@ -103,6 +102,7 @@
     ".sql": 21,
     ".svg": 2,
     ".swift": 2,
+    ".symbols": 1,
     ".toml": 5,
     ".ts": 295,
     ".tsv": 2,
@@ -3401,7 +3401,7 @@
     {
       "bytes": 150000,
       "kind": "project_file",
-      "path": "arena/first_model_race/data/corpus.bin",
+      "path": "arena/first_model_race/data/corpus.symbols",
       "suite_id": "model-routing"
     },
     {
@@ -3411,13 +3411,13 @@
       "suite_id": "model-routing"
     },
     {
-      "bytes": 16768,
+      "bytes": 16772,
       "kind": "project_file",
       "path": "arena/first_model_race/race.py",
       "suite_id": "model-routing"
     },
     {
-      "bytes": 2572,
+      "bytes": 2576,
       "kind": "documentation",
       "path": "arena/first_model_race/README.md",
       "suite_id": "model-routing"
@@ -3471,7 +3471,7 @@
       "suite_id": "model-routing"
     },
     {
-      "bytes": 3367,
+      "bytes": 3375,
       "kind": "documentation",
       "path": "arena/first_model_race/SPEC.md",
       "suite_id": "model-routing"
@@ -19269,7 +19269,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 222303,
+      "bytes": 222307,
       "kind": "configuration",
       "path": "config/divisions/dreamagents.json",
       "suite_id": "bot-fleet"
@@ -19281,7 +19281,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 258688,
+      "bytes": 258692,
       "kind": "configuration",
       "path": "config/divisions/dreamaiinfra.json",
       "suite_id": "bot-fleet"
@@ -19341,7 +19341,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 198838,
+      "bytes": 198842,
       "kind": "configuration",
       "path": "config/divisions/dreamdata.json",
       "suite_id": "bot-fleet"
@@ -19497,7 +19497,7 @@
       "suite_id": "leads"
     },
     {
-      "bytes": 226528,
+      "bytes": 226532,
       "kind": "configuration",
       "path": "config/divisions/dreamscience.json",
       "suite_id": "bot-fleet"
@@ -43581,7 +43581,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 8836,
+      "bytes": 8856,
       "kind": "test",
       "path": "tests/test_first_model_race.py",
       "suite_id": "model-routing"
@@ -44787,7 +44787,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1458,
+      "bytes": 1766,
       "kind": "test",
       "path": "tests/test_nlp_task_zoo_drills.py",
       "suite_id": "task-automation"
@@ -49437,7 +49437,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 2135,
+      "bytes": 2257,
       "kind": "generator_or_tool",
       "path": "tools/settle_generated_catalogs.sh",
       "suite_id": "repository-contracts"
@@ -57071,7 +57071,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "545d90c4e64d54a0b8d9637b",
+  "scan_id": "6011c056afe9c8757131be56",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
