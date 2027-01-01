@@ -10,6 +10,10 @@
     },
     {
       "description": "Supporting repository files",
+      "id": ".devcontainer"
+    },
+    {
+      "description": "Supporting repository files",
       "id": ".dreamco"
     },
     {
@@ -95,6 +99,10 @@
     {
       "description": "Supporting repository files",
       "id": "contracts"
+    },
+    {
+      "description": "Supporting repository files",
+      "id": "contributions"
     },
     {
       "description": "Supporting repository files",
@@ -391,6 +399,12 @@
       "protected": false
     },
     {
+      "area": ".devcontainer",
+      "kind": "supporting",
+      "path": ".devcontainer/devcontainer.json",
+      "protected": false
+    },
+    {
       "area": ".dreamco",
       "kind": "supporting",
       "path": ".dreamco/capability.json",
@@ -423,7 +437,19 @@
     {
       "area": ".github",
       "kind": "delivery",
+      "path": ".github/ISSUE_TEMPLATE/config.yml",
+      "protected": false
+    },
+    {
+      "area": ".github",
+      "kind": "delivery",
       "path": ".github/ISSUE_TEMPLATE/feature_request.yml",
+      "protected": false
+    },
+    {
+      "area": ".github",
+      "kind": "delivery",
+      "path": ".github/ISSUE_TEMPLATE/help_train_buddy.yml",
       "protected": false
     },
     {
@@ -543,6 +569,12 @@
     {
       "area": ".github",
       "kind": "delivery",
+      "path": ".github/labels.yml",
+      "protected": false
+    },
+    {
+      "area": ".github",
+      "kind": "delivery",
       "path": ".github/pull_request_template.md",
       "protected": false
     },
@@ -634,6 +666,12 @@
       "area": ".github",
       "kind": "delivery",
       "path": ".github/workflows/autonomous-systems-builder.yml",
+      "protected": false
+    },
+    {
+      "area": ".github",
+      "kind": "delivery",
+      "path": ".github/workflows/beginner-pr-check.yml",
       "protected": false
     },
     {
@@ -2647,6 +2685,12 @@
       "protected": false
     },
     {
+      "area": ".github",
+      "kind": "delivery",
+      "path": ".github/workflows/welcome-first-contributors.yml",
+      "protected": false
+    },
+    {
       "area": "(root)",
       "kind": "supporting",
       "path": ".gitignore",
@@ -3064,6 +3108,12 @@
       "area": "(root)",
       "kind": "supporting",
       "path": "CLAUDE.md",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "CODE_OF_CONDUCT.md",
       "protected": false
     },
     {
@@ -23233,6 +23283,48 @@
       "protected": false
     },
     {
+      "area": "contributions",
+      "kind": "supporting",
+      "path": "contributions/README.md",
+      "protected": false
+    },
+    {
+      "area": "contributions",
+      "kind": "supporting",
+      "path": "contributions/arena/_example-submission/main.py",
+      "protected": false
+    },
+    {
+      "area": "contributions",
+      "kind": "supporting",
+      "path": "contributions/arena/_example-submission/submission.json",
+      "protected": false
+    },
+    {
+      "area": "contributions",
+      "kind": "supporting",
+      "path": "contributions/eval-sets/_example.jsonl",
+      "protected": false
+    },
+    {
+      "area": "contributions",
+      "kind": "supporting",
+      "path": "contributions/jobs/_example.json",
+      "protected": false
+    },
+    {
+      "area": "contributions",
+      "kind": "supporting",
+      "path": "contributions/lessons/_example.json",
+      "protected": false
+    },
+    {
+      "area": "contributions",
+      "kind": "supporting",
+      "path": "contributions/rated-examples/_example.jsonl",
+      "protected": false
+    },
+    {
       "area": "(root)",
       "kind": "supporting",
       "path": "control-tower.html",
@@ -24418,6 +24510,12 @@
       "area": "docs",
       "kind": "documentation",
       "path": "docs/ARCHITECTURE_RECONCILIATION.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/BEGINNER_PR_CHECKS_PLAN.md",
       "protected": false
     },
     {
@@ -43737,6 +43835,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_check_contributions.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_check_must_have_study_resources.py",
       "protected": false
     },
@@ -43900,6 +44004,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_connected_product.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_contribution_example_submission.py",
       "protected": false
     },
     {
@@ -49054,6 +49164,12 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/check_coding_tech_workforce_program.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/check_contributions.py",
       "protected": false
     },
     {
@@ -56896,7 +57012,7 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 9374,
+    "files": 9392,
     "pages": 328,
     "protected_paths": 4
   }
