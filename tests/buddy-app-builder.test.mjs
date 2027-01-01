@@ -145,3 +145,21 @@ test("the page keeps model code away from the site and is in the menu", () => {
   assert.ok(read("nav.js").includes("'app-builder.html'"));
   assert.match(read("service-worker.js"), /searchParams\.has\('code'\)\) return/);
 });
+
+test("publish pack adds GitHub Pages workflow, README and entry page", () => {
+  const pack = globalThis.DreamApp.publishPack({ "home.html": "<h1>Hi</h1>", "app.js": "1" }, "Barber bookings");
+  assert.match(pack[".github/workflows/pages.yml"], /deploy-pages/);
+  assert.match(pack["README.md"], /# Barber bookings/);
+  assert.match(pack["README.md"], /no server, database, accounts or payments/);
+  assert.match(pack["index.html"], /url=home\.html/);
+  assert.equal(pack[".nojekyll"], "");
+  const kept = globalThis.DreamApp.publishPack({ "index.html": "<h1>Mine</h1>" }, "x");
+  assert.equal(kept["index.html"], "<h1>Mine</h1>");
+});
+
+test("connect is one tap: build connects, keeps the request, builds on return", () => {
+  const js = read("app-builder.js");
+  assert.match(read("app-builder.html"), /Connect free model &amp; build/);
+  assert.match(js, /await connect\(\);/);
+  assert.match(js, /Building your request now/);
+});

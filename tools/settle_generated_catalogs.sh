@@ -13,6 +13,12 @@ if [ -n "$(git status --porcelain)" ]; then
 fi
 r python3 tools/audit_actions_health.py
 r python3 tools/build_actions_prospectus.py
+# Division files list repository evidence such as tests, so new files make them stale.
+# The inventory is only an input here; CI rebuilds it, so it is not committed.
+r python3 tools/build_superbot_repository_inventory.py
+r python3 tools/build_division_superbot_manifests.py
+rm -f config/generated/superbot-repository-inventory.json reports/SUPERBOT_REPOSITORY_INVENTORY.md
+r python3 tools/build_65_division_topic_matrix.py
 for pass in 1 2; do
 r python3 tools/generate_repository_test_registry.py
 r python3 tools/generate_command_center_data.py
@@ -22,6 +28,9 @@ r npx tsx tools/generate_buddy_success_program.ts
 r npx tsx tools/generate_dreamco_search_index.ts
 r python3 tools/build_buddy_learning_os_connection_graph.py
 r python3 tools/build_pages_connection_index.py
+r python3 tools/audit_pages_features.py
+r python3 tools/build_end_to_end_plan.py --recount
+r python3 tools/build_file_prospectus.py
 done
 c "chore: rebuild generated catalogs"
 r python3 scripts/build_markdown_knowledge_base.py

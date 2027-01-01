@@ -1,0 +1,90 @@
+name: Beginner PR check
+
+# One fast check that tells a contributor, in plain words, whether their pull request is ready.
+# Meant to be the single required check for contribution-only pull requests (see
+# docs/BEGINNER_PR_CHECKS_PLAN.md). It reads the pull request's files; it never uses secrets.
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: beginner-pr-check-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Beginner PR check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install the two small tools this check uses
+        run: python -m pip install --quiet "ruff==0.17.8" "PyYAML>=6.0.2,<7"
+      - name: List the files this pull request changes
+        id: files
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -n "$BASE" ]; then
+            git diff --name-only --diff-filter=ACMR "$BASE"...HEAD > changed.txt
+          else
+            git ls-files contributions > changed.txt
+          fi
+          echo "Changed files:"; cat changed.txt
+      - name: Check "Help train Buddy" contributions
+        run: |
+          mapfile -t files < <(grep '^contributions/' changed.txt || true)
+          if [ ${#files[@]} -eq 0 ]; then echo "No contribution files changed."; exit 0; fi
+          python tools/check_contributions.py "${files[@]}"
+      - name: Check the contribution checker still works
+        run: python -m unittest tests.test_check_contributions tests.test_original_lesson
+      - name: Check Python style on changed Python files
+        run: |
+          mapfile -t files < <(grep -E '\.py$' changed.txt | while read -r f; do [ -f "$f" ] && echo "$f"; done)
+          if [ ${#files[@]} -eq 0 ]; then echo "No Python files changed."; exit 0; fi
+          ruff check --output-format concise "${files[@]}" || {
+            echo "::error::Style problems above. Run 'ruff check --fix FILE' to fix most of them automatically."; exit 1; }
+      - name: Check changed YAML and JSON files can be read
+        run: |
+          python - <<'PY'
+          import json, pathlib, sys, yaml
+          bad = []
+          for name in pathlib.Path("changed.txt").read_text().split():
+              p = pathlib.Path(name)
+              if not p.is_file():
+                  continue
+              try:
+                  if p.suffix in (".yml", ".yaml"):
+                      yaml.safe_load(p.read_text(encoding="utf-8"))
+                  elif p.suffix == ".json":
+                      json.loads(p.read_text(encoding="utf-8"))
+              except Exception as err:
+                  bad.append(f"{name}: {err}")
+          for b in bad:
+              print(f"::error::{b}")
+          if bad:
+              print("Fix the file(s) above: a missing comma, quote or wrong indent is the usual cause.")
+          sys.exit(bool(bad))
+          PY
+      - name: Write a plain summary
+        if: always()
+        run: |
+          {
+            echo "## Beginner PR check"
+            if [ "${{ job.status }}" = "success" ]; then
+              echo "Everything this check looks at is fine. Thank you! A maintainer will review your pull request."
+            else
+              echo "Something needs a fix. Open the red step above: each problem comes with a fix in plain words."
+              echo "Stuck? Comment on your pull request and someone will help."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

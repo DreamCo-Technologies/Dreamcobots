@@ -118,7 +118,7 @@
     const persona = personaFilter?.value || '';
     const context = contextFilter?.value || '';
     const matches = manifest.interfaces.filter((item) => {
-      const haystack = [item.name, item.category, item.collection, item.shell, item.description, ...item.tags].join(' ').toLowerCase();
+      const haystack = [item.name, item.category, item.collection, item.shell, item.description, ...item.tags, item.categoryId === 'personal_companion' || /companion/i.test(item.category) ? 'emma companion persona' : '', /jarvis/i.test(item.category) ? 'jarvis hud' : ''].join(' ').toLowerCase();
       return (!query || haystack.includes(query))
         && (!category || item.categoryId === category)
         && (!sensory || item.sensoryMode === sensory)
@@ -185,5 +185,85 @@
     },
   };
 
+
+  // The studio page (buddy-interface-studio.html) is a catalog, not the picker
+  // dialog on buddy.html. Wire its bis-* controls to the same manifest.
+  async function initStudio() {
+    const gridEl = document.getElementById('bis-grid');
+    if (!gridEl) return;
+    const countEl = document.getElementById('bis-count');
+    const detailEl = document.getElementById('bis-detail');
+    const searchEl = document.getElementById('bis-search');
+    const collectionEl = document.getElementById('bis-collection');
+    const categoryEl = document.getElementById('bis-category');
+    try {
+      const response = await fetch(MANIFEST_URL, { cache: 'no-cache' });
+      if (!response.ok) throw new Error('Interface manifest returned HTTP ' + response.status);
+      manifest = await response.json();
+      if (manifest.schema !== 'dreamco.buddy_ui_interface_manifest.v1' || !Array.isArray(manifest.interfaces) || manifest.interfaces.length !== 100) {
+        throw new Error('The interface manifest did not pass its 100-preset contract.');
+      }
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved && manifest.interfaces.some((item) => item.id === saved)) activeId = saved;
+      } catch (_) {}
+      const byCollection = (name) => manifest.interfaces.filter((item) => item.collection === name).length;
+      document.getElementById('bis-total').textContent = String(manifest.interfaces.length);
+      document.getElementById('bis-business').textContent = String(byCollection('Core Interfaces'));
+      document.getElementById('bis-nextgen').textContent = String(byCollection('Atmosphere & Alternate Styles'));
+      addOptions(categoryEl, [...new Set(manifest.interfaces.map((item) => item.category))], 'All categories');
+      if (categoryEl) categoryEl.options[0].value = 'all';
+      const detail = (item) => {
+        if (!detailEl) return;
+        const title = document.createElement('h2');
+        title.textContent = item.name;
+        const lines = [
+          item.description,
+          'Category: ' + item.category + ' · Collection: ' + item.collection,
+          'Layout: ' + item.shell.replaceAll('_', ' ') + ' · Persona: ' + item.personaSupport + ' · Sensory: ' + item.sensoryMode,
+          item.consentRequired
+            ? 'Consent-gated: likeness features stay locked pending signed consent and a connected media runtime.'
+            : item.requiredAdapters.length
+              ? 'Preview only until connected: ' + item.requiredAdapters.join(', ') + '.'
+              : 'Layout preview: applying it changes presentation only.',
+        ].map((text) => { const p = document.createElement('p'); p.textContent = text; return p; });
+        const use = document.createElement('button');
+        use.type = 'button';
+        use.className = 'buddy-interface-apply';
+        use.textContent = item.id === activeId ? 'Current view' : 'Use this view';
+        use.disabled = item.id === activeId;
+        use.addEventListener('click', () => { applyInterface(item, true); detail(item); draw(); });
+        const open = document.createElement('a');
+        open.href = 'buddy.html';
+        open.textContent = 'Open Buddy with this view';
+        detailEl.replaceChildren(title, ...lines, use, document.createElement('br'), open);
+      };
+      const draw = () => {
+        const query = (searchEl?.value || '').trim().toLowerCase();
+        const collection = collectionEl?.value || 'all';
+        const category = categoryEl?.value || 'all';
+        const matches = manifest.interfaces.filter((item) =>
+          (!query || [item.name, item.category, item.collection, item.shell, item.description, ...item.tags, /companion/i.test(item.category) ? 'emma companion persona' : '', /jarvis/i.test(item.category) ? 'jarvis hud' : ''].join(' ').toLowerCase().includes(query))
+          && (collection === 'all' || item.collection === collection)
+          && (category === 'all' || item.category === category));
+        gridEl.replaceChildren(...matches.map((item) => {
+          const card = makeCard(item);
+          card.addEventListener('click', () => detail(item));
+          return card;
+        }));
+        if (countEl) countEl.textContent = matches.length + ' of ' + manifest.interfaces.length + ' views';
+      };
+      [searchEl, collectionEl, categoryEl].forEach((control) => control?.addEventListener('input', draw));
+      const initial = manifest.interfaces.find((item) => item.id === activeId) || manifest.interfaces[0];
+      applyInterface(initial, false);
+      detail(initial);
+      draw();
+    } catch (error) {
+      if (countEl) countEl.textContent = 'Interface catalog unavailable: ' + error.message;
+      if (detailEl) detailEl.textContent = 'The view catalog could not load. Reload to try again.';
+    }
+  }
+
   init();
+  initStudio();
 })();

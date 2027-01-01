@@ -2,13 +2,14 @@
 
 Documents whose path and title do not provide enough signal for a confident primary-domain assignment.
 
-**Documents:** 202  
+**Documents:** 209  
 **Classification:** deterministic path/title heuristic; review the catalog before treating this assignment as authoritative.
 
 ## Documents
 
 - [`BUDDY.md`](../../../BUDDY.md) — `reference-document`; lifecycle intent: `reference`; 3584 bytes
-- [`CLAUDE.md`](../../../CLAUDE.md) — `reference-document`; lifecycle intent: `reference`; 8371 bytes
+- [`CLAUDE.md`](../../../CLAUDE.md) — `reference-document`; lifecycle intent: `reference`; 10396 bytes
+- [`CODE_OF_CONDUCT.md`](../../../CODE_OF_CONDUCT.md) — `reference-document`; lifecycle intent: `reference`; 1107 bytes
 - [`CONSOLIDATION.md`](../../../CONSOLIDATION.md) — `reference-document`; lifecycle intent: `reference`; 2890 bytes
 - [`EASY_UPDATE.md`](../../../EASY_UPDATE.md) — `reference-document`; lifecycle intent: `reference`; 2234 bytes
 - [`FALSE_READINESS_AUDIT.md`](../../../FALSE_READINESS_AUDIT.md) — `reference-document`; lifecycle intent: `reference`; 2290 bytes
@@ -25,9 +26,9 @@ Documents whose path and title do not provide enough signal for a confident prim
 - [`arena/blood_lab/README.md`](../../../arena/blood_lab/README.md) — `reference-document`; lifecycle intent: `reference`; 2643 bytes
 - [`arena/blood_lab/results-2026-12-31-linux/REPORT.md`](../../../arena/blood_lab/results-2026-12-31-linux/REPORT.md) — `reference-document`; lifecycle intent: `reference`; 4385 bytes
 - [`arena/first_model_race/METRICS.md`](../../../arena/first_model_race/METRICS.md) — `reference-document`; lifecycle intent: `reference`; 3743 bytes
-- [`arena/first_model_race/README.md`](../../../arena/first_model_race/README.md) — `reference-document`; lifecycle intent: `reference`; 2572 bytes
+- [`arena/first_model_race/README.md`](../../../arena/first_model_race/README.md) — `reference-document`; lifecycle intent: `reference`; 2576 bytes
 - [`arena/first_model_race/REPO_CHECKS.md`](../../../arena/first_model_race/REPO_CHECKS.md) — `reference-document`; lifecycle intent: `reference`; 1718 bytes
-- [`arena/first_model_race/SPEC.md`](../../../arena/first_model_race/SPEC.md) — `reference-document`; lifecycle intent: `reference`; 3367 bytes
+- [`arena/first_model_race/SPEC.md`](../../../arena/first_model_race/SPEC.md) — `reference-document`; lifecycle intent: `reference`; 3375 bytes
 - [`arena/first_model_race/results-2026-12-31-linux/NOTE.md`](../../../arena/first_model_race/results-2026-12-31-linux/NOTE.md) — `reference-document`; lifecycle intent: `reference`; 678 bytes
 - [`arena/first_model_race/results-2026-12-31-linux/SCOREBOARD.md`](../../../arena/first_model_race/results-2026-12-31-linux/SCOREBOARD.md) — `reference-document`; lifecycle intent: `reference`; 1096 bytes
 - [`arena/first_model_race/results-2027-01-01-linux/SCOREBOARD.md`](../../../arena/first_model_race/results-2027-01-01-linux/SCOREBOARD.md) — `reference-document`; lifecycle intent: `reference`; 1110 bytes
@@ -46,12 +47,14 @@ Documents whose path and title do not provide enough signal for a confident prim
 - [`capabilities/BUDDY_CAPABILITY_CATALOG.md`](../../../capabilities/BUDDY_CAPABILITY_CATALOG.md) — `reference-document`; lifecycle intent: `reference`; 5613 bytes
 - [`config/repository_scan_update_pr_scope.md`](../../../config/repository_scan_update_pr_scope.md) — `reference-document`; lifecycle intent: `reference`; 905 bytes
 - [`config/repository_scan_update_pr_scope_final.md`](../../../config/repository_scan_update_pr_scope_final.md) — `reference-document`; lifecycle intent: `reference`; 145 bytes
+- [`contributions/README.md`](../../../contributions/README.md) — `reference-document`; lifecycle intent: `reference`; 3239 bytes
 - [`docs/AGENT_ROUTING_ENGINE.md`](../../AGENT_ROUTING_ENGINE.md) — `reference-document`; lifecycle intent: `reference`; 1226 bytes
 - [`docs/AGENT_WAREHOUSE_SPEC.md`](../../AGENT_WAREHOUSE_SPEC.md) — `reference-document`; lifecycle intent: `reference`; 9529 bytes
 - [`docs/AI_COLLEGE_CARRYOVER.md`](../../AI_COLLEGE_CARRYOVER.md) — `reference-document`; lifecycle intent: `reference`; 43543 bytes
 - [`docs/AI_COLLEGE_MASTER_PLAN.md`](../../AI_COLLEGE_MASTER_PLAN.md) — `reference-document`; lifecycle intent: `reference`; 14704 bytes
 - [`docs/AI_HELPER_PACKAGES.md`](../../AI_HELPER_PACKAGES.md) — `reference-document`; lifecycle intent: `reference`; 7671 bytes
 - [`docs/AI_OS_COMPETITIVE_GAP_AUDIT_2026-12-27.md`](../../AI_OS_COMPETITIVE_GAP_AUDIT_2026-12-27.md) — `reference-document`; lifecycle intent: `reference`; 14269 bytes
+- [`docs/BEGINNER_PR_CHECKS_PLAN.md`](../../BEGINNER_PR_CHECKS_PLAN.md) — `reference-document`; lifecycle intent: `reference`; 4405 bytes
 - [`docs/BUDDY_100_INTERFACE_STUDIO.md`](../../BUDDY_100_INTERFACE_STUDIO.md) — `reference-document`; lifecycle intent: `reference`; 3655 bytes
 - [`docs/BUDDY_AUTONOMOUS_PR_HEALER.md`](../../BUDDY_AUTONOMOUS_PR_HEALER.md) — `reference-document`; lifecycle intent: `reference`; 6340 bytes
 - [`docs/BUDDY_BRANCH_RECOVERY_SYSTEM.md`](../../BUDDY_BRANCH_RECOVERY_SYSTEM.md) — `reference-document`; lifecycle intent: `reference`; 3482 bytes
@@ -87,6 +90,8 @@ Documents whose path and title do not provide enough signal for a confident prim
 - [`docs/HOLLYWOOD_AND_MUSIC_STUDIO_SETUP.md`](../../HOLLYWOOD_AND_MUSIC_STUDIO_SETUP.md) — `reference-document`; lifecycle intent: `reference`; 15274 bytes
 - [`docs/HUMAN_REVIEWED_GENERAL_INTELLIGENCE.md`](../../HUMAN_REVIEWED_GENERAL_INTELLIGENCE.md) — `reference-document`; lifecycle intent: `reference`; 9703 bytes
 - [`docs/INDUSTRY_PARITY.md`](../../INDUSTRY_PARITY.md) — `reference-document`; lifecycle intent: `reference`; 1895 bytes
+- [`docs/LIBRARY_INDEX.md`](../../LIBRARY_INDEX.md) — `reference-document`; lifecycle intent: `reference`; 284623 bytes
+- [`docs/MAKE_ANYTHING.md`](../../MAKE_ANYTHING.md) — `reference-document`; lifecycle intent: `reference`; 4273 bytes
 - [`docs/MERCHANT_VALUE_REVENUE_PLAN.md`](../../MERCHANT_VALUE_REVENUE_PLAN.md) — `reference-document`; lifecycle intent: `reference`; 3059 bytes
 - [`docs/MODEL_BENCHMARK_SCORECARD.md`](../../MODEL_BENCHMARK_SCORECARD.md) — `reference-document`; lifecycle intent: `reference`; 4020 bytes
 - [`docs/PRODUCTION_READINESS_KICKOFF.md`](../../PRODUCTION_READINESS_KICKOFF.md) — `reference-document`; lifecycle intent: `reference`; 26908 bytes
@@ -97,6 +102,7 @@ Documents whose path and title do not provide enough signal for a confident prim
 - [`docs/PUBLIC_TELEMETRY_AND_RADAR_CONTRACT.md`](../../PUBLIC_TELEMETRY_AND_RADAR_CONTRACT.md) — `reference-document`; lifecycle intent: `reference`; 4079 bytes
 - [`docs/REPOSITORY_FUTURE_PLAN_AND_RECOVERY_LEDGER_2026-12-16.md`](../../REPOSITORY_FUTURE_PLAN_AND_RECOVERY_LEDGER_2026-12-16.md) — `reference-document`; lifecycle intent: `reference`; 24642 bytes
 - [`docs/UNIVERSAL_MODEL_FOUNDRY.md`](../../UNIVERSAL_MODEL_FOUNDRY.md) — `reference-document`; lifecycle intent: `reference`; 5326 bytes
+- [`docs/VIBE_CODING_GAP_PLAN.md`](../../VIBE_CODING_GAP_PLAN.md) — `reference-document`; lifecycle intent: `reference`; 4703 bytes
 - [`docs/VOICE_AND_IMAGE_STATUS.md`](../../VOICE_AND_IMAGE_STATUS.md) — `reference-document`; lifecycle intent: `reference`; 4186 bytes
 - [`docs/actions/ACTIONS_10_CONTROL_PLANE.md`](../../actions/ACTIONS_10_CONTROL_PLANE.md) — `reference-document`; lifecycle intent: `reference`; 3166 bytes
 - [`docs/actions/ACTIONS_CAPABILITY_MAPPING.md`](../../actions/ACTIONS_CAPABILITY_MAPPING.md) — `reference-document`; lifecycle intent: `reference`; 1896 bytes
@@ -201,6 +207,7 @@ Documents whose path and title do not provide enough signal for a confident prim
 - [`docs/industries/gametitan.md`](../../industries/gametitan.md) — `reference-document`; lifecycle intent: `reference`; 1734 bytes
 - [`docs/industries/government.md`](../../industries/government.md) — `reference-document`; lifecycle intent: `reference`; 1731 bytes
 - [`docs/production/PRODUCTION_READINESS_GATE.md`](../../production/PRODUCTION_READINESS_GATE.md) — `reference-document`; lifecycle intent: `reference`; 2269 bytes
+- [`docs/security/LOCAL_FILE_INSPECTION.md`](../../security/LOCAL_FILE_INSPECTION.md) — `reference-document`; lifecycle intent: `reference`; 4338 bytes
 - [`media_studio/docs/API_SERVER.md`](../../../media_studio/docs/API_SERVER.md) — `reference-document`; lifecycle intent: `reference`; 6704 bytes
 - [`media_studio/docs/BUDDY_PERSONA_CONSENT_INTEGRATION.md`](../../../media_studio/docs/BUDDY_PERSONA_CONSENT_INTEGRATION.md) — `reference-document`; lifecycle intent: `reference`; 2712 bytes
 - [`money_os/docs/REVENUE_CAPABILITY_RESEARCH.md`](../../../money_os/docs/REVENUE_CAPABILITY_RESEARCH.md) — `reference-document`; lifecycle intent: `reference`; 7535 bytes

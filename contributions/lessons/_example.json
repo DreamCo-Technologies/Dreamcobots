@@ -1,0 +1,51 @@
+{
+  "schema": "dreamco.original_lesson.v1",
+  "lesson_id": "example-pricing-a-service",
+  "division_id": 1,
+  "title": "How to price a simple service",
+  "level": "beginner",
+  "prerequisites": [],
+  "learning_objectives": [
+    "Work out the lowest price that still covers your costs",
+    "Compare your price with what customers already pay"
+  ],
+  "original_explanation": "A price has to cover what the work costs you, including your time, and leave something over. Start by adding up materials, travel and fees for one job. Add what you want to earn per hour times the hours the job takes. That total is your floor. Then look at what people nearby charge for the same job and decide where you fit.",
+  "worked_examples": [
+    {
+      "problem": "A lawn job takes 2 hours, costs $6 in fuel and you want $20 an hour.",
+      "solution": "Floor price = 6 + 2 x 20 = $46.",
+      "reasoning": "The floor covers costs plus your hourly goal, so any price above it makes money."
+    }
+  ],
+  "practice": [
+    {"prompt": "Work out the floor price for a 3-hour job with $10 of supplies at $18 an hour.", "expected_artifact": "A number with the working shown", "difficulty": "guided"},
+    {"prompt": "Find three local prices for a job you could do and compare them with your floor.", "expected_artifact": "A short table", "difficulty": "independent"}
+  ],
+  "assessment": {
+    "questions": ["What goes into a floor price?", "Why compare with local prices?", "What happens if you charge below your floor?"],
+    "answer_key": ["Costs plus the pay you want for your hours.", "To see if customers will pay it.", "You lose money on every job."],
+    "benchmark_spec": "Learner prices 3 sample jobs correctly."
+  },
+  "authorship": {
+    "authoring_entity": "your GitHub username",
+    "created_at": "2027-01-01T00:00:00Z",
+    "human_contribution": "I wrote the explanation and examples myself.",
+    "human_owner_confirmation": "pending",
+    "revision_history_ref": null
+  },
+  "provenance": {
+    "source_name": "My own experience",
+    "source_url": "https://github.com/DreamCo-Technologies/Dreamcobots",
+    "retrieved_at": "2027-01-01",
+    "source_usage": "inspiration_only",
+    "rights_review_ref": null
+  },
+  "rights": {
+    "review_status": "pending",
+    "owner_label": "your GitHub username",
+    "ownership_claim_status": "pending_review",
+    "third_party_material_included": false,
+    "source_material_copied": false,
+    "training_allowed": false
+  }
+}

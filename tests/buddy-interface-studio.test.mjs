@@ -73,3 +73,13 @@ test('GitHub Pages preview never claims that a model or repository task executed
   assert.match(buddyScript, /Pages preview only · no model\/provider call · no backend execution\.'/);
   assert.doesNotMatch(buddyScript, /Direct task started/);
 });
+
+test('studio catalog page is wired to the same 100-view manifest', () => {
+  const studio = readFileSync('website/buddy-interface-studio.html', 'utf8');
+  for (const id of ['bis-total', 'bis-business', 'bis-nextgen', 'bis-search', 'bis-collection', 'bis-category', 'bis-count', 'bis-grid', 'bis-detail']) {
+    assert.ok(studio.includes('id="' + id + '"'), 'missing studio control: ' + id);
+    assert.ok(script.includes("getElementById('" + id + "')"), 'studio control not wired: ' + id);
+  }
+  assert.match(studio, /100 ways to view Buddy/);
+  assert.match(css, /\.bis-grid/);
+});

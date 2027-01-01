@@ -3,6 +3,7 @@
 import argparse
 import json
 
+from . import deep
 from .native import answer, inspect
 from .policy_gate import PolicyGate
 
@@ -12,6 +13,21 @@ def main(argv=None):
     parser.add_argument("file")
     parser.add_argument("question", nargs="?", default="what is it")
     parser.add_argument("--find", help="search the readable text inside the file")
+    look = parser.add_mutually_exclusive_group()
+    look.add_argument(
+        "--functions", action="store_true", help="list every function and who calls it"
+    )
+    look.add_argument(
+        "--function", metavar="NAME", help="show one function's instructions"
+    )
+    look.add_argument(
+        "--decompile",
+        metavar="NAME",
+        help="show one function as C-like text (needs Ghidra)",
+    )
+    look.add_argument(
+        "--compare", metavar="FILE", help="show what changed in a newer version"
+    )
     parser.add_argument(
         "--i-am-allowed",
         choices=sorted(PolicyGate.ALLOWED),
@@ -25,8 +41,19 @@ def main(argv=None):
         "license_id": opts.license,
     }
     try:
+        if opts.functions or opts.function or opts.decompile or opts.compare:
+            if opts.functions:
+                found = deep.functions(opts.file, permission)
+            elif opts.function:
+                found = deep.listing(opts.file, opts.function, permission)
+            elif opts.decompile:
+                found = deep.decompile(opts.file, opts.decompile, permission)
+            else:
+                found = deep.compare(opts.file, opts.compare, permission)
+            print(json.dumps({"status": "ok", "report": found}, indent=2))
+            return 0
         report = inspect(opts.file, permission, opts.find)
-    except (PermissionError, ValueError, OSError) as error:
+    except (PermissionError, ValueError, OSError, RuntimeError) as error:
         print(json.dumps({"status": "error", "summary": str(error)}))
         return 1
     said = answer(report, opts.question)

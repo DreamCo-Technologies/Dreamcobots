@@ -245,7 +245,8 @@
     const intro = film.kind === "music video" ? Math.min(3, film.scenes[0].end) : 3.2;
     if (t < intro) { const a = ease(t / 0.5) * ease((intro - t) / 0.5); c.save(); c.globalAlpha = a; if (film.kind !== "music video") { c.fillStyle = "rgba(0,0,0,.45)"; c.fillRect(0, 0, w, h); } say(c, film.title, w / 2, h * 0.24, small * 0.12, w * 0.88, "#fff", false); if (film.by) say(c, film.by, w / 2, h * 0.36, small * 0.05, w * 0.85, p.light, false); c.restore(); }
     const left = film.seconds - t;
-    if (film.kind !== "music video" && left < 3) { c.save(); c.globalAlpha = ease((3 - left) / 0.5); c.fillStyle = "#000"; c.fillRect(0, 0, w, h); say(c, "The End", w / 2, h * 0.48, small * 0.1, w * 0.8, "#fff", false); c.restore(); }
+    if (film.kind !== "music video" && left < 3) { c.save(); c.globalAlpha = ease((3 - left) / 0.5); c.fillStyle = "#000"; c.fillRect(0, 0, w, h); say(c, film.ending || "The End", w / 2, h * 0.48, small * 0.1, w * 0.8, "#fff", false); c.restore(); }
+    if (film.note) { c.save(); c.globalAlpha = 0.8; c.textAlign = "left"; c.textBaseline = "bottom"; c.font = "600 " + Math.round(small * 0.022) + "px system-ui, sans-serif"; c.fillStyle = "#fff"; c.fillText(film.note, w * 0.02, h * 0.985); c.restore(); }
     if (left < 0.6) { c.globalAlpha = clamp(1 - left / 0.6, 0, 1); c.fillStyle = "#000"; c.fillRect(0, 0, w, h); c.globalAlpha = 1; }
     if (t < 0.25) { c.globalAlpha = 1 - t / 0.25; c.fillStyle = "#000"; c.fillRect(0, 0, w, h); c.globalAlpha = 1; }
   }

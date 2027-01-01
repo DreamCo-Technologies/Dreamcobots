@@ -10,12 +10,12 @@ This is the navigational and analytical index for the repository's Markdown corp
 
 | Measure | Value |
 |---|---:|
-| Markdown files indexed | 2,233 |
-| Repository tracked files scanned | 9,492 |
+| Markdown files indexed | 2,241 |
+| Repository tracked files scanned | 9,554 |
 | Primary categories | 18 |
 | Duplicate-content groups flagged | 2 |
-| Documents awaiting classification review | 202 |
-| Source snapshot | `0a2206e2f9a08d79e35338dbe3b5f120bd7826a8` |
+| Documents awaiting classification review | 209 |
+| Source snapshot | `375fd27bf0b4bf374ad9150122eb96e2ab01b367` |
 
 ## Browse by domain
 
@@ -34,9 +34,9 @@ This is the navigational and analytical index for the repository's Markdown corp
 - [Media & Creative Systems](categories/media-creative.md) — 20 documents
 - [Product, UX & Web Experience](categories/product-experience.md) — 43 documents
 - [Strategy, Roadmaps & Delivery](categories/strategy-planning.md) — 24 documents
-- [Reports, Audits & Evidence](categories/reports-evidence.md) — 76 documents
+- [Reports, Audits & Evidence](categories/reports-evidence.md) — 77 documents
 - [Reference & Knowledge Library](categories/reference-knowledge.md) — 172 documents
-- [Needs Classification Review](categories/other-review.md) — 202 documents
+- [Needs Classification Review](categories/other-review.md) — 209 documents
 
 ## Important interpretation
 

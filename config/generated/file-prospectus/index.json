@@ -14,12 +14,12 @@
   "tests",
   "readiness"
  ],
- "files": 9283,
+ "files": 9471,
  "purpose_sources": {
-  "auto-summary": 2052,
-  "docstring": 1549,
-  "header": 5329,
-  "readme": 353
+  "auto-summary": 2064,
+  "docstring": 1583,
+  "header": 5396,
+  "readme": 428
  },
  "shards": [
   {
@@ -36,6 +36,11 @@
    "name": "agents",
    "url": "agents.json",
    "files": 11
+  },
+  {
+   "name": "arena",
+   "url": "arena.json",
+   "files": 84
   },
   {
    "name": "artifacts",
@@ -75,7 +80,7 @@
   {
    "name": "buddy",
    "url": "buddy.json",
-   "files": 573
+   "files": 581
   },
   {
    "name": "buddy_os",
@@ -110,12 +115,17 @@
   {
    "name": "config",
    "url": "config.json",
-   "files": 951
+   "files": 956
   },
   {
    "name": "contracts",
    "url": "contracts.json",
    "files": 12
+  },
+  {
+   "name": "contributions",
+   "url": "contributions.json",
+   "files": 7
   },
   {
    "name": "core",
@@ -130,12 +140,17 @@
   {
    "name": "data",
    "url": "data.json",
-   "files": 127
+   "files": 131
   },
   {
    "name": "database",
    "url": "database.json",
    "files": 2
+  },
+  {
+   "name": "devcontainer",
+   "url": "devcontainer.json",
+   "files": 1
   },
   {
    "name": "divisions",
@@ -150,7 +165,7 @@
   {
    "name": "docs",
    "url": "docs.json",
-   "files": 754
+   "files": 766
   },
   {
    "name": "dreamco",
@@ -205,7 +220,7 @@
   {
    "name": "github",
    "url": "github.json",
-   "files": 371
+   "files": 382
   },
   {
    "name": "governance",
@@ -305,7 +320,7 @@
   {
    "name": "reports",
    "url": "reports.json",
-   "files": 130
+   "files": 131
   },
   {
    "name": "requirements",
@@ -315,12 +330,12 @@
   {
    "name": "reverse_engineer",
    "url": "reverse_engineer.json",
-   "files": 13
+   "files": 14
   },
   {
    "name": "root",
    "url": "root.json",
-   "files": 409
+   "files": 412
   },
   {
    "name": "runtime",
@@ -360,7 +375,7 @@
   {
    "name": "shared",
    "url": "shared.json",
-   "files": 45
+   "files": 46
   },
   {
    "name": "stages",
@@ -390,12 +405,12 @@
   {
    "name": "tests",
    "url": "tests.json",
-   "files": 1221
+   "files": 1241
   },
   {
    "name": "tools",
    "url": "tools.json",
-   "files": 560
+   "files": 572
   },
   {
    "name": "training_college",
@@ -415,7 +430,7 @@
   {
    "name": "website",
    "url": "website.json",
-   "files": 909
+   "files": 927
   }
  ],
  "enums": {
@@ -488,6 +503,7 @@
   ],
   "owner": [
    ".agents",
+   ".devcontainer",
    ".dreamco",
    ".githooks",
    ".vscode",
@@ -525,6 +541,7 @@
    "Systems",
    "Test suite",
    "Web client",
+   "arena",
    "artifacts",
    "automation-tools",
    "baselines",
@@ -1653,6 +1670,7 @@
    "businesses",
    "clients",
    "contracts",
+   "contributions",
    "core",
    "courses",
    "database",

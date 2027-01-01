@@ -123,7 +123,7 @@
     { href: 'benchmark-candidate-finder.html', label: '🔍 Benchmark Candidates' },
     { href: 'learning-methods.html', label: 'Learning methods' },
     { href: 'world-map.html', label: '3D world map' },
-    { href: 'game-builder.html', label: 'Game builder' }, { href: 'app-builder.html', label: 'Build an app' }, { href: 'simulation-4d.html', label: '4D simulation' }, { href: 'reverse-engineer.html', label: 'Reverse engineer it' },
+    { href: 'dream-maker.html', label: 'Make anything: games, songs, movies, ads, inventions' }, { href: 'game-builder.html', label: 'Game builder' }, { href: 'app-builder.html', label: 'Build an app' }, { href: 'simulation-4d.html', label: '4D simulation' }, { href: 'reverse-engineer.html', label: 'Reverse engineer it' },
     { href: 'wrappers.html', label: 'Your wrappers' },
     { href: 'bootcamp-wrappers.html', label: 'Step wrappers' },
     { href: 'school-proof.html', label: 'School proof' },

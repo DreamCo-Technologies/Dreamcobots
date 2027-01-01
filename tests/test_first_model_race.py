@@ -40,7 +40,7 @@ class FirstModelRaceTests(unittest.TestCase):
                 self.assertTrue((RACE / "contenders" / rel).is_file())
 
     def test_corpus_is_32_symbols(self):
-        data = (RACE / "data" / "corpus.bin").read_bytes()
+        data = (RACE / "data" / "corpus.symbols").read_bytes()
         self.assertEqual(len(data), 150_000)
         self.assertLess(max(data), 32)
 
@@ -96,7 +96,7 @@ class FirstModelRaceTests(unittest.TestCase):
         src = RACE / "contenders" / "c" / "model.c"
         result = self.run_contender(
             ["gcc", "-O2", "-o", "{out}", src, "-lm"],
-            ["{out}", RACE / "data" / "corpus.bin"],
+            ["{out}", RACE / "data" / "corpus.symbols"],
         )
         self.assertAlmostEqual(result["holdout_loss"], REFERENCE_LOSS, places=6)
         self.assertEqual(result["steps"], 8436)
@@ -109,7 +109,7 @@ class FirstModelRaceTests(unittest.TestCase):
             [
                 sys.executable,
                 RACE / "contenders" / "python" / "model.py",
-                RACE / "data" / "corpus.bin",
+                RACE / "data" / "corpus.symbols",
             ],
         )
         self.assertAlmostEqual(result["holdout_loss"], REFERENCE_LOSS, places=6)
@@ -122,7 +122,7 @@ class FirstModelRaceTests(unittest.TestCase):
             [
                 "node",
                 RACE / "contenders" / "javascript" / "model.mjs",
-                RACE / "data" / "corpus.bin",
+                RACE / "data" / "corpus.symbols",
             ],
         )
         self.assertAlmostEqual(result["holdout_loss"], REFERENCE_LOSS, places=6)
@@ -197,7 +197,7 @@ class JudgeReviewFixTests(unittest.TestCase):
     def test_corpus_text_follows_the_binary(self):
         race = load_race()
         tmp = Path(tempfile.mkdtemp())
-        race.DATA, race.TEXT = tmp / "corpus.bin", tmp / "corpus.txt"
+        race.DATA, race.TEXT = tmp / "corpus.symbols", tmp / "corpus.txt"
         race.DATA.write_bytes(bytes([1, 2, 3]))
         race.TEXT.write_bytes(b"stale")
         race.refresh_text()

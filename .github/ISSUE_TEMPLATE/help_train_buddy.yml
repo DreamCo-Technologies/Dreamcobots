@@ -1,0 +1,56 @@
+name: Help train Buddy
+description: Offer a lesson, rated answers, a learn-by-doing job, test questions or arena code.
+title: "[Train Buddy] "
+labels: ["help train buddy"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping Buddy learn! If you're ready to add a file yourself, follow
+        [the Help train Buddy guide](https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/contributions/README.md).
+        Use this form if you'd like help, or want to propose something first.
+        Don't paste passwords, keys, or anyone's personal details.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What would you like to add?
+      options:
+        - A lesson (explanation, practice and quiz)
+        - Rated examples (answers rated 1 to 5)
+        - A learn-by-doing job
+        - Test questions (an evaluation set)
+        - Arena code (a language-arena challenge)
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: division
+    attributes:
+      label: Which division or subject is it for?
+      description: For example "DreamFinance" or "pricing a service". Not sure? Leave it blank.
+  - type: textarea
+    id: content
+    attributes:
+      label: Describe it, or paste a short draft
+      description: A few lines is enough. We can help shape it into the right format.
+    validations:
+      required: true
+  - type: checkboxes
+    id: rights
+    attributes:
+      label: Rights and consent
+      options:
+        - label: This is my own work, or it's under an open license (CC0, CC-BY, MIT or Apache-2.0).
+          required: true
+        - label: It contains no real person's voice or image. (Those can only come from the person's own Buddy account, with their approval.)
+          required: true
+        - label: It contains no passwords, keys, or anyone's personal details.
+          required: true
+  - type: dropdown
+    id: help
+    attributes:
+      label: Would you like to open the pull request yourself?
+      options:
+        - Yes, I'll open it
+        - Yes, but I'd like some help
+        - No, please add it for me

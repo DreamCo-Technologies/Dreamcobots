@@ -1,0 +1,28 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+globalThis.window = globalThis;
+for (const file of ["world-sims", "world-engine", "maker-words", "game-rules", "vibe-maker", "app-builder-core"]) await import(`../website/${file}.js`);
+const code = readFileSync(new URL("../website/buddy.js", import.meta.url), "utf8");
+const part = code.slice(code.indexOf("async function answerWithBuilder"), code.indexOf("\n  async function send("));
+// The page loads these files itself. Here they are already loaded, so loading is a no-op.
+const { answer } = await import("data:text/javascript," + encodeURIComponent(`const document = { baseURI: "https://dreamco.test/" }; const window = globalThis; const load = async () => {};\nexport const answer = ${part.replaceAll("await import(", "await load(")}`));
+const page = async (words) => (await answer(words))?.page ?? null;
+
+test("Buddy sends each request to the maker that can build it", async () => {
+  for (const [words, kind] of [["Make a 4D racing game in space", "game"], ["Invent a solar powered backpack", "invention"], ["Create an ad for Fresh Cuts, $20 fades", "ad"], ["simulate a flu outbreak", "simulation"], ["help me start a side job mowing lawns", "hustle"], ["make a lesson about fractions", "lesson"]]) {
+    const to = await page(words);
+    assert.ok(to?.startsWith(`dream-maker.html#make=${kind}&idea=`), `${words} -> ${to}`);
+    assert.equal(decodeURIComponent(to.split("idea=")[1]), words);
+  }
+});
+
+test("the earlier makers still get their own requests", async () => {
+  assert.match(await page("make a space game with 8 stars"), /^vibe-game-builder\.html/);
+  assert.match(await page("make me a trap beat"), /^my-studio\.html/);
+  assert.match(await page("reverse engineer my barber app"), /^reverse-engineer\.html/);
+});
+
+test("questions and work for other tools are left alone", async () => {
+  for (const words of ["what is a good ad?", "write a report on our ads", "make a plan for a lesson", "build a multiplayer racing game in Unity", "who invented the light bulb?"]) assert.equal(await page(words), null, words);
+});

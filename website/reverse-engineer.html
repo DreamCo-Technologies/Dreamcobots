@@ -27,7 +27,7 @@
   <script src="nav.js"></script>
   <main class="container study">
     <h1>Reverse engineer it</h1>
-    <p>Study how something works, then build your own version. Files are read on this device and are never sent anywhere or run.</p>
+    <p>Study how something works, then build your own version. Files and fetched links are read on this device and are never run. A link is fetched only when you ask, and only after you say why you may study it.</p>
 
     <section id="step-right">
       <h2>1. What are you studying?</h2>
@@ -45,6 +45,10 @@
         <label for="file">Open its file</label>
         <input id="file" type="file" multiple>
         <p><small>Apps, programs, zips of code, saved web pages, databases, web service files, AI models, pictures, sound and video.</small></p>
+        <label for="link">Or fetch it from a link</label>
+        <input id="link" type="url" inputmode="url" placeholder="https://github.com/owner/project or a raw file / web page address">
+        <div class="study-row"><button id="fetch-link" class="btn btn-outline" type="button">Fetch and analyze</button></div>
+        <p><small>GitHub project, folder and file links work, as do raw files and pages that allow cross-site reading. Fetched code is measured, never run. If a site blocks reading, save the file and open it above.</small></p>
         <p id="file-says" role="status"></p>
         <label for="note">Write what you saw</label>
         <textarea id="note" rows="2" maxlength="500" placeholder="When I pick a date, it shows the free times"></textarea>
@@ -93,11 +97,12 @@
 
     <details style="margin-top:24px">
       <summary>What it can and can't do</summary>
-      <p>It lists what's inside a file: screens, forms, requests, tables, libraries, permissions and named parts. It can't turn a finished program back into its source code, watch a running program, or open locked or copy-protected files. It isn't a lawyer.</p>
+      <p>It can fetch a link you may study and lists what's inside what comes back: screens, forms, requests, tables, libraries, permissions and named parts. It can't turn a finished program back into its source code, watch a running program, or open locked or copy-protected files. It isn't a lawyer.</p>
     </details>
   </main>
   <script src="reverse-reader.js"></script>
   <script src="reverse-studio.js"></script>
+  <script src="reverse-fetch.js"></script>
   <script src="reverse-engineer.js"></script>
 </body>
 </html>

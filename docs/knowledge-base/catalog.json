@@ -2,10 +2,10 @@
   "schema_version": "1.0.0",
   "repository": "DreamCo-Technologies/Dreamcobots",
   "source_branch": "main",
-  "source_commit": "0a2206e2f9a08d79e35338dbe3b5f120bd7826a8",
-  "source_tree_sha": "7599427f101b72c3e1f9812f7f8b6d9f49f8da30",
+  "source_commit": "375fd27bf0b4bf374ad9150122eb96e2ab01b367",
+  "source_tree_sha": "163c0f6a4e1ea393c89e9ed469f180051f21b7d3",
   "generated_at": "2027-01-01",
-  "total_markdown_documents": 2233,
+  "total_markdown_documents": 2241,
   "classification_method": "repository_path_and_filename_rules_v1",
   "categories": [
     {
@@ -117,7 +117,7 @@
       "key": "reports-evidence",
       "name": "Reports, Audits & Evidence",
       "description": "Generated reports, audit findings, evidence records, status summaries, and decision support.",
-      "count": 76,
+      "count": 77,
       "index_path": "docs/knowledge-base/categories/reports-evidence.md"
     },
     {
@@ -131,7 +131,7 @@
       "key": "other-review",
       "name": "Needs Classification Review",
       "description": "Documents whose path and title do not provide enough signal for a confident primary-domain assignment.",
-      "count": 202,
+      "count": 209,
       "index_path": "docs/knowledge-base/categories/other-review.md"
     }
   ],
@@ -657,8 +657,8 @@
       "documentation_lifecycle_intent": "operate",
       "evidence_status": "not_assessed",
       "classification_method": "repository_path_and_filename_rules_v1",
-      "source_blob_sha": "ed9f9285541af761671f870ac6975adc9b1cfd15",
-      "size_bytes": 1470,
+      "source_blob_sha": "0cb4bd5fe1dc911ec069fba7eaa8634a4eeed375",
+      "size_bytes": 2098,
       "tags": [
         "github",
         "pull",
@@ -761,10 +761,25 @@
       "documentation_lifecycle_intent": "reference",
       "evidence_status": "not_assessed",
       "classification_method": "repository_path_and_filename_rules_v1",
-      "source_blob_sha": "325d5fa100c3ede80ab7ac0e776715847f19ca11",
-      "size_bytes": 8371,
+      "source_blob_sha": "520168e7eb3913ee86696f42c691e1b8ef636516",
+      "size_bytes": 10396,
       "tags": [
         "claude"
+      ]
+    },
+    {
+      "path": "CODE_OF_CONDUCT.md",
+      "category": "other-review",
+      "artifact_type": "reference-document",
+      "documentation_lifecycle_intent": "reference",
+      "evidence_status": "not_assessed",
+      "classification_method": "repository_path_and_filename_rules_v1",
+      "source_blob_sha": "45892e8b4298ee27beb657e49eae0ca056cfb028",
+      "size_bytes": 1107,
+      "tags": [
+        "code",
+        "of",
+        "conduct"
       ]
     },
     {
@@ -787,8 +802,8 @@
       "documentation_lifecycle_intent": "design",
       "evidence_status": "not_assessed",
       "classification_method": "repository_path_and_filename_rules_v1",
-      "source_blob_sha": "cd1fdd9ea6589d76292814e6cd7a0653d3acb35c",
-      "size_bytes": 2975,
+      "source_blob_sha": "738fb94963cfb40b6eb808fa6e2d14d1df1b1a84",
+      "size_bytes": 4953,
       "tags": [
         "contributing"
       ]
@@ -900,8 +915,8 @@
       "documentation_lifecycle_intent": "design",
       "evidence_status": "not_assessed",
       "classification_method": "repository_path_and_filename_rules_v1",
-      "source_blob_sha": "3452527f40a828032c13f73bee1e14f56ccb10fb",
-      "size_bytes": 14045,
+      "source_blob_sha": "9dc0db5ae5cc03c99677891523f5e874699250f2",
+      "size_bytes": 14949,
       "tags": [
         "readme"
       ]
@@ -1113,8 +1128,8 @@
       "documentation_lifecycle_intent": "reference",
       "evidence_status": "not_assessed",
       "classification_method": "repository_path_and_filename_rules_v1",
-      "source_blob_sha": "96b2a09588c5b5794eaa83b207846561bc9af03c",
-      "size_bytes": 2572,
+      "source_blob_sha": "db13256136528a91e37d46165518bda2d9aaa92f",
+      "size_bytes": 2576,
       "tags": [
         "arena",
         "first",
@@ -1148,8 +1163,8 @@
       "documentation_lifecycle_intent": "reference",
       "evidence_status": "not_assessed",
       "classification_method": "repository_path_and_filename_rules_v1",
-      "source_blob_sha": "46f93111bcad7307a19fe260d0c8983b067a88b2",
-      "size_bytes": 3367,
+      "source_blob_sha": "2733415f2fd6e2fd0c21cf10422e5dc7be562e93",
+      "size_bytes": 3375,
       "tags": [
         "arena",
         "first",
@@ -19197,6 +19212,20 @@
       ]
     },
     {
+      "path": "contributions/README.md",
+      "category": "other-review",
+      "artifact_type": "reference-document",
+      "documentation_lifecycle_intent": "reference",
+      "evidence_status": "not_assessed",
+      "classification_method": "repository_path_and_filename_rules_v1",
+      "source_blob_sha": "ca9239a94653b5f08318a234c6b890000ac3c783",
+      "size_bytes": 3239,
+      "tags": [
+        "contributions",
+        "readme"
+      ]
+    },
+    {
       "path": "courses/dream_ai_401/README.md",
       "category": "training-education",
       "artifact_type": "readme",
@@ -19917,6 +19946,22 @@
         "docs",
         "architecture",
         "reconciliation"
+      ]
+    },
+    {
+      "path": "docs/BEGINNER_PR_CHECKS_PLAN.md",
+      "category": "other-review",
+      "artifact_type": "reference-document",
+      "documentation_lifecycle_intent": "reference",
+      "evidence_status": "not_assessed",
+      "classification_method": "repository_path_and_filename_rules_v1",
+      "source_blob_sha": "01301476dd790aebb07f06afaafb74280425263c",
+      "size_bytes": 4405,
+      "tags": [
+        "beginner",
+        "pr",
+        "checks",
+        "plan"
       ]
     },
     {
@@ -21478,7 +21523,7 @@
       "documentation_lifecycle_intent": "reference",
       "evidence_status": "not_assessed",
       "classification_method": "repository_path_and_filename_rules_v1",
-      "source_blob_sha": "518c9da98560700ad561b5c370d093374988f30a",
+      "source_blob_sha": "1c70dd11409135565024f851c369b2230b9c5865",
       "size_bytes": 21854,
       "tags": [
         "end",
@@ -25868,6 +25913,20 @@
       ]
     },
     {
+      "path": "docs/LIBRARY_INDEX.md",
+      "category": "other-review",
+      "artifact_type": "reference-document",
+      "documentation_lifecycle_intent": "reference",
+      "evidence_status": "not_assessed",
+      "classification_method": "repository_path_and_filename_rules_v1",
+      "source_blob_sha": "569aba515d6e765a28c06455b2f6e9e540f390f9",
+      "size_bytes": 284623,
+      "tags": [
+        "library",
+        "index"
+      ]
+    },
+    {
       "path": "docs/LOCAL_BACKEND.md",
       "category": "reference-knowledge",
       "artifact_type": "reference-document",
@@ -25914,6 +25973,20 @@
         "model",
         "weight",
         "distribution"
+      ]
+    },
+    {
+      "path": "docs/MAKE_ANYTHING.md",
+      "category": "other-review",
+      "artifact_type": "reference-document",
+      "documentation_lifecycle_intent": "reference",
+      "evidence_status": "not_assessed",
+      "classification_method": "repository_path_and_filename_rules_v1",
+      "source_blob_sha": "24b99c3750711321b732b893931fc82292018dc1",
+      "size_bytes": 4273,
+      "tags": [
+        "make",
+        "anything"
       ]
     },
     {
@@ -27607,6 +27680,22 @@
         "vibe",
         "coding",
         "engine"
+      ]
+    },
+    {
+      "path": "docs/VIBE_CODING_GAP_PLAN.md",
+      "category": "other-review",
+      "artifact_type": "reference-document",
+      "documentation_lifecycle_intent": "reference",
+      "evidence_status": "not_assessed",
+      "classification_method": "repository_path_and_filename_rules_v1",
+      "source_blob_sha": "767d3bd16fd5f76d469de939b4852b515100ef6f",
+      "size_bytes": 4703,
+      "tags": [
+        "vibe",
+        "coding",
+        "gap",
+        "plan"
       ]
     },
     {
@@ -31393,6 +31482,22 @@
       ]
     },
     {
+      "path": "docs/security/LOCAL_FILE_INSPECTION.md",
+      "category": "other-review",
+      "artifact_type": "reference-document",
+      "documentation_lifecycle_intent": "reference",
+      "evidence_status": "not_assessed",
+      "classification_method": "repository_path_and_filename_rules_v1",
+      "source_blob_sha": "e742db7590bc0bc6fef959b68473f6e50dfb186b",
+      "size_bytes": 4338,
+      "tags": [
+        "security",
+        "local",
+        "file",
+        "inspection"
+      ]
+    },
+    {
       "path": "docs/security/MODEL_TRAINING_AUTHORIZATION.md",
       "category": "training-education",
       "artifact_type": "curriculum",
@@ -33530,7 +33635,7 @@
       "documentation_lifecycle_intent": "report",
       "evidence_status": "not_assessed",
       "classification_method": "repository_path_and_filename_rules_v1",
-      "source_blob_sha": "4784037ab8be104952a46002f8eda42a40b9115a",
+      "source_blob_sha": "722c2e7060ad4dc0fbdfe049cd03e3a46d33c75d",
       "size_bytes": 941,
       "tags": [
         "reports",
@@ -33804,7 +33909,7 @@
       "documentation_lifecycle_intent": "report",
       "evidence_status": "not_assessed",
       "classification_method": "repository_path_and_filename_rules_v1",
-      "source_blob_sha": "36ae9f1dfb122499246551033045b7b9e04316c3",
+      "source_blob_sha": "7229ad3217167bf92df04376d5ce8f730d67da4e",
       "size_bytes": 1040,
       "tags": [
         "reports",
@@ -34128,7 +34233,7 @@
       "documentation_lifecycle_intent": "report",
       "evidence_status": "not_assessed",
       "classification_method": "repository_path_and_filename_rules_v1",
-      "source_blob_sha": "8e5ab417df316884049e8c30ab9ed0b35cdd91a7",
+      "source_blob_sha": "b51d07999fa6e4456b559bd0d3451bb4aaad76c2",
       "size_bytes": 2852,
       "tags": [
         "reports",
@@ -34150,6 +34255,20 @@
         "reports",
         "plan",
         "shelf"
+      ]
+    },
+    {
+      "path": "reports/PRIVACY_CHECK.md",
+      "category": "reports-evidence",
+      "artifact_type": "report",
+      "documentation_lifecycle_intent": "report",
+      "evidence_status": "not_assessed",
+      "classification_method": "repository_path_and_filename_rules_v1",
+      "source_blob_sha": "3ddeb1f911327d1b291c2a5b21b06165f0cf7e4a",
+      "size_bytes": 2087,
+      "tags": [
+        "privacy",
+        "check"
       ]
     },
     {
