@@ -12,8 +12,12 @@ ROOT = Path(__file__).resolve().parents[1]
 class DivisionTopicMatrixTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.registry = json.loads((ROOT / "config/masterbot-65-registry.json").read_text())
-        cls.curriculum = json.loads((ROOT / "config/dreamco-100-topic-curriculum.json").read_text())
+        cls.registry = json.loads(
+            (ROOT / "config/masterbot-65-registry.json").read_text()
+        )
+        cls.curriculum = json.loads(
+            (ROOT / "config/dreamco-100-topic-curriculum.json").read_text()
+        )
         cls.matrix = build_matrix(cls.registry, cls.curriculum)
 
     def test_exactly_65_canonical_divisions_and_100_topics(self):
@@ -21,6 +25,10 @@ class DivisionTopicMatrixTests(unittest.TestCase):
         self.assertEqual(self.matrix["counts"]["topics"], 100)
         self.assertEqual(len(self.matrix["division_routes"]), 65)
         self.assertEqual(len(self.matrix["topic_routes"]), 100)
+
+    def test_committed_matrix_matches_the_generator(self):
+        path = ROOT / "config/generated/65-division-100-topic-matrix.json"
+        self.assertEqual(json.loads(path.read_text(encoding="utf-8")), self.matrix)
 
     def test_all_divisions_receive_shared_core_topics(self):
         expected = list(range(1, 33)) + list(range(91, 101))

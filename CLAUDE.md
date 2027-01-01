@@ -50,7 +50,10 @@ Do not investigate these again unless the message changes.
 | Check | Cause | Who can fix it |
 |---|---|---|
 | Workers Builds: dreamcobots | Cloudflare fails, but the same build works locally | Owner: send the dashboard error |
-| supply-chain | 52 secret-scan findings; none look real | Owner: review the exceptions in #21091 |
+| supply-chain | 498 secret-scan findings on 2026-12-31: 94 in current files, 404 in history. No live-format provider keys were found in current files, and the current-file matches sampled were hashes, IDs and names. History was not reviewed | Owner: approve a reviewed exceptions list |
+| Frontier Claim Trust Gate (24-hour evidence) | The Actions cache was evicted on 2026-12-31, resetting 226 sandbox ticks to 1. The soak workflow now recovers them from retained artifacts | Wait for the next sandbox run |
+| Buddy Hourly Fleet Reconciliation | It must read 30 days of workflow runs, but GitHub returns at most 1,000 per search and busy days exceed 2,000, so it can never finish within its request budget | Owner: approve a shorter window, or rely on Actions Failure Sweep |
+| DreamCo 54M Artifact Contract | No trained `model.safetensors` files exist yet | Nobody should force it green |
 | certify | Needs live services | Owner: connect the accounts |
 | CPU contract and integrity audit | Fixed in #21191: the job lacked the `server` test packages, so the tests could not load | Merge `main` into the branch |
 | Seven native scratch trainer tests | Fixed in #21091 | Merge #21091 |
