@@ -1,0 +1,6 @@
+fn square(anything: i32) -> i32 { anything * anything }
+
+fn main() -> i32 {
+    println_int(square(3));
+    0
+}

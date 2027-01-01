@@ -1,0 +1,13 @@
+// SAYS: missing
+// CLAIM: A function that calls another keeps its hash when unrelated code is added
+// SOURCE: docs/KNOWN_LIMITATIONS.md GAP-11
+// WITH: g09_plus_unrelated.blood
+// WANT_SAME_HASH: caller
+// GAP: hash changed
+fn square(x: i32) -> i32 { x * x }
+fn caller(a: i32) -> i32 { square(a) + 1 }
+
+fn main() -> i32 {
+    println_int(caller(3));
+    0
+}

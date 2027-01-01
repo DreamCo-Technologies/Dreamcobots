@@ -1,0 +1,19 @@
+// SAYS: missing
+// CLAIM: An effect can hand back text. An AI tool call needs this.
+// SOURCE: docs/KNOWN_LIMITATIONS.md GAP-15
+// WANT: sunny
+// GAP: not yet implemented
+effect Weather { op today() -> String; }
+
+deep handler Fake for Weather {
+    return(x) { x }
+    op today() { resume(String.from("sunny")) }
+}
+
+fn ask() -> i32 / {Weather} {
+    let s = perform Weather.today();
+    println_str(s.as_str());
+    0
+}
+
+fn main() -> i32 { with Fake {} handle { ask() } }

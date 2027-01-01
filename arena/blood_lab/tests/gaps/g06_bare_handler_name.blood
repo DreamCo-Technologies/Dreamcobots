@@ -1,0 +1,18 @@
+// SAYS: missing
+// CLAIM: "with Loud handle" works without the empty braces, as the grammar allows
+// SOURCE: docs/KNOWN_LIMITATIONS.md GAP-13
+// WANT: 9
+// GAP: build failed
+effect Say { op say(x: i32) -> i32; }
+
+deep handler Loud for Say {
+    return(x) { x }
+    op say(x) { resume(x) }
+}
+
+fn body() -> i32 / {Say} { perform Say.say(9) }
+
+fn main() -> i32 {
+    println_int(with Loud handle { body() });
+    0
+}

@@ -1,0 +1,15 @@
+// SAYS: no claim
+// CLAIM: 8-bit weights, used to run models on small devices
+// WANT: -4064
+fn main() -> i32 {
+    let a: [i8; 4] = [127, -128, 64, 1];
+    let b: [i8; 4] = [-32, 0, 0, 0];
+    let mut sum: i32 = 0;
+    let mut i: usize = 0;
+    while i < 4 {
+        sum = sum + (a[i] as i32) * (b[i] as i32);
+        i += 1;
+    }
+    println_int(sum);
+    0
+}

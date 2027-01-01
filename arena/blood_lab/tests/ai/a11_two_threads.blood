@@ -1,0 +1,36 @@
+// SAYS: works
+// CLAIM: Split a job across two threads and join the answers
+// SOURCE: README.md status table, Concurrency ("Thread spawn/join only")
+// WANT: 50005000
+struct Unused { n: i32 }
+
+fn low_half(out: u64) -> u64 {
+    let mut s: i64 = 0;
+    let mut i: i64 = 1;
+    while i <= 5000 { s = s + i; i += 1; }
+    ptr_write_i64(out, s);
+    0
+}
+
+fn high_half(out: u64) -> u64 {
+    let mut s: i64 = 0;
+    let mut i: i64 = 5001;
+    while i <= 10000 { s = s + i; i += 1; }
+    ptr_write_i64(out, s);
+    0
+}
+
+fn main() -> i32 {
+    let a: u64 = alloc(8);
+    let b: u64 = alloc(8);
+    let fa: u64 = @unsafe { low_half as u64 };
+    let fb: u64 = @unsafe { high_half as u64 };
+    let ta: u64 = thread_spawn(fa, a);
+    let tb: u64 = thread_spawn(fb, b);
+    thread_join(ta);
+    thread_join(tb);
+    println_i64(ptr_read_i64(a) + ptr_read_i64(b));
+    free(a);
+    free(b);
+    0
+}

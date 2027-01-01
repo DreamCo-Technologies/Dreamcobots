@@ -1,0 +1,29 @@
+// SAYS: works
+// CLAIM: A handler can stop the work early, like an exception
+// SOURCE: docs/KNOWN_LIMITATIONS.md "What works"
+// WANT: -7
+// WANT: 25
+effect Fail {
+    op fail(code: i32) -> i32;
+}
+
+deep handler Catch for Fail {
+    return(x) { x }
+    op fail(code) { 0 - code }
+}
+
+fn share(total: i32, people: i32) -> i32 / {Fail} {
+    if people == 0 {
+        perform Fail.fail(7)
+    } else {
+        total / people
+    }
+}
+
+fn main() -> i32 {
+    let bad: i32 = with Catch {} handle { share(100, 0) };
+    println_int(bad);
+    let good: i32 = with Catch {} handle { share(100, 4) };
+    println_int(good);
+    0
+}

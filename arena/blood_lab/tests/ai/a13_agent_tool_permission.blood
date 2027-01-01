@@ -1,0 +1,40 @@
+// SAYS: no claim
+// CLAIM: An agent's tool calls go through a gate that can refuse and count them
+// WANT: 105
+// WANT: -1
+// WANT: 2
+effect Tool {
+    op call(tool: i32, arg: i32) -> i32;
+    op calls_made() -> i32;
+}
+
+deep handler Gate for Tool {
+    let allowed: i32
+    let mut count: i32
+
+    return(x) { x }
+
+    op call(tool, arg) {
+        count += 1;
+        if tool == allowed {
+            resume(arg + 100)
+        } else {
+            resume(-1)
+        }
+    }
+    op calls_made() { resume(count) }
+}
+
+fn agent() -> i32 / {Tool} {
+    let ok: i32 = perform Tool.call(1, 5);
+    println_int(ok);
+    let refused: i32 = perform Tool.call(9, 5);
+    println_int(refused);
+    perform Tool.calls_made()
+}
+
+fn main() -> i32 {
+    let n: i32 = with Gate { allowed: 1, count: 0 } handle { agent() };
+    println_int(n);
+    0
+}
