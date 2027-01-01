@@ -17,7 +17,7 @@ Every source must have a unique source ID, owner, scope, access mode, freshness 
 | SRC-DEPLOYMENT | Deployment platform and smoke tests | Specific deployed revision | Other environments | Every deployment |
 | SRC-OPS | Monitoring, backup, restore, incident systems | Operational evidence | Untested recovery paths | Scheduled exercises |
 | SRC-DOCS | Requirements, ADRs, runbooks | Declared intent and contracts | Implementation | Every change |
-| SRC-READINESS-LEDGER | `buddy/production-readiness-ledger` | Append-only run history, exact source SHA, artifact digests, coverage and completeness summaries | Passing tests or production readiness | Every successful manual mainline scan |
+| SRC-READINESS-LEDGER | `buddy-production-readiness-ledger` | Append-only run history, exact source SHA, artifact digests, coverage and completeness summaries | Passing tests or production readiness | Every successful manual mainline scan |
 
 ## Evidence provenance
 

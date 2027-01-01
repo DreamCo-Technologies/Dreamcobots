@@ -213,8 +213,8 @@ jobs:
           set -euo pipefail
           mkdir -p /tmp/production-readiness-ledger
           # Start from the stored history, or each run would replace it with one entry.
-          if git ls-remote --exit-code origin refs/heads/buddy/production-readiness-ledger >/dev/null 2>&1; then
-            git fetch origin refs/heads/buddy/production-readiness-ledger
+          if git ls-remote --exit-code origin refs/heads/buddy-production-readiness-ledger >/dev/null 2>&1; then
+            git fetch origin refs/heads/buddy-production-readiness-ledger
             git show FETCH_HEAD:ledger/history.jsonl > /tmp/production-readiness-ledger/history.jsonl
           fi
           python -m tools.production_readiness_ledger \
@@ -226,11 +226,11 @@ jobs:
       - name: Update dedicated ledger branch
         run: |
           set -euo pipefail
-          if git ls-remote --exit-code origin refs/heads/buddy/production-readiness-ledger >/dev/null 2>&1; then
-            git fetch origin refs/heads/buddy/production-readiness-ledger
-            git switch --force-create buddy/production-readiness-ledger FETCH_HEAD
+          if git ls-remote --exit-code origin refs/heads/buddy-production-readiness-ledger >/dev/null 2>&1; then
+            git fetch origin refs/heads/buddy-production-readiness-ledger
+            git switch --force-create buddy-production-readiness-ledger FETCH_HEAD
           else
-            git switch --orphan buddy/production-readiness-ledger
+            git switch --orphan buddy-production-readiness-ledger
             git rm -rf . >/dev/null 2>&1 || true
           fi
           mkdir -p ledger
@@ -243,4 +243,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "chore(ledger): record readiness scan $GITHUB_RUN_ID"
-          git push origin HEAD:refs/heads/buddy/production-readiness-ledger
+          git push origin HEAD:refs/heads/buddy-production-readiness-ledger
