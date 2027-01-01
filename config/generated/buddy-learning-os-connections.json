@@ -1797,6 +1797,16 @@
     },
     {
       "from": "buddy:learning-os",
+      "to": "repo:71a79c2875a6aceb",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
+      "to": "repo:cb7b5f9c5388e46e",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
       "to": "repo:eb0251d1d3e9ed63",
       "type": "routes_to"
     },
@@ -21401,6 +21411,34 @@
       "name": "scoreboard.json",
       "readiness": "source_verified",
       "source_path": "arena/first_model_race/results-2026-12-31-linux/scoreboard.json",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "models"
+      ],
+      "evidence": [
+        "arena/first_model_race/results-2027-01-01-linux/buddy_routing.json"
+      ],
+      "id": "repo:71a79c2875a6aceb",
+      "kind": "repository_component",
+      "name": "buddy_routing.json",
+      "readiness": "source_verified",
+      "source_path": "arena/first_model_race/results-2027-01-01-linux/buddy_routing.json",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "models"
+      ],
+      "evidence": [
+        "arena/first_model_race/results-2027-01-01-linux/scoreboard.json"
+      ],
+      "id": "repo:cb7b5f9c5388e46e",
+      "kind": "repository_component",
+      "name": "scoreboard.json",
+      "readiness": "source_verified",
+      "source_path": "arena/first_model_race/results-2027-01-01-linux/scoreboard.json",
       "status": "connected"
     },
     {
@@ -62459,7 +62497,7 @@
       "interfaces": 983,
       "learning": 281,
       "memory": 281,
-      "models": 333,
+      "models": 335,
       "ontology": 16,
       "resources": 213,
       "runtime_workflows": 496,
@@ -62467,19 +62505,19 @@
       "wrappers_adapters": 111
     },
     "competitor_or_baseline_reference_count": 2170,
-    "edge_count": 3259,
+    "edge_count": 3261,
     "external_reference_count": 11391,
-    "node_count": 3260,
+    "node_count": 3262,
     "readiness_counts": {
       "adapter_ready": 10,
       "credentials_required": 3,
       "owner_export_required": 1,
       "repository_verified": 1,
-      "source_verified": 3244,
+      "source_verified": 3246,
       "terms_and_authorization_required": 1
     },
     "status_counts": {
-      "connected": 3245,
+      "connected": 3247,
       "partial": 15
     },
     "unlinked_node_count": 0

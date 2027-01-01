@@ -74,7 +74,7 @@
   "extensions": {
     ".bin": 1,
     ".blood": 53,
-    ".c": 2,
+    ".c": 3,
     ".cjs": 16,
     ".cpp": 1,
     ".css": 43,
@@ -86,11 +86,11 @@
     ".html": 665,
     ".ini": 1,
     ".js": 208,
-    ".json": 1772,
+    ".json": 1774,
     ".jsonc": 1,
     ".jsonl": 20,
     ".log": 13,
-    ".md": 2174,
+    ".md": 2176,
     ".mjs": 127,
     ".nix": 1,
     ".npz": 2,
@@ -119,11 +119,11 @@
     "bot_source": 1207,
     "client_source": 114,
     "configuration": 890,
-    "documentation": 1038,
+    "documentation": 1040,
     "generator_or_tool": 558,
     "platform_module": 33,
     "policy": 29,
-    "project_file": 2486,
+    "project_file": 2489,
     "provider_adapter": 17,
     "reference_asset": 153,
     "server_source": 58,
@@ -2967,13 +2967,13 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 10543,
+      "bytes": 10592,
       "kind": "project_file",
       "path": "arena/blood_lab/run_tests.py",
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 3748,
+      "bytes": 3925,
       "kind": "project_file",
       "path": "arena/blood_lab/selftest.py",
       "suite_id": "repository-contracts"
@@ -3351,13 +3351,13 @@
       "suite_id": "model-routing"
     },
     {
-      "bytes": 13290,
+      "bytes": 16768,
       "kind": "project_file",
       "path": "arena/first_model_race/race.py",
       "suite_id": "model-routing"
     },
     {
-      "bytes": 2011,
+      "bytes": 2572,
       "kind": "documentation",
       "path": "arena/first_model_race/README.md",
       "suite_id": "model-routing"
@@ -3375,6 +3375,12 @@
       "suite_id": "model-routing"
     },
     {
+      "bytes": 678,
+      "kind": "documentation",
+      "path": "arena/first_model_race/results-2026-12-31-linux/NOTE.md",
+      "suite_id": "model-routing"
+    },
+    {
       "bytes": 5367,
       "kind": "project_file",
       "path": "arena/first_model_race/results-2026-12-31-linux/scoreboard.json",
@@ -3387,9 +3393,33 @@
       "suite_id": "model-routing"
     },
     {
+      "bytes": 721,
+      "kind": "project_file",
+      "path": "arena/first_model_race/results-2027-01-01-linux/buddy_routing.json",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 6478,
+      "kind": "project_file",
+      "path": "arena/first_model_race/results-2027-01-01-linux/scoreboard.json",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 1110,
+      "kind": "documentation",
+      "path": "arena/first_model_race/results-2027-01-01-linux/SCOREBOARD.md",
+      "suite_id": "model-routing"
+    },
+    {
       "bytes": 3367,
       "kind": "documentation",
       "path": "arena/first_model_race/SPEC.md",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 1794,
+      "kind": "project_file",
+      "path": "arena/first_model_race/tools/memwrap.c",
       "suite_id": "model-routing"
     },
     {
@@ -43179,7 +43209,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 4526,
+      "bytes": 8439,
       "kind": "test",
       "path": "tests/test_first_model_race.py",
       "suite_id": "model-routing"
@@ -56459,7 +56489,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "0160674d316b04f3a5b1dd07",
+  "scan_id": "edc67f213984aaf572eac3e8",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -57118,7 +57148,7 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 14,
-    "files_scanned": 8826,
+    "files_scanned": 8831,
     "literal_api_routes": 312,
     "locally_testable_suites": 26,
     "platform_modules": 33,
