@@ -7,11 +7,22 @@ Writes results/results.json (for Buddy) and results/REPORT.md (for people).
 Exit code: 0 = every claim held, 1 = a claim was false or a test needs checking,
 2 = could not start.
 """
-import argparse, datetime, hashlib, json, os, pathlib, re, shutil, statistics
-import subprocess, sys, tempfile
+
+import argparse
+import datetime
+import hashlib
+import json
+import os
+import pathlib
+import re
+import shutil
+import statistics
+import subprocess
+import sys
+import tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
-CRASH = {-11, -7, -4, 139, 135, 132}   # segfault, bus error, illegal instruction
+CRASH = {-11, -7, -4, 139, 135, 132}  # segfault, bus error, illegal instruction
 
 
 def header(path):
@@ -31,7 +42,11 @@ class Blood:
     def __init__(self, a):
         repo = pathlib.Path(a.blood_repo).resolve()
         self.repo = repo
-        self.bin = pathlib.Path(a.compiler).resolve() if a.compiler else repo / "bootstrap/seed"
+        self.bin = (
+            pathlib.Path(a.compiler).resolve()
+            if a.compiler
+            else repo / "bootstrap/seed"
+        )
         self.runtime = repo / "bootstrap/libblood_runtime_blood.a"
         self.stdlib = repo / "stdlib"
         if not os.access(self.bin, os.X_OK):
@@ -39,23 +54,50 @@ class Blood:
             sys.exit(2)
 
     def call(self, args, cwd, timeout):
-        env = {"PATH": os.environ.get("PATH", ""), "HOME": str(cwd),
-               "BLOOD_RUST_RUNTIME": str(self.runtime), "BLOOD_CACHE": str(cwd / "cache")}
+        env = {
+            "PATH": os.environ.get("PATH", ""),
+            "HOME": str(cwd),
+            "BLOOD_RUST_RUNTIME": str(self.runtime),
+            "BLOOD_CACHE": str(cwd / "cache"),
+        }
         for k in ("LLC", "CLANG"):
             if k in os.environ:
                 env[k] = os.environ[k]
         try:
-            p = subprocess.run([str(x) for x in args], cwd=cwd, env=env, timeout=timeout,
-                               capture_output=True, text=True, errors="replace",
-                               stdin=subprocess.DEVNULL)
+            p = subprocess.run(
+                [str(x) for x in args],
+                cwd=cwd,
+                env=env,
+                timeout=timeout,
+                capture_output=True,
+                text=True,
+                errors="replace",
+                stdin=subprocess.DEVNULL,
+                check=False,
+            )
             return p.returncode, p.stdout, p.stderr
         except subprocess.TimeoutExpired:
             return None, "", "timed out"
 
     def build(self, src, cwd, *flags):
         out = cwd / (src.stem + ".bin")
-        rc, so, se = self.call([self.bin, "build", src, "--build-dir", cwd / "b", "-o", out,
-                                "--stdlib-path", self.stdlib, "--no-parallel", *flags], cwd, 180)
+        rc, so, se = self.call(
+            [
+                self.bin,
+                "build",
+                src,
+                "--build-dir",
+                cwd / "b",
+                "-o",
+                out,
+                "--stdlib-path",
+                self.stdlib,
+                "--no-parallel",
+                *flags,
+            ],
+            cwd,
+            180,
+        )
         return rc, so + se, out
 
 
@@ -141,7 +183,9 @@ def bench(blood, runs=5):
             rows["Blood"] = {"error": log[-300:]}
         cc = shutil.which("clang") or shutil.which("cc")
         if cc:
-            rc, _, e = blood.call([cc, "-O2", HERE / "bench/matmul.c", "-o", t / "c"], t, 60)
+            rc, _, e = blood.call(
+                [cc, "-O2", HERE / "bench/matmul.c", "-o", t / "c"], t, 60
+            )
             if rc == 0:
                 cmds["C"] = [t / "c"]
             else:
@@ -158,7 +202,10 @@ def bench(blood, runs=5):
                 sums[lang] = lines[0]
                 ns.append(int(lines[1]))
             else:
-                rows[lang] = {"ms": round(statistics.median(ns) / 1e6, 3), "answer": lines[0]}
+                rows[lang] = {
+                    "ms": round(statistics.median(ns) / 1e6, 3),
+                    "answer": lines[0],
+                }
         if len(set(sums.values())) > 1:
             return {"error": "languages disagree on the answer", "answers": sums}
     return rows
@@ -170,20 +217,42 @@ def sha(p):
 
 def report(res):
     rows, c = res["tests"], res["counts"]
-    L = ["# Blood: what it says and what it does", "",
-         f"Tested {res['date']}. Blood commit `{res['blood_commit']}`.", "",
-         ", ".join(f"**{n}** {k.lower()}" for k, n in c.items()), ""]
-    for area, title in (("ai", "Can it do AI work?"), ("language", "Language claims"),
-                        ("gaps", "Gaps Blood admits to")):
+    L = [
+        "# Blood: what it says and what it does",
+        "",
+        f"Tested {res['date']}. Blood commit `{res['blood_commit']}`.",
+        "",
+        ", ".join(f"**{n}** {k.lower()}" for k, n in c.items()),
+        "",
+    ]
+    for area, title in (
+        ("ai", "Can it do AI work?"),
+        ("language", "Language claims"),
+        ("gaps", "Gaps Blood admits to"),
+    ):
         part = [r for r in rows if r["area"] == area]
         if part:
-            L += [f"## {title}", "", "| Verdict | Claim | What happened |", "|---|---|---|"]
+            L += [
+                f"## {title}",
+                "",
+                "| Verdict | Claim | What happened |",
+                "|---|---|---|",
+            ]
             L += [f"| {r['verdict']} | {r['claim']} | {r['what']} |" for r in part]
             L.append("")
     if res.get("bench"):
-        L += ["## Speed: multiply two 160 x 160 tables", "", "| Language | Milliseconds |", "|---|---|"]
+        L += [
+            "## Speed: multiply two 160 x 160 tables",
+            "",
+            "| Language | Milliseconds |",
+            "|---|---|",
+        ]
         b = res["bench"]
-        L += [f"| {k} | {v.get('ms', 'failed')} |" for k, v in b.items() if isinstance(v, dict)]
+        L += [
+            f"| {k} | {v.get('ms', 'failed')} |"
+            for k, v in b.items()
+            if isinstance(v, dict)
+        ]
         if "error" in b:
             L.append(f"\nNot valid: {b['error']}")
         L.append("")
@@ -200,7 +269,9 @@ def main():
     ap.add_argument("--bench", action="store_true")
     a = ap.parse_args()
     blood = Blood(a)
-    files = [f for f in sorted(pathlib.Path(a.tests).glob("*/*.blood")) if a.only in f.name]
+    files = [
+        f for f in sorted(pathlib.Path(a.tests).glob("*/*.blood")) if a.only in f.name
+    ]
     if not files:
         print("no tests matched", file=sys.stderr)
         sys.exit(2)
@@ -211,15 +282,33 @@ def main():
             ok, what, detail = attempt(blood, f, h, pathlib.Path(t))
         v = verdict(h["SAYS"], ok, what, detail, h.get("GAP", "(?!)"))
         counts[v] = counts.get(v, 0) + 1
-        rows.append({"id": f.stem, "area": f.parent.name, "says": h["SAYS"], "claim": h["CLAIM"],
-                     "source": h.get("SOURCE", ""), "verdict": v, "what": what, "detail": detail,
-                     "test_sha256": sha(f)})
+        rows.append(
+            {
+                "id": f.stem,
+                "area": f.parent.name,
+                "says": h["SAYS"],
+                "claim": h["CLAIM"],
+                "source": h.get("SOURCE", ""),
+                "verdict": v,
+                "what": what,
+                "detail": detail,
+                "test_sha256": sha(f),
+            }
+        )
         print(f"{v:<17} {f.stem:<36} {what}")
-    git = subprocess.run(["git", "-C", str(blood.repo), "rev-parse", "HEAD"],
-                         capture_output=True, text=True).stdout.strip()
-    res = {"date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
-           "blood_commit": git or "unknown", "compiler_sha256": sha(blood.bin),
-           "counts": counts, "tests": rows}
+    git = subprocess.run(
+        ["git", "-C", str(blood.repo), "rev-parse", "HEAD"],
+        capture_output=True,
+        text=True,
+        check=False,
+    ).stdout.strip()
+    res = {
+        "date": datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%d %H:%M UTC"),
+        "blood_commit": git or "unknown",
+        "compiler_sha256": sha(blood.bin),
+        "counts": counts,
+        "tests": rows,
+    }
     if a.bench:
         res["bench"] = bench(blood)
         print("speed:", json.dumps(res["bench"]))

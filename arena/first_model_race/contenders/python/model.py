@@ -1,5 +1,10 @@
 """Python contender: NumPy does the heavy math in optimized C, which is Python's big edge."""
-import json, pathlib, sys, time
+
+import json
+import pathlib
+import sys
+import time
+
 import numpy as np
 
 V, C, E, H, B, LR, EPOCHS, SPLIT = 32, 4, 16, 128, 32, 0.3, 2, 135000
@@ -15,6 +20,7 @@ def init():
             s = (s * 6364136223846793005 + 1442695040888963407) & mask
             out[i] = ((s >> 11) / 9007199254740992.0 * 2 - 1) * scale
         return out
+
     emb = fill(V * E, 1.0).reshape(V, E)
     w1 = fill(C * E * H, 1 / np.sqrt(C * E)).reshape(C * E, H)
     w2 = fill(H * V, 1 / np.sqrt(H)).reshape(H, V)
@@ -22,7 +28,9 @@ def init():
 
 
 def main():
-    ids = np.frombuffer(pathlib.Path(sys.argv[1]).read_bytes(), dtype=np.uint8).astype(np.int64)
+    ids = np.frombuffer(pathlib.Path(sys.argv[1]).read_bytes(), dtype=np.uint8).astype(
+        np.int64
+    )
     emb, w1, b1, w2, b2 = init()
     t0 = time.perf_counter()
     # Context table: row t holds ids[t-4..t-1]; built once with fancy indexing.
@@ -49,10 +57,18 @@ def main():
     c, y = ctx[SPLIT:], ids[SPLIT:]
     z = np.tanh(emb[c].reshape(len(y), C * E) @ w1 + b1) @ w2 + b2
     m = z.max(1, keepdims=True)
-    lse = (m[:, 0] + np.log(np.exp(z - m).sum(1)))
+    lse = m[:, 0] + np.log(np.exp(z - m).sum(1))
     loss = float(np.mean(lse - z[np.arange(len(y)), y]))
     ms = (time.perf_counter() - t0) * 1000
-    print(json.dumps({"holdout_loss": round(loss, 9), "train_ms": round(ms, 1), "steps": steps * EPOCHS}))
+    print(
+        json.dumps(
+            {
+                "holdout_loss": round(loss, 9),
+                "train_ms": round(ms, 1),
+                "steps": steps * EPOCHS,
+            }
+        )
+    )
 
 
 main()
