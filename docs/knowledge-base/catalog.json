@@ -2,10 +2,10 @@
   "schema_version": "1.0.0",
   "repository": "DreamCo-Technologies/Dreamcobots",
   "source_branch": "main",
-  "source_commit": "09c6395325b7f7aa7601c73139746acc942da3e7",
-  "source_tree_sha": "f57f7ef4a38e8ab426d9a8f3fbb1bb6bcfe82361",
+  "source_commit": "577dfbbe84f880416c771f5a7109df6ed5218b24",
+  "source_tree_sha": "4b88d833dee845304e3e1007c3a356b217ebdb88",
   "generated_at": "2027-01-01",
-  "total_markdown_documents": 2230,
+  "total_markdown_documents": 2232,
   "classification_method": "repository_path_and_filename_rules_v1",
   "categories": [
     {
@@ -117,7 +117,7 @@
       "key": "reports-evidence",
       "name": "Reports, Audits & Evidence",
       "description": "Generated reports, audit findings, evidence records, status summaries, and decision support.",
-      "count": 76,
+      "count": 77,
       "index_path": "docs/knowledge-base/categories/reports-evidence.md"
     },
     {
@@ -131,7 +131,7 @@
       "key": "other-review",
       "name": "Needs Classification Review",
       "description": "Documents whose path and title do not provide enough signal for a confident primary-domain assignment.",
-      "count": 200,
+      "count": 201,
       "index_path": "docs/knowledge-base/categories/other-review.md"
     }
   ],
@@ -25822,6 +25822,20 @@
       ]
     },
     {
+      "path": "docs/LIBRARY_INDEX.md",
+      "category": "other-review",
+      "artifact_type": "reference-document",
+      "documentation_lifecycle_intent": "reference",
+      "evidence_status": "not_assessed",
+      "classification_method": "repository_path_and_filename_rules_v1",
+      "source_blob_sha": "c6bd1b53a65469d030e2383fb4b787a5c465a950",
+      "size_bytes": 283480,
+      "tags": [
+        "library",
+        "index"
+      ]
+    },
+    {
       "path": "docs/LOCAL_BACKEND.md",
       "category": "reference-knowledge",
       "artifact_type": "reference-document",
@@ -34104,6 +34118,20 @@
         "reports",
         "plan",
         "shelf"
+      ]
+    },
+    {
+      "path": "reports/PRIVACY_CHECK.md",
+      "category": "reports-evidence",
+      "artifact_type": "report",
+      "documentation_lifecycle_intent": "report",
+      "evidence_status": "not_assessed",
+      "classification_method": "repository_path_and_filename_rules_v1",
+      "source_blob_sha": "3ddeb1f911327d1b291c2a5b21b06165f0cf7e4a",
+      "size_bytes": 2087,
+      "tags": [
+        "privacy",
+        "check"
       ]
     },
     {
