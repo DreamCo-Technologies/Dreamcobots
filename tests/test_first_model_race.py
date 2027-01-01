@@ -204,17 +204,23 @@ class JudgeReviewFixTests(unittest.TestCase):
         self.assertEqual(race.TEXT.read_bytes(), b"ABC")
         shutil.rmtree(tmp, ignore_errors=True)
 
-    @unittest.skipUnless(
-        shutil.which("cc") or shutil.which("gcc") or shutil.which("clang"),
-        "the memory wrapper needs a C compiler",
-    )
     def test_memory_wrapper_removes_the_judge_floor(self):
         tmp = tempfile.mkdtemp()
         wrap = self.race.build_memwrap(tmp)
-        self.assertIsNotNone(wrap)
-        rc, _, _, mb, _, _ = self.race.peak_mb(["true"], 30, wrap)
-        self.assertEqual(rc, 0)
-        self.assertLess(mb, 8)
+        has_cc = any(shutil.which(c) for c in ("cc", "clang", "gcc"))
+        if not has_cc:
+            # Without a compiler the judge falls back to measuring directly.
+            self.assertIsNone(wrap)
+            rc, _, _, _, _, _ = self.race.peak_mb([sys.executable, "-c", "pass"], 30)
+            self.assertEqual(rc, 0)
+        else:
+            self.assertIsNotNone(wrap)
+            cmd = [sys.executable, "-c", "pass"]
+            rc, _, _, _, _, _ = self.race.peak_mb(cmd, 30, wrap)
+            self.assertEqual(rc, 0)
+            _, _, _, direct, _, _ = self.race.peak_mb(["true"], 30)
+            _, _, _, wrapped, _, _ = self.race.peak_mb(["true"], 30, wrap)
+            self.assertLess(wrapped, direct)
         shutil.rmtree(tmp, ignore_errors=True)
 
     def test_every_run_must_match_the_reference(self):
