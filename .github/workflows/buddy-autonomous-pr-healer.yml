@@ -24,8 +24,44 @@ permissions:
   actions: read
 
 jobs:
-  batch-heal:
+  readiness:
     if: github.event_name != 'check_suite' || (github.event.check_suite.conclusion == 'failure' && github.event.check_suite.head_branch != 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      ready: ${{ steps.token.outputs.ready }}
+    steps:
+      - name: Check dedicated repair token availability
+        id: token
+        env:
+          BUDDY_HEALER_TOKEN: ${{ secrets.BUDDY_HEALER_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "$BUDDY_HEALER_TOKEN" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            mkdir -p artifacts
+            printf '%s\n' '{"status":"BLOCKED","reason":"DEDICATED_REPAIR_TOKEN_NOT_CONFIGURED","repairs_executed":0,"training_eligible":false}' > artifacts/pr_healing_blocked.json
+            echo "**BLOCKED:** Configure BUDDY_HEALER_TOKEN before autonomous repairs can run. No repair or learning executed." >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning::Autonomous repair is blocked: dedicated repair token not configured."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Upload blocked configuration evidence
+        if: steps.token.outputs.ready == 'false'
+        uses: actions/upload-artifact@v4
+        with:
+          name: buddy-pr-healing-blocked-${{ github.run_id }}
+          path: artifacts/pr_healing_blocked.json
+          if-no-files-found: error
+      - name: Fail an explicit manual repair request when unavailable
+        if: github.event_name == 'workflow_dispatch' && steps.token.outputs.ready == 'false'
+        run: exit 1
+
+  batch-heal:
+    needs: readiness
+    if: needs.readiness.outputs.ready == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 330
     permissions:

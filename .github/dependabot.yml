@@ -30,7 +30,7 @@ updates:
     labels:
       - dependencies
     commit-message:
-      prefix: deps
+      prefix: "build(deps)"
 
   - package-ecosystem: github-actions
     directory: /
@@ -55,7 +55,7 @@ updates:
       - dependencies
       - github-actions
     commit-message:
-      prefix: actions
+      prefix: "build(actions)"
 
   - package-ecosystem: pip
     directory: /huggingface/dreamco-router
@@ -77,7 +77,7 @@ updates:
     labels:
       - dependencies
     commit-message:
-      prefix: deps
+      prefix: "build(deps)"
   - package-ecosystem: pip
     directory: /media_studio
     schedule:
@@ -96,7 +96,7 @@ updates:
         update-types: [version-update:semver-major]
     labels: [dependencies]
     commit-message:
-      prefix: deps
+      prefix: "build(deps)"
 
   - package-ecosystem: pip
     directory: /study_packs/career_pathways
@@ -116,7 +116,7 @@ updates:
         update-types: [version-update:semver-major]
     labels: [dependencies]
     commit-message:
-      prefix: deps
+      prefix: "build(deps)"
 
   - package-ecosystem: pip
     directory: /buddy/openrouter
@@ -136,4 +136,4 @@ updates:
         update-types: [version-update:semver-major]
     labels: [dependencies]
     commit-message:
-      prefix: deps
+      prefix: "build(deps)"
