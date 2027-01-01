@@ -34,7 +34,7 @@ The learn-by-doing simulator is the college's core loop, working end to end with
 6. **A robot player checks every job** before anyone plays it, the same way the game maker does.
 7. **Every play becomes a lesson record** (the situation, the choice, whether it was right, and why). These records come from DreamCo's own writing, so they are a clean, owned source of training data. Each is marked `REVIEW_PENDING_NOT_TRAINING_APPROVED` until the owner approves it.
 
-The first three jobs are changing a flat tire, replacing an engine air filter, and patching a small hole in drywall.
+The first three jobs are changing a flat tire, replacing an engine air filter, and patching a small hole in drywall. Every one of the 55 divisions now also has its own practice job (`website/data/division-jobs.json`), checked and finished by the robot player, and each division's training course trains on it at stage T3. Courses keep only their best checkpoint, so training can't leave a bot worse than the starter model.
 
 ## The plan
 

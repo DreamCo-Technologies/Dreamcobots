@@ -147,11 +147,22 @@ Safety:
         if (!made.problems.length) begin(made.sim);
       };
 
-      fetch("data/skill-sims.json").then((r) => r.json()).then(function (data) {
-        sims = data.sims;
+      Promise.all(["data/skill-sims.json", "data/division-jobs.json"].map((u) => fetch(u).then((r) => r.json()))).then(function (files) {
+        const data = files[0];
+        sims = files[0].sims.concat(files[1].sims);
         $("boundary").textContent = data.truth_boundary;
-        sims.forEach(function (s) { const o = document.createElement("option"); o.value = s.id; o.textContent = s.field + ": " + s.title; $("pick").appendChild(o); });
-        begin(sims[0]);
+        const groups = {};
+        sims.forEach(function (s) { (groups[s.field] = groups[s.field] || []).push(s); });
+        Object.keys(groups).sort().forEach(function (field) {
+          const g = document.createElement("optgroup");
+          g.label = field;
+          groups[field].forEach(function (s) { const o = document.createElement("option"); o.value = s.id; o.textContent = s.title; g.appendChild(o); });
+          $("pick").appendChild(g);
+        });
+        const wanted = new URLSearchParams(location.search).get("job");
+        const first = sims.find((s) => s.id === wanted || s.division === wanted) || sims[0];
+        $("pick").value = first.id;
+        begin(first);
       }).catch(function () { say("The jobs couldn't load. You can still make your own below.", "bad"); });
     })();
   </script>

@@ -190,8 +190,14 @@ def main() -> int:
         model = TinyLM(vocab)
         ckpt = a.out / f"{method}.npz"
         meta = {"method": method, "steps_total": 0, "seconds_total": 0.0}
+        tok_sha = hashlib.sha256(tok_path.read_bytes()).hexdigest()
         if ckpt.exists():
             meta = model.load(ckpt)
+            if meta.get("tokenizer_sha256", tok_sha) != tok_sha:
+                # A checkpoint only makes sense with the tokenizer it learned; start fresh instead of resuming garbage.
+                print(f"{method}: tokenizer changed, starting this method from scratch", flush=True)
+                model, meta = TinyLM(vocab), {"method": method, "steps_total": 0, "seconds_total": 0.0}
+        meta["tokenizer_sha256"] = tok_sha
         rng = np.random.default_rng(1000 + meta["steps_total"])
         t0 = time.time()
         done = 0
@@ -206,8 +212,15 @@ def main() -> int:
         meta["seconds_total"] += time.time() - t0
         sample = np.random.default_rng(7).integers(0, len(Yte), 20000)
         test_nats = model.loss(Xte[sample], Yte[sample])
-        meta.update(heldout_nats_per_token=test_nats, heldout_bits_per_byte=to_bpb(test_nats))
-        model.save(ckpt, meta)
+        score = to_bpb(test_nats)
+        best = meta.get("best_bits_per_byte")
+        if best is None or score < best:
+            meta.update(heldout_nats_per_token=test_nats, heldout_bits_per_byte=score, best_bits_per_byte=score)
+            model.save(ckpt, meta)
+        else:
+            # This session made it worse on held-out text (usually memorizing), so keep the best checkpoint.
+            print(f"{method}: this session scored {score:.3f}, worse than the best {best:.3f}; kept the best checkpoint", flush=True)
+            meta = model.load(ckpt)
         results[method] = {**meta, "parameters": model.count(), "checkpoint_sha256": hashlib.sha256(ckpt.read_bytes()).hexdigest()}
         print(f"{method:16s} steps={meta['steps_total']:6d}  held-out bits/byte={meta['heldout_bits_per_byte']:.3f}", flush=True)
 

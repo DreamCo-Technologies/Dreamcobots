@@ -30,6 +30,7 @@ from train_tester import TinyLM, fast_encode, windows  # noqa: E402
 COURSES = ROOT / "config/bot-training-courses.json"
 WORKFLOW = ROOT / ".github/workflows/bot-course-run.yml"
 STARTER = ROOT / "artifacts/starter_model"
+JOBS = ROOT / "website/data/division-jobs.json"
 OUT = ROOT / "artifacts/courses"
 
 
@@ -44,6 +45,7 @@ def build() -> list[dict]:
     programs = json.loads((ROOT / "website/data/dreamco-institute-programs.json").read_text())["programs"]
     entries = [("masterbot", d["name"]) for d in masterbots] + [("domain", d["domain_name"]) for d in domains]
     entries += [("domain", c["division_name"]) for c in biomed if ("domain", c["division_name"]) not in entries]
+    jobs = {j["division"]: j["id"] for j in json.loads(JOBS.read_text())["sims"]}
     courses = []
     for kind, name in sorted(entries, key=lambda e: (e[1].lower(), e[0])):
         key = slug(name).replace("-", "")
@@ -63,7 +65,8 @@ def build() -> list[dict]:
             "limit": f"Research and simulation only ({REGULATED[name]})" if name in REGULATED else "Standard gates",
             "program_ids": program_ids,
             "sources": sources,
-            "stages": [{"id": s, "name": n, "runnable": s in {"T0", "T1", "T2"}} for s, n, _ in STAGES],
+            "practice_job": jobs.get(key) if kind == "domain" else None,
+            "stages": [{"id": s, "name": n, "runnable": s in {"T0", "T1", "T2"} or (s == "T3" and kind == "domain" and key in jobs)} for s, n, _ in STAGES],
         })
     if (ROOT / "data/buddy-authorized-corpora/starter-v1-train.txt").exists():
         for c in courses:
@@ -151,6 +154,12 @@ jobs:
 def course_text(course: dict) -> tuple[bytes, bytes]:
     programs = {p["id"]: p for p in json.loads((ROOT / "website/data/dreamco-institute-programs.json").read_text())["programs"]}
     chunks = [json.dumps(programs[i], ensure_ascii=False) for i in course["program_ids"] if i in programs]
+    if course.get("practice_job"):
+        # T3: the division's learn-by-doing job, as situation, right move and reason, and each wrong move and why.
+        job = next(j for j in json.loads(JOBS.read_text())["sims"] if j["id"] == course["practice_job"])
+        for step in job["steps"]:
+            chunks.append(f"{job['title']}. Do: {step['do']}. Why: {step['why']}")
+            chunks += [f"{job['title']}. Don't: {w['do']}. Because: {w['why']}" for w in step["wrong"]]
     for rel in course["sources"]:
         text = file_text(ROOT / rel)
         if not SECRET.search(text):
@@ -203,25 +212,35 @@ def run(course_id: str, minutes: float, steps: int) -> dict:
         idx = rng.integers(0, len(Ytr), 256)
         model.step(Xtr[idx], Ytr[idx], method, 1e-3)
         done += 1
-    meta["course_steps"] += done
     sample = np.random.default_rng(7).integers(0, len(Yte), min(20000, len(Yte)))
     before, after = bpb(base.loss(Xte[sample], Yte[sample])), bpb(model.loss(Xte[sample], Yte[sample]))
-    meta.update(course=course_id, method=method, heldout_bits_per_byte=after)
-    model.save(ckpt, meta)
+    # Keep only the best checkpoint: a course may never leave a bot worse than it started.
+    best_before = meta.get("best_bits_per_byte", before)
+    improved = after < best_before
+    if improved:
+        meta["course_steps"] += done
+        meta.update(course=course_id, method=method, heldout_bits_per_byte=after, best_bits_per_byte=after)
+        model.save(ckpt, meta)
+    kept = after if improved else best_before
     report = {
         "schema": "dreamco.bot_course_report.v1",
         "name": course["name"],
         "course": course_id,
         "limit": course["limit"],
-        "stage_reached": "T2 continued pretraining" if after < before else "T2 started, not yet better than the starter",
+        "stage_reached": ("T3 practice" if course.get("practice_job") else "T2 continued pretraining") if kept < before else "Started; not yet better than the starter, so the starter stays in use",
+        "improved_this_run": improved,
+        "steps_this_run": done,
         "method": method,
         "course_steps_total": meta["course_steps"],
         "train_bytes": len(train_bytes),
         "heldout_bytes": len(held_bytes),
         "starter_bits_per_byte": round(before, 4),
-        "course_bits_per_byte": round(after, 4),
-        "checkpoint_sha256": hashlib.sha256(ckpt.read_bytes()).hexdigest(),
-        "summary": f"{course['name']}: {meta['course_steps']} course steps. Held-out score went from {before:.3f} (starter model) to {after:.3f} bits per byte; lower is better. Limit: {course['limit']}.",
+        "this_run_bits_per_byte": round(after, 4),
+        "kept_bits_per_byte": round(kept, 4),
+        "checkpoint_sha256": hashlib.sha256(ckpt.read_bytes()).hexdigest() if ckpt.exists() else None,
+        "summary": f"{course['name']}: this run scored {after:.3f} bits per byte on held-out text (starter model {before:.3f}; lower is better). "
+                   + ("It improved, so it was saved." if improved else f"It didn't beat the best so far ({kept:.3f}), so the best checkpoint was kept.")
+                   + f" Limit: {course['limit']}.",
     }
     (out / "report.json").write_text(json.dumps(report, indent=2) + "\n")
     print(report["summary"])

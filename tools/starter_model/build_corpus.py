@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 OUT_DIR = ROOT / "data/buddy-authorized-corpora"
 SOURCES = {
-    "dreamco-learn-by-doing-jobs": ["website/data/skill-sims.json"],
+    "dreamco-learn-by-doing-jobs": ["website/data/skill-sims.json", "website/data/division-jobs.json"],
     "dreamco-institute-programs": ["website/data/dreamco-institute-programs.json"],
     "dreamco-repository-docs": ["docs/**/*.md"],
 }
