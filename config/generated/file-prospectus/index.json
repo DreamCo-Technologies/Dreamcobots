@@ -14,12 +14,12 @@
   "tests",
   "readiness"
  ],
- "files": 9471,
+ "files": 9501,
  "purpose_sources": {
   "auto-summary": 2064,
-  "docstring": 1583,
-  "header": 5396,
-  "readme": 428
+  "docstring": 1589,
+  "header": 5405,
+  "readme": 443
  },
  "shards": [
   {
@@ -220,7 +220,7 @@
   {
    "name": "github",
    "url": "github.json",
-   "files": 382
+   "files": 383
   },
   {
    "name": "governance",
@@ -383,6 +383,11 @@
    "files": 116
   },
   {
+   "name": "starter_models",
+   "url": "starter_models.json",
+   "files": 27
+  },
+  {
    "name": "study_packs",
    "url": "study_packs.json",
    "files": 638
@@ -405,7 +410,7 @@
   {
    "name": "tests",
    "url": "tests.json",
-   "files": 1241
+   "files": 1243
   },
   {
    "name": "tools",
@@ -447,6 +452,7 @@
    "javascript-module",
    "json",
    "jsonl",
+   "lockfile",
    "manifest/package-lock.json",
    "manifest/package.json",
    "manifest/pyproject.toml",
@@ -1756,6 +1762,7 @@
    "services",
    "settings",
    "stages",
+   "starter_models",
    "study_plans",
    "team",
    "training_college",

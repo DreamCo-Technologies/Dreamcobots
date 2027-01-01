@@ -16,7 +16,7 @@ This taxonomy organizes the repository's Markdown corpus as a governed knowledge
 | `benchmarks-evaluation` | Benchmarks & Evaluation | Benchmark suites, evaluations, scoring, model comparisons, and reproducibility. | 52 |
 | `security-trust-compliance` | Security, Trust & Compliance | Security, privacy, consent, governance controls, licensing, legal obligations, and risk. | 12 |
 | `integrations-platform` | Integrations, APIs & Platform | APIs, adapters, connectors, external services, platform contracts, and interoperability. | 14 |
-| `infrastructure-devops` | Infrastructure & DevOps | CI/CD, workflows, deployment, build systems, runtime, hosting, and developer operations. | 35 |
+| `infrastructure-devops` | Infrastructure & DevOps | CI/CD, workflows, deployment, build systems, runtime, hosting, and developer operations. | 37 |
 | `quality-testing` | Quality Engineering & Testing | Test plans, QA, validation, acceptance criteria, regression, and reliability engineering. | 10 |
 | `operations-observability` | Operations & Observability | Runbooks, incidents, monitoring, support, maintenance, operational procedures, and SRE. | 10 |
 | `commercial-finance` | Commercial, Finance & Payments | Business operations, revenue, pricing, finance, payments, contracts, and marketplace operations. | 22 |
@@ -25,7 +25,7 @@ This taxonomy organizes the repository's Markdown corpus as a governed knowledge
 | `strategy-planning` | Strategy, Roadmaps & Delivery | Strategic plans, roadmaps, proposals, milestones, initiatives, and delivery sequencing. | 24 |
 | `reports-evidence` | Reports, Audits & Evidence | Generated reports, audit findings, evidence records, status summaries, and decision support. | 77 |
 | `reference-knowledge` | Reference & Knowledge Library | Reference material, source notes, historical context, and general knowledge documents. | 172 |
-| `other-review` | Needs Classification Review | Documents whose path and title do not provide enough signal for a confident primary-domain assignment. | 209 |
+| `other-review` | Needs Classification Review | Documents whose path and title do not provide enough signal for a confident primary-domain assignment. | 212 |
 
 ## Metadata dimensions
 

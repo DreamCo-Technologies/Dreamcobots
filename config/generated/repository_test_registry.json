@@ -72,38 +72,40 @@
     }
   ],
   "extensions": {
-    ".blood": 53,
-    ".c": 3,
+    ".blood": 54,
+    ".c": 4,
     ".cjs": 17,
-    ".cpp": 1,
+    ".cpp": 2,
     ".css": 43,
     ".csv": 4,
     ".dockerignore": 1,
     ".env": 1,
     ".example": 5,
-    ".go": 1,
-    ".html": 669,
+    ".go": 2,
+    ".html": 670,
     ".ini": 1,
     ".js": 222,
-    ".json": 1784,
+    ".json": 1786,
     ".jsonc": 1,
     ".jsonl": 22,
+    ".lock": 1,
     ".log": 13,
-    ".md": 2187,
-    ".mjs": 135,
+    ".md": 2192,
+    ".mjs": 137,
+    ".mod": 1,
     ".nix": 1,
     ".npz": 2,
     ".png": 7,
     ".ps1": 1,
-    ".py": 2570,
-    ".rs": 1,
+    ".py": 2576,
+    ".rs": 2,
     ".selfplay": 1,
     ".sh": 11,
     ".sql": 21,
     ".svg": 2,
-    ".swift": 2,
+    ".swift": 4,
     ".symbols": 1,
-    ".toml": 5,
+    ".toml": 6,
     ".ts": 295,
     ".tsv": 2,
     ".tsx": 101,
@@ -112,26 +114,26 @@
     ".webmanifest": 1,
     ".xml": 3,
     ".yaml": 118,
-    ".yml": 366,
-    "[none]": 46
+    ".yml": 367,
+    "[none]": 49
   },
   "file_kinds": {
     "bot_source": 1207,
     "client_source": 114,
     "configuration": 895,
-    "documentation": 1054,
+    "documentation": 1059,
     "generator_or_tool": 570,
     "platform_module": 33,
     "policy": 29,
-    "project_file": 2514,
+    "project_file": 2536,
     "provider_adapter": 17,
     "reference_asset": 153,
     "server_source": 58,
     "shared_contract": 46,
-    "test": 1291,
+    "test": 1293,
     "web_asset": 261,
     "web_page": 330,
-    "workflow": 356
+    "workflow": 357
   },
   "files": [
     {
@@ -2131,6 +2133,12 @@
       "kind": "workflow",
       "path": ".github/workflows/native-local-foundry-contract.yml",
       "suite_id": "github"
+    },
+    {
+      "bytes": 3497,
+      "kind": "workflow",
+      "path": ".github/workflows/native-starter-models.yml",
+      "suite_id": "model-routing"
     },
     {
       "bytes": 552,
@@ -16239,7 +16247,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 10396,
+      "bytes": 10860,
       "kind": "documentation",
       "path": "CLAUDE.md",
       "suite_id": "repository-contracts"
@@ -18711,7 +18719,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 152253,
+      "bytes": 152608,
       "kind": "configuration",
       "path": "config/buddy/run-with-buddy.generated.json",
       "suite_id": "repository-contracts"
@@ -19269,7 +19277,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 222367,
+      "bytes": 223761,
       "kind": "configuration",
       "path": "config/divisions/dreamagents.json",
       "suite_id": "bot-fleet"
@@ -19281,7 +19289,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 258752,
+      "bytes": 260146,
       "kind": "configuration",
       "path": "config/divisions/dreamaiinfra.json",
       "suite_id": "bot-fleet"
@@ -19293,7 +19301,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 251040,
+      "bytes": 251082,
       "kind": "configuration",
       "path": "config/divisions/dreamautomation.json",
       "suite_id": "task-automation"
@@ -19305,7 +19313,7 @@
       "suite_id": "distribution"
     },
     {
-      "bytes": 1104503,
+      "bytes": 1104545,
       "kind": "configuration",
       "path": "config/divisions/dreamcodelab.json",
       "suite_id": "code-lab"
@@ -19341,7 +19349,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 198902,
+      "bytes": 200296,
       "kind": "configuration",
       "path": "config/divisions/dreamdata.json",
       "suite_id": "bot-fleet"
@@ -19377,7 +19385,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 151209,
+      "bytes": 151251,
       "kind": "configuration",
       "path": "config/divisions/dreamflow.json",
       "suite_id": "bot-fleet"
@@ -19437,7 +19445,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 279578,
+      "bytes": 279620,
       "kind": "configuration",
       "path": "config/divisions/dreamops.json",
       "suite_id": "bot-fleet"
@@ -19497,7 +19505,7 @@
       "suite_id": "leads"
     },
     {
-      "bytes": 226592,
+      "bytes": 227986,
       "kind": "configuration",
       "path": "config/divisions/dreamscience.json",
       "suite_id": "bot-fleet"
@@ -21489,7 +21497,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1269883,
+      "bytes": 1276239,
       "kind": "configuration",
       "path": "config/markdown-requirements-audit.json",
       "suite_id": "repository-contracts"
@@ -27135,7 +27143,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1120551,
+      "bytes": 1123235,
       "kind": "documentation",
       "path": "docs/knowledge-base/catalog.json",
       "suite_id": "repository-contracts"
@@ -27171,7 +27179,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 5617,
+      "bytes": 5987,
       "kind": "documentation",
       "path": "docs/knowledge-base/categories/infrastructure-devops.md",
       "suite_id": "repository-contracts"
@@ -27201,7 +27209,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 32915,
+      "bytes": 33371,
       "kind": "documentation",
       "path": "docs/knowledge-base/categories/other-review.md",
       "suite_id": "repository-contracts"
@@ -27315,7 +27323,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 956495,
+      "bytes": 958907,
       "kind": "documentation",
       "path": "docs/library/index.json",
       "suite_id": "repository-contracts"
@@ -27327,7 +27335,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 284623,
+      "bytes": 285407,
       "kind": "documentation",
       "path": "docs/LIBRARY_INDEX.md",
       "suite_id": "repository-contracts"
@@ -35047,6 +35055,168 @@
       "kind": "documentation",
       "path": "START_HERE.md",
       "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 9,
+      "kind": "project_file",
+      "path": "starter_models/.gitignore",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 22764,
+      "kind": "project_file",
+      "path": "starter_models/blood/starter.blood",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 39272,
+      "kind": "project_file",
+      "path": "starter_models/c/starter.c",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 38656,
+      "kind": "project_file",
+      "path": "starter_models/cpp/starter.cpp",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 3805,
+      "kind": "project_file",
+      "path": "starter_models/curriculum/courses.py",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 5923,
+      "kind": "project_file",
+      "path": "starter_models/curriculum/synthetic.py",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 32,
+      "kind": "project_file",
+      "path": "starter_models/go/go.mod",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 27841,
+      "kind": "project_file",
+      "path": "starter_models/go/starter.go",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 3564,
+      "kind": "project_file",
+      "path": "starter_models/javascript/browser.html",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 21186,
+      "kind": "project_file",
+      "path": "starter_models/javascript/starter-core.mjs",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 4930,
+      "kind": "project_file",
+      "path": "starter_models/javascript/starter.mjs",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 29431,
+      "kind": "project_file",
+      "path": "starter_models/judge.py",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 23941,
+      "kind": "project_file",
+      "path": "starter_models/python/starter.py",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 8969,
+      "kind": "documentation",
+      "path": "starter_models/README.md",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 5049,
+      "kind": "documentation",
+      "path": "starter_models/results-2027-01-01-ci-linux/SCOREBOARD.md",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 3100,
+      "kind": "documentation",
+      "path": "starter_models/results-2027-01-01-ci-macos/SCOREBOARD.md",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 1631,
+      "kind": "project_file",
+      "path": "starter_models/results-2027-01-01-linux/routing.json",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 19117,
+      "kind": "project_file",
+      "path": "starter_models/results-2027-01-01-linux/scoreboard.json",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 4615,
+      "kind": "documentation",
+      "path": "starter_models/results-2027-01-01-linux/SCOREBOARD.md",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 8,
+      "kind": "project_file",
+      "path": "starter_models/rust/.gitignore",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 159,
+      "kind": "project_file",
+      "path": "starter_models/rust/Cargo.lock",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 290,
+      "kind": "project_file",
+      "path": "starter_models/rust/Cargo.toml",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 37677,
+      "kind": "project_file",
+      "path": "starter_models/rust/src/main.rs",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 7557,
+      "kind": "documentation",
+      "path": "starter_models/SPEC.md",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 8,
+      "kind": "project_file",
+      "path": "starter_models/swift/.gitignore",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 290,
+      "kind": "project_file",
+      "path": "starter_models/swift/Package.swift",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 32525,
+      "kind": "project_file",
+      "path": "starter_models/swift/Sources/Starter/main.swift",
+      "suite_id": "model-routing"
     },
     {
       "bytes": 241,
@@ -44769,6 +44939,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 8719,
+      "kind": "test",
+      "path": "tests/test_native_starter_models.py",
+      "suite_id": "model-routing"
+    },
+    {
       "bytes": 7115,
       "kind": "test",
       "path": "tests/test_nav_agent_warehouse.py",
@@ -45828,6 +46004,12 @@
       "bytes": 7056,
       "kind": "test",
       "path": "tests/test_specialist_repository_registry.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3061,
+      "kind": "test",
+      "path": "tests/test_starter_curriculum.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -57071,7 +57253,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "6d8def85a91be34a7d9f33d2",
+  "scan_id": "552d292da5a7d8a9dd278281",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -57730,15 +57912,15 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 14,
-    "files_scanned": 8928,
+    "files_scanned": 8958,
     "literal_api_routes": 312,
     "locally_testable_suites": 26,
     "platform_modules": 33,
     "provider_adapters": 17,
     "shared_route_contracts": 23,
-    "test_files": 1291,
+    "test_files": 1293,
     "test_suites": 28,
     "web_pages": 330,
-    "workflows": 356
+    "workflows": 357
   }
 }

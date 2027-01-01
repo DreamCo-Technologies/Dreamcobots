@@ -1,0 +1,814 @@
+{
+ "date": "2027-01-01 16:38 UTC",
+ "machine": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39, 2 cores",
+ "energy": "not measured: this machine exposes no power counter (RAPL); CPU seconds are given instead",
+ "languages": {
+  "python": {
+   "strength": "AI research and training (reference, gradient check)",
+   "status": "correct",
+   "build_ms": null,
+   "source_lines": 712,
+   "tokenizer_matches": true,
+   "encoding_matches": true,
+   "conf": {
+    "params": 27168,
+    "loss_first": 5.826138943433762,
+    "loss_last": 5.206829816102982,
+    "eval_before": 5.796106970869005,
+    "eval_after": 5.024719699285924,
+    "weight_delta_l2": 2.7574280728825697,
+    "train_ms": 30.503113999657216
+   },
+   "same_answer_gap": 0.0,
+   "same_answer": true,
+   "small": {
+    "params": 133440,
+    "steps": 200,
+    "eval_before": 6.313625005306676,
+    "eval_after": 2.5291291480119753,
+    "acc_before": 0.001220703125,
+    "acc_after": 0.252197265625,
+    "weight_delta_l2": 32.00244689804858,
+    "train_ms": 3772.271615000136,
+    "tokens_per_s": 27145.447213507796,
+    "seconds": 4.041594912999244,
+    "peak_mb": 41.8,
+    "cpu_s": 4.038,
+    "learned": true,
+    "holdout_by_skill": {
+     "math": {
+      "loss": 2.3482,
+      "accuracy": 0.2589
+     },
+     "code": {
+      "loss": 1.9327,
+      "accuracy": 0.3265
+     },
+     "logic": {
+      "loss": 2.3188,
+      "accuracy": 0.2127
+     },
+     "language": {
+      "loss": 6.6038,
+      "accuracy": 0.0544
+     },
+     "solving": {
+      "loss": 2.2262,
+      "accuracy": 0.2954
+     }
+    },
+    "sample": {
+     "prompt": "7 boxes of 3 pens is",
+     "greedy": "mptt\n9 boxes of 4 cards is 12 cards\nopposite of full is e",
+     "tokens_per_s_incl_load": 131.3
+    }
+   },
+   "regression_guard": {
+    "replay": {
+     "accepted": true,
+     "new_before": 1.8835,
+     "new_after": 1.7902,
+     "worst_guard_rise": 0.004
+    },
+    "narrow": {
+     "accepted": false,
+     "new_before": 0.9632,
+     "new_after": 0.5937,
+     "worst_guard_rise": 0.5758
+    },
+    "harsh": {
+     "accepted": false,
+     "new_before": 0.9632,
+     "new_after": 0.6245,
+     "worst_guard_rise": 13.3982
+    },
+    "verdicts_follow_the_rule": true,
+    "kept_a_safe_update": true,
+    "refused_a_harmful_update": true
+   },
+   "inheritance": {
+    "parent_is_base": true,
+    "written_by": "python"
+   },
+   "specialist": {
+    "role": "math-bot",
+    "parent_is_base": true,
+    "math_holdout_before": 2.3482,
+    "math_holdout_after": 2.0371
+   },
+   "full": {
+    "params": 54342144,
+    "param_bytes": 217368576,
+    "train_state_bytes": 869474304,
+    "init_ms": 2075.9000669995658,
+    "step_ms": 1313.9218110000002,
+    "tokens_per_s": 48.7091389032433,
+    "seconds": 3.6676818370006004,
+    "peak_mb": 2358.2,
+    "cpu_s": 3.659
+   }
+  },
+  "c": {
+   "strength": "embedded and low-memory (one exact allocation, libc only)",
+   "status": "correct",
+   "build_ms": 779.5,
+   "program_kb": 50.8,
+   "source_lines": 889,
+   "tokenizer_matches": true,
+   "encoding_matches": true,
+   "conf": {
+    "params": 27168,
+    "loss_first": 5.826138914,
+    "loss_last": 5.206829801,
+    "eval_before": 5.796106963,
+    "eval_after": 5.024719707,
+    "weight_delta_l2": 2.757428123,
+    "train_ms": 33.882
+   },
+   "same_answer_gap": 7.714075600517845e-09,
+   "same_answer": true,
+   "small": {
+    "params": 133440,
+    "steps": 200,
+    "eval_before": 6.313624983,
+    "eval_after": 2.529128883,
+    "acc_before": 0.001220703,
+    "acc_after": 0.252197266,
+    "weight_delta_l2": 32.002444818,
+    "train_ms": 27556.21,
+    "tokens_per_s": 3716.041,
+    "seconds": 28.271221558000434,
+    "peak_mb": 26.8,
+    "cpu_s": 28.266,
+    "learned": true,
+    "holdout_by_skill": {
+     "math": {
+      "loss": 2.3482,
+      "accuracy": 0.2589
+     },
+     "code": {
+      "loss": 1.9327,
+      "accuracy": 0.3265
+     },
+     "logic": {
+      "loss": 2.3188,
+      "accuracy": 0.2127
+     },
+     "language": {
+      "loss": 6.6038,
+      "accuracy": 0.0544
+     },
+     "solving": {
+      "loss": 2.2262,
+      "accuracy": 0.2954
+     }
+    },
+    "sample": {
+     "prompt": "7 boxes of 3 pens is",
+     "greedy": "mptt\n9 boxes of 4 cards is 12 cards\nopposite of full is e",
+     "tokens_per_s_incl_load": 520.1
+    }
+   },
+   "regression_guard": {
+    "replay": {
+     "accepted": true,
+     "new_before": 1.8835,
+     "new_after": 1.7902,
+     "worst_guard_rise": 0.004
+    },
+    "narrow": {
+     "accepted": false,
+     "new_before": 0.9632,
+     "new_after": 0.5937,
+     "worst_guard_rise": 0.5758
+    },
+    "harsh": {
+     "accepted": false,
+     "new_before": 0.9632,
+     "new_after": 0.6662,
+     "worst_guard_rise": 12.7083
+    },
+    "verdicts_follow_the_rule": true,
+    "kept_a_safe_update": true,
+    "refused_a_harmful_update": true
+   },
+   "inheritance": {
+    "parent_is_base": true,
+    "written_by": "c"
+   },
+   "specialist": {
+    "role": "math-bot",
+    "parent_is_base": true,
+    "math_holdout_before": 2.3482,
+    "math_holdout_after": 2.0371
+   },
+   "full": {
+    "params": 54342144,
+    "param_bytes": 217368576,
+    "train_state_bytes": 869474304,
+    "arena_bytes": 1136787712,
+    "init_ms": 303.756,
+    "step_ms": 8360.963,
+    "tokens_per_s": 7.655,
+    "seconds": 8.684121145000063,
+    "peak_mb": 1086.4,
+    "cpu_s": 8.677
+   }
+  },
+  "cpp": {
+   "strength": "high-performance (multithreaded kernels; GPU kernels not built yet)",
+   "status": "correct",
+   "build_ms": 3559.6,
+   "program_kb": 163.1,
+   "source_lines": 843,
+   "tokenizer_matches": true,
+   "encoding_matches": true,
+   "conf": {
+    "params": 27168,
+    "loss_first": 5.826138914,
+    "loss_last": 5.206829801,
+    "eval_before": 5.796106963,
+    "eval_after": 5.024719707,
+    "weight_delta_l2": 2.757428123,
+    "train_ms": 37.055
+   },
+   "same_answer_gap": 7.714075600517845e-09,
+   "same_answer": true,
+   "small": {
+    "params": 133440,
+    "steps": 200,
+    "eval_before": 6.313624983,
+    "eval_after": 2.529128883,
+    "acc_before": 0.001220703,
+    "acc_after": 0.252197266,
+    "weight_delta_l2": 32.002444818,
+    "train_ms": 22211.269,
+    "tokens_per_s": 4610.272,
+    "seconds": 22.839174858999286,
+    "peak_mb": 26.8,
+    "cpu_s": 40.16,
+    "learned": true,
+    "holdout_by_skill": {
+     "math": {
+      "loss": 2.3482,
+      "accuracy": 0.2589
+     },
+     "code": {
+      "loss": 1.9327,
+      "accuracy": 0.3265
+     },
+     "logic": {
+      "loss": 2.3188,
+      "accuracy": 0.2127
+     },
+     "language": {
+      "loss": 6.6038,
+      "accuracy": 0.0544
+     },
+     "solving": {
+      "loss": 2.2262,
+      "accuracy": 0.2954
+     }
+    },
+    "sample": {
+     "prompt": "7 boxes of 3 pens is",
+     "greedy": "mptt\n9 boxes of 4 cards is 12 cards\nopposite of full is e",
+     "tokens_per_s_incl_load": 519.7
+    }
+   },
+   "regression_guard": {
+    "replay": {
+     "accepted": true,
+     "new_before": 1.8835,
+     "new_after": 1.7902,
+     "worst_guard_rise": 0.004
+    },
+    "narrow": {
+     "accepted": false,
+     "new_before": 0.9632,
+     "new_after": 0.5937,
+     "worst_guard_rise": 0.5758
+    },
+    "harsh": {
+     "accepted": false,
+     "new_before": 0.9632,
+     "new_after": 0.6662,
+     "worst_guard_rise": 12.7083
+    },
+    "verdicts_follow_the_rule": true,
+    "kept_a_safe_update": true,
+    "refused_a_harmful_update": true
+   },
+   "inheritance": {
+    "parent_is_base": true,
+    "written_by": "cpp"
+   },
+   "specialist": {
+    "role": "math-bot",
+    "parent_is_base": true,
+    "math_holdout_before": 2.3482,
+    "math_holdout_after": 2.0371
+   },
+   "full": {
+    "params": 54342144,
+    "param_bytes": 217368576,
+    "train_state_bytes": 869474304,
+    "buffer_bytes": 919403008,
+    "init_ms": 284.516,
+    "step_ms": 4578.436,
+    "tokens_per_s": 13.979,
+    "threads": 2,
+    "seconds": 4.87828745600018,
+    "peak_mb": 880.9,
+    "cpu_s": 9.01
+   }
+  },
+  "rust": {
+   "strength": "safe, reliable concurrency (no unsafe code, scoped threads)",
+   "status": "correct",
+   "build_ms": 2306.1,
+   "program_kb": 725.4,
+   "source_lines": 767,
+   "tokenizer_matches": true,
+   "encoding_matches": true,
+   "conf": {
+    "params": 27168,
+    "loss_first": 5.826138914,
+    "loss_last": 5.206829801,
+    "eval_before": 5.796106963,
+    "eval_after": 5.024719707,
+    "weight_delta_l2": 2.757428123,
+    "train_ms": 21.781
+   },
+   "same_answer_gap": 7.714075600517845e-09,
+   "same_answer": true,
+   "small": {
+    "params": 133440,
+    "steps": 200,
+    "eval_before": 6.313624983,
+    "eval_after": 2.529128883,
+    "acc_before": 0.001220703,
+    "acc_after": 0.252197266,
+    "weight_delta_l2": 32.002444818,
+    "train_ms": 18105.639,
+    "tokens_per_s": 5655.696,
+    "seconds": 18.60396701600075,
+    "peak_mb": 26.8,
+    "cpu_s": 26.818,
+    "learned": true,
+    "holdout_by_skill": {
+     "math": {
+      "loss": 2.3482,
+      "accuracy": 0.2589
+     },
+     "code": {
+      "loss": 1.9327,
+      "accuracy": 0.3265
+     },
+     "logic": {
+      "loss": 2.3188,
+      "accuracy": 0.2127
+     },
+     "language": {
+      "loss": 6.6038,
+      "accuracy": 0.0544
+     },
+     "solving": {
+      "loss": 2.2262,
+      "accuracy": 0.2954
+     }
+    },
+    "sample": {
+     "prompt": "7 boxes of 3 pens is",
+     "greedy": "mptt\n9 boxes of 4 cards is 12 cards\nopposite of full is e",
+     "tokens_per_s_incl_load": 780.8
+    }
+   },
+   "regression_guard": {
+    "replay": {
+     "accepted": true,
+     "new_before": 1.8835,
+     "new_after": 1.7902,
+     "worst_guard_rise": 0.004
+    },
+    "narrow": {
+     "accepted": false,
+     "new_before": 0.9632,
+     "new_after": 0.5937,
+     "worst_guard_rise": 0.5758
+    },
+    "harsh": {
+     "accepted": false,
+     "new_before": 0.9632,
+     "new_after": 0.6662,
+     "worst_guard_rise": 12.7083
+    },
+    "verdicts_follow_the_rule": true,
+    "kept_a_safe_update": true,
+    "refused_a_harmful_update": true
+   },
+   "inheritance": {
+    "parent_is_base": true,
+    "written_by": "rust"
+   },
+   "specialist": {
+    "role": "math-bot",
+    "parent_is_base": true,
+    "math_holdout_before": 2.3482,
+    "math_holdout_after": 2.0371
+   },
+   "full": {
+    "params": 54342144,
+    "param_bytes": 217368576,
+    "train_state_bytes": 869474304,
+    "init_ms": 125.922,
+    "step_ms": 4061.605,
+    "tokens_per_s": 15.757,
+    "threads": 2,
+    "seconds": 4.215772697999455,
+    "peak_mb": 879.7,
+    "cpu_s": 7.617
+   }
+  },
+  "go": {
+   "strength": "distributed and backend (goroutines, built-in HTTP service)",
+   "status": "correct",
+   "build_ms": 905.6,
+   "program_kb": 9849.2,
+   "source_lines": 1035,
+   "tokenizer_matches": true,
+   "encoding_matches": true,
+   "conf": {
+    "params": 27168,
+    "loss_first": 5.8261389285326,
+    "loss_last": 5.206829845905304,
+    "eval_before": 5.796106964815408,
+    "eval_after": 5.024719697423279,
+    "weight_delta_l2": 2.7574281318793545,
+    "train_ms": 47.598
+   },
+   "same_answer_gap": 1.862645149230957e-09,
+   "same_answer": true,
+   "small": {
+    "params": 133440,
+    "steps": 200,
+    "eval_before": 6.313624984002672,
+    "eval_after": 2.529129090648098,
+    "acc_before": 0.001220703125,
+    "acc_after": 0.252197265625,
+    "weight_delta_l2": 32.002448306627784,
+    "train_ms": 22306.681,
+    "tokens_per_s": 4590.552937929224,
+    "seconds": 22.968043326999577,
+    "peak_mb": 26.8,
+    "cpu_s": 35.816,
+    "learned": true,
+    "holdout_by_skill": {
+     "math": {
+      "loss": 2.3482,
+      "accuracy": 0.2589
+     },
+     "code": {
+      "loss": 1.9327,
+      "accuracy": 0.3265
+     },
+     "logic": {
+      "loss": 2.3188,
+      "accuracy": 0.2127
+     },
+     "language": {
+      "loss": 6.6038,
+      "accuracy": 0.0544
+     },
+     "solving": {
+      "loss": 2.2262,
+      "accuracy": 0.2954
+     }
+    },
+    "sample": {
+     "prompt": "7 boxes of 3 pens is",
+     "greedy": "mptt\n9 boxes of 4 cards is 12 cards\nopposite of full is e",
+     "tokens_per_s_incl_load": 505.4
+    }
+   },
+   "regression_guard": {
+    "replay": {
+     "accepted": true,
+     "new_before": 1.8835,
+     "new_after": 1.7902,
+     "worst_guard_rise": 0.004
+    },
+    "narrow": {
+     "accepted": false,
+     "new_before": 0.9632,
+     "new_after": 0.5937,
+     "worst_guard_rise": 0.5758
+    },
+    "harsh": {
+     "accepted": false,
+     "new_before": 0.9632,
+     "new_after": 0.6122,
+     "worst_guard_rise": 12.0442
+    },
+    "verdicts_follow_the_rule": true,
+    "kept_a_safe_update": true,
+    "refused_a_harmful_update": true
+   },
+   "inheritance": {
+    "parent_is_base": true,
+    "written_by": "go"
+   },
+   "specialist": {
+    "role": "math-bot",
+    "parent_is_base": true,
+    "math_holdout_before": 2.3482,
+    "math_holdout_after": 2.0371
+   },
+   "full": {
+    "init_ms": 130.427,
+    "param_bytes": 217368576,
+    "params": 54342144,
+    "step_ms": 5750.202,
+    "tokens_per_s": 11.13004377933158,
+    "train_state_bytes": 869474304,
+    "workers": 2,
+    "seconds": 5.912446078000357,
+    "peak_mb": 886.4,
+    "cpu_s": 10.184
+   }
+  },
+  "javascript": {
+   "strength": "browser and web AI (same core runs in a web page)",
+   "status": "correct",
+   "build_ms": null,
+   "source_lines": 567,
+   "tokenizer_matches": true,
+   "encoding_matches": true,
+   "conf": {
+    "params": 27168,
+    "loss_first": 5.826138920237228,
+    "loss_last": 5.206829758687197,
+    "eval_before": 5.796106961011365,
+    "eval_after": 5.024719689453285,
+    "weight_delta_l2": 2.757428143009116,
+    "train_ms": 177.605616
+   },
+   "same_answer_gap": 9.832639591422776e-09,
+   "same_answer": true,
+   "small": {
+    "params": 133440,
+    "steps": 200,
+    "eval_before": 6.31362499017395,
+    "eval_after": 2.5291290029369113,
+    "acc_before": 0.001220703125,
+    "acc_after": 0.252197265625,
+    "weight_delta_l2": 32.002445007740015,
+    "train_ms": 96913.69393699999,
+    "tokens_per_s": 1056.6102254503523,
+    "seconds": 99.82180203100052,
+    "peak_mb": 68.9,
+    "cpu_s": 99.755,
+    "learned": true,
+    "holdout_by_skill": {
+     "math": {
+      "loss": 2.3482,
+      "accuracy": 0.2589
+     },
+     "code": {
+      "loss": 1.9327,
+      "accuracy": 0.3265
+     },
+     "logic": {
+      "loss": 2.3188,
+      "accuracy": 0.2127
+     },
+     "language": {
+      "loss": 6.6038,
+      "accuracy": 0.0544
+     },
+     "solving": {
+      "loss": 2.2262,
+      "accuracy": 0.2954
+     }
+    },
+    "sample": {
+     "prompt": "7 boxes of 3 pens is",
+     "greedy": "mptt\n9 boxes of 4 cards is 12 cards\nopposite of full is e",
+     "tokens_per_s_incl_load": 95.7
+    }
+   },
+   "regression_guard": {
+    "replay": {
+     "accepted": true,
+     "new_before": 1.8835,
+     "new_after": 1.7902,
+     "worst_guard_rise": 0.004
+    },
+    "narrow": {
+     "accepted": false,
+     "new_before": 0.9632,
+     "new_after": 0.5937,
+     "worst_guard_rise": 0.5758
+    },
+    "harsh": {
+     "accepted": false,
+     "new_before": 0.9632,
+     "new_after": 0.6906,
+     "worst_guard_rise": 12.8366
+    },
+    "verdicts_follow_the_rule": true,
+    "kept_a_safe_update": true,
+    "refused_a_harmful_update": true
+   },
+   "inheritance": {
+    "parent_is_base": true,
+    "written_by": "javascript"
+   },
+   "specialist": {
+    "role": "math-bot",
+    "parent_is_base": true,
+    "math_holdout_before": 2.3482,
+    "math_holdout_after": 2.0371
+   },
+   "full": {
+    "params": 54342144,
+    "param_bytes": 217368576,
+    "train_state_bytes": 869474304,
+    "init_ms": 2615.1177759999996,
+    "step_ms": 24180.239986,
+    "tokens_per_s": 2.6467892807124764,
+    "seconds": 26.849827949999963,
+    "peak_mb": 941.1,
+    "cpu_s": 26.998
+   }
+  },
+  "swift": {
+   "strength": "Apple devices and on-device intelligence (Accelerate kernels)",
+   "status": "not run: tools not installed",
+   "source_lines": 697
+  },
+  "blood": {
+   "strength": "experimental language and compiler benchmarking",
+   "status": "correct",
+   "build_ms": 677.7,
+   "program_kb": 235.0,
+   "source_lines": 586,
+   "tokenizer": "not built: Blood has no binary file I/O yet, so it reads tokens as text",
+   "checkpoint": "not written: no binary file writing and f64_to_string keeps ~6 digits",
+   "conf": {
+    "params": 27168,
+    "loss_first": 5.826138942,
+    "loss_last": 5.2068297,
+    "eval_before": 5.796106966,
+    "eval_after": 5.02471965,
+    "weight_delta_l2": 2.757428325,
+    "train_ms": 11006
+   },
+   "same_answer_gap": 4.9285924674791204e-08,
+   "same_answer": true,
+   "small": "not run: the Blood package is built for the conf size only"
+  }
+ },
+ "failures": [],
+ "data": {
+  "source": "starter_models/curriculum/synthetic.py (generated, rights-free)",
+  "tokenizer_conf_sha256": "8a68794e198ff2aea1e4e25adfb96783007ba7bbec2707c709bcd5a01b675122"
+ },
+ "transfer_matrix": {
+  "python": {
+   "python": true,
+   "c": true,
+   "cpp": true,
+   "rust": true,
+   "go": true,
+   "javascript": true
+  },
+  "c": {
+   "python": true,
+   "c": true,
+   "cpp": true,
+   "rust": true,
+   "go": true,
+   "javascript": true
+  },
+  "cpp": {
+   "python": true,
+   "c": true,
+   "cpp": true,
+   "rust": true,
+   "go": true,
+   "javascript": true
+  },
+  "rust": {
+   "python": true,
+   "c": true,
+   "cpp": true,
+   "rust": true,
+   "go": true,
+   "javascript": true
+  },
+  "go": {
+   "python": true,
+   "c": true,
+   "cpp": true,
+   "rust": true,
+   "go": true,
+   "javascript": true
+  },
+  "javascript": {
+   "python": true,
+   "c": true,
+   "cpp": true,
+   "rust": true,
+   "go": true,
+   "javascript": true
+  }
+ },
+ "routing": {
+  "note": "Chosen only among languages whose answers matched Python in this run. Re-run to update.",
+  "train_small_fastest": {
+   "language": "python",
+   "train_ms": 3772.271615000136,
+   "measured": {
+    "python": 3772.271615000136,
+    "c": 27556.21,
+    "cpp": 22211.269,
+    "rust": 18105.639,
+    "go": 22306.681,
+    "javascript": 96913.69393699999
+   }
+  },
+  "train_small_least_memory": {
+   "language": "c",
+   "peak_mb": 26.8,
+   "measured": {
+    "python": 41.8,
+    "c": 26.8,
+    "cpp": 26.8,
+    "rust": 26.8,
+    "go": 26.8,
+    "javascript": 68.9
+   }
+  },
+  "train_small_least_cpu": {
+   "language": "python",
+   "cpu_s": 4.038,
+   "measured": {
+    "python": 4.038,
+    "c": 28.266,
+    "cpp": 40.16,
+    "rust": 26.818,
+    "go": 35.816,
+    "javascript": 99.755
+   }
+  },
+  "full_54m_step_fastest": {
+   "language": "python",
+   "step_ms": 1313.9218110000002,
+   "measured": {
+    "python": 1313.9218110000002,
+    "c": 8360.963,
+    "cpp": 4578.436,
+    "rust": 4061.605,
+    "go": 5750.202,
+    "javascript": 24180.239986
+   }
+  },
+  "full_54m_least_memory": {
+   "language": "rust",
+   "peak_mb": 879.7,
+   "measured": {
+    "python": 2358.2,
+    "c": 1086.4,
+    "cpp": 880.9,
+    "rust": 879.7,
+    "go": 886.4,
+    "javascript": 941.1
+   }
+  },
+  "smallest_program": {
+   "language": "c",
+   "program_kb": 50.8,
+   "measured": {
+    "c": 50.8,
+    "cpp": 163.1,
+    "rust": 725.4,
+    "go": 9849.2,
+    "blood": 235.0
+   }
+  },
+  "conf_train_fastest": {
+   "language": "rust",
+   "train_ms": 21.781,
+   "measured": {
+    "python": 30.503113999657216,
+    "c": 33.882,
+    "cpp": 37.055,
+    "rust": 21.781,
+    "go": 47.598,
+    "javascript": 177.605616,
+    "blood": 11006
+   }
+  }
+ }
+}

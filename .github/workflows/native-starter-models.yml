@@ -1,0 +1,92 @@
+name: Native Starter Models
+
+# Every language builds DreamCo's starter model natively (the 54,342,144-parameter APR-022
+# shape and two small sizes). The judge checks each one against the Python reference, swaps
+# checkpoints between them, proves training changes the weights and lowers held-out loss,
+# tests the regression guard, and measures speed and memory. See starter_models/README.md.
+# Training data is generated, rights-free practice text; no owner-approved corpus is used.
+
+on:
+  pull_request:
+    paths: ["starter_models/**", "tests/test_native_starter_models.py", ".github/workflows/native-starter-models.yml"]
+  push:
+    branches: [main]
+    paths: ["starter_models/**", "tests/test_native_starter_models.py", ".github/workflows/native-starter-models.yml"]
+  schedule:
+    - cron: "23 10 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-starter-models-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Blood is pinned to the same reviewed commit as the First-Model Race, checked by hash.
+  BLOOD_COMMIT: 3ceccbd2d0a57d43bf6d45a197fdc90d553eddf2
+  BLOOD_SEED_SHA256: ad7067b6cb3024abcdb5f7c6b1dd121839690b82f2645e1a1051a260145ca822
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: jkindrix/blood
+          ref: ${{ env.BLOOD_COMMIT }}
+          path: blood-upstream
+          persist-credentials: false
+      - name: Check the Blood compiler is the one we reviewed
+        run: echo "$BLOOD_SEED_SHA256  blood-upstream/bootstrap/seed" | sha256sum -c -
+      - name: Install LLVM 18 for Blood
+        run: sudo apt-get update && sudo apt-get install -y llvm-18 clang-18 && echo /usr/lib/llvm-18/bin >> "$GITHUB_PATH"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+          cache: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install NumPy and pytest
+        run: python -m pip install numpy pytest
+      - name: Repository tests
+        run: python -m pytest -q tests/test_native_starter_models.py
+      - name: Run the judge
+        env:
+          BLOOD_HOME: ${{ github.workspace }}/blood-upstream
+        run: python starter_models/judge.py --out results
+      - name: Show the scoreboard
+        if: always()
+        run: if [ -f results/SCOREBOARD.md ]; then cat results/SCOREBOARD.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-starter-models-linux-${{ github.run_number }}
+          path: results/
+
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install NumPy
+        run: python3 -m pip install --break-system-packages numpy
+      - name: Show Swift
+        run: swiftc --version
+      - name: Run the judge (Swift with Accelerate, plus C and Python on Apple silicon)
+        run: python3 starter_models/judge.py --only python,swift,c --out results
+      - name: Show the scoreboard
+        if: always()
+        run: if [ -f results/SCOREBOARD.md ]; then cat results/SCOREBOARD.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-starter-models-mac-${{ github.run_number }}
+          path: results/

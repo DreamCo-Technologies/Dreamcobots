@@ -35,6 +35,7 @@ Buddy is the assistant people talk to. Behind Buddy are 65 MasterBots (trainers)
 | Document search | `docs/KNOWLEDGE_CATALOG.json`, `docs/MARKDOWN_CATEGORY_INDEX.md` |
 | Which documents lack code or tests | `config/generated/markdown-implementation-gap-audit.json` |
 | Language race (same first model in 8 languages) and Blood tests | `arena/first_model_race/` (`python3 race.py`), `arena/blood_lab/`; workflows `first-model-race.yml`, `blood-lab.yml` |
+| Native starter models (the 54,342,144-parameter APR-022 model, built natively in 8 languages, with tokenizer, training, AdamW, inference, safetensors checkpoints, continual learning with a regression guard and benchmarks) | `starter_models/` (`python3 starter_models/judge.py`), contract in `starter_models/SPEC.md`; workflow `native-starter-models.yml`; bootcamp and courses come in through `starter_models/curriculum/courses.py`, which uses the rights check |
 | Outside contributions (lessons, rated examples, jobs, test sets, arena code) | `contributions/`, checked by `tools/check_contributions.py` and the Beginner PR check |
 | Industry parity with real estate | `docs/INDUSTRY_PARITY.md`, `config/industry-parity-scorecard.json`, `python3 tools/generate_industry_parity.py --write` |
 

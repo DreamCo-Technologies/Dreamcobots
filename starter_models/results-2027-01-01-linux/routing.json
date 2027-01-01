@@ -1,0 +1,87 @@
+{
+ "note": "Chosen only among languages whose answers matched Python in this run. Re-run to update.",
+ "train_small_fastest": {
+  "language": "python",
+  "train_ms": 3772.271615000136,
+  "measured": {
+   "python": 3772.271615000136,
+   "c": 27556.21,
+   "cpp": 22211.269,
+   "rust": 18105.639,
+   "go": 22306.681,
+   "javascript": 96913.69393699999
+  }
+ },
+ "train_small_least_memory": {
+  "language": "c",
+  "peak_mb": 26.8,
+  "measured": {
+   "python": 41.8,
+   "c": 26.8,
+   "cpp": 26.8,
+   "rust": 26.8,
+   "go": 26.8,
+   "javascript": 68.9
+  }
+ },
+ "train_small_least_cpu": {
+  "language": "python",
+  "cpu_s": 4.038,
+  "measured": {
+   "python": 4.038,
+   "c": 28.266,
+   "cpp": 40.16,
+   "rust": 26.818,
+   "go": 35.816,
+   "javascript": 99.755
+  }
+ },
+ "full_54m_step_fastest": {
+  "language": "python",
+  "step_ms": 1313.9218110000002,
+  "measured": {
+   "python": 1313.9218110000002,
+   "c": 8360.963,
+   "cpp": 4578.436,
+   "rust": 4061.605,
+   "go": 5750.202,
+   "javascript": 24180.239986
+  }
+ },
+ "full_54m_least_memory": {
+  "language": "rust",
+  "peak_mb": 879.7,
+  "measured": {
+   "python": 2358.2,
+   "c": 1086.4,
+   "cpp": 880.9,
+   "rust": 879.7,
+   "go": 886.4,
+   "javascript": 941.1
+  }
+ },
+ "smallest_program": {
+  "language": "c",
+  "program_kb": 50.8,
+  "measured": {
+   "c": 50.8,
+   "cpp": 163.1,
+   "rust": 725.4,
+   "go": 9849.2,
+   "blood": 235.0
+  }
+ },
+ "conf_train_fastest": {
+  "language": "rust",
+  "train_ms": 21.781,
+  "measured": {
+   "python": 30.503113999657216,
+   "c": 33.882,
+   "cpp": 37.055,
+   "rust": 21.781,
+   "go": 47.598,
+   "javascript": 177.605616,
+   "blood": 11006
+  }
+ }
+}

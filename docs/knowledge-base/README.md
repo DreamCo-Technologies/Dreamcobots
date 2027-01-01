@@ -10,12 +10,12 @@ This is the navigational and analytical index for the repository's Markdown corp
 
 | Measure | Value |
 |---|---:|
-| Markdown files indexed | 2,241 |
-| Repository tracked files scanned | 9,554 |
+| Markdown files indexed | 2,246 |
+| Repository tracked files scanned | 9,585 |
 | Primary categories | 18 |
 | Duplicate-content groups flagged | 2 |
-| Documents awaiting classification review | 209 |
-| Source snapshot | `173d756a0ee8828414ef44b75675a232e4e661c8` |
+| Documents awaiting classification review | 212 |
+| Source snapshot | `ea71f79c882f89a8ed9a8a15156d4887dddf3ae7` |
 
 ## Browse by domain
 
@@ -27,7 +27,7 @@ This is the navigational and analytical index for the repository's Markdown corp
 - [Benchmarks & Evaluation](categories/benchmarks-evaluation.md) — 52 documents
 - [Security, Trust & Compliance](categories/security-trust-compliance.md) — 12 documents
 - [Integrations, APIs & Platform](categories/integrations-platform.md) — 14 documents
-- [Infrastructure & DevOps](categories/infrastructure-devops.md) — 35 documents
+- [Infrastructure & DevOps](categories/infrastructure-devops.md) — 37 documents
 - [Quality Engineering & Testing](categories/quality-testing.md) — 10 documents
 - [Operations & Observability](categories/operations-observability.md) — 10 documents
 - [Commercial, Finance & Payments](categories/commercial-finance.md) — 22 documents
@@ -36,7 +36,7 @@ This is the navigational and analytical index for the repository's Markdown corp
 - [Strategy, Roadmaps & Delivery](categories/strategy-planning.md) — 24 documents
 - [Reports, Audits & Evidence](categories/reports-evidence.md) — 77 documents
 - [Reference & Knowledge Library](categories/reference-knowledge.md) — 172 documents
-- [Needs Classification Review](categories/other-review.md) — 209 documents
+- [Needs Classification Review](categories/other-review.md) — 212 documents
 
 ## Important interpretation
 
