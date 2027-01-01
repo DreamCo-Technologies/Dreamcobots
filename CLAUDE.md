@@ -74,6 +74,7 @@ Do not investigate these again unless the message changes.
 ## Traps
 
 - Generated files go stale after most changes. Commit your work, then run `tools/settle_generated_catalogs.sh`; never edit the output by hand.
+- Adding or removing a website page also needs `python3 tools/audit_pages_features.py`; `tests/test_pages_feature_audit.py` fails until the committed audit counts the new page.
 - The public site may not exceed 52 MiB. Make generators write compact JSON instead of raising the limit.
 - `config/implementation-quality-allowlist.json` stores line numbers, so moving code can break it.
 - Merge with a merge commit. Squashing breaks the documentation check.
