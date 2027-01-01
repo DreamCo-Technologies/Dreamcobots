@@ -7,7 +7,7 @@ generator: "tools/build_md_library.py"
 
 # DreamCo Markdown Library Index
 
-All 2243 Markdown documents in this repository, sorted into 12 categories. Each entry links to the original file. Each category also has volumes that hold the full text of its documents in a few large files, for reading, search and model training. Machine-readable version: [library/index.json](library/index.json).
+All 2252 Markdown documents in this repository, sorted into 12 categories. Each entry links to the original file. Each category also has volumes that hold the full text of its documents in a few large files, for reading, search and model training. Machine-readable version: [library/index.json](library/index.json).
 
 | Category | Documents | Volumes |
 |---|---|---|
@@ -17,11 +17,11 @@ All 2243 Markdown documents in this repository, sorted into 12 categories. Each 
 | [Bot fleet](#bot-fleet) | 1184 | `docs/library/bot-fleet/volume-01.md`, `docs/library/bot-fleet/volume-02.md`, `docs/library/bot-fleet/volume-03.md`, `docs/library/bot-fleet/volume-04.md`, `docs/library/bot-fleet/volume-05.md`, `docs/library/bot-fleet/volume-06.md`, `docs/library/bot-fleet/volume-07.md` |
 | [Divisions, industries and revenue](#divisions-and-business) | 106 | `docs/library/divisions-and-business/volume-01.md` |
 | [Engines and creative studio](#engines-and-creative) | 113 | `docs/library/engines-and-creative/volume-01.md`, `docs/library/engines-and-creative/volume-02.md` |
-| [Language arena](#language-arena) | 3 | `docs/library/language-arena/volume-01.md` |
+| [Language arena](#language-arena) | 8 | `docs/library/language-arena/volume-01.md` |
 | [Architecture and contracts](#architecture-and-contracts) | 95 | `docs/library/architecture-and-contracts/volume-01.md`, `docs/library/architecture-and-contracts/volume-02.md` |
 | [Operations, repository and runbooks](#operations-and-runbooks) | 163 | `docs/library/operations-and-runbooks/volume-01.md`, `docs/library/operations-and-runbooks/volume-02.md`, `docs/library/operations-and-runbooks/volume-03.md` |
 | [Security, privacy and governance](#security-and-governance) | 17 | `docs/library/security-and-governance/volume-01.md` |
-| [Reports and evidence](#reports-and-evidence) | 119 | `docs/library/reports-and-evidence/volume-01.md`, `docs/library/reports-and-evidence/volume-02.md`, `docs/library/reports-and-evidence/volume-03.md`, `docs/library/reports-and-evidence/volume-04.md` |
+| [Reports and evidence](#reports-and-evidence) | 123 | `docs/library/reports-and-evidence/volume-01.md`, `docs/library/reports-and-evidence/volume-02.md`, `docs/library/reports-and-evidence/volume-03.md`, `docs/library/reports-and-evidence/volume-04.md` |
 | [Reference and knowledge](#reference-and-knowledge) | 6 | `docs/library/reference-and-knowledge/volume-01.md` |
 
 <a id="agents-and-instructions"></a>
@@ -1912,6 +1912,11 @@ Game, music, video, voice and image engines, vibe coding, reverse engineering an
 
 Programming languages, the cross-language arena and language repositories.
 
+- [DreamCo Blood Lab](../arena/blood_lab/README.md) — Tests what the Blood language says it can do against what it really does, with extra tests for AI work.
+- [What we measure](../arena/first_model_race/METRICS.md) — Each language keeps every speed trick it is known for: NumPy for Python, -O3 -march=native -ffast-math for C and C++, target-cpu=native for Rust, -Ounchecked for Swift, typed arrays for...
+- [DreamCo First-Model Race](../arena/first_model_race/README.md) — Python, C, C++, Rust, Go, JavaScript, Swift and Blood each build DreamCo's first model in their own language, with every speed trick that language is known for.
+- [Language repos: claims vs reality](../arena/first_model_race/REPO_CHECKS.md) — Each repo was cloned at the commit shown and its own test command was run on Linux (x86-64) on 2026-12-31.
+- [First-Model Race: contest rules](../arena/first_model_race/SPEC.md) — Each language builds the same small model in its own language.
 - [Buddy Four-Language Arena: Dual-Teacher Collection](DUAL_TEACHER_ARENA_PIPELINE.md) — This workflow adds ChatGPT/OpenAI and Grok/xAI as optional teacher providers for DreamCo-authored, rights-approved, non-holdout tasks in Python, C, Rust, and Swift.
 - [Language Arena reference kernels](LANGUAGE_ARENA_REFERENCE_KERNELS.md) — The Arena catalog now has deterministic Python reference kernels for all eight previously specification-only challenge families:
 - [DreamCo Four-Language Training Arena](FOUR_LANGUAGE_ARENA.md) *(generated)* — The currently executable challenges are RE-BIN-001, a six-byte binary-frame decoder; VC-INDEX-001, a deterministic cosine-similarity top-k indexer; and VC-LOG-001, a canonical JSONL event...
@@ -2218,6 +2223,10 @@ Security policy, privacy, licenses, compliance, governance and safety rules.
 
 Generated reports, audits, scan results, benchmark results and test evidence.
 
+- [Blood: what it says and what it does](../arena/blood_lab/results-2026-12-31-linux/REPORT.md) — Tested 2027-01-01 03:45 UTC.
+- [Superseded by results-2027-01-01-linux](../arena/first_model_race/results-2026-12-31-linux/NOTE.md) — Kept for the record.
+- [First-Model Race scoreboard](../arena/first_model_race/results-2026-12-31-linux/SCOREBOARD.md) — Same model, same data, same starting weights.
+- [First-Model Race scoreboard](../arena/first_model_race/results-2027-01-01-linux/SCOREBOARD.md) — Same model, same data, same starting weights.
 - [Buddy Benchmarks](../benchmarks/README.md) — This directory is the execution layer for DreamCo's universal benchmark program.
 - [America.gov sandbox](../benchmarks/america_gov/README.md) — Sandboxed catalog of the America.gov front door and the government tasks it advertises.
 - [Hugging Face model-type ranker](../benchmarks/hf_model_ranker/README.md) — catalog.json is the picker the Hub categories do not provide.
