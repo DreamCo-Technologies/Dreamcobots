@@ -1,0 +1,5 @@
+{
+  "schema": "dreamco.human_college_approved_titles.v1",
+  "rule": "One entry per exact title, added only after its license is checked and the owner approves it. tools/starter_model/fetch_college_titles.py downloads approved titles, checks the hash and files them under data/human_college/. Courses train on a title only when it is here with owner_approved true and a trainable license.",
+  "titles": []
+}

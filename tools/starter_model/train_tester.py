@@ -121,6 +121,19 @@ class TinyLM:
             dpred = 2 * 0.5 * (pred - self.ema[Y]) / n  # weight 0.5 on the latent loss
             g["Wj"] = h.T @ dpred
             dh = dh + dpred @ self.p["Wj"].T
+        self._update(X, emb, h, dh, g, lr)
+
+    def step_with(self, X, grad_of_logits, lr: float):
+        """One Adam step whose loss gradient on the logits comes from grad_of_logits(logits).
+
+        Used by distillation, where the target is a teacher's probabilities rather than one token."""
+        emb, h, logits = self.forward(X)
+        dlogits = grad_of_logits(logits)
+        g = {"W2": h.T @ dlogits, "b2": dlogits.sum(0), "Wj": np.zeros_like(self.p["Wj"])}
+        self._update(X, emb, h, dlogits @ self.p["W2"].T, g, lr)
+
+    def _update(self, X, emb, h, dh, g, lr: float):
+        n = len(X)
         dz = dh * (1 - h * h)
         g["W1"] = emb.T @ dz
         g["b1"] = dz.sum(0)

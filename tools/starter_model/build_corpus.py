@@ -23,10 +23,10 @@ import rights
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT_DIR = ROOT / "data/buddy-authorized-corpora"
+# division-jobs.json is left out on purpose: its held-out steps are each course's own benchmark.
 SOURCES = {
     "dreamco-learn-by-doing-jobs": [
         "website/data/skill-sims.json",
-        "website/data/division-jobs.json",
     ],
     "dreamco-institute-programs": ["website/data/dreamco-institute-programs.json"],
     "dreamco-repository-docs": ["docs/**/*.md"],

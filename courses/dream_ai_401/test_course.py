@@ -254,3 +254,67 @@ def test_holdout_baseline_must_be_pinned_to_the_same_dataset() -> None:
             lambda _prompt: "3",
             authorization=receipt,
         )
+
+
+def test_numpy_distillation_loss_gradient_matches_finite_differences() -> None:
+    np = pytest.importorskip("numpy")
+    studio = DreamCoDistillationStudio(temperature=2.0, alpha_soft=0.7)
+    rng = np.random.default_rng(0)
+    student, teacher = rng.normal(size=(3, 5)), rng.normal(size=(3, 5))
+    targets = np.array([0, 3, 4])
+    loss, grad = studio.compute_distillation_loss_numpy(student, teacher, targets)
+    assert loss > 0 and np.isfinite(grad).all()
+    eps = 1e-6
+    for i, j in [(0, 0), (1, 3), (2, 1)]:
+        up, down = student.copy(), student.copy()
+        up[i, j] += eps
+        down[i, j] -= eps
+        numeric = (
+            studio.compute_distillation_loss_numpy(up, teacher, targets)[0]
+            - studio.compute_distillation_loss_numpy(down, teacher, targets)[0]
+        ) / (2 * eps)
+        assert abs(numeric - grad[i, j]) < 1e-6
+    with pytest.raises(ValueError, match="finite"):
+        studio.compute_distillation_loss_numpy(np.array([[np.nan, 0.0]]), np.zeros((1, 2)), np.array([0]))
+    with pytest.raises(ValueError, match="identical shapes"):
+        studio.compute_distillation_loss_numpy(np.zeros((2, 3)), np.zeros((1, 3)), np.array([0, 1]))
+
+
+def test_numpy_and_torch_losses_agree() -> None:
+    torch = pytest.importorskip("torch")
+    import numpy as np
+
+    studio = DreamCoDistillationStudio(temperature=3.0, alpha_soft=0.4)
+    teacher = torch.tensor([[4.0, 1.0, -1.0], [0.5, 3.5, 0.2]])
+    student = torch.tensor([[1.0, 0.0, 2.0], [0.3, 1.0, 1.0]], requires_grad=True)
+    targets = torch.tensor([0, 1], dtype=torch.long)
+    loss = studio.compute_distillation_loss(student, teacher, targets)
+    loss.backward()
+    np_loss, np_grad = studio.compute_distillation_loss_numpy(
+        student.detach().numpy(), teacher.numpy(), targets.numpy()
+    )
+    assert abs(loss.item() - np_loss) < 1e-5
+    assert np.allclose(student.grad.numpy(), np_grad, atol=1e-5)
+
+
+def test_a_small_student_learns_from_the_teacher() -> None:
+    np = pytest.importorskip("numpy")
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/starter_model"))
+    from train_tester import TinyLM
+
+    rng = np.random.default_rng(1)
+    X = rng.integers(0, 20, (512, 6))
+    Y = (X.sum(1) % 20).astype(np.int64)
+    teacher = TinyLM(20, seed=3)
+    for _ in range(300):
+        teacher.step(X, Y, "next_token", 1e-2)
+    student = TinyLM(20, dim=8, hidden=32, seed=4)
+    studio = DreamCoDistillationStudio(temperature=2.0, alpha_soft=0.7)
+    before = student.loss(X, Y)
+    t_logits = teacher.forward(X)[2]
+    for _ in range(200):
+        student.step_with(X, lambda z: studio.compute_distillation_loss_numpy(z, t_logits, Y)[1], 1e-2)
+    assert student.loss(X, Y) < before

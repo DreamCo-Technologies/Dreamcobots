@@ -53,7 +53,10 @@ jobs:
         if: steps.rights.outputs.approved == 'true'
         run: python tools/starter_model/build_corpus.py
       - name: Run the starter model unit tests
-        run: python -m unittest tests.test_starter_model -v
+        run: |
+          python -m unittest tests.test_starter_model -v
+          python -m pip install pytest
+          python -m pytest -q courses/dream_ai_401/test_course.py
       - name: Train every method for the same time and score on held-out text
         if: steps.rights.outputs.approved == 'true'
         run: |
@@ -65,6 +68,9 @@ jobs:
         with:
           path: artifacts/starter_model
           key: starter-model-v1-${{ github.run_id }}
+      - name: DREAM-AI-401 lab, distill the starter into a smaller student
+        if: success() && steps.rights.outputs.approved == 'true'
+        run: python tools/starter_model/distill_lab.py --confirm-authorized-training --minutes 10
       - name: Write the daily summary
         if: always() && steps.rights.outputs.approved == 'true'
         run: |
@@ -81,6 +87,9 @@ jobs:
                   m = r["methods"][name]
                   lines.append(f"| {name} | {m['steps_total']} | {m['heldout_bits_per_byte']:.4f} |")
               lines += ["", "Baselines (bits per byte): " + ", ".join(f"{k} {v}" for k, v in r["baselines_bits_per_byte"].items()), "", "Lower is better. " + r["notes"]]
+              d = pathlib.Path("artifacts/distill_lab/report.json")
+              if d.exists():
+                  lines += ["", "## DREAM-AI-401 distillation lab", "", json.loads(d.read_text())["summary"]]
               out.write_text("\n".join(lines) + "\n")
           PY
       - uses: actions/upload-artifact@v4
@@ -90,4 +99,5 @@ jobs:
           path: |
             artifacts/starter_model/report.json
             artifacts/starter_model/tokenizer.json
+            artifacts/distill_lab/report.json
           retention-days: 90

@@ -104,3 +104,27 @@ if __name__ == "__main__":
         print(f"Training is not approved: {exc}")
         sys.exit(3)
     print(f"Training approved by {entry['approved_by']} on {entry['approved_at']}.")
+
+
+COLLEGE_TITLES = ROOT / "config/human-college-approved-titles.json"
+TRAINABLE_LICENSES = frozenset({"CC0-1.0", "CC-BY-4.0", "CC-BY-3.0", "public-domain-us"})
+
+
+def approved_college_titles(paths, titles_file: Path = COLLEGE_TITLES) -> list[str]:
+    """Human college titles a course may train on: owner-approved, commercial-training license, file present.
+
+    These are outside material, so they never ride on the first-party approval. Each title needs its own
+    entry in config/human-college-approved-titles.json. Anything else is refused."""
+    wanted = list(paths)
+    if not wanted:
+        return []
+    titles = {t.get("path"): t for t in json.loads(titles_file.read_text(encoding="utf-8")).get("titles", [])}
+    for rel in wanted:
+        t = titles.get(rel)
+        if not t or t.get("owner_approved") is not True:
+            raise RightsError(f"{rel} is not an owner-approved college title")
+        if t.get("license") not in TRAINABLE_LICENSES:
+            raise RightsError(f"{rel} has license {t.get('license')!r}, which doesn't allow commercial training")
+        if not rel.startswith("data/human_college/") or ".." in rel or not (ROOT / rel).is_file():
+            raise RightsError(f"{rel} is missing or outside data/human_college/")
+    return wanted

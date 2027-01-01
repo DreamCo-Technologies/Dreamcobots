@@ -1,0 +1,25 @@
+{
+  "schema": "dreamco.human_college_sources.v1",
+  "purpose": "College courses written by people, for every bot to study. Whether a bot may TRAIN on a source depends on its license, because DreamCo's bots are commercial.",
+  "checked_at": "2027-01-01",
+  "rules": [
+    "Nothing here is downloaded or trained on until one exact title is listed in config/human-college-approved-titles.json with its license, link and file hash, and the owner approves that title.",
+    "trainable_commercial: public domain or a license that allows commercial use (CC0, CC BY). CC BY-SA titles also need a share-alike review first.",
+    "study_only: non-commercial licenses (CC BY-NC, CC BY-NC-SA). Bots may not train on the text. Buddy may read it to plan original DreamCo lessons, copying no wording, and those original lessons can then be trained on.",
+    "blocked: all-rights-reserved or platform terms that forbid reuse. Not used at all.",
+    "Licenses differ book by book and page by page. Check the exact title's license, not only the publisher's."
+  ],
+  "publishers": [
+    {"id": "us-government-works", "name": "US federal government education material (for example NASA, NIH, NIST, OSHA, the Federal Reserve)", "rights": "trainable_commercial", "why": "Works made by US federal employees as part of their job have no US copyright (17 U.S.C. 105). Check each page for third-party images or contractor content.", "evidence": "https://www.copyright.gov/title17/92chap1.html#105"},
+    {"id": "project-gutenberg", "name": "Project Gutenberg classic textbooks and literature", "rights": "trainable_commercial", "why": "Public domain in the US. Remove the Project Gutenberg license text and trademark from any copy used, as its license asks.", "evidence": "https://www.gutenberg.org/policy/license.html"},
+    {"id": "open-textbook-library", "name": "Open Textbook Library (University of Minnesota)", "rights": "per_title", "why": "Each book has its own license. CC BY and CC0 titles are trainable; NC titles are study only.", "evidence": "https://open.umn.edu/opentextbooks"},
+    {"id": "libretexts", "name": "LibreTexts", "rights": "per_title", "why": "Licenses are mixed even inside one book; each book's Detailed Licensing page lists them.", "evidence": "https://bio.libretexts.org/Courses/CT_State_Northwestern/Detailed_Licensing"},
+    {"id": "wikibooks", "name": "Wikibooks and Wikiversity", "rights": "per_title", "why": "CC BY-SA. Needs a share-alike review before training, and attribution.", "evidence": "https://wikimediafoundation.org/policy/terms-of-use/"},
+    {"id": "saylor", "name": "Saylor Academy", "rights": "per_title", "why": "Many books are open-licensed, but the license page could not be read on 2027-01-01. Check each title.", "evidence": "https://saylor.org/open"},
+    {"id": "openstax", "name": "OpenStax textbooks", "rights": "study_only", "why": "OpenStax says its textbooks are under CC BY-NC-SA, and its AI guidance covers only non-commercial educational use.", "evidence": "https://help.openstax.org/s/article/Licensing-information-of-OpenStax-textbooks"},
+    {"id": "mit-ocw", "name": "MIT OpenCourseWare", "rights": "study_only", "why": "CC BY-NC-SA 4.0. MIT allows AI training only if the model is used non-commercially and released under the same license, so DreamCo's commercial bots can't train on it.", "evidence": "https://ocw.mit.edu/terms"},
+    {"id": "khan-academy", "name": "Khan Academy", "rights": "study_only", "why": "Non-commercial license and platform terms. Study for lesson planning only.", "evidence": "https://www.khanacademy.org/about/tos"},
+    {"id": "course-platforms", "name": "Coursera, edX, Udemy and lecture videos on YouTube", "rights": "blocked", "why": "Platform terms and all-rights-reserved content. Publicly viewable isn't permission to train.", "evidence": "docs/BUDDY_DISTILLATION_EXCELLENCE_STANDARD.md"}
+  ],
+  "non_commercial_option": "The owner could choose to train a separate research model on study_only sources if that model stays non-commercial and is released under CC BY-NC-SA. It must never be merged into or distilled into the commercial fleet."
+}

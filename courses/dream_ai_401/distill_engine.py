@@ -253,6 +253,46 @@ class DreamCoDistillationStudio:
         hard_loss = F.cross_entropy(student_logits, hard_targets)
         return self.alpha_soft * soft_loss + (1.0 - self.alpha_soft) * hard_loss
 
+    def compute_distillation_loss_numpy(self, student_logits: Any, teacher_logits: Any, hard_targets: Any) -> tuple[float, Any]:
+        """The same T²-scaled KL(teacher || student) plus hard-target cross entropy, in NumPy.
+
+        Returns (loss, gradient of the loss with respect to student_logits), so a NumPy model
+        can train on it. It computes the real objective; tests compare it with the PyTorch
+        version whenever PyTorch is installed, and with finite differences always."""
+        import numpy as np
+
+        s = np.asarray(student_logits, dtype=np.float64)
+        t = np.asarray(teacher_logits, dtype=np.float64)
+        y = np.asarray(hard_targets)
+        if s.ndim != 2 or t.ndim != 2:
+            raise ValueError("logits must have shape [batch, classes]")
+        if s.shape != t.shape:
+            raise ValueError("student and teacher logits must have identical shapes")
+        if not np.isfinite(s).all() or not np.isfinite(t).all():
+            raise ValueError("logits must contain only finite values")
+        if y.ndim != 1 or y.shape[0] != s.shape[0]:
+            raise ValueError("hard_targets must be one-dimensional and match the batch")
+        if not np.issubdtype(y.dtype, np.integer):
+            raise ValueError("hard_targets must contain integer class indices")
+        if y.size and (int(y.min()) < 0 or int(y.max()) >= s.shape[1]):
+            raise ValueError("hard_targets contain an out-of-range class index")
+
+        def log_softmax(z):
+            z = z - z.max(axis=1, keepdims=True)
+            return z - np.log(np.exp(z).sum(axis=1, keepdims=True))
+
+        T, a, n = self.temperature, self.alpha_soft, s.shape[0]
+        log_pt = log_softmax(t / T)
+        pt = np.exp(log_pt)
+        log_ps_T = log_softmax(s / T)
+        soft = float((pt * (log_pt - log_ps_T)).sum() / n) * T * T
+        log_ps = log_softmax(s)
+        hard = float(-log_ps[np.arange(n), y].mean())
+        onehot = np.zeros_like(s)
+        onehot[np.arange(n), y] = 1.0
+        grad = (a * T * (np.exp(log_ps_T) - pt) + (1.0 - a) * (np.exp(log_ps) - onehot)) / n
+        return a * soft + (1.0 - a) * hard, grad
+
     def build_teach_back_lesson(self, trace: DistillationTrace) -> dict[str, Any]:
         """Create a teach-back card from an approved, sandbox-verified solution."""
         if not trace.sandbox_passed or not self._rights_are_approved(trace.rights_evidence, trace):

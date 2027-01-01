@@ -171,6 +171,8 @@ jobs:
         run: |
           python tools/starter_model/build_corpus.py
           test -f artifacts/starter_model/report.json || python tools/starter_model/train_tester.py --confirm-authorized-training --steps 3000
+      - name: Download owner-approved human college titles
+        run: python tools/starter_model/fetch_college_titles.py
       - name: Train the bot's course
         env:
           BOT: ${{ github.event.inputs.bot }}

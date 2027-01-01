@@ -164,5 +164,15 @@
     "reason": "The supplied learning-division labels do not match the current canonical MasterBot registry IDs; no automatic routing is assigned until the mapping is verified."
   },
   "proposed_license": "All Rights Reserved - DreamCo Technologies (proposed; ownership and contributor-rights review required before assertion)",
-  "license_status": "PENDING_OWNER_AND_RIGHTS_REVIEW"
+  "license_status": "PENDING_OWNER_AND_RIGHTS_REVIEW",
+  "lab": {
+    "command": "python tools/starter_model/distill_lab.py --confirm-authorized-training",
+    "modules": [
+      "M3-LOGIT-DISTILL",
+      "M4-HOLDOUT-TEACHBACK"
+    ],
+    "report": "artifacts/distill_lab/report.json",
+    "runs_daily_in": ".github/workflows/starter-model-daily.yml",
+    "training_gate": "tools/starter_model/rights.py"
+  }
 }

@@ -9,12 +9,22 @@
 
 1. **M1 — Teacher example design and rights gate:** create original synthetic examples, record trace-level provenance, and quarantine anything without reviewable commercial training permission.
 2. **M2 — Rejection sampling and preference pairs:** run deterministic verifiers; form chosen/rejected pairs only from rights-cleared examples sharing the same normalized prompt.
-3. **M3 — Logit distillation:** compute temperature-scaled KL divergence plus hard-target cross entropy with PyTorch. This is a loss function exercise, not a model-training run.
+3. **M3 — Logit distillation:** compute temperature-scaled KL divergence plus hard-target cross entropy, with PyTorch (`compute_distillation_loss`) or NumPy (`compute_distillation_loss_numpy`, which also returns the gradient; the tests check it against finite differences and against PyTorch when PyTorch is installed). The lab `tools/starter_model/distill_lab.py` uses it to distill the starter model into a smaller student.
 4. **M4 — Holdout and teach-back:** require evaluator-only authorization, a minimum holdout size, exact prompt disjointness, and a pinned baseline. The helper reports a course exam result; it never awards DreamCo mastery or promotes weights.
+
+## Run the lab
+
+The lab trains two students of the same smaller shape for the same steps on the same batches: one learns from the next token alone, the other from the starter model through the M3 loss. It scores the teacher and both students on the starter's held-out text (M4) and writes `artifacts/distill_lab/report.json`. It never awards mastery or promotes weights.
+
+```bash
+python tools/starter_model/distill_lab.py --confirm-authorized-training
+```
+
+It refuses to train until the owner's approval is recorded in `data/training/source_registry.json` (checked by `tools/starter_model/rights.py`) and a starter model exists. Once both hold, `.github/workflows/starter-model-daily.yml` runs it every day after the starter model trains.
 
 ## Run the tests
 
-The package uses pytest. The PyTorch numerical tests run when PyTorch is installed and are explicitly skipped otherwise; the engine raises an error rather than substituting a fake loss when PyTorch is absent.
+The package uses pytest. The PyTorch tests run when PyTorch is installed and are skipped otherwise; `compute_distillation_loss` raises an error rather than substituting a fake loss when PyTorch is absent. The NumPy loss and a small teacher-to-student run are tested without PyTorch.
 
 ```bash
 python -m pip install pytest torch
