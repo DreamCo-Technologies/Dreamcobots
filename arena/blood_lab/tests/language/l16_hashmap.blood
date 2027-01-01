@@ -1,0 +1,27 @@
+// SAYS: works
+// CLAIM: HashMap works with text keys
+// SOURCE: docs/KNOWN_LIMITATIONS.md, Standard library
+// WANT: 12
+// WANT: 0
+fn text(s: &str) -> String {
+    let mut r = String.new();
+    r.push_str(s);
+    r
+}
+
+fn look(m: &HashMap<String, i32>, k: &str) -> i32 {
+    let key = text(k);
+    match m.get(&key) {
+        Option.Some(v) => v,
+        Option.None => 0,
+    }
+}
+
+fn main() -> i32 {
+    let mut m: HashMap<String, i32> = HashMap.new();
+    m.insert(text("songs"), 11);
+    m.insert(text("songs"), 12);
+    println_int(look(&m, "songs"));
+    println_int(look(&m, "movies"));
+    0
+}

@@ -1,0 +1,23 @@
+// SAYS: missing
+// CLAIM: A handler can resume the same work twice to explore two choices
+// SOURCE: README.md status table, Effects ("no multi-shot")
+// WANT: 30
+// GAP: (build failed|wrong output|stopped|crashed)
+effect Choice { op pick(a: i32, b: i32) -> i32; }
+
+deep handler Both for Choice {
+    return(x) { x }
+    op pick(a, b) {
+        let left: i32 = resume(a);
+        let right: i32 = resume(b);
+        left + right
+    }
+}
+
+fn plan() -> i32 / {Choice} { perform Choice.pick(10, 20) }
+
+fn main() -> i32 {
+    let sum: i32 = with Both {} handle { plan() };
+    println_int(sum);
+    0
+}

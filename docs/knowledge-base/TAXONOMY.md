@@ -23,9 +23,9 @@ This taxonomy organizes the repository's Markdown corpus as a governed knowledge
 | `media-creative` | Media & Creative Systems | Audio, video, image, creator tools, media pipelines, and creative production. | 20 |
 | `product-experience` | Product, UX & Web Experience | Product requirements, interfaces, accessibility, websites, user journeys, and client experience. | 43 |
 | `strategy-planning` | Strategy, Roadmaps & Delivery | Strategic plans, roadmaps, proposals, milestones, initiatives, and delivery sequencing. | 24 |
-| `reports-evidence` | Reports, Audits & Evidence | Generated reports, audit findings, evidence records, status summaries, and decision support. | 77 |
+| `reports-evidence` | Reports, Audits & Evidence | Generated reports, audit findings, evidence records, status summaries, and decision support. | 76 |
 | `reference-knowledge` | Reference & Knowledge Library | Reference material, source notes, historical context, and general knowledge documents. | 172 |
-| `other-review` | Needs Classification Review | Documents whose path and title do not provide enough signal for a confident primary-domain assignment. | 192 |
+| `other-review` | Needs Classification Review | Documents whose path and title do not provide enough signal for a confident primary-domain assignment. | 200 |
 
 ## Metadata dimensions
 

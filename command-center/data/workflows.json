@@ -310,6 +310,18 @@
     },
     {
       "evidence_refs": [
+        ".github/workflows/blood-lab.yml"
+      ],
+      "execution_status": "not_checked_by_offline_generator",
+      "id": "blood-lab",
+      "name": "Blood lab",
+      "source_refs": [
+        ".github/workflows/blood-lab.yml"
+      ],
+      "status": "implemented"
+    },
+    {
+      "evidence_refs": [
         ".github/workflows/bootcamp-completion-stages.yml"
       ],
       "execution_status": "not_checked_by_offline_generator",
@@ -2674,6 +2686,18 @@
     },
     {
       "evidence_refs": [
+        ".github/workflows/first-model-race.yml"
+      ],
+      "execution_status": "not_checked_by_offline_generator",
+      "id": "first-model-race",
+      "name": "First-Model Race",
+      "source_refs": [
+        ".github/workflows/first-model-race.yml"
+      ],
+      "status": "implemented"
+    },
+    {
+      "evidence_refs": [
         ".github/workflows/five-minute-repository-health.yml"
       ],
       "execution_status": "not_checked_by_offline_generator",
@@ -3269,18 +3293,6 @@
       "name": "MasterBot Routing Audit",
       "source_refs": [
         ".github/workflows/masterbot-routing-audit.yml"
-      ],
-      "status": "implemented"
-    },
-    {
-      "evidence_refs": [
-        ".github/workflows/md-library.yml"
-      ],
-      "execution_status": "not_checked_by_offline_generator",
-      "id": "md-library",
-      "name": "Markdown library",
-      "source_refs": [
-        ".github/workflows/md-library.yml"
       ],
       "status": "implemented"
     },
@@ -4210,9 +4222,9 @@
     }
   ],
   "schema": "dreamco.command_center.workflows.v1",
-  "source_sha256": "1fee7448cb99d268542a8e0381b517496b198ea396582768cd9ff0320892e11d",
+  "source_sha256": "2474a2635047559596a50ad901282c966044c02bc3b1f4b3db4befe44fdc5702",
   "summary": {
     "live_runs_checked": 0,
-    "workflow_definitions": 350
+    "workflow_definitions": 351
   }
 }

@@ -360,6 +360,60 @@
     },
     {
       "basis": "conservative_path_rule",
+      "path": "arena/blood_lab/README.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "arena/blood_lab/results-2026-12-31-linux/REPORT.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "arena/first_model_race/METRICS.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "arena/first_model_race/README.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "arena/first_model_race/REPO_CHECKS.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "arena/first_model_race/SPEC.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "arena/first_model_race/results-2026-12-31-linux/NOTE.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "arena/first_model_race/results-2026-12-31-linux/SCOREBOARD.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "arena/first_model_race/results-2027-01-01-linux/SCOREBOARD.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
       "path": "benchmarks/README.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
@@ -9720,12 +9774,6 @@
     },
     {
       "basis": "conservative_path_rule",
-      "path": "docs/LIBRARY_INDEX.md",
-      "reason": "no verified test evidence is registered for this document",
-      "status": "needs_testing"
-    },
-    {
-      "basis": "conservative_path_rule",
       "path": "docs/LOCAL_BACKEND.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
@@ -12834,12 +12882,6 @@
     },
     {
       "basis": "conservative_path_rule",
-      "path": "reports/PRIVACY_CHECK.md",
-      "reason": "no verified test evidence is registered for this document",
-      "status": "needs_testing"
-    },
-    {
-      "basis": "conservative_path_rule",
       "path": "reports/PRODUCTION_CERT_GATE.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
@@ -13503,7 +13545,7 @@
       "path": ".githooks"
     },
     {
-      "file_count": 373,
+      "file_count": 374,
       "path": ".github"
     },
     {
@@ -13517,6 +13559,10 @@
     {
       "file_count": 8,
       "path": "DreamPayments"
+    },
+    {
+      "file_count": 84,
+      "path": "arena"
     },
     {
       "file_count": 2,
@@ -13575,7 +13621,7 @@
       "path": "command-center"
     },
     {
-      "file_count": 1034,
+      "file_count": 1032,
       "path": "config"
     },
     {
@@ -13607,7 +13653,7 @@
       "path": "docker"
     },
     {
-      "file_count": 759,
+      "file_count": 755,
       "path": "docs"
     },
     {
@@ -13719,7 +13765,7 @@
       "path": "registry"
     },
     {
-      "file_count": 131,
+      "file_count": 130,
       "path": "reports"
     },
     {
@@ -13787,7 +13833,7 @@
       "path": "tests"
     },
     {
-      "file_count": 564,
+      "file_count": 560,
       "path": "tools"
     },
     {
@@ -13807,12 +13853,12 @@
   "scope": "All Git-tracked Markdown files; full repository path inventory remains in repository-browser.json.",
   "summary": {
     "classification_coverage_percent_tenths": 1000,
-    "classified_markdown_count": 2244,
-    "markdown_file_count": 2244,
-    "repository_file_count": 9388,
+    "classified_markdown_count": 2251,
+    "markdown_file_count": 2251,
+    "repository_file_count": 9462,
     "status_counts": {
       "needs_testing": {
-        "count": 2164,
+        "count": 2171,
         "percent_tenths": 964
       },
       "needs_work": {
@@ -13828,8 +13874,8 @@
         "percent_tenths": 0
       }
     },
-    "top_level_areas": 79,
+    "top_level_areas": 80,
     "verified_tested_documents": 0
   },
-  "tree_paths_sha256": "6be98a0ae8a8c51f26aebdbcb9028852708886fd0e33cbd6ca36ef4610b570f0"
+  "tree_paths_sha256": "ceed6b72fec35033c2d008e775049e356b94324ab1b1a63b8495583882e73e6f"
 }

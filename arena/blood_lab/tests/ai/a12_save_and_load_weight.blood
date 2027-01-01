@@ -1,0 +1,12 @@
+// SAYS: no claim
+// CLAIM: Save a trained number to a file and load it back unchanged
+// WANT: 123456
+fn main() -> i32 {
+    let path: &str = "weight.txt";
+    let w: f64 = 1.23456;
+    file_write_string(path, f64_to_string(w));
+    let back: f64 = parse_f64(file_read_to_string(path));
+    println_i64(floor(back * 100000.0 + 0.5) as i64);
+    file_delete(path);
+    0
+}

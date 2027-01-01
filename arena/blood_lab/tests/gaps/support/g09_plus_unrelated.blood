@@ -1,0 +1,8 @@
+fn unrelated(z: i32) -> i32 { z - 4 }
+fn square(x: i32) -> i32 { x * x }
+fn caller(a: i32) -> i32 { square(a) + 1 }
+
+fn main() -> i32 {
+    println_int(caller(3));
+    0
+}

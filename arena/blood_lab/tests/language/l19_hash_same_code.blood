@@ -1,0 +1,11 @@
+// SAYS: works
+// CLAIM: The same code always gets the same content hash, even with new argument names
+// SOURCE: docs/KNOWN_LIMITATIONS.md GAP-11
+// WITH: l19_renamed.blood
+// WANT_SAME_HASH: square
+fn square(x: i32) -> i32 { x * x }
+
+fn main() -> i32 {
+    println_int(square(3));
+    0
+}

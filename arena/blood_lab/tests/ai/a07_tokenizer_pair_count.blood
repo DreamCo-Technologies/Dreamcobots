@@ -1,0 +1,27 @@
+// SAYS: no claim
+// CLAIM: Count letter pairs, the first step of training a tokenizer
+// WANT: 24929
+// WANT: 4
+fn main() -> i32 {
+    let text: &str = "aaabdaaabac";
+    let b: &[u8] = text.as_bytes();
+    let mut counts: HashMap<i32, i32> = HashMap.new();
+    let mut i: usize = 0;
+    while i + 1 < b.len() {
+        let key: i32 = (b[i] as i32) * 256 + (b[i + 1] as i32);
+        let old: i32 = match counts.get(&key) {
+            Option.Some(v) => v,
+            Option.None => 0,
+        };
+        counts.insert(key, old + 1);
+        i += 1;
+    }
+    let mut best: i32 = 0;
+    let mut most: i32 = 0;
+    for (k, v) in counts.iter() {
+        if v > most { most = v; best = k; }
+    }
+    println_int(best);
+    println_int(most);
+    0
+}

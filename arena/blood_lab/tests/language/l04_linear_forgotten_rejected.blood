@@ -1,0 +1,8 @@
+// SAYS: works
+// CLAIM: A must-use value that is never used is a compile error
+// SOURCE: README.md status table, Linear & Affine Types
+// WANT_REJECT: linear value not consumed
+fn main() -> i32 {
+    let ticket: linear i32 = 500;
+    0
+}

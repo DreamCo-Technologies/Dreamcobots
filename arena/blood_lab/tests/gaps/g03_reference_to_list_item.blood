@@ -1,0 +1,13 @@
+// SAYS: missing
+// CLAIM: A reference to a list item sees later changes to that item
+// SOURCE: docs/KNOWN_LIMITATIONS.md GAP-19
+// WANT: 50
+// GAP: wrong output
+fn main() -> i32 {
+    let mut v: Vec<i32> = Vec.new();
+    v.push(10);
+    let r: &i32 = &v[0];
+    v[0] = 50;
+    println_int(*r);
+    0
+}

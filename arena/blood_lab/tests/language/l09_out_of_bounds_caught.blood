@@ -1,0 +1,12 @@
+// SAYS: works
+// CLAIM: Reading past the end of a list stops the program
+// SOURCE: docs/KNOWN_LIMITATIONS.md BC-03 (fixed in the self-hosted compiler)
+// WANT_STOP: .
+fn main() -> i32 {
+    let mut v: Vec<i32> = Vec.new();
+    v.push(1);
+    v.push(2);
+    let i: usize = 9;
+    println_int(v[i]);
+    0
+}

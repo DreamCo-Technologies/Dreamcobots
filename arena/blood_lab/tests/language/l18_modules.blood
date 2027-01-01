@@ -1,0 +1,11 @@
+// SAYS: works
+// CLAIM: A program can be split across files
+// SOURCE: docs/KNOWN_LIMITATIONS.md "What works"
+// WITH: l18_helper.blood
+// WANT: 42
+mod l18_helper;
+
+fn main() -> i32 {
+    println_int(l18_helper.join(40, 2));
+    0
+}
