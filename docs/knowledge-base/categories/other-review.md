@@ -2,13 +2,13 @@
 
 Documents whose path and title do not provide enough signal for a confident primary-domain assignment.
 
-**Documents:** 190  
+**Documents:** 197  
 **Classification:** deterministic path/title heuristic; review the catalog before treating this assignment as authoritative.
 
 ## Documents
 
 - [`BUDDY.md`](../../../BUDDY.md) — `reference-document`; lifecycle intent: `reference`; 3584 bytes
-- [`CLAUDE.md`](../../../CLAUDE.md) — `reference-document`; lifecycle intent: `reference`; 7150 bytes
+- [`CLAUDE.md`](../../../CLAUDE.md) — `reference-document`; lifecycle intent: `reference`; 7337 bytes
 - [`CONSOLIDATION.md`](../../../CONSOLIDATION.md) — `reference-document`; lifecycle intent: `reference`; 2890 bytes
 - [`EASY_UPDATE.md`](../../../EASY_UPDATE.md) — `reference-document`; lifecycle intent: `reference`; 2234 bytes
 - [`FALSE_READINESS_AUDIT.md`](../../../FALSE_READINESS_AUDIT.md) — `reference-document`; lifecycle intent: `reference`; 2290 bytes
@@ -22,6 +22,13 @@ Documents whose path and title do not provide enough signal for a confident prim
 - [`SCAN_REGRESSION_TRACKER.md`](../../../SCAN_REGRESSION_TRACKER.md) — `reference-document`; lifecycle intent: `reference`; 1378 bytes
 - [`SCAN_SOURCE_REGISTER.md`](../../../SCAN_SOURCE_REGISTER.md) — `reference-document`; lifecycle intent: `reference`; 2662 bytes
 - [`THIRD_PARTY_NOTICES.md`](../../../THIRD_PARTY_NOTICES.md) — `reference-document`; lifecycle intent: `reference`; 672 bytes
+- [`arena/blood_lab/README.md`](../../../arena/blood_lab/README.md) — `reference-document`; lifecycle intent: `reference`; 2643 bytes
+- [`arena/blood_lab/results-2026-12-31-linux/REPORT.md`](../../../arena/blood_lab/results-2026-12-31-linux/REPORT.md) — `reference-document`; lifecycle intent: `reference`; 4385 bytes
+- [`arena/first_model_race/METRICS.md`](../../../arena/first_model_race/METRICS.md) — `reference-document`; lifecycle intent: `reference`; 3743 bytes
+- [`arena/first_model_race/README.md`](../../../arena/first_model_race/README.md) — `reference-document`; lifecycle intent: `reference`; 2011 bytes
+- [`arena/first_model_race/REPO_CHECKS.md`](../../../arena/first_model_race/REPO_CHECKS.md) — `reference-document`; lifecycle intent: `reference`; 1718 bytes
+- [`arena/first_model_race/SPEC.md`](../../../arena/first_model_race/SPEC.md) — `reference-document`; lifecycle intent: `reference`; 3367 bytes
+- [`arena/first_model_race/results-2026-12-31-linux/SCOREBOARD.md`](../../../arena/first_model_race/results-2026-12-31-linux/SCOREBOARD.md) — `reference-document`; lifecycle intent: `reference`; 1096 bytes
 - [`buddy/bench/GOALS.md`](../../../buddy/bench/GOALS.md) — `reference-document`; lifecycle intent: `reference`; 521 bytes
 - [`buddy/easy_github/FOR_ANY_REPOSITORY.md`](../../../buddy/easy_github/FOR_ANY_REPOSITORY.md) — `reference-document`; lifecycle intent: `reference`; 1045 bytes
 - [`buddy/easy_github/MAP.md`](../../../buddy/easy_github/MAP.md) — `reference-document`; lifecycle intent: `reference`; 1057 bytes
