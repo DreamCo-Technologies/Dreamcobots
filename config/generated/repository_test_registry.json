@@ -72,60 +72,66 @@
     }
   ],
   "extensions": {
-    ".cjs": 16,
+    ".bin": 1,
+    ".blood": 53,
+    ".c": 3,
+    ".cjs": 17,
+    ".cpp": 1,
     ".css": 43,
-    ".csv": 3,
+    ".csv": 4,
     ".dockerignore": 1,
     ".env": 1,
     ".example": 5,
-    ".html": 665,
+    ".go": 1,
+    ".html": 669,
     ".ini": 1,
-    ".js": 208,
-    ".json": 1773,
+    ".js": 222,
+    ".json": 1784,
     ".jsonc": 1,
     ".jsonl": 22,
     ".log": 13,
-    ".md": 2170,
-    ".mjs": 126,
+    ".md": 2187,
+    ".mjs": 135,
     ".nix": 1,
     ".npz": 2,
     ".png": 7,
     ".ps1": 1,
-    ".py": 2535,
+    ".py": 2570,
+    ".rs": 1,
     ".selfplay": 1,
     ".sh": 11,
     ".sql": 21,
     ".svg": 2,
-    ".swift": 1,
+    ".swift": 2,
     ".toml": 5,
-    ".ts": 294,
+    ".ts": 295,
     ".tsv": 2,
     ".tsx": 101,
-    ".txt": 203,
+    ".txt": 207,
     ".wav": 1,
     ".webmanifest": 1,
     ".xml": 3,
     ".yaml": 118,
-    ".yml": 359,
-    "[none]": 44
+    ".yml": 366,
+    "[none]": 46
   },
   "file_kinds": {
     "bot_source": 1207,
     "client_source": 114,
-    "configuration": 890,
-    "documentation": 1034,
-    "generator_or_tool": 559,
+    "configuration": 895,
+    "documentation": 1054,
+    "generator_or_tool": 570,
     "platform_module": 33,
     "policy": 29,
-    "project_file": 2424,
+    "project_file": 2514,
     "provider_adapter": 17,
     "reference_asset": 153,
     "server_source": 58,
-    "shared_contract": 45,
-    "test": 1273,
-    "web_asset": 247,
-    "web_page": 328,
-    "workflow": 350
+    "shared_contract": 46,
+    "test": 1291,
+    "web_asset": 261,
+    "web_page": 330,
+    "workflow": 356
   },
   "files": [
     {
@@ -543,6 +549,12 @@
       "suite_id": "github"
     },
     {
+      "bytes": 1779,
+      "kind": "workflow",
+      "path": ".github/workflows/blood-lab.yml",
+      "suite_id": "github"
+    },
+    {
       "bytes": 3329,
       "kind": "workflow",
       "path": ".github/workflows/bootcamp-completion-stages.yml",
@@ -573,6 +585,12 @@
       "suite_id": "github"
     },
     {
+      "bytes": 6983,
+      "kind": "workflow",
+      "path": ".github/workflows/bot-course-run.yml",
+      "suite_id": "github"
+    },
+    {
       "bytes": 2519,
       "kind": "workflow",
       "path": ".github/workflows/bot-production-readiness.yml",
@@ -597,7 +615,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 1626,
+      "bytes": 3342,
       "kind": "workflow",
       "path": ".github/workflows/buddy-24h-sandbox-soak.yml",
       "suite_id": "github"
@@ -1365,7 +1383,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 20632,
+      "bytes": 21610,
       "kind": "workflow",
       "path": ".github/workflows/deploy-buddy-pages.yml",
       "suite_id": "github"
@@ -1725,6 +1743,12 @@
       "suite_id": "github"
     },
     {
+      "bytes": 3293,
+      "kind": "workflow",
+      "path": ".github/workflows/first-model-race.yml",
+      "suite_id": "model-routing"
+    },
+    {
       "bytes": 4318,
       "kind": "workflow",
       "path": ".github/workflows/five-minute-repository-health.yml",
@@ -1935,6 +1959,12 @@
       "suite_id": "human-reviewed-evaluation"
     },
     {
+      "bytes": 951,
+      "kind": "workflow",
+      "path": ".github/workflows/hustle-buddy.yml",
+      "suite_id": "github"
+    },
+    {
       "bytes": 1656,
       "kind": "workflow",
       "path": ".github/workflows/intelligent-issue-cleaner.yml",
@@ -2016,6 +2046,12 @@
       "bytes": 1292,
       "kind": "workflow",
       "path": ".github/workflows/masterbot-routing-audit.yml",
+      "suite_id": "github"
+    },
+    {
+      "bytes": 998,
+      "kind": "workflow",
+      "path": ".github/workflows/md-library.yml",
       "suite_id": "github"
     },
     {
@@ -2289,7 +2325,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 19192,
+      "bytes": 19633,
       "kind": "workflow",
       "path": ".github/workflows/repository-test-matrix.yml",
       "suite_id": "open-source-lab"
@@ -2383,6 +2419,12 @@
       "kind": "workflow",
       "path": ".github/workflows/specialist-repository-registry.yml",
       "suite_id": "github"
+    },
+    {
+      "bytes": 3851,
+      "kind": "workflow",
+      "path": ".github/workflows/starter-model-daily.yml",
+      "suite_id": "model-routing"
     },
     {
       "bytes": 633,
@@ -2487,7 +2529,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 1751,
+      "bytes": 2041,
       "kind": "project_file",
       "path": ".gitignore",
       "suite_id": "repository-contracts"
@@ -2935,6 +2977,510 @@
       "kind": "documentation",
       "path": "ARCHITECTURE.md",
       "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 38,
+      "kind": "project_file",
+      "path": "arena/blood_lab/.gitignore",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 927,
+      "kind": "project_file",
+      "path": "arena/blood_lab/bench/matmul.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 816,
+      "kind": "project_file",
+      "path": "arena/blood_lab/bench/matmul.c",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 352,
+      "kind": "project_file",
+      "path": "arena/blood_lab/bench/matmul.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3543,
+      "kind": "project_file",
+      "path": "arena/blood_lab/check_answers.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 2643,
+      "kind": "documentation",
+      "path": "arena/blood_lab/README.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4385,
+      "kind": "documentation",
+      "path": "arena/blood_lab/results-2026-12-31-linux/REPORT.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 24598,
+      "kind": "project_file",
+      "path": "arena/blood_lab/results-2026-12-31-linux/results.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 10592,
+      "kind": "project_file",
+      "path": "arena/blood_lab/run_tests.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3925,
+      "kind": "project_file",
+      "path": "arena/blood_lab/selftest.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 477,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/ai/a01_list_of_decimals.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1021,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/ai/a02_matrix_multiply.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 791,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/ai/a03_softmax.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 743,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/ai/a04_attention.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 751,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/ai/a05_train_line.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 2009,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/ai/a06_train_neural_net.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 750,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/ai/a07_tokenizer_pair_count.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1195,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/ai/a08_memory_search.blood",
+      "suite_id": "data-rights"
+    },
+    {
+      "bytes": 364,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/ai/a09_small_numbers_int8.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 435,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/ai/a10_f32_math.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 890,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/ai/a11_two_threads.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 373,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/ai/a12_save_and_load_weight.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 836,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/ai/a13_agent_tool_permission.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 328,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/ai/a14_hidden_tool_call_rejected.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 570,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/ai/a15_swap_model_for_fake.blood",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 448,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/ai/a16_one_million_weights.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 707,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/ai/a17_generate_sequence.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 303,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/gaps/g01_printing_is_an_effect.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 348,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/gaps/g02_free_function_overloads.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 304,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/gaps/g03_reference_to_list_item.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 229,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/gaps/g04_print_decimal.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 207,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/gaps/g05_print_char.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 416,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/gaps/g06_bare_handler_name.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 473,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/gaps/g07_effect_returns_text.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 278,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/gaps/g08_bad_type_in_imported_file.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 360,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/gaps/g09_hash_stable_with_calls.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 600,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/gaps/g10_resume_twice.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 291,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/gaps/g11_struct_inside_function.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 91,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/gaps/support/g08_helper.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 172,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/gaps/support/g09_plus_unrelated.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 584,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/language/l01_effects_readme_example.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 306,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/language/l02_undeclared_effect_rejected.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 622,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/language/l03_effect_abort.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 240,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/language/l04_linear_forgotten_rejected.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 308,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/language/l05_linear_used_twice_rejected.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 300,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/language/l06_affine_used_twice_rejected.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 422,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/language/l07_freed_region_caught.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 404,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/language/l08_freed_text_caught.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 308,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/language/l09_out_of_bounds_caught.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 256,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/language/l10_reference_to_local_rejected.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 518,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/language/l11_method_overloads.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 645,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/language/l12_trait_objects.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 473,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/language/l13_const_generics.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 328,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/language/l14_missing_case_rejected.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 194,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/language/l15_type_mixup_rejected.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 601,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/language/l16_hashmap.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 688,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/language/l17_hot_swap.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 234,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/language/l18_modules.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 291,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/language/l19_hash_same_code.blood",
+      "suite_id": "code-lab"
+    },
+    {
+      "bytes": 49,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/language/support/l18_helper.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 112,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/language/support/l19_renamed.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 54,
+      "kind": "project_file",
+      "path": "arena/first_model_race/.gitignore",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 8774,
+      "kind": "project_file",
+      "path": "arena/first_model_race/contenders/blood/model.blood",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 5307,
+      "kind": "project_file",
+      "path": "arena/first_model_race/contenders/c/model.c",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 5461,
+      "kind": "project_file",
+      "path": "arena/first_model_race/contenders/cpp/model.cpp",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 3878,
+      "kind": "project_file",
+      "path": "arena/first_model_race/contenders/go/model.go",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 4148,
+      "kind": "project_file",
+      "path": "arena/first_model_race/contenders/javascript/model.mjs",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 2268,
+      "kind": "project_file",
+      "path": "arena/first_model_race/contenders/python/model.py",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 5668,
+      "kind": "project_file",
+      "path": "arena/first_model_race/contenders/rust/model.rs",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 5938,
+      "kind": "project_file",
+      "path": "arena/first_model_race/contenders/swift/model.swift",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 150000,
+      "kind": "project_file",
+      "path": "arena/first_model_race/data/corpus.bin",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 3743,
+      "kind": "documentation",
+      "path": "arena/first_model_race/METRICS.md",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 16768,
+      "kind": "project_file",
+      "path": "arena/first_model_race/race.py",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 2572,
+      "kind": "documentation",
+      "path": "arena/first_model_race/README.md",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 1718,
+      "kind": "documentation",
+      "path": "arena/first_model_race/REPO_CHECKS.md",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 718,
+      "kind": "project_file",
+      "path": "arena/first_model_race/results-2026-12-31-linux/buddy_routing.json",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 678,
+      "kind": "documentation",
+      "path": "arena/first_model_race/results-2026-12-31-linux/NOTE.md",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 5367,
+      "kind": "project_file",
+      "path": "arena/first_model_race/results-2026-12-31-linux/scoreboard.json",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 1096,
+      "kind": "documentation",
+      "path": "arena/first_model_race/results-2026-12-31-linux/SCOREBOARD.md",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 721,
+      "kind": "project_file",
+      "path": "arena/first_model_race/results-2027-01-01-linux/buddy_routing.json",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 6478,
+      "kind": "project_file",
+      "path": "arena/first_model_race/results-2027-01-01-linux/scoreboard.json",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 1110,
+      "kind": "documentation",
+      "path": "arena/first_model_race/results-2027-01-01-linux/SCOREBOARD.md",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 3367,
+      "kind": "documentation",
+      "path": "arena/first_model_race/SPEC.md",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 1794,
+      "kind": "project_file",
+      "path": "arena/first_model_race/tools/memwrap.c",
+      "suite_id": "model-routing"
     },
     {
       "bytes": 937066,
@@ -12741,6 +13287,48 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 3843,
+      "kind": "project_file",
+      "path": "buddy/hustle_buddy/__init__.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 8560,
+      "kind": "project_file",
+      "path": "buddy/hustle_buddy/autonomy.py",
+      "suite_id": "task-automation"
+    },
+    {
+      "bytes": 2953,
+      "kind": "project_file",
+      "path": "buddy/hustle_buddy/companion.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 2614,
+      "kind": "project_file",
+      "path": "buddy/hustle_buddy/honesty.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 5068,
+      "kind": "project_file",
+      "path": "buddy/hustle_buddy/matcher.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 8969,
+      "kind": "project_file",
+      "path": "buddy/hustle_buddy/playbooks.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 6232,
+      "kind": "project_file",
+      "path": "buddy/hustle_buddy/profile.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 575,
       "kind": "project_file",
       "path": "buddy/hustler_rnd/.env.example",
@@ -14160,6 +14748,12 @@
       "bytes": 1473,
       "kind": "project_file",
       "path": "buddy/sandbox/buddy_sandbox.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 15432,
+      "kind": "project_file",
+      "path": "buddy/security/local_file_inspection.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -15645,7 +16239,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 7424,
+      "bytes": 9968,
       "kind": "documentation",
       "path": "CLAUDE.md",
       "suite_id": "repository-contracts"
@@ -16509,6 +17103,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 64636,
+      "kind": "configuration",
+      "path": "config/ai-college-carryover.json",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 9845,
       "kind": "configuration",
       "path": "config/ai-college-task-assignments.json",
@@ -16681,6 +17281,12 @@
       "kind": "configuration",
       "path": "config/bot-pr-policy.json",
       "suite_id": "bot-fleet"
+    },
+    {
+      "bytes": 123500,
+      "kind": "configuration",
+      "path": "config/bot-training-courses.json",
+      "suite_id": "games-education"
     },
     {
       "bytes": 4849,
@@ -18105,7 +18711,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 146406,
+      "bytes": 152253,
       "kind": "configuration",
       "path": "config/buddy/run-with-buddy.generated.json",
       "suite_id": "repository-contracts"
@@ -18651,19 +19257,19 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 165078,
+      "bytes": 166360,
       "kind": "configuration",
       "path": "config/divisions/commandcore.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 213208,
+      "bytes": 214490,
       "kind": "configuration",
       "path": "config/divisions/dreamadmin.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 218863,
+      "bytes": 222303,
       "kind": "configuration",
       "path": "config/divisions/dreamagents.json",
       "suite_id": "bot-fleet"
@@ -18675,7 +19281,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 255248,
+      "bytes": 258688,
       "kind": "configuration",
       "path": "config/divisions/dreamaiinfra.json",
       "suite_id": "bot-fleet"
@@ -18687,7 +19293,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 247364,
+      "bytes": 251040,
       "kind": "configuration",
       "path": "config/divisions/dreamautomation.json",
       "suite_id": "task-automation"
@@ -18699,7 +19305,7 @@
       "suite_id": "distribution"
     },
     {
-      "bytes": 1100827,
+      "bytes": 1104503,
       "kind": "configuration",
       "path": "config/divisions/dreamcodelab.json",
       "suite_id": "code-lab"
@@ -18717,7 +19323,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 135297,
+      "bytes": 135362,
       "kind": "configuration",
       "path": "config/divisions/dreamcrypto.json",
       "suite_id": "crypto"
@@ -18729,25 +19335,25 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 222441,
+      "bytes": 223100,
       "kind": "configuration",
       "path": "config/divisions/dreamcyber.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 195398,
+      "bytes": 198838,
       "kind": "configuration",
       "path": "config/divisions/dreamdata.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 241816,
+      "bytes": 243098,
       "kind": "configuration",
       "path": "config/divisions/dreamdecision.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 177969,
+      "bytes": 178193,
       "kind": "configuration",
       "path": "config/divisions/dreameducation.json",
       "suite_id": "games-education"
@@ -18759,25 +19365,25 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 172714,
+      "bytes": 172779,
       "kind": "configuration",
       "path": "config/divisions/dreamentfinance.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 165943,
+      "bytes": 166008,
       "kind": "configuration",
       "path": "config/divisions/dreamfinance.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 147533,
+      "bytes": 151209,
       "kind": "configuration",
       "path": "config/divisions/dreamflow.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 174958,
+      "bytes": 175182,
       "kind": "configuration",
       "path": "config/divisions/dreamfood.json",
       "suite_id": "bot-fleet"
@@ -18789,7 +19395,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 177073,
+      "bytes": 177297,
       "kind": "configuration",
       "path": "config/divisions/dreamhealth.json",
       "suite_id": "bot-fleet"
@@ -18801,13 +19407,13 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 224774,
+      "bytes": 225433,
       "kind": "configuration",
       "path": "config/divisions/dreamlegal.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 154059,
+      "bytes": 154124,
       "kind": "configuration",
       "path": "config/divisions/dreamloans.json",
       "suite_id": "bot-fleet"
@@ -18825,31 +19431,31 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 192141,
+      "bytes": 192800,
       "kind": "configuration",
       "path": "config/divisions/dreammilitary.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 275902,
+      "bytes": 279578,
       "kind": "configuration",
       "path": "config/divisions/dreamops.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 156564,
+      "bytes": 156629,
       "kind": "configuration",
       "path": "config/divisions/dreampayments.json",
       "suite_id": "payments"
     },
     {
-      "bytes": 240823,
+      "bytes": 241047,
       "kind": "configuration",
       "path": "config/divisions/dreampersonalcare.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 211307,
+      "bytes": 211531,
       "kind": "configuration",
       "path": "config/divisions/dreamplanetary.json",
       "suite_id": "bot-fleet"
@@ -18861,13 +19467,13 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 209256,
+      "bytes": 209480,
       "kind": "configuration",
       "path": "config/divisions/dreamproservices.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 191902,
+      "bytes": 192561,
       "kind": "configuration",
       "path": "config/divisions/dreamprotection.json",
       "suite_id": "bot-fleet"
@@ -18891,7 +19497,7 @@
       "suite_id": "leads"
     },
     {
-      "bytes": 223088,
+      "bytes": 226528,
       "kind": "configuration",
       "path": "config/divisions/dreamscience.json",
       "suite_id": "bot-fleet"
@@ -18903,7 +19509,7 @@
       "suite_id": "social"
     },
     {
-      "bytes": 88930,
+      "bytes": 88995,
       "kind": "configuration",
       "path": "config/divisions/dreamtrade.json",
       "suite_id": "bot-fleet"
@@ -19353,7 +19959,13 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 4521,
+      "bytes": 22619,
+      "kind": "configuration",
+      "path": "config/hustle_buddy/money_paths.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4774,
       "kind": "configuration",
       "path": "config/implementation-quality-allowlist.json",
       "suite_id": "repository-contracts"
@@ -21261,6 +21873,18 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 275,
+      "kind": "configuration",
+      "path": "config/public-library-approvals.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 597,
+      "kind": "configuration",
+      "path": "config/public-library-exclusions.json",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 1866,
       "kind": "configuration",
       "path": "config/public_development_capabilities.json",
@@ -22767,6 +23391,30 @@
       "suite_id": "government"
     },
     {
+      "bytes": 18560,
+      "kind": "project_file",
+      "path": "data/dreamco_training/division_jobs/part1.txt",
+      "suite_id": "bot-fleet"
+    },
+    {
+      "bytes": 18535,
+      "kind": "project_file",
+      "path": "data/dreamco_training/division_jobs/part2.txt",
+      "suite_id": "bot-fleet"
+    },
+    {
+      "bytes": 16986,
+      "kind": "project_file",
+      "path": "data/dreamco_training/division_jobs/part3.txt",
+      "suite_id": "bot-fleet"
+    },
+    {
+      "bytes": 11917,
+      "kind": "project_file",
+      "path": "data/dreamco_training/division_jobs/part4.txt",
+      "suite_id": "bot-fleet"
+    },
+    {
       "bytes": 20564,
       "kind": "project_file",
       "path": "data/dreamco_training/lessons/universal_task_mastery_lessons_v1.json",
@@ -22815,7 +23463,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 142,
+      "bytes": 982,
       "kind": "project_file",
       "path": "data/training/source_registry.json",
       "suite_id": "repository-contracts"
@@ -23061,6 +23709,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 225,
+      "kind": "documentation",
+      "path": "docs/_config.yml",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 3166,
       "kind": "documentation",
       "path": "docs/actions/ACTIONS_10_CONTROL_PLANE.md",
@@ -23157,9 +23811,21 @@
       "suite_id": "creative-media"
     },
     {
+      "bytes": 43543,
+      "kind": "documentation",
+      "path": "docs/AI_COLLEGE_CARRYOVER.md",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 7504,
       "kind": "documentation",
       "path": "docs/AI_COLLEGE_FOUR_TIER_EXECUTION.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 14704,
+      "kind": "documentation",
+      "path": "docs/AI_COLLEGE_MASTER_PLAN.md",
       "suite_id": "repository-contracts"
     },
     {
@@ -23718,6 +24384,12 @@
       "bytes": 1318,
       "kind": "documentation",
       "path": "docs/buddy-video-mastery-release.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 5793,
+      "kind": "documentation",
+      "path": "docs/buddy/HUSTLE_BUDDY.md",
       "suite_id": "repository-contracts"
     },
     {
@@ -25803,6 +26475,12 @@
       "suite_id": "bot-fleet"
     },
     {
+      "bytes": 13385,
+      "kind": "documentation",
+      "path": "docs/FLEET_TRAINING_ROADMAP.md",
+      "suite_id": "bot-fleet"
+    },
+    {
       "bytes": 3882,
       "kind": "documentation",
       "path": "docs/FOUNDRY_GPU_AND_DISTILLATION.md",
@@ -25827,7 +26505,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 9969,
+      "bytes": 10507,
       "kind": "documentation",
       "path": "docs/FOUR_LANGUAGE_ARENA.md",
       "suite_id": "repository-contracts"
@@ -26541,13 +27219,13 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 26135,
+      "bytes": 26136,
       "kind": "documentation",
       "path": "docs/knowledge-base/categories/reference-knowledge.md",
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 11901,
+      "bytes": 12020,
       "kind": "documentation",
       "path": "docs/knowledge-base/categories/reports-evidence.md",
       "suite_id": "repository-contracts"
@@ -26565,7 +27243,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 33334,
+      "bytes": 33471,
       "kind": "documentation",
       "path": "docs/knowledge-base/categories/training-education.md",
       "suite_id": "games-education"
@@ -26637,6 +27315,24 @@
       "suite_id": "bot-fleet"
     },
     {
+      "bytes": 956495,
+      "kind": "documentation",
+      "path": "docs/library/index.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 383492,
+      "kind": "documentation",
+      "path": "docs/library/MOVE_PLAN.csv",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 284623,
+      "kind": "documentation",
+      "path": "docs/LIBRARY_INDEX.md",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 1014,
       "kind": "documentation",
       "path": "docs/local-command-center.md",
@@ -26659,6 +27355,12 @@
       "kind": "documentation",
       "path": "docs/LOCAL_MODEL_WEIGHT_DISTRIBUTION.md",
       "suite_id": "model-routing"
+    },
+    {
+      "bytes": 4273,
+      "kind": "documentation",
+      "path": "docs/MAKE_ANYTHING.md",
+      "suite_id": "repository-contracts"
     },
     {
       "bytes": 238405,
@@ -27201,6 +27903,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 4338,
+      "kind": "documentation",
+      "path": "docs/security/LOCAL_FILE_INSPECTION.md",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 2034,
       "kind": "documentation",
       "path": "docs/security/MODEL_TRAINING_AUTHORIZATION.md",
@@ -27465,6 +28173,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 4703,
+      "kind": "documentation",
+      "path": "docs/VIBE_CODING_GAP_PLAN.md",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 962,
       "kind": "documentation",
       "path": "docs/video-benchmark-mastery.md",
@@ -27582,6 +28296,12 @@
       "bytes": 253,
       "kind": "project_file",
       "path": "downloads.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 261,
+      "kind": "project_file",
+      "path": "dream-maker.html",
       "suite_id": "repository-contracts"
     },
     {
@@ -28755,7 +29475,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1149,
+      "bytes": 1311,
       "kind": "project_file",
       "path": "index.html",
       "suite_id": "repository-contracts"
@@ -29185,6 +29905,12 @@
       "kind": "project_file",
       "path": "leads.html",
       "suite_id": "leads"
+    },
+    {
+      "bytes": 273,
+      "kind": "project_file",
+      "path": "learn-by-doing.html",
+      "suite_id": "repository-contracts"
     },
     {
       "bytes": 273,
@@ -31173,7 +31899,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 21663,
+      "bytes": 21905,
       "kind": "project_file",
       "path": "package.json",
       "suite_id": "repository-contracts"
@@ -31521,7 +32247,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 380,
+      "bytes": 464,
       "kind": "project_file",
       "path": "requirements-reverse-engineer.txt",
       "suite_id": "repository-contracts"
@@ -31605,7 +32331,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1506,
+      "bytes": 2639,
       "kind": "project_file",
       "path": "reverse_engineer/__main__.py",
       "suite_id": "repository-contracts"
@@ -31620,6 +32346,12 @@
       "bytes": 6374,
       "kind": "project_file",
       "path": "reverse_engineer/contract_gap.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 18779,
+      "kind": "project_file",
+      "path": "reverse_engineer/deep.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -33543,7 +34275,7 @@
       "suite_id": "client-build"
     },
     {
-      "bytes": 1751,
+      "bytes": 1867,
       "kind": "shared_contract",
       "path": "shared/universal-verification-contract.ts",
       "suite_id": "client-build"
@@ -33558,6 +34290,12 @@
       "bytes": 673,
       "kind": "shared_contract",
       "path": "shared/universal-verification-policy.ts",
+      "suite_id": "client-build"
+    },
+    {
+      "bytes": 5702,
+      "kind": "shared_contract",
+      "path": "shared/universal-verification-skip-audit.ts",
       "suite_id": "client-build"
     },
     {
@@ -33585,7 +34323,7 @@
       "suite_id": "games-education"
     },
     {
-      "bytes": 31070,
+      "bytes": 31257,
       "kind": "project_file",
       "path": "sitemap.xml",
       "suite_id": "public-site"
@@ -38373,7 +39111,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 9538,
+      "bytes": 10472,
       "kind": "test",
       "path": "tests/buddy-app-builder.test.mjs",
       "suite_id": "repository-contracts"
@@ -38385,7 +39123,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 3015,
+      "bytes": 3288,
       "kind": "test",
       "path": "tests/buddy-bootcamp-resource-picker.test.mjs",
       "suite_id": "repository-contracts"
@@ -38457,7 +39195,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 3905,
+      "bytes": 4489,
       "kind": "test",
       "path": "tests/buddy-interface-studio.test.mjs",
       "suite_id": "creative-media"
@@ -38490,6 +39228,12 @@
       "bytes": 17514,
       "kind": "test",
       "path": "tests/buddy-local-compute-actions-worker.test.mjs",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 2147,
+      "kind": "test",
+      "path": "tests/buddy-maker-routing.test.mjs",
       "suite_id": "repository-contracts"
     },
     {
@@ -38697,7 +39441,7 @@
       "suite_id": "connections"
     },
     {
-      "bytes": 24343,
+      "bytes": 24377,
       "kind": "test",
       "path": "tests/conversation-owner-isolation.integration.test.ts",
       "suite_id": "repository-contracts"
@@ -38775,10 +39519,22 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 1881,
+      "kind": "test",
+      "path": "tests/division-jobs.test.mjs",
+      "suite_id": "bot-fleet"
+    },
+    {
       "bytes": 4280,
       "kind": "test",
       "path": "tests/division-production-policy.test.ts",
       "suite_id": "bot-fleet"
+    },
+    {
+      "bytes": 14775,
+      "kind": "test",
+      "path": "tests/dream-maker.test.mjs",
+      "suite_id": "repository-contracts"
     },
     {
       "bytes": 6051,
@@ -38793,7 +39549,13 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 11948,
+      "bytes": 982,
+      "kind": "test",
+      "path": "tests/dreamco-search-nav-service-worker-maker.test.mjs",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 12267,
       "kind": "test",
       "path": "tests/dreamco-search.test.ts",
       "suite_id": "repository-contracts"
@@ -38832,6 +39594,12 @@
       "bytes": 1268,
       "kind": "test",
       "path": "tests/family-circle-page.test.mjs",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 2182,
+      "kind": "test",
+      "path": "tests/film-export-4k.test.mjs",
       "suite_id": "repository-contracts"
     },
     {
@@ -38953,6 +39721,12 @@
       "kind": "test",
       "path": "tests/lead-engine-storage-contract.test.mjs",
       "suite_id": "leads"
+    },
+    {
+      "bytes": 2185,
+      "kind": "test",
+      "path": "tests/learn-by-doing.browser.cjs",
+      "suite_id": "repository-contracts"
     },
     {
       "bytes": 2589,
@@ -39345,7 +40119,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 7163,
+      "bytes": 9966,
       "kind": "test",
       "path": "tests/reverse-engineer.test.mjs",
       "suite_id": "repository-contracts"
@@ -39417,7 +40191,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 6081,
+      "bytes": 7083,
       "kind": "test",
       "path": "tests/service-worker-benchmark-cache.test.mjs",
       "suite_id": "public-site"
@@ -39444,6 +40218,12 @@
       "bytes": 3253,
       "kind": "test",
       "path": "tests/signinpage-appshell-app.test.ts",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 5994,
+      "kind": "test",
+      "path": "tests/skill-sim.test.mjs",
       "suite_id": "repository-contracts"
     },
     {
@@ -39573,7 +40353,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 2790,
+      "bytes": 3053,
       "kind": "test",
       "path": "tests/test_65_division_topic_matrix.py",
       "suite_id": "bot-fleet"
@@ -39666,6 +40446,12 @@
       "bytes": 5430,
       "kind": "test",
       "path": "tests/test_agentic_workbench.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 7024,
+      "kind": "test",
+      "path": "tests/test_ai_college_carryover.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -39885,6 +40671,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 1947,
+      "kind": "test",
+      "path": "tests/test_blood_lab_bench.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 3325,
       "kind": "test",
       "path": "tests/test_bootcamp_candidate_hydrator.py",
@@ -40047,7 +40839,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 690,
+      "bytes": 5491,
       "kind": "test",
       "path": "tests/test_buddy_24h_sandbox_soak_workflow.py",
       "suite_id": "repository-contracts"
@@ -41226,6 +42018,12 @@
       "bytes": 3923,
       "kind": "test",
       "path": "tests/test_buddy_scan_hubs.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 9199,
+      "kind": "test",
+      "path": "tests/test_buddy_security_local_file_inspection.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -42783,6 +43581,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 8836,
+      "kind": "test",
+      "path": "tests/test_first_model_race.py",
+      "suite_id": "model-routing"
+    },
+    {
       "bytes": 499,
       "kind": "test",
       "path": "tests/test_fleet_builder.py",
@@ -43386,6 +44190,12 @@
       "bytes": 8803,
       "kind": "test",
       "path": "tests/test_human_resource_navigator.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 20801,
+      "kind": "test",
+      "path": "tests/test_hustle_buddy.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -44367,6 +45177,18 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 7399,
+      "kind": "test",
+      "path": "tests/test_public_library_site.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1926,
+      "kind": "test",
+      "path": "tests/test_public_privacy_check.py",
+      "suite_id": "data-rights"
+    },
+    {
       "bytes": 26019,
       "kind": "test",
       "path": "tests/test_public_radar_export.py",
@@ -44643,7 +45465,7 @@
       "suite_id": "task-automation"
     },
     {
-      "bytes": 4294,
+      "bytes": 5707,
       "kind": "test",
       "path": "tests/test_repository_test_matrix_rls.py",
       "suite_id": "repository-contracts"
@@ -44706,6 +45528,12 @@
       "bytes": 789,
       "kind": "test",
       "path": "tests/test_reverse_engineer_api_parsers.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3077,
+      "kind": "test",
+      "path": "tests/test_reverse_engineer_deep.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -44949,7 +45777,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 569,
+      "bytes": 604,
       "kind": "test",
       "path": "tests/test_site_nav.py",
       "suite_id": "repository-contracts"
@@ -45001,6 +45829,18 @@
       "kind": "test",
       "path": "tests/test_specialist_repository_registry.py",
       "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4159,
+      "kind": "test",
+      "path": "tests/test_starter_model.py",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 3699,
+      "kind": "test",
+      "path": "tests/test_starter_model_rights.py",
+      "suite_id": "model-routing"
     },
     {
       "bytes": 405,
@@ -45537,7 +46377,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 4826,
+      "bytes": 8626,
       "kind": "test",
       "path": "tests/universal-verification-policy.test.ts",
       "suite_id": "repository-contracts"
@@ -45624,6 +46464,12 @@
       "bytes": 1929,
       "kind": "test",
       "path": "tests/world-source-center.test.mjs",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 2244,
+      "kind": "test",
+      "path": "tests/world-view-and-play.test.mjs",
       "suite_id": "repository-contracts"
     },
     {
@@ -46305,6 +47151,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 36137,
+      "kind": "generator_or_tool",
+      "path": "tools/build_ai_college_carryover.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 15381,
       "kind": "generator_or_tool",
       "path": "tools/build_ai_college_task_routing.py",
@@ -46377,7 +47229,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1638,
+      "bytes": 1763,
       "kind": "generator_or_tool",
       "path": "tools/build_buddy_bootcamp_resource_catalog.py",
       "suite_id": "repository-contracts"
@@ -46437,7 +47289,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 43366,
+      "bytes": 44519,
       "kind": "generator_or_tool",
       "path": "tools/build_buddy_public_site.py",
       "suite_id": "repository-contracts"
@@ -46542,6 +47394,12 @@
       "bytes": 14053,
       "kind": "generator_or_tool",
       "path": "tools/build_division_huggingface_taxonomy_map.py",
+      "suite_id": "bot-fleet"
+    },
+    {
+      "bytes": 2960,
+      "kind": "generator_or_tool",
+      "path": "tools/build_division_jobs.mjs",
       "suite_id": "bot-fleet"
     },
     {
@@ -46917,6 +47775,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 17020,
+      "kind": "generator_or_tool",
+      "path": "tools/build_md_library.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 10215,
       "kind": "generator_or_tool",
       "path": "tools/build_model_benchmark_scorecard.py",
@@ -46971,7 +47835,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 14735,
+      "bytes": 25610,
       "kind": "generator_or_tool",
       "path": "tools/build_public_library.py",
       "suite_id": "repository-contracts"
@@ -47223,6 +48087,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 4585,
+      "kind": "generator_or_tool",
+      "path": "tools/check_md_library.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 4382,
       "kind": "generator_or_tool",
       "path": "tools/check_must_have_study_resources.py",
@@ -47233,6 +48103,12 @@
       "kind": "generator_or_tool",
       "path": "tools/check_pages_discovery.py",
       "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 11829,
+      "kind": "generator_or_tool",
+      "path": "tools/check_public_privacy.py",
+      "suite_id": "data-rights"
     },
     {
       "bytes": 9316,
@@ -48345,7 +49221,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 3840,
+      "bytes": 6711,
       "kind": "generator_or_tool",
       "path": "tools/run_24h_sandbox_soak.py",
       "suite_id": "repository-contracts"
@@ -48495,7 +49371,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 12760,
+      "bytes": 13865,
       "kind": "generator_or_tool",
       "path": "tools/run_universal_verification.ts",
       "suite_id": "repository-contracts"
@@ -48561,7 +49437,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1712,
+      "bytes": 2135,
       "kind": "generator_or_tool",
       "path": "tools/settle_generated_catalogs.sh",
       "suite_id": "repository-contracts"
@@ -48583,6 +49459,36 @@
       "kind": "generator_or_tool",
       "path": "tools/sql-migration-extension-policy.mjs",
       "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 5917,
+      "kind": "generator_or_tool",
+      "path": "tools/starter_model/build_corpus.py",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 9572,
+      "kind": "generator_or_tool",
+      "path": "tools/starter_model/build_fleet_roadmap.py",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 15066,
+      "kind": "generator_or_tool",
+      "path": "tools/starter_model/courses.py",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 4354,
+      "kind": "generator_or_tool",
+      "path": "tools/starter_model/rights.py",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 13794,
+      "kind": "generator_or_tool",
+      "path": "tools/starter_model/train_tester.py",
+      "suite_id": "model-routing"
     },
     {
       "bytes": 3778,
@@ -49017,6 +49923,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 1910,
+      "kind": "generator_or_tool",
+      "path": "tools/withhold_public_docs.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 4244,
       "kind": "generator_or_tool",
       "path": "tools/workbench_bridge.py",
@@ -49275,7 +50187,7 @@
       "suite_id": "public-site"
     },
     {
-      "bytes": 27064,
+      "bytes": 29492,
       "kind": "web_asset",
       "path": "website/app-builder-core.js",
       "suite_id": "public-site"
@@ -49287,13 +50199,13 @@
       "suite_id": "public-site"
     },
     {
-      "bytes": 8317,
+      "bytes": 8506,
       "kind": "web_page",
       "path": "website/app-builder.html",
       "suite_id": "public-site"
     },
     {
-      "bytes": 17365,
+      "bytes": 18157,
       "kind": "web_asset",
       "path": "website/app-builder.js",
       "suite_id": "public-site"
@@ -49575,19 +50487,19 @@
       "suite_id": "public-site"
     },
     {
-      "bytes": 7110,
+      "bytes": 9046,
       "kind": "web_asset",
       "path": "website/buddy-interface-studio.css",
       "suite_id": "creative-media"
     },
     {
-      "bytes": 3206,
+      "bytes": 3279,
       "kind": "web_page",
       "path": "website/buddy-interface-studio.html",
       "suite_id": "creative-media"
     },
     {
-      "bytes": 9432,
+      "bytes": 14392,
       "kind": "web_asset",
       "path": "website/buddy-interface-studio.js",
       "suite_id": "creative-media"
@@ -49767,7 +50679,7 @@
       "suite_id": "public-site"
     },
     {
-      "bytes": 99767,
+      "bytes": 101404,
       "kind": "web_asset",
       "path": "website/buddy.js",
       "suite_id": "public-site"
@@ -50145,6 +51057,18 @@
       "suite_id": "public-site"
     },
     {
+      "bytes": 7910,
+      "kind": "web_page",
+      "path": "website/dream-maker.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 54488,
+      "kind": "web_asset",
+      "path": "website/dream-maker.js",
+      "suite_id": "public-site"
+    },
+    {
       "bytes": 10815,
       "kind": "web_asset",
       "path": "website/dream-search.css",
@@ -50253,7 +51177,7 @@
       "suite_id": "public-site"
     },
     {
-      "bytes": 8428,
+      "bytes": 8740,
       "kind": "web_asset",
       "path": "website/film-export.js",
       "suite_id": "public-site"
@@ -50319,7 +51243,7 @@
       "suite_id": "public-site"
     },
     {
-      "bytes": 3522,
+      "bytes": 3608,
       "kind": "web_page",
       "path": "website/game-builder.html",
       "suite_id": "games-education"
@@ -51063,6 +51987,12 @@
       "suite_id": "leads"
     },
     {
+      "bytes": 9919,
+      "kind": "web_page",
+      "path": "website/learn-by-doing.html",
+      "suite_id": "public-site"
+    },
+    {
       "bytes": 1083,
       "kind": "web_page",
       "path": "website/learn-failures.html",
@@ -51192,6 +52122,42 @@
       "bytes": 967,
       "kind": "web_page",
       "path": "website/lora-techniques.html",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 24649,
+      "kind": "web_asset",
+      "path": "website/maker-invent.js",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 3274,
+      "kind": "web_asset",
+      "path": "website/maker-lesson.js",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 3624,
+      "kind": "web_asset",
+      "path": "website/maker-people.js",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 9751,
+      "kind": "web_asset",
+      "path": "website/maker-share.js",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 13730,
+      "kind": "web_asset",
+      "path": "website/maker-study.js",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 26895,
+      "kind": "web_asset",
+      "path": "website/maker-words.js",
       "suite_id": "public-site"
     },
     {
@@ -51369,7 +52335,7 @@
       "suite_id": "model-routing"
     },
     {
-      "bytes": 29751,
+      "bytes": 30022,
       "kind": "web_asset",
       "path": "website/movie-engine.js",
       "suite_id": "public-site"
@@ -51447,7 +52413,7 @@
       "suite_id": "model-routing"
     },
     {
-      "bytes": 12813,
+      "bytes": 12854,
       "kind": "web_page",
       "path": "website/my-studio.html",
       "suite_id": "creative-media"
@@ -51471,7 +52437,7 @@
       "suite_id": "public-site"
     },
     {
-      "bytes": 26297,
+      "bytes": 26452,
       "kind": "web_asset",
       "path": "website/nav.js",
       "suite_id": "public-site"
@@ -51951,15 +52917,27 @@
       "suite_id": "public-site"
     },
     {
-      "bytes": 6890,
+      "bytes": 24313,
+      "kind": "web_asset",
+      "path": "website/reverse-deep.js",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 7604,
       "kind": "web_page",
       "path": "website/reverse-engineer.html",
       "suite_id": "public-site"
     },
     {
-      "bytes": 9843,
+      "bytes": 10811,
       "kind": "web_asset",
       "path": "website/reverse-engineer.js",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 7734,
+      "kind": "web_asset",
+      "path": "website/reverse-fetch.js",
       "suite_id": "public-site"
     },
     {
@@ -52077,7 +53055,7 @@
       "suite_id": "public-site"
     },
     {
-      "bytes": 6682,
+      "bytes": 6996,
       "kind": "web_asset",
       "path": "website/service-worker.js",
       "suite_id": "public-site"
@@ -52137,9 +53115,15 @@
       "suite_id": "public-site"
     },
     {
-      "bytes": 31070,
+      "bytes": 31257,
       "kind": "web_asset",
       "path": "website/sitemap.xml",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 13349,
+      "kind": "web_asset",
+      "path": "website/skill-sim.js",
       "suite_id": "public-site"
     },
     {
@@ -52569,6 +53553,12 @@
       "suite_id": "public-site"
     },
     {
+      "bytes": 41804,
+      "kind": "web_asset",
+      "path": "website/world-engine.js",
+      "suite_id": "public-site"
+    },
+    {
       "bytes": 12799,
       "kind": "web_page",
       "path": "website/world-lens.html",
@@ -52593,6 +53583,18 @@
       "suite_id": "public-site"
     },
     {
+      "bytes": 19814,
+      "kind": "web_asset",
+      "path": "website/world-play.js",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 9987,
+      "kind": "web_asset",
+      "path": "website/world-sims.js",
+      "suite_id": "public-site"
+    },
+    {
       "bytes": 1890,
       "kind": "web_page",
       "path": "website/world-source-center.html",
@@ -52602,6 +53604,12 @@
       "bytes": 2144,
       "kind": "web_asset",
       "path": "website/world-source-center.js",
+      "suite_id": "public-site"
+    },
+    {
+      "bytes": 33978,
+      "kind": "web_asset",
+      "path": "website/world-view.js",
       "suite_id": "public-site"
     },
     {
@@ -56063,7 +57071,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "0d00956ba49e4fc85de78684",
+  "scan_id": "48d127cb4c24532667be3a39",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -56722,15 +57730,15 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 14,
-    "files_scanned": 8761,
+    "files_scanned": 8928,
     "literal_api_routes": 312,
     "locally_testable_suites": 26,
     "platform_modules": 33,
     "provider_adapters": 17,
     "shared_route_contracts": 23,
-    "test_files": 1273,
+    "test_files": 1291,
     "test_suites": 28,
-    "web_pages": 328,
-    "workflows": 350
+    "web_pages": 330,
+    "workflows": 356
   }
 }

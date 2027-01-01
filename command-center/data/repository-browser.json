@@ -38,6 +38,10 @@
     },
     {
       "description": "Supporting repository files",
+      "id": "arena"
+    },
+    {
+      "description": "Supporting repository files",
       "id": "artifacts"
     },
     {
@@ -743,6 +747,12 @@
     {
       "area": ".github",
       "kind": "delivery",
+      "path": ".github/workflows/blood-lab.yml",
+      "protected": false
+    },
+    {
+      "area": ".github",
+      "kind": "delivery",
       "path": ".github/workflows/bootcamp-completion-stages.yml",
       "protected": false
     },
@@ -768,6 +778,12 @@
       "area": ".github",
       "kind": "delivery",
       "path": ".github/workflows/bootcamp-track-readiness.yml",
+      "protected": false
+    },
+    {
+      "area": ".github",
+      "kind": "delivery",
+      "path": ".github/workflows/bot-course-run.yml",
       "protected": false
     },
     {
@@ -1925,6 +1941,12 @@
     {
       "area": ".github",
       "kind": "delivery",
+      "path": ".github/workflows/first-model-race.yml",
+      "protected": false
+    },
+    {
+      "area": ".github",
+      "kind": "delivery",
       "path": ".github/workflows/five-minute-repository-health.yml",
       "protected": false
     },
@@ -2135,6 +2157,12 @@
     {
       "area": ".github",
       "kind": "delivery",
+      "path": ".github/workflows/hustle-buddy.yml",
+      "protected": false
+    },
+    {
+      "area": ".github",
+      "kind": "delivery",
       "path": ".github/workflows/intelligent-issue-cleaner.yml",
       "protected": false
     },
@@ -2214,6 +2242,12 @@
       "area": ".github",
       "kind": "delivery",
       "path": ".github/workflows/masterbot-routing-audit.yml",
+      "protected": false
+    },
+    {
+      "area": ".github",
+      "kind": "delivery",
+      "path": ".github/workflows/md-library.yml",
       "protected": false
     },
     {
@@ -2580,6 +2614,12 @@
       "area": ".github",
       "kind": "delivery",
       "path": ".github/workflows/specialist-repository-registry.yml",
+      "protected": false
+    },
+    {
+      "area": ".github",
+      "kind": "delivery",
+      "path": ".github/workflows/starter-model-daily.yml",
       "protected": false
     },
     {
@@ -3348,6 +3388,510 @@
       "area": "(root)",
       "kind": "supporting",
       "path": "architecture-search.html",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/.gitignore",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/README.md",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/bench/matmul.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/bench/matmul.c",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/bench/matmul.py",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/check_answers.py",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/results-2026-12-31-linux/REPORT.md",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/results-2026-12-31-linux/results.json",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/run_tests.py",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/selftest.py",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/ai/a01_list_of_decimals.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/ai/a02_matrix_multiply.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/ai/a03_softmax.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/ai/a04_attention.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/ai/a05_train_line.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/ai/a06_train_neural_net.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/ai/a07_tokenizer_pair_count.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/ai/a08_memory_search.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/ai/a09_small_numbers_int8.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/ai/a10_f32_math.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/ai/a11_two_threads.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/ai/a12_save_and_load_weight.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/ai/a13_agent_tool_permission.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/ai/a14_hidden_tool_call_rejected.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/ai/a15_swap_model_for_fake.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/ai/a16_one_million_weights.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/ai/a17_generate_sequence.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/gaps/g01_printing_is_an_effect.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/gaps/g02_free_function_overloads.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/gaps/g03_reference_to_list_item.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/gaps/g04_print_decimal.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/gaps/g05_print_char.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/gaps/g06_bare_handler_name.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/gaps/g07_effect_returns_text.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/gaps/g08_bad_type_in_imported_file.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/gaps/g09_hash_stable_with_calls.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/gaps/g10_resume_twice.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/gaps/g11_struct_inside_function.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/gaps/support/g08_helper.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/gaps/support/g09_plus_unrelated.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/language/l01_effects_readme_example.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/language/l02_undeclared_effect_rejected.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/language/l03_effect_abort.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/language/l04_linear_forgotten_rejected.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/language/l05_linear_used_twice_rejected.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/language/l06_affine_used_twice_rejected.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/language/l07_freed_region_caught.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/language/l08_freed_text_caught.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/language/l09_out_of_bounds_caught.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/language/l10_reference_to_local_rejected.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/language/l11_method_overloads.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/language/l12_trait_objects.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/language/l13_const_generics.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/language/l14_missing_case_rejected.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/language/l15_type_mixup_rejected.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/language/l16_hashmap.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/language/l17_hot_swap.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/language/l18_modules.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/language/l19_hash_same_code.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/language/support/l18_helper.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/language/support/l19_renamed.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/.gitignore",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/METRICS.md",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/README.md",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/REPO_CHECKS.md",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/SPEC.md",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/contenders/blood/model.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/contenders/c/model.c",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/contenders/cpp/model.cpp",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/contenders/go/model.go",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/contenders/javascript/model.mjs",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/contenders/python/model.py",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/contenders/rust/model.rs",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/contenders/swift/model.swift",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/data/corpus.bin",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/race.py",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/results-2026-12-31-linux/NOTE.md",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/results-2026-12-31-linux/SCOREBOARD.md",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/results-2026-12-31-linux/buddy_routing.json",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/results-2026-12-31-linux/scoreboard.json",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/results-2027-01-01-linux/SCOREBOARD.md",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/results-2027-01-01-linux/buddy_routing.json",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/results-2027-01-01-linux/scoreboard.json",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/tools/memwrap.c",
       "protected": false
     },
     {
@@ -13151,6 +13695,48 @@
     {
       "area": "buddy",
       "kind": "orchestration",
+      "path": "buddy/hustle_buddy/__init__.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/hustle_buddy/autonomy.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/hustle_buddy/companion.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/hustle_buddy/honesty.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/hustle_buddy/matcher.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/hustle_buddy/playbooks.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/hustle_buddy/profile.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
       "path": "buddy/hustler_rnd/.env.example",
       "protected": true
     },
@@ -14568,6 +15154,12 @@
       "area": "buddy",
       "kind": "orchestration",
       "path": "buddy/sandbox/buddy_sandbox.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/security/local_file_inspection.py",
       "protected": false
     },
     {
@@ -16985,6 +17577,12 @@
     {
       "area": "config",
       "kind": "configuration",
+      "path": "config/ai-college-carryover.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
       "path": "config/ai-college-task-assignments.json",
       "protected": false
     },
@@ -17154,6 +17752,12 @@
       "area": "config",
       "kind": "configuration",
       "path": "config/bot-pr-policy.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/bot-training-courses.json",
       "protected": false
     },
     {
@@ -20675,6 +21279,12 @@
     {
       "area": "config",
       "kind": "configuration",
+      "path": "config/hustle_buddy/money_paths.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
       "path": "config/implementation-quality-allowlist.json",
       "protected": false
     },
@@ -22583,6 +23193,18 @@
     {
       "area": "config",
       "kind": "configuration",
+      "path": "config/public-library-approvals.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/public-library-exclusions.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
       "path": "config/public_development_capabilities.json",
       "protected": false
     },
@@ -24083,6 +24705,30 @@
     {
       "area": "data",
       "kind": "supporting",
+      "path": "data/dreamco_training/division_jobs/part1.txt",
+      "protected": false
+    },
+    {
+      "area": "data",
+      "kind": "supporting",
+      "path": "data/dreamco_training/division_jobs/part2.txt",
+      "protected": false
+    },
+    {
+      "area": "data",
+      "kind": "supporting",
+      "path": "data/dreamco_training/division_jobs/part3.txt",
+      "protected": false
+    },
+    {
+      "area": "data",
+      "kind": "supporting",
+      "path": "data/dreamco_training/division_jobs/part4.txt",
+      "protected": false
+    },
+    {
+      "area": "data",
+      "kind": "supporting",
       "path": "data/dreamco_training/lessons/universal_task_mastery_lessons_v1.json",
       "protected": false
     },
@@ -24425,7 +25071,19 @@
     {
       "area": "docs",
       "kind": "documentation",
+      "path": "docs/AI_COLLEGE_CARRYOVER.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
       "path": "docs/AI_COLLEGE_FOUR_TIER_EXECUTION.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/AI_COLLEGE_MASTER_PLAN.md",
       "protected": false
     },
     {
@@ -26267,6 +26925,12 @@
     {
       "area": "docs",
       "kind": "documentation",
+      "path": "docs/FLEET_TRAINING_ROADMAP.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
       "path": "docs/FOUNDRY_GPU_AND_DISTILLATION.md",
       "protected": false
     },
@@ -26561,6 +27225,12 @@
     {
       "area": "docs",
       "kind": "documentation",
+      "path": "docs/LIBRARY_INDEX.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
       "path": "docs/LOCAL_BACKEND.md",
       "protected": false
     },
@@ -26574,6 +27244,12 @@
       "area": "docs",
       "kind": "documentation",
       "path": "docs/LOCAL_MODEL_WEIGHT_DISTRIBUTION.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/MAKE_ANYTHING.md",
       "protected": false
     },
     {
@@ -27191,6 +27867,12 @@
     {
       "area": "docs",
       "kind": "documentation",
+      "path": "docs/VIBE_CODING_GAP_PLAN.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
       "path": "docs/VOICE_AND_IMAGE_STATUS.md",
       "protected": false
     },
@@ -27210,6 +27892,12 @@
       "area": "docs",
       "kind": "documentation",
       "path": "docs/YOUTUBE_DISCOVERY_AND_RIGHTS.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/_config.yml",
       "protected": false
     },
     {
@@ -27678,6 +28366,12 @@
       "area": "docs",
       "kind": "documentation",
       "path": "docs/buddy-video-mastery-release.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/buddy/HUSTLE_BUDDY.md",
       "protected": false
     },
     {
@@ -28601,6 +29295,18 @@
     {
       "area": "docs",
       "kind": "documentation",
+      "path": "docs/library/MOVE_PLAN.csv",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/library/index.json",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
       "path": "docs/local-command-center.md",
       "protected": false
     },
@@ -28698,6 +29404,12 @@
       "area": "docs",
       "kind": "documentation",
       "path": "docs/security/FULL_SYSTEM_CERTIFICATION_EVIDENCE_GATES.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/security/LOCAL_FILE_INSPECTION.md",
       "protected": false
     },
     {
@@ -28890,6 +29602,12 @@
       "area": "(root)",
       "kind": "supporting",
       "path": "downloads.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "dream-maker.html",
       "protected": false
     },
     {
@@ -30426,6 +31144,12 @@
       "area": "(root)",
       "kind": "supporting",
       "path": "leads.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "learn-by-doing.html",
       "protected": false
     },
     {
@@ -33125,6 +33849,12 @@
     {
       "area": "reports",
       "kind": "supporting",
+      "path": "reports/PRIVACY_CHECK.md",
+      "protected": false
+    },
+    {
+      "area": "reports",
+      "kind": "supporting",
       "path": "reports/PRODUCTION_CERT_GATE.md",
       "protected": false
     },
@@ -33576,6 +34306,12 @@
       "area": "reverse_engineer",
       "kind": "supporting",
       "path": "reverse_engineer/contract_gap.py",
+      "protected": false
+    },
+    {
+      "area": "reverse_engineer",
+      "kind": "supporting",
+      "path": "reverse_engineer/deep.py",
       "protected": false
     },
     {
@@ -35490,6 +36226,12 @@
       "area": "shared",
       "kind": "contracts",
       "path": "shared/universal-verification-policy.ts",
+      "protected": false
+    },
+    {
+      "area": "shared",
+      "kind": "contracts",
+      "path": "shared/universal-verification-skip-audit.ts",
       "protected": false
     },
     {
@@ -40415,6 +41157,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/buddy-maker-routing.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/buddy-model-auth-notice.test.mjs",
       "protected": false
     },
@@ -40697,7 +41445,19 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/division-jobs.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/division-production-policy.test.ts",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/dream-maker.test.mjs",
       "protected": false
     },
     {
@@ -40710,6 +41470,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/dreamco-investigation-planner.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/dreamco-search-nav-service-worker-maker.test.mjs",
       "protected": false
     },
     {
@@ -40752,6 +41518,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/family-circle-page.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/film-export-4k.test.mjs",
       "protected": false
     },
     {
@@ -40872,6 +41644,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/lead-engine-storage-contract.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/learn-by-doing.browser.cjs",
       "protected": false
     },
     {
@@ -41369,6 +42147,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/skill-sim.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/specialist-prospectus-page.test.mjs",
       "protected": false
     },
@@ -41591,6 +42375,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_ai_college_carryover.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_ai_college_course_router.py",
       "protected": false
     },
@@ -41802,6 +42592,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_biomed_study_engine.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_blood_lab_bench.py",
       "protected": false
     },
     {
@@ -43146,6 +43942,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_buddy_scan_hubs.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_buddy_security_local_file_inspection.py",
       "protected": false
     },
     {
@@ -44705,6 +45507,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_first_model_race.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_fleet_builder.py",
       "protected": false
     },
@@ -45306,6 +46114,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_human_resource_navigator.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_hustle_buddy.py",
       "protected": false
     },
     {
@@ -46289,6 +47103,18 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_public_library_site.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_public_privacy_check.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_public_radar_export.py",
       "protected": false
     },
@@ -46631,6 +47457,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_reverse_engineer_deep.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_reverse_engineer_generator_code_data.py",
       "protected": false
     },
@@ -46920,6 +47752,18 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_specialist_repository_registry.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_starter_model.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_starter_model_rights.py",
       "protected": false
     },
     {
@@ -47544,6 +48388,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/world-source-center.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/world-view-and-play.test.mjs",
       "protected": false
     },
     {
@@ -48221,6 +49071,12 @@
     {
       "area": "tools",
       "kind": "tooling",
+      "path": "tools/build_ai_college_carryover.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
       "path": "tools/build_ai_college_task_routing.py",
       "protected": false
     },
@@ -48456,6 +49312,12 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/build_division_huggingface_taxonomy_map.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/build_division_jobs.mjs",
       "protected": false
     },
     {
@@ -48833,6 +49695,12 @@
     {
       "area": "tools",
       "kind": "tooling",
+      "path": "tools/build_md_library.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
       "path": "tools/build_model_benchmark_scorecard.py",
       "protected": false
     },
@@ -49139,6 +50007,12 @@
     {
       "area": "tools",
       "kind": "tooling",
+      "path": "tools/check_md_library.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
       "path": "tools/check_must_have_study_resources.py",
       "protected": false
     },
@@ -49146,6 +50020,12 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/check_pages_discovery.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/check_public_privacy.py",
       "protected": false
     },
     {
@@ -50501,6 +51381,36 @@
     {
       "area": "tools",
       "kind": "tooling",
+      "path": "tools/starter_model/build_corpus.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/starter_model/build_fleet_roadmap.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/starter_model/courses.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/starter_model/rights.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/starter_model/train_tester.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
       "path": "tools/study_buddy_repair_history.py",
       "protected": false
     },
@@ -50928,6 +51838,12 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/video_scan_manifest.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/withhold_public_docs.py",
       "protected": false
     },
     {
@@ -53123,6 +54039,12 @@
     {
       "area": "website",
       "kind": "public_ui",
+      "path": "website/data/division-jobs.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
       "path": "website/data/divisions-live.json",
       "protected": false
     },
@@ -53825,6 +54747,12 @@
     {
       "area": "website",
       "kind": "public_ui",
+      "path": "website/data/skill-sims.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
       "path": "website/data/social-formats.json",
       "protected": false
     },
@@ -54060,6 +54988,18 @@
       "area": "website",
       "kind": "public_ui",
       "path": "website/downloads.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/dream-maker.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/dream-maker.js",
       "protected": false
     },
     {
@@ -54983,6 +55923,12 @@
     {
       "area": "website",
       "kind": "public_ui",
+      "path": "website/learn-by-doing.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
       "path": "website/learn-failures.html",
       "protected": false
     },
@@ -55110,6 +56056,42 @@
       "area": "website",
       "kind": "public_ui",
       "path": "website/lora-techniques.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/maker-invent.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/maker-lesson.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/maker-people.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/maker-share.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/maker-study.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/maker-words.js",
       "protected": false
     },
     {
@@ -55871,6 +56853,12 @@
     {
       "area": "website",
       "kind": "public_ui",
+      "path": "website/reverse-deep.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
       "path": "website/reverse-engineer.html",
       "protected": false
     },
@@ -55878,6 +56866,12 @@
       "area": "website",
       "kind": "public_ui",
       "path": "website/reverse-engineer.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/reverse-fetch.js",
       "protected": false
     },
     {
@@ -56058,6 +57052,12 @@
       "area": "website",
       "kind": "public_ui",
       "path": "website/sitemap.xml",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/skill-sim.js",
       "protected": false
     },
     {
@@ -56489,6 +57489,12 @@
     {
       "area": "website",
       "kind": "public_ui",
+      "path": "website/world-engine.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
       "path": "website/world-lens.html",
       "protected": false
     },
@@ -56513,6 +57519,18 @@
     {
       "area": "website",
       "kind": "public_ui",
+      "path": "website/world-play.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/world-sims.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
       "path": "website/world-source-center.html",
       "protected": false
     },
@@ -56520,6 +57538,12 @@
       "area": "website",
       "kind": "public_ui",
       "path": "website/world-source-center.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/world-view.js",
       "protected": false
     },
     {
@@ -56696,6 +57720,7 @@
     "divisions.html",
     "documentation-library.html",
     "downloads.html",
+    "dream-maker.html",
     "dreamco-institute.html",
     "dreampayments.html",
     "dual-teacher.html",
@@ -56801,6 +57826,7 @@
     "irean-jordan.html",
     "leaders.html",
     "leads.html",
+    "learn-by-doing.html",
     "learn-failures.html",
     "learn-hf.html",
     "learn.html",
@@ -56946,8 +57972,8 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 9381,
-    "pages": 328,
+    "files": 9551,
+    "pages": 330,
     "protected_paths": 4
   }
 }
