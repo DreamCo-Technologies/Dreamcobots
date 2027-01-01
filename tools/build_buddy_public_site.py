@@ -350,7 +350,10 @@ BRANDING_EXEMPT_DOCUMENTS = ("docs/REPOSITORY_PROBLEM_CATALOG_2026-12-09.md",)
 
 def library_volume_view(relative: str, text: str) -> str:
     """Drop the sections of exempt documents from a docs/library volume before scanning."""
-    if not (relative.startswith("docs/library/") and Path(relative).name.startswith("volume-")):
+    if not (
+        relative.startswith("docs/library/")
+        and Path(relative).name.startswith("volume-")
+    ):
         return text
     for source in BRANDING_EXEMPT_DOCUMENTS:
         anchor = "src-" + re.sub(r"[^a-z0-9]+", "-", source.lower()).strip("-")

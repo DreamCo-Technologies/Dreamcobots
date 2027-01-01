@@ -8,6 +8,7 @@ relative link in the volumes and the index points at a file that exists.
 
 Exit 0 = nothing lost, 1 = something missing.
 """
+
 import json
 import pathlib
 import re
@@ -37,9 +38,16 @@ def norm(p):
 
 
 def main():
-    files = [f for f in subprocess.run(["git", "-C", str(ROOT), "ls-files", "*.md"],
-                                       capture_output=True, text=True).stdout.split("\n")
-             if f and not f.startswith("docs/library/") and f != "docs/LIBRARY_INDEX.md"]
+    files = [
+        f
+        for f in subprocess.run(
+            ["git", "-C", str(ROOT), "ls-files", "*.md"],
+            capture_output=True,
+            text=True,
+            check=False,
+        ).stdout.split("\n")
+        if f and not f.startswith("docs/library/") and f != "docs/LIBRARY_INDEX.md"
+    ]
     index = json.loads((LIB / "index.json").read_text())
     by_path = {d["path"]: d for d in index["documents"]}
     problems = []
@@ -55,7 +63,7 @@ def main():
         t = v.read_text(encoding="utf-8")
         rel = v.relative_to(ROOT).as_posix()
         vol_text[rel] = t
-        for src in re.findall(r"^> \*\*Source:\*\* \[`([^`]+)`\]", t, re.M):
+        for src in re.findall(r"^> \*\*Source:\*\* \[`([^`]+)`\]", t, re.MULTILINE):
             seen.setdefault(src, []).append(rel)
     problems += [f"in no volume: {f}" for f in files if f not in seen]
     problems += [f"in more than one volume: {f}" for f, v in seen.items() if len(v) > 1]
@@ -68,7 +76,7 @@ def main():
         vol = vol_text[d["volume"]]
         start = vol.find(f'<a id="{d["anchor"]}"></a>')
         end = vol.find('\n---\n\n<a id="src-', start + 1)
-        section = norm(vol[start:end if end > 0 else len(vol)])
+        section = norm(vol[start : end if end > 0 else len(vol)])
         for p in paragraphs((ROOT / f).read_text(encoding="utf-8", errors="replace")):
             n = norm(p)
             if len(n) < 3:
@@ -81,10 +89,14 @@ def main():
 
     broken = 0
     link = re.compile(r"\]\(([^)\s#]+)(?:#[^)\s]*)?(?:\s+\"[^\"]*\")?\)")
-    for rel, t in list(vol_text.items()) + [("docs/LIBRARY_INDEX.md", (ROOT / "docs/LIBRARY_INDEX.md").read_text())]:
+    for rel, t in list(vol_text.items()) + [
+        ("docs/LIBRARY_INDEX.md", (ROOT / "docs/LIBRARY_INDEX.md").read_text())
+    ]:
         base = (ROOT / rel).parent
         for target in link.findall(t):
-            if re.match(r"[a-z][a-z0-9+.-]*:", target, re.I) or target.startswith("/"):
+            if re.match(
+                r"[a-z][a-z0-9+.-]*:", target, re.IGNORECASE
+            ) or target.startswith("/"):
                 continue
             if not (base / target).exists():
                 broken += 1
@@ -93,8 +105,10 @@ def main():
     print(f"paragraphs checked:  {total}")
     print(f"paragraphs kept:     {kept}")
     print(f"paragraphs lost:     {total - kept}")
-    print(f"relative links that point at a missing file: {broken} "
-          "(these were already broken in the originals if the count matches check --originals)")
+    print(
+        f"relative links that point at a missing file: {broken} "
+        "(these were already broken in the originals if the count matches check --originals)"
+    )
     for p in problems[:50]:
         print("PROBLEM:", p)
     if "--originals" in sys.argv:
@@ -102,7 +116,9 @@ def main():
         for f in files:
             base = (ROOT / f).parent
             for target in link.findall((ROOT / f).read_text(errors="replace")):
-                if re.match(r"[a-z][a-z0-9+.-]*:", target, re.I) or target.startswith("/"):
+                if re.match(
+                    r"[a-z][a-z0-9+.-]*:", target, re.IGNORECASE
+                ) or target.startswith("/"):
                     continue
                 if not (base / target).exists():
                     ob += 1

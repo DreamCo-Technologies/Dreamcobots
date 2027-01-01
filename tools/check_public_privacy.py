@@ -60,8 +60,13 @@ FAKE_PHONE = re.compile(r"555[ .-]?\d{4}|(\d)\1{2}[ .-]?\1{3}[ .-]?\1{4}")
 
 
 def tracked_markdown() -> list[str]:
-    out = subprocess.run(["git", "ls-files", "-z", "*.md"], cwd=ROOT, check=True,
-                         capture_output=True, text=True).stdout
+    out = subprocess.run(
+        ["git", "ls-files", "-z", "*.md"],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
     names = {n for n in out.split("\0") if n}
     # Library volumes are build output (not committed), so list them from disk.
     lib = ROOT / "docs" / "library"
@@ -84,7 +89,9 @@ def scan(name: str, text: str) -> list[dict]:
 
     def add(level, kind, match, start):
         line = text.count("\n", 0, start) + 1
-        found.append({"level": level, "kind": kind, "line": line, "sample": mask(match)})
+        found.append(
+            {"level": level, "kind": kind, "line": line, "sample": mask(match)}
+        )
 
     for kind, pattern in SECRETS.items():
         for m in re.finditer(pattern, text):
@@ -97,7 +104,10 @@ def scan(name: str, text: str) -> list[dict]:
             add("exclude", "Phone number", m.group(0), m.start())
     for m in re.finditer(PERSONAL["Street address"], text):
         add("exclude", "Street address", m.group(0), m.start())
-    if name.startswith(("reports/", "docs/reports", "governance/", "evidence/")) or "/reports/" in name:
+    if (
+        name.startswith(("reports/", "docs/reports", "governance/", "evidence/"))
+        or "/reports/" in name
+    ):
         for m in re.finditer(PRIVATE_MARKERS, text):
             add("exclude", "Marked private in a report", m.group(0), m.start())
     for kind, pattern in INTERNAL.items():
@@ -117,15 +127,25 @@ def run() -> tuple[dict, str]:
         hits = scan(name, text)
         if hits:
             results[name] = hits
-    excluded = sorted(n for n, hits in results.items() if any(h["level"] == "exclude" for h in hits))
+    excluded = sorted(
+        n for n, hits in results.items() if any(h["level"] == "exclude" for h in hits)
+    )
     excluded_set = set(excluded)
     # A volume is a bound copy of its sources, so it is held back if any source is.
     volumes = {}
     for name in names:
         if name.startswith(VOLUMES) and name.endswith(".md"):
-            srcs = volume_sources((ROOT / name).read_text(encoding="utf-8", errors="replace"))
+            srcs = volume_sources(
+                (ROOT / name).read_text(encoding="utf-8", errors="replace")
+            )
             if srcs:
-                held = sorted({s for s in srcs if s in excluded_set or s.startswith(NOT_PUBLISHED)})
+                held = sorted(
+                    {
+                        s
+                        for s in srcs
+                        if s in excluded_set or s.startswith(NOT_PUBLISHED)
+                    }
+                )
                 volumes[name] = held
     held_volumes = {v: why for v, why in volumes.items() if why}
     data = {
@@ -140,35 +160,66 @@ def run() -> tuple[dict, str]:
         for h in hits:
             kinds[(h["level"], h["kind"])] += 1
     lines = [
-        "# Privacy check for the public documentation library", "",
-        f"Scanned {sum(1 for n in names if not n.startswith(NOT_PUBLISHED) and not n.startswith(VOLUMES))} documents "
-        f"and {len(volumes)} library volumes that the public site would publish. "
-        f"`.agents/` and `.github/` working notes are never published.", "",
+        "# Privacy check for the public documentation library",
+        "",
+        (
+            f"Scanned {sum(1 for n in names if not n.startswith(NOT_PUBLISHED) and not n.startswith(VOLUMES))} documents "
+            f"and {len(volumes)} library volumes that the public site would publish. "
+            f"`.agents/` and `.github/` working notes are never published."
+        ),
+        "",
         f"- **Held back from the site:** {len(excluded)} documents and {len(held_volumes)} volumes.",
-        f"- **Notes only (still published):** {sum(1 for n, h in results.items() if n not in excluded_set)} documents "
-        "mention local addresses or computer paths, which are normal in setup instructions.", "",
-        "Samples are shortened so this report does not repeat a secret.", "",
-        "## What was found", "", "| Level | Kind | Matches |", "|---|---|---|",
+        (
+            f"- **Notes only (still published):** {sum(1 for n, h in results.items() if n not in excluded_set)} documents "
+            "mention local addresses or computer paths, which are normal in setup instructions."
+        ),
+        "",
+        "Samples are shortened so this report does not repeat a secret.",
+        "",
+        "## What was found",
+        "",
+        "| Level | Kind | Matches |",
+        "|---|---|---|",
     ]
     lines += [f"| {lvl} | {kind} | {n} |" for (lvl, kind), n in sorted(kinds.items())]
-    lines += ["", "## Held-back documents", "",
-              "| Document | Reasons | First lines |", "|---|---|---|"]
+    lines += [
+        "",
+        "## Held-back documents",
+        "",
+        "| Document | Reasons | First lines |",
+        "|---|---|---|",
+    ]
     for name in excluded:
         hits = [h for h in results[name] if h["level"] == "exclude"]
         reasons = ", ".join(sorted({h["kind"] for h in hits}))
         where = ", ".join(f"{h['line']} (`{h['sample']}`)" for h in hits[:3])
         lines.append(f"| `{name}` | {reasons} | {where} |")
-    lines += ["", "## Held-back volumes", "",
-              "A volume is held back when it bundles a held-back document or a working note.", "",
-              "| Volume | Held-back sources |", "|---|---|"]
+    lines += [
+        "",
+        "## Held-back volumes",
+        "",
+        "A volume is held back when it bundles a held-back document or a working note.",
+        "",
+        "| Volume | Held-back sources |",
+        "|---|---|",
+    ]
     for v, why in sorted(held_volumes.items()):
-        shown = ", ".join(f"`{s}`" for s in why[:4]) + (f" and {len(why) - 4} more" if len(why) > 4 else "")
+        shown = ", ".join(f"`{s}`" for s in why[:4]) + (
+            f" and {len(why) - 4} more" if len(why) > 4 else ""
+        )
         lines.append(f"| `{v}` | {shown} |")
-    lines += ["", "## How to release a document", "",
-              "1. Open it and remove or replace the private detail (or confirm it is meant to be public).",
-              "2. Run `python3 tools/check_public_privacy.py` again. It drops the document from the list once it is clean.",
-              "3. To publish something the scanner still flags, a person must remove it from "
-              "`config/public-library-exclusions.json` by hand and say why in the pull request.", ""]
+    lines += [
+        "",
+        "## How to release a document",
+        "",
+        "1. Open it and remove or replace the private detail (or confirm it is meant to be public).",
+        "2. Run `python3 tools/check_public_privacy.py` again. It drops the document from the list once it is clean.",
+        (
+            "3. To publish something the scanner still flags, a person must remove it from "
+            "`config/public-library-exclusions.json` by hand and say why in the pull request."
+        ),
+        "",
+    ]
     return data, "\n".join(lines)
 
 
@@ -179,18 +230,30 @@ def main() -> int:
     data, report = run()
     if a.check:
         current = json.loads(EXCLUSIONS.read_text()) if EXCLUSIONS.exists() else {}
-        missing = sorted(set(data["documents"]) - set(current.get("documents", []))) + \
-            sorted(set(data["volumes"]) - set(current.get("volumes", [])))
+        missing = sorted(
+            set(data["documents"]) - set(current.get("documents", []))
+        ) + sorted(set(data["volumes"]) - set(current.get("volumes", [])))
         if missing:
-            print("Not yet held back, but flagged as private:", *missing[:20], sep="\n  ")
+            print(
+                "Not yet held back, but flagged as private:", *missing[:20], sep="\n  "
+            )
             return 1
-        print(f"Privacy check up to date: {len(data['documents'])} documents and {len(data['volumes'])} volumes held back.")
+        print(
+            f"Privacy check up to date: {len(data['documents'])} documents and {len(data['volumes'])} volumes held back."
+        )
         return 0
     EXCLUSIONS.parent.mkdir(parents=True, exist_ok=True)
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     EXCLUSIONS.write_text(json.dumps(data, indent=2) + "\n")
     REPORT.write_text(report)
-    print(json.dumps({"documents_held_back": len(data["documents"]), "volumes_held_back": len(data["volumes"])}))
+    print(
+        json.dumps(
+            {
+                "documents_held_back": len(data["documents"]),
+                "volumes_held_back": len(data["volumes"]),
+            }
+        )
+    )
     return 0
 
 

@@ -66,7 +66,10 @@ def front_matter(text: str) -> dict[str, str]:
     head = re.match(r"\A---\r?\n(.*?)\r?\n---", text, re.DOTALL)
     if not head:
         return {}
-    return {k: v.strip().strip('"') for k, v in re.findall(r'^(\w+):\s*(.+)$', head[1], re.MULTILINE)}
+    return {
+        k: v.strip().strip('"')
+        for k, v in re.findall(r"^(\w+):\s*(.+)$", head[1], re.MULTILINE)
+    }
 
 
 def tracked_markdown() -> list[str]:
@@ -201,7 +204,11 @@ def shell(
         record["isAccessibleForFree"] = True
     graph = [record, *(extra_data or [])]
     data = json.dumps(
-        graph[0] if len(graph) == 1 else {"@context": "https://schema.org", "@graph": graph},
+        (
+            graph[0]
+            if len(graph) == 1
+            else {"@context": "https://schema.org", "@graph": graph}
+        ),
         ensure_ascii=False,
     ).replace("<", "\\u003c")
     return f"""<!doctype html>
@@ -345,7 +352,9 @@ def build(site: Path) -> dict[str, int]:
             # to follow its links but not list it. People and Buddy can still read or download it.
             subject = meta[name].get("category", "")
             raw = f"library/volumes/{name.removeprefix(VOLUME_PREFIX)}"
-            write(site, raw, (ROOT / name).read_text(encoding="utf-8", errors="replace"))
+            write(
+                site, raw, (ROOT / name).read_text(encoding="utf-8", errors="replace")
+            )
             body = (
                 f'<nav aria-label="Subject"><a href="{BASE}/library/collections/{quote(subject)}.html">'
                 f"{escape(subject.replace('-', ' ').capitalize())}</a></nav>{rendered[name][0]}"
@@ -453,7 +462,9 @@ def build(site: Path) -> dict[str, int]:
         for row in library["categories"]
     )
     documents = len(names) - len(volumes)
-    summary = f"Browse {documents} DreamCo and Buddy documents by subject or by category."
+    summary = (
+        f"Browse {documents} DreamCo and Buddy documents by subject or by category."
+    )
     website = {
         "@type": "WebSite",
         "name": "DreamCo Technologies",
@@ -482,9 +493,16 @@ def build(site: Path) -> dict[str, int]:
         "library/index.json",
         json.dumps(
             {
-                **{k: v for k, v in library.items() if k not in ("documents", "categories")},
+                **{
+                    k: v
+                    for k, v in library.items()
+                    if k not in ("documents", "categories")
+                },
                 "categories": [
-                    {**row, "volumes": [v for v in row.get("volumes", []) if v in volumes]}
+                    {
+                        **row,
+                        "volumes": [v for v in row.get("volumes", []) if v in volumes],
+                    }
                     for row in library["categories"]
                 ],
                 "documents": [
@@ -555,7 +573,9 @@ def build_collections(
         write(
             site,
             url,
-            shell(url, subject["title"], subject["description"], body, "CollectionPage"),
+            shell(
+                url, subject["title"], subject["description"], body, "CollectionPage"
+            ),
         )
         urls.append(url)
         cards.append(

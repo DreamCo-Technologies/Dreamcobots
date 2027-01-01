@@ -21,7 +21,9 @@ class PublicLibrarySiteTests(unittest.TestCase):
         shutil.copytree(ROOT / "website", cls.site)
         cls.result = library.build(cls.site)
         cls.sitemap = (cls.site / "library-sitemap.xml").read_text(encoding="utf-8")
-        cls.held = json.loads((ROOT / "config/public-library-exclusions.json").read_text())
+        cls.held = json.loads(
+            (ROOT / "config/public-library-exclusions.json").read_text()
+        )
 
     @classmethod
     def tearDownClass(cls):
@@ -52,7 +54,9 @@ class PublicLibrarySiteTests(unittest.TestCase):
         self.assertFalse([p for p in paths if p.startswith(library.EXCLUDED)])
 
     def test_working_notes_volume_is_held_back(self):
-        self.assertIn("docs/library/agents-and-instructions/volume-01.md", self.held["volumes"])
+        self.assertIn(
+            "docs/library/agents-and-instructions/volume-01.md", self.held["volumes"]
+        )
 
     def test_exclusions_file_is_up_to_date(self):
         data, _ = privacy.run()
@@ -61,7 +65,9 @@ class PublicLibrarySiteTests(unittest.TestCase):
 
     def test_pages_carry_search_metadata(self):
         home = (self.site / "library/index.html").read_text(encoding="utf-8")
-        data = json.loads(re.search(r'application/ld\+json">(.*?)</script>', home, re.S)[1])
+        data = json.loads(
+            re.search(r'application/ld\+json">(.*?)</script>', home, re.DOTALL)[1]
+        )
         types = {node["@type"] for node in data["@graph"]}
         self.assertTrue({"CollectionPage", "Organization", "WebSite"} <= types)
         page = (self.site / library.page_for("README.md")).read_text(encoding="utf-8")
@@ -74,9 +80,19 @@ class PublicLibrarySiteTests(unittest.TestCase):
         self.assertEqual(text.count("## Documentation library"), 1)
 
     def test_scanner_catches_secrets_and_personal_details(self):
-        text = "key sk_live_" + "a" * 24 + "\ncall 815-555-0000 or 815 204 7766, mail jo@gmail.com, you@example.com"
-        kinds = {h["kind"] for h in privacy.scan("docs/x.md", text) if h["level"] == "exclude"}
-        self.assertEqual(kinds, {"Stripe secret or restricted key", "Phone number", "Email address"})
+        text = (
+            "key sk_live_"
+            + "a" * 24
+            + "\ncall 815-555-0000 or 815 204 7766, mail jo@gmail.com, you@example.com"
+        )
+        kinds = {
+            h["kind"]
+            for h in privacy.scan("docs/x.md", text)
+            if h["level"] == "exclude"
+        }
+        self.assertEqual(
+            kinds, {"Stripe secret or restricted key", "Phone number", "Email address"}
+        )
 
 
 if __name__ == "__main__":
