@@ -1,0 +1,244 @@
+// Blood contender: the same first model, written in Blood (jkindrix/blood).
+// Built with --release (LLVM -O2). The hot loops run inside unchecked(bounds, generation)
+// blocks, Blood's own switch for skipping index and stale-reference checks where the
+// code has already made sure every index is in range. Blood has no tanh built in, so it uses
+// tanh(x) = 1 - 2 / (exp(2x) + 1), which gives the same answer to many decimals.
+// Blood's strings can't hold byte 0, so it reads data/corpus.txt, where each
+// symbol s is stored as the letter with code 64 + s.
+
+const V: usize = 32;
+const C: usize = 4;
+const E: usize = 16;
+const H: usize = 128;
+const B: usize = 32;
+const IN: usize = 64;
+const EPOCHS: usize = 2;
+const SPLIT: usize = 135000;
+
+fn tanh_of(x: f64) -> f64 {
+    1.0 - 2.0 / (exp(2.0 * x) + 1.0)
+}
+
+fn fill(w: &mut Vec<f64>, n: usize, scale: f64, seed: &mut Vec<u64>) {
+    let mut i: usize = 0;
+    while i < n {
+        seed[0] = seed[0] * 6364136223846793005 + 1442695040888963407;
+        let u: f64 = ((seed[0] >> 11) as f64) / 9007199254740992.0;
+        w.push((u * 2.0 - 1.0) * scale);
+        i += 1;
+    }
+}
+
+fn zeros(n: usize) -> Vec<f64> {
+    let mut v: Vec<f64> = Vec.with_capacity(n);
+    let mut i: usize = 0;
+    while i < n { v.push(0.0); i += 1; }
+    v
+}
+
+fn forward(ids: &Vec<usize>, t0: usize, cnt: usize, emb: &Vec<f64>, w1: &Vec<f64>, b1: &Vec<f64>,
+           w2: &Vec<f64>, b2: &Vec<f64>, x: &mut Vec<f64>, h: &mut Vec<f64>, z: &mut Vec<f64>) {
+    unchecked(bounds, generation) {
+    let mut b: usize = 0;
+    while b < cnt {
+        let t: usize = t0 + b;
+        let xo: usize = b * IN;
+        let ho: usize = b * H;
+        let zo: usize = b * V;
+        let mut j: usize = 0;
+        while j < C {
+            let r: usize = ids[t - C + j] * E;
+            let mut e: usize = 0;
+            while e < E { x[xo + j * E + e] = emb[r + e]; e += 1; }
+            j += 1;
+        }
+        let mut o: usize = 0;
+        while o < H { h[ho + o] = b1[o]; o += 1; }
+        let mut i: usize = 0;
+        while i < IN {
+            let xi: f64 = x[xo + i];
+            let wo: usize = i * H;
+            o = 0;
+            while o < H { h[ho + o] = h[ho + o] + xi * w1[wo + o]; o += 1; }
+            i += 1;
+        }
+        o = 0;
+        while o < H { h[ho + o] = tanh_of(h[ho + o]); o += 1; }
+        let mut v: usize = 0;
+        while v < V { z[zo + v] = b2[v]; v += 1; }
+        o = 0;
+        while o < H {
+            let hv: f64 = h[ho + o];
+            let wo: usize = o * V;
+            v = 0;
+            while v < V { z[zo + v] = z[zo + v] + hv * w2[wo + v]; v += 1; }
+            o += 1;
+        }
+        b += 1;
+    }
+    };
+}
+
+fn main() -> i32 {
+    if args_count() < 2 { return 2; }
+    let path: &str = args_get(1);
+    if !file_exists(path) { return 2; }
+    let text: &str = file_read_to_string(path);
+    let src_bytes: &[u8] = text.as_bytes();
+    let n: usize = src_bytes.len();
+    let mut ids: Vec<usize> = Vec.with_capacity(n);
+    let mut k: usize = 0;
+    while k < n { ids.push((src_bytes[k] as usize) - 64); k += 1; }
+
+    let mut seed: Vec<u64> = Vec.new();
+    seed.push(12345);
+    let mut emb: Vec<f64> = Vec.with_capacity(V * E);
+    let mut w1: Vec<f64> = Vec.with_capacity(IN * H);
+    let mut w2: Vec<f64> = Vec.with_capacity(H * V);
+    fill(&mut emb, V * E, 1.0, &mut seed);
+    fill(&mut w1, IN * H, 1.0 / sqrt(64.0), &mut seed);
+    fill(&mut w2, H * V, 1.0 / sqrt(128.0), &mut seed);
+    let mut b1: Vec<f64> = zeros(H);
+    let mut b2: Vec<f64> = zeros(V);
+    let mut x: Vec<f64> = zeros(B * IN);
+    let mut h: Vec<f64> = zeros(B * H);
+    let mut z: Vec<f64> = zeros(B * V);
+    let mut dh: Vec<f64> = zeros(B * H);
+    let mut dx: Vec<f64> = zeros(B * IN);
+    let mut gw1: Vec<f64> = zeros(IN * H);
+    let mut gw2: Vec<f64> = zeros(H * V);
+    let mut gb1: Vec<f64> = zeros(H);
+    let mut gb2: Vec<f64> = zeros(V);
+    let lr: f64 = 0.3;
+
+    let start: u64 = blood_clock_nanos();
+    let steps: usize = (SPLIT - C) / B;
+    let mut ep: usize = 0;
+    unchecked(bounds, generation) {
+    while ep < EPOCHS {
+        let mut st: usize = 0;
+        while st < steps {
+            let tb: usize = C + B * st;
+            forward(&ids, tb, B, &emb, &w1, &b1, &w2, &b2, &mut x, &mut h, &mut z);
+            let mut b: usize = 0;
+            while b < B {
+                let zo: usize = b * V;
+                let mut mx: f64 = z[zo];
+                let mut v: usize = 1;
+                while v < V { if z[zo + v] > mx { mx = z[zo + v]; } v += 1; }
+                let mut sum: f64 = 0.0;
+                v = 0;
+                while v < V { z[zo + v] = exp(z[zo + v] - mx); sum = sum + z[zo + v]; v += 1; }
+                v = 0;
+                while v < V { z[zo + v] = z[zo + v] / sum; v += 1; }
+                let y: usize = zo + ids[tb + b];
+                z[y] = z[y] - 1.0;
+                v = 0;
+                while v < V { z[zo + v] = z[zo + v] / 32.0; v += 1; }
+                b += 1;
+            }
+            let mut i: usize = 0;
+            while i < IN * H { gw1[i] = 0.0; i += 1; }
+            i = 0;
+            while i < H * V { gw2[i] = 0.0; i += 1; }
+            i = 0;
+            while i < H { gb1[i] = 0.0; i += 1; }
+            i = 0;
+            while i < V { gb2[i] = 0.0; i += 1; }
+            b = 0;
+            while b < B {
+                let zo: usize = b * V;
+                let ho: usize = b * H;
+                let xo: usize = b * IN;
+                let mut o: usize = 0;
+                while o < H {
+                    let wo: usize = o * V;
+                    let hv: f64 = h[ho + o];
+                    let mut acc: f64 = 0.0;
+                    let mut v: usize = 0;
+                    while v < V {
+                        acc = acc + z[zo + v] * w2[wo + v];
+                        gw2[wo + v] = gw2[wo + v] + hv * z[zo + v];
+                        v += 1;
+                    }
+                    dh[ho + o] = acc * (1.0 - hv * hv);
+                    o += 1;
+                }
+                let mut v: usize = 0;
+                while v < V { gb2[v] = gb2[v] + z[zo + v]; v += 1; }
+                i = 0;
+                while i < IN {
+                    let wo: usize = i * H;
+                    let xi: f64 = x[xo + i];
+                    let mut acc: f64 = 0.0;
+                    o = 0;
+                    while o < H {
+                        acc = acc + dh[ho + o] * w1[wo + o];
+                        gw1[wo + o] = gw1[wo + o] + xi * dh[ho + o];
+                        o += 1;
+                    }
+                    dx[xo + i] = acc;
+                    i += 1;
+                }
+                o = 0;
+                while o < H { gb1[o] = gb1[o] + dh[ho + o]; o += 1; }
+                b += 1;
+            }
+            i = 0;
+            while i < H * V { w2[i] = w2[i] - lr * gw2[i]; i += 1; }
+            i = 0;
+            while i < V { b2[i] = b2[i] - lr * gb2[i]; i += 1; }
+            i = 0;
+            while i < IN * H { w1[i] = w1[i] - lr * gw1[i]; i += 1; }
+            i = 0;
+            while i < H { b1[i] = b1[i] - lr * gb1[i]; i += 1; }
+            b = 0;
+            while b < B {
+                let mut j: usize = 0;
+                while j < C {
+                    let r: usize = ids[tb + b - C + j] * E;
+                    let go: usize = b * IN + j * E;
+                    let mut e: usize = 0;
+                    while e < E { emb[r + e] = emb[r + e] - lr * dx[go + e]; e += 1; }
+                    j += 1;
+                }
+                b += 1;
+            }
+            st += 1;
+        }
+        ep += 1;
+    }
+    };
+
+    let mut total: f64 = 0.0;
+    let mut t: usize = SPLIT;
+    while t < n {
+        let mut cnt: usize = B;
+        if n - t < B { cnt = n - t; }
+        forward(&ids, t, cnt, &emb, &w1, &b1, &w2, &b2, &mut x, &mut h, &mut z);
+        let mut b: usize = 0;
+        while b < cnt {
+            let zo: usize = b * V;
+            let mut mx: f64 = z[zo];
+            let mut v: usize = 1;
+            while v < V { if z[zo + v] > mx { mx = z[zo + v]; } v += 1; }
+            let mut sum: f64 = 0.0;
+            v = 0;
+            while v < V { sum = sum + exp(z[zo + v] - mx); v += 1; }
+            total = total + mx + log(sum) - z[zo + ids[t + b]];
+            b += 1;
+        }
+        t += B;
+    }
+    let elapsed: u64 = blood_clock_nanos() - start;
+    let loss: f64 = total / ((n - SPLIT) as f64);
+    // Blood can't print a decimal with 9 places yet, so the judge reads billionths.
+    print("{\"holdout_loss_e9\": ");
+    print_i64(floor(loss * 1000000000.0 + 0.5) as i64);
+    print(", \"train_ms\": ");
+    print_i64((elapsed / 1000000) as i64);
+    print(", \"steps\": ");
+    print_i64((steps * EPOCHS) as i64);
+    println("}");
+    0
+}

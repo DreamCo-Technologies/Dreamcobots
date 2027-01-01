@@ -1,0 +1,45 @@
+// SAYS: no claim
+// CLAIM: Find the closest stored memory (vector search by cosine)
+// WANT: 2
+// WANT: 991
+fn r3(x: f64) -> i64 { floor(x * 1000.0 + 0.5) as i64 }
+
+struct Memory { dim: usize, data: Vec<f64> }
+
+fn cosine(m: &Memory, row: usize, q: &Vec<f64>) -> f64 {
+    let mut ab: f64 = 0.0;
+    let mut aa: f64 = 0.0;
+    let mut bb: f64 = 0.0;
+    let mut i: usize = 0;
+    while i < m.dim {
+        let a: f64 = m.data[row * m.dim + i];
+        let b: f64 = q[i];
+        ab = ab + a * b;
+        aa = aa + a * a;
+        bb = bb + b * b;
+        i += 1;
+    }
+    ab / (sqrt(aa) * sqrt(bb))
+}
+
+fn main() -> i32 {
+    let rows: [f64; 9] = [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.6, 0.8, 0.1];
+    let mut m: Memory = Memory { dim: 3, data: Vec.new() };
+    let mut i: usize = 0;
+    while i < 9 { m.data.push(rows[i]); i += 1; }
+    let mut q: Vec<f64> = Vec.new();
+    q.push(0.5);
+    q.push(0.8);
+    q.push(0.2);
+    let mut best: usize = 0;
+    let mut score: f64 = -2.0;
+    let mut r: usize = 0;
+    while r < 3 {
+        let c: f64 = cosine(&m, r, &q);
+        if c > score { score = c; best = r; }
+        r += 1;
+    }
+    println_int(best as i32);
+    println_i64(r3(score));
+    0
+}

@@ -1,0 +1,12 @@
+// SAYS: works
+// CLAIM: Using text after its buffer has moved is caught while running
+// SOURCE: docs/KNOWN_LIMITATIONS.md GAP-1 (marked resolved)
+// WANT_STOP: stale
+fn main() -> i32 {
+    let mut s: String = String.new();
+    s.push_str("short");
+    let view: &str = s.as_str();
+    s.push_str(" and now this text is far too long to fit in the first buffer it was given");
+    println(view);
+    0
+}

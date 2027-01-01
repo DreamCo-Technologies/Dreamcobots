@@ -1,0 +1,21 @@
+// SAYS: works
+// CLAIM: A registered function can be swapped while the program runs
+// SOURCE: docs/KNOWN_LIMITATIONS.md, Content-addressing
+// WANT: found
+// WANT: changed
+fn version_one() -> i32 { 1 }
+fn version_two() -> i32 { 2 }
+
+fn main() -> i32 {
+    let lo: i64 = 777;
+    let hi: i64 = 888;
+    let one: u64 = @unsafe { version_one as u64 };
+    let two: u64 = @unsafe { version_two as u64 };
+    blood_vft_register(lo, hi, one as i64, 0);
+    let before: i64 = blood_vft_lookup(lo, hi);
+    if before != 0 { println_str("found"); }
+    blood_vft_swap(lo, hi, two as i64);
+    let after: i64 = blood_vft_lookup(lo, hi);
+    if after != before { println_str("changed"); }
+    0
+}

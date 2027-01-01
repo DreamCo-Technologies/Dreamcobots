@@ -1,0 +1,14 @@
+// SAYS: missing
+// CLAIM: Printing from a function marked pure should be rejected
+// SOURCE: docs/KNOWN_LIMITATIONS.md GAP-17
+// WANT_REJECT: effect
+// GAP: accepted
+fn pure_looking(x: i32) -> i32 / pure {
+    println_int(999);
+    x + 1
+}
+
+fn main() -> i32 {
+    println_int(pure_looking(1));
+    0
+}

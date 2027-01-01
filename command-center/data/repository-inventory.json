@@ -12,31 +12,37 @@
     "production_verified"
   ],
   "files_by_extension": {
+    ".bin": 1,
+    ".blood": 53,
+    ".c": 3,
     ".cjs": 16,
+    ".cpp": 1,
     ".css": 43,
     ".csv": 3,
     ".dockerignore": 1,
     ".env": 1,
     ".example": 5,
+    ".go": 1,
     ".html": 665,
     ".ini": 1,
     ".js": 234,
-    ".json": 2264,
+    ".json": 2265,
     ".jsonc": 1,
-    ".jsonl": 22,
+    ".jsonl": 20,
     ".log": 13,
-    ".md": 2245,
-    ".mjs": 126,
+    ".md": 2251,
+    ".mjs": 127,
     ".nix": 1,
     ".npz": 2,
     ".png": 7,
     ".ps1": 1,
-    ".py": 2543,
+    ".py": 2547,
+    ".rs": 1,
     ".selfplay": 1,
     ".sh": 11,
     ".sql": 21,
     ".svg": 2,
-    ".swift": 1,
+    ".swift": 2,
     ".toml": 5,
     ".ts": 294,
     ".tsv": 2,
@@ -46,18 +52,17 @@
     ".webmanifest": 1,
     ".xml": 3,
     ".yaml": 118,
-    ".yml": 360,
-    "[none]": 44
+    ".yml": 357,
+    "[none]": 46
   },
   "files_by_top_level_area": {
     ".agents": 11,
     ".coderabbit.yaml": 1,
-    ".devcontainer": 1,
     ".dreamco": 1,
     ".env.buddy-local.example": 1,
     ".env.example": 1,
     ".githooks": 1,
-    ".github": 377,
+    ".github": 374,
     ".gitignore": 1,
     ".gitleaks.toml": 1,
     ".nojekyll": 1,
@@ -72,7 +77,6 @@
     "BUDDY_ENGINEERING_INDEX.md": 1,
     "BUDDY_NEXT_CHAT_HANDOFF.md": 1,
     "CLAUDE.md": 1,
-    "CODE_OF_CONDUCT.md": 1,
     "CONSOLIDATION.md": 1,
     "CONTRIBUTING.md": 1,
     "DreamPayments": 8,
@@ -106,6 +110,7 @@
     "app-shop.html": 1,
     "app.yaml": 1,
     "architecture-search.html": 1,
+    "arena": 84,
     "artifacts": 2,
     "attached_assets": 153,
     "automation-tools": 1,
@@ -183,7 +188,6 @@
     "contact.html": 1,
     "content-desk.html": 1,
     "contracts": 12,
-    "contributions": 7,
     "control-tower.html": 1,
     "core": 4,
     "costs.html": 1,
@@ -209,7 +213,7 @@
     "divisions": 21,
     "divisions.html": 1,
     "docker": 1,
-    "docs": 756,
+    "docs": 755,
     "documentation-library.html": 1,
     "downloads.html": 1,
     "dreamco-institute.html": 1,
@@ -512,7 +516,7 @@
     "three-hints.html": 1,
     "three-score.html": 1,
     "timecapsule.html": 1,
-    "tools": 561,
+    "tools": 560,
     "train-own.html": 1,
     "train.html": 1,
     "training-doc-sources.html": 1,
@@ -566,15 +570,6 @@
         "change_rule": "preserve paths and consumers; change the canonical source and regenerate derived artifacts",
         "file_count": 1,
         "kind": "supporting",
-        "path": ".devcontainer",
-        "preservation": "preserve_in_place",
-        "responsibility": "supporting repository area; inspect local documentation and consumers before changing"
-      },
-      {
-        "canonical_owner": "repository maintainers",
-        "change_rule": "preserve paths and consumers; change the canonical source and regenerate derived artifacts",
-        "file_count": 1,
-        "kind": "supporting",
         "path": ".dreamco",
         "preservation": "preserve_in_place",
         "responsibility": "supporting repository area; inspect local documentation and consumers before changing"
@@ -609,7 +604,7 @@
       {
         "canonical_owner": "workflow and repository maintainers",
         "change_rule": "preserve paths and consumers; change the canonical source and regenerate derived artifacts",
-        "file_count": 377,
+        "file_count": 374,
         "kind": "delivery",
         "path": ".github",
         "preservation": "preserve_in_place",
@@ -738,15 +733,6 @@
         "file_count": 1,
         "kind": "supporting",
         "path": "CLAUDE.md",
-        "preservation": "preserve_in_place",
-        "responsibility": "supporting repository area; inspect local documentation and consumers before changing"
-      },
-      {
-        "canonical_owner": "repository maintainers",
-        "change_rule": "preserve paths and consumers; change the canonical source and regenerate derived artifacts",
-        "file_count": 1,
-        "kind": "supporting",
-        "path": "CODE_OF_CONDUCT.md",
         "preservation": "preserve_in_place",
         "responsibility": "supporting repository area; inspect local documentation and consumers before changing"
       },
@@ -1044,6 +1030,15 @@
         "file_count": 1,
         "kind": "supporting",
         "path": "architecture-search.html",
+        "preservation": "preserve_in_place",
+        "responsibility": "supporting repository area; inspect local documentation and consumers before changing"
+      },
+      {
+        "canonical_owner": "repository maintainers",
+        "change_rule": "preserve paths and consumers; change the canonical source and regenerate derived artifacts",
+        "file_count": 84,
+        "kind": "supporting",
+        "path": "arena",
         "preservation": "preserve_in_place",
         "responsibility": "supporting repository area; inspect local documentation and consumers before changing"
       },
@@ -1743,15 +1738,6 @@
       {
         "canonical_owner": "repository maintainers",
         "change_rule": "preserve paths and consumers; change the canonical source and regenerate derived artifacts",
-        "file_count": 7,
-        "kind": "supporting",
-        "path": "contributions",
-        "preservation": "preserve_in_place",
-        "responsibility": "supporting repository area; inspect local documentation and consumers before changing"
-      },
-      {
-        "canonical_owner": "repository maintainers",
-        "change_rule": "preserve paths and consumers; change the canonical source and regenerate derived artifacts",
         "file_count": 1,
         "kind": "supporting",
         "path": "control-tower.html",
@@ -1977,7 +1963,7 @@
       {
         "canonical_owner": "documentation maintainers",
         "change_rule": "preserve paths and consumers; change the canonical source and regenerate derived artifacts",
-        "file_count": 756,
+        "file_count": 755,
         "kind": "documentation",
         "path": "docs",
         "preservation": "preserve_in_place",
@@ -4704,7 +4690,7 @@
       {
         "canonical_owner": "developer tooling maintainers",
         "change_rule": "preserve paths and consumers; change the canonical source and regenerate derived artifacts",
-        "file_count": 561,
+        "file_count": 560,
         "kind": "tooling",
         "path": "tools",
         "preservation": "preserve_in_place",
@@ -4954,7 +4940,7 @@
         "responsibility": "supporting repository area; inspect local documentation and consumers before changing"
       }
     ],
-    "classified_file_count": 9362,
+    "classified_file_count": 9432,
     "coverage": "all_scanned_files",
     "destructive_reorganization_allowed": false
   },
@@ -4968,7 +4954,7 @@
   "status": "implemented",
   "summary": {
     "secret_named_files": 1,
-    "top_level_areas": 490,
-    "tracked_and_untracked_files_scanned": 9362
+    "top_level_areas": 488,
+    "tracked_and_untracked_files_scanned": 9432
   }
 }

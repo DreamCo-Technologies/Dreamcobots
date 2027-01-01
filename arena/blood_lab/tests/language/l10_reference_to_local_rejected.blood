@@ -1,0 +1,10 @@
+// SAYS: works
+// CLAIM: Returning a reference to a local value is rejected
+// SOURCE: README.md status table, Memory Safety
+// WANT_REJECT: cannot return reference to local variable
+fn leak() -> &i32 {
+    let x: i32 = 5;
+    &x
+}
+
+fn main() -> i32 { 0 }

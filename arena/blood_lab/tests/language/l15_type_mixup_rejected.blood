@@ -1,0 +1,8 @@
+// SAYS: works
+// CLAIM: Mixing up types will not compile
+// SOURCE: README.md status table, Type Checking
+// WANT_REJECT: type mismatch
+fn main() -> i32 {
+    let age: i32 = "forty";
+    age
+}

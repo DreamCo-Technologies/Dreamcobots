@@ -1,0 +1,28 @@
+// SAYS: works
+// CLAIM: dyn Trait calls are chosen while the program runs
+// SOURCE: tests/golden/t10_dyn_trait_dispatch.blood
+// WANT: 20
+// WANT: 107
+trait Bot {
+    fn act(&self, x: i32) -> i32;
+}
+
+struct Doubler { n: i32 }
+struct Adder { n: i32 }
+
+impl Bot for Doubler {
+    fn act(&self, x: i32) -> i32 { x * self.n }
+}
+impl Bot for Adder {
+    fn act(&self, x: i32) -> i32 { x + self.n }
+}
+
+fn run_bot(b: &dyn Bot, x: i32) -> i32 { b.act(x) }
+
+fn main() -> i32 {
+    let d: Doubler = Doubler { n: 2 };
+    let a: Adder = Adder { n: 97 };
+    println_int(run_bot(&d as &dyn Bot, 10));
+    println_int(run_bot(&a as &dyn Bot, 10));
+    0
+}

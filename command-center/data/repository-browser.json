@@ -10,10 +10,6 @@
     },
     {
       "description": "Supporting repository files",
-      "id": ".devcontainer"
-    },
-    {
-      "description": "Supporting repository files",
       "id": ".dreamco"
     },
     {
@@ -35,6 +31,10 @@
     {
       "description": "payment-domain implementation with strict approval gates",
       "id": "DreamPayments"
+    },
+    {
+      "description": "Supporting repository files",
+      "id": "arena"
     },
     {
       "description": "Supporting repository files",
@@ -99,10 +99,6 @@
     {
       "description": "Supporting repository files",
       "id": "contracts"
-    },
-    {
-      "description": "Supporting repository files",
-      "id": "contributions"
     },
     {
       "description": "Supporting repository files",
@@ -399,12 +395,6 @@
       "protected": false
     },
     {
-      "area": ".devcontainer",
-      "kind": "supporting",
-      "path": ".devcontainer/devcontainer.json",
-      "protected": false
-    },
-    {
       "area": ".dreamco",
       "kind": "supporting",
       "path": ".dreamco/capability.json",
@@ -437,19 +427,7 @@
     {
       "area": ".github",
       "kind": "delivery",
-      "path": ".github/ISSUE_TEMPLATE/config.yml",
-      "protected": false
-    },
-    {
-      "area": ".github",
-      "kind": "delivery",
       "path": ".github/ISSUE_TEMPLATE/feature_request.yml",
-      "protected": false
-    },
-    {
-      "area": ".github",
-      "kind": "delivery",
-      "path": ".github/ISSUE_TEMPLATE/help_train_buddy.yml",
       "protected": false
     },
     {
@@ -569,12 +547,6 @@
     {
       "area": ".github",
       "kind": "delivery",
-      "path": ".github/labels.yml",
-      "protected": false
-    },
-    {
-      "area": ".github",
-      "kind": "delivery",
       "path": ".github/pull_request_template.md",
       "protected": false
     },
@@ -671,12 +643,6 @@
     {
       "area": ".github",
       "kind": "delivery",
-      "path": ".github/workflows/beginner-pr-check.yml",
-      "protected": false
-    },
-    {
-      "area": ".github",
-      "kind": "delivery",
       "path": ".github/workflows/benchmark-65-orchestrator.yml",
       "protected": false
     },
@@ -738,6 +704,12 @@
       "area": ".github",
       "kind": "delivery",
       "path": ".github/workflows/benchmark_500_matrix.yml",
+      "protected": false
+    },
+    {
+      "area": ".github",
+      "kind": "delivery",
+      "path": ".github/workflows/blood-lab.yml",
       "protected": false
     },
     {
@@ -1925,6 +1897,12 @@
     {
       "area": ".github",
       "kind": "delivery",
+      "path": ".github/workflows/first-model-race.yml",
+      "protected": false
+    },
+    {
+      "area": ".github",
+      "kind": "delivery",
       "path": ".github/workflows/five-minute-repository-health.yml",
       "protected": false
     },
@@ -2685,12 +2663,6 @@
       "protected": false
     },
     {
-      "area": ".github",
-      "kind": "delivery",
-      "path": ".github/workflows/welcome-first-contributors.yml",
-      "protected": false
-    },
-    {
       "area": "(root)",
       "kind": "supporting",
       "path": ".gitignore",
@@ -3113,12 +3085,6 @@
     {
       "area": "(root)",
       "kind": "supporting",
-      "path": "CODE_OF_CONDUCT.md",
-      "protected": false
-    },
-    {
-      "area": "(root)",
-      "kind": "supporting",
       "path": "CONSOLIDATION.md",
       "protected": false
     },
@@ -3354,6 +3320,510 @@
       "area": "(root)",
       "kind": "supporting",
       "path": "architecture-search.html",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/.gitignore",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/README.md",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/bench/matmul.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/bench/matmul.c",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/bench/matmul.py",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/check_answers.py",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/results-2026-12-31-linux/REPORT.md",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/results-2026-12-31-linux/results.json",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/run_tests.py",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/selftest.py",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/ai/a01_list_of_decimals.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/ai/a02_matrix_multiply.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/ai/a03_softmax.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/ai/a04_attention.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/ai/a05_train_line.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/ai/a06_train_neural_net.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/ai/a07_tokenizer_pair_count.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/ai/a08_memory_search.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/ai/a09_small_numbers_int8.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/ai/a10_f32_math.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/ai/a11_two_threads.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/ai/a12_save_and_load_weight.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/ai/a13_agent_tool_permission.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/ai/a14_hidden_tool_call_rejected.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/ai/a15_swap_model_for_fake.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/ai/a16_one_million_weights.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/ai/a17_generate_sequence.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/gaps/g01_printing_is_an_effect.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/gaps/g02_free_function_overloads.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/gaps/g03_reference_to_list_item.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/gaps/g04_print_decimal.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/gaps/g05_print_char.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/gaps/g06_bare_handler_name.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/gaps/g07_effect_returns_text.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/gaps/g08_bad_type_in_imported_file.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/gaps/g09_hash_stable_with_calls.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/gaps/g10_resume_twice.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/gaps/g11_struct_inside_function.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/gaps/support/g08_helper.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/gaps/support/g09_plus_unrelated.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/language/l01_effects_readme_example.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/language/l02_undeclared_effect_rejected.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/language/l03_effect_abort.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/language/l04_linear_forgotten_rejected.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/language/l05_linear_used_twice_rejected.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/language/l06_affine_used_twice_rejected.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/language/l07_freed_region_caught.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/language/l08_freed_text_caught.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/language/l09_out_of_bounds_caught.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/language/l10_reference_to_local_rejected.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/language/l11_method_overloads.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/language/l12_trait_objects.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/language/l13_const_generics.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/language/l14_missing_case_rejected.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/language/l15_type_mixup_rejected.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/language/l16_hashmap.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/language/l17_hot_swap.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/language/l18_modules.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/language/l19_hash_same_code.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/language/support/l18_helper.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/blood_lab/tests/language/support/l19_renamed.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/.gitignore",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/METRICS.md",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/README.md",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/REPO_CHECKS.md",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/SPEC.md",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/contenders/blood/model.blood",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/contenders/c/model.c",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/contenders/cpp/model.cpp",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/contenders/go/model.go",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/contenders/javascript/model.mjs",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/contenders/python/model.py",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/contenders/rust/model.rs",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/contenders/swift/model.swift",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/data/corpus.bin",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/race.py",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/results-2026-12-31-linux/NOTE.md",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/results-2026-12-31-linux/SCOREBOARD.md",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/results-2026-12-31-linux/buddy_routing.json",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/results-2026-12-31-linux/scoreboard.json",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/results-2027-01-01-linux/SCOREBOARD.md",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/results-2027-01-01-linux/buddy_routing.json",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/results-2027-01-01-linux/scoreboard.json",
+      "protected": false
+    },
+    {
+      "area": "arena",
+      "kind": "supporting",
+      "path": "arena/first_model_race/tools/memwrap.c",
       "protected": false
     },
     {
@@ -23283,48 +23753,6 @@
       "protected": false
     },
     {
-      "area": "contributions",
-      "kind": "supporting",
-      "path": "contributions/README.md",
-      "protected": false
-    },
-    {
-      "area": "contributions",
-      "kind": "supporting",
-      "path": "contributions/arena/_example-submission/main.py",
-      "protected": false
-    },
-    {
-      "area": "contributions",
-      "kind": "supporting",
-      "path": "contributions/arena/_example-submission/submission.json",
-      "protected": false
-    },
-    {
-      "area": "contributions",
-      "kind": "supporting",
-      "path": "contributions/eval-sets/_example.jsonl",
-      "protected": false
-    },
-    {
-      "area": "contributions",
-      "kind": "supporting",
-      "path": "contributions/jobs/_example.json",
-      "protected": false
-    },
-    {
-      "area": "contributions",
-      "kind": "supporting",
-      "path": "contributions/lessons/_example.json",
-      "protected": false
-    },
-    {
-      "area": "contributions",
-      "kind": "supporting",
-      "path": "contributions/rated-examples/_example.jsonl",
-      "protected": false
-    },
-    {
       "area": "(root)",
       "kind": "supporting",
       "path": "control-tower.html",
@@ -24510,12 +24938,6 @@
       "area": "docs",
       "kind": "documentation",
       "path": "docs/ARCHITECTURE_RECONCILIATION.md",
-      "protected": false
-    },
-    {
-      "area": "docs",
-      "kind": "documentation",
-      "path": "docs/BEGINNER_PR_CHECKS_PLAN.md",
       "protected": false
     },
     {
@@ -41867,6 +42289,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_blood_lab_bench.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_bootcamp_candidate_hydrator.py",
       "protected": false
     },
@@ -43835,12 +44263,6 @@
     {
       "area": "tests",
       "kind": "verification",
-      "path": "tests/test_check_contributions.py",
-      "protected": false
-    },
-    {
-      "area": "tests",
-      "kind": "verification",
       "path": "tests/test_check_must_have_study_resources.py",
       "protected": false
     },
@@ -44004,12 +44426,6 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_connected_product.py",
-      "protected": false
-    },
-    {
-      "area": "tests",
-      "kind": "verification",
-      "path": "tests/test_contribution_example_submission.py",
       "protected": false
     },
     {
@@ -44760,6 +45176,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_first_bootcamp_pass.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_first_model_race.py",
       "protected": false
     },
     {
@@ -49164,12 +49586,6 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/check_coding_tech_workforce_program.py",
-      "protected": false
-    },
-    {
-      "area": "tools",
-      "kind": "tooling",
-      "path": "tools/check_contributions.py",
       "protected": false
     },
     {
@@ -57012,7 +57428,7 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 9392,
+    "files": 9462,
     "pages": 328,
     "protected_paths": 4
   }

@@ -1,0 +1,16 @@
+// SAYS: works
+// CLAIM: Using memory after its region is freed is caught while running
+// SOURCE: README.md status table, Memory Safety
+// WANT_STOP: stale
+struct Score { home: i32, away: i32 }
+
+fn main() -> i32 {
+    let start: Score = Score { home: 0, away: 0 };
+    let mut r: &Score = &start;
+    region {
+        let s: Score = Score { home: 21, away: 14 };
+        r = &s;
+    }
+    println_int((*r).home);
+    0
+}

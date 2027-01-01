@@ -1,0 +1,22 @@
+// SAYS: works
+// CLAIM: Functions can be generic over array length
+// SOURCE: README.md status table, Type Checking
+// WANT: 10
+// WANT: 6
+fn total<const N: usize>(xs: [i32; N]) -> i32 {
+    let mut sum: i32 = 0;
+    let mut i: i32 = 0;
+    while i < N as i32 {
+        sum = sum + xs[i];
+        i = i + 1;
+    }
+    sum
+}
+
+fn main() -> i32 {
+    let a: [i32; 4] = [1, 2, 3, 4];
+    println_int(total(a));
+    let b: [i32; 2] = [2, 4];
+    println_int(total(b));
+    0
+}

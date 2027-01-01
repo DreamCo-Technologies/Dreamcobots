@@ -1,0 +1,29 @@
+// SAYS: no claim
+// CLAIM: Train a tiny model by gradient descent until it learns y = 2x + 1
+// WANT: 2000
+// WANT: 1000
+fn r3(x: f64) -> i64 { floor(x * 1000.0 + 0.5) as i64 }
+
+fn main() -> i32 {
+    let mut w: f64 = 0.0;
+    let mut b: f64 = 0.0;
+    let mut step: i32 = 0;
+    while step < 2000 {
+        let mut gw: f64 = 0.0;
+        let mut gb: f64 = 0.0;
+        let mut i: i32 = 0;
+        while i < 5 {
+            let x: f64 = i as f64;
+            let err: f64 = w * x + b - (2.0 * x + 1.0);
+            gw = gw + 2.0 * err * x / 5.0;
+            gb = gb + 2.0 * err / 5.0;
+            i += 1;
+        }
+        w = w - 0.05 * gw;
+        b = b - 0.05 * gb;
+        step += 1;
+    }
+    println_i64(r3(w));
+    println_i64(r3(b));
+    0
+}
