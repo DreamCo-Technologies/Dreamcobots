@@ -80,6 +80,7 @@ Do not investigate these again unless the message changes.
 - `media_studio` tests need `cd media_studio` with `PYTHONPATH=.` and PyTorch, torchvision, torchaudio, and PyAV.
 - Never push in the same command as a secret scan. Read the scan first.
 - GitHub refuses pull request diffs over 20,000 lines. Fetch `refs/pull/N/merge` and compare locally.
+- The Markdown library index (`docs/library/index.json`, built by `tools/build_md_library.py`) counts words in files that settling regenerates. After settling, rebuild the index; if it changed, commit and settle again, until neither changes anything.
 - Of 356 workflows, 247 can start on a pull request (counted 2027-01-01).
 - A new page in `website/` also needs `python3 tools/sync_pages_discovery.py` (it writes the sitemaps and a short root copy); `settle_generated_catalogs.sh` does not run it, and the build and link-check jobs fail without it.
 - Of 348 workflows, about 242 can start on a pull request, and 23 start even on a contributions-only one (2026-12-31). See `docs/BEGINNER_PR_CHECKS_PLAN.md`.
