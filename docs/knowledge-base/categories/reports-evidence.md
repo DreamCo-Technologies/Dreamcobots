@@ -69,7 +69,7 @@ Generated reports, audit findings, evidence records, status summaries, and decis
 - [`reports/P0_PLAN_GAP_QUEUE.md`](../../../reports/P0_PLAN_GAP_QUEUE.md) — `plan-or-roadmap`; lifecycle intent: `report`; 19763 bytes
 - [`reports/PAGES_FEATURE_AUDIT.md`](../../../reports/PAGES_FEATURE_AUDIT.md) — `report-or-audit`; lifecycle intent: `report`; 2852 bytes
 - [`reports/PLAN_SHELF.md`](../../../reports/PLAN_SHELF.md) — `plan-or-roadmap`; lifecycle intent: `report`; 1072 bytes
-- [`reports/PRIVACY_CHECK.md`](../../../reports/PRIVACY_CHECK.md) — `report`; lifecycle intent: `report`; 2078 bytes
+- [`reports/PRIVACY_CHECK.md`](../../../reports/PRIVACY_CHECK.md) — `report`; lifecycle intent: `report`; 2087 bytes
 - [`reports/PRODUCTION_CERT_GATE.md`](../../../reports/PRODUCTION_CERT_GATE.md) — `reference-document`; lifecycle intent: `report`; 4438 bytes
 - [`reports/PRODUCTION_EVIDENCE_LEDGER.md`](../../../reports/PRODUCTION_EVIDENCE_LEDGER.md) — `report-or-audit`; lifecycle intent: `report`; 4502 bytes
 - [`reports/PRODUCTION_READINESS_OFFLOAD.md`](../../../reports/PRODUCTION_READINESS_OFFLOAD.md) — `reference-document`; lifecycle intent: `report`; 3029 bytes
