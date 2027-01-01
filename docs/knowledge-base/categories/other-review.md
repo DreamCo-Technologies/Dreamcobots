@@ -23,7 +23,7 @@ Documents whose path and title do not provide enough signal for a confident prim
 - [`SCAN_REGRESSION_TRACKER.md`](../../../SCAN_REGRESSION_TRACKER.md) — `reference-document`; lifecycle intent: `reference`; 1378 bytes
 - [`SCAN_SOURCE_REGISTER.md`](../../../SCAN_SOURCE_REGISTER.md) — `reference-document`; lifecycle intent: `reference`; 2662 bytes
 - [`THIRD_PARTY_NOTICES.md`](../../../THIRD_PARTY_NOTICES.md) — `reference-document`; lifecycle intent: `reference`; 672 bytes
-- [`arena/blood_lab/README.md`](../../../arena/blood_lab/README.md) — `reference-document`; lifecycle intent: `reference`; 2643 bytes
+- [`arena/blood_lab/README.md`](../../../arena/blood_lab/README.md) — `reference-document`; lifecycle intent: `reference`; 2986 bytes
 - [`arena/blood_lab/results-2026-12-31-linux/REPORT.md`](../../../arena/blood_lab/results-2026-12-31-linux/REPORT.md) — `reference-document`; lifecycle intent: `reference`; 4385 bytes
 - [`arena/first_model_race/METRICS.md`](../../../arena/first_model_race/METRICS.md) — `reference-document`; lifecycle intent: `reference`; 3743 bytes
 - [`arena/first_model_race/README.md`](../../../arena/first_model_race/README.md) — `reference-document`; lifecycle intent: `reference`; 2576 bytes
@@ -216,6 +216,6 @@ Documents whose path and title do not provide enough signal for a confident prim
 - [`public_docs/music-studio.md`](../../../public_docs/music-studio.md) — `reference-document`; lifecycle intent: `reference`; 11474 bytes
 - [`public_radar/README.md`](../../../public_radar/README.md) — `reference-document`; lifecycle intent: `reference`; 4176 bytes
 - [`services/opportunity_engine/README.md`](../../../services/opportunity_engine/README.md) — `reference-document`; lifecycle intent: `reference`; 11190 bytes
-- [`starter_models/README.md`](../../../starter_models/README.md) — `reference-document`; lifecycle intent: `reference`; 8969 bytes
+- [`starter_models/README.md`](../../../starter_models/README.md) — `reference-document`; lifecycle intent: `reference`; 9060 bytes
 - [`starter_models/SPEC.md`](../../../starter_models/SPEC.md) — `reference-document`; lifecycle intent: `reference`; 7557 bytes
 - [`starter_models/results-2027-01-01-linux/SCOREBOARD.md`](../../../starter_models/results-2027-01-01-linux/SCOREBOARD.md) — `reference-document`; lifecycle intent: `reference`; 4615 bytes
