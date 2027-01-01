@@ -1,24 +1,35 @@
 {
   "schema": "dreamco.repository_health_audit.v1",
-  "generated_at": "2027-01-01T12:34:14.493215+00:00",
+  "generated_at": "2027-01-01T20:28:02.833116+00:00",
   "repository": "DreamCo-Technologies/Dreamcobots",
-  "commit_sha": "ef22c0a3129dac91eae5aaea6dcf24d47394ef20",
-  "workflow_run_id": "53139078062",
+  "commit_sha": "8d01c789f901c47c0ca53d3aa42e75987ae0395b",
+  "workflow_run_id": "53195070663",
   "mode": "read_only_static_inventory",
   "counts": {
-    "tracked_files": 9554,
-    "json_files": 2308,
-    "python_files": 2570,
-    "html_files": 669,
-    "workflow_files": 356
+    "tracked_files": 9586,
+    "json_files": 2311,
+    "python_files": 2576,
+    "html_files": 670,
+    "workflow_files": 357
   },
   "pull_requests": {
     "available": true,
     "coverage": "complete",
-    "count": 0,
-    "draft_count": 0,
+    "count": 1,
+    "draft_count": 1,
     "ready_count": 0,
-    "items": [],
+    "items": [
+      {
+        "number": 21219,
+        "title": "fix(ci): report blocked healer configuration and align dependency PR titles",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/21219",
+        "updated_at": "2027-01-01T20:26:33Z",
+        "head_sha": "b868fd4f9e5deb8e45c5007b20d94b413bc4abf0",
+        "mergeable": null,
+        "mergeable_state": null
+      }
+    ],
     "pages_fetched": 1,
     "truncated": false,
     "reason": null
