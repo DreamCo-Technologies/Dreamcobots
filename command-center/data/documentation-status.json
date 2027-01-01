@@ -9738,6 +9738,12 @@
     },
     {
       "basis": "conservative_path_rule",
+      "path": "docs/MAKE_ANYTHING.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
       "path": "docs/MARKDOWN_CATEGORY_INDEX.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
@@ -11832,12 +11838,6 @@
     },
     {
       "basis": "conservative_path_rule",
-      "path": "docs/security/LOCAL_FILE_INSPECTION.md",
-      "reason": "no verified test evidence is registered for this document",
-      "status": "needs_testing"
-    },
-    {
-      "basis": "conservative_path_rule",
       "path": "docs/security/MODEL_TRAINING_AUTHORIZATION.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
@@ -13475,7 +13475,7 @@
   },
   "repository_areas": [
     {
-      "file_count": 409,
+      "file_count": 410,
       "path": "(root)"
     },
     {
@@ -13535,7 +13535,7 @@
       "path": "bots"
     },
     {
-      "file_count": 574,
+      "file_count": 573,
       "path": "buddy"
     },
     {
@@ -13715,7 +13715,7 @@
       "path": "requirements"
     },
     {
-      "file_count": 13,
+      "file_count": 14,
       "path": "reverse_engineer"
     },
     {
@@ -13771,7 +13771,7 @@
       "path": "team"
     },
     {
-      "file_count": 1222,
+      "file_count": 1227,
       "path": "tests"
     },
     {
@@ -13787,7 +13787,7 @@
       "path": "videos"
     },
     {
-      "file_count": 909,
+      "file_count": 922,
       "path": "website"
     }
   ],
@@ -13797,7 +13797,7 @@
     "classification_coverage_percent_tenths": 1000,
     "classified_markdown_count": 2242,
     "markdown_file_count": 2242,
-    "repository_file_count": 9366,
+    "repository_file_count": 9385,
     "status_counts": {
       "needs_testing": {
         "count": 2162,
@@ -13819,5 +13819,5 @@
     "top_level_areas": 79,
     "verified_tested_documents": 0
   },
-  "tree_paths_sha256": "4e08440e52a8a16bb630f8ac98ed0f060d44708271431c9d27a7c9135c27f051"
+  "tree_paths_sha256": "c6551d8e8d36e480dc8978801b8c363c387d67f425f393c4c41306d233324458"
 }

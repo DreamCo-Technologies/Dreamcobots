@@ -24,9 +24,10 @@ Buddy is the assistant people talk to. Behind Buddy are 65 MasterBots (trainers)
 | API sign-in rules | `server/api-auth.ts` lists the public routes; every other `/api` route needs a sign-in or owner token. Add a new public route there and in `tests/api-auth-middleware.test.ts` |
 | App server and screens | `server/`, `client/` |
 | Money OS | `money_os/` |
-| Reverse engineering | `reverse_engineer/` (our own code), `docs/DREAMCO_REVERSE_ENGINEERING_PLAYBOOK.md` (our method) |
+| Reverse engineering | `reverse_engineer/` (our own code; `deep.py` reads functions and compares versions), `docs/DREAMCO_REVERSE_ENGINEERING_PLAYBOOK.md` (our method) |
 | App builder (words to app) | `website/app-builder-core.js` (model, files, preview), `website/app-builder.js` (page) |
 | Beats, music videos, movies, playlists, taste | `website/my-studio.js` with `beat-engine.js`, `movie-engine.js`, `film-export.js`, `taste.js` (all our own, no model) |
+| Make anything (games, songs, simulations, ads, movies, hustles, inventions, lessons) | `website/dream-maker.js` (page). `world-engine.js` (3D and 4D rules and the robot player), `world-view.js` (4K drawing), `maker-words.js` (words to designs), `maker-invent.js`, `maker-people.js` (approved voices and pictures), `maker-study.js` and `reverse-deep.js` (reverse engineering). See `docs/MAKE_ANYTHING.md` |
 | Games and 4D | `website/vibe-maker.js` (words to game), `website/game-rules.js`, `website/game-builder.js`, `website/space-4d.js` |
 | Plan to launch and who does what | `docs/BUDDY_END_TO_END_LAUNCH_PLAN.md`, built by `tools/build_end_to_end_plan.py` |
 | Document search | `docs/KNOWLEDGE_CATALOG.json`, `docs/MARKDOWN_CATEGORY_INDEX.md` |
