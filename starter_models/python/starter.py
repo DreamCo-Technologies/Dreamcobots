@@ -662,7 +662,7 @@ def cmd_gradcheck(o: dict) -> dict:
         g = p.like()
         sequence_grad(p, g, ids, 1.0)
         idx = np.linspace(0, p.flat.size - 1, 400).astype(int)
-        worst, eps = 0.0, 1e-6
+        worst, eps = 0.0, 1e-4  # 1e-6 let round-off dominate tiny gradients
         for i in idx:
             keep = p.flat[i]
             p.flat[i] = keep + eps
