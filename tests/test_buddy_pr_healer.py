@@ -76,7 +76,7 @@ def test_pytest_gate_uses_network_disabled_read_only_container(tmp_path: Path, m
 
     monkeypatch.setattr(subprocess, "run", fake_run)
     (tmp_path / "sample.py").write_text("VALUE = 1", encoding="utf-8")
-    passed, output, count, passed_count, skipped_count = pytest_gate(tmp_path)
+    passed, _output, count, passed_count, skipped_count = pytest_gate(tmp_path)
     assert passed
     assert (count, passed_count, skipped_count) == (1, 1, 0)
     assert len(calls) == 2
@@ -250,7 +250,7 @@ def test_format_python_files_runs_ruff_and_black_only_for_changed_python_files(
         return subprocess.CompletedProcess(command, 0, "", "")
 
     monkeypatch.setattr(buddy_pr_healer.subprocess, "run", fake_run)
-    passed, output = buddy_pr_healer.format_python_files(
+    passed, _output = buddy_pr_healer.format_python_files(
         tmp_path, ["src/app.py", "README.md", "tests/test_app.py", "missing.py"]
     )
 
@@ -287,7 +287,7 @@ def test_format_python_files_skips_non_python_changes(monkeypatch, tmp_path) -> 
         "run",
         lambda *args, **kwargs: calls.append((args, kwargs)),
     )
-    passed, output = buddy_pr_healer.format_python_files(tmp_path, ["README.md", "src/app.ts"])
+    passed, _output = buddy_pr_healer.format_python_files(tmp_path, ["README.md", "src/app.ts"])
     assert passed
     assert calls == []
 
