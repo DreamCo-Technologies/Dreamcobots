@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Learn by doing | DreamCo</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .lbd { max-width: 760px; padding-block: 24px 64px; }
+    .lbd-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .lbd-row button { min-height: 44px; }
+    .lbd-choices { display: grid; gap: 8px; margin: 12px 0; }
+    .lbd-choices button { text-align: left; min-height: 48px; padding: 10px 14px; white-space: normal; }
+    .lbd-tool[aria-pressed="true"] { outline: 2px solid currentColor; }
+    .lbd-said { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); min-height: 1.5em; }
+    .lbd-said.bad { border-color: #d00000; }
+    .lbd-said.good { border-color: #2dc653; }
+    .lbd textarea { width: 100%; box-sizing: border-box; padding: 12px; font: inherit; border-radius: 12px; border: 1px solid var(--border); background: var(--card); color: var(--text); }
+    .lbd progress { width: 100%; height: 12px; }
+    .lbd-note { font-size: 0.9em; opacity: 0.85; }
+  </style>
+</head>
+<body>
+  <div id="nav-placeholder"></div>
+  <script src="nav.js"></script>
+  <main class="container lbd">
+    <h1>Learn by doing</h1>
+    <p>Pick a job and do it step by step. Grab the right tools, choose each move, and see why it matters. Play until you can do it with no mistakes and no hints, then do it again the next day to master it.</p>
+    <label for="pick">Job</label>
+    <select id="pick"></select>
+    <p id="loadError" class="lbd-said bad" role="alert" hidden></p>
+    <p id="mastery" class="lbd-note" role="status"></p>
+
+    <section id="play" hidden>
+      <h2 id="title"></h2>
+      <p id="goal"></p>
+      <progress id="progress" max="1" value="0"></progress>
+      <h3>Toolbox</h3>
+      <div id="tools" class="lbd-row"></div>
+      <h3 id="stepTitle" tabindex="-1"></h3>
+      <div id="choices" class="lbd-choices"></div>
+      <p id="said" class="lbd-said" role="status" aria-live="polite"></p>
+      <div class="lbd-row">
+        <button id="hint" class="btn btn-outline" type="button">Hint (costs a clean run)</button>
+        <button id="restart" class="btn btn-outline" type="button">Start over</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Make your own</h2>
+      <p>Write a job as numbered steps. Buddy checks it and turns it into a game you can play. Teachers and parents can make one for anything they teach.</p>
+      <textarea id="own" rows="9">Title: Check tire pressure
+Field: Auto care
+Tools: tire gauge
+Safety:
+1. Park and turn the engine off | Why: You'll be next to the car | Not: Check it while driving - you can't safely reach the tires
+2. Press the gauge onto the valve and read it | Why: The gauge shows the pressure | Uses: tire gauge | Not: Guess by squeezing the tire - squeezing can't tell a few PSI apart
+3. Compare it with the number on the driver's door sticker | Why: The sticker gives the right pressure for your car | Not: Use the maximum on the tire's side - that's a limit, not the target</textarea>
+      <div class="lbd-row"><button id="make" class="btn btn-primary" type="button">Check it and play</button></div>
+      <ul id="problems"></ul>
+    </section>
+    <p id="boundary" class="lbd-note"></p>
+  </main>
+  <script src="skill-sim.js"></script>
+  <script>
+    (function () {
+      const S = globalThis.DreamSkill;
+      const $ = (id) => document.getElementById(id);
+      const KEY = "dreamco.skill-sim.history.v1";
+      let sims = [];
+      let sim = null;
+      let run = null;
+
+      function readHistory() {
+        try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; }
+      }
+      function saveRun(id, clean) {
+        const all = readHistory();
+        all[id] = (all[id] || []).concat([{ clean: clean, at: Date.now() }]).slice(-50);
+        try { localStorage.setItem(KEY, JSON.stringify(all)); } catch (e) { /* history is a convenience only */ }
+      }
+      const LABEL = { new: "Not tried yet", learning: "Learning: keep going until you finish with no mistakes", practiced: "Practiced: do it cleanly again tomorrow to master it", mastered: "Mastered" };
+      function showMastery() { if (sim) $("mastery").textContent = LABEL[S.mastery(readHistory()[sim.id])]; }
+
+      function say(text, kind) {
+        $("said").textContent = text;
+        $("said").className = "lbd-said" + (kind ? " " + kind : "");
+      }
+
+      // After each redraw, put keyboard focus back where the learner was, so the
+      // buttons being rebuilt never throws them back to the top of the page.
+      function restoreFocus(target) {
+        if (!target) return;
+        let el = null;
+        if (target.kind === "tool") {
+          el = Array.from($("tools").querySelectorAll("button")).find((b) => !b.disabled)
+            || $("choices").querySelector("button");
+        } else if (target.kind === "choice") {
+          el = Array.from($("choices").querySelectorAll("button")).find((b) => b.textContent === target.text);
+        }
+        if (!el) el = $("stepTitle");
+        el.focus();
+      }
+
+      function draw(focusTarget) {
+        $("progress").max = sim.steps.length;
+        $("progress").value = run.step;
+        $("tools").textContent = "";
+        S.toolbox(sim, run).forEach(function (item) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "btn btn-outline lbd-tool";
+          b.textContent = item;
+          b.setAttribute("aria-pressed", String(run.picked.indexOf(item) !== -1));
+          b.disabled = run.done || run.picked.indexOf(item) !== -1;
+          b.onclick = function () { const r = S.pick(sim, run, item); run = r.run; say(r.said, /Put the/.test(r.said) ? "bad" : "good"); draw({ kind: "tool" }); };
+          $("tools").appendChild(b);
+        });
+        $("choices").textContent = "";
+        if (run.done) {
+          const result = S.score(sim, run);
+          $("stepTitle").textContent = "Job done";
+          const p = document.createElement("p");
+          p.textContent = result.clean ? "Clean run: no mistakes and no hints." : "Finished with " + result.mistakes + " mistake(s) and " + result.hints + " hint(s)." + (result.weakSteps.length ? " Practice step " + result.weakSteps.join(", ") + " again." : "");
+          $("choices").appendChild(p);
+          restoreFocus(focusTarget && { kind: "step" });
+          return;
+        }
+        $("stepTitle").textContent = "Step " + (run.step + 1) + " of " + sim.steps.length + ": what do you do?";
+        S.choices(sim, run).forEach(function (choice) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "btn btn-outline";
+          b.textContent = choice;
+          b.onclick = function () {
+            const before = run.step;
+            const r = S.act(sim, run, choice);
+            run = r.run;
+            say(r.said, r.right ? "good" : "bad");
+            if (run.done) { saveRun(sim.id, S.score(sim, run).clean); showMastery(); }
+            // Same step (a wrong move): stay on that button. New step or done: go to its heading.
+            draw(run.step === before ? { kind: "choice", text: choice } : { kind: "step" });
+          };
+          $("choices").appendChild(b);
+        });
+        restoreFocus(focusTarget);
+      }
+
+      function begin(next) {
+        sim = next;
+        run = S.start(sim, sim.id + "#" + Date.now());
+        $("play").hidden = false;
+        $("title").textContent = sim.title;
+        $("goal").textContent = sim.goal || "";
+        say("Grab what you need from the toolbox, then choose your first move.");
+        showMastery();
+        draw();
+      }
+
+      $("hint").onclick = function () { if (!run) return; const r = S.hint(sim, run); run = r.run; say(r.said); };
+      $("restart").onclick = function () { if (sim) begin(sim); };
+      $("pick").onchange = function () { const found = sims.find((s) => s.id === $("pick").value); if (found) begin(found); };
+      $("make").onclick = function () {
+        const made = S.fromSteps($("own").value);
+        $("problems").textContent = "";
+        made.problems.forEach(function (p) { const li = document.createElement("li"); li.textContent = p; $("problems").appendChild(li); });
+        if (!made.problems.length) begin(made.sim);
+      };
+
+      function fetchJson(url) {
+        return fetch(url).then(function (r) {
+          if (!r.ok) throw new Error(url + " returned " + r.status);
+          return r.json();
+        });
+      }
+      Promise.all(["data/skill-sims.json", "data/division-jobs.json"].map(fetchJson)).then(function (files) {
+        const data = files[0];
+        sims = files[0].sims.concat(files[1].sims);
+        $("boundary").textContent = data.truth_boundary;
+        const groups = {};
+        sims.forEach(function (s) { (groups[s.field] = groups[s.field] || []).push(s); });
+        Object.keys(groups).sort().forEach(function (field) {
+          const g = document.createElement("optgroup");
+          g.label = field;
+          groups[field].forEach(function (s) { const o = document.createElement("option"); o.value = s.id; o.textContent = s.title; g.appendChild(o); });
+          $("pick").appendChild(g);
+        });
+        const wanted = new URLSearchParams(location.search).get("job");
+        const first = sims.find((s) => s.id === wanted || s.division === wanted) || sims[0];
+        $("pick").value = first.id;
+        begin(first);
+      }).catch(function () {
+        // #said sits inside the hidden player, so report the failure somewhere visible.
+        const note = $("loadError");
+        note.textContent = "The jobs couldn't load, so the list is empty. You can still make your own job below.";
+        note.hidden = false;
+      });
+    })();
+  </script>
+</body>
+</html>

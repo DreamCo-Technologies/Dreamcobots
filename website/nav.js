@@ -256,6 +256,7 @@
     { href: 'training-doc-sources.html', label: 'Training sources' },
     { href: 'validation-methods.html', label: 'Validation methods' },
     { href: 'vibe-game-builder.html', label: 'Make a game from words' },
+    { href: 'learn-by-doing.html', label: 'Learn by doing' },
     { href: 'buddy-learning-evidence.html', label: 'Buddy Learning Evidence' },
     { href: 'buddy-setup-guide.html', label: 'Set Up Your Buddy' },
     { href: 'dreampayments.html', label: 'DreamPayments' },

@@ -1,0 +1,111 @@
+Division: dreamaffiliate
+Title: Check an affiliate program before joining
+Field: Affiliate
+Tools: program terms, product sample, disclosure text
+Wrong picks: income screenshot from a stranger
+1. Read the program terms for commission, cookie length, and payout rules | Why: The terms decide how and when you actually get paid | Uses: program terms | Not: Join because the commission sounds high - payout rules can make it hard to collect
+2. Try the product yourself | Why: You can only recommend honestly what you've used | Uses: product sample | Not: Promote it without trying it - your audience trusts your recommendation
+3. Check that the product fits what your audience already wants | Why: A good fit helps your audience and earns more than a random offer | Not: Promote whatever pays the most - off-topic offers lose trust
+4. Write a clear disclosure that you earn a commission | Why: Your audience has a right to know, and disclosure rules require it | Uses: disclosure text | Not: Skip the disclosure because the link is small - the rule still applies
+5. Track clicks and sales for a month before promoting it more | Why: Real results show whether the program is worth your time | Not: Go all in on day one - test first
+
+Division: dreamagency
+Title: Scope a client project
+Field: Agency
+Tools: brief, scope document
+Wrong picks: unlimited revisions promise
+1. Ask what result the client wants, not only what they want made | Why: Knowing the result helps you suggest the right work | Uses: brief | Not: Only ask what they want made - the thing they ask for may not reach their goal
+2. List what's included and what's not | Why: Written limits stop the project from growing without more pay | Uses: scope document | Not: Keep the scope loose to seem flexible - it leads to unpaid extra work
+3. Set the number of revision rounds | Why: A set number keeps feedback focused and the timeline realistic | Uses: scope document | Not: Promise unlimited changes - the project may never end
+4. Agree on who approves the work on the client's side | Why: One decision-maker prevents conflicting feedback | Uses: brief | Not: Take feedback from anyone who emails - instructions will conflict
+5. Get the scope signed before starting | Why: A signed scope protects both sides | Uses: scope document | Not: Start work on a verbal yes - memories differ later
+
+Division: dreamfoundry
+Title: Choose an open-weight model to build on
+Field: Model foundry
+Tools: model card, license text, test set
+Wrong picks: leaderboard rank alone
+1. Write what the model must do and the hardware it will run on | Why: Needs and hardware narrow the choices quickly | Not: Pick the biggest model available - it may not run on your hardware
+2. Read the license to check you're allowed to use it commercially and to fine-tune it | Why: Some open-weight models limit commercial use or changes | Uses: license text | Not: Assume open weights means free for any use - licenses differ
+3. Read the model card for training data, known weaknesses, and size | Why: The card explains what the model is good and bad at | Uses: model card | Not: Skip the model card - you'd miss known problems
+4. Test your top choices on your own held-out examples | Why: Your own tasks matter more than public rankings | Uses: test set | Not: Choose only by leaderboard rank - rankings may not match your work
+5. Record the license, version, and test scores for the model you pick | Why: The record lets anyone check the choice and repeat it | Uses: model card | Not: Keep no record - nobody can trace which version was used
+
+Division: dreamfranchise
+Title: Review a franchise disclosure document
+Field: Franchise
+Tools: disclosure document, question list, calculator
+Wrong picks: sales brochure
+1. Ask for the Franchise Disclosure Document and read all of it | Why: In the United States it lists the fees, rules, and history buyers need to know | Uses: disclosure document | Not: Decide from the sales brochure - brochures show only the good parts
+2. List every fee: starting fee, ongoing royalties, and marketing fees | Why: Ongoing fees affect profit for as long as you own the franchise | Uses: disclosure document, calculator | Not: Look only at the starting fee - royalties can cost more over time
+3. Call current and former owners listed in the document | Why: Owners tell you how the business really runs | Uses: question list | Not: Talk only to owners the seller picks - they may pick the happiest ones
+4. Check for lawsuits and how many locations have closed | Why: Many lawsuits or closures can be warning signs | Uses: disclosure document | Not: Skip the lawsuit section - it's often the most important part
+5. Have a franchise lawyer review it before you sign or pay | Why: A lawyer spots terms that could hurt you later | Not: Sign quickly to get a discount - pressure to sign fast is a warning sign
+
+Division: dreamintegrations
+Title: Handle webhook retries safely
+Field: Integrations
+Tools: event ID log, test webhook
+Wrong picks: turning off retries
+1. Check the webhook's signature before trusting it | Why: The signature proves it came from the real sender | Uses: test webhook | Not: Trust any request that reaches the address - anyone can send one
+2. Save each event's unique ID when you process it | Why: Senders retry, so the same event can arrive twice | Uses: event ID log | Not: Process every delivery as new - customers could be charged twice
+3. Skip any event whose ID you've already processed | Why: This makes repeats harmless | Uses: event ID log | Not: Rely on retries never happening - they always eventually do
+4. Reply with success quickly and do slow work afterward | Why: Slow replies make the sender think it failed and retry | Uses: test webhook | Not: Do all the work before replying - the sender times out and retries
+5. Test by sending the same event twice | Why: A double send proves the duplicate check works | Uses: test webhook | Not: Test with one send only - the duplicate path never gets checked
+
+Division: dreamlicensing
+Title: Check a song's license before using it
+Field: Licensing
+Tools: license terms, rights record
+Wrong picks: it was on the internet
+1. Find who owns the song's rights | Why: Only the owner or their agent can grant permission | Uses: license terms | Not: Assume it's free because anyone can stream it - streaming doesn't give you the right to reuse it
+2. Check that the license covers your use, like a video, an ad, or a live event | Why: Licenses are often limited to certain uses | Uses: license terms | Not: Use one license for every project - it may not cover them all
+3. Check where and for how long the license is valid | Why: Some licenses cover only certain countries or time periods | Uses: license terms | Not: Ignore the dates - the license can expire
+4. Check whether you must credit the artist, and how | Why: Missing a required credit can break the license | Uses: license terms | Not: Leave out the credit to keep it clean - it may be required
+5. Save a copy of the license with the project | Why: Proof protects you if someone questions your use | Uses: rights record | Not: Keep only a link - the page can change or disappear
+
+Division: dreamrobotics
+Title: Test a robot task safely
+Field: Robotics
+Tools: simulator, emergency stop, safety fence
+Wrong picks: skipping simulation
+Safety:
+1. Run the task in the simulator first and fix any collisions | Why: Crashes in a simulation cost nothing | Uses: simulator | Not: Run it on the real robot first - a crash can hurt people or equipment
+2. Set speed and force limits for the first real run | Why: Low limits reduce harm if something goes wrong | Uses: simulator | Not: Use full speed for the first run - mistakes happen faster than you can react
+Safety:
+3. Clear the work area, close the safety fence, and test the emergency stop | Why: Nobody should be in reach, and the stop must work before the robot moves | Uses: safety fence, emergency stop | Not: Stand inside the fence to watch closely - the robot can move without warning
+4. Run the task on the real robot with a hand near the emergency stop | Why: A person ready to stop it can prevent damage | Uses: emergency stop | Risky | Not: Start it and walk away - nobody could stop a problem
+5. Compare the real run with the simulation and note any differences | Why: Differences show where the simulation needs fixing | Uses: simulator | Not: Assume the real run matched - real parts behave differently
+
+Division: dreamsaas
+Title: Set up onboarding for a free trial
+Field: SaaS
+Tools: onboarding checklist, usage data
+Wrong picks: long sign-up form
+1. Find the one action that shows new users the product's value | Why: Users who reach that moment are much more likely to stay | Uses: usage data | Not: Show every feature on day one - new users get overwhelmed
+2. Keep sign-up to the fewest fields possible | Why: Every extra field makes some people quit | Uses: onboarding checklist | Not: Ask for company size and phone number up front - many people leave
+3. Guide users to that first action in the first session | Why: Reaching value early builds the habit | Uses: onboarding checklist | Not: Leave them on an empty dashboard - they don't know where to start
+4. Send a helpful reminder to users who stop partway | Why: A nudge brings back people who got busy | Uses: usage data | Not: Send daily sales emails - people unsubscribe
+5. Measure how many trial users reach that first action and adjust | Why: The number shows whether onboarding works | Uses: usage data | Not: Count only sign-ups - sign-ups don't mean people use it
+
+Division: dreamstreaming
+Title: Run a pre-stream checklist
+Field: Streaming
+Tools: checklist, test stream, microphone
+Wrong picks: going live without testing
+1. Check your internet upload speed | Why: Slow upload makes the stream freeze or drop | Uses: checklist | Not: Assume the internet is fine - upload speed changes
+2. Test your microphone and listen back | Why: Viewers leave faster over bad audio than over bad video | Uses: microphone | Not: Trust the sound meter alone - it can move while the sound is still bad
+3. Start a private test stream and watch it on another device | Why: The viewer's view shows problems you can't see from your own screen | Uses: test stream | Not: Go live to find problems - your audience finds them first
+4. Close apps and notifications you don't need | Why: Popups can show private information on stream | Uses: checklist | Not: Leave messages open - private messages can appear on screen
+5. Set your title and thumbnail, then go live | Why: A clear title helps people find and join the stream | Uses: checklist | Not: Go live as Untitled - people scroll past
+
+Division: dreamtravel
+Title: Prepare documents for an international trip
+Field: Travel
+Tools: passport, document checklist, copies
+Wrong picks: expired passport
+1. Check your passport's expiry date against the destination's rules | Why: Many countries require a passport valid for months after you arrive | Uses: passport | Not: Check only that it's valid on the travel date - many countries need months more
+2. Check the official government site for visa and entry rules | Why: Entry rules change and vary by nationality | Uses: document checklist | Not: Trust a blog post from years ago - rules change
+3. Gather tickets, bookings, and insurance details in one place | Why: Border officers and airlines may ask for them | Uses: document checklist | Not: Keep them scattered in emails - you can't find them at the desk
+4. Make copies of your passport and key documents, kept apart from the originals | Why: Copies help replace documents if they're lost or stolen | Uses: copies | Not: Keep the copies with the passport - if the bag is stolen you lose both
+5. Share your plan with someone at home | Why: Someone knows where you are if something goes wrong | Uses: document checklist | Not: Tell nobody your plans - nobody can help if you go missing

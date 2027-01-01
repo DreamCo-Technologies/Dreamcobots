@@ -1,0 +1,165 @@
+Division: commandcore
+Title: Route a request to the right specialist
+Field: CommandCore
+Tools: request log, specialist list, approval queue
+Wrong picks: delete key
+1. Read the whole request and write down what the person actually wants | Why: Routing starts with the real goal, not the first keyword | Uses: request log | Not: Route it by the first word you see - a first word often points to the wrong specialist
+2. Match the goal to the specialist whose job covers it | Why: The specialist list says which bot owns which work | Uses: specialist list | Not: Send it to every bot at once - that wastes work and gives conflicting answers
+3. Check whether the action spends money, publishes, or changes live systems | Why: Those actions need a person's approval before they run | Not: Skip the check because the request sounds simple - simple requests can still spend money
+4. Put risky actions in the approval queue and let safe ones run | Why: The owner stays in control of anything that can't be undone | Uses: approval queue | Not: Run the risky action now and ask later - some actions can't be undone
+5. Record the route, the reason, and the result | Why: The record lets anyone check later why the request went where it did | Uses: request log | Not: Keep the reason in your head - nobody can review a decision that was never written down
+
+Division: dreamaiinfra
+Title: Compare two models on a fair test
+Field: AI infrastructure
+Tools: held-out test set, results sheet
+Wrong picks: training data
+1. Pick test questions the models never saw during training | Why: A model scores falsely high on questions it already memorized | Uses: held-out test set | Not: Test on the training data - that measures memory, not skill
+2. Run both models on exactly the same questions and settings | Why: Different questions or settings make the comparison unfair | Uses: held-out test set | Not: Give the new model easier questions - the result would mean nothing
+3. Record the score, the speed, and the cost of each model | Why: The best choice balances quality against time and money | Uses: results sheet | Not: Record only the score - a slightly better model can cost ten times more
+4. Check a sample of answers by hand | Why: A number can hide answers that are wrong in a way the score missed | Not: Trust the score alone - automated scores miss some mistakes
+5. Write down which model wins for which kind of task | Why: One model rarely wins everything, and routing can use the best one for each job | Uses: results sheet | Not: Declare one winner for everything - different tasks have different winners
+
+Division: dreamadmin
+Title: Set up a filing system for records
+Field: Administration
+Tools: folders, labels, retention list
+Wrong picks: sticky notes
+1. Sort records into a few clear groups, like bills, contracts, and taxes | Why: A few groups are easy to remember and easy to search | Uses: folders | Not: Make a new folder for every single paper - too many folders are hard to search
+2. Name each folder with the group and the year | Why: A consistent name lets anyone find a record fast | Uses: labels | Not: Name folders with private nicknames - nobody else can find anything
+3. Note how long each group must be kept | Why: Some records must be kept for years, and others can go sooner | Uses: retention list | Not: Throw papers away when the drawer is full - you may need them later for taxes or disputes
+4. Keep papers with personal information in a locked or password-protected place | Why: Personal and financial details can be used for identity theft | Not: Leave them in an open tray - anyone passing by could read them
+5. Set a monthly reminder to file new papers | Why: A little filing each month keeps the system from falling apart | Not: Wait until the end of the year - a year's pile takes far longer to sort
+
+Division: dreamagents
+Title: Give an AI agent a safe first task
+Field: AI agents
+Tools: task description, permission list, test run log
+Wrong picks: admin password
+1. Write the task, what finished looks like, and what the agent must not do | Why: An agent follows what it's told, so vague goals produce surprising results | Uses: task description | Not: Just say do your best - the agent has no way to know when it's done
+2. Give the agent only the permissions this task needs | Why: Least privilege limits the damage if the agent makes a mistake | Uses: permission list | Not: Give it full access so it never gets stuck - one mistake could then reach everything
+3. Run it first on a copy or a test account | Why: A test run shows mistakes before they touch real data | Uses: test run log | Not: Run it on live data the first time - its mistakes become real ones
+4. Read the test log and check every action it took | Why: The log shows what the agent really did, not what you hoped it did | Uses: test run log | Not: Only check the final answer - an agent can reach the right answer through a harmful step
+5. Require a person's approval before it spends, sends, or deletes anything | Why: Those actions can't always be undone | Not: Let it approve its own actions - an agent can't be its own safety check
+
+Division: dreamagriculture
+Title: Check soil moisture before watering
+Field: Agriculture
+Tools: soil probe, watering log
+Wrong picks: leaf blower
+1. Check the weather for recent or coming rain | Why: Rain may already be doing the watering for you | Not: Water on a fixed schedule no matter the weather - overwatering wastes water and can rot roots
+2. Push the probe down to where the roots grow and read the moisture | Why: The surface can look dry while the root zone is still wet | Uses: soil probe | Not: Judge by looking at the top of the soil - the surface dries long before the roots do
+3. Test a few spots across the field or bed | Why: Soil dries unevenly, so one spot can mislead you | Uses: soil probe | Not: Test one spot and assume the rest matches - shady and sunny spots dry differently
+4. Water only where the root zone is dry, early in the day | Why: Morning watering loses less to evaporation and lets leaves dry before night | Not: Water in the hottest part of the afternoon - much of the water evaporates
+5. Write down the readings and how much you watered | Why: A log shows patterns so you can plan water use | Uses: watering log | Not: Rely on memory - small changes are easy to forget
+
+Division: dreamarts
+Title: Photograph artwork for a portfolio
+Field: Arts
+Tools: camera, tripod, color card
+Wrong picks: flash
+1. Set the artwork in soft, even light, like a bright room with no direct sun | Why: Even light shows true colors without glare or hot spots | Not: Shoot it in direct sunlight - harsh sun causes glare and blown-out colors
+2. Put the camera on a tripod, square to the artwork and centered | Why: A square, steady camera keeps edges straight and the image sharp | Uses: camera, tripod | Not: Shoot at an angle to avoid reflections - the artwork will look stretched
+3. Include a color card in a test shot | Why: The card lets you correct colors so the photo matches the real piece | Uses: color card | Not: Trust the camera's automatic color - it often shifts whites and skin tones
+4. Take the final shot and crop just outside the artwork's edges | Why: A clean crop keeps attention on the work | Uses: camera | Not: Leave the wall and floor in the frame - the background distracts from the art
+5. Save it with the title, size, medium, and year in the file name | Why: Galleries and buyers need these details, and clear names are easy to find | Not: Keep the camera's file name - IMG numbers tell nobody what the piece is
+
+Division: dreamautomation
+Title: Automate a weekly report safely
+Field: Automation
+Tools: workflow tool, test data, run log
+Wrong picks: production password
+1. Write down every manual step you take to make the report today | Why: You can't automate a process you haven't written down | Not: Start building from memory - you'll miss the small steps
+2. Build the workflow and point it at test data | Why: Test data lets you find mistakes without sending a wrong report | Uses: workflow tool, test data | Not: Point it at real data and real recipients first - a mistake goes straight to people
+3. Add a retry for steps that can fail, like fetching data | Why: Networks fail sometimes, and a retry recovers without a person | Uses: workflow tool | Not: Let the whole run stop silently on the first error - nobody will know the report is missing
+4. Run it and compare the output with a report you made by hand | Why: Matching a known-good report proves the automation is correct | Uses: run log | Not: Assume it's right because it ran without errors - a run can finish and still be wrong
+5. Turn on an alert for failed runs, then switch to real data | Why: An alert means failures get noticed and fixed | Uses: run log | Not: Switch it on and stop watching - silent failures can go unnoticed for weeks
+
+Division: dreambizlaunch
+Title: Test a business idea with real customers
+Field: Business launch
+Tools: interview questions, notes sheet
+Wrong picks: business cards
+1. Write down the problem you think customers have | Why: You need a clear guess before you can test it | Not: Start by describing your product - you'd be testing your pitch, not the problem
+2. Find people who have that problem and ask to talk for fifteen minutes | Why: Only people who have the problem can tell you if it matters | Not: Ask only friends and family - they may be too kind to say no
+3. Ask about the last time they had the problem and what they did | Why: Real past behavior is a better guide than guesses about the future | Uses: interview questions | Not: Ask would you buy this - people often say yes and then don't
+4. Write down their exact words and what they already pay to solve it | Why: Their words and their spending show how much the problem really costs them | Uses: notes sheet | Not: Only write down the parts that agree with you - you'd fool yourself
+5. After at least ten talks, decide to continue, change, or stop | Why: Patterns across many people are more reliable than one strong opinion | Uses: notes sheet | Not: Decide after one exciting conversation - one person isn't a market
+
+Division: dreamcodelab
+Title: Fix a bug with a test first
+Field: Software
+Tools: code editor, test runner, version control
+Wrong picks: paper manual
+1. Write the exact steps that make the bug happen | Why: A bug you can repeat is a bug you can prove you fixed | Not: Start changing code based on a guess - you may fix the wrong thing
+2. Write a test that fails because of the bug | Why: The failing test proves the bug exists and will prove it's fixed | Uses: code editor, test runner | Not: Skip the test because the fix looks obvious - the bug can come back unnoticed
+3. Make the smallest change that makes the test pass | Why: Small changes are easy to review and less likely to break other things | Uses: code editor | Not: Rewrite the whole file while you're there - big changes hide new bugs
+4. Run the full test suite, not just your new test | Why: Your fix might break something else | Uses: test runner | Not: Run only your new test - other features may now be broken
+5. Commit with a message that says what broke and why the fix works | Why: The next developer learns from the history | Uses: version control | Not: Write fixed stuff as the message - nobody can tell later what changed
+
+Division: dreamconstruction
+Title: Set up and climb a ladder safely
+Field: Construction
+Tools: extension ladder, tape measure
+Wrong picks: folding chair
+Safety:
+1. Inspect the ladder for cracks, bent rails, and loose rungs | Why: A damaged ladder can fail under your weight | Uses: extension ladder | Not: Use it if it only wobbles a little - damage gets worse under load
+2. Set the base one foot out from the wall for every four feet of height | Why: This angle keeps the ladder from slipping out or tipping back | Uses: extension ladder, tape measure | Not: Stand it almost straight up against the wall - it can tip backward
+3. Check that the top extends three feet past the landing and the feet are on firm, level ground | Why: The extra height gives you something to hold when stepping off | Uses: extension ladder | Not: Stand the feet on a box to reach higher - the ladder can slide off
+4. Climb facing the ladder, keeping three points of contact | Why: Two hands and a foot, or two feet and a hand, keep you steady | Uses: extension ladder | Risky | Not: Carry tools in both hands as you climb - you'd have nothing to hold
+5. Keep your belt buckle between the rails while you work | Why: Leaning past the rails shifts the weight and can tip the ladder | Uses: extension ladder | Risky | Not: Lean out to reach a little farther - move the ladder instead
+
+Division: dreamcontent
+Title: Plan a how-to video
+Field: Content
+Tools: outline, camera, microphone
+Wrong picks: stock music only
+1. Write one sentence about what the viewer will be able to do by the end | Why: A clear goal keeps every part of the video useful | Uses: outline | Not: Start filming and figure it out later - the video wanders
+2. List the steps in order, with the tools the viewer needs | Why: Viewers follow along better when they know what's coming | Uses: outline | Not: Explain the steps in whatever order you remember them - viewers get lost
+3. Record clear audio in a quiet room | Why: Viewers leave faster over bad sound than over plain video | Uses: microphone | Not: Record next to a noisy fan - the words get lost
+4. Film close enough to see each step clearly | Why: A how-to only works if viewers can see what your hands are doing | Uses: camera | Not: Film the whole room from far away - the details are too small
+5. Watch the video once as a beginner and cut anything confusing | Why: Seeing it fresh shows where a real learner would get stuck | Not: Publish without watching it back - mistakes slip through
+
+Division: dreamcrypto
+Title: Back up a crypto wallet safely
+Field: Digital assets
+Tools: paper, pen, safe place
+Wrong picks: phone screenshot
+1. Write the recovery phrase on paper, in order, exactly as shown | Why: The phrase is the only way to restore the wallet if the device is lost | Uses: paper, pen | Not: Take a screenshot of it - photos can sync to the cloud and be stolen
+2. Check each word against the screen a second time | Why: One wrong word can make the backup useless | Uses: paper | Not: Trust your first copy without checking - typos are common
+3. Store the paper somewhere safe from fire, water, and other people | Why: Anyone who sees the phrase can take everything in the wallet | Uses: safe place | Not: Keep it in your wallet or a desk drawer - it can be lost or seen
+4. Never type the phrase into a website, email, or message | Why: Real wallet companies never ask for it, so anyone asking is a scammer | Not: Give it to support staff who ask for it - that is always a scam
+5. Test the backup with a small amount before storing more | Why: A test proves the backup really restores the wallet | Not: Move all your money in first and test later - a bad backup would lose it all
+
+Division: dreamcustintel
+Title: Run a customer survey with consent
+Field: Customer insight
+Tools: survey form, consent notice
+Wrong picks: hidden tracker
+1. Decide the one decision the survey will help you make | Why: Questions tied to a decision give answers you can act on | Not: Ask everything you're curious about - long surveys get abandoned
+2. Tell people what you collect, why, and how long you keep it | Why: Consent means people know what they're agreeing to | Uses: consent notice | Not: Collect email addresses without saying so - that breaks trust and privacy rules
+3. Write short, neutral questions | Why: Leading questions push people toward the answer you want | Uses: survey form | Not: Ask don't you love our new feature - that pushes people to say yes
+4. Send it to a fair mix of customers, not only your happiest ones | Why: A one-sided group gives one-sided answers | Uses: survey form | Not: Send it only to your five-star reviewers - you'd miss the problems
+5. Share what you learned and what you'll change | Why: People answer future surveys when they see their answers mattered | Not: Keep the results to yourself - customers stop responding
+
+Division: dreamcyber
+Title: Turn on two-step sign-in
+Field: Cybersecurity
+Tools: authenticator app, backup codes
+Wrong picks: password on a sticky note
+1. Open the account's security settings and choose two-step verification | Why: A second step stops most attackers who stole only your password | Not: Rely on a strong password alone - passwords leak in data breaches
+2. Pick an authenticator app over text messages when you can | Why: Text codes can be stolen if someone takes over your phone number | Uses: authenticator app | Not: Choose email codes for everything - if your email is hacked, everything falls
+3. Scan the setup code and enter the first code to confirm | Why: Confirming proves the app and the account are linked | Uses: authenticator app | Not: Close the page before confirming - two-step may not turn on
+4. Save the backup codes somewhere safe and offline | Why: Backup codes get you in if you lose your phone | Uses: backup codes | Not: Skip the backup codes - losing your phone could lock you out for good
+5. Sign out and back in to test it | Why: Testing shows it works before you really need it | Not: Assume it works - find out now, not when you're locked out
+
+Division: dreamdata
+Title: Clean a customer spreadsheet
+Field: Data
+Tools: spreadsheet, backup copy, change notes
+Wrong picks: delete everything button
+1. Save a copy of the original file before changing anything | Why: If a cleanup step goes wrong, you can start over | Uses: backup copy | Not: Edit the only copy - a mistake could destroy the original data
+2. Remove exact duplicate rows | Why: Duplicates count customers twice and skew totals | Uses: spreadsheet | Not: Delete rows that only look similar - two different people can share a name
+3. Make formats match, like dates and phone numbers | Why: Matching formats let you sort, filter, and join data correctly | Uses: spreadsheet | Not: Leave dates in mixed formats - sorting puts them in the wrong order
+4. Mark missing values instead of guessing them | Why: A guess looks like real data and misleads anyone who uses it | Uses: spreadsheet | Not: Fill blanks with made-up values - nobody can tell what's real
+5. Write down every change you made | Why: Notes let others trust and repeat the cleanup | Uses: change notes | Not: Skip the notes - no one will know what was changed or why

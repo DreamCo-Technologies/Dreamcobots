@@ -11,6 +11,7 @@ class SiteNavTests(unittest.TestCase):
             "documentation-library.html",
             "dreamco-institute.html",
             "industries.html",
+            "learn-by-doing.html",
         ):
             self.assertIn(f"href: '{page}'", menu)
             self.assertTrue((WEBSITE / page).is_file())

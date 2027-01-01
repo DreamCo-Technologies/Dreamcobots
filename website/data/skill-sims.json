@@ -1,0 +1,245 @@
+{
+  "schema": "dreamco.skill_sims.v1",
+  "truth_boundary": "Practice simulations written by DreamCo. They teach the order and the reasons for each step. They don't replace your vehicle's owner's manual, a product's instructions, or a qualified professional.",
+  "sims": [
+    {
+      "id": "change-flat-tire",
+      "title": "Change a flat tire with the spare",
+      "field": "Auto care",
+      "goal": "Swap a flat tire for the spare safely, then drive to a shop.",
+      "tools": ["wheel wedges", "jack", "lug wrench", "owner's manual"],
+      "parts": ["spare tire"],
+      "distractors": ["hammer", "screwdriver", "duct tape"],
+      "distractorWhy": {
+        "hammer": "Hitting lug nuts or the rim can damage them. The lug wrench does the job.",
+        "screwdriver": "Nothing on a wheel change needs one. Prying with it can scratch the rim.",
+        "duct tape": "Tape can't fix a flat tire. The spare replaces it."
+      },
+      "steps": [
+        {
+          "do": "Pull onto flat, solid ground away from traffic, turn on the hazard lights and set the parking brake",
+          "why": "A car on a slope or soft ground can roll or sink off the jack, and other drivers need to see you.",
+          "safety": true,
+          "wrong": [
+            { "do": "Stop right where the tire went flat, even on a curve", "why": "On a curve or a narrow shoulder other drivers may not see you in time. Move to a safe, flat spot first." },
+            { "do": "Leave the car in drive with your foot on the brake", "why": "The car must not be able to move. Put it in park and set the parking brake." }
+          ]
+        },
+        {
+          "do": "Put wheel wedges against the tire diagonally opposite the flat",
+          "why": "The wedges stop the car from rolling while it's lifted.",
+          "uses": ["wheel wedges"],
+          "safety": true,
+          "wrong": [
+            { "do": "Put a wedge under the flat tire itself", "why": "That wheel is about to come off. Block the tire on the opposite corner." }
+          ]
+        },
+        {
+          "do": "Loosen each lug nut about half a turn counterclockwise while the tire is still on the ground",
+          "why": "With the tire on the ground, the friction keeps the wheel from spinning while you turn the nuts.",
+          "uses": ["lug wrench"],
+          "wrong": [
+            { "do": "Jack the car up first, then loosen the lug nuts", "why": "Once the wheel is in the air it spins when you push on the wrench. Loosen them first." },
+            { "do": "Take the lug nuts all the way off now", "why": "Only loosen them now. The nuts hold the wheel on until the car is lifted." }
+          ]
+        },
+        {
+          "do": "Place the jack under the lifting point your owner's manual shows and raise the car until the flat is about 6 inches off the ground",
+          "why": "The marked lifting point is built to hold the car's weight. Other spots can bend or crack.",
+          "uses": ["jack", "owner's manual"],
+          "hazard": true,
+          "wrong": [
+            { "do": "Place the jack under the plastic panel below the door", "why": "Plastic trim can't hold the car and may crack, dropping it. Use the lifting point in the manual." },
+            { "do": "Put your arm under the car to check the jack while lifting", "why": "Never put any part of your body under a car held up by a jack. Check from the side." }
+          ]
+        },
+        {
+          "do": "Remove the lug nuts the rest of the way and pull the flat tire straight off",
+          "why": "Keep the nuts together in a safe spot. You need every one to hold the spare on.",
+          "uses": ["lug wrench"],
+          "wrong": [
+            { "do": "Leave the loose nuts on the ground next to the road", "why": "Loose nuts roll away and get lost. Put them in your pocket or the hubcap." }
+          ]
+        },
+        {
+          "do": "Lift the spare onto the wheel bolts and screw the lug nuts on by hand",
+          "why": "Starting the nuts by hand stops them from going on crooked and stripping the threads.",
+          "uses": ["spare tire"],
+          "wrong": [
+            { "do": "Tighten each nut all the way with the wrench before starting the next", "why": "Fully tightening one nut first can pull the wheel off-center. Hand-tighten them all, then tighten evenly." }
+          ]
+        },
+        {
+          "do": "Lower the car until the spare touches the ground, then tighten the nuts in a star pattern",
+          "why": "A star pattern pulls the wheel flat against the hub evenly. Going around in a circle can leave it tilted.",
+          "uses": ["lug wrench", "jack"],
+          "wrong": [
+            { "do": "Tighten the nuts in a circle, one after the next", "why": "Going around in order can seat the wheel unevenly. Tighten across, in a star." }
+          ]
+        },
+        {
+          "do": "Lower the car all the way, remove the jack, and give each nut a final star-pattern tighten",
+          "why": "The final tighten with the car's full weight on the wheel makes sure nothing loosened while lowering.",
+          "uses": ["jack", "lug wrench"],
+          "wrong": [
+            { "do": "Drive off with the jack still under the car", "why": "The jack must come out before the car moves. It can damage the car or fly loose." }
+          ]
+        },
+        {
+          "do": "Put the flat tire, jack and tools away, check the spare's pressure, and drive no faster than the limit printed on the spare to a tire shop",
+          "why": "Many spares are temporary, with a lower speed limit and short range. The flat still needs repair or replacing.",
+          "wrong": [
+            { "do": "Keep driving on the spare at highway speed for weeks", "why": "Temporary spares aren't built for that. Follow the limit printed on the spare and get the tire fixed soon." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "replace-engine-air-filter",
+      "title": "Replace a car's engine air filter",
+      "field": "Auto care",
+      "goal": "Swap a dirty engine air filter for a new one without letting dirt into the engine.",
+      "tools": ["owner's manual", "clean rag"],
+      "parts": ["new air filter"],
+      "distractors": ["oil filter wrench", "spark plug socket"],
+      "distractorWhy": {
+        "oil filter wrench": "That's for the oil filter, a different part. The air filter housing opens with clips or screws.",
+        "spark plug socket": "Spark plugs are a different job. You won't need it here."
+      },
+      "steps": [
+        {
+          "do": "Park, turn the engine off, let it cool, and open the hood",
+          "why": "A running or hot engine can burn you, and fans can start on their own.",
+          "safety": true,
+          "wrong": [
+            { "do": "Leave the engine running so you can hear the air intake", "why": "Moving belts and fans can catch hands and clothing. Turn the engine off." }
+          ]
+        },
+        {
+          "do": "Find the air filter housing, the plastic box connected to the large intake tube, using the owner's manual if you're unsure",
+          "why": "The manual shows exactly where the housing is and which filter fits your car.",
+          "uses": ["owner's manual"],
+          "wrong": [
+            { "do": "Open the first black plastic cover you see", "why": "Some covers protect the battery or fuse box. Check the manual so you open the right one." }
+          ]
+        },
+        {
+          "do": "Undo the clips or screws and lift the housing cover",
+          "why": "The cover holds the filter tightly so all air passes through it.",
+          "wrong": [
+            { "do": "Pry the cover off with a screwdriver", "why": "Prying can crack the housing, and a cracked housing lets dirty air in. Undo the clips or screws." }
+          ]
+        },
+        {
+          "do": "Lift out the old filter and note which way it faced",
+          "why": "The new filter goes in the same way, so its rubber edge seals against the housing.",
+          "wrong": [
+            { "do": "Bang the old filter on the engine to shake the dirt off and put it back", "why": "Shaking it drops dirt into the engine bay and doesn't clean the filter. Replace it." }
+          ]
+        },
+        {
+          "do": "Wipe leaves and dust out of the lower housing with a clean rag",
+          "why": "Anything left in the housing gets pulled into the engine on the clean side of the filter.",
+          "uses": ["clean rag"],
+          "wrong": [
+            { "do": "Blow the dirt out with compressed air toward the intake tube", "why": "That pushes dirt into the engine's air path. Wipe it out instead." }
+          ]
+        },
+        {
+          "do": "Set the new filter in facing the same way, with the rubber edge sitting flat all around",
+          "why": "Any gap at the edge lets unfiltered air past the filter.",
+          "uses": ["new air filter"],
+          "wrong": [
+            { "do": "Squash the filter in so the cover closes over a folded edge", "why": "A folded edge leaves a gap for dirt. Seat it flat before closing." }
+          ]
+        },
+        {
+          "do": "Close the cover, fasten every clip or screw, then close the hood",
+          "why": "One loose clip can let the cover lift and unfiltered air in.",
+          "wrong": [
+            { "do": "Fasten one clip and leave the others", "why": "The cover must seal all around. Fasten every clip or screw." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "patch-drywall-hole",
+      "title": "Patch a small hole in drywall",
+      "field": "Home repair",
+      "goal": "Cover a hole up to about 4 inches wide so it can be painted to match.",
+      "tools": ["utility knife", "putty knife", "sanding sponge", "dust mask", "paintbrush"],
+      "parts": ["mesh patch", "joint compound", "primer", "paint"],
+      "distractors": ["wood glue", "caulk gun"],
+      "distractorWhy": {
+        "wood glue": "Glue won't sand smooth or take paint like joint compound.",
+        "caulk gun": "Caulk shrinks and stays rubbery. It's for gaps around trim, not holes in walls."
+      },
+      "steps": [
+        {
+          "do": "Check for wires or pipes behind the hole and turn off power at the breaker if it's near an outlet or switch",
+          "why": "Cutting near hidden wires can shock you. Outlets and switches tell you wires are close.",
+          "safety": true,
+          "wrong": [
+            { "do": "Cut into the wall right away to make the hole square", "why": "You don't know what's behind it yet. Check first, and turn off power near outlets and switches." }
+          ]
+        },
+        {
+          "do": "Trim loose paper and crumbled edges from the hole with a utility knife",
+          "why": "Loose edges bulge under the patch and show through the paint.",
+          "uses": ["utility knife"],
+          "hazard": true,
+          "wrong": [
+            { "do": "Leave the torn paper sticking out", "why": "It makes a lump under the patch. Trim it flush first." }
+          ]
+        },
+        {
+          "do": "Press a self-adhesive mesh patch over the hole so it overlaps the edges",
+          "why": "The mesh bridges the hole and gives the compound something to hold on to.",
+          "uses": ["mesh patch"],
+          "wrong": [
+            { "do": "Fill the hole with compound alone and skip the patch", "why": "Compound alone sags or falls into a hole this size. The mesh holds it up." }
+          ]
+        },
+        {
+          "do": "Spread a thin coat of joint compound over the patch, feathering the edges a few inches past it",
+          "why": "Thin coats dry evenly, and feathered edges blend into the wall.",
+          "uses": ["putty knife", "joint compound"],
+          "wrong": [
+            { "do": "Pile on one thick coat to finish in one go", "why": "Thick compound cracks and shrinks as it dries. Use thin coats." }
+          ]
+        },
+        {
+          "do": "Let it dry completely, using the time on the compound's container",
+          "why": "Sanding wet compound gums up and tears the patch.",
+          "wrong": [
+            { "do": "Sand it after a few minutes while it's still soft", "why": "Wet compound smears and pulls. Wait until it's fully dry." }
+          ]
+        },
+        {
+          "do": "Put on a dust mask and sand lightly until it's smooth with the wall",
+          "why": "Drywall dust irritates your lungs. Light sanding keeps you from cutting through to the mesh.",
+          "uses": ["dust mask", "sanding sponge"],
+          "wrong": [
+            { "do": "Sand hard until the mesh shows", "why": "Showing mesh means the coat is too thin. Sand lightly and add another coat." }
+          ]
+        },
+        {
+          "do": "Add a second thin coat, let it dry, and sand it smooth again",
+          "why": "The second coat fills the mesh pattern so it won't show through the paint.",
+          "uses": ["putty knife", "joint compound", "sanding sponge"],
+          "wrong": [
+            { "do": "Paint now, with the mesh pattern still showing", "why": "Paint won't hide it. A second coat makes the wall flat." }
+          ]
+        },
+        {
+          "do": "Brush on primer, let it dry, then paint to match the wall",
+          "why": "Compound soaks up paint differently from the wall. Primer stops a dull patch from showing.",
+          "uses": ["paintbrush", "primer", "paint"],
+          "wrong": [
+            { "do": "Paint straight onto the bare compound", "why": "Without primer the patch often looks dull or a different shade. Prime first." }
+          ]
+        }
+      ]
+    }
+  ]
+}
