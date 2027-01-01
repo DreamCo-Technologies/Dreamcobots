@@ -16,6 +16,7 @@
     { href: 'production-evidence.html', label: '🧾 Production Evidence' },
     { href: 'repository-guide.html', label: '📚 Start Here' },
     { href: 'documentation-library.html', label: '🗂️ Documentation Library' },
+    { href: 'https://dreamco-technologies.github.io/Dreamcobots/library/collections/index.html', label: '📖 Library by subject' },
     { href: 'markdown-audit.html', label: '📝 Markdown Audit' },
     { href: 'buddy.html', label: '🧠 Buddy Bot' },
     { href: 'buddy-personality-studio.html', label: 'Personality & Culture Studio' },

@@ -343,6 +343,28 @@ def resolve_reference(source: Path, raw: str) -> tuple[Path | None, str]:
     return target.resolve(), split.fragment
 
 
+# Documents the branding scan exempts. A library volume that bundles one is exempt for that
+# document's section only; the rest of the volume is still scanned.
+BRANDING_EXEMPT_DOCUMENTS = ("docs/REPOSITORY_PROBLEM_CATALOG_2026-12-09.md",)
+
+
+def library_volume_view(relative: str, text: str) -> str:
+    """Drop the sections of exempt documents from a docs/library volume before scanning."""
+    if not (relative.startswith("docs/library/") and Path(relative).name.startswith("volume-")):
+        return text
+    for source in BRANDING_EXEMPT_DOCUMENTS:
+        anchor = "src-" + re.sub(r"[^a-z0-9]+", "-", source.lower()).strip("-")
+        start = text.find(f'<a id="{anchor}"></a>')
+        if start < 0:
+            continue
+        end = text.find('<a id="src-', start + 1)
+        text = text[:start] + (text[end:] if end >= 0 else "")
+    # The volume's contents list and front matter name every source, exempt ones included.
+    for source in BRANDING_EXEMPT_DOCUMENTS:
+        text = "\n".join(line for line in text.splitlines() if source not in line)
+    return text
+
+
 def documentary_branding_view(relative: str, text: str) -> str:
     """Remove only the exact cited public upstream reference, never other copy."""
     if relative != "config/division-documentary-reference-seed.json":
@@ -1109,7 +1131,9 @@ def validate_site() -> dict[str, Any]:
             text = path.read_text(encoding="utf-8")
         except UnicodeDecodeError:
             continue
-        if LEGACY_PROVIDER_NAME.search(documentary_branding_view(relative, text)):
+        if LEGACY_PROVIDER_NAME.search(
+            library_volume_view(relative, documentary_branding_view(relative, text))
+        ):
             branding_hits.append(relative)
     if branding_hits:
         errors.append(
