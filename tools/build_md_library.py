@@ -455,7 +455,8 @@ def build():
         "|---|---|---|",
     ]
     for c in index["categories"]:
-        vols = " ".join(f"[{i}]({v[5:]})" for i, v in enumerate(c["volumes"], 1))
+        # Volumes are build output, not committed, so name them without linking.
+        vols = ", ".join(f"`{v}`" for v in c["volumes"])
         L.append(f"| [{c['title']}](#{c['id']}) | {c['documents']} | {vols} |")
     for c in index["categories"]:
         L += [

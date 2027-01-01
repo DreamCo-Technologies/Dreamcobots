@@ -11,18 +11,18 @@ All 2242 Markdown documents in this repository, sorted into 12 categories. Each 
 
 | Category | Documents | Volumes |
 |---|---|---|
-| [Agent instructions and handoffs](#agents-and-instructions) | 37 | [1](library/agents-and-instructions/volume-01.md) |
-| [Buddy, models and training](#buddy-models-and-training) | 179 | [1](library/buddy-models-and-training/volume-01.md) [2](library/buddy-models-and-training/volume-02.md) [3](library/buddy-models-and-training/volume-03.md) [4](library/buddy-models-and-training/volume-04.md) [5](library/buddy-models-and-training/volume-05.md) [6](library/buddy-models-and-training/volume-06.md) [7](library/buddy-models-and-training/volume-07.md) [8](library/buddy-models-and-training/volume-08.md) [9](library/buddy-models-and-training/volume-09.md) |
-| [Courses, bootcamps and study packs](#courses-and-learning) | 220 | [1](library/courses-and-learning/volume-01.md) [2](library/courses-and-learning/volume-02.md) [3](library/courses-and-learning/volume-03.md) [4](library/courses-and-learning/volume-04.md) |
-| [Bot fleet](#bot-fleet) | 1184 | [1](library/bot-fleet/volume-01.md) [2](library/bot-fleet/volume-02.md) [3](library/bot-fleet/volume-03.md) [4](library/bot-fleet/volume-04.md) [5](library/bot-fleet/volume-05.md) [6](library/bot-fleet/volume-06.md) [7](library/bot-fleet/volume-07.md) |
-| [Divisions, industries and revenue](#divisions-and-business) | 106 | [1](library/divisions-and-business/volume-01.md) |
-| [Engines and creative studio](#engines-and-creative) | 113 | [1](library/engines-and-creative/volume-01.md) [2](library/engines-and-creative/volume-02.md) |
-| [Language arena](#language-arena) | 3 | [1](library/language-arena/volume-01.md) |
-| [Architecture and contracts](#architecture-and-contracts) | 95 | [1](library/architecture-and-contracts/volume-01.md) [2](library/architecture-and-contracts/volume-02.md) |
-| [Operations, repository and runbooks](#operations-and-runbooks) | 163 | [1](library/operations-and-runbooks/volume-01.md) [2](library/operations-and-runbooks/volume-02.md) [3](library/operations-and-runbooks/volume-03.md) |
-| [Security, privacy and governance](#security-and-governance) | 17 | [1](library/security-and-governance/volume-01.md) |
-| [Reports and evidence](#reports-and-evidence) | 119 | [1](library/reports-and-evidence/volume-01.md) [2](library/reports-and-evidence/volume-02.md) [3](library/reports-and-evidence/volume-03.md) [4](library/reports-and-evidence/volume-04.md) |
-| [Reference and knowledge](#reference-and-knowledge) | 6 | [1](library/reference-and-knowledge/volume-01.md) |
+| [Agent instructions and handoffs](#agents-and-instructions) | 37 | `docs/library/agents-and-instructions/volume-01.md` |
+| [Buddy, models and training](#buddy-models-and-training) | 179 | `docs/library/buddy-models-and-training/volume-01.md`, `docs/library/buddy-models-and-training/volume-02.md`, `docs/library/buddy-models-and-training/volume-03.md`, `docs/library/buddy-models-and-training/volume-04.md`, `docs/library/buddy-models-and-training/volume-05.md`, `docs/library/buddy-models-and-training/volume-06.md`, `docs/library/buddy-models-and-training/volume-07.md`, `docs/library/buddy-models-and-training/volume-08.md`, `docs/library/buddy-models-and-training/volume-09.md` |
+| [Courses, bootcamps and study packs](#courses-and-learning) | 220 | `docs/library/courses-and-learning/volume-01.md`, `docs/library/courses-and-learning/volume-02.md`, `docs/library/courses-and-learning/volume-03.md`, `docs/library/courses-and-learning/volume-04.md` |
+| [Bot fleet](#bot-fleet) | 1184 | `docs/library/bot-fleet/volume-01.md`, `docs/library/bot-fleet/volume-02.md`, `docs/library/bot-fleet/volume-03.md`, `docs/library/bot-fleet/volume-04.md`, `docs/library/bot-fleet/volume-05.md`, `docs/library/bot-fleet/volume-06.md`, `docs/library/bot-fleet/volume-07.md` |
+| [Divisions, industries and revenue](#divisions-and-business) | 106 | `docs/library/divisions-and-business/volume-01.md` |
+| [Engines and creative studio](#engines-and-creative) | 113 | `docs/library/engines-and-creative/volume-01.md`, `docs/library/engines-and-creative/volume-02.md` |
+| [Language arena](#language-arena) | 3 | `docs/library/language-arena/volume-01.md` |
+| [Architecture and contracts](#architecture-and-contracts) | 95 | `docs/library/architecture-and-contracts/volume-01.md`, `docs/library/architecture-and-contracts/volume-02.md` |
+| [Operations, repository and runbooks](#operations-and-runbooks) | 163 | `docs/library/operations-and-runbooks/volume-01.md`, `docs/library/operations-and-runbooks/volume-02.md`, `docs/library/operations-and-runbooks/volume-03.md` |
+| [Security, privacy and governance](#security-and-governance) | 17 | `docs/library/security-and-governance/volume-01.md` |
+| [Reports and evidence](#reports-and-evidence) | 119 | `docs/library/reports-and-evidence/volume-01.md`, `docs/library/reports-and-evidence/volume-02.md`, `docs/library/reports-and-evidence/volume-03.md`, `docs/library/reports-and-evidence/volume-04.md` |
+| [Reference and knowledge](#reference-and-knowledge) | 6 | `docs/library/reference-and-knowledge/volume-01.md` |
 
 <a id="agents-and-instructions"></a>
 
