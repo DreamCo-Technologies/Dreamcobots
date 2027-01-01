@@ -5,20 +5,36 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Page Not Found - DreamCo Empire OS</title>
   <meta name="robots" content="noindex" />
-  <link rel="stylesheet" href="/Dreamcobots/website/styles.css" />
+  <script>
+    // GitHub Pages serves this page at any unknown address, including nested ones, where
+    // relative links would point at the wrong folder, so point them at the site's folder.
+    // When the repository root is published, the root 404.html redirects here, to
+    // /Dreamcobots/website/404.html. When the website folder is published, the site folder
+    // is /Dreamcobots/. Served locally (tests, previews), the links stay relative.
+    (function () {
+      var path = location.pathname;
+      var legacy = path.match(/^\/Dreamcobots\/website\/404\.html$/i);
+      var site = path.match(/^\/Dreamcobots\//i);
+      if (!legacy && !site) return;
+      var base = document.createElement("base");
+      base.href = legacy ? path.slice(0, path.length - "404.html".length) : site[0];
+      document.head.appendChild(base);
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-<div id="nav-placeholder"></div><script src="/Dreamcobots/website/nav.js"></script>
+<div id="nav-placeholder"></div><script src="nav.js"></script>
   <main class="container" style="min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;text-align:center">
     <section class="card card-lg" style="max-width:100%">
       <h1 style="font-size:2rem">Page not found</h1>
       <p style="margin:12px 0 20px">Return to Buddy or review the verified repository map.</p>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-        <a class="btn btn-primary" href="/Dreamcobots/website/buddy.html">Open Buddy</a>
-        <a class="btn btn-outline" href="/Dreamcobots/website/system-map.html">Repository Map</a>
+        <a class="btn btn-primary" href="buddy.html">Open Buddy</a>
+        <a class="btn btn-outline" href="system-map.html">Repository Map</a>
       </div>
     </section>
   </main>
-<script src="/Dreamcobots/website/repository-actions.js" data-repository-actions="true" defer></script>
+<script src="repository-actions.js" data-repository-actions="true" defer></script>
 </body>
 </html>
