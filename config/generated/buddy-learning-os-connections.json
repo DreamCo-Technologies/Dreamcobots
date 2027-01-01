@@ -9142,6 +9142,11 @@
     },
     {
       "from": "buddy:learning-os",
+      "to": "repo:ea34b97e81d44b60",
+      "type": "trained_by"
+    },
+    {
+      "from": "buddy:learning-os",
       "to": "repo:07986da1df63b2c4",
       "type": "routes_to"
     },
@@ -42372,6 +42377,20 @@
     },
     {
       "categories": [
+        "learning"
+      ],
+      "evidence": [
+        "tests/test_starter_curriculum.py"
+      ],
+      "id": "repo:ea34b97e81d44b60",
+      "kind": "repository_component",
+      "name": "test_starter_curriculum.py",
+      "readiness": "source_verified",
+      "source_path": "tests/test_starter_curriculum.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
         "models"
       ],
       "evidence": [
@@ -63454,7 +63473,7 @@
       "agents": 39,
       "benchmarks": 306,
       "interfaces": 1001,
-      "learning": 283,
+      "learning": 284,
       "memory": 281,
       "models": 355,
       "ontology": 16,
@@ -63464,19 +63483,19 @@
       "wrappers_adapters": 111
     },
     "competitor_or_baseline_reference_count": 2429,
-    "edge_count": 3311,
+    "edge_count": 3312,
     "external_reference_count": 11556,
-    "node_count": 3312,
+    "node_count": 3313,
     "readiness_counts": {
       "adapter_ready": 10,
       "credentials_required": 3,
       "owner_export_required": 1,
       "repository_verified": 1,
-      "source_verified": 3296,
+      "source_verified": 3297,
       "terms_and_authorization_required": 1
     },
     "status_counts": {
-      "connected": 3297,
+      "connected": 3298,
       "partial": 15
     },
     "unlinked_node_count": 0
