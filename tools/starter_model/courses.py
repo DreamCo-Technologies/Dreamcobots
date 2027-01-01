@@ -8,6 +8,7 @@ training on that bot's own approved material: its division course, its study pla
 named after it. Each run saves a checkpoint, resumes next time, and reports the score on the bot's
 held-out text before and after, so progress is measured, not assumed.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -23,9 +24,9 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/starter_model"))
-from build_corpus import SECRET, file_text  # noqa: E402
-from build_fleet_roadmap import REGULATED, STAGES, wave_of  # noqa: E402
-from train_tester import TinyLM, fast_encode, windows  # noqa: E402
+from build_corpus import SECRET, file_text
+from build_fleet_roadmap import REGULATED, STAGES, wave_of
+from train_tester import TinyLM, fast_encode, windows
 
 COURSES = ROOT / "config/bot-training-courses.json"
 WORKFLOW = ROOT / ".github/workflows/bot-course-run.yml"
@@ -39,12 +40,26 @@ def slug(name: str) -> str:
 
 
 def build() -> list[dict]:
-    masterbots = json.loads((ROOT / "config/masterbot-65-registry.json").read_text())["divisions"]
-    domains = json.loads((ROOT / "config/generated/masterbot-55-domain-crosswalk.json").read_text())["domains"]
-    biomed = json.loads((ROOT / "config/biomed-45m-specialist-category-registry.json").read_text())["categories"]
-    programs = json.loads((ROOT / "website/data/dreamco-institute-programs.json").read_text())["programs"]
-    entries = [("masterbot", d["name"]) for d in masterbots] + [("domain", d["domain_name"]) for d in domains]
-    entries += [("domain", c["division_name"]) for c in biomed if ("domain", c["division_name"]) not in entries]
+    masterbots = json.loads((ROOT / "config/masterbot-65-registry.json").read_text())[
+        "divisions"
+    ]
+    domains = json.loads(
+        (ROOT / "config/generated/masterbot-55-domain-crosswalk.json").read_text()
+    )["domains"]
+    biomed = json.loads(
+        (ROOT / "config/biomed-45m-specialist-category-registry.json").read_text()
+    )["categories"]
+    programs = json.loads(
+        (ROOT / "website/data/dreamco-institute-programs.json").read_text()
+    )["programs"]
+    entries = [("masterbot", d["name"]) for d in masterbots] + [
+        ("domain", d["domain_name"]) for d in domains
+    ]
+    entries += [
+        ("domain", c["division_name"])
+        for c in biomed
+        if ("domain", c["division_name"]) not in entries
+    ]
     jobs = {j["division"]: j["id"] for j in json.loads(JOBS.read_text())["sims"]}
     courses = []
     for kind, name in sorted(entries, key=lambda e: (e[1].lower(), e[0])):
@@ -54,27 +69,61 @@ def build() -> list[dict]:
         if kind == "domain" and curriculum.exists():
             sources.append(curriculum.relative_to(ROOT).as_posix())
         wanted = "masterbot-" if kind == "masterbot" else "division-"
-        program_ids = [p["id"] for p in programs if p.get("name") == name and p["id"].startswith(wanted)]
-        docs = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "docs").rglob("*.md") if key in p.name.lower().replace("_", "").replace("-", ""))
+        program_ids = [
+            p["id"]
+            for p in programs
+            if p.get("name") == name and p["id"].startswith(wanted)
+        ]
+        docs = sorted(
+            p.relative_to(ROOT).as_posix()
+            for p in (ROOT / "docs").rglob("*.md")
+            if key in p.name.lower().replace("_", "").replace("-", "")
+        )
         sources += docs[:40]
-        courses.append({
-            "id": f"{kind}-{slug(name)}",
-            "name": name,
-            "kind": kind,
-            "wave": wave_of(name),
-            "limit": f"Research and simulation only ({REGULATED[name]})" if name in REGULATED else "Standard gates",
-            "program_ids": program_ids,
-            "sources": sources,
-            "practice_job": jobs.get(key) if kind == "domain" else None,
-            "stages": [{"id": s, "name": n, "runnable": s in {"T0", "T1", "T2"} or (s == "T3" and kind == "domain" and key in jobs)} for s, n, _ in STAGES],
-        })
+        courses.append(
+            {
+                "id": f"{kind}-{slug(name)}",
+                "name": name,
+                "kind": kind,
+                "wave": wave_of(name),
+                "limit": (
+                    f"Research and simulation only ({REGULATED[name]})"
+                    if name in REGULATED
+                    else "Standard gates"
+                ),
+                "program_ids": program_ids,
+                "sources": sources,
+                "practice_job": jobs.get(key) if kind == "domain" else None,
+                "stages": [
+                    {
+                        "id": s,
+                        "name": n,
+                        "runnable": s in {"T0", "T1", "T2"}
+                        or (s == "T3" and kind == "domain" and key in jobs),
+                    }
+                    for s, n, _ in STAGES
+                ],
+            }
+        )
     if (ROOT / "data/buddy-authorized-corpora/starter-v1-train.txt").exists():
         for c in courses:
             t, h = course_text(c)
             c["ready_to_run"] = len(t) >= 5000 and len(h) >= 300
-    COURSES.write_text(json.dumps({"schema": "dreamco.bot_training_courses.v1", "generated_by": "tools/starter_model/courses.py build", "college_standard": "config/ai-college-carryover.json", "courses": courses}, indent=1) + "\n")
+    COURSES.write_text(
+        json.dumps(
+            {
+                "schema": "dreamco.bot_training_courses.v1",
+                "generated_by": "tools/starter_model/courses.py build",
+                "college_standard": "config/ai-college-carryover.json",
+                "courses": courses,
+            },
+            indent=1,
+        )
+        + "\n"
+    )
     options = "\n".join(f"          - {c['id']}" for c in courses)
-    WORKFLOW.write_text(f"""name: Run a Bot's Training Course
+    WORKFLOW.write_text(
+        f"""name: Run a Bot's Training Course
 
 # Generated by tools/starter_model/courses.py build. Don't edit by hand.
 # Open Actions, pick this workflow, press "Run workflow", choose a bot and press Run.
@@ -146,27 +195,48 @@ jobs:
           name: course-${{{{ github.event.inputs.bot }}}}-${{{{ github.run_id }}}}
           path: artifacts/courses/${{{{ github.event.inputs.bot }}}}/report.json
           retention-days: 90
-""")
+"""
+    )
     print(f"wrote {len(courses)} courses and the Run-button workflow")
     return courses
 
 
 def course_text(course: dict) -> tuple[bytes, bytes]:
-    programs = {p["id"]: p for p in json.loads((ROOT / "website/data/dreamco-institute-programs.json").read_text())["programs"]}
-    chunks = [json.dumps(programs[i], ensure_ascii=False) for i in course["program_ids"] if i in programs]
+    programs = {
+        p["id"]: p
+        for p in json.loads(
+            (ROOT / "website/data/dreamco-institute-programs.json").read_text()
+        )["programs"]
+    }
+    chunks = [
+        json.dumps(programs[i], ensure_ascii=False)
+        for i in course["program_ids"]
+        if i in programs
+    ]
     if course.get("practice_job"):
         # T3: the division's learn-by-doing job, as situation, right move and reason, and each wrong move and why.
-        job = next(j for j in json.loads(JOBS.read_text())["sims"] if j["id"] == course["practice_job"])
+        job = next(
+            j
+            for j in json.loads(JOBS.read_text())["sims"]
+            if j["id"] == course["practice_job"]
+        )
         for step in job["steps"]:
             chunks.append(f"{job['title']}. Do: {step['do']}. Why: {step['why']}")
-            chunks += [f"{job['title']}. Don't: {w['do']}. Because: {w['why']}" for w in step["wrong"]]
+            chunks += [
+                f"{job['title']}. Don't: {w['do']}. Because: {w['why']}"
+                for w in step["wrong"]
+            ]
     for rel in course["sources"]:
         text = file_text(ROOT / rel)
         if not SECRET.search(text):
             chunks.append(text)
     # Hold out about one line in ten, and drop any held-out line the starter model already read,
     # so "before" and "after" are both scored on text neither model has seen.
-    starter_seen = set((ROOT / "data/buddy-authorized-corpora/starter-v1-train.txt").read_text(encoding="utf-8").split("\n"))
+    starter_seen = set(
+        (ROOT / "data/buddy-authorized-corpora/starter-v1-train.txt")
+        .read_text(encoding="utf-8")
+        .split("\n")
+    )
     train, held = [], []
     for line in "\n".join(chunks).split("\n"):
         if not line.strip():
@@ -182,14 +252,18 @@ def course_text(course: dict) -> tuple[bytes, bytes]:
 def run(course_id: str, minutes: float, steps: int) -> dict:
     courses = {c["id"]: c for c in json.loads(COURSES.read_text())["courses"]}
     if course_id not in courses:
-        raise SystemExit(f"Unknown bot {course_id!r}. Run `courses.py build` to refresh the list.")
+        raise SystemExit(
+            f"Unknown bot {course_id!r}. Run `courses.py build` to refresh the list."
+        )
     course = courses[course_id]
     starter = json.loads((STARTER / "report.json").read_text())
     tokenizer = json.loads((STARTER / "tokenizer.json").read_text())
     method = starter["ranking"][0]
     train_bytes, held_bytes = course_text(course)
     if len(train_bytes) < 5000 or len(held_bytes) < 300:
-        raise SystemExit(f"{course['name']} has too little approved material to train yet. Add lessons or jobs for it first.")
+        raise SystemExit(
+            f"{course['name']} has too little approved material to train yet. Add lessons or jobs for it first."
+        )
     out = OUT / course_id
     out.mkdir(parents=True, exist_ok=True)
     tr = fast_encode(train_bytes, tokenizer["merges"])
@@ -202,7 +276,11 @@ def run(course_id: str, minutes: float, steps: int) -> dict:
     base = TinyLM(tokenizer["vocab_size"])
     base.load(STARTER / f"{method}.npz")
     ckpt = out / "model.npz"
-    meta = model.load(ckpt) if ckpt.exists() else model.load(STARTER / f"{method}.npz") | {"course_steps": 0}
+    meta = (
+        model.load(ckpt)
+        if ckpt.exists()
+        else model.load(STARTER / f"{method}.npz") | {"course_steps": 0}
+    )
     meta.setdefault("course_steps", 0)
     rng = np.random.default_rng(5000 + meta["course_steps"])
     t0, done = time.time(), 0
@@ -213,13 +291,21 @@ def run(course_id: str, minutes: float, steps: int) -> dict:
         model.step(Xtr[idx], Ytr[idx], method, 1e-3)
         done += 1
     sample = np.random.default_rng(7).integers(0, len(Yte), min(20000, len(Yte)))
-    before, after = bpb(base.loss(Xte[sample], Yte[sample])), bpb(model.loss(Xte[sample], Yte[sample]))
+    before, after = (
+        bpb(base.loss(Xte[sample], Yte[sample])),
+        bpb(model.loss(Xte[sample], Yte[sample])),
+    )
     # Keep only the best checkpoint: a course may never leave a bot worse than it started.
     best_before = meta.get("best_bits_per_byte", before)
     improved = after < best_before
     if improved:
         meta["course_steps"] += done
-        meta.update(course=course_id, method=method, heldout_bits_per_byte=after, best_bits_per_byte=after)
+        meta.update(
+            course=course_id,
+            method=method,
+            heldout_bits_per_byte=after,
+            best_bits_per_byte=after,
+        )
         model.save(ckpt, meta)
     kept = after if improved else best_before
     report = {
@@ -227,7 +313,15 @@ def run(course_id: str, minutes: float, steps: int) -> dict:
         "name": course["name"],
         "course": course_id,
         "limit": course["limit"],
-        "stage_reached": ("T3 practice" if course.get("practice_job") else "T2 continued pretraining") if kept < before else "Started; not yet better than the starter, so the starter stays in use",
+        "stage_reached": (
+            (
+                "T3 practice"
+                if course.get("practice_job")
+                else "T2 continued pretraining"
+            )
+            if kept < before
+            else "Started; not yet better than the starter, so the starter stays in use"
+        ),
         "improved_this_run": improved,
         "steps_this_run": done,
         "method": method,
@@ -237,10 +331,16 @@ def run(course_id: str, minutes: float, steps: int) -> dict:
         "starter_bits_per_byte": round(before, 4),
         "this_run_bits_per_byte": round(after, 4),
         "kept_bits_per_byte": round(kept, 4),
-        "checkpoint_sha256": hashlib.sha256(ckpt.read_bytes()).hexdigest() if ckpt.exists() else None,
+        "checkpoint_sha256": (
+            hashlib.sha256(ckpt.read_bytes()).hexdigest() if ckpt.exists() else None
+        ),
         "summary": f"{course['name']}: this run scored {after:.3f} bits per byte on held-out text (starter model {before:.3f}; lower is better). "
-                   + ("It improved, so it was saved." if improved else f"It didn't beat the best so far ({kept:.3f}), so the best checkpoint was kept.")
-                   + f" Limit: {course['limit']}.",
+        + (
+            "It improved, so it was saved."
+            if improved
+            else f"It didn't beat the best so far ({kept:.3f}), so the best checkpoint was kept."
+        )
+        + f" Limit: {course['limit']}.",
     }
     (out / "report.json").write_text(json.dumps(report, indent=2) + "\n")
     print(report["summary"])
@@ -248,7 +348,9 @@ def run(course_id: str, minutes: float, steps: int) -> dict:
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("build")
     r = sub.add_parser("run")
@@ -261,5 +363,7 @@ if __name__ == "__main__":
         build()
     else:
         if not a.confirm_authorized_training:
-            raise SystemExit("Refusing to train: pass --confirm-authorized-training (owner approval is in data/training/source_registry.json).")
+            raise SystemExit(
+                "Refusing to train: pass --confirm-authorized-training (owner approval is in data/training/source_registry.json)."
+            )
         run(a.bot, a.minutes, a.steps)

@@ -10,14 +10,18 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools/starter_model"))
 
-from buddy.learning.byte_bpe_trainer import encode, train_byte_bpe  # noqa: E402
-import build_corpus  # noqa: E402
-from train_tester import METHODS, TinyLM, fast_encode, windows  # noqa: E402
+import build_corpus
+from train_tester import METHODS, TinyLM, fast_encode, windows
+
+from buddy.learning.byte_bpe_trainer import encode, train_byte_bpe
 
 
 class StarterModelTests(unittest.TestCase):
     def test_fast_encoder_matches_the_canonical_tokenizer(self):
-        text = "aaaa banana. Change a flat tire safely, then check the spare. café".encode() * 20
+        text = (
+            "aaaa banana. Change a flat tire safely, then check the spare. café".encode()
+            * 20
+        )
         tokenizer = train_byte_bpe([text], 300)
         ids = {h: i for i, h in enumerate(tokenizer["vocab_hex"])}
         expected = [ids[h] for h in encode(text.decode(), tokenizer)]
@@ -41,11 +45,15 @@ class StarterModelTests(unittest.TestCase):
                     model.save(path, {"method": method, "steps_total": 150})
                     copy = TinyLM(32, dim=8, hidden=32, seed=99)
                     self.assertEqual(copy.load(path)["steps_total"], 150)
-                    self.assertAlmostEqual(copy.loss(X[:500], Y[:500]), after, places=10)
+                    self.assertAlmostEqual(
+                        copy.loss(X[:500], Y[:500]), after, places=10
+                    )
                     self.assertEqual(copy.t, model.t)
 
     def test_holdout_split_is_stable_and_separate(self):
-        self.assertEqual(build_corpus.is_holdout("docs/A.md"), build_corpus.is_holdout("docs/A.md"))
+        self.assertEqual(
+            build_corpus.is_holdout("docs/A.md"), build_corpus.is_holdout("docs/A.md")
+        )
         paths = [f"docs/file-{i}.md" for i in range(400)]
         share = sum(build_corpus.is_holdout(p) for p in paths) / len(paths)
         self.assertTrue(0.04 < share < 0.18, share)
@@ -61,9 +69,10 @@ class StarterModelTests(unittest.TestCase):
         self.assertEqual(source["status"], "APPROVED_PROPRIETARY")
         self.assertIn("docs/**/*.md", source["paths"])
 
-
     def test_every_bot_has_its_own_course_and_run_button(self):
-        courses = json.loads((ROOT / "config/bot-training-courses.json").read_text())["courses"]
+        courses = json.loads((ROOT / "config/bot-training-courses.json").read_text())[
+            "courses"
+        ]
         ids = [c["id"] for c in courses]
         self.assertEqual(len(ids), len(set(ids)))
         self.assertEqual(sum(c["kind"] == "masterbot" for c in courses), 65)
