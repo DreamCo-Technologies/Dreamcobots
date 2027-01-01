@@ -67,6 +67,53 @@ Teach what that division is for and the problems it solves. Do not swap names in
 Finish with: the division name, what passed, and what a human expert should review.
 ```
 
+### Job 5: a distillation plan for every model
+
+Added 2027-01-01 at the owner's request. It can run alongside jobs 1 to 4, on its own branch.
+
+```text
+Work in DreamCo-Technologies/Dreamcobots. Read CLAUDE.md and AGENTS.md first.
+Goal: every model in config/bot-training-courses.json (121 courses: 65 MasterBots, 55 divisions and DreamBiotech) gets a distillation plan, and one path runs for real.
+Read these first and reuse them. Don't write a second version of any of them:
+- docs/BUDDY_DISTILLATION_EXCELLENCE_STANDARD.md (the method) and docs/BUDDY_DISTILL_CONTRACT.md with config/buddy-distill-contract.json (the gate)
+- stages/05_model_foundry/distillation_losses.py, stages/05_model_foundry/on_policy_distillation.py, scripts/arena_teacher_distill.py
+- tools/starter_model/ (the starter model, courses.py and the method contest) and docs/FLEET_TRAINING_ROADMAP.md
+1. Write tools/starter_model/build_distillation_plan.py. It generates config/distillation-plan.json with one entry per course. Each entry lists:
+   - the student: that course's checkpoint, grown from the starter model
+   - teachers in three groups:
+     (a) DreamCo's own models: the best starter checkpoint and the best sibling course by held-out score. These are always allowed.
+     (b) open-weight models whose license allows training a student. Record the license name and link.
+     (c) hosted API teachers (ChatGPT, Grok, Claude, Gemini). Mark each one "blocked" until the contract's teacher_terms_check for that exact model and use says permitted: true and the owner approves.
+   - the method for each teacher: soft-target (logit) distillation only where the teacher's weights or logits are really available; fine-tuning on checked outputs for text-only teachers; on-policy distillation where answers can be checked automatically (code, arena challenges, learn-by-doing jobs)
+   - a frozen held-out test set: the course's held-out split and unseen versions of its practice job
+   - the pass rule: the student beats its own baseline on held-out text and passes the safety gate. A regulated course keeps its "Research and simulation only" limit.
+2. Make one path run end to end on CPU: add a "distill" command to tools/starter_model/courses.py that teaches a course's student from DreamCo's own best checkpoint with soft targets, using the existing TinyLM. Record the score before and after, and keep only the best checkpoint, as courses.py already does.
+3. Tests: every course has a plan; no hosted teacher is usable without a permitted terms check; tools/check_buddy_distill_gate.py still passes; the distill command improves a small synthetic case and never saves a worse checkpoint.
+Do not use any AI service's answers as training data until its terms check for that model and use is recorded as permitted. API access alone is not permission. Several providers' terms, including OpenAI's, limit using outputs to build competing models, so check and record instead of assuming.
+Do not claim any model is distilled or trained beyond what the reports show. Do not merge.
+Finish with: how many courses have plans, which teachers are allowed and which are blocked (with the reason), the before and after score of the real run, and what you did not test.
+```
+
+### Job 6: reverse engineer what's missing
+
+Added 2027-01-01 at the owner's request. Start it after job 5's pull request is open.
+
+```text
+Work in DreamCo-Technologies/Dreamcobots. Read CLAUDE.md and AGENTS.md first.
+Use DreamCo's own method in docs/DREAMCO_REVERSE_ENGINEERING_PLAYBOOK.md and the code in reverse_engineer/ (policy_gate.py, clean_room_gen/, spec_builder/, parsers/). Don't write a second reverse-engineering system.
+Part A: finish the missing readers, in the order the playbook lists them: Python bytecode (.pyc), Windows resources and signatures, Go and Rust build details, debug symbols, iPhone app packages, firmware, packet captures, then machine code turned into readable steps. One reader per draft pull request.
+- Add it to reverse_engineer/parsers/ and, where the playbook has a browser version, to website/reverse-reader.js. Both must give the same answer on the same file.
+- Check it against a standard tool on real sample files, the way the playbook's "Checked on 2026-12-30" section checked nm and readelf, and add your numbers to that section.
+- Read files only. Never run a file, watch a live program, or connect to anything.
+Part B: build what the documents promise but the code lacks. config/generated/markdown-implementation-gap-audit.json counts 1,780 missing implementation references and 214 missing tests.
+- Group them by capability and pick the ten capabilities named in the most documents.
+- For each one, follow the playbook's loop: record who owns the reference and what you're allowed to study, pin the exact version, write a behavior spec, then write original code and tests from the spec. Use only DreamCo's own code, open-source code whose license allows it, or public standards and documentation.
+- Regenerate the audit afterward and report how much the count fell.
+Rules: never bypass locks, copy protection, license keys or encryption. Never copy someone else's source code; write the behavior spec first, then original code, as clean_room_gen/ requires. Stop and ask if a target's permission is unclear.
+Do not merge.
+Finish with: each reader or capability, the file it was checked on and the result, the audit count before and after, and what you did not test.
+```
+
 ## Grok
 
 ### Job 1: finish the competitor table
