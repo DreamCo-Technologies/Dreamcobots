@@ -1292,6 +1292,11 @@
     },
     {
       "from": "buddy:learning-os",
+      "to": "repo:cf6c9d84cb430e0d",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
       "to": "repo:1b9c650a8fbf4cb0",
       "type": "routes_to"
     },
@@ -19931,6 +19936,20 @@
       "name": "human-reviewed-evaluation.yml",
       "readiness": "source_verified",
       "source_path": ".github/workflows/human-reviewed-evaluation.yml",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "runtime_workflows"
+      ],
+      "evidence": [
+        ".github/workflows/hustle-buddy.yml"
+      ],
+      "id": "repo:cf6c9d84cb430e0d",
+      "kind": "repository_component",
+      "name": "hustle-buddy.yml",
+      "readiness": "source_verified",
+      "source_path": ".github/workflows/hustle-buddy.yml",
       "status": "connected"
     },
     {
@@ -62309,24 +62328,24 @@
       "models": 326,
       "ontology": 16,
       "resources": 213,
-      "runtime_workflows": 494,
+      "runtime_workflows": 495,
       "tools": 718,
       "wrappers_adapters": 111
     },
     "competitor_or_baseline_reference_count": 2170,
-    "edge_count": 3251,
+    "edge_count": 3252,
     "external_reference_count": 11390,
-    "node_count": 3252,
+    "node_count": 3253,
     "readiness_counts": {
       "adapter_ready": 10,
       "credentials_required": 3,
       "owner_export_required": 1,
       "repository_verified": 1,
-      "source_verified": 3236,
+      "source_verified": 3237,
       "terms_and_authorization_required": 1
     },
     "status_counts": {
-      "connected": 3237,
+      "connected": 3238,
       "partial": 15
     },
     "unlinked_node_count": 0

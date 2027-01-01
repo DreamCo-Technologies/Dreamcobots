@@ -2097,6 +2097,12 @@
     {
       "area": ".github",
       "kind": "delivery",
+      "path": ".github/workflows/hustle-buddy.yml",
+      "protected": false
+    },
+    {
+      "area": ".github",
+      "kind": "delivery",
       "path": ".github/workflows/intelligent-issue-cleaner.yml",
       "protected": false
     },
@@ -13101,6 +13107,48 @@
     {
       "area": "buddy",
       "kind": "orchestration",
+      "path": "buddy/hustle_buddy/__init__.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/hustle_buddy/autonomy.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/hustle_buddy/companion.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/hustle_buddy/honesty.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/hustle_buddy/matcher.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/hustle_buddy/playbooks.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/hustle_buddy/profile.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
       "path": "buddy/hustler_rnd/.env.example",
       "protected": true
     },
@@ -20625,6 +20673,12 @@
     {
       "area": "config",
       "kind": "configuration",
+      "path": "config/hustle_buddy/money_paths.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
       "path": "config/implementation-quality-allowlist.json",
       "protected": false
     },
@@ -27580,6 +27634,12 @@
       "area": "docs",
       "kind": "documentation",
       "path": "docs/buddy-video-mastery-release.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/buddy/HUSTLE_BUDDY.md",
       "protected": false
     },
     {
@@ -45201,6 +45261,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_hustle_buddy.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_hustle_freebie_watchtower.py",
       "protected": false
     },
@@ -56830,7 +56896,7 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 9363,
+    "files": 9374,
     "pages": 328,
     "protected_paths": 4
   }

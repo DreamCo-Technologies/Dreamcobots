@@ -10842,6 +10842,12 @@
     },
     {
       "basis": "conservative_path_rule",
+      "path": "docs/buddy/HUSTLE_BUDDY.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
       "path": "docs/capabilities/BATCH_13_2401_2600.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
@@ -13485,7 +13491,7 @@
       "path": ".githooks"
     },
     {
-      "file_count": 371,
+      "file_count": 372,
       "path": ".github"
     },
     {
@@ -13529,7 +13535,7 @@
       "path": "bots"
     },
     {
-      "file_count": 573,
+      "file_count": 580,
       "path": "buddy"
     },
     {
@@ -13557,7 +13563,7 @@
       "path": "command-center"
     },
     {
-      "file_count": 1031,
+      "file_count": 1032,
       "path": "config"
     },
     {
@@ -13589,7 +13595,7 @@
       "path": "docker"
     },
     {
-      "file_count": 754,
+      "file_count": 755,
       "path": "docs"
     },
     {
@@ -13765,7 +13771,7 @@
       "path": "team"
     },
     {
-      "file_count": 1221,
+      "file_count": 1222,
       "path": "tests"
     },
     {
@@ -13789,12 +13795,12 @@
   "scope": "All Git-tracked Markdown files; full repository path inventory remains in repository-browser.json.",
   "summary": {
     "classification_coverage_percent_tenths": 1000,
-    "classified_markdown_count": 2241,
-    "markdown_file_count": 2241,
-    "repository_file_count": 9363,
+    "classified_markdown_count": 2242,
+    "markdown_file_count": 2242,
+    "repository_file_count": 9374,
     "status_counts": {
       "needs_testing": {
-        "count": 2161,
+        "count": 2162,
         "percent_tenths": 964
       },
       "needs_work": {
@@ -13813,5 +13819,5 @@
     "top_level_areas": 79,
     "verified_tested_documents": 0
   },
-  "tree_paths_sha256": "52437d199d6ea0bee125cba08e9b3144f5d83dc67a47f0e5098c3db61b4a5978"
+  "tree_paths_sha256": "b68ae1e5eeb941e31fc949ac119cade64247c208a7fb668d078cf381bc5f5b29"
 }
