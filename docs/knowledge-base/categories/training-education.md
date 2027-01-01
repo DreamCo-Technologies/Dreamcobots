@@ -2,7 +2,7 @@
 
 Bootcamp materials, courses, study packs, curricula, learning paths, and knowledge transfer.
 
-**Documents:** 193  
+**Documents:** 194  
 **Classification:** deterministic path/title heuristic; review the catalog before treating this assignment as authoritative.
 
 ## Documents
@@ -67,6 +67,7 @@ Bootcamp materials, courses, study packs, curricula, learning paths, and knowled
 - [`docs/DREAMCO_FIRST_PARTY_TRAINING_DATA_FACTORY.md`](../../DREAMCO_FIRST_PARTY_TRAINING_DATA_FACTORY.md) — `curriculum`; lifecycle intent: `learn`; 5330 bytes
 - [`docs/DREAMCO_FIRST_PARTY_TRAINING_FACTORY_AND_BOOTCAMP.md`](../../DREAMCO_FIRST_PARTY_TRAINING_FACTORY_AND_BOOTCAMP.md) — `curriculum`; lifecycle intent: `learn`; 8837 bytes
 - [`docs/DREAMCO_TECHNOLOGIES_BUDDY_BOOTCAMP_COMPLETE_PROPRIETARY_EDUCATION_DIRECTIVE.md`](../../DREAMCO_TECHNOLOGIES_BUDDY_BOOTCAMP_COMPLETE_PROPRIETARY_EDUCATION_DIRECTIVE.md) — `curriculum`; lifecycle intent: `learn`; 14012 bytes
+- [`docs/FLEET_TRAINING_ROADMAP.md`](../../FLEET_TRAINING_ROADMAP.md) — `implementation-guide`; lifecycle intent: `learn`; 13385 bytes
 - [`docs/FREECODECAMP_COMPLETE_BUDDY_LEARNING_PATH.md`](../../FREECODECAMP_COMPLETE_BUDDY_LEARNING_PATH.md) — `reference-document`; lifecycle intent: `learn`; 23552 bytes
 - [`docs/FREECODECAMP_GITHUB_CURRICULUM_INGESTION.md`](../../FREECODECAMP_GITHUB_CURRICULUM_INGESTION.md) — `curriculum`; lifecycle intent: `learn`; 4173 bytes
 - [`docs/GPU_TRAINING_FACTORY.md`](../../GPU_TRAINING_FACTORY.md) — `curriculum`; lifecycle intent: `learn`; 5450 bytes
