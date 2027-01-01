@@ -103,6 +103,7 @@ Documents whose path and title do not provide enough signal for a confident prim
 - [`docs/architecture/RESOURCE_SCALED_DYNAMIC_FLEET.md`](../../architecture/RESOURCE_SCALED_DYNAMIC_FLEET.md) — `reference-document`; lifecycle intent: `reference`; 2979 bytes
 - [`docs/architecture/UNIVERSAL_VISUAL_TASK_ASSISTANT.md`](../../architecture/UNIVERSAL_VISUAL_TASK_ASSISTANT.md) — `reference-document`; lifecycle intent: `reference`; 9285 bytes
 - [`docs/buddy-video-mastery-release.md`](../../buddy-video-mastery-release.md) — `reference-document`; lifecycle intent: `reference`; 1318 bytes
+- [`docs/buddy/HUSTLE_BUDDY.md`](../../buddy/HUSTLE_BUDDY.md) — `reference-document`; lifecycle intent: `reference`; 5793 bytes
 - [`docs/completion/WORKBENCH_STATUS.md`](../../completion/WORKBENCH_STATUS.md) — `reference-document`; lifecycle intent: `reference`; 4669 bytes
 - [`docs/conversation-checklists/CHAT-01-daily-dreamco-repository-debug.md`](../../conversation-checklists/CHAT-01-daily-dreamco-repository-debug.md) — `reference-document`; lifecycle intent: `reference`; 1466 bytes
 - [`docs/conversation-checklists/CHAT-02-repository-engineering-review-1.md`](../../conversation-checklists/CHAT-02-repository-engineering-review-1.md) — `reference-document`; lifecycle intent: `reference`; 1467 bytes

@@ -2097,6 +2097,12 @@
     {
       "area": ".github",
       "kind": "delivery",
+      "path": ".github/workflows/hustle-buddy.yml",
+      "protected": false
+    },
+    {
+      "area": ".github",
+      "kind": "delivery",
       "path": ".github/workflows/intelligent-issue-cleaner.yml",
       "protected": false
     },
@@ -2176,12 +2182,6 @@
       "area": ".github",
       "kind": "delivery",
       "path": ".github/workflows/masterbot-routing-audit.yml",
-      "protected": false
-    },
-    {
-      "area": ".github",
-      "kind": "delivery",
-      "path": ".github/workflows/md-library.yml",
       "protected": false
     },
     {
@@ -13107,6 +13107,48 @@
     {
       "area": "buddy",
       "kind": "orchestration",
+      "path": "buddy/hustle_buddy/__init__.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/hustle_buddy/autonomy.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/hustle_buddy/companion.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/hustle_buddy/honesty.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/hustle_buddy/matcher.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/hustle_buddy/playbooks.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/hustle_buddy/profile.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
       "path": "buddy/hustler_rnd/.env.example",
       "protected": true
     },
@@ -20631,6 +20673,12 @@
     {
       "area": "config",
       "kind": "configuration",
+      "path": "config/hustle_buddy/money_paths.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
       "path": "config/implementation-quality-allowlist.json",
       "protected": false
     },
@@ -22534,18 +22582,6 @@
       "area": "config",
       "kind": "configuration",
       "path": "config/public-lab-learning-methods.json",
-      "protected": false
-    },
-    {
-      "area": "config",
-      "kind": "configuration",
-      "path": "config/public-library-approvals.json",
-      "protected": false
-    },
-    {
-      "area": "config",
-      "kind": "configuration",
-      "path": "config/public-library-exclusions.json",
       "protected": false
     },
     {
@@ -26481,12 +26517,6 @@
     {
       "area": "docs",
       "kind": "documentation",
-      "path": "docs/LIBRARY_INDEX.md",
-      "protected": false
-    },
-    {
-      "area": "docs",
-      "kind": "documentation",
       "path": "docs/LOCAL_BACKEND.md",
       "protected": false
     },
@@ -27141,12 +27171,6 @@
     {
       "area": "docs",
       "kind": "documentation",
-      "path": "docs/_config.yml",
-      "protected": false
-    },
-    {
-      "area": "docs",
-      "kind": "documentation",
       "path": "docs/actions/ACTIONS_10_CONTROL_PLANE.md",
       "protected": false
     },
@@ -27610,6 +27634,12 @@
       "area": "docs",
       "kind": "documentation",
       "path": "docs/buddy-video-mastery-release.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/buddy/HUSTLE_BUDDY.md",
       "protected": false
     },
     {
@@ -28528,18 +28558,6 @@
       "area": "docs",
       "kind": "documentation",
       "path": "docs/learning/BUDDY_ADAPTIVE_SPACED_REPETITION.md",
-      "protected": false
-    },
-    {
-      "area": "docs",
-      "kind": "documentation",
-      "path": "docs/library/MOVE_PLAN.csv",
-      "protected": false
-    },
-    {
-      "area": "docs",
-      "kind": "documentation",
-      "path": "docs/library/index.json",
       "protected": false
     },
     {
@@ -33064,12 +33082,6 @@
       "area": "reports",
       "kind": "supporting",
       "path": "reports/PLUGIN_GAP_BOT.json",
-      "protected": false
-    },
-    {
-      "area": "reports",
-      "kind": "supporting",
-      "path": "reports/PRIVACY_CHECK.md",
       "protected": false
     },
     {
@@ -45249,6 +45261,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_hustle_buddy.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_hustle_freebie_watchtower.py",
       "protected": false
     },
@@ -46222,18 +46240,6 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_public_library.py",
-      "protected": false
-    },
-    {
-      "area": "tests",
-      "kind": "verification",
-      "path": "tests/test_public_library_site.py",
-      "protected": false
-    },
-    {
-      "area": "tests",
-      "kind": "verification",
-      "path": "tests/test_public_privacy_check.py",
       "protected": false
     },
     {
@@ -48783,12 +48789,6 @@
     {
       "area": "tools",
       "kind": "tooling",
-      "path": "tools/build_md_library.py",
-      "protected": false
-    },
-    {
-      "area": "tools",
-      "kind": "tooling",
       "path": "tools/build_model_benchmark_scorecard.py",
       "protected": false
     },
@@ -49089,12 +49089,6 @@
     {
       "area": "tools",
       "kind": "tooling",
-      "path": "tools/check_md_library.py",
-      "protected": false
-    },
-    {
-      "area": "tools",
-      "kind": "tooling",
       "path": "tools/check_must_have_study_resources.py",
       "protected": false
     },
@@ -49102,12 +49096,6 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/check_pages_discovery.py",
-      "protected": false
-    },
-    {
-      "area": "tools",
-      "kind": "tooling",
-      "path": "tools/check_public_privacy.py",
       "protected": false
     },
     {
@@ -50890,12 +50878,6 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/video_scan_manifest.py",
-      "protected": false
-    },
-    {
-      "area": "tools",
-      "kind": "tooling",
-      "path": "tools/withhold_public_docs.py",
       "protected": false
     },
     {
@@ -56914,7 +56896,7 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 9377,
+    "files": 9374,
     "pages": 328,
     "protected_paths": 4
   }
