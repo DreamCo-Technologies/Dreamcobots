@@ -60,7 +60,9 @@ class StarterModelTests(unittest.TestCase):
 
     def test_secret_like_text_is_refused(self):
         self.assertTrue(build_corpus.SECRET.search("key = sk_live_abcdef"))
-        self.assertTrue(build_corpus.SECRET.search("-----BEGIN RSA " + "PRIVATE KEY-----"))
+        self.assertTrue(
+            build_corpus.SECRET.search("-----BEGIN RSA " + "PRIVATE KEY-----")
+        )
         self.assertFalse(build_corpus.SECRET.search("Loosen the lug nuts half a turn."))
 
     def test_owner_approval_is_recorded(self):
