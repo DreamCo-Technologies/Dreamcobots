@@ -90,7 +90,7 @@ Documents whose path and title do not provide enough signal for a confident prim
 - [`docs/HOLLYWOOD_AND_MUSIC_STUDIO_SETUP.md`](../../HOLLYWOOD_AND_MUSIC_STUDIO_SETUP.md) — `reference-document`; lifecycle intent: `reference`; 15274 bytes
 - [`docs/HUMAN_REVIEWED_GENERAL_INTELLIGENCE.md`](../../HUMAN_REVIEWED_GENERAL_INTELLIGENCE.md) — `reference-document`; lifecycle intent: `reference`; 9703 bytes
 - [`docs/INDUSTRY_PARITY.md`](../../INDUSTRY_PARITY.md) — `reference-document`; lifecycle intent: `reference`; 1895 bytes
-- [`docs/LIBRARY_INDEX.md`](../../LIBRARY_INDEX.md) — `reference-document`; lifecycle intent: `reference`; 284623 bytes
+- [`docs/LIBRARY_INDEX.md`](../../LIBRARY_INDEX.md) — `reference-document`; lifecycle intent: `reference`; 285161 bytes
 - [`docs/MAKE_ANYTHING.md`](../../MAKE_ANYTHING.md) — `reference-document`; lifecycle intent: `reference`; 4273 bytes
 - [`docs/MERCHANT_VALUE_REVENUE_PLAN.md`](../../MERCHANT_VALUE_REVENUE_PLAN.md) — `reference-document`; lifecycle intent: `reference`; 3059 bytes
 - [`docs/MODEL_BENCHMARK_SCORECARD.md`](../../MODEL_BENCHMARK_SCORECARD.md) — `reference-document`; lifecycle intent: `reference`; 4020 bytes
