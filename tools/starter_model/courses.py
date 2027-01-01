@@ -178,7 +178,10 @@ jobs:
           python tools/starter_model/build_corpus.py
           test -f artifacts/starter_model/report.json || python tools/starter_model/train_tester.py --confirm-authorized-training --steps 3000
       - name: Train the bot's course
-        run: python tools/starter_model/courses.py run "${{{{ github.event.inputs.bot }}}}" --confirm-authorized-training --minutes "${{{{ github.event.inputs.minutes }}}}"
+        env:
+          BOT: ${{{{ github.event.inputs.bot }}}}
+          MINUTES: ${{{{ github.event.inputs.minutes }}}}
+        run: python tools/starter_model/courses.py run "$BOT" --confirm-authorized-training --minutes "$MINUTES"
       - name: Save this bot's checkpoint
         if: success()
         uses: actions/cache/save@v4

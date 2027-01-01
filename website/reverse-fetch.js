@@ -7,7 +7,8 @@
   const MAX_REPO_FILE = 512 * 1024;
   const MAX_REPO_TOTAL = 8 * 1024 * 1024;
   const CODE = /\.(?:js|mjs|cjs|jsx|ts|tsx|py|html?|vue|php|rb|go|rs|java|kt|swift|cs|c|h|cpp|hpp|dart|lua|gd|sh|json)$/i;
-  const SKIP = /(^|\/)(?:node_modules|vendor|dist|build|\.git)\/|\.min\.js$/i;
+  const SKIP_FOLDER = /(?:^|\/)(?:node_modules|vendor|dist|build|\.git)\//i;
+  const SKIP_FILE = /\.min\.js$/i;
 
   function parse(raw) {
     let url;
@@ -78,7 +79,7 @@
     say("Listing " + wanted.owner + "/" + wanted.repo + " (" + branch + ")…");
     const tree = await get(fetchImpl, "https://api.github.com/repos/" + encodeURIComponent(wanted.owner) + "/" + encodeURIComponent(wanted.repo) + "/git/trees/" + encodeURIComponent(branch) + "?recursive=1", true);
     const rows = (tree.tree || []).filter(function (row) {
-      return row.type === "blob" && CODE.test(row.path) && !SKIP.test(row.path) && row.size <= MAX_REPO_FILE &&
+      return row.type === "blob" && CODE.test(row.path) && !SKIP_FOLDER.test(row.path) && !SKIP_FILE.test(row.path) && row.size <= MAX_REPO_FILE &&
         (!wanted.prefix || row.path === wanted.prefix || row.path.indexOf(wanted.prefix + "/") === 0);
     }).sort(function (a, b) { return a.size - b.size; });
     if (!rows.length) throw new Error("No readable code files were found there (they may all be too large, or in folders this tool skips).");

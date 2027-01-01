@@ -155,6 +155,8 @@ test("fetch and analyze a GitHub repository, skipping vendored code", async () =
   const tree = JSON.stringify({ tree: [
     { type: "blob", path: "src/app.py", size: 40 },
     { type: "blob", path: "node_modules/x/index.js", size: 10 },
+    { type: "blob", path: "packages/a/vendor/y.js", size: 10 },
+    { type: "blob", path: "src/app.min.js", size: 10 },
     { type: "blob", path: "big.js", size: 999999 },
   ] });
   const got = await F.fetchAndAnalyze("https://github.com/o/r", {

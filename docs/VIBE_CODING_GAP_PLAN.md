@@ -1,6 +1,6 @@
-# Buddy vibe coding vs Replit — honest gap plan
+# Buddy vibe coding vs the leading hosted builder — honest gap plan
 
-Date: 2026-12-31. Owner goal: Buddy's vibe-coding engine should compete with Replit.
+Date: 2026-12-31. Owner goal: Buddy's vibe-coding engine should compete with the leading hosted builder.
 This is a gap plan, not a claim of parity. Stages use the master-brief ladder.
 
 ## Where Buddy stands today (verified in repo + live page)
@@ -18,19 +18,18 @@ This is a gap plan, not a claim of parity. Stages use the master-brief ladder.
 - Data: localStorage only. No server, database, accounts, payments, packages,
   collaboration, mobile build, monitoring, or hosted deployment.
 
-## What Replit offers (public sources, Dec 2026)
+## What it offers (public sources, Dec 2026)
 
-Replit Agent 4: prompt to full-stack app (front end, back end, PostgreSQL, auth)
+Its current agent: prompt to full-stack app (front end, back end, PostgreSQL, auth)
 with hosting, custom domains, autoscaling and monitoring included; agent tests its
 own work in a browser and fixes issues; design canvas; parallel tasks; GitHub sync
 and zip export; native iOS/Android path; collaboration (5-15 builders); 100+
 integrations. Pricing: Core about $20/month, Pro about $100/month, plus effort-based
-agent credits. Sources: replit.com/discover/best-no-code-app-builder,
-replit.com/discover/replit-vs-v0 (checked 2026-12-31).
+agent credits. Sources: the provider's own comparison and no-code builder pages (checked 2026-12-31).
 
 ## The gaps that decide competitiveness, in order
 
-1. **Zero-setup generation.** Replit works on first prompt; Buddy asks for a model
+1. **Zero-setup generation.** The hosted builder works on first prompt; Buddy asks for a model
    connection first. Fix options, owner decision required because each has cost:
    (a) hosted model gateway with per-user budgets and abuse limits (paid usage),
    (b) free-tier gateway with strict caps, (c) keep BYO and make connect one tap.
@@ -42,7 +41,7 @@ replit.com/discover/replit-vs-v0 (checked 2026-12-31).
    hosted key-value/table API with per-app isolation, auth, and row-level rules,
    generated alongside the front end. This is the largest build; split into lanes:
    API + isolation tests, auth, builder prompt/rules, migration/export.
-4. **Self-test loop depth.** Buddy captures preview errors and fixes once; Replit
+4. **Self-test loop depth.** Buddy captures preview errors and fixes once; the hosted builder
    tests in a real browser. Add scripted click-through checks of generated apps
    (forms, buttons, persistence) with pass/fail evidence before "done".
 5. **Project continuity.** GitHub sync (import/export repo), shareable project links,
@@ -64,7 +63,7 @@ replit.com/discover/replit-vs-v0 (checked 2026-12-31).
 - Codex/Antigravity/Grok: one lane each from gaps 3-6 after owner picks gap 1 option.
 - Owner decisions: hosted-model budget, hosting target, backend provider, pricing.
 
-## Acceptance bar for "competes with Replit"
+## Acceptance bar for "competes with the leading hosted builder"
 
 A new visitor, no setup, can: describe an app, watch it build, use it in preview,
 fix it by chatting, publish to a live URL, and reopen it later with data intact —
