@@ -25,9 +25,9 @@ def test_synthetic_curriculum_is_deterministic_and_holds_out_different_lines(tmp
         held = set((tmp_path / "a" / f"{skill}_holdout.txt").read_text().splitlines())
         assert len(held) > 1
         mixed_train = set((tmp_path / "a" / "train.txt").read_text().splitlines())
-        assert not held & mixed_train, (
-            f"{skill}: a held-out sentence appears in training"
-        )
+        leaked = held & mixed_train
+        sample = sorted(leaked)[:3]
+        assert not leaked, f"{skill}: held-out sentences in training: {sample}"
     mixed = (tmp_path / "a" / "train.txt").read_text().splitlines()
     assert len(mixed) == 300 * len(synthetic.SKILLS)
 

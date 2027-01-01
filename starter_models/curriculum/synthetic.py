@@ -140,8 +140,8 @@ MAKERS = {
 
 
 def held_out(line: str) -> bool:
-    """One sentence in five is kept for testing only, chosen by a stable hash, so a held-out
-    sentence can never appear in training, even in skills with few distinct sentences."""
+    """True for the one sentence in five kept for testing only (a stable hash picks it)."""
+    # A held-out sentence can never appear in training, even in skills with few sentences.
     return int(hashlib.sha256(line.encode()).hexdigest(), 16) % 5 == 0
 
 
