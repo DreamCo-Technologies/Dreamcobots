@@ -96,7 +96,7 @@
     ".npz": 2,
     ".png": 7,
     ".ps1": 1,
-    ".py": 2556,
+    ".py": 2557,
     ".rs": 1,
     ".selfplay": 1,
     ".sh": 11,
@@ -128,7 +128,7 @@
     "reference_asset": 153,
     "server_source": 58,
     "shared_contract": 45,
-    "test": 1280,
+    "test": 1281,
     "web_asset": 248,
     "web_page": 329,
     "workflow": 353
@@ -39525,7 +39525,7 @@
       "suite_id": "leads"
     },
     {
-      "bytes": 2185,
+      "bytes": 3551,
       "kind": "test",
       "path": "tests/learn-by-doing.browser.cjs",
       "suite_id": "repository-contracts"
@@ -45603,6 +45603,12 @@
       "suite_id": "model-routing"
     },
     {
+      "bytes": 11515,
+      "kind": "test",
+      "path": "tests/test_starter_model_gates.py",
+      "suite_id": "model-routing"
+    },
+    {
       "bytes": 3699,
       "kind": "test",
       "path": "tests/test_starter_model_rights.py",
@@ -49197,7 +49203,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 5917,
+      "bytes": 6319,
       "kind": "generator_or_tool",
       "path": "tools/starter_model/build_corpus.py",
       "suite_id": "model-routing"
@@ -49209,19 +49215,19 @@
       "suite_id": "model-routing"
     },
     {
-      "bytes": 15005,
+      "bytes": 17197,
       "kind": "generator_or_tool",
       "path": "tools/starter_model/courses.py",
       "suite_id": "model-routing"
     },
     {
-      "bytes": 4354,
+      "bytes": 7522,
       "kind": "generator_or_tool",
       "path": "tools/starter_model/rights.py",
       "suite_id": "model-routing"
     },
     {
-      "bytes": 13794,
+      "bytes": 15077,
       "kind": "generator_or_tool",
       "path": "tools/starter_model/train_tester.py",
       "suite_id": "model-routing"
@@ -51705,7 +51711,7 @@
       "suite_id": "leads"
     },
     {
-      "bytes": 9919,
+      "bytes": 10294,
       "kind": "web_page",
       "path": "website/learn-by-doing.html",
       "suite_id": "public-site"
@@ -56717,7 +56723,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "fdb779a9da93a2c82e8e34cd",
+  "scan_id": "3c43a9987a871a3e4e8ff50b",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -57376,13 +57382,13 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 14,
-    "files_scanned": 8869,
+    "files_scanned": 8870,
     "literal_api_routes": 312,
     "locally_testable_suites": 26,
     "platform_modules": 33,
     "provider_adapters": 17,
     "shared_route_contracts": 23,
-    "test_files": 1280,
+    "test_files": 1281,
     "test_suites": 28,
     "web_pages": 329,
     "workflows": 353

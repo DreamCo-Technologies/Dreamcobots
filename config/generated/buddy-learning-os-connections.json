@@ -9072,6 +9072,11 @@
     },
     {
       "from": "buddy:learning-os",
+      "to": "repo:b5f1118f53917c64",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
       "to": "repo:383ae31e1e93a972",
       "type": "routes_to"
     },
@@ -42006,6 +42011,20 @@
         "models"
       ],
       "evidence": [
+        "tests/test_starter_model_gates.py"
+      ],
+      "id": "repo:b5f1118f53917c64",
+      "kind": "repository_component",
+      "name": "test_starter_model_gates.py",
+      "readiness": "source_verified",
+      "source_path": "tests/test_starter_model_gates.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "models"
+      ],
+      "evidence": [
         "tests/test_starter_model_rights.py"
       ],
       "id": "repo:383ae31e1e93a972",
@@ -62807,7 +62826,7 @@
       "interfaces": 987,
       "learning": 281,
       "memory": 281,
-      "models": 343,
+      "models": 344,
       "ontology": 16,
       "resources": 213,
       "runtime_workflows": 499,
@@ -62815,19 +62834,19 @@
       "wrappers_adapters": 111
     },
     "competitor_or_baseline_reference_count": 2170,
-    "edge_count": 3277,
+    "edge_count": 3278,
     "external_reference_count": 11391,
-    "node_count": 3278,
+    "node_count": 3279,
     "readiness_counts": {
       "adapter_ready": 10,
       "credentials_required": 3,
       "owner_export_required": 1,
       "repository_verified": 1,
-      "source_verified": 3262,
+      "source_verified": 3263,
       "terms_and_authorization_required": 1
     },
     "status_counts": {
-      "connected": 3263,
+      "connected": 3264,
       "partial": 15
     },
     "unlinked_node_count": 0
