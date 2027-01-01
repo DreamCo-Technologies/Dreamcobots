@@ -24,6 +24,13 @@ Results go to `results/`:
 - `scoreboard.json` with every number
 - `buddy_routing.json`, which language Buddy should use for each kind of job
 
+The latest recorded race is in `results-2027-01-01-linux/`. Every run of every language must match
+the Python reference answer. A hung run is stopped after 10 minutes. Memory is measured through the
+tiny `tools/memwrap.c` wrapper (built with the C compiler if one is installed), so the judge's own
+memory isn't counted, in the same units on Linux and macOS. A language that ran only once shows
+"not measured" for "Same every run". The race exits with an error if any installed language fails
+to build, crashes, hangs, prints bad output or gets a wrong answer.
+
 A language whose tools aren't installed shows "not run". The GitHub workflow runs Linux every
 day and adds a Mac run for Swift.
 

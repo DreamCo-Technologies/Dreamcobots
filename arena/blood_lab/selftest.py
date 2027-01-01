@@ -92,6 +92,9 @@ with tempfile.TemporaryDirectory() as t:
     got = [
         r["verdict"] for r in json.loads((t / "out/results.json").read_text())["tests"]
     ]
+if len(got) != len(CASES):
+    # zip() would quietly drop the missing ones, so check the count first.
+    sys.exit(f"runner returned {len(got)} results for {len(CASES)} cases")
 bad = [(i, c, g) for i, (c, g) in enumerate(zip(CASES, got)) if c[3] != g]
 for i, c, g in bad:
     print(f"case {i} {c[:3]}: wanted {c[3]}, got {g}")

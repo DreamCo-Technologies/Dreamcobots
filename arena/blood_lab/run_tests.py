@@ -108,6 +108,7 @@ def hashes(text, name):
             m = re.search(r"\b[0-9a-f]{12,64}\b", line)
             if m:
                 return m.group(0)
+    return None  # no hash printed for this name
 
 
 def attempt(blood, path, h, cwd):

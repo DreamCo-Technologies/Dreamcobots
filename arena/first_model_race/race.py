@@ -15,6 +15,7 @@ import os
 import pathlib
 import platform
 import shutil
+import signal
 import statistics
 import subprocess
 import sys
@@ -110,21 +111,93 @@ def fmt(cmd, **kw):
     return [str(c).format(**kw) for c in cmd]
 
 
-def peak_mb(cmd, timeout=None):
-    """Run a command; return (exit code, stdout, stderr, peak memory in MB)."""
-    with tempfile.TemporaryFile("w+") as fo, tempfile.TemporaryFile("w+") as fe:
-        p = subprocess.Popen(cmd, stdout=fo, stderr=fe, text=True)
-        try:
-            _, status, usage = os.wait4(p.pid, 0)
-        except ChildProcessError:
-            return None, "", "", 0, 0
-        fo.seek(0)
-        fe.seek(0)
-        out, err = fo.read(), fe.read()
-    rc = os.waitstatus_to_exitcode(status)
-    kb = usage.ru_maxrss / (1024 if sys.platform == "darwin" else 1)
-    cpu_ms = (usage.ru_utime + usage.ru_stime) * 1000
-    return rc, out, err, round(kb / 1024, 1), cpu_ms
+RUN_TIMEOUT_S = 600
+PROBE_TIMEOUT_S = 60
+MEMWRAP_SRC = HERE / "tools/memwrap.c"
+
+
+def build_memwrap(tmp):
+    """Build the tiny memory wrapper. Without a C compiler, memory is measured
+    straight from the judge and the scoreboard says so."""
+    cc = shutil.which("cc") or shutil.which("clang") or shutil.which("gcc")
+    if not cc:
+        return None
+    exe = pathlib.Path(tmp) / "memwrap"
+    p = subprocess.run(
+        [cc, "-O2", "-o", str(exe), str(MEMWRAP_SRC)],
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
+    )
+    return exe if p.returncode == 0 and exe.exists() else None
+
+
+def _stop(p):
+    """Stop a contender and everything it started, then reap it."""
+    try:
+        os.killpg(p.pid, signal.SIGKILL)
+    except (ProcessLookupError, PermissionError):
+        pass
+    try:
+        p.wait(timeout=30)
+    except subprocess.TimeoutExpired:
+        p.kill()
+        p.wait()
+
+
+def peak_mb(cmd, timeout=RUN_TIMEOUT_S, memwrap=None):
+    """Run a command with a hard deadline.
+
+    Returns (exit code, stdout, stderr, peak memory in MB, CPU ms, timed_out).
+    The exit code is None when the run timed out."""
+    with tempfile.TemporaryDirectory() as tmp:
+        report = pathlib.Path(tmp) / "usage.txt"
+        full = [str(memwrap), str(report), *cmd] if memwrap else list(cmd)
+        with (
+            tempfile.TemporaryFile("w+") as fo,
+            tempfile.TemporaryFile("w+") as fe,
+        ):
+            try:
+                p = subprocess.Popen(
+                    full, stdout=fo, stderr=fe, text=True, start_new_session=True
+                )
+            except OSError as exc:
+                return 127, "", str(exc), 0, 0, False
+            deadline = time.monotonic() + timeout
+            usage = None
+            while True:
+                pid, status, usage = os.wait4(p.pid, os.WNOHANG)
+                if pid:
+                    p.returncode = os.waitstatus_to_exitcode(status)
+                    break
+                if time.monotonic() > deadline:
+                    _stop(p)
+                    fo.seek(0)
+                    fe.seek(0)
+                    return None, fo.read(), fe.read(), 0, 0, True
+                time.sleep(0.005)
+            fo.seek(0)
+            fe.seek(0)
+            out, err = fo.read(), fe.read()
+        rc = p.returncode
+        if memwrap:
+            try:
+                kb, cpu_ms = (int(x) for x in report.read_text().split())
+            except (OSError, ValueError):
+                kb, cpu_ms = 0, 0
+        else:
+            kb = usage.ru_maxrss / (1024 if sys.platform == "darwin" else 1)
+            cpu_ms = (usage.ru_utime + usage.ru_stime) * 1000
+    return rc, out, err, round(kb / 1024, 1), cpu_ms, False
+
+
+def refresh_text():
+    """Blood reads a text copy of the corpus. Rebuild it whenever it differs
+    from the binary corpus, so every language trains on the same data."""
+    want = bytes(64 + b for b in DATA.read_bytes())
+    if not TEXT.exists() or TEXT.read_bytes() != want:
+        TEXT.write_bytes(want)
 
 
 def lines_of_code(path):
@@ -164,10 +237,10 @@ def main():
     os.environ.setdefault(
         "BLOOD_RUST_RUNTIME", str(BLOOD_HOME / "bootstrap/libblood_runtime_blood.a")
     )
-    if not TEXT.exists():
-        TEXT.write_bytes(bytes(64 + b for b in DATA.read_bytes()))
+    refresh_text()
     rows = {}
     with tempfile.TemporaryDirectory() as tmp:
+        memwrap = build_memwrap(tmp)
         for name in names:
             tool, rel, build, run = CONTENDERS[name]
             src = HERE / "contenders" / rel
@@ -203,25 +276,32 @@ def main():
                     print(f"{name:<11} build failed")
                     continue
             # Safety: a missing data file must give a clean error, not a crash or a hang.
-            rc, so, se, _, _ = peak_mb(
+            rc, so, se, _, _, _ = peak_mb(
                 fmt(
                     run,
                     src=src,
                     out=out,
                     data=HERE / "data/missing.bin",
                     text=HERE / "data/missing.txt",
-                )
+                ),
+                PROBE_TIMEOUT_S,
             )
-            row["bad_input_handled"] = rc not in (0, None) and rc > 0
-            times, mems, cpus, walls, losses, loss = [], [], [], [], set(), None
+            # A clean error exit counts; a crash by signal (128+) or a hang does not.
+            row["bad_input_handled"] = rc is not None and 0 < rc < 128
+            times, mems, cpus, walls, losses = [], [], [], [], []
             runs = min(a.runs, MAX_RUNS.get(name, a.runs))
             row["runs"] = runs
             for _ in range(runs):
                 w0 = time.perf_counter()
-                rc, so, se, mb, cpu = peak_mb(
-                    fmt(run, src=src, out=out, data=DATA), 600
+                rc, so, se, mb, cpu, timed_out = peak_mb(
+                    fmt(run, src=src, out=out, data=DATA), RUN_TIMEOUT_S, memwrap
                 )
                 walls.append((time.perf_counter() - w0) * 1000)
+                if timed_out:
+                    row.update(
+                        status="timed out", detail=f"no result in {RUN_TIMEOUT_S} s"
+                    )
+                    break
                 if rc != 0:
                     row.update(status="crashed", detail=f"exit {rc} {se[-500:]}")
                     break
@@ -236,14 +316,15 @@ def main():
                     if "holdout_loss" in r
                     else r["holdout_loss_e9"] / 1e9
                 )
-                losses.add(loss)
+                losses.append(loss)
                 times.append(r["train_ms"])
                 mems.append(mb)
                 cpus.append(cpu)
             else:
                 row.update(
                     status="ran",
-                    holdout_loss=loss,
+                    holdout_loss=losses[-1],
+                    holdout_loss_all=losses,
                     train_ms_median=round(statistics.median(times), 1),
                     train_ms_all=times,
                     peak_mb=max(mems),
@@ -254,7 +335,13 @@ def main():
                     run_to_run_spread_pct=round(
                         (max(times) - min(times)) / statistics.median(times) * 100, 1
                     ),
-                    same_answer_every_run=len(losses) == 1,
+                    # One run can't show repeatability: leave it unmeasured.
+                    same_answer_every_run=(
+                        len(set(losses)) == 1 if len(losses) >= 2 else None
+                    ),
+                    memory_method=(
+                        "memwrap" if memwrap else "direct (includes judge start-up)"
+                    ),
                 )
             print(
                 f"{name:<11} {row.get('status')}  loss={row.get('holdout_loss')}  ms={row.get('train_ms_median')}  mb={row.get('peak_mb')}"
@@ -263,7 +350,10 @@ def main():
     ref = rows[REFERENCE].get("holdout_loss")
     for row in rows.values():
         if row.get("status") == "ran":
-            ok = ref is not None and abs(row["holdout_loss"] - ref) < 5e-7
+            # Every run must match the reference, not just the last one.
+            ok = ref is not None and all(
+                abs(loss - ref) < 5e-7 for loss in row["holdout_loss_all"]
+            )
             row["correct"] = ok
             if not ok:
                 row["status"] = "wrong answer"
@@ -336,7 +426,10 @@ def main():
     ]
     for r in sorted(rows.values(), key=lambda r: r.get("train_ms_median", 1e18)):
         if r.get("status") == "ran":
-            yn = lambda v: "yes" if v else "NO"
+
+            def yn(v):
+                return "not measured (1 run)" if v is None else ("yes" if v else "NO")
+
             md.append(
                 f"| {r['language']} | yes | {r['train_ms_median']} | {r['speed_vs_fastest']}x | {r['peak_mb']} | "
                 f"{r['startup_and_load_ms']} | {r.get('build_ms', '-')} | {r.get('program_kb', '-')} | {r['lines_of_code']} | "
@@ -354,7 +447,15 @@ def main():
         ),
     ]
     (out / "SCOREBOARD.md").write_text("\n".join(md) + "\n")
-    sys.exit(1 if any(r.get("status") == "wrong answer" for r in rows.values()) else 0)
+    # A missing toolchain is a skip. Anything else that didn't run cleanly fails.
+    failed = [
+        r["language"]
+        for r in rows.values()
+        if r.get("status") not in ("ran", "not run: toolchain missing")
+    ]
+    if failed:
+        print("failed: " + ", ".join(failed), file=sys.stderr)
+    sys.exit(1 if failed else 0)
 
 
 if __name__ == "__main__":
