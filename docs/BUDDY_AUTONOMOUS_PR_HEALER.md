@@ -26,6 +26,8 @@ Configure repository secret BUDDY_HEALER_TOKEN as a fine-grained PAT or GitHub A
 - Checks: read
 - Actions: read
 
+When the dedicated token is absent, a read-only readiness job publishes a BLOCKED configuration artifact and no repair job, code checkout, lesson, or write permission is activated. A manually requested repair still fails explicitly. Scheduled and event-triggered readiness checks report the blocker without retrying unavailable repair work. Availability is not proof that the token has the required permissions; the repair job retains its dedicated-token check.
+
 The workflow runs every four hours or by manual dispatch, serializes all runs globally, and has a 330-minute job limit. The script has a 270-minute processing budget so the receipt can be uploaded before job timeout. It can defer remaining PRs when the budget expires.
 
 ## Deliberate limitations

@@ -326,3 +326,34 @@ def test_format_python_files_refuses_symlinked_python_targets(tmp_path: Path) ->
     assert not passed
     assert "symlinked Python path" in output
     assert outside.read_text(encoding="utf-8") == "value = 1\\n"
+
+
+def test_missing_token_readiness_is_blocked_without_execution(tmp_path) -> None:
+    import json
+    import os
+    import subprocess
+
+    workflow = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "buddy-autonomous-pr-healer.yml"
+    source = workflow.read_text(encoding="utf-8")
+    assert "needs: readiness" in source
+    assert "if: needs.readiness.outputs.ready == 'true'" in source
+    assert "github.event_name == 'workflow_dispatch' && steps.token.outputs.ready == 'false'" in source
+    block = source.split("      - name: Check dedicated repair token availability\n", 1)[1].split("      - name:", 1)[0]
+    script = "\n".join(line[10:] for line in block.split("        run: |\n", 1)[1].splitlines())
+    output = tmp_path / "output"
+    summary = tmp_path / "summary"
+    for token, expected in [("", "false"), ("test-token", "true")]:
+        output.write_text("")
+        summary.write_text("")
+        receipt = tmp_path / "artifacts" / "pr_healing_blocked.json"
+        receipt.unlink(missing_ok=True)
+        env = dict(os.environ, BUDDY_HEALER_TOKEN=token, GITHUB_OUTPUT=str(output), GITHUB_STEP_SUMMARY=str(summary))
+        subprocess.run(["bash", "-c", script], cwd=tmp_path, env=env, check=True)
+        assert output.read_text().strip() == "ready=" + expected
+        if not token:
+            result = json.loads(receipt.read_text())
+            assert result["status"] == "BLOCKED" and result["repairs_executed"] == 0
+            assert result["training_eligible"] is False
+            assert "BLOCKED" in summary.read_text()
+        else:
+            assert not receipt.exists()

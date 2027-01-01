@@ -13,6 +13,13 @@ class PRReviewSentinelTests(unittest.TestCase):
     def test_conventional_commit_title_is_accepted(self):
         self.assertEqual(title_findings("feat(router): add safe routing"), [])
 
+    def test_dependabot_prefixes_follow_conventional_commit_policy(self):
+        path = Path(__file__).resolve().parents[1] / ".github" / "dependabot.yml"
+        prefixes = [line.split(":", 1)[1].strip().strip('"') for line in path.read_text().splitlines() if line.strip().startswith("prefix:")]
+        self.assertTrue(prefixes)
+        for prefix in prefixes:
+            self.assertEqual(title_findings(prefix + ": bump dependency"), [])
+
     def test_invalid_title_is_rejected(self):
         self.assertTrue(title_findings("Update stuff"))
 
