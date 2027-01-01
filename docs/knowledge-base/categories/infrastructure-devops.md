@@ -20,7 +20,7 @@ CI/CD, workflows, deployment, build systems, runtime, hosting, and developer ope
 - [`.agents/memory/tool-belt-upgrade.md`](../../../.agents/memory/tool-belt-upgrade.md) — `reference-document`; lifecycle intent: `operate`; 1183 bytes
 - [`.github/ISSUE_TEMPLATE/thing-to-fix.md`](../../../.github/ISSUE_TEMPLATE/thing-to-fix.md) — `reference-document`; lifecycle intent: `operate`; 436 bytes
 - [`.github/copilot-instructions.md`](../../../.github/copilot-instructions.md) — `agent-instructions`; lifecycle intent: `operate`; 4407 bytes
-- [`.github/pull_request_template.md`](../../../.github/pull_request_template.md) — `reference-document`; lifecycle intent: `operate`; 1470 bytes
+- [`.github/pull_request_template.md`](../../../.github/pull_request_template.md) — `reference-document`; lifecycle intent: `operate`; 2098 bytes
 - [`.github/skills/buddy-duplex-persona/SKILL.md`](../../../.github/skills/buddy-duplex-persona/SKILL.md) — `agent-instructions`; lifecycle intent: `operate`; 2129 bytes
 - [`docs/BUDDY_BUILD_RUNTIME.md`](../../BUDDY_BUILD_RUNTIME.md) — `reference-document`; lifecycle intent: `operate`; 1573 bytes
 - [`docs/BUDDY_MODEL_PURPOSE_AND_DEPLOYMENT_PROFILES.md`](../../BUDDY_MODEL_PURPOSE_AND_DEPLOYMENT_PROFILES.md) — `runbook`; lifecycle intent: `operate`; 8682 bytes
