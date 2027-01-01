@@ -76,3 +76,9 @@ body[data-buddy-shell="corkboard"] .buddy-simple-thread { background-image:radia
 .bis-detail a { color: var(--buddy-ui-accent); }
 .hidden { position: absolute; left: -9999px; }
 @media (max-width: 800px) { .bis-hero, .bis-layout, .bis-toolbar { grid-template-columns: 1fr; } .bis-detail { position: static; } }
+
+/* Keep the view selection reachable on phones */
+@media (max-width: 800px) {
+  .buddy-header-actions { flex-wrap: wrap; }
+  #buddy-interface-open { display: inline-flex; min-height: 44px; align-items: center; }
+}
