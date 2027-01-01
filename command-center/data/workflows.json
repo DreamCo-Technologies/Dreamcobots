@@ -382,6 +382,18 @@
     },
     {
       "evidence_refs": [
+        ".github/workflows/bot-course-run.yml"
+      ],
+      "execution_status": "not_checked_by_offline_generator",
+      "id": "bot-course-run",
+      "name": "Run a Bot's Training Course",
+      "source_refs": [
+        ".github/workflows/bot-course-run.yml"
+      ],
+      "status": "implemented"
+    },
+    {
+      "evidence_refs": [
         ".github/workflows/bot-production-readiness.yml"
       ],
       "execution_status": "not_checked_by_offline_generator",
@@ -4030,6 +4042,18 @@
     },
     {
       "evidence_refs": [
+        ".github/workflows/starter-model-daily.yml"
+      ],
+      "execution_status": "not_checked_by_offline_generator",
+      "id": "starter-model-daily",
+      "name": "Starter Model Daily Training",
+      "source_refs": [
+        ".github/workflows/starter-model-daily.yml"
+      ],
+      "status": "implemented"
+    },
+    {
+      "evidence_refs": [
         ".github/workflows/startup-factory-contract.yml"
       ],
       "execution_status": "not_checked_by_offline_generator",
@@ -4222,9 +4246,9 @@
     }
   ],
   "schema": "dreamco.command_center.workflows.v1",
-  "source_sha256": "2474a2635047559596a50ad901282c966044c02bc3b1f4b3db4befe44fdc5702",
+  "source_sha256": "a4c213104455c876fee7661004e56361b5eda1c58025993aa15dcd60f7476f1c",
   "summary": {
     "live_runs_checked": 0,
-    "workflow_definitions": 351
+    "workflow_definitions": 353
   }
 }
