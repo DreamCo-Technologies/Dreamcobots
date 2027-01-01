@@ -71,7 +71,7 @@ def list_remote_branches() -> list[tuple[str, str]]:
         if not re.fullmatch(r"[0-9a-f]{40}", sha):
             raise GitCommandError(f"remote branch {ref!r} omitted an exact commit SHA")
         name = ref[len("origin/") :]
-        if name in {"HEAD", "buddy/branch-recovery-ledger"}:
+        if name in {"HEAD", "buddy-branch-recovery-ledger"}:
             continue
         if name:
             rows.append((name, sha))
