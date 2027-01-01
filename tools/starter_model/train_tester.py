@@ -33,7 +33,6 @@ from buddy.learning.byte_bpe_trainer import train_from_manifest
 sys.path.insert(0, str(ROOT / "tools/starter_model"))
 import rights
 
-CORPUS = ROOT / "data/buddy-authorized-corpora"
 METHODS = ("next_token", "label_smoothing", "jepa_aux")
 
 
@@ -158,6 +157,14 @@ class TinyLM:
         return json.loads(str(data["meta"]))
 
 
+def read_meta(path: Path) -> dict:
+    """A checkpoint's saved facts, without loading its weights."""
+    with np.load(path, allow_pickle=False) as data:
+        meta = json.loads(str(data["meta"]))
+        meta["_vocab_rows"] = int(data["p_E"].shape[0])
+    return meta
+
+
 def windows(ids: np.ndarray, k: int):
     X = np.lib.stride_tricks.sliding_window_view(ids[:-1], k)
     return X, ids[k:]
@@ -176,11 +183,24 @@ def baselines(train: np.ndarray, test: np.ndarray, vocab: int) -> dict:
     }
 
 
-def main() -> int:
+def load_manifest(root: Path = ROOT) -> dict:
+    """Read the starter manifest and check it against the registry, every time.
+
+    Called on every run, whether or not a tokenizer is already cached: the
+    registry approval, every source file's scope, each corpus file's rights
+    flags and hash, and the authorized-directory boundary."""
+    manifest = json.loads(
+        (root / "data/buddy-authorized-corpora/starter-v1-manifest.json").read_text()
+    )
+    rights.require_training_manifest(manifest, root)
+    return manifest
+
+
+def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    ap.add_argument("--out", type=Path, default=ROOT / "artifacts/starter_model")
+    ap.add_argument("--out", type=Path, default=None)
     ap.add_argument("--vocab-size", type=int, default=384)
     ap.add_argument(
         "--steps",
@@ -197,35 +217,34 @@ def main() -> int:
     ap.add_argument("--methods", default=",".join(METHODS))
     ap.add_argument("--batch", type=int, default=256)
     ap.add_argument("--confirm-authorized-training", action="store_true")
-    a = ap.parse_args()
+    a = ap.parse_args(argv)
     if not a.confirm_authorized_training:
         raise SystemExit(
             "Refusing to train: pass --confirm-authorized-training (the owner's approval must be in data/training/source_registry.json)."
         )
+    a.out = a.out or root / "artifacts/starter_model"
     a.out.mkdir(parents=True, exist_ok=True)
-    manifest = json.loads((CORPUS / "starter-v1-manifest.json").read_text())
-    # Checked on every run, whether or not the tokenizer is already cached:
-    # the registry approval, every source file's scope, and each corpus file's
-    # rights flags and hash.
+    # Before the cached tokenizer is even opened.
     try:
-        rights.require_training_manifest(manifest, ROOT)
+        manifest = load_manifest(root)
     except (PermissionError, ValueError, FileNotFoundError) as exc:
         raise SystemExit(f"Refusing to train: {exc}") from exc
+    corpus_dir = root / "data/buddy-authorized-corpora"
 
     tok_path = a.out / "tokenizer.json"
     if tok_path.exists():
         tokenizer = json.loads(tok_path.read_text())
     else:
         t0 = time.time()
-        tokenizer = train_from_manifest(manifest, root=ROOT, vocab_size=a.vocab_size)
+        tokenizer = train_from_manifest(manifest, root=root, vocab_size=a.vocab_size)
         tok_path.write_text(json.dumps(tokenizer) + "\n")
         print(
             f"tokenizer trained: {tokenizer['vocab_size']} tokens in {time.time() - t0:.0f}s",
             flush=True,
         )
     vocab = tokenizer["vocab_size"]
-    train_bytes = (ROOT / manifest["corpora"][0]["path"]).read_bytes()
-    test_bytes = (ROOT / manifest["holdout"][0]["path"]).read_bytes()
+    train_bytes = (root / manifest["corpora"][0]["path"]).read_bytes()
+    test_bytes = (root / manifest["holdout"][0]["path"]).read_bytes()
     train_ids, test_ids = (
         fast_encode(train_bytes, tokenizer["merges"]),
         fast_encode(test_bytes, tokenizer["merges"]),
@@ -238,7 +257,11 @@ def main() -> int:
         nats / math.log(2) / bytes_per_token
     )  # bits per byte, comparable across tokenizers
 
-    holdout_sha = manifest["holdout"][0]["sha256"]
+    # Fingerprints of the exact text each score is measured on and trained from.
+    split = {
+        "holdout_sha256": hashlib.sha256(test_bytes).hexdigest(),
+        "train_sha256": hashlib.sha256(train_bytes).hexdigest(),
+    }
     sample = np.random.default_rng(7).integers(0, len(Yte), 20000)
     results = {}
     for method in a.methods.split(","):
@@ -261,10 +284,10 @@ def main() -> int:
         meta["tokenizer_sha256"] = tok_sha
         # Score the kept checkpoint on today's held-out text. A number saved on
         # different held-out text can't be compared with a new score.
-        before = (
-            to_bpb(model.loss(Xte[sample], Yte[sample]))
-            if meta["steps_total"]
-            else None
+        before_nats = model.loss(Xte[sample], Yte[sample]) if meta["steps_total"] else None
+        before = to_bpb(before_nats) if before_nats is not None else None
+        holdout_changed = bool(meta["steps_total"]) and (
+            meta.get("holdout_sha256") != split["holdout_sha256"]
         )
         rng = np.random.default_rng(1000 + meta["steps_total"])
         t0 = time.time()
@@ -285,7 +308,7 @@ def main() -> int:
                 heldout_nats_per_token=test_nats,
                 heldout_bits_per_byte=score,
                 best_bits_per_byte=score,
-                holdout_sha256=holdout_sha,
+                **split,
             )
             model.save(ckpt, meta)
         else:
@@ -294,16 +317,20 @@ def main() -> int:
                 f"{method}: this session scored {score:.3f}, worse than the kept {before:.3f}; kept the checkpoint",
                 flush=True,
             )
+            # Every number kept with it is today's re-measurement on today's
+            # held-out text, never a score saved from different text.
             meta = model.load(ckpt)
             meta.update(
+                heldout_nats_per_token=before_nats,
                 heldout_bits_per_byte=before,
                 best_bits_per_byte=before,
-                holdout_sha256=holdout_sha,
+                holdout_sha256=split["holdout_sha256"],
                 tokenizer_sha256=tok_sha,
             )
             model.save(ckpt, meta)
         results[method] = {
             **meta,
+            "holdout_changed_since_last_save": holdout_changed,
             "parameters": model.count(),
             "checkpoint_sha256": hashlib.sha256(ckpt.read_bytes()).hexdigest(),
         }
@@ -322,8 +349,9 @@ def main() -> int:
             "train_tokens": len(train_ids),
             "bytes_per_token": round(bytes_per_token, 3),
             "manifest_sha256": hashlib.sha256(
-                (CORPUS / "starter-v1-manifest.json").read_bytes()
+                (corpus_dir / "starter-v1-manifest.json").read_bytes()
             ).hexdigest(),
+            **split,
         },
         "tokenizer": {
             "vocab_size": vocab,

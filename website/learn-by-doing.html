@@ -93,7 +93,12 @@ Safety:
         if (!target) return;
         let el = null;
         if (target.kind === "tool") {
-          el = Array.from($("tools").querySelectorAll("button")).find((b) => !b.disabled)
+          // The picked tool is now disabled, so move to its nearest neighbour
+          // (next, then previous), then to the moves once the toolbox is empty.
+          const tools = Array.from($("tools").querySelectorAll("button"));
+          const at = tools.findIndex((b) => b.textContent === target.text);
+          el = tools.slice(at + 1).find((b) => !b.disabled)
+            || tools.slice(0, Math.max(at, 0)).reverse().find((b) => !b.disabled)
             || $("choices").querySelector("button");
         } else if (target.kind === "choice") {
           el = Array.from($("choices").querySelectorAll("button")).find((b) => b.textContent === target.text);
@@ -113,7 +118,7 @@ Safety:
           b.textContent = item;
           b.setAttribute("aria-pressed", String(run.picked.indexOf(item) !== -1));
           b.disabled = run.done || run.picked.indexOf(item) !== -1;
-          b.onclick = function () { const r = S.pick(sim, run, item); run = r.run; say(r.said, /Put the/.test(r.said) ? "bad" : "good"); draw({ kind: "tool" }); };
+          b.onclick = function () { const r = S.pick(sim, run, item); run = r.run; say(r.said, /Put the/.test(r.said) ? "bad" : "good"); draw({ kind: "tool", text: item }); };
           $("tools").appendChild(b);
         });
         $("choices").textContent = "";

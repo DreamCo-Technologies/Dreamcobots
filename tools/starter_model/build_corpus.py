@@ -22,7 +22,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import rights
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT_DIR = ROOT / "data/buddy-authorized-corpora"
 SOURCES = {
     "dreamco-learn-by-doing-jobs": [
         "website/data/skill-sims.json",
@@ -62,20 +61,21 @@ def is_holdout(relative: str) -> bool:
     return int(hashlib.sha256(relative.encode()).hexdigest(), 16) % HOLDOUT_EVERY == 0
 
 
-def build(max_train_bytes: int, out_dir: Path = OUT_DIR) -> dict:
-    entry = rights.approval()
-    allowed = rights.approved_files(entry, ROOT)
-    out_dir.mkdir(parents=True, exist_ok=True)
+def build(max_train_bytes: int, out_dir: Path | None = None, root: Path = ROOT) -> dict:
+    # Fail closed before reading anything: no current approval, no corpus.
+    entry = rights.approval(rights.APPROVAL_KEY, rights.registry_path(root))
+    allowed = rights.approved_files(entry, root)
+    out_dir = out_dir or root / "data/buddy-authorized-corpora"
     train, holdout, skipped, used = [], [], [], {}
     source_files = {"train": [], "holdout": []}
     total = 0
     for source_id, patterns in SOURCES.items():
         files = sorted(
-            {p for pattern in patterns for p in ROOT.glob(pattern) if p.is_file()}
+            {p for pattern in patterns for p in root.glob(pattern) if p.is_file()}
         )
         used[source_id] = 0
         for path in files:
-            relative = path.relative_to(ROOT).as_posix()
+            relative = path.relative_to(root).as_posix()
             if EXCLUDE.search(relative):
                 continue
             if relative not in allowed:
@@ -100,10 +100,16 @@ def build(max_train_bytes: int, out_dir: Path = OUT_DIR) -> dict:
                 source_files["train"].append(relative)
                 total += len(text.encode())
                 used[source_id] += 1
+    # Check the exact files used against the registry as it is now (it may have
+    # changed while reading). The manifest's flags come only from this check.
+    record = rights.authorize_sources(
+        source_files["train"] + source_files["holdout"], rights.APPROVAL_KEY, root
+    )
     corpus = {
         "train": "\n\n".join(train)[:max_train_bytes],
         "holdout": "\n\n".join(holdout)[: max(64_000, max_train_bytes // 10)],
     }
+    out_dir.mkdir(parents=True, exist_ok=True)
     entries = []
     for split, text in corpus.items():
         path = out_dir / f"starter-v1-{split}.txt"
@@ -111,13 +117,11 @@ def build(max_train_bytes: int, out_dir: Path = OUT_DIR) -> dict:
         entries.append(
             {
                 "source_id": f"starter-v1-{split}",
-                "path": path.relative_to(ROOT).as_posix(),
+                "path": path.relative_to(root).as_posix(),
                 "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
                 "source_type": "first_party",
-                "rights_verified": True,
-                "model_training_permission": split == "train",
-                "privacy_reviewed": True,
-                "holdout": split == "holdout",
+                # Every included file passed the SECRET scan above.
+                **rights.corpus_flags(record, split=split, secret_scanned=True),
                 "sensitive": False,
                 "license_evidence_ref": f"data/training/source_registry.json#{rights.APPROVAL_KEY}",
                 "bytes": path.stat().st_size,

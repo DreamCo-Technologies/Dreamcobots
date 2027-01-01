@@ -27,13 +27,11 @@ sys.path.insert(0, str(ROOT / "tools/starter_model"))
 import rights
 from build_corpus import SECRET, file_text
 from build_fleet_roadmap import REGULATED, STAGES, wave_of
-from train_tester import TinyLM, fast_encode, windows
+from train_tester import TinyLM, fast_encode, read_meta, windows
 
 COURSES = ROOT / "config/bot-training-courses.json"
 WORKFLOW = ROOT / ".github/workflows/bot-course-run.yml"
-STARTER = ROOT / "artifacts/starter_model"
 JOBS = ROOT / "website/data/division-jobs.json"
-OUT = ROOT / "artifacts/courses"
 
 
 def slug(name: str) -> str:
@@ -108,7 +106,11 @@ def build() -> list[dict]:
         )
     if (ROOT / "data/buddy-authorized-corpora/starter-v1-train.txt").exists():
         for c in courses:
-            t, h = course_text(c)
+            try:
+                t, h = course_text(c)
+            except rights.RightsError:
+                c["ready_to_run"] = False  # not approved, so not ready
+                continue
             c["ready_to_run"] = len(t) >= 5000 and len(h) >= 300
     COURSES.write_text(
         json.dumps(
@@ -202,13 +204,26 @@ jobs:
     return courses
 
 
-def course_text(course: dict) -> tuple[bytes, bytes]:
+PROGRAMS_REL = "website/data/dreamco-institute-programs.json"
+JOBS_REL = "website/data/division-jobs.json"
+
+
+def course_files(course: dict) -> list[str]:
+    """Every file a course reads training text from."""
+    files = [PROGRAMS_REL] if course.get("program_ids") else []
+    if course.get("practice_job"):
+        files.append(JOBS_REL)
+    return files + list(course["sources"])
+
+
+def course_text(course: dict, root: Path = ROOT) -> tuple[bytes, bytes]:
+    # Every file, including the study-plan and job lists, must be inside the
+    # owner's current approval before any of its text is read.
+    rights.authorize_sources(course_files(course), rights.APPROVAL_KEY, root)
     programs = {
         p["id"]: p
-        for p in json.loads(
-            (ROOT / "website/data/dreamco-institute-programs.json").read_text()
-        )["programs"]
-    }
+        for p in json.loads((root / PROGRAMS_REL).read_text())["programs"]
+    } if course.get("program_ids") else {}
     chunks = [
         json.dumps(programs[i], ensure_ascii=False)
         for i in course["program_ids"]
@@ -218,7 +233,7 @@ def course_text(course: dict) -> tuple[bytes, bytes]:
         # T3: the division's learn-by-doing job, as situation, right move and reason, and each wrong move and why.
         job = next(
             j
-            for j in json.loads(JOBS.read_text())["sims"]
+            for j in json.loads((root / JOBS_REL).read_text())["sims"]
             if j["id"] == course["practice_job"]
         )
         for step in job["steps"]:
@@ -227,16 +242,14 @@ def course_text(course: dict) -> tuple[bytes, bytes]:
                 f"{job['title']}. Don't: {w['do']}. Because: {w['why']}"
                 for w in step["wrong"]
             ]
-    # The course's own files must be inside the owner's approval, checked now.
-    rights.require_in_scope(list(course["sources"]))
     for rel in course["sources"]:
-        text = file_text(ROOT / rel)
+        text = file_text(root / rel)
         if not SECRET.search(text):
             chunks.append(text)
     # Hold out about one line in ten, and drop any held-out line the starter model already read,
     # so "before" and "after" are both scored on text neither model has seen.
     starter_seen = set(
-        (ROOT / "data/buddy-authorized-corpora/starter-v1-train.txt")
+        (root / "data/buddy-authorized-corpora/starter-v1-train.txt")
         .read_text(encoding="utf-8")
         .split("\n")
     )
@@ -252,22 +265,47 @@ def course_text(course: dict) -> tuple[bytes, bytes]:
     return "\n".join(train).encode(), "\n".join(held).encode()
 
 
-def run(course_id: str, minutes: float, steps: int) -> dict:
-    courses = {c["id"]: c for c in json.loads(COURSES.read_text())["courses"]}
+def compatible(meta: dict, tok_sha: str, vocab: int) -> str | None:
+    """Why a checkpoint can't be used with this tokenizer, or None if it can."""
+    if meta.get("tokenizer_sha256") != tok_sha:
+        return "it was trained with a different tokenizer"
+    if meta.get("_vocab_rows") != vocab:
+        return "its vocabulary size doesn't match the tokenizer"
+    return None
+
+
+def run(course_id: str, minutes: float, steps: int, root: Path = ROOT) -> dict:
+    starter_dir = root / "artifacts/starter_model"
+    courses = {
+        c["id"]: c
+        for c in json.loads((root / "config/bot-training-courses.json").read_text())[
+            "courses"
+        ]
+    }
     if course_id not in courses:
         raise SystemExit(
             f"Unknown bot {course_id!r}. Run `courses.py build` to refresh the list."
         )
     course = courses[course_id]
-    starter = json.loads((STARTER / "report.json").read_text())
-    tokenizer = json.loads((STARTER / "tokenizer.json").read_text())
+    starter = json.loads((starter_dir / "report.json").read_text())
+    tokenizer = json.loads((starter_dir / "tokenizer.json").read_text())
+    vocab = tokenizer["vocab_size"]
+    tok_sha = hashlib.sha256((starter_dir / "tokenizer.json").read_bytes()).hexdigest()
     method = starter["ranking"][0]
-    train_bytes, held_bytes = course_text(course)
+    starter_ckpt = starter_dir / f"{method}.npz"
+    # The starter checkpoint must belong to this tokenizer, or every token id is
+    # wrong. Check before training or scoring anything.
+    why = compatible(read_meta(starter_ckpt), tok_sha, vocab)
+    if why:
+        raise SystemExit(
+            f"The starter checkpoint {starter_ckpt.name} can't be used: {why}. Retrain the starter model first."
+        )
+    train_bytes, held_bytes = course_text(course, root)
     if len(train_bytes) < 5000 or len(held_bytes) < 300:
         raise SystemExit(
             f"{course['name']} has too little approved material to train yet. Add lessons or jobs for it first."
         )
-    out = OUT / course_id
+    out = root / "artifacts/courses" / course_id
     out.mkdir(parents=True, exist_ok=True)
     tr = fast_encode(train_bytes, tokenizer["merges"])
     te = fast_encode(held_bytes, tokenizer["merges"])
@@ -275,27 +313,32 @@ def run(course_id: str, minutes: float, steps: int) -> dict:
     Xte, Yte = windows(te, 6)
     bpt = len(held_bytes) / len(te)
     bpb = lambda nats: nats / math.log(2) / bpt
-    model = TinyLM(tokenizer["vocab_size"])
-    base = TinyLM(tokenizer["vocab_size"])
-    base.load(STARTER / f"{method}.npz")
-    tok_sha = hashlib.sha256((STARTER / "tokenizer.json").read_bytes()).hexdigest()
+    base = TinyLM(vocab)
+    base.load(starter_ckpt)
     ckpt = out / "model.npz"
-    meta = model.load(ckpt) if ckpt.exists() else None
-    if meta is not None and meta.get("tokenizer_sha256") != tok_sha:
-        # Token ids only mean something with the tokenizer they were learned on.
-        print(
-            "the starter tokenizer changed, so this course starts again from the starter"
-        )
-        meta = None
-    if meta is None:
-        model = TinyLM(tokenizer["vocab_size"])
-        meta = model.load(STARTER / f"{method}.npz") | {"course_steps": 0}
+    rejected = None
+    if ckpt.exists():
+        rejected = compatible(read_meta(ckpt), tok_sha, vocab)
+        if rejected:
+            # Token ids only mean something with the tokenizer they were learned on.
+            print(f"the saved course checkpoint was set aside: {rejected}; starting again from the starter")
+    model = TinyLM(vocab)
+    if ckpt.exists() and not rejected:
+        meta = model.load(ckpt)
+    else:
+        # A first run starts from the starter's weights, but none of its scores:
+        # those were measured on the starter's held-out text, not this course's.
+        model.load(starter_ckpt)
+        meta = {"course": course_id, "method": method, "course_steps": 0}
     meta.setdefault("course_steps", 0)
     meta["tokenizer_sha256"] = tok_sha
+    meta["starter_checkpoint_sha256"] = hashlib.sha256(starter_ckpt.read_bytes()).hexdigest()
+    holdout_sha = hashlib.sha256(held_bytes).hexdigest()
     sample = np.random.default_rng(7).integers(0, len(Yte), min(20000, len(Yte)))
     before = bpb(base.loss(Xte[sample], Yte[sample]))
     # The bar to beat is what the model about to train scores on this course's
     # held-out text today: the starter on a first run, the kept checkpoint after.
+    # A score saved earlier may come from different held-out text, so it is never used.
     best_before = bpb(model.loss(Xte[sample], Yte[sample]))
     rng = np.random.default_rng(5000 + meta["course_steps"])
     t0, done = time.time(), 0
@@ -315,7 +358,10 @@ def run(course_id: str, minutes: float, steps: int) -> dict:
             method=method,
             heldout_bits_per_byte=after,
             best_bits_per_byte=after,
+            holdout_sha256=holdout_sha,
+            train_sha256=hashlib.sha256(train_bytes).hexdigest(),
         )
+        meta.pop("_vocab_rows", None)
         model.save(ckpt, meta)
     kept = after if improved else best_before
     report = {
@@ -341,6 +387,8 @@ def run(course_id: str, minutes: float, steps: int) -> dict:
         "starter_bits_per_byte": round(before, 4),
         "this_run_bits_per_byte": round(after, 4),
         "kept_bits_per_byte": round(kept, 4),
+        "heldout_sha256": holdout_sha,
+        "checkpoint_rejected": rejected,
         "checkpoint_sha256": (
             hashlib.sha256(ckpt.read_bytes()).hexdigest() if ckpt.exists() else None
         ),
