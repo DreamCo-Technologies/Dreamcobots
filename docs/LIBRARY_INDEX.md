@@ -7,12 +7,12 @@ generator: "tools/build_md_library.py"
 
 # DreamCo Markdown Library Index
 
-All 2242 Markdown documents in this repository, sorted into 12 categories. Each entry links to the original file. Each category also has volumes that hold the full text of its documents in a few large files, for reading, search and model training. Machine-readable version: [library/index.json](library/index.json).
+All 2243 Markdown documents in this repository, sorted into 12 categories. Each entry links to the original file. Each category also has volumes that hold the full text of its documents in a few large files, for reading, search and model training. Machine-readable version: [library/index.json](library/index.json).
 
 | Category | Documents | Volumes |
 |---|---|---|
 | [Agent instructions and handoffs](#agents-and-instructions) | 37 | `docs/library/agents-and-instructions/volume-01.md` |
-| [Buddy, models and training](#buddy-models-and-training) | 179 | `docs/library/buddy-models-and-training/volume-01.md`, `docs/library/buddy-models-and-training/volume-02.md`, `docs/library/buddy-models-and-training/volume-03.md`, `docs/library/buddy-models-and-training/volume-04.md`, `docs/library/buddy-models-and-training/volume-05.md`, `docs/library/buddy-models-and-training/volume-06.md`, `docs/library/buddy-models-and-training/volume-07.md`, `docs/library/buddy-models-and-training/volume-08.md`, `docs/library/buddy-models-and-training/volume-09.md` |
+| [Buddy, models and training](#buddy-models-and-training) | 180 | `docs/library/buddy-models-and-training/volume-01.md`, `docs/library/buddy-models-and-training/volume-02.md`, `docs/library/buddy-models-and-training/volume-03.md`, `docs/library/buddy-models-and-training/volume-04.md`, `docs/library/buddy-models-and-training/volume-05.md`, `docs/library/buddy-models-and-training/volume-06.md`, `docs/library/buddy-models-and-training/volume-07.md`, `docs/library/buddy-models-and-training/volume-08.md`, `docs/library/buddy-models-and-training/volume-09.md` |
 | [Courses, bootcamps and study packs](#courses-and-learning) | 220 | `docs/library/courses-and-learning/volume-01.md`, `docs/library/courses-and-learning/volume-02.md`, `docs/library/courses-and-learning/volume-03.md`, `docs/library/courses-and-learning/volume-04.md` |
 | [Bot fleet](#bot-fleet) | 1184 | `docs/library/bot-fleet/volume-01.md`, `docs/library/bot-fleet/volume-02.md`, `docs/library/bot-fleet/volume-03.md`, `docs/library/bot-fleet/volume-04.md`, `docs/library/bot-fleet/volume-05.md`, `docs/library/bot-fleet/volume-06.md`, `docs/library/bot-fleet/volume-07.md` |
 | [Divisions, industries and revenue](#divisions-and-business) | 106 | `docs/library/divisions-and-business/volume-01.md` |
@@ -226,6 +226,7 @@ How Buddy works, the models it uses and trains, tokenizers, training methods and
 - [Buddy Mathematical Intelligence](buddy-mathematical-intelligence.md) — This layer implements small, composable mathematical primitives that can feed the unified decision engine.
 - [Next steps (top 3)](buddy-multimodal-trainer/NEXT_STEPS.md) — 1.
 - [Buddy multi-source trainer: scope map (evidence)](buddy-multimodal-trainer/SCOPE_MAP.md)
+- [Hustle Buddy](buddy/HUSTLE_BUDDY.md) — Hustle Buddy is the part of Buddy that helps its person make money.
 - [CHAT-14 — Buddy Master Teacher and Benchmarks](conversation-checklists/CHAT-14-buddy-master-teacher-and-benchmarks.md)
 - [DreamCo Digital Asset Strategy](digital-asset-strategy.md) — Buddy treats digital assets as first-class operational objects rather than loose files.
 - [HF learning pin matrix](hf/HF_PIN_MATRIX.md) — Source of truth for requirements-hf-learning.txt.
