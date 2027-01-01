@@ -1377,6 +1377,11 @@
     },
     {
       "from": "buddy:learning-os",
+      "to": "repo:742a03667f114882",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
       "to": "repo:4f254fe769cfa73d",
       "type": "routes_to"
     },
@@ -10217,6 +10222,11 @@
     },
     {
       "from": "buddy:learning-os",
+      "to": "repo:0c8e762bf214a02b",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
       "to": "repo:4317bfb5a9df7f5d",
       "type": "routes_to"
     },
@@ -10467,12 +10477,22 @@
     },
     {
       "from": "buddy:learning-os",
+      "to": "repo:550fca6b60f55a82",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
       "to": "repo:be9d8543018473d3",
       "type": "routes_to"
     },
     {
       "from": "buddy:learning-os",
       "to": "repo:3ac62b047b8cb651",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
+      "to": "repo:24fab0ac9f98208b",
       "type": "routes_to"
     },
     {
@@ -11928,6 +11948,11 @@
     {
       "from": "buddy:learning-os",
       "to": "repo:55347ea6afc49fd3",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
+      "to": "repo:4f056827e46066e5",
       "type": "routes_to"
     },
     {
@@ -20228,6 +20253,20 @@
       "name": "masterbot-routing-audit.yml",
       "readiness": "source_verified",
       "source_path": ".github/workflows/masterbot-routing-audit.yml",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "runtime_workflows"
+      ],
+      "evidence": [
+        ".github/workflows/md-library.yml"
+      ],
+      "id": "repo:742a03667f114882",
+      "kind": "repository_component",
+      "name": "md-library.yml",
+      "readiness": "source_verified",
+      "source_path": ".github/workflows/md-library.yml",
       "status": "connected"
     },
     {
@@ -45193,6 +45232,20 @@
     },
     {
       "categories": [
+        "tools"
+      ],
+      "evidence": [
+        "tools/build_md_library.py"
+      ],
+      "id": "repo:0c8e762bf214a02b",
+      "kind": "repository_component",
+      "name": "build_md_library.py",
+      "readiness": "source_verified",
+      "source_path": "tools/build_md_library.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
         "models",
         "benchmarks",
         "tools"
@@ -45911,6 +45964,20 @@
     },
     {
       "categories": [
+        "tools"
+      ],
+      "evidence": [
+        "tools/check_md_library.py"
+      ],
+      "id": "repo:550fca6b60f55a82",
+      "kind": "repository_component",
+      "name": "check_md_library.py",
+      "readiness": "source_verified",
+      "source_path": "tools/check_md_library.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
         "resources",
         "tools"
       ],
@@ -45936,6 +46003,20 @@
       "name": "check_pages_discovery.py",
       "readiness": "source_verified",
       "source_path": "tools/check_pages_discovery.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "tools"
+      ],
+      "evidence": [
+        "tools/check_public_privacy.py"
+      ],
+      "id": "repo:24fab0ac9f98208b",
+      "kind": "repository_component",
+      "name": "check_public_privacy.py",
+      "readiness": "source_verified",
+      "source_path": "tools/check_public_privacy.py",
       "status": "connected"
     },
     {
@@ -50074,6 +50155,20 @@
       "name": "video_scan_manifest.py",
       "readiness": "source_verified",
       "source_path": "tools/video_scan_manifest.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "tools"
+      ],
+      "evidence": [
+        "tools/withhold_public_docs.py"
+      ],
+      "id": "repo:4f056827e46066e5",
+      "kind": "repository_component",
+      "name": "withhold_public_docs.py",
+      "readiness": "source_verified",
+      "source_path": "tools/withhold_public_docs.py",
       "status": "connected"
     },
     {
@@ -62495,13 +62590,13 @@
         "learning",
         "benchmarks"
       ],
-      "competitor_or_baseline_count": 2170,
+      "competitor_or_baseline_count": 2417,
       "evidence": [],
       "id": "referenced-source-index",
       "kind": "referenced_source_index",
       "name": "Repository study and benchmark source index",
       "readiness": "terms_and_authorization_required",
-      "reference_count": 11391,
+      "reference_count": 11531,
       "resolution": "Rebuild the graph to resolve each individual tracked URL from repository source before use.",
       "source_path": "tools/build_buddy_learning_os_connection_graph.py",
       "status": "partial"
@@ -62519,24 +62614,24 @@
       "models": 335,
       "ontology": 16,
       "resources": 213,
-      "runtime_workflows": 497,
-      "tools": 718,
+      "runtime_workflows": 498,
+      "tools": 722,
       "wrappers_adapters": 111
     },
-    "competitor_or_baseline_reference_count": 2170,
-    "edge_count": 3262,
-    "external_reference_count": 11391,
-    "node_count": 3263,
+    "competitor_or_baseline_reference_count": 2417,
+    "edge_count": 3267,
+    "external_reference_count": 11531,
+    "node_count": 3268,
     "readiness_counts": {
       "adapter_ready": 10,
       "credentials_required": 3,
       "owner_export_required": 1,
       "repository_verified": 1,
-      "source_verified": 3247,
+      "source_verified": 3252,
       "terms_and_authorization_required": 1
     },
     "status_counts": {
-      "connected": 3248,
+      "connected": 3253,
       "partial": 15
     },
     "unlinked_node_count": 0
