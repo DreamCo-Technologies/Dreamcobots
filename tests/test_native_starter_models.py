@@ -77,6 +77,20 @@ def test_backward_pass_matches_finite_differences():
     assert res["worst_relative_error"] < 1e-5
 
 
+def test_gradient_check_rejects_a_slightly_wrong_gradient(monkeypatch):
+    real = starter.sequence_grad
+
+    def off_by_a_tenth_of_a_percent(p, g, ids, scale):
+        out = real(p, g, ids, scale)
+        if g is not None:
+            g.flat *= 1.001
+        return out
+
+    monkeypatch.setattr(starter, "sequence_grad", off_by_a_tenth_of_a_percent)
+    with pytest.raises(starter.Fail, match="gradient check failed"):
+        starter.cmd_gradcheck({})
+
+
 def test_training_changes_weights_and_lowers_holdout_loss(data, tmp_path):
     res = run_py(
         "train",
