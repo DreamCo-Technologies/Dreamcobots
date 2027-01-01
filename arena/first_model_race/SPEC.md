@@ -12,11 +12,11 @@ language did the same job better, not that it got an easier job.
 
 ## Data
 
-- `data/corpus.bin`: one byte per character, each byte a symbol from 0 to 31.
+- `data/corpus.symbols`: one byte per character, each byte a symbol from 0 to 31.
   The text is DreamCo's own writing from the Dreamcobots `docs/` folder.
   The symbols are a to z = 0 to 25, space = 26, `.` = 27, `,` = 28, digit = 29, new line = 30, other = 31.
 - `data/corpus.txt`: the same symbols, each stored as the letter with code `64 + s`, for languages
-  whose strings can't hold a zero byte (Blood). `race.py` makes it from `corpus.bin`.
+  whose strings can't hold a zero byte (Blood). `race.py` makes it from `corpus.symbols`.
 - Training positions are `t = 4 .. 134999`. Test (holdout) positions are `t = 135000 .. N-1`.
 
 ## The model

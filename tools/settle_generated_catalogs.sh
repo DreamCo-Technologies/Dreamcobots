@@ -28,6 +28,9 @@ r npx tsx tools/generate_buddy_success_program.ts
 r npx tsx tools/generate_dreamco_search_index.ts
 r python3 tools/build_buddy_learning_os_connection_graph.py
 r python3 tools/build_pages_connection_index.py
+r python3 tools/audit_pages_features.py
+r python3 tools/build_end_to_end_plan.py
+r python3 tools/build_file_prospectus.py
 done
 c "chore: rebuild generated catalogs"
 r python3 scripts/build_markdown_knowledge_base.py
