@@ -2,62 +2,62 @@
  "note": "Chosen only among languages whose answers matched Python in this run. Re-run to update.",
  "train_small_fastest": {
   "language": "python",
-  "train_ms": 3478.664708999986,
+  "train_ms": 3772.271615000136,
   "measured": {
-   "python": 3478.664708999986,
-   "c": 27988.526,
-   "cpp": 23187.774,
-   "rust": 20565.58,
-   "go": 27272.749,
-   "javascript": 99156.956259
+   "python": 3772.271615000136,
+   "c": 27556.21,
+   "cpp": 22211.269,
+   "rust": 18105.639,
+   "go": 22306.681,
+   "javascript": 96913.69393699999
   }
  },
  "train_small_least_memory": {
   "language": "c",
-  "peak_mb": 26.6,
+  "peak_mb": 26.8,
   "measured": {
    "python": 41.8,
-   "c": 26.6,
-   "cpp": 26.6,
-   "rust": 26.6,
-   "go": 26.6,
-   "javascript": 69.8
+   "c": 26.8,
+   "cpp": 26.8,
+   "rust": 26.8,
+   "go": 26.8,
+   "javascript": 68.9
   }
  },
  "train_small_least_cpu": {
   "language": "python",
-  "cpu_s": 3.726,
+  "cpu_s": 4.038,
   "measured": {
-   "python": 3.726,
-   "c": 28.674,
-   "cpp": 41.616,
-   "rust": 30.384,
-   "go": 42.413,
-   "javascript": 102.168
+   "python": 4.038,
+   "c": 28.266,
+   "cpp": 40.16,
+   "rust": 26.818,
+   "go": 35.816,
+   "javascript": 99.755
   }
  },
  "full_54m_step_fastest": {
   "language": "python",
-  "step_ms": 1356.175925000116,
+  "step_ms": 1313.9218110000002,
   "measured": {
-   "python": 1356.175925000116,
-   "c": 8374.285,
-   "cpp": 4600.93,
-   "rust": 4074.293,
-   "go": 5627.71,
-   "javascript": 23707.176947
+   "python": 1313.9218110000002,
+   "c": 8360.963,
+   "cpp": 4578.436,
+   "rust": 4061.605,
+   "go": 5750.202,
+   "javascript": 24180.239986
   }
  },
  "full_54m_least_memory": {
   "language": "rust",
-  "peak_mb": 879.6,
+  "peak_mb": 879.7,
   "measured": {
    "python": 2358.2,
-   "c": 1086.5,
+   "c": 1086.4,
    "cpp": 880.9,
-   "rust": 879.6,
-   "go": 886.6,
-   "javascript": 934.9
+   "rust": 879.7,
+   "go": 886.4,
+   "javascript": 941.1
   }
  },
  "smallest_program": {
@@ -73,15 +73,15 @@
  },
  "conf_train_fastest": {
   "language": "rust",
-  "train_ms": 21.169,
+  "train_ms": 21.781,
   "measured": {
-   "python": 32.90223400017567,
-   "c": 34.269,
-   "cpp": 36.781,
-   "rust": 21.169,
-   "go": 47.293,
-   "javascript": 182.322655,
-   "blood": 10897
+   "python": 30.503113999657216,
+   "c": 33.882,
+   "cpp": 37.055,
+   "rust": 21.781,
+   "go": 47.598,
+   "javascript": 177.605616,
+   "blood": 11006
   }
  }
 }

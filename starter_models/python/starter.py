@@ -8,7 +8,9 @@ runner. See ../SPEC.md for the exact contract.
 
 from __future__ import annotations
 
+import functools
 import hashlib
+import itertools
 import json
 import math
 import struct
@@ -22,9 +24,33 @@ import numpy as np
 DT = np.float32
 FORMAT = "dreamco.starter.v1"
 PRESETS = {
-    "conf": dict(vocab=300, dim=32, layers=2, heads=4, ffn=48, seq=16, batch=2),
-    "small": dict(vocab=512, dim=64, layers=2, heads=4, ffn=176, seq=64, batch=8),
-    "full": dict(vocab=32000, dim=512, layers=12, heads=8, ffn=1376, seq=64, batch=1),
+    "conf": {
+        "vocab": 300,
+        "dim": 32,
+        "layers": 2,
+        "heads": 4,
+        "ffn": 48,
+        "seq": 16,
+        "batch": 2,
+    },
+    "small": {
+        "vocab": 512,
+        "dim": 64,
+        "layers": 2,
+        "heads": 4,
+        "ffn": 176,
+        "seq": 64,
+        "batch": 8,
+    },
+    "full": {
+        "vocab": 32000,
+        "dim": 512,
+        "layers": 12,
+        "heads": 8,
+        "ffn": 1376,
+        "seq": 64,
+        "batch": 1,
+    },
 }
 LAYER_PARTS = ("attn_norm", "wq", "wk", "wv", "wo", "mlp_norm", "wg", "wu", "wd")
 
@@ -33,11 +59,25 @@ class Fail(Exception):
     pass
 
 
+def part(params: Params, layer: int, name: str) -> np.ndarray:
+    """One layer's tensor, e.g. part(p, 0, "wq") is layers.0.wq."""
+    return params[f"layers.{layer}.{name}"]
+
+
 # ---------------------------------------------------------------- shapes and parameters
 def layout(cfg: dict) -> list[tuple[str, tuple[int, ...]]]:
     V, d, f = cfg["vocab"], cfg["dim"], cfg["ffn"]
-    shapes = {"attn_norm": (d,), "wq": (d, d), "wk": (d, d), "wv": (d, d), "wo": (d, d),
-              "mlp_norm": (d,), "wg": (d, f), "wu": (d, f), "wd": (f, d)}
+    shapes = {
+        "attn_norm": (d,),
+        "wq": (d, d),
+        "wk": (d, d),
+        "wv": (d, d),
+        "wo": (d, d),
+        "mlp_norm": (d,),
+        "wg": (d, f),
+        "wu": (d, f),
+        "wd": (f, d),
+    }
     out = [("embed", (V, d))]
     for l in range(cfg["layers"]):
         out += [(f"layers.{l}.{p}", shapes[p]) for p in LAYER_PARTS]
@@ -60,23 +100,27 @@ class Params:
         at = 0
         for name, shape in self.layout:
             n = int(np.prod(shape))
-            self.view[name] = self.flat[at:at + n].reshape(shape)
+            self.view[name] = self.flat[at : at + n].reshape(shape)
             if name.endswith("norm"):
-                self.decay[at:at + n] = False
+                self.decay[at : at + n] = False
             at += n
         assert at == self.flat.size
 
     def __getitem__(self, name: str) -> np.ndarray:
         return self.view[name]
 
-    def like(self) -> "Params":
+    def like(self) -> Params:
         return Params(self.cfg, np.zeros_like(self.flat))
 
 
 def lcg_block(state: int, n: int) -> tuple[np.ndarray, int]:
     """n generator outputs u in [0, 1), computed with jump-ahead so it is fast in NumPy."""
     a, c, mask = 6364136223846793005, 1442695040888963407, (1 << 64) - 1
-    mult, add, out = np.empty(n, np.uint64), np.empty(n, np.uint64), np.empty(n, np.float64)
+    mult, add, out = (
+        np.empty(n, np.uint64),
+        np.empty(n, np.uint64),
+        np.empty(n, np.float64),
+    )
     ma, ca = 1, 0
     chunk = min(n, 1 << 16)
     for i in range(chunk):  # multipliers for one chunk: s_{i+1} = A_i * s + C_i
@@ -87,7 +131,9 @@ def lcg_block(state: int, n: int) -> tuple[np.ndarray, int]:
         for start in range(0, n, chunk):
             m = min(chunk, n - start)
             states = mult[:m] * np.uint64(s) + add[:m]
-            out[start:start + m] = (states >> np.uint64(11)).astype(np.float64) / 2.0**53
+            out[start : start + m] = (states >> np.uint64(11)).astype(
+                np.float64
+            ) / 2.0**53
             s = int(states[m - 1])
     return out, s
 
@@ -100,7 +146,9 @@ def init_params(cfg: dict, seed: int = 12345) -> Params:
         if name.endswith("norm"):
             p[name][...] = 1.0
             continue
-        scale = 0.1 if name == "embed" else 1 / math.sqrt(f if name.endswith("wd") else d)
+        scale = (
+            0.1 if name == "embed" else 1 / math.sqrt(f if name.endswith("wd") else d)
+        )
         u, s = lcg_block(s, int(np.prod(shape)))
         p[name][...] = ((2 * u - 1) * scale).astype(DT).reshape(shape)
     return p
@@ -145,7 +193,7 @@ def sequence_grad(p: Params, g: Params | None, ids: np.ndarray, scale: float):
     x = p["embed"][inp].astype(DT)
     cache = []
     for l in range(cfg["layers"]):
-        P = lambda n: p[f"layers.{l}.{n}"]  # noqa: E731
+        P = functools.partial(part, p, l)
         xin = x
         h, r1 = rmsnorm(x, P("attn_norm"))
         q = (h @ P("wq")).reshape(T, H, hs).transpose(1, 0, 2)
@@ -182,8 +230,8 @@ def sequence_grad(p: Params, g: Params | None, ids: np.ndarray, scale: float):
     g["embed"][...] += dlog.T @ hf
     dx = rmsnorm_back(x, rf, p["final_norm"], dlog @ p["embed"], g["final_norm"])
     for l in reversed(range(cfg["layers"])):
-        P = lambda n: p[f"layers.{l}.{n}"]  # noqa: E731
-        G = lambda n: g[f"layers.{l}.{n}"]  # noqa: E731
+        P = functools.partial(part, p, l)
+        G = functools.partial(part, g, l)
         xin, r1, h, q, k, v, pr, att, xmid, r2, h2, a, b, sg, m = cache[l]
         G("wd")[...] += m.T @ dx
         dm = dx @ P("wd").T
@@ -192,16 +240,21 @@ def sequence_grad(p: Params, g: Params | None, ids: np.ndarray, scale: float):
         db = dm * s_act
         G("wg")[...] += h2.T @ da
         G("wu")[...] += h2.T @ db
-        dx = dx + rmsnorm_back(xmid, r2, P("mlp_norm"), da @ P("wg").T + db @ P("wu").T,
-                               G("mlp_norm"))
+        dx = dx + rmsnorm_back(
+            xmid, r2, P("mlp_norm"), da @ P("wg").T + db @ P("wu").T, G("mlp_norm")
+        )
         G("wo")[...] += att.T @ dx
         datt = (dx @ P("wo").T).reshape(T, H, hs).transpose(1, 0, 2)
         dpr = datt @ v.transpose(0, 2, 1)
         dv = pr.transpose(0, 2, 1) @ datt
-        ds = pr * (dpr - np.sum(pr * dpr, axis=-1, keepdims=True)) * DT(1 / math.sqrt(hs))
+        ds = (
+            pr
+            * (dpr - np.sum(pr * dpr, axis=-1, keepdims=True))
+            * DT(1 / math.sqrt(hs))
+        )
         dq = rope(ds @ k, cos, sin, back=True)
         dk = rope(ds.transpose(0, 2, 1) @ q, cos, sin, back=True)
-        flat = lambda t: t.transpose(1, 0, 2).reshape(T, d)  # noqa: E731
+        flat = lambda t: t.transpose(1, 0, 2).reshape(T, d)
         dq, dk, dv = flat(dq), flat(dk), flat(dv)
         G("wq")[...] += h.T @ dq
         G("wk")[...] += h.T @ dk
@@ -248,7 +301,7 @@ def train_loop(p: Params, data: np.ndarray, steps: int, lr: float, warmup: int):
         g.flat[:] = 0
         total = 0.0
         for start in windows_for_step(s, cfg, len(data)):
-            loss, _ = sequence_grad(p, g, data[start:start + T + 1], 1.0 / (B * T))
+            loss, _ = sequence_grad(p, g, data[start : start + T + 1], 1.0 / (B * T))
             total += loss
         opt.step(p, g)
         losses.append(total / (B * T))
@@ -261,7 +314,7 @@ def evaluate(p: Params, data: np.ndarray, windows: int = 64):
     for start in range(0, len(data) - T, T):
         if used == windows or start + T + 1 > len(data):
             break
-        l, c = sequence_grad(p, None, data[start:start + T + 1], 0.0)
+        l, c = sequence_grad(p, None, data[start : start + T + 1], 0.0)
         loss, correct, count, used = loss + l, correct + c, count + T, used + 1
     if not used:
         raise Fail("evaluation data is shorter than one window")
@@ -272,7 +325,7 @@ def evaluate(p: Params, data: np.ndarray, windows: int = 64):
 def bpe_train(data: bytes, vocab: int) -> list[tuple[int, int]]:
     ids, merges = list(data), []
     while 256 + len(merges) < vocab:
-        pairs = Counter(zip(ids, ids[1:]))
+        pairs = Counter(itertools.pairwise(ids))
         if not pairs:
             break
         best = max(pairs.values())
@@ -342,13 +395,22 @@ def read_tok(path: Path, vocab: int) -> np.ndarray:
 
 def save_ckpt(p: Params, path: Path, step: int, parent: str, role: str) -> None:
     cfg = p.cfg
-    meta = {"format": FORMAT, **{k: str(cfg[k]) for k in
-            ("vocab", "dim", "layers", "heads", "ffn", "seq")},
-            "step": str(step), "language": "python", "parent": parent, "role": role}
+    meta = {
+        "format": FORMAT,
+        **{k: str(cfg[k]) for k in ("vocab", "dim", "layers", "heads", "ffn", "seq")},
+        "step": str(step),
+        "language": "python",
+        "parent": parent,
+        "role": role,
+    }
     header, at = {"__metadata__": meta}, 0
     for name, shape in p.layout:
         n = int(np.prod(shape)) * 4
-        header[name] = {"dtype": "F32", "shape": list(shape), "data_offsets": [at, at + n]}
+        header[name] = {
+            "dtype": "F32",
+            "shape": list(shape),
+            "data_offsets": [at, at + n],
+        }
         at += n
     hb = json.dumps(header, separators=(",", ":")).encode()
     hb += b" " * (-len(hb) % 8)
@@ -365,26 +427,35 @@ def load_ckpt(path: Path) -> tuple[Params, dict]:
     if hlen > len(raw) - 8 or hlen > 1 << 24:
         raise Fail(f"{path}: header length is wrong")
     try:
-        header = json.loads(raw[8:8 + hlen])
+        header = json.loads(raw[8 : 8 + hlen])
         meta = header["__metadata__"]
         if meta.get("format") != FORMAT:
             raise Fail(f"{path} is not a {FORMAT} checkpoint")
-        cfg = {k: int(meta[k]) for k in ("vocab", "dim", "layers", "heads", "ffn", "seq")}
+        cfg = {
+            k: int(meta[k]) for k in ("vocab", "dim", "layers", "heads", "ffn", "seq")
+        }
     except (ValueError, KeyError, TypeError) as exc:
         raise Fail(f"{path}: bad header ({exc})") from exc
     if cfg["dim"] % cfg["heads"] or (cfg["dim"] // cfg["heads"]) % 2:
         raise Fail(f"{path}: dim must split into heads of even size")
-    cfg["batch"] = next((pr["batch"] for pr in PRESETS.values()
-                         if all(pr[k] == cfg[k] for k in cfg)), 1)
+    cfg["batch"] = next(
+        (pr["batch"] for pr in PRESETS.values() if all(pr[k] == cfg[k] for k in cfg)), 1
+    )
     at = 0
     for name, shape in layout(cfg):
         n = int(np.prod(shape)) * 4
         ent = header.get(name)
-        if not ent or ent.get("dtype") != "F32" or ent.get("shape") != list(shape) \
-                or ent.get("data_offsets") != [at, at + n]:
-            raise Fail(f"{path}: tensor {name} is missing or has the wrong size or place")
+        if (
+            not ent
+            or ent.get("dtype") != "F32"
+            or ent.get("shape") != list(shape)
+            or ent.get("data_offsets") != [at, at + n]
+        ):
+            raise Fail(
+                f"{path}: tensor {name} is missing or has the wrong size or place"
+            )
         at += n
-    data = raw[8 + hlen:]
+    data = raw[8 + hlen :]
     if len(data) != at:
         raise Fail(f"{path}: expected {at} bytes of weights, found {len(data)}")
     flat = np.frombuffer(data, dtype="<f4").astype(DT).copy()
@@ -424,31 +495,48 @@ def preset(name: str) -> dict:
 def cmd_train(o: dict) -> dict:
     data_p, eval_p, steps, out = need(o, "data", "eval", "steps", "out")
     if "init" in o:
-        p, meta = load_ckpt(Path(o["init"]))
+        p, _ = load_ckpt(Path(o["init"]))
         parent = sha256(Path(o["init"]))
     else:
-        p, parent = init_params(preset(o.get("preset", "small")), int(o.get("seed", 12345))), "none"
-    data, ev = read_tok(Path(data_p), p.cfg["vocab"]), read_tok(Path(eval_p), p.cfg["vocab"])
+        p, parent = (
+            init_params(preset(o.get("preset", "small")), int(o.get("seed", 12345))),
+            "none",
+        )
+    data, ev = (
+        read_tok(Path(data_p), p.cfg["vocab"]),
+        read_tok(Path(eval_p), p.cfg["vocab"]),
+    )
     start = p.flat.copy()
     eb, ab, _ = evaluate(p, ev)
     t0 = time.perf_counter()
-    losses = train_loop(p, data, int(steps), float(o.get("lr", 0.003)), int(o.get("warmup", 10)))
+    losses = train_loop(
+        p, data, int(steps), float(o.get("lr", 0.003)), int(o.get("warmup", 10))
+    )
     ms = (time.perf_counter() - t0) * 1000
     ea, aa, _ = evaluate(p, ev)
     save_ckpt(p, Path(out), int(steps), parent, o.get("role", "base"))
     toks = int(steps) * p.cfg["batch"] * p.cfg["seq"]
-    return {"params": p.flat.size, "steps": int(steps), "loss_first": losses[0],
-            "loss_last": losses[-1], "eval_before": eb, "eval_after": ea,
-            "acc_before": ab, "acc_after": aa,
-            "weight_delta_l2": float(np.linalg.norm((p.flat - start).astype(np.float64))),
-            "train_ms": ms, "tokens_per_s": toks / (ms / 1000)}
+    return {
+        "params": p.flat.size,
+        "steps": int(steps),
+        "loss_first": losses[0],
+        "loss_last": losses[-1],
+        "eval_before": eb,
+        "eval_after": ea,
+        "acc_before": ab,
+        "acc_after": aa,
+        "weight_delta_l2": float(np.linalg.norm((p.flat - start).astype(np.float64))),
+        "train_ms": ms,
+        "tokens_per_s": toks / (ms / 1000),
+    }
 
 
 def cmd_eval(o: dict) -> dict:
     ck, data_p = need(o, "ckpt", "data")
     p, _ = load_ckpt(Path(ck))
-    loss, acc, used = evaluate(p, read_tok(Path(data_p), p.cfg["vocab"]),
-                               int(o.get("windows", 64)))
+    loss, acc, used = evaluate(
+        p, read_tok(Path(data_p), p.cfg["vocab"]), int(o.get("windows", 64))
+    )
     return {"loss": loss, "accuracy": acc, "windows": used}
 
 
@@ -459,7 +547,7 @@ def cmd_generate(o: dict) -> dict:
     ids = bpe_encode(prompt.encode(), merges)
     first = len(ids)
     for _ in range(int(o.get("tokens", 16))):
-        window = ids[-p.cfg["seq"]:]
+        window = ids[-p.cfg["seq"] :]
         nxt = next_token(p, window)
         ids.append(nxt)
     return {"text": bpe_decode(ids[first:], merges).decode("utf-8", "replace")}
@@ -475,7 +563,7 @@ def next_token(p: Params, window: list[int]) -> int:
     mask = np.triu(np.ones((T, T), dtype=bool), 1)
     x = p["embed"][arr[:-1]]
     for l in range(cfg["layers"]):
-        P = lambda n: p[f"layers.{l}.{n}"]  # noqa: E731
+        P = functools.partial(part, p, l)
         h, _ = rmsnorm(x, P("attn_norm"))
         q = rope((h @ P("wq")).reshape(T, H, hs).transpose(1, 0, 2), cos, sin)
         k = rope((h @ P("wk")).reshape(T, H, hs).transpose(1, 0, 2), cos, sin)
@@ -506,10 +594,20 @@ def cmd_continual(o: dict) -> dict:
     na = evaluate(p, new)[0]
     ok = na < nb and all(a <= b + tol for a, b in zip(after, before))
     if ok:
-        save_ckpt(p, Path(out), int(meta.get("step", 0)) + int(steps), sha256(Path(ck)),
-                  meta.get("role", "base"))
-    return {"accepted": ok, "guards_before": before, "guards_after": after,
-            "new_before": nb, "new_after": na}
+        save_ckpt(
+            p,
+            Path(out),
+            int(meta.get("step", 0)) + int(steps),
+            sha256(Path(ck)),
+            meta.get("role", "base"),
+        )
+    return {
+        "accepted": ok,
+        "guards_before": before,
+        "guards_after": after,
+        "new_before": nb,
+        "new_after": na,
+    }
 
 
 def cmd_bench(o: dict) -> dict:
@@ -524,16 +622,25 @@ def cmd_bench(o: dict) -> dict:
     opt.step(p, g)
     ms = (time.perf_counter() - t0) * 1000
     n = p.flat.size
-    return {"params": n, "param_bytes": n * 4, "train_state_bytes": n * 16,
-            "init_ms": init_ms, "step_ms": ms, "tokens_per_s": cfg["seq"] / (ms / 1000)}
+    return {
+        "params": n,
+        "param_bytes": n * 4,
+        "train_state_bytes": n * 16,
+        "init_ms": init_ms,
+        "step_ms": ms,
+        "tokens_per_s": cfg["seq"] / (ms / 1000),
+    }
 
 
 def cmd_bpe_train(o: dict) -> dict:
     text, vocab, out = need(o, "text", "vocab", "out")
     merges = bpe_train(Path(text).read_bytes(), int(vocab))
     raw = bpe_save(merges, Path(out))
-    return {"merges": len(merges), "vocab": 256 + len(merges),
-            "sha256": hashlib.sha256(raw).hexdigest()}
+    return {
+        "merges": len(merges),
+        "vocab": 256 + len(merges),
+        "sha256": hashlib.sha256(raw).hexdigest(),
+    }
 
 
 def cmd_encode(o: dict) -> dict:
@@ -564,7 +671,9 @@ def cmd_gradcheck(o: dict) -> dict:
             dn, _ = sequence_grad(p, None, ids, 1.0)
             p.flat[i] = keep
             num = (up - dn) / (2 * eps)
-            worst = max(worst, abs(num - g.flat[i]) / max(1e-6, abs(num) + abs(g.flat[i])))
+            worst = max(
+                worst, abs(num - g.flat[i]) / max(1e-6, abs(num) + abs(g.flat[i]))
+            )
         if worst > 1e-5:
             raise Fail(f"gradient check failed: worst relative error {worst:.3g}")
         return {"checked": len(idx), "worst_relative_error": worst}
@@ -572,14 +681,24 @@ def cmd_gradcheck(o: dict) -> dict:
         DT = np.float32
 
 
-COMMANDS = {"train": cmd_train, "eval": cmd_eval, "generate": cmd_generate,
-            "continual": cmd_continual, "bench": cmd_bench, "bpe-train": cmd_bpe_train,
-            "encode": cmd_encode, "gradcheck": cmd_gradcheck}
+COMMANDS = {
+    "train": cmd_train,
+    "eval": cmd_eval,
+    "generate": cmd_generate,
+    "continual": cmd_continual,
+    "bench": cmd_bench,
+    "bpe-train": cmd_bpe_train,
+    "encode": cmd_encode,
+    "gradcheck": cmd_gradcheck,
+}
 
 
 def main(argv: list[str]) -> int:
     if not argv or argv[0] not in COMMANDS:
-        print("usage: starter.py {" + ",".join(COMMANDS) + "} key=value ...", file=sys.stderr)
+        print(
+            "usage: starter.py {" + ",".join(COMMANDS) + "} key=value ...",
+            file=sys.stderr,
+        )
         return 2
     try:
         print(json.dumps(COMMANDS[argv[0]](kv(argv[1:]))))

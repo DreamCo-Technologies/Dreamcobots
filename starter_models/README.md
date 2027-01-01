@@ -34,24 +34,29 @@ Full results: [results-2027-01-01-linux/SCOREBOARD.md](results-2027-01-01-linux/
 What the run showed:
 
 - **Same answer.** After 20 training steps, every language's holdout loss matched Python to
-  within 4e-8 (the rule allows 1e-3). Every tokenizer produced byte-identical merges.
+  within 5e-8 (the rule allows 1e-3). Every tokenizer produced byte-identical merges.
 - **Checkpoints transfer, measured.** A checkpoint written by any of Python, C, C++, Rust, Go
   or JavaScript gave the same loss when read by each of the others (36 of 36 pairs within
   1e-4). Checkpoints are standard `.safetensors` files.
-- **Real learning.** On the `small` size (133,440 parameters, 200 steps), every language moved
-  the weights by the same amount (L2 30.94). Holdout loss fell from 6.277 to 1.682, and
-  next-token accuracy rose from 0.2% to 44.8%.
-- **Regression guard.** A new lesson mixed with old text was kept: no old skill's loss rose by
-  more than 0.009. The same lesson alone was refused, because an old skill's loss rose by 0.570.
-  So was a harsh update, where losses rose by 11 to 17. Every verdict followed the rule and was
-  saved only when it should have been.
+- **Real learning on unseen text.** Held-out sentences never appear in training (a stable hash
+  decides). On the `small` size (133,440 parameters, 200 steps), every language moved the
+  weights by the same amount (L2 32.00). Holdout loss fell from 6.314 to 2.529, and next-token
+  accuracy rose from 0.1% to 25.2%. By skill: math 25.9%, code 32.7%, logic 21.3%,
+  language 5.4%, multi-step problems 29.5%. Language lags because its held-out words are
+  words the model never saw.
+- **Regression guard.** A new lesson mixed with the old training text, at a gentle rate, was
+  kept: no old skill's loss rose by more than 0.004. The same update at twice the rate was
+  refused, because an old skill rose 0.028 against a 0.02 limit (measured in an earlier run
+  the same day). The lesson alone was refused (+0.576), and so was a harsh update (+12 to +13).
+  Every verdict followed the rule and was saved only when it should have been.
 - **Specialists inherit.** A `math-bot` trained from the base checkpoint records the base's
-  SHA-256 as its parent, and its math holdout loss fell from 2.318 to 2.013.
+  SHA-256 as its parent, and its math holdout loss fell from 2.348 to 2.037.
 - **Full size.** In all six languages run, the 54,342,144-parameter model builds, takes a
-  real training step and fits in memory. One step on 64 tokens took 1.4 s in Python (NumPy's
-  BLAS), 4.1 s in Rust, 4.6 s in C++, 5.6 s in Go, 8.4 s in C and 23.7 s in JavaScript.
-  Peak memory was about 880 to 935 MB in Rust, C++, Go and JavaScript, 1.09 GB in C and 2.36 GB in
-  Python. C is plain single-threaded loops with no fast-math, which would break matching answers.
+  real training step and fits in memory. One step on 64 tokens took 1.3 s in Python (NumPy's
+  BLAS), 4.1 s in Rust, 4.6 s in C++, 5.8 s in Go, 8.4 s in C and 24.2 s in JavaScript.
+  Peak memory was about 880 to 940 MB in Rust, C++, Go and JavaScript, 1.09 GB in C and
+  2.36 GB in Python. C is plain single-threaded loops with no fast-math, which would break
+  matching answers.
 
 **None of the 54M models is trained.** The full-size rows prove the shape builds, trains and
 fits. Learning is proven on the small sizes only. Training the full model needs two things:
@@ -109,7 +114,7 @@ Go `cd go && go build -o starter .` · JavaScript `node javascript/starter.mjs` 
   check is the macOS job in `.github/workflows/native-starter-models.yml`.
 - **Blood today:** it computes in f64 and reads tokens as text. It can't save an exact
   checkpoint, since it has no binary file writing and `f64_to_string` keeps about 6 digits.
-  It runs the `conf` size only, where 20 steps take about 11 s against 35 ms in C. Writing this
+  It runs the `conf` size only, where 20 steps take about 11 s against about 35 ms in C. Writing this
   package also found a **new compiler bug**: a `const` defined from other `const`s compiles to
   LLVM code that fails verification. The file uses literal values instead.
 - Generation after 200 small steps is still poor, but identical in every language.

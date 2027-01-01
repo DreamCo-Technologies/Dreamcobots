@@ -14,19 +14,53 @@ courses come in through `courses.py`, which uses the owner's rights check.
 
 Usage: python3 synthetic.py OUT_DIR
 Writes train.txt (all skills mixed) plus <skill>_train.txt and <skill>_holdout.txt per skill.
+Held-out sentences never appear in any training file (see held_out).
 """
 
 from __future__ import annotations
 
+import hashlib
 import sys
 from pathlib import Path
 
 SKILLS = ("math", "code", "logic", "language", "solving")
 NAMES = ["ann", "bo", "cy", "dee", "eli", "fay", "gus", "hal", "ivy", "jo"]
-NOUNS = [("cat", "cats"), ("box", "boxes"), ("city", "cities"), ("bus", "buses"),
-         ("leaf", "leaves"), ("dog", "dogs"), ("key", "keys"), ("fox", "foxes")]
-OPPOSITES = [("hot", "cold"), ("up", "down"), ("big", "small"), ("fast", "slow"),
-             ("open", "shut"), ("early", "late"), ("full", "empty"), ("light", "dark")]
+NOUNS = [
+    ("cat", "cats"),
+    ("box", "boxes"),
+    ("city", "cities"),
+    ("bus", "buses"),
+    ("leaf", "leaves"),
+    ("dog", "dogs"),
+    ("key", "keys"),
+    ("fox", "foxes"),
+    ("cup", "cups"),
+    ("dish", "dishes"),
+    ("baby", "babies"),
+    ("day", "days"),
+    ("wolf", "wolves"),
+    ("map", "maps"),
+    ("watch", "watches"),
+    ("story", "stories"),
+]
+OPPOSITES = [
+    ("hot", "cold"),
+    ("up", "down"),
+    ("big", "small"),
+    ("fast", "slow"),
+    ("open", "shut"),
+    ("early", "late"),
+    ("full", "empty"),
+    ("light", "dark"),
+    ("wet", "dry"),
+    ("old", "new"),
+    ("high", "low"),
+    ("hard", "soft"),
+    ("near", "far"),
+    ("first", "last"),
+    ("win", "lose"),
+    ("push", "pull"),
+]
 ITEMS = ["pens", "apples", "coins", "books", "cards", "seeds"]
 
 
@@ -37,7 +71,9 @@ class Rng:
         self.s = seed & 0xFFFFFFFFFFFFFFFF
 
     def below(self, n: int) -> int:
-        self.s = (self.s * 6364136223846793005 + 1442695040888963407) & 0xFFFFFFFFFFFFFFFF
+        self.s = (
+            self.s * 6364136223846793005 + 1442695040888963407
+        ) & 0xFFFFFFFFFFFFFFFF
         return (self.s >> 11) % n
 
 
@@ -66,8 +102,13 @@ def code_line(r: Rng) -> str:
 
 
 def logic_line(r: Rng) -> str:
-    i = r.below(len(NAMES) - 2)
-    a, b, c = NAMES[i], NAMES[i + 1], NAMES[i + 2]
+    a = NAMES[r.below(len(NAMES))]
+    b = NAMES[r.below(len(NAMES))]
+    c = NAMES[r.below(len(NAMES))]
+    while b == a:
+        b = NAMES[r.below(len(NAMES))]
+    while c in (a, b):
+        c = NAMES[r.below(len(NAMES))]
     if r.below(2):
         return f"{a}>{b}, {b}>{c}, so {a}>{c}: yes"
     return f"{a}>{b}, {b}>{c}, so {c}>{a}: no"
@@ -89,13 +130,31 @@ def solving_line(r: Rng) -> str:
     return f"had {n * k} {item}, gave {k}, left {n * k - k} {item}"
 
 
-MAKERS = {"math": math_line, "code": code_line, "logic": logic_line,
-          "language": language_line, "solving": solving_line}
+MAKERS = {
+    "math": math_line,
+    "code": code_line,
+    "logic": logic_line,
+    "language": language_line,
+    "solving": solving_line,
+}
 
 
-def lines(skill: str, count: int, seed: int) -> list[str]:
-    r = Rng(seed)
-    return [MAKERS[skill](r) for _ in range(count)]
+def held_out(line: str) -> bool:
+    """One sentence in five is kept for testing only, chosen by a stable hash, so a held-out
+    sentence can never appear in training, even in skills with few distinct sentences."""
+    return int(hashlib.sha256(line.encode()).hexdigest(), 16) % 5 == 0
+
+
+def lines(skill: str, count: int, seed: int, holdout: bool | None = None) -> list[str]:
+    """count sentences of one skill; holdout=True/False keeps only test/training sentences."""
+    r, out = Rng(seed), []
+    for _ in range(count * 1000):
+        line = MAKERS[skill](r)
+        if holdout is None or held_out(line) == holdout:
+            out.append(line)
+            if len(out) == count:
+                return out
+    raise RuntimeError(f"{skill}: not enough distinct sentences for this split")
 
 
 def build(out: Path, per_skill: int = 1200, holdout: int = 200) -> dict:
@@ -103,10 +162,14 @@ def build(out: Path, per_skill: int = 1200, holdout: int = 200) -> dict:
     mixed: list[str] = []
     counts = {}
     for n, skill in enumerate(SKILLS):
-        train = lines(skill, per_skill, 1000 + n)
-        test = lines(skill, holdout, 9000 + n)  # a different seed, so held-out lines
-        (out / f"{skill}_train.txt").write_text("\n".join(train) + "\n", encoding="utf-8")
-        (out / f"{skill}_holdout.txt").write_text("\n".join(test) + "\n", encoding="utf-8")
+        train = lines(skill, per_skill, 1000 + n, holdout=False)
+        test = lines(skill, holdout, 9000 + n, holdout=True)
+        (out / f"{skill}_train.txt").write_text(
+            "\n".join(train) + "\n", encoding="utf-8"
+        )
+        (out / f"{skill}_holdout.txt").write_text(
+            "\n".join(test) + "\n", encoding="utf-8"
+        )
         counts[skill] = {"train": len(train), "holdout": len(test)}
         mixed.extend(train)
     r = Rng(77)

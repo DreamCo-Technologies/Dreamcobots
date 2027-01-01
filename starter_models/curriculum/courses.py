@@ -24,8 +24,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/starter_model"))
-import build_corpus  # noqa: E402
-import rights  # noqa: E402
+import build_corpus
+import rights
 
 COURSES = ROOT / "config/bot-training-courses.json"
 
@@ -37,10 +37,16 @@ def courses() -> list[dict]:
 def base(out: Path) -> dict:
     rights.approval()  # raises RightsError while the owner's approval is pending
     info = build_corpus.build(1_500_000, out)
-    made = {"train": out / "starter-v1-train.txt", "holdout": out / "starter-v1-holdout.txt"}
+    made = {
+        "train": out / "starter-v1-train.txt",
+        "holdout": out / "starter-v1-holdout.txt",
+    }
     made["train"].replace(out / "base.txt")
     made["holdout"].replace(out / "base_holdout.txt")
-    return {"wrote": [str(out / "base.txt"), str(out / "base_holdout.txt")], "corpus": info}
+    return {
+        "wrote": [str(out / "base.txt"), str(out / "base_holdout.txt")],
+        "corpus": info,
+    }
 
 
 def course(cid: str, out: Path) -> dict:
@@ -62,7 +68,12 @@ def course(cid: str, out: Path) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     (out / f"{cid}.txt").write_text("\n\n".join(train) + "\n", encoding="utf-8")
     (out / f"{cid}_holdout.txt").write_text("\n\n".join(hold) + "\n", encoding="utf-8")
-    return {"course": cid, "sources": sources, "train_paragraphs": len(train), "holdout_paragraphs": len(hold)}
+    return {
+        "course": cid,
+        "sources": sources,
+        "train_paragraphs": len(train),
+        "holdout_paragraphs": len(hold),
+    }
 
 
 def main(argv: list[str]) -> int:
