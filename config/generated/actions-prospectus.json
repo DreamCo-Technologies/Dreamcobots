@@ -16714,6 +16714,7 @@
       "goal": "repository operations",
       "purpose": "Operate Starter Model Daily Training as a bounded DreamCo repository workflow",
       "what_happens": [
+        "Check the owner's training approval",
         "Restore the latest checkpoint",
         "Build the approved first-party corpus",
         "Run the starter model unit tests",
@@ -16730,7 +16731,6 @@
       ],
       "triggers": [
         "manual",
-        "push",
         "schedule"
       ],
       "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/starter-model-daily.yml",

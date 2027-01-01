@@ -30399,6 +30399,12 @@
     {
       "area": "(root)",
       "kind": "supporting",
+      "path": "learn-by-doing.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
       "path": "learn-failures.html",
       "protected": false
     },
@@ -40851,6 +40857,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/learn-by-doing.browser.cjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/learning-workspace.browser.cjs",
       "protected": false
     },
@@ -46905,6 +46917,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_starter_model_rights.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_state_engine.py",
       "protected": false
     },
@@ -50500,6 +50518,12 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/starter_model/courses.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/starter_model/rights.py",
       "protected": false
     },
     {
@@ -56981,7 +57005,7 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 9388,
+    "files": 9392,
     "pages": 329,
     "protected_paths": 4
   }

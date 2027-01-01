@@ -9017,6 +9017,11 @@
     },
     {
       "from": "buddy:learning-os",
+      "to": "repo:383ae31e1e93a972",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
       "to": "repo:22331c504cb48757",
       "type": "routes_to"
     },
@@ -11553,6 +11558,11 @@
     {
       "from": "buddy:learning-os",
       "to": "repo:96d118f7c0cb8255",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
+      "to": "repo:c6d683fb97fbf047",
       "type": "routes_to"
     },
     {
@@ -41783,6 +41793,20 @@
     },
     {
       "categories": [
+        "models"
+      ],
+      "evidence": [
+        "tests/test_starter_model_rights.py"
+      ],
+      "id": "repo:383ae31e1e93a972",
+      "kind": "repository_component",
+      "name": "test_starter_model_rights.py",
+      "readiness": "source_verified",
+      "source_path": "tests/test_starter_model_rights.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
         "models",
         "wrappers_adapters"
       ],
@@ -49021,6 +49045,21 @@
       "name": "courses.py",
       "readiness": "source_verified",
       "source_path": "tools/starter_model/courses.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "models",
+        "tools"
+      ],
+      "evidence": [
+        "tools/starter_model/rights.py"
+      ],
+      "id": "repo:c6d683fb97fbf047",
+      "kind": "repository_component",
+      "name": "rights.py",
+      "readiness": "source_verified",
+      "source_path": "tools/starter_model/rights.py",
       "status": "connected"
     },
     {
@@ -62558,27 +62597,27 @@
       "interfaces": 987,
       "learning": 281,
       "memory": 281,
-      "models": 332,
+      "models": 334,
       "ontology": 16,
       "resources": 213,
       "runtime_workflows": 496,
-      "tools": 724,
+      "tools": 725,
       "wrappers_adapters": 111
     },
     "competitor_or_baseline_reference_count": 2170,
-    "edge_count": 3264,
+    "edge_count": 3266,
     "external_reference_count": 11390,
-    "node_count": 3265,
+    "node_count": 3267,
     "readiness_counts": {
       "adapter_ready": 10,
       "credentials_required": 3,
       "owner_export_required": 1,
       "repository_verified": 1,
-      "source_verified": 3249,
+      "source_verified": 3251,
       "terms_and_authorization_required": 1
     },
     "status_counts": {
-      "connected": 3250,
+      "connected": 3252,
       "partial": 15
     },
     "unlinked_node_count": 0

@@ -72,13 +72,13 @@
     }
   ],
   "extensions": {
-    ".cjs": 16,
+    ".cjs": 17,
     ".css": 43,
     ".csv": 3,
     ".dockerignore": 1,
     ".env": 1,
     ".example": 5,
-    ".html": 666,
+    ".html": 667,
     ".ini": 1,
     ".js": 209,
     ".json": 1771,
@@ -91,7 +91,7 @@
     ".npz": 2,
     ".png": 7,
     ".ps1": 1,
-    ".py": 2538,
+    ".py": 2540,
     ".selfplay": 1,
     ".sh": 11,
     ".sql": 21,
@@ -114,15 +114,15 @@
     "client_source": 114,
     "configuration": 892,
     "documentation": 1034,
-    "generator_or_tool": 564,
+    "generator_or_tool": 565,
     "platform_module": 33,
     "policy": 29,
-    "project_file": 2418,
+    "project_file": 2419,
     "provider_adapter": 17,
     "reference_asset": 153,
     "server_source": 58,
     "shared_contract": 45,
-    "test": 1275,
+    "test": 1277,
     "web_asset": 248,
     "web_page": 329,
     "workflow": 350
@@ -2361,7 +2361,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 3271,
+      "bytes": 3851,
       "kind": "workflow",
       "path": ".github/workflows/starter-model-daily.yml",
       "suite_id": "model-routing"
@@ -15621,7 +15621,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 7746,
+      "bytes": 8184,
       "kind": "documentation",
       "path": "CLAUDE.md",
       "suite_id": "repository-contracts"
@@ -16659,7 +16659,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 126589,
+      "bytes": 123500,
       "kind": "configuration",
       "path": "config/bot-training-courses.json",
       "suite_id": "games-education"
@@ -22779,7 +22779,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 899,
+      "bytes": 982,
       "kind": "project_file",
       "path": "data/training/source_registry.json",
       "suite_id": "repository-contracts"
@@ -23133,7 +23133,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 14329,
+      "bytes": 14704,
       "kind": "documentation",
       "path": "docs/AI_COLLEGE_MASTER_PLAN.md",
       "suite_id": "repository-contracts"
@@ -29165,6 +29165,12 @@
     {
       "bytes": 273,
       "kind": "project_file",
+      "path": "learn-by-doing.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 273,
+      "kind": "project_file",
       "path": "learn-failures.html",
       "suite_id": "repository-contracts"
     },
@@ -33561,7 +33567,7 @@
       "suite_id": "games-education"
     },
     {
-      "bytes": 31070,
+      "bytes": 31165,
       "kind": "project_file",
       "path": "sitemap.xml",
       "suite_id": "public-site"
@@ -38937,6 +38943,12 @@
       "suite_id": "leads"
     },
     {
+      "bytes": 2185,
+      "kind": "test",
+      "path": "tests/learn-by-doing.browser.cjs",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 2589,
       "kind": "test",
       "path": "tests/learning-workspace.browser.cjs",
@@ -39399,7 +39411,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 6081,
+      "bytes": 7083,
       "kind": "test",
       "path": "tests/service-worker-benchmark-cache.test.mjs",
       "suite_id": "public-site"
@@ -39429,7 +39441,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 4739,
+      "bytes": 5994,
       "kind": "test",
       "path": "tests/skill-sim.test.mjs",
       "suite_id": "repository-contracts"
@@ -44985,9 +44997,15 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 3905,
+      "bytes": 4159,
       "kind": "test",
       "path": "tests/test_starter_model.py",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 3699,
+      "kind": "test",
+      "path": "tests/test_starter_model_rights.py",
       "suite_id": "model-routing"
     },
     {
@@ -48579,7 +48597,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 5201,
+      "bytes": 5917,
       "kind": "generator_or_tool",
       "path": "tools/starter_model/build_corpus.py",
       "suite_id": "model-routing"
@@ -48591,13 +48609,19 @@
       "suite_id": "model-routing"
     },
     {
-      "bytes": 14114,
+      "bytes": 15005,
       "kind": "generator_or_tool",
       "path": "tools/starter_model/courses.py",
       "suite_id": "model-routing"
     },
     {
-      "bytes": 12755,
+      "bytes": 4354,
+      "kind": "generator_or_tool",
+      "path": "tools/starter_model/rights.py",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 13794,
       "kind": "generator_or_tool",
       "path": "tools/starter_model/train_tester.py",
       "suite_id": "model-routing"
@@ -51081,7 +51105,7 @@
       "suite_id": "leads"
     },
     {
-      "bytes": 8475,
+      "bytes": 9919,
       "kind": "web_page",
       "path": "website/learn-by-doing.html",
       "suite_id": "public-site"
@@ -52161,13 +52185,13 @@
       "suite_id": "public-site"
     },
     {
-      "bytes": 31070,
+      "bytes": 31165,
       "kind": "web_asset",
       "path": "website/sitemap.xml",
       "suite_id": "public-site"
     },
     {
-      "bytes": 12787,
+      "bytes": 13349,
       "kind": "web_asset",
       "path": "website/skill-sim.js",
       "suite_id": "public-site"
@@ -56093,7 +56117,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "8b9331f8c18e3ae79a5aff53",
+  "scan_id": "0d092c3712d5f4a1f3ab8ae3",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -56752,13 +56776,13 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 14,
-    "files_scanned": 8766,
+    "files_scanned": 8770,
     "literal_api_routes": 312,
     "locally_testable_suites": 26,
     "platform_modules": 33,
     "provider_adapters": 17,
     "shared_route_contracts": 23,
-    "test_files": 1275,
+    "test_files": 1277,
     "test_suites": 28,
     "web_pages": 329,
     "workflows": 350
