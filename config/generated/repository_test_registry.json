@@ -74,24 +74,24 @@
   "extensions": {
     ".cjs": 16,
     ".css": 43,
-    ".csv": 3,
+    ".csv": 4,
     ".dockerignore": 1,
     ".env": 1,
     ".example": 5,
     ".html": 665,
     ".ini": 1,
     ".js": 208,
-    ".json": 1769,
+    ".json": 1771,
     ".jsonc": 1,
     ".jsonl": 20,
     ".log": 13,
-    ".md": 2167,
+    ".md": 2168,
     ".mjs": 126,
     ".nix": 1,
     ".npz": 2,
     ".png": 7,
     ".ps1": 1,
-    ".py": 2531,
+    ".py": 2535,
     ".selfplay": 1,
     ".sh": 11,
     ".sql": 21,
@@ -106,15 +106,15 @@
     ".webmanifest": 1,
     ".xml": 3,
     ".yaml": 118,
-    ".yml": 354,
+    ".yml": 356,
     "[none]": 44
   },
   "file_kinds": {
     "bot_source": 1207,
     "client_source": 114,
-    "configuration": 890,
-    "documentation": 1031,
-    "generator_or_tool": 558,
+    "configuration": 891,
+    "documentation": 1035,
+    "generator_or_tool": 561,
     "platform_module": 33,
     "policy": 29,
     "project_file": 2414,
@@ -122,10 +122,10 @@
     "reference_asset": 153,
     "server_source": 58,
     "shared_contract": 45,
-    "test": 1271,
+    "test": 1272,
     "web_asset": 247,
     "web_page": 328,
-    "workflow": 348
+    "workflow": 349
   },
   "files": [
     {
@@ -1335,7 +1335,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 20632,
+      "bytes": 21037,
       "kind": "workflow",
       "path": ".github/workflows/deploy-buddy-pages.yml",
       "suite_id": "github"
@@ -1989,6 +1989,12 @@
       "suite_id": "github"
     },
     {
+      "bytes": 998,
+      "kind": "workflow",
+      "path": ".github/workflows/md-library.yml",
+      "suite_id": "github"
+    },
+    {
       "bytes": 3107,
       "kind": "workflow",
       "path": ".github/workflows/media-creator-pipeline.yml",
@@ -2451,7 +2457,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 1751,
+      "bytes": 1866,
       "kind": "project_file",
       "path": ".gitignore",
       "suite_id": "repository-contracts"
@@ -18063,7 +18069,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 145605,
+      "bytes": 145922,
       "kind": "configuration",
       "path": "config/buddy/run-with-buddy.generated.json",
       "suite_id": "repository-contracts"
@@ -21219,6 +21225,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 579,
+      "kind": "configuration",
+      "path": "config/public-library-exclusions.json",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 1866,
       "kind": "configuration",
       "path": "config/public_development_capabilities.json",
@@ -22974,6 +22986,12 @@
       "bytes": 5257,
       "kind": "documentation",
       "path": "docs/65_LANE_BENCHMARK_HOLDOUT_AND_FRONTIER_PLAN.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 225,
+      "kind": "documentation",
+      "path": "docs/_config.yml",
       "suite_id": "repository-contracts"
     },
     {
@@ -26547,6 +26565,24 @@
       "suite_id": "bot-fleet"
     },
     {
+      "bytes": 947947,
+      "kind": "documentation",
+      "path": "docs/library/index.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 383492,
+      "kind": "documentation",
+      "path": "docs/library/MOVE_PLAN.csv",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 281748,
+      "kind": "documentation",
+      "path": "docs/LIBRARY_INDEX.md",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 1014,
       "kind": "documentation",
       "path": "docs/local-command-center.md",
@@ -28665,7 +28701,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1149,
+      "bytes": 1311,
       "kind": "project_file",
       "path": "index.html",
       "suite_id": "repository-contracts"
@@ -44265,6 +44301,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 3908,
+      "kind": "test",
+      "path": "tests/test_public_library_site.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 26019,
       "kind": "test",
       "path": "tests/test_public_radar_export.py",
@@ -46335,7 +46377,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 43366,
+      "bytes": 44497,
       "kind": "generator_or_tool",
       "path": "tools/build_buddy_public_site.py",
       "suite_id": "repository-contracts"
@@ -46815,6 +46857,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 14960,
+      "kind": "generator_or_tool",
+      "path": "tools/build_md_library.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 10215,
       "kind": "generator_or_tool",
       "path": "tools/build_model_benchmark_scorecard.py",
@@ -46869,7 +46917,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 14735,
+      "bytes": 24444,
       "kind": "generator_or_tool",
       "path": "tools/build_public_library.py",
       "suite_id": "repository-contracts"
@@ -47115,6 +47163,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 4236,
+      "kind": "generator_or_tool",
+      "path": "tools/check_md_library.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 4382,
       "kind": "generator_or_tool",
       "path": "tools/check_must_have_study_resources.py",
@@ -47125,6 +47179,12 @@
       "kind": "generator_or_tool",
       "path": "tools/check_pages_discovery.py",
       "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 10018,
+      "kind": "generator_or_tool",
+      "path": "tools/check_public_privacy.py",
+      "suite_id": "data-rights"
     },
     {
       "bytes": 9316,
@@ -51363,7 +51423,7 @@
       "suite_id": "public-site"
     },
     {
-      "bytes": 26297,
+      "bytes": 26430,
       "kind": "web_asset",
       "path": "website/nav.js",
       "suite_id": "public-site"
@@ -55955,7 +56015,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "49f5a4eb61bfe2d5341aeb17",
+  "scan_id": "9910f59efef2c7ec980f9cbe",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -56614,15 +56674,15 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 14,
-    "files_scanned": 8743,
+    "files_scanned": 8753,
     "literal_api_routes": 312,
     "locally_testable_suites": 26,
     "platform_modules": 33,
     "provider_adapters": 17,
     "shared_route_contracts": 23,
-    "test_files": 1271,
+    "test_files": 1272,
     "test_suites": 28,
     "web_pages": 328,
-    "workflows": 348
+    "workflows": 349
   }
 }
