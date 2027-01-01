@@ -4,20 +4,20 @@
 
 | Measure | Result |
 |---|---:|
-| Tracked source Markdown documents | 2,229 |
+| Tracked source Markdown documents | 2,221 |
 | Primary categories | 18 |
 | Exact duplicate-content groups | 2 |
-| Documents in classification review | 199 (8.9%) |
-| Documents with evidence status `not_assessed` | 2,229 (100%) |
-| Source snapshot | `9dd7c41c28879528bb51bd79eff5d6b741a49a8a` |
+| Documents in classification review | 191 (8.6%) |
+| Documents with evidence status `not_assessed` | 2,221 (100%) |
+| Source snapshot | `8d3a3b484a1f32ddeb6cb5ff51871325fc829f76` |
 
 ## Category distribution
 
 | Domain | Documents | Share |
 |---|---:|---:|
-| Agents & Specialist Fleet | 1,174 | 52.7% |
-| Needs Classification Review | 199 | 8.9% |
+| Agents & Specialist Fleet | 1,174 | 52.9% |
 | Training, Curriculum & Learning | 193 | 8.7% |
+| Needs Classification Review | 191 | 8.6% |
 | Reference & Knowledge Library | 172 | 7.7% |
 | Architecture & Governance | 85 | 3.8% |
 | Reports, Audits & Evidence | 76 | 3.4% |
@@ -31,14 +31,14 @@
 | Media & Creative Systems | 20 | 0.9% |
 | Integrations, APIs & Platform | 14 | 0.6% |
 | Security, Trust & Compliance | 12 | 0.5% |
-| Operations & Observability | 10 | 0.4% |
-| Quality Engineering & Testing | 10 | 0.4% |
+| Operations & Observability | 10 | 0.5% |
+| Quality Engineering & Testing | 10 | 0.5% |
 
 Percentages are rounded to one decimal place and may not sum to exactly 100%.
 
 ## Data-quality interpretation
 
-1. **High class imbalance:** the largest category contains 1,174 of 2,229 documents (52.7%). This is a review signal, not proof that the distribution is wrong.
+1. **High class imbalance:** the largest category contains 1,174 of 2,221 documents (52.9%). This is a review signal, not proof that the distribution is wrong.
 2. **Artifact type is separate from subject domain:** a bot profile or agent instruction describes document form/ownership, not necessarily subject matter. Data science, analytics, model evaluation, trading, or education content should remain discoverable by subject-domain tags even when its artifact type is a profile.
 3. **Data-science coverage requires content review:** the Data Engineering & Analytics category currently contains 37 documents (1.7%). This is a path/title-derived first pass; dataset cards, feature engineering, metrics, experiment design, statistical methods, telemetry, and analytics material may be classified elsewhere.
 4. **Evidence is intentionally unassessed:** 100% of records remain `not_assessed`. A document's presence, title, or profile text does not prove that a capability, dataset, model, test, or deployment exists.

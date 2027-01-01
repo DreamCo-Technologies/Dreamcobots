@@ -132,11 +132,6 @@
     },
     {
       "from": "buddy:learning-os",
-      "to": "repo:04c71d92b03f8328",
-      "type": "routes_to"
-    },
-    {
-      "from": "buddy:learning-os",
       "to": "repo:cbe9a40957ca7cb1",
       "type": "routes_to"
     },
@@ -1122,11 +1117,6 @@
     },
     {
       "from": "buddy:learning-os",
-      "to": "repo:2d2c1383803e0330",
-      "type": "routes_to"
-    },
-    {
-      "from": "buddy:learning-os",
       "to": "repo:6eb8fcc064a4da45",
       "type": "routes_to"
     },
@@ -1298,6 +1288,11 @@
     {
       "from": "buddy:learning-os",
       "to": "repo:12f667a20bb510d5",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
+      "to": "repo:cf6c9d84cb430e0d",
       "type": "routes_to"
     },
     {
@@ -1768,41 +1763,6 @@
     {
       "from": "buddy:learning-os",
       "to": "repo:d4d423fc0cab7d99",
-      "type": "routes_to"
-    },
-    {
-      "from": "buddy:learning-os",
-      "to": "repo:40bd8ee0e6e80750",
-      "type": "routes_to"
-    },
-    {
-      "from": "buddy:learning-os",
-      "to": "repo:dd258e28720968df",
-      "type": "routes_to"
-    },
-    {
-      "from": "buddy:learning-os",
-      "to": "repo:9aa1431fd5caa568",
-      "type": "routes_to"
-    },
-    {
-      "from": "buddy:learning-os",
-      "to": "repo:71b6514637be7a7a",
-      "type": "routes_to"
-    },
-    {
-      "from": "buddy:learning-os",
-      "to": "repo:cb3abd65ed6620c1",
-      "type": "routes_to"
-    },
-    {
-      "from": "buddy:learning-os",
-      "to": "repo:71a79c2875a6aceb",
-      "type": "routes_to"
-    },
-    {
-      "from": "buddy:learning-os",
-      "to": "repo:cb7b5f9c5388e46e",
       "type": "routes_to"
     },
     {
@@ -8658,11 +8618,6 @@
     {
       "from": "buddy:learning-os",
       "to": "repo:54f98ea87f499d60",
-      "type": "routes_to"
-    },
-    {
-      "from": "buddy:learning-os",
-      "to": "repo:6b671733364db002",
       "type": "routes_to"
     },
     {
@@ -16703,20 +16658,6 @@
         "runtime_workflows"
       ],
       "evidence": [
-        ".github/workflows/blood-lab.yml"
-      ],
-      "id": "repo:04c71d92b03f8328",
-      "kind": "repository_component",
-      "name": "blood-lab.yml",
-      "readiness": "source_verified",
-      "source_path": ".github/workflows/blood-lab.yml",
-      "status": "connected"
-    },
-    {
-      "categories": [
-        "runtime_workflows"
-      ],
-      "evidence": [
         ".github/workflows/bootcamp-completion-stages.yml"
       ],
       "id": "repo:cbe9a40957ca7cb1",
@@ -19508,21 +19449,6 @@
     },
     {
       "categories": [
-        "models",
-        "runtime_workflows"
-      ],
-      "evidence": [
-        ".github/workflows/first-model-race.yml"
-      ],
-      "id": "repo:2d2c1383803e0330",
-      "kind": "repository_component",
-      "name": "first-model-race.yml",
-      "readiness": "source_verified",
-      "source_path": ".github/workflows/first-model-race.yml",
-      "status": "connected"
-    },
-    {
-      "categories": [
         "runtime_workflows"
       ],
       "evidence": [
@@ -20010,6 +19936,20 @@
       "name": "human-reviewed-evaluation.yml",
       "readiness": "source_verified",
       "source_path": ".github/workflows/human-reviewed-evaluation.yml",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "runtime_workflows"
+      ],
+      "evidence": [
+        ".github/workflows/hustle-buddy.yml"
+      ],
+      "id": "repo:cf6c9d84cb430e0d",
+      "kind": "repository_component",
+      "name": "hustle-buddy.yml",
+      "readiness": "source_verified",
+      "source_path": ".github/workflows/hustle-buddy.yml",
       "status": "connected"
     },
     {
@@ -21341,104 +21281,6 @@
       "name": "agent-warehouse.html",
       "readiness": "source_verified",
       "source_path": "agent-warehouse.html",
-      "status": "connected"
-    },
-    {
-      "categories": [
-        "models"
-      ],
-      "evidence": [
-        "arena/first_model_race/contenders/javascript/model.mjs"
-      ],
-      "id": "repo:40bd8ee0e6e80750",
-      "kind": "repository_component",
-      "name": "model.mjs",
-      "readiness": "source_verified",
-      "source_path": "arena/first_model_race/contenders/javascript/model.mjs",
-      "status": "connected"
-    },
-    {
-      "categories": [
-        "models"
-      ],
-      "evidence": [
-        "arena/first_model_race/contenders/python/model.py"
-      ],
-      "id": "repo:dd258e28720968df",
-      "kind": "repository_component",
-      "name": "model.py",
-      "readiness": "source_verified",
-      "source_path": "arena/first_model_race/contenders/python/model.py",
-      "status": "connected"
-    },
-    {
-      "categories": [
-        "models"
-      ],
-      "evidence": [
-        "arena/first_model_race/race.py"
-      ],
-      "id": "repo:9aa1431fd5caa568",
-      "kind": "repository_component",
-      "name": "race.py",
-      "readiness": "source_verified",
-      "source_path": "arena/first_model_race/race.py",
-      "status": "connected"
-    },
-    {
-      "categories": [
-        "models"
-      ],
-      "evidence": [
-        "arena/first_model_race/results-2026-12-31-linux/buddy_routing.json"
-      ],
-      "id": "repo:71b6514637be7a7a",
-      "kind": "repository_component",
-      "name": "buddy_routing.json",
-      "readiness": "source_verified",
-      "source_path": "arena/first_model_race/results-2026-12-31-linux/buddy_routing.json",
-      "status": "connected"
-    },
-    {
-      "categories": [
-        "models"
-      ],
-      "evidence": [
-        "arena/first_model_race/results-2026-12-31-linux/scoreboard.json"
-      ],
-      "id": "repo:cb3abd65ed6620c1",
-      "kind": "repository_component",
-      "name": "scoreboard.json",
-      "readiness": "source_verified",
-      "source_path": "arena/first_model_race/results-2026-12-31-linux/scoreboard.json",
-      "status": "connected"
-    },
-    {
-      "categories": [
-        "models"
-      ],
-      "evidence": [
-        "arena/first_model_race/results-2027-01-01-linux/buddy_routing.json"
-      ],
-      "id": "repo:71a79c2875a6aceb",
-      "kind": "repository_component",
-      "name": "buddy_routing.json",
-      "readiness": "source_verified",
-      "source_path": "arena/first_model_race/results-2027-01-01-linux/buddy_routing.json",
-      "status": "connected"
-    },
-    {
-      "categories": [
-        "models"
-      ],
-      "evidence": [
-        "arena/first_model_race/results-2027-01-01-linux/scoreboard.json"
-      ],
-      "id": "repo:cb7b5f9c5388e46e",
-      "kind": "repository_component",
-      "name": "scoreboard.json",
-      "readiness": "source_verified",
-      "source_path": "arena/first_model_race/results-2027-01-01-linux/scoreboard.json",
       "status": "connected"
     },
     {
@@ -40762,20 +40604,6 @@
       "name": "test_edu_benchmark_packet_generation.py",
       "readiness": "source_verified",
       "source_path": "tests/test_edu_benchmark_packet_generation.py",
-      "status": "connected"
-    },
-    {
-      "categories": [
-        "models"
-      ],
-      "evidence": [
-        "tests/test_first_model_race.py"
-      ],
-      "id": "repo:6b671733364db002",
-      "kind": "repository_component",
-      "name": "test_first_model_race.py",
-      "readiness": "source_verified",
-      "source_path": "tests/test_first_model_race.py",
       "status": "connected"
     },
     {
@@ -62482,7 +62310,7 @@
       "kind": "referenced_source_index",
       "name": "Repository study and benchmark source index",
       "readiness": "terms_and_authorization_required",
-      "reference_count": 11391,
+      "reference_count": 11390,
       "resolution": "Rebuild the graph to resolve each individual tracked URL from repository source before use.",
       "source_path": "tools/build_buddy_learning_os_connection_graph.py",
       "status": "partial"
@@ -62497,27 +62325,27 @@
       "interfaces": 983,
       "learning": 281,
       "memory": 281,
-      "models": 335,
+      "models": 326,
       "ontology": 16,
       "resources": 213,
-      "runtime_workflows": 496,
+      "runtime_workflows": 495,
       "tools": 718,
       "wrappers_adapters": 111
     },
     "competitor_or_baseline_reference_count": 2170,
-    "edge_count": 3261,
-    "external_reference_count": 11391,
-    "node_count": 3262,
+    "edge_count": 3252,
+    "external_reference_count": 11390,
+    "node_count": 3253,
     "readiness_counts": {
       "adapter_ready": 10,
       "credentials_required": 3,
       "owner_export_required": 1,
       "repository_verified": 1,
-      "source_verified": 3246,
+      "source_verified": 3237,
       "terms_and_authorization_required": 1
     },
     "status_counts": {
-      "connected": 3247,
+      "connected": 3238,
       "partial": 15
     },
     "unlinked_node_count": 0

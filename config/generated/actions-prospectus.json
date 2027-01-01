@@ -5,12 +5,12 @@
     "website/data/actions-health-report.json"
   ],
   "summary": {
-    "workflows": 350,
-    "static_passing_workflows": 350,
+    "workflows": 349,
+    "static_passing_workflows": 349,
     "static_failing_workflows": 0,
     "runtime_passing_workflows": 0,
     "runtime_failing_workflows": 0,
-    "runtime_unknown_workflows": 350,
+    "runtime_unknown_workflows": 349,
     "possible_duplicate_groups": 5,
     "possible_duplicate_workflows": 14,
     "workflows_with_benchmark_commands": 90,
@@ -21,9 +21,9 @@
       "deployment": 5,
       "evidence data": 29,
       "repository health": 16,
-      "repository operations": 126,
+      "repository operations": 124,
       "security": 3,
-      "verification": 50
+      "verification": 51
     },
     "control_areas": 9,
     "declared_goals": [
@@ -73,7 +73,7 @@
       "success": "All applicable doctor checks pass with evidence.",
       "fallback": "Leave failed checks visible and produce owner-action guidance.",
       "progress": "configured",
-      "workflow_count": 350
+      "workflow_count": 349
     },
     {
       "id": "test",
@@ -108,7 +108,7 @@
       "success": "Applicable tests pass; blocked tests are explicitly reported.",
       "fallback": "Run focused tests and record blocker.",
       "progress": "configured",
-      "workflow_count": 350
+      "workflow_count": 349
     },
     {
       "id": "lint",
@@ -142,7 +142,7 @@
       "success": "Configured quality gates pass.",
       "fallback": "Identify exact files/rules requiring repair.",
       "progress": "configured",
-      "workflow_count": 350
+      "workflow_count": 349
     },
     {
       "id": "security",
@@ -177,7 +177,7 @@
       "success": "No unreviewed blocking findings.",
       "fallback": "Block promotion and create owner-action item.",
       "progress": "configured",
-      "workflow_count": 350
+      "workflow_count": 349
     },
     {
       "id": "benchmark",
@@ -212,7 +212,7 @@
       "success": "Results meet the registered benchmark threshold with repeat evidence.",
       "fallback": "Mark unverified or blocked; never fabricate a score.",
       "progress": "configured",
-      "workflow_count": 350
+      "workflow_count": 349
     },
     {
       "id": "repair",
@@ -248,7 +248,7 @@
       "success": "Repair is verified by evidence and recurrence falls or remains absent.",
       "fallback": "Escalate genuine owner blocker.",
       "progress": "configured",
-      "workflow_count": 350
+      "workflow_count": 349
     },
     {
       "id": "pages",
@@ -283,7 +283,7 @@
       "success": "Required public datasets exist, validate, and render.",
       "fallback": "Keep stale/missing datasets visibly flagged.",
       "progress": "configured",
-      "workflow_count": 350
+      "workflow_count": 349
     },
     {
       "id": "bundle",
@@ -318,7 +318,7 @@
       "success": "Supported package builds and launches under its documented permissions.",
       "fallback": "Publish exact build blocker; do not claim the package is bug-free.",
       "progress": "configured",
-      "workflow_count": 350
+      "workflow_count": 349
     },
     {
       "id": "refresh",
@@ -354,7 +354,7 @@
       "success": "Current public run evidence is loaded and timestamped.",
       "fallback": "Use static evidence and mark live state unavailable.",
       "progress": "configured",
-      "workflow_count": 350
+      "workflow_count": 349
     }
   ],
   "duplicate_candidate_groups": [
@@ -1601,57 +1601,6 @@
       "possible_duplicates": [],
       "progress": "configured",
       "prospectus_card": "data/run-prospectus.json#wf_benchmark_500_matrix",
-      "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
-    },
-    {
-      "workflow": ".github/workflows/blood-lab.yml",
-      "name": "Blood lab",
-      "goal": "repository operations",
-      "purpose": "Operate Blood lab as a bounded DreamCo repository workflow",
-      "what_happens": [
-        "Check the tests themselves",
-        "Check the compiler is the one we reviewed",
-        "Install LLVM 18",
-        "Run the tests",
-        "Show the report"
-      ],
-      "outputs": [
-        "GitHub Actions run log",
-        "declared downloadable or deployment artifact"
-      ],
-      "benchmark_commands": [],
-      "triggers": [
-        "manual",
-        "push",
-        "pull request",
-        "schedule"
-      ],
-      "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/blood-lab.yml",
-      "static_status": "static_checks_passed",
-      "runtime_status": "unknown_until_run_evidence_loaded",
-      "errors": [],
-      "warnings": [],
-      "runner_jobs": 1,
-      "controls": {
-        "permissions_declared": true,
-        "concurrency_declared": false,
-        "job_timeouts_declared": 1,
-        "runner_jobs": 1,
-        "artifacts_declared": true
-      },
-      "upgrades": [
-        "Publish machine-readable evidence for every run.",
-        "Keep external writes behind explicit authorization and bounded policy.",
-        "Preserve failures and regressions instead of converting unknown states into passes.",
-        "upgrade recommendation: actions/checkout@v4 -> v7",
-        "upgrade recommendation: actions/checkout@v4 -> v7",
-        "upgrade recommendation: actions/upload-artifact@v4 -> v6"
-      ],
-      "possible_duplicate": false,
-      "duplicate_candidate_group": null,
-      "possible_duplicates": [],
-      "progress": "configured",
-      "prospectus_card": "data/run-prospectus.json#wf_blood_lab",
       "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
     },
     {
@@ -11315,65 +11264,6 @@
       "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
     },
     {
-      "workflow": ".github/workflows/first-model-race.yml",
-      "name": "First-Model Race",
-      "goal": "repository operations",
-      "purpose": "Operate First-Model Race as a bounded DreamCo repository workflow",
-      "what_happens": [
-        "Check the Blood compiler is the one we reviewed",
-        "Install LLVM 18 for Blood",
-        "Install NumPy",
-        "Show tool versions",
-        "Run the race",
-        "Show the scoreboard",
-        "Install NumPy",
-        "Run the race (Swift, C, C++ and Python on Apple silicon)",
-        "Show the scoreboard"
-      ],
-      "outputs": [
-        "GitHub Actions run log",
-        "declared downloadable or deployment artifact"
-      ],
-      "benchmark_commands": [],
-      "triggers": [
-        "manual",
-        "push",
-        "pull request",
-        "schedule"
-      ],
-      "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/first-model-race.yml",
-      "static_status": "static_checks_passed",
-      "runtime_status": "unknown_until_run_evidence_loaded",
-      "errors": [],
-      "warnings": [],
-      "runner_jobs": 2,
-      "controls": {
-        "permissions_declared": true,
-        "concurrency_declared": true,
-        "job_timeouts_declared": 2,
-        "runner_jobs": 2,
-        "artifacts_declared": true
-      },
-      "upgrades": [
-        "Publish machine-readable evidence for every run.",
-        "Keep external writes behind explicit authorization and bounded policy.",
-        "Preserve failures and regressions instead of converting unknown states into passes.",
-        "upgrade recommendation: actions/checkout@v4 -> v7",
-        "upgrade recommendation: actions/checkout@v4 -> v7",
-        "upgrade recommendation: actions/setup-python@v5 -> v7",
-        "upgrade recommendation: actions/setup-node@v4 -> v7",
-        "upgrade recommendation: actions/upload-artifact@v4 -> v6",
-        "upgrade recommendation: actions/checkout@v4 -> v7",
-        "upgrade recommendation: actions/upload-artifact@v4 -> v6"
-      ],
-      "possible_duplicate": false,
-      "duplicate_candidate_group": null,
-      "possible_duplicates": [],
-      "progress": "configured",
-      "prospectus_card": "data/run-prospectus.json#wf_first_model_race",
-      "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
-    },
-    {
       "workflow": ".github/workflows/five-minute-repository-health.yml",
       "name": "Five-Minute Repository Health Audit",
       "goal": "repository health",
@@ -13128,6 +13018,51 @@
       "possible_duplicates": [],
       "progress": "configured",
       "prospectus_card": "data/run-prospectus.json#wf_human_reviewed_evaluation",
+      "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
+    },
+    {
+      "workflow": ".github/workflows/hustle-buddy.yml",
+      "name": "Hustle Buddy tests",
+      "goal": "verification",
+      "purpose": "Catch regressions before release",
+      "what_happens": [
+        "Validate money paths catalog",
+        "Run Hustle Buddy and approval-gate tests"
+      ],
+      "outputs": [
+        "GitHub Actions run log"
+      ],
+      "benchmark_commands": [],
+      "triggers": [
+        "manual",
+        "push",
+        "pull request"
+      ],
+      "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/hustle-buddy.yml",
+      "static_status": "static_checks_passed",
+      "runtime_status": "unknown_until_run_evidence_loaded",
+      "errors": [],
+      "warnings": [],
+      "runner_jobs": 1,
+      "controls": {
+        "permissions_declared": true,
+        "concurrency_declared": false,
+        "job_timeouts_declared": 1,
+        "runner_jobs": 1,
+        "artifacts_declared": false
+      },
+      "upgrades": [
+        "Publish machine-readable evidence for every run.",
+        "Keep external writes behind explicit authorization and bounded policy.",
+        "Preserve failures and regressions instead of converting unknown states into passes.",
+        "upgrade recommendation: actions/checkout@v4 -> v7",
+        "upgrade recommendation: actions/setup-python@v5 -> v7"
+      ],
+      "possible_duplicate": false,
+      "duplicate_candidate_group": null,
+      "possible_duplicates": [],
+      "progress": "configured",
+      "prospectus_card": "data/run-prospectus.json#wf_hustle_buddy",
       "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
     },
     {
