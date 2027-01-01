@@ -36,11 +36,11 @@
   <script src="nav.js"></script>
   <main class="container maker">
     <h1>Buddy app builder</h1>
-    <p>Say what you want. A coding model writes the app, and you use it right here.</p>
+    <p>Say what you want. One tap connects a free coding model (your own account, no DreamCo charge), it writes the app, and you use it right here.</p>
     <label for="idea" id="idea-label">What should Buddy build?</label>
     <textarea id="idea" rows="4" maxlength="12000" placeholder="A booking page for my barber shop with prices and opening hours"></textarea>
     <div class="maker-row">
-      <button id="build" class="btn btn-primary" type="button">Build it</button>
+      <button id="build" class="btn btn-primary" type="button">Connect free model &amp; build</button>
       <button id="stop" class="btn btn-outline" type="button" hidden>Stop</button>
       <button id="fresh" class="btn btn-outline" type="button" hidden>New project</button>
     </div>
@@ -99,6 +99,7 @@
       <div class="maker-row">
         <button id="save-page" class="btn btn-outline" type="button">Download as one page</button>
         <button id="save-zip" class="btn btn-outline" type="button">Download all files</button>
+        <button id="save-publish" class="btn btn-outline" type="button">Download publish pack</button>
       </div>
       <label class="tick"><input id="auto" type="checkbox" checked> Fix problems by itself (uses one more request)</label>
       <label class="tick"><input id="internet" type="checkbox"> Let this app use the internet</label>
