@@ -5142,6 +5142,11 @@
     },
     {
       "from": "buddy:learning-os",
+      "to": "repo:e652d584b34f67a9",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
       "to": "repo:214823e8d26e561c",
       "type": "routes_to"
     },
@@ -31111,6 +31116,20 @@
       "name": "runtime.json",
       "readiness": "source_verified",
       "source_path": "config/generated/file-prospectus/runtime.json",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "models"
+      ],
+      "evidence": [
+        "config/generated/file-prospectus/starter_models.json"
+      ],
+      "id": "repo:e652d584b34f67a9",
+      "kind": "repository_component",
+      "name": "starter_models.json",
+      "readiness": "source_verified",
+      "source_path": "config/generated/file-prospectus/starter_models.json",
       "status": "connected"
     },
     {
@@ -63416,13 +63435,13 @@
         "learning",
         "benchmarks"
       ],
-      "competitor_or_baseline_count": 2426,
+      "competitor_or_baseline_count": 2429,
       "evidence": [],
       "id": "referenced-source-index",
       "kind": "referenced_source_index",
       "name": "Repository study and benchmark source index",
       "readiness": "terms_and_authorization_required",
-      "reference_count": 11553,
+      "reference_count": 11556,
       "resolution": "Rebuild the graph to resolve each individual tracked URL from repository source before use.",
       "source_path": "tools/build_buddy_learning_os_connection_graph.py",
       "status": "partial"
@@ -63437,27 +63456,27 @@
       "interfaces": 1001,
       "learning": 283,
       "memory": 281,
-      "models": 354,
+      "models": 355,
       "ontology": 16,
       "resources": 213,
       "runtime_workflows": 503,
       "tools": 730,
       "wrappers_adapters": 111
     },
-    "competitor_or_baseline_reference_count": 2426,
-    "edge_count": 3310,
-    "external_reference_count": 11553,
-    "node_count": 3311,
+    "competitor_or_baseline_reference_count": 2429,
+    "edge_count": 3311,
+    "external_reference_count": 11556,
+    "node_count": 3312,
     "readiness_counts": {
       "adapter_ready": 10,
       "credentials_required": 3,
       "owner_export_required": 1,
       "repository_verified": 1,
-      "source_verified": 3295,
+      "source_verified": 3296,
       "terms_and_authorization_required": 1
     },
     "status_counts": {
-      "connected": 3296,
+      "connected": 3297,
       "partial": 15
     },
     "unlinked_node_count": 0
