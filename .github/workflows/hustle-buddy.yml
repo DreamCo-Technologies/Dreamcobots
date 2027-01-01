@@ -1,0 +1,36 @@
+name: Hustle Buddy tests
+
+on:
+  pull_request:
+    paths:
+      - "buddy/hustle_buddy/**"
+      - "config/hustle_buddy/**"
+      - "money/buddy_hustle_engine.py"
+      - "buddy/hustler_rnd/risk_gate.py"
+      - "buddy/gps/hustle_ledger.py"
+      - "tests/test_hustle_buddy.py"
+      - ".github/workflows/hustle-buddy.yml"
+  push:
+    branches: ["main"]
+    paths:
+      - "buddy/hustle_buddy/**"
+      - "config/hustle_buddy/**"
+      - "tests/test_hustle_buddy.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate money paths catalog
+        run: python -m json.tool config/hustle_buddy/money_paths.json > /dev/null
+      - name: Run Hustle Buddy and approval-gate tests
+        run: python -m unittest tests.test_hustle_buddy -v

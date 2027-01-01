@@ -81,17 +81,17 @@
     ".html": 665,
     ".ini": 1,
     ".js": 208,
-    ".json": 1773,
+    ".json": 1770,
     ".jsonc": 1,
-    ".jsonl": 22,
+    ".jsonl": 20,
     ".log": 13,
-    ".md": 2170,
+    ".md": 2168,
     ".mjs": 126,
     ".nix": 1,
     ".npz": 2,
     ".png": 7,
     ".ps1": 1,
-    ".py": 2535,
+    ".py": 2539,
     ".selfplay": 1,
     ".sh": 11,
     ".sql": 21,
@@ -106,26 +106,26 @@
     ".webmanifest": 1,
     ".xml": 3,
     ".yaml": 118,
-    ".yml": 359,
+    ".yml": 355,
     "[none]": 44
   },
   "file_kinds": {
     "bot_source": 1207,
     "client_source": 114,
-    "configuration": 890,
-    "documentation": 1034,
-    "generator_or_tool": 559,
+    "configuration": 891,
+    "documentation": 1032,
+    "generator_or_tool": 558,
     "platform_module": 33,
     "policy": 29,
-    "project_file": 2424,
+    "project_file": 2421,
     "provider_adapter": 17,
     "reference_asset": 153,
     "server_source": 58,
     "shared_contract": 45,
-    "test": 1273,
+    "test": 1272,
     "web_asset": 247,
     "web_page": 328,
-    "workflow": 350
+    "workflow": 349
   },
   "files": [
     {
@@ -199,12 +199,6 @@
       "kind": "project_file",
       "path": ".coderabbit.yaml",
       "suite_id": "code-lab"
-    },
-    {
-      "bytes": 634,
-      "kind": "project_file",
-      "path": ".devcontainer/devcontainer.json",
-      "suite_id": "repository-contracts"
     },
     {
       "bytes": 2072,
@@ -345,21 +339,9 @@
       "suite_id": "github"
     },
     {
-      "bytes": 634,
-      "kind": "project_file",
-      "path": ".github/ISSUE_TEMPLATE/config.yml",
-      "suite_id": "github"
-    },
-    {
       "bytes": 1038,
       "kind": "project_file",
       "path": ".github/ISSUE_TEMPLATE/feature_request.yml",
-      "suite_id": "github"
-    },
-    {
-      "bytes": 2123,
-      "kind": "project_file",
-      "path": ".github/ISSUE_TEMPLATE/help_train_buddy.yml",
       "suite_id": "github"
     },
     {
@@ -369,13 +351,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 823,
-      "kind": "project_file",
-      "path": ".github/labels.yml",
-      "suite_id": "github"
-    },
-    {
-      "bytes": 2098,
+      "bytes": 1470,
       "kind": "documentation",
       "path": ".github/pull_request_template.md",
       "suite_id": "github"
@@ -468,12 +444,6 @@
       "bytes": 2689,
       "kind": "workflow",
       "path": ".github/workflows/autonomous-systems-builder.yml",
-      "suite_id": "github"
-    },
-    {
-      "bytes": 3683,
-      "kind": "workflow",
-      "path": ".github/workflows/beginner-pr-check.yml",
       "suite_id": "github"
     },
     {
@@ -1935,6 +1905,12 @@
       "suite_id": "human-reviewed-evaluation"
     },
     {
+      "bytes": 951,
+      "kind": "workflow",
+      "path": ".github/workflows/hustle-buddy.yml",
+      "suite_id": "github"
+    },
+    {
       "bytes": 1656,
       "kind": "workflow",
       "path": ".github/workflows/intelligent-issue-cleaner.yml",
@@ -2478,12 +2454,6 @@
       "bytes": 1481,
       "kind": "workflow",
       "path": ".github/workflows/watchtower-source-ingestion.yml",
-      "suite_id": "github"
-    },
-    {
-      "bytes": 2058,
-      "kind": "workflow",
-      "path": ".github/workflows/welcome-first-contributors.yml",
       "suite_id": "github"
     },
     {
@@ -12741,6 +12711,48 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 3843,
+      "kind": "project_file",
+      "path": "buddy/hustle_buddy/__init__.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 8474,
+      "kind": "project_file",
+      "path": "buddy/hustle_buddy/autonomy.py",
+      "suite_id": "task-automation"
+    },
+    {
+      "bytes": 2953,
+      "kind": "project_file",
+      "path": "buddy/hustle_buddy/companion.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 2614,
+      "kind": "project_file",
+      "path": "buddy/hustle_buddy/honesty.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 5068,
+      "kind": "project_file",
+      "path": "buddy/hustle_buddy/matcher.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 8969,
+      "kind": "project_file",
+      "path": "buddy/hustle_buddy/playbooks.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 6232,
+      "kind": "project_file",
+      "path": "buddy/hustle_buddy/profile.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 575,
       "kind": "project_file",
       "path": "buddy/hustler_rnd/.env.example",
@@ -15645,7 +15657,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 7424,
+      "bytes": 7150,
       "kind": "documentation",
       "path": "CLAUDE.md",
       "suite_id": "repository-contracts"
@@ -16417,12 +16429,6 @@
       "kind": "project_file",
       "path": "cloudbuild.yaml",
       "suite_id": "repository-contracts"
-    },
-    {
-      "bytes": 1107,
-      "kind": "documentation",
-      "path": "CODE_OF_CONDUCT.md",
-      "suite_id": "code-lab"
     },
     {
       "bytes": 245,
@@ -18105,7 +18111,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 146406,
+      "bytes": 145930,
       "kind": "configuration",
       "path": "config/buddy/run-with-buddy.generated.json",
       "suite_id": "repository-contracts"
@@ -19350,6 +19356,12 @@
       "bytes": 2962,
       "kind": "configuration",
       "path": "config/human_behavior_and_professional_learning_policy.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 22619,
+      "kind": "configuration",
+      "path": "config/hustle_buddy/money_paths.json",
       "suite_id": "repository-contracts"
     },
     {
@@ -20877,7 +20889,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1254363,
+      "bytes": 1253473,
       "kind": "configuration",
       "path": "config/markdown-requirements-audit.json",
       "suite_id": "repository-contracts"
@@ -21915,51 +21927,9 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 4953,
+      "bytes": 2975,
       "kind": "documentation",
       "path": "CONTRIBUTING.md",
-      "suite_id": "repository-contracts"
-    },
-    {
-      "bytes": 45,
-      "kind": "project_file",
-      "path": "contributions/arena/_example-submission/main.py",
-      "suite_id": "repository-contracts"
-    },
-    {
-      "bytes": 225,
-      "kind": "project_file",
-      "path": "contributions/arena/_example-submission/submission.json",
-      "suite_id": "repository-contracts"
-    },
-    {
-      "bytes": 477,
-      "kind": "project_file",
-      "path": "contributions/eval-sets/_example.jsonl",
-      "suite_id": "repository-contracts"
-    },
-    {
-      "bytes": 607,
-      "kind": "project_file",
-      "path": "contributions/jobs/_example.json",
-      "suite_id": "repository-contracts"
-    },
-    {
-      "bytes": 2466,
-      "kind": "project_file",
-      "path": "contributions/lessons/_example.json",
-      "suite_id": "repository-contracts"
-    },
-    {
-      "bytes": 480,
-      "kind": "project_file",
-      "path": "contributions/rated-examples/_example.jsonl",
-      "suite_id": "repository-contracts"
-    },
-    {
-      "bytes": 3239,
-      "kind": "documentation",
-      "path": "contributions/README.md",
       "suite_id": "repository-contracts"
     },
     {
@@ -23379,12 +23349,6 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 4405,
-      "kind": "documentation",
-      "path": "docs/BEGINNER_PR_CHECKS_PLAN.md",
-      "suite_id": "repository-contracts"
-    },
-    {
       "bytes": 926,
       "kind": "documentation",
       "path": "docs/benchmark-candidate-selection.md",
@@ -23718,6 +23682,12 @@
       "bytes": 1318,
       "kind": "documentation",
       "path": "docs/buddy-video-mastery-release.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 5793,
+      "kind": "documentation",
+      "path": "docs/buddy/HUSTLE_BUDDY.md",
       "suite_id": "repository-contracts"
     },
     {
@@ -26457,7 +26427,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1111331,
+      "bytes": 1110355,
       "kind": "documentation",
       "path": "docs/knowledge-base/catalog.json",
       "suite_id": "repository-contracts"
@@ -26523,7 +26493,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 30439,
+      "bytes": 30175,
       "kind": "documentation",
       "path": "docs/knowledge-base/categories/other-review.md",
       "suite_id": "repository-contracts"
@@ -31377,7 +31347,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 14949,
+      "bytes": 14045,
       "kind": "documentation",
       "path": "README.md",
       "suite_id": "repository-contracts"
@@ -41853,12 +41823,6 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 8549,
-      "kind": "test",
-      "path": "tests/test_check_contributions.py",
-      "suite_id": "repository-contracts"
-    },
-    {
       "bytes": 2248,
       "kind": "test",
       "path": "tests/test_check_must_have_study_resources.py",
@@ -42024,12 +41988,6 @@
       "bytes": 3707,
       "kind": "test",
       "path": "tests/test_connected_product.py",
-      "suite_id": "repository-contracts"
-    },
-    {
-      "bytes": 932,
-      "kind": "test",
-      "path": "tests/test_contribution_example_submission.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -43386,6 +43344,12 @@
       "bytes": 8803,
       "kind": "test",
       "path": "tests/test_human_resource_navigator.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 20801,
+      "kind": "test",
+      "path": "tests/test_hustle_buddy.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -47184,12 +47148,6 @@
       "bytes": 2970,
       "kind": "generator_or_tool",
       "path": "tools/check_coding_tech_workforce_program.py",
-      "suite_id": "repository-contracts"
-    },
-    {
-      "bytes": 14461,
-      "kind": "generator_or_tool",
-      "path": "tools/check_contributions.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -56063,7 +56021,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "0d00956ba49e4fc85de78684",
+  "scan_id": "94a4c8fbb6b70957fc6bd6a6",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -56722,15 +56680,15 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 14,
-    "files_scanned": 8761,
+    "files_scanned": 8754,
     "literal_api_routes": 312,
     "locally_testable_suites": 26,
     "platform_modules": 33,
     "provider_adapters": 17,
     "shared_route_contracts": 23,
-    "test_files": 1273,
+    "test_files": 1272,
     "test_suites": 28,
     "web_pages": 328,
-    "workflows": 350
+    "workflows": 349
   }
 }
