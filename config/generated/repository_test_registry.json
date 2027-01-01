@@ -72,31 +72,37 @@
     }
   ],
   "extensions": {
+    ".bin": 1,
+    ".blood": 53,
+    ".c": 3,
     ".cjs": 16,
+    ".cpp": 1,
     ".css": 43,
     ".csv": 3,
     ".dockerignore": 1,
     ".env": 1,
     ".example": 5,
+    ".go": 1,
     ".html": 665,
     ".ini": 1,
     ".js": 208,
-    ".json": 1770,
+    ".json": 1774,
     ".jsonc": 1,
     ".jsonl": 20,
     ".log": 13,
-    ".md": 2168,
-    ".mjs": 126,
+    ".md": 2176,
+    ".mjs": 127,
     ".nix": 1,
     ".npz": 2,
     ".png": 7,
     ".ps1": 1,
     ".py": 2539,
+    ".rs": 1,
     ".selfplay": 1,
     ".sh": 11,
     ".sql": 21,
     ".svg": 2,
-    ".swift": 1,
+    ".swift": 2,
     ".toml": 5,
     ".ts": 294,
     ".tsv": 2,
@@ -106,26 +112,26 @@
     ".webmanifest": 1,
     ".xml": 3,
     ".yaml": 118,
-    ".yml": 355,
-    "[none]": 44
+    ".yml": 356,
+    "[none]": 46
   },
   "file_kinds": {
     "bot_source": 1207,
     "client_source": 114,
-    "configuration": 891,
-    "documentation": 1032,
+    "configuration": 890,
+    "documentation": 1040,
     "generator_or_tool": 558,
     "platform_module": 33,
     "policy": 29,
-    "project_file": 2421,
+    "project_file": 2489,
     "provider_adapter": 17,
     "reference_asset": 153,
     "server_source": 58,
     "shared_contract": 45,
-    "test": 1272,
+    "test": 1273,
     "web_asset": 247,
     "web_page": 328,
-    "workflow": 349
+    "workflow": 350
   },
   "files": [
     {
@@ -510,6 +516,12 @@
       "bytes": 2346,
       "kind": "workflow",
       "path": ".github/workflows/benchmark_500_matrix.yml",
+      "suite_id": "github"
+    },
+    {
+      "bytes": 1779,
+      "kind": "workflow",
+      "path": ".github/workflows/blood-lab.yml",
       "suite_id": "github"
     },
     {
@@ -1695,6 +1707,12 @@
       "suite_id": "github"
     },
     {
+      "bytes": 3293,
+      "kind": "workflow",
+      "path": ".github/workflows/first-model-race.yml",
+      "suite_id": "model-routing"
+    },
+    {
       "bytes": 4318,
       "kind": "workflow",
       "path": ".github/workflows/five-minute-repository-health.yml",
@@ -1903,12 +1921,6 @@
       "kind": "workflow",
       "path": ".github/workflows/human-reviewed-evaluation.yml",
       "suite_id": "human-reviewed-evaluation"
-    },
-    {
-      "bytes": 951,
-      "kind": "workflow",
-      "path": ".github/workflows/hustle-buddy.yml",
-      "suite_id": "github"
     },
     {
       "bytes": 1656,
@@ -2905,6 +2917,510 @@
       "kind": "documentation",
       "path": "ARCHITECTURE.md",
       "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 38,
+      "kind": "project_file",
+      "path": "arena/blood_lab/.gitignore",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 927,
+      "kind": "project_file",
+      "path": "arena/blood_lab/bench/matmul.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 816,
+      "kind": "project_file",
+      "path": "arena/blood_lab/bench/matmul.c",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 352,
+      "kind": "project_file",
+      "path": "arena/blood_lab/bench/matmul.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3543,
+      "kind": "project_file",
+      "path": "arena/blood_lab/check_answers.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 2643,
+      "kind": "documentation",
+      "path": "arena/blood_lab/README.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 4385,
+      "kind": "documentation",
+      "path": "arena/blood_lab/results-2026-12-31-linux/REPORT.md",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 24598,
+      "kind": "project_file",
+      "path": "arena/blood_lab/results-2026-12-31-linux/results.json",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 10592,
+      "kind": "project_file",
+      "path": "arena/blood_lab/run_tests.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 3925,
+      "kind": "project_file",
+      "path": "arena/blood_lab/selftest.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 477,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/ai/a01_list_of_decimals.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1021,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/ai/a02_matrix_multiply.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 791,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/ai/a03_softmax.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 743,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/ai/a04_attention.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 751,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/ai/a05_train_line.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 2009,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/ai/a06_train_neural_net.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 750,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/ai/a07_tokenizer_pair_count.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1195,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/ai/a08_memory_search.blood",
+      "suite_id": "data-rights"
+    },
+    {
+      "bytes": 364,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/ai/a09_small_numbers_int8.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 435,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/ai/a10_f32_math.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 890,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/ai/a11_two_threads.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 373,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/ai/a12_save_and_load_weight.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 836,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/ai/a13_agent_tool_permission.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 328,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/ai/a14_hidden_tool_call_rejected.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 570,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/ai/a15_swap_model_for_fake.blood",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 448,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/ai/a16_one_million_weights.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 707,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/ai/a17_generate_sequence.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 303,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/gaps/g01_printing_is_an_effect.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 348,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/gaps/g02_free_function_overloads.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 304,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/gaps/g03_reference_to_list_item.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 229,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/gaps/g04_print_decimal.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 207,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/gaps/g05_print_char.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 416,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/gaps/g06_bare_handler_name.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 473,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/gaps/g07_effect_returns_text.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 278,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/gaps/g08_bad_type_in_imported_file.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 360,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/gaps/g09_hash_stable_with_calls.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 600,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/gaps/g10_resume_twice.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 291,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/gaps/g11_struct_inside_function.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 91,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/gaps/support/g08_helper.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 172,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/gaps/support/g09_plus_unrelated.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 584,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/language/l01_effects_readme_example.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 306,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/language/l02_undeclared_effect_rejected.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 622,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/language/l03_effect_abort.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 240,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/language/l04_linear_forgotten_rejected.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 308,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/language/l05_linear_used_twice_rejected.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 300,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/language/l06_affine_used_twice_rejected.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 422,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/language/l07_freed_region_caught.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 404,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/language/l08_freed_text_caught.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 308,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/language/l09_out_of_bounds_caught.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 256,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/language/l10_reference_to_local_rejected.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 518,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/language/l11_method_overloads.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 645,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/language/l12_trait_objects.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 473,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/language/l13_const_generics.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 328,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/language/l14_missing_case_rejected.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 194,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/language/l15_type_mixup_rejected.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 601,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/language/l16_hashmap.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 688,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/language/l17_hot_swap.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 234,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/language/l18_modules.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 291,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/language/l19_hash_same_code.blood",
+      "suite_id": "code-lab"
+    },
+    {
+      "bytes": 49,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/language/support/l18_helper.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 112,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/language/support/l19_renamed.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 54,
+      "kind": "project_file",
+      "path": "arena/first_model_race/.gitignore",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 8774,
+      "kind": "project_file",
+      "path": "arena/first_model_race/contenders/blood/model.blood",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 5307,
+      "kind": "project_file",
+      "path": "arena/first_model_race/contenders/c/model.c",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 5461,
+      "kind": "project_file",
+      "path": "arena/first_model_race/contenders/cpp/model.cpp",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 3878,
+      "kind": "project_file",
+      "path": "arena/first_model_race/contenders/go/model.go",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 4148,
+      "kind": "project_file",
+      "path": "arena/first_model_race/contenders/javascript/model.mjs",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 2268,
+      "kind": "project_file",
+      "path": "arena/first_model_race/contenders/python/model.py",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 5668,
+      "kind": "project_file",
+      "path": "arena/first_model_race/contenders/rust/model.rs",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 5938,
+      "kind": "project_file",
+      "path": "arena/first_model_race/contenders/swift/model.swift",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 150000,
+      "kind": "project_file",
+      "path": "arena/first_model_race/data/corpus.bin",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 3743,
+      "kind": "documentation",
+      "path": "arena/first_model_race/METRICS.md",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 16768,
+      "kind": "project_file",
+      "path": "arena/first_model_race/race.py",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 2572,
+      "kind": "documentation",
+      "path": "arena/first_model_race/README.md",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 1718,
+      "kind": "documentation",
+      "path": "arena/first_model_race/REPO_CHECKS.md",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 718,
+      "kind": "project_file",
+      "path": "arena/first_model_race/results-2026-12-31-linux/buddy_routing.json",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 678,
+      "kind": "documentation",
+      "path": "arena/first_model_race/results-2026-12-31-linux/NOTE.md",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 5367,
+      "kind": "project_file",
+      "path": "arena/first_model_race/results-2026-12-31-linux/scoreboard.json",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 1096,
+      "kind": "documentation",
+      "path": "arena/first_model_race/results-2026-12-31-linux/SCOREBOARD.md",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 721,
+      "kind": "project_file",
+      "path": "arena/first_model_race/results-2027-01-01-linux/buddy_routing.json",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 6478,
+      "kind": "project_file",
+      "path": "arena/first_model_race/results-2027-01-01-linux/scoreboard.json",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 1110,
+      "kind": "documentation",
+      "path": "arena/first_model_race/results-2027-01-01-linux/SCOREBOARD.md",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 3367,
+      "kind": "documentation",
+      "path": "arena/first_model_race/SPEC.md",
+      "suite_id": "model-routing"
+    },
+    {
+      "bytes": 1794,
+      "kind": "project_file",
+      "path": "arena/first_model_race/tools/memwrap.c",
+      "suite_id": "model-routing"
     },
     {
       "bytes": 937066,
@@ -12711,48 +13227,6 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 3843,
-      "kind": "project_file",
-      "path": "buddy/hustle_buddy/__init__.py",
-      "suite_id": "repository-contracts"
-    },
-    {
-      "bytes": 8474,
-      "kind": "project_file",
-      "path": "buddy/hustle_buddy/autonomy.py",
-      "suite_id": "task-automation"
-    },
-    {
-      "bytes": 2953,
-      "kind": "project_file",
-      "path": "buddy/hustle_buddy/companion.py",
-      "suite_id": "repository-contracts"
-    },
-    {
-      "bytes": 2614,
-      "kind": "project_file",
-      "path": "buddy/hustle_buddy/honesty.py",
-      "suite_id": "repository-contracts"
-    },
-    {
-      "bytes": 5068,
-      "kind": "project_file",
-      "path": "buddy/hustle_buddy/matcher.py",
-      "suite_id": "repository-contracts"
-    },
-    {
-      "bytes": 8969,
-      "kind": "project_file",
-      "path": "buddy/hustle_buddy/playbooks.py",
-      "suite_id": "repository-contracts"
-    },
-    {
-      "bytes": 6232,
-      "kind": "project_file",
-      "path": "buddy/hustle_buddy/profile.py",
-      "suite_id": "repository-contracts"
-    },
-    {
       "bytes": 575,
       "kind": "project_file",
       "path": "buddy/hustler_rnd/.env.example",
@@ -15657,7 +16131,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 7150,
+      "bytes": 7337,
       "kind": "documentation",
       "path": "CLAUDE.md",
       "suite_id": "repository-contracts"
@@ -18111,7 +18585,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 145930,
+      "bytes": 146247,
       "kind": "configuration",
       "path": "config/buddy/run-with-buddy.generated.json",
       "suite_id": "repository-contracts"
@@ -19356,12 +19830,6 @@
       "bytes": 2962,
       "kind": "configuration",
       "path": "config/human_behavior_and_professional_learning_policy.json",
-      "suite_id": "repository-contracts"
-    },
-    {
-      "bytes": 22619,
-      "kind": "configuration",
-      "path": "config/hustle_buddy/money_paths.json",
       "suite_id": "repository-contracts"
     },
     {
@@ -20889,7 +21357,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1253473,
+      "bytes": 1258897,
       "kind": "configuration",
       "path": "config/markdown-requirements-audit.json",
       "suite_id": "repository-contracts"
@@ -23685,12 +24153,6 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 5793,
-      "kind": "documentation",
-      "path": "docs/buddy/HUSTLE_BUDDY.md",
-      "suite_id": "repository-contracts"
-    },
-    {
       "bytes": 4349,
       "kind": "documentation",
       "path": "docs/BUDDY_1000_SOURCE_BOOTCAMP.md",
@@ -25797,7 +26259,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 9969,
+      "bytes": 10507,
       "kind": "documentation",
       "path": "docs/FOUR_LANGUAGE_ARENA.md",
       "suite_id": "repository-contracts"
@@ -26427,7 +26889,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1110355,
+      "bytes": 1114903,
       "kind": "documentation",
       "path": "docs/knowledge-base/catalog.json",
       "suite_id": "repository-contracts"
@@ -26493,7 +26955,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 30175,
+      "bytes": 31586,
       "kind": "documentation",
       "path": "docs/knowledge-base/categories/other-review.md",
       "suite_id": "repository-contracts"
@@ -26511,7 +26973,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 26135,
+      "bytes": 26136,
       "kind": "documentation",
       "path": "docs/knowledge-base/categories/reference-knowledge.md",
       "suite_id": "repository-contracts"
@@ -39855,6 +40317,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 1947,
+      "kind": "test",
+      "path": "tests/test_blood_lab_bench.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 3325,
       "kind": "test",
       "path": "tests/test_bootcamp_candidate_hydrator.py",
@@ -42741,6 +43209,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 8836,
+      "kind": "test",
+      "path": "tests/test_first_model_race.py",
+      "suite_id": "model-routing"
+    },
+    {
       "bytes": 499,
       "kind": "test",
       "path": "tests/test_fleet_builder.py",
@@ -43344,12 +43818,6 @@
       "bytes": 8803,
       "kind": "test",
       "path": "tests/test_human_resource_navigator.py",
-      "suite_id": "repository-contracts"
-    },
-    {
-      "bytes": 20801,
-      "kind": "test",
-      "path": "tests/test_hustle_buddy.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -56021,7 +56489,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "94a4c8fbb6b70957fc6bd6a6",
+  "scan_id": "fa4f75ecdbec5b370438babf",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -56680,15 +57148,15 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 14,
-    "files_scanned": 8754,
+    "files_scanned": 8831,
     "literal_api_routes": 312,
     "locally_testable_suites": 26,
     "platform_modules": 33,
     "provider_adapters": 17,
     "shared_route_contracts": 23,
-    "test_files": 1272,
+    "test_files": 1273,
     "test_suites": 28,
     "web_pages": 328,
-    "workflows": 349
+    "workflows": 350
   }
 }

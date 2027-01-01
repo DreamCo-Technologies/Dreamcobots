@@ -1,0 +1,544 @@
+{
+  "date": "2027-01-01 03:45 UTC",
+  "blood_commit": "3ceccbd2d0a57d43bf6d45a197fdc90d553eddf2",
+  "compiler_sha256": "ad7067b6cb3024abcdb5f7c6b1dd121839690b82f2645e1a1051a260145ca822",
+  "counts": {
+    "CAN DO": 14,
+    "CAN'T DO": 1,
+    "TRUE": 21,
+    "HONEST GAP": 11
+  },
+  "tests": [
+    {
+      "id": "a01_list_of_decimals",
+      "area": "ai",
+      "says": "no claim",
+      "claim": "Growable list of decimal numbers (the base of every model)",
+      "source": "",
+      "verdict": "CAN DO",
+      "what": "right answer",
+      "detail": "",
+      "test_sha256": "a8c6083147f8aa8ed6e6bdb620335d356cd979d985bf5e0547a9b59b7a8f4640"
+    },
+    {
+      "id": "a02_matrix_multiply",
+      "area": "ai",
+      "says": "no claim",
+      "claim": "Matrix multiply on growable lists",
+      "source": "",
+      "verdict": "CAN DO",
+      "what": "right answer",
+      "detail": "",
+      "test_sha256": "db3e3054b87f21fcd525a090f7e6088253233bbbf8876a9b5c345e5ec29a7e55"
+    },
+    {
+      "id": "a03_softmax",
+      "area": "ai",
+      "says": "no claim",
+      "claim": "Softmax turns scores into probabilities",
+      "source": "",
+      "verdict": "CAN DO",
+      "what": "right answer",
+      "detail": "",
+      "test_sha256": "22effd5bf030e9ac9fe9a82f74c04a51a409c6dcb53125b17abb1438ea8d058c"
+    },
+    {
+      "id": "a04_attention",
+      "area": "ai",
+      "says": "no claim",
+      "claim": "One attention step (the core of language models)",
+      "source": "",
+      "verdict": "CAN DO",
+      "what": "right answer",
+      "detail": "",
+      "test_sha256": "3cc21f585ee9590f4ed462efa628049516d7471f78ec03f1dc6ddfb93da624bc"
+    },
+    {
+      "id": "a05_train_line",
+      "area": "ai",
+      "says": "no claim",
+      "claim": "Train a tiny model by gradient descent until it learns y = 2x + 1",
+      "source": "",
+      "verdict": "CAN DO",
+      "what": "right answer",
+      "detail": "",
+      "test_sha256": "38ff2eae565d3689ce79d9a3352a6bcef5e249570dd9ee9adc27fad453ccea53"
+    },
+    {
+      "id": "a06_train_neural_net",
+      "area": "ai",
+      "says": "no claim",
+      "claim": "Train a small neural network to solve XOR with backpropagation",
+      "source": "",
+      "verdict": "CAN DO",
+      "what": "right answer",
+      "detail": "",
+      "test_sha256": "3a7ccd498d2c12a0f160306698537ca775705b3bca40e7b5074711d60312244d"
+    },
+    {
+      "id": "a07_tokenizer_pair_count",
+      "area": "ai",
+      "says": "no claim",
+      "claim": "Count letter pairs, the first step of training a tokenizer",
+      "source": "",
+      "verdict": "CAN DO",
+      "what": "right answer",
+      "detail": "",
+      "test_sha256": "3c1d3401bec33ddc5a576a5097d6ab0bce51fc41c0f189688be7aa2e355cb7b4"
+    },
+    {
+      "id": "a08_memory_search",
+      "area": "ai",
+      "says": "no claim",
+      "claim": "Find the closest stored memory (vector search by cosine)",
+      "source": "",
+      "verdict": "CAN DO",
+      "what": "right answer",
+      "detail": "",
+      "test_sha256": "85b69017e8f54d37ac9e6e999b0b02ec786a1e48d51d3e14e6d178de05ca9a20"
+    },
+    {
+      "id": "a09_small_numbers_int8",
+      "area": "ai",
+      "says": "no claim",
+      "claim": "8-bit weights, used to run models on small devices",
+      "source": "",
+      "verdict": "CAN DO",
+      "what": "right answer",
+      "detail": "",
+      "test_sha256": "b5430d6699d5529302939582ad2fbe829e39ef5277c55aba2709a4f6c1029c33"
+    },
+    {
+      "id": "a10_f32_math",
+      "area": "ai",
+      "says": "no claim",
+      "claim": "32-bit decimals, the usual size for model weights",
+      "source": "",
+      "verdict": "CAN'T DO",
+      "what": "build failed",
+      "detail": "success: Wrote LLVM IR to: \n/tmp/tmpvzk8y_us/a10_f32_math.bin\n  Parsing... done\n  HIR lowering... done\n  Type checking... done\n  Codegen... done\nllc-18: error: llc-18: /tmp/tmpvzk8y_us/a10_f32_math.bin:479:17: error: floating point constant invalid for type\n    store float 0x4014AAAA7DED6BA9, ptr %_9, align 8, !dbg !15\n                ^\nerror: llc failed to compile IR to object file\n",
+      "test_sha256": "702d81d23addf3c94ebb057dd23c31deb76506deabca60cf602ba2760d5710ba"
+    },
+    {
+      "id": "a11_two_threads",
+      "area": "ai",
+      "says": "works",
+      "claim": "Split a job across two threads and join the answers",
+      "source": "README.md status table, Concurrency (\"Thread spawn/join only\")",
+      "verdict": "TRUE",
+      "what": "right answer",
+      "detail": "",
+      "test_sha256": "2f2a7f403a996fb70ad98732416c45e025b0a32479009dd133b4a3d94f418f57"
+    },
+    {
+      "id": "a12_save_and_load_weight",
+      "area": "ai",
+      "says": "no claim",
+      "claim": "Save a trained number to a file and load it back unchanged",
+      "source": "",
+      "verdict": "CAN DO",
+      "what": "right answer",
+      "detail": "",
+      "test_sha256": "c2bcf3b9ed0cf212d0a7f7dd8a2e1da32755064e37e7b74a0a23b219633d9b4f"
+    },
+    {
+      "id": "a13_agent_tool_permission",
+      "area": "ai",
+      "says": "no claim",
+      "claim": "An agent's tool calls go through a gate that can refuse and count them",
+      "source": "",
+      "verdict": "CAN DO",
+      "what": "right answer",
+      "detail": "",
+      "test_sha256": "cbbd3c92f81dbbd8efed7c6a58f01ee3e9c4bfdcc34ecb50494991c21cf76030"
+    },
+    {
+      "id": "a14_hidden_tool_call_rejected",
+      "area": "ai",
+      "says": "works",
+      "claim": "A bot cannot hide a tool call: it will not compile unless declared",
+      "source": "README.md quick example",
+      "verdict": "TRUE",
+      "what": "rejected",
+      "detail": "  Parsing... done\n  HIR lowering... done\n  Type checking... FAILED\nerror[E0308]: undeclared effect\n  --> /tmp/tmput7zx1v7/a14_hidden_tool_call_rejected.blood:10:5\n   |\n10 |     perform Payment.charge(999);\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  = phase: typecheck\n",
+      "test_sha256": "badc87887fb57a02b162f558227f172ab8a61c33b2cddc1c5342c27e877dd13d"
+    },
+    {
+      "id": "a15_swap_model_for_fake",
+      "area": "ai",
+      "says": "no claim",
+      "claim": "The same bot code runs on a real model or a test model",
+      "source": "",
+      "verdict": "CAN DO",
+      "what": "right answer",
+      "detail": "",
+      "test_sha256": "cb2e73c23e3e33222610704d64fb23b4b1ba2b7e1f7a6e854257da347f03d96a"
+    },
+    {
+      "id": "a16_one_million_weights",
+      "area": "ai",
+      "says": "no claim",
+      "claim": "Hold and update one million weights",
+      "source": "",
+      "verdict": "CAN DO",
+      "what": "right answer",
+      "detail": "",
+      "test_sha256": "5758d4c26dc2a01d9bcad6460b03918ee2d32fcba176f0e8344aef773cf73f30"
+    },
+    {
+      "id": "a17_generate_sequence",
+      "area": "ai",
+      "says": "no claim",
+      "claim": "Generate a sequence by always picking the most likely next token",
+      "source": "",
+      "verdict": "CAN DO",
+      "what": "right answer",
+      "detail": "",
+      "test_sha256": "6ee0fbaa3fd9a80b851bb2ad0ee5d9a487b921cc4096171c9a07cba75289d108"
+    },
+    {
+      "id": "g01_printing_is_an_effect",
+      "area": "gaps",
+      "says": "missing",
+      "claim": "Printing from a function marked pure should be rejected",
+      "source": "docs/KNOWN_LIMITATIONS.md GAP-17",
+      "verdict": "HONEST GAP",
+      "what": "accepted",
+      "detail": "the compiler accepted it",
+      "test_sha256": "c1eae2e3c7686bb3dbf9c53c5017eca68527ab01a0abdbc5c52b4a5f671729fc"
+    },
+    {
+      "id": "g02_free_function_overloads",
+      "area": "gaps",
+      "says": "missing",
+      "claim": "Plain functions can share a name and be picked by argument type",
+      "source": "docs/KNOWN_LIMITATIONS.md GAP-18",
+      "verdict": "HONEST GAP",
+      "what": "build failed",
+      "detail": "  Parsing... done\n  HIR lowering... FAILED\nerror[E0214]: duplicate definition\n  --> /tmp/tmp5wfhkur_/g02_free_function_overloads.blood:8:4\n   |\n 8 | fn show(x: bool) -> i32 { if x { 1 } else { 0 } }\n   |    ^^^^\n  = phase: lower\n",
+      "test_sha256": "f30286dc128d188077fcc536112c00c0a7022a20f6aa2cab5b1908d472e363b8"
+    },
+    {
+      "id": "g03_reference_to_list_item",
+      "area": "gaps",
+      "says": "missing",
+      "claim": "A reference to a list item sees later changes to that item",
+      "source": "docs/KNOWN_LIMITATIONS.md GAP-19",
+      "verdict": "HONEST GAP",
+      "what": "wrong output",
+      "detail": "wanted ['50'], got ['10']",
+      "test_sha256": "816ea7e5a87fd5036495d0fbbcd933d4fc05129e8db63dfe433e479b82c699ae"
+    },
+    {
+      "id": "g04_print_decimal",
+      "area": "gaps",
+      "says": "missing",
+      "claim": "print_f64 prints a decimal number without a new line",
+      "source": "docs/KNOWN_LIMITATIONS.md GAP-12",
+      "verdict": "HONEST GAP",
+      "what": "build failed",
+      "detail": "success: Wrote LLVM IR to: \n/tmp/tmpl32eahhm/g04_print_decimal.bin\nsuccess: Wrote object file to: \n/tmp/tmpl32eahhm/g04_print_decimal.bin.o\n  Parsing... done\n  HIR lowering... done\n  Type checking... done\n  Codegen... done\n/usr/bin/ld: /tmp/tmpl32eahhm/g04_print_decimal.bin.o: in function `blood_main':\n./g04_print_decimal.blood:7:(.text+0x4c9): undefined reference to `print_f64'\nclang-18: error: linker command failed with exit code 1 (use -v to see invocation)\nerror: clang linking failed\n",
+      "test_sha256": "5f6889ad97670dbcd8261e4abc6e371f804bf41070032e572a17c9bc09a16851"
+    },
+    {
+      "id": "g05_print_char",
+      "area": "gaps",
+      "says": "missing",
+      "claim": "print_char prints one character",
+      "source": "docs/KNOWN_LIMITATIONS.md GAP-12",
+      "verdict": "HONEST GAP",
+      "what": "build failed",
+      "detail": "success: Wrote LLVM IR to: \n/tmp/tmpa52xk_u2/g05_print_char.bin\nsuccess: Wrote object file to: \n/tmp/tmpa52xk_u2/g05_print_char.bin.o\n  Parsing... done\n  HIR lowering... done\n  Type checking... done\n  Codegen... done\n/usr/bin/ld: /tmp/tmpa52xk_u2/g05_print_char.bin.o: in function `blood_main':\n./g05_print_char.blood:7:(.text+0x4c1): undefined reference to `print_char'\nclang-18: error: linker command failed with exit code 1 (use -v to see invocation)\nerror: clang linking failed\n",
+      "test_sha256": "bbf01a669804f2f401174a99e52a570d4aca0637ec0d3c58b8a8a0863a8cc742"
+    },
+    {
+      "id": "g06_bare_handler_name",
+      "area": "gaps",
+      "says": "missing",
+      "claim": "\"with Loud handle\" works without the empty braces, as the grammar allows",
+      "source": "docs/KNOWN_LIMITATIONS.md GAP-13",
+      "verdict": "HONEST GAP",
+      "what": "build failed",
+      "detail": "success: Wrote LLVM IR to: \n/tmp/tmpqpye8i0l/g06_bare_handler_name.bin\n  Parsing... done\n  HIR lowering... done\n  Type checking... done\n  Codegen... done\nllc-18: error: llc-18: /tmp/tmpqpye8i0l/g06_bare_handler_name.bin:543:27: error: use of undefined value '@__handler_reg_idx_4294967295'\n    %tmp7 = load i64, ptr @__handler_reg_idx_4294967295\n                          ^\nerror: llc failed to compile IR to object file\n",
+      "test_sha256": "7b90728e4abe57e11b631520660229909745f52957ebfa81abfb5fb59726c795"
+    },
+    {
+      "id": "g07_effect_returns_text",
+      "area": "gaps",
+      "says": "missing",
+      "claim": "An effect can hand back text. An AI tool call needs this.",
+      "source": "docs/KNOWN_LIMITATIONS.md GAP-15",
+      "verdict": "HONEST GAP",
+      "what": "build failed",
+      "detail": "hecking... done\n  Codegen... done\n\nerror: codegen produced 1 fatal diagnostic(s). Build aborted \u2014 no binary produced.\n  [E0806] not yet implemented: the result of this `perform` is 24 bytes (LLVM type `{ ptr, i64, i64 }`), but values wider than 8 bytes cannot yet cross `perform`/`resume` or a handler's `return` clause\n    note: Effect operations and handler return clauses currently pass values through a single i64. Wider values were truncated, corrupting memory (issue #6). Until wide values are supported, keep these values to at most 8 bytes and pass larger results through a `&mut` parameter.\n",
+      "test_sha256": "2b7943c530a496c25f4fcd0617273d5fad37df97af96eeca17de31daa5466e25"
+    },
+    {
+      "id": "g08_bad_type_in_imported_file",
+      "area": "gaps",
+      "says": "missing",
+      "claim": "A type error inside an imported file stops the build",
+      "source": "docs/KNOWN_LIMITATIONS.md GAP-16",
+      "verdict": "HONEST GAP",
+      "what": "accepted",
+      "detail": "the compiler accepted it",
+      "test_sha256": "931206ec7164ec45ce3f89e506a50c2f3df513f669862bd2e54b4a09443cbacb"
+    },
+    {
+      "id": "g09_hash_stable_with_calls",
+      "area": "gaps",
+      "says": "missing",
+      "claim": "A function that calls another keeps its hash when unrelated code is added",
+      "source": "docs/KNOWN_LIMITATIONS.md GAP-11",
+      "verdict": "HONEST GAP",
+      "what": "hash changed",
+      "detail": "659c31a355509b1df5734de3e6e6857f84f1ec0c5b3265697ad394b5c5e51178 / cdaa6fda3a8bfa113c8ab058b35fdff2809396696fd3b9d95618b526f7aa1c04",
+      "test_sha256": "fdb3c2ff51d2d3da17bb5c46612d78063844fa596cf9282c1ebc0f3f4728eb3b"
+    },
+    {
+      "id": "g10_resume_twice",
+      "area": "gaps",
+      "says": "missing",
+      "claim": "A handler can resume the same work twice to explore two choices",
+      "source": "README.md status table, Effects (\"no multi-shot\")",
+      "verdict": "HONEST GAP",
+      "what": "stopped",
+      "detail": "exit -6 g10_resume_twice.bin: /home/jkindrix/blood/vendor/libmprompt/src/mprompt/mprompt.c:436: void *mp_resume(mp_resume_t *, void *): Assertion `p->refcount == 1' failed.\n",
+      "test_sha256": "61feebe44cee8e3f408d316c41029689d2e9fdebb4bf66c598c2b0af0d5e4b44"
+    },
+    {
+      "id": "g11_struct_inside_function",
+      "area": "gaps",
+      "says": "missing",
+      "claim": "A struct can be declared inside a function",
+      "source": "docs/KNOWN_LIMITATIONS.md, Local declarations inside function bodies",
+      "verdict": "HONEST GAP",
+      "what": "build failed",
+      "detail": "  Parsing... FAILED\nerror[E0110]: expected expression, found `struct`\n  --> /tmp/tmpak7w7rqg/g11_struct_inside_function.blood:7:5\n   |\n 7 |     struct Tiny { n: i32 }\n   |     ^^^^^^\n  = phase: parse\n",
+      "test_sha256": "41127e13957e610f33d7a6ee94d600b015af2a4589fde07a86e895f2ad27b2e6"
+    },
+    {
+      "id": "l01_effects_readme_example",
+      "area": "language",
+      "says": "works",
+      "claim": "Algebraic effects: side effects are declared and handled by user code",
+      "source": "README.md quick example (program from the README)",
+      "verdict": "TRUE",
+      "what": "right answer",
+      "detail": "",
+      "test_sha256": "1a4888e21b853219f5b6e492621ea39830ca34726a40ac4d465787a1e5712b6c"
+    },
+    {
+      "id": "l02_undeclared_effect_rejected",
+      "area": "language",
+      "says": "works",
+      "claim": "A function that performs an effect it does not declare will not compile",
+      "source": "README.md quick example",
+      "verdict": "TRUE",
+      "what": "rejected",
+      "detail": "  Parsing... done\n  HIR lowering... done\n  Type checking... FAILED\nerror[E0308]: undeclared effect\n  --> /tmp/tmphi25sc2g/l02_undeclared_effect_rejected.blood:10:5\n   |\n10 |     perform Email.send(id)\n   |     ^^^^^^^^^^^^^^^^^^^^^^\n  = phase: typecheck\n",
+      "test_sha256": "16ccb0da79a11d52b23674dd19356246fb0f89e30f6b12b0383305c0c8d1f0b6"
+    },
+    {
+      "id": "l03_effect_abort",
+      "area": "language",
+      "says": "works",
+      "claim": "A handler can stop the work early, like an exception",
+      "source": "docs/KNOWN_LIMITATIONS.md \"What works\"",
+      "verdict": "TRUE",
+      "what": "right answer",
+      "detail": "",
+      "test_sha256": "3d5c1d749cf33b857513e935880baff8422249c47bc1ba4aaa00b842c63caaa8"
+    },
+    {
+      "id": "l04_linear_forgotten_rejected",
+      "area": "language",
+      "says": "works",
+      "claim": "A must-use value that is never used is a compile error",
+      "source": "README.md status table, Linear & Affine Types",
+      "verdict": "TRUE",
+      "what": "rejected",
+      "detail": "  Parsing... done\n  HIR lowering... done\n  Type checking... FAILED\nerror[E0801]: linear value not consumed\n  --> /tmp/tmpjy2lv884/l04_linear_forgotten_rejected.blood:6:9\n   |\n 6 |     let ticket: linear i32 = 500;\n   |         ^^^^^^\n  = note: linear values must be used exactly once\n  = phase: typecheck\n",
+      "test_sha256": "0acf4b0bd4651ae7c979ce55fa76a0f7ebe316213cca02f680a1ad2498e76252"
+    },
+    {
+      "id": "l05_linear_used_twice_rejected",
+      "area": "language",
+      "says": "works",
+      "claim": "A must-use-once value cannot be used twice",
+      "source": "README.md status table, Linear & Affine Types",
+      "verdict": "TRUE",
+      "what": "rejected",
+      "detail": "  ^^^^^^\n  = note: linear values must be used exactly once; this value was used multiple times\n  = phase: typecheck\n\nerror[E0801]: linear value not consumed\n  --> /tmp/tmpg3rvukqx/l05_linear_used_twice_rejected.blood:7:9\n   |\n 7 |     let first: linear i32 = ticket;\n   |         ^^^^^\n  = note: linear values must be used exactly once\n  = phase: typecheck\n\nerror[E0801]: linear value not consumed\n  --> /tmp/tmpg3rvukqx/l05_linear_used_twice_rejected.blood:8:9\n   |\n 8 |     let second: linear i32 = ticket;\n   |         ^^^^^^\n  = note: linear values must be used exactly once\n  = phase: typecheck\n",
+      "test_sha256": "5bd2c0e4e25475238f80aeab886001bfa9a1d946e2e2c27778223770dbe0cdbf"
+    },
+    {
+      "id": "l06_affine_used_twice_rejected",
+      "area": "language",
+      "says": "works",
+      "claim": "An at-most-once value cannot be used twice",
+      "source": "README.md status table, Linear & Affine Types",
+      "verdict": "TRUE",
+      "what": "rejected",
+      "detail": "  Parsing... done\n  HIR lowering... done\n  Type checking... FAILED\nerror[E0803]: affine value used more than once\n  --> /tmp/tmp9v9hhw1o/l06_affine_used_twice_rejected.blood:6:9\n   |\n 6 |     let pass: affine i32 = 8;\n   |         ^^^^\n  = note: affine values can be used at most once; this value was used multiple times\n  = phase: typecheck\n",
+      "test_sha256": "c43298e43f5918027730702cc16de1e87ee120709dcac58dd79bf615ad67528c"
+    },
+    {
+      "id": "l07_freed_region_caught",
+      "area": "language",
+      "says": "works",
+      "claim": "Using memory after its region is freed is caught while running",
+      "source": "README.md status table, Memory Safety",
+      "verdict": "TRUE",
+      "what": "stopped safely",
+      "detail": "panic: stale reference detected\n",
+      "test_sha256": "586acc3e4d2133b530fe909440cf9ecebe85c722f97482c0fde5802bb2494baf"
+    },
+    {
+      "id": "l08_freed_text_caught",
+      "area": "language",
+      "says": "works",
+      "claim": "Using text after its buffer has moved is caught while running",
+      "source": "docs/KNOWN_LIMITATIONS.md GAP-1 (marked resolved)",
+      "verdict": "TRUE",
+      "what": "stopped safely",
+      "detail": "panic: stale reference detected\n",
+      "test_sha256": "65195375353ecde5cff72826d1437a1e8d6e79f0db923851145f91c613df4316"
+    },
+    {
+      "id": "l09_out_of_bounds_caught",
+      "area": "language",
+      "says": "works",
+      "claim": "Reading past the end of a list stops the program",
+      "source": "docs/KNOWN_LIMITATIONS.md BC-03 (fixed in the self-hosted compiler)",
+      "verdict": "TRUE",
+      "what": "stopped safely",
+      "detail": "panic: index out of bounds at blood_main:10\n",
+      "test_sha256": "43f114f7e0f5031d7f8978bb141a725f5c8161b93a332d7bdbf4742fc2efffab"
+    },
+    {
+      "id": "l10_reference_to_local_rejected",
+      "area": "language",
+      "says": "works",
+      "claim": "Returning a reference to a local value is rejected",
+      "source": "README.md status table, Memory Safety",
+      "verdict": "TRUE",
+      "what": "rejected",
+      "detail": "  Parsing... done\n  HIR lowering... done\n  Type checking... done\n  Codegen...\nerror[E0503]: cannot return reference to local variable\n  --> in function def20_leak\n  = note: reference to stack-local escapes function scope\npanic: cannot return reference to local variable\n",
+      "test_sha256": "c47f7258b6cd282f51ac5cd02c0dbd9f285ee10a668eb794551cd87720e9eca1"
+    },
+    {
+      "id": "l11_method_overloads",
+      "area": "language",
+      "says": "works",
+      "claim": "Methods can be picked by argument type at compile time",
+      "source": "README.md status table, Multiple Dispatch",
+      "verdict": "TRUE",
+      "what": "right answer",
+      "detail": "",
+      "test_sha256": "09988634da3992dfe98e0640e91e158d0375cfd0178d789ee5142464070d6e4b"
+    },
+    {
+      "id": "l12_trait_objects",
+      "area": "language",
+      "says": "works",
+      "claim": "dyn Trait calls are chosen while the program runs",
+      "source": "tests/golden/t10_dyn_trait_dispatch.blood",
+      "verdict": "TRUE",
+      "what": "right answer",
+      "detail": "",
+      "test_sha256": "bea674cddd8b12a2c922b111cf59ff3139659dad4f39d7027a221ebe1a30d607"
+    },
+    {
+      "id": "l13_const_generics",
+      "area": "language",
+      "says": "works",
+      "claim": "Functions can be generic over array length",
+      "source": "README.md status table, Type Checking",
+      "verdict": "TRUE",
+      "what": "right answer",
+      "detail": "",
+      "test_sha256": "1a7489a7e96a5aeedd09d87061e53cda2255603487eb400d99843af4652768a6"
+    },
+    {
+      "id": "l14_missing_case_rejected",
+      "area": "language",
+      "says": "works",
+      "claim": "A match that forgets a case will not compile",
+      "source": "README.md status table, Type Checking",
+      "verdict": "TRUE",
+      "what": "rejected",
+      "detail": "  Parsing... done\n  HIR lowering... done\n  Type checking... FAILED\nerror[E0236]: non-exhaustive patterns\n  --> /tmp/tmp0ovhtdu0/l14_missing_case_rejected.blood:8:5\n   |\n 8 |     match j {\n   |     ^^^^^^^^^\n  = phase: typecheck\n",
+      "test_sha256": "89ccc4e330482924922e47242e629114ea126cc2a05e204f3bb5061abd8329a3"
+    },
+    {
+      "id": "l15_type_mixup_rejected",
+      "area": "language",
+      "says": "works",
+      "claim": "Mixing up types will not compile",
+      "source": "README.md status table, Type Checking",
+      "verdict": "TRUE",
+      "what": "rejected",
+      "detail": "  Parsing... done\n  HIR lowering... done\n  Type checking... FAILED\nerror[E0201]: type mismatch\n  --> /tmp/tmpl8q1ww57/l15_type_mixup_rejected.blood:6:20\n   |\n 6 |     let age: i32 = \"forty\";\n   |                    ^^^^^^^\n  = note: expected `i32`\n  = note: found `&str`\n  = phase: typecheck\n",
+      "test_sha256": "d5930bc315bb856e5af70dcc8af3b315aa6c1f9001e25a1e3543e984adbe9f5d"
+    },
+    {
+      "id": "l16_hashmap",
+      "area": "language",
+      "says": "works",
+      "claim": "HashMap works with text keys",
+      "source": "docs/KNOWN_LIMITATIONS.md, Standard library",
+      "verdict": "TRUE",
+      "what": "right answer",
+      "detail": "",
+      "test_sha256": "dd8e12b22f861399c54b189a469ac6b91ffb63a192447e4ac0c2fc9c2c412a23"
+    },
+    {
+      "id": "l17_hot_swap",
+      "area": "language",
+      "says": "works",
+      "claim": "A registered function can be swapped while the program runs",
+      "source": "docs/KNOWN_LIMITATIONS.md, Content-addressing",
+      "verdict": "TRUE",
+      "what": "right answer",
+      "detail": "",
+      "test_sha256": "e5ac118d2427459be99424efec303f00331e13cb04686dbbc8ec208d19864f70"
+    },
+    {
+      "id": "l18_modules",
+      "area": "language",
+      "says": "works",
+      "claim": "A program can be split across files",
+      "source": "docs/KNOWN_LIMITATIONS.md \"What works\"",
+      "verdict": "TRUE",
+      "what": "right answer",
+      "detail": "",
+      "test_sha256": "41e99a504154af6f155f2de979120656338cb69e11b36fa87732dfebd2977523"
+    },
+    {
+      "id": "l19_hash_same_code",
+      "area": "language",
+      "says": "works",
+      "claim": "The same code always gets the same content hash, even with new argument names",
+      "source": "docs/KNOWN_LIMITATIONS.md GAP-11",
+      "verdict": "TRUE",
+      "what": "hash stayed the same",
+      "detail": "d4cce3fdd1f9dbd8205b6c18fca98d75c13773a6fba4891680ea4f17099e36f1 / d4cce3fdd1f9dbd8205b6c18fca98d75c13773a6fba4891680ea4f17099e36f1",
+      "test_sha256": "1ba6bc818ef934587322165e908929b29c3dd5914488caa96be1e57f54970867"
+    }
+  ],
+  "bench": {
+    "Python": {
+      "ms": 418.892,
+      "answer": "24575040"
+    },
+    "Blood": {
+      "ms": 39.294,
+      "answer": "24575040"
+    },
+    "C": {
+      "ms": 0.774,
+      "answer": "24575040"
+    }
+  }
+}

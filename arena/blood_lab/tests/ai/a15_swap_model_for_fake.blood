@@ -1,0 +1,27 @@
+// SAYS: no claim
+// CLAIM: The same bot code runs on a real model or a test model
+// WANT: 42
+// WANT: 7
+effect Model {
+    op predict(x: i32) -> i32;
+}
+
+deep handler Real for Model {
+    return(x) { x }
+    op predict(x) { resume(x * 2) }
+}
+
+deep handler Fake for Model {
+    return(x) { x }
+    op predict(x) { resume(7) }
+}
+
+fn bot(x: i32) -> i32 / {Model} { perform Model.predict(x) }
+
+fn main() -> i32 {
+    let real: i32 = with Real {} handle { bot(21) };
+    println_int(real);
+    let fake: i32 = with Fake {} handle { bot(21) };
+    println_int(fake);
+    0
+}

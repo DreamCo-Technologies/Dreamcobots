@@ -1,0 +1,14 @@
+// SAYS: missing
+// CLAIM: Plain functions can share a name and be picked by argument type
+// SOURCE: docs/KNOWN_LIMITATIONS.md GAP-18
+// WANT: 5
+// WANT: 1
+// GAP: duplicate definition
+fn show(x: i32) -> i32 { x }
+fn show(x: bool) -> i32 { if x { 1 } else { 0 } }
+
+fn main() -> i32 {
+    println_int(show(5));
+    println_int(show(true));
+    0
+}

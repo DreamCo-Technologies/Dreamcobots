@@ -1,0 +1,94 @@
+name: First-Model Race
+
+# Every language builds the same first model; the judge checks they reach the same
+# answer and measures speed, memory, start-up, build time, size and code length.
+# See arena/first_model_race/README.md.
+
+on:
+  pull_request:
+    paths: ["arena/first_model_race/**", ".github/workflows/first-model-race.yml"]
+  push:
+    branches: [main]
+    paths: ["arena/first_model_race/**", ".github/workflows/first-model-race.yml"]
+  schedule:
+    - cron: "41 8 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: first-model-race-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Blood is pinned to a reviewed commit, and its prebuilt compiler is checked by hash.
+  BLOOD_COMMIT: 3ceccbd2d0a57d43bf6d45a197fdc90d553eddf2
+  BLOOD_SEED_SHA256: ad7067b6cb3024abcdb5f7c6b1dd121839690b82f2645e1a1051a260145ca822
+
+jobs:
+  race-linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: arena/first_model_race
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: jkindrix/blood
+          ref: ${{ env.BLOOD_COMMIT }}
+          path: arena/first_model_race/blood-upstream
+          persist-credentials: false
+      - name: Check the Blood compiler is the one we reviewed
+        run: echo "$BLOOD_SEED_SHA256  blood-upstream/bootstrap/seed" | sha256sum -c -
+      - name: Install LLVM 18 for Blood
+        run: sudo apt-get update && sudo apt-get install -y llvm-18 clang-18 && echo /usr/lib/llvm-18/bin >> "$GITHUB_PATH"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+          cache: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install NumPy
+        run: python -m pip install numpy
+      - name: Show tool versions
+        run: |
+          python --version; gcc --version | head -1; g++ --version | head -1
+          rustc --version; go version; node --version; swiftc --version || echo "no swift"
+      - name: Run the race
+        run: python race.py --runs 5
+      - name: Show the scoreboard
+        if: always()
+        run: if [ -f results/SCOREBOARD.md ]; then cat results/SCOREBOARD.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: first-model-race-linux-${{ github.run_number }}
+          path: arena/first_model_race/results/
+
+  race-mac:
+    runs-on: macos-15
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: arena/first_model_race
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install NumPy
+        run: python3 -m pip install --break-system-packages numpy
+      - name: Run the race (Swift, C, C++ and Python on Apple silicon)
+        run: python3 race.py --runs 5 --only python,swift,c,cpp
+      - name: Show the scoreboard
+        if: always()
+        run: if [ -f results/SCOREBOARD.md ]; then cat results/SCOREBOARD.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: first-model-race-mac-${{ github.run_number }}
+          path: arena/first_model_race/results/

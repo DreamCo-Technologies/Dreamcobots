@@ -1,0 +1,21 @@
+// SAYS: works
+// CLAIM: Methods can be picked by argument type at compile time
+// SOURCE: README.md status table, Multiple Dispatch
+// WANT: 15
+// WANT: 11
+struct Meter { value: i32 }
+
+impl Meter {
+    fn bump(self, by: i32) -> i32 { self.value + by }
+    fn bump(self, on: bool) -> i32 {
+        if on { self.value + 1 } else { self.value }
+    }
+}
+
+fn main() -> i32 {
+    let a: Meter = Meter { value: 10 };
+    println_int(a.bump(5));
+    let b: Meter = Meter { value: 10 };
+    println_int(b.bump(true));
+    0
+}

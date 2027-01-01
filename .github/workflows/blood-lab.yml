@@ -1,0 +1,55 @@
+name: Blood lab
+
+# Tests what the Blood language says it can do, and what it can do for AI.
+# See arena/blood_lab/README.md.
+
+on:
+  pull_request:
+    paths: ["arena/blood_lab/**", ".github/workflows/blood-lab.yml"]
+  push:
+    branches: [main]
+    paths: ["arena/blood_lab/**", ".github/workflows/blood-lab.yml"]
+  schedule:
+    - cron: "23 7 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  BLOOD_COMMIT: 3ceccbd2d0a57d43bf6d45a197fdc90d553eddf2
+  BLOOD_SEED_SHA256: ad7067b6cb3024abcdb5f7c6b1dd121839690b82f2645e1a1051a260145ca822
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: arena/blood_lab
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the tests themselves
+        run: |
+          python3 check_answers.py
+          python3 selftest.py
+      - uses: actions/checkout@v4
+        with:
+          repository: jkindrix/blood
+          ref: ${{ env.BLOOD_COMMIT }}
+          path: arena/blood_lab/blood-upstream
+          persist-credentials: false
+      - name: Check the compiler is the one we reviewed
+        run: echo "$BLOOD_SEED_SHA256  blood-upstream/bootstrap/seed" | sha256sum -c -
+      - name: Install LLVM 18
+        run: sudo apt-get update && sudo apt-get install -y llvm-18 clang-18 && echo /usr/lib/llvm-18/bin >> "$GITHUB_PATH"
+      - name: Run the tests
+        run: python3 run_tests.py --blood-repo blood-upstream --bench
+      - name: Show the report
+        if: always()
+        run: if [ -f results/REPORT.md ]; then cat results/REPORT.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: blood-lab-results-${{ github.run_number }}
+          path: arena/blood_lab/results/

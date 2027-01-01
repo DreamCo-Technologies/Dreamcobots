@@ -1,0 +1,5 @@
+pub fn count() -> i32 {
+    let wide: u64 = 5u64;
+    let narrow: i32 = wide;
+    narrow
+}

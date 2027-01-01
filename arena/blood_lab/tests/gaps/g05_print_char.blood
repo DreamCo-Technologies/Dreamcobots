@@ -1,0 +1,10 @@
+// SAYS: missing
+// CLAIM: print_char prints one character
+// SOURCE: docs/KNOWN_LIMITATIONS.md GAP-12
+// WANT: B
+// GAP: undefined reference
+fn main() -> i32 {
+    print_char('B');
+    println("");
+    0
+}
