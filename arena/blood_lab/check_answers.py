@@ -112,6 +112,7 @@ ANSWERS = {
     "a15": [42, 7],
     "a16": [r3(1_000_000)],
     "a17": sequence(),
+    "a18": [2 * 32 + 4 * 32 * 32 + 3 * 32 * 48],  # one layer of the conf starter model
 }
 
 bad = 0

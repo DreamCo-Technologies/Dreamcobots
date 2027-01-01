@@ -19,10 +19,11 @@ const HS: usize = 8;
 const F: usize = 48;
 const T: usize = 16;
 const B: usize = 2;
-// Written as literals: a const built from other consts makes this Blood compiler emit
-// LLVM code that fails verification (found while building this file).
-const LAYER: usize = 8768; // 2*D + 4*D*D + 3*D*F
-const NP: usize = 27168;   // V*D + L*LAYER + D
+// Blood compiles each const to a small function, so LLVM prints "inlinable function call
+// ... must have a !dbg location" for every use while building. It is a warning only: the
+// program builds and runs correctly (Blood Lab test a18 checks this).
+const LAYER: usize = 2 * D + 4 * D * D + 3 * D * F;
+const NP: usize = V * D + L * LAYER + D;
 
 fn zeros(n: usize) -> Vec<f64> {
     let mut v: Vec<f64> = Vec.with_capacity(n);
