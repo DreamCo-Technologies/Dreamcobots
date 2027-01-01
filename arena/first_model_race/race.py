@@ -23,7 +23,7 @@ import tempfile
 import time
 
 HERE = pathlib.Path(__file__).resolve().parent
-DATA = HERE / "data/corpus.bin"
+DATA = HERE / "data/corpus.symbols"
 TEXT = (
     HERE / "data/corpus.txt"
 )  # same symbols as letters (code 64 + s), for languages whose strings can't hold byte 0

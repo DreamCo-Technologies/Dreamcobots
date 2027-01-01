@@ -46,7 +46,7 @@ the race runs it once.
 | `SPEC.md` | The exact rules and model every language follows |
 | `METRICS.md` | Everything measured now, and the next tests (GPU, energy, cost, bigger models) |
 | `contenders/<language>/` | Each language's first model |
-| `data/corpus.bin` | The training text: DreamCo's own docs, one symbol per character |
+| `data/corpus.symbols` | The training text: DreamCo's own docs, one symbol per character |
 | `race.py` | The judge |
 | `REPO_CHECKS.md` | Does each language repo's own test suite pass? |
 
