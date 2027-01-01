@@ -271,7 +271,7 @@ def main() -> int:
         names.insert(0, "python")
     work = Path(tempfile.mkdtemp(prefix="starter-judge-"))
     report = {
-        "date": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+        "date": dt.datetime.now(dt.UTC).strftime("%Y-%m-%d %H:%M UTC"),
         "machine": f"{platform.platform()}, {os.cpu_count()} cores",
         "energy": "not measured: this machine exposes no power counter (RAPL); CPU seconds are given instead",
         "languages": {},
