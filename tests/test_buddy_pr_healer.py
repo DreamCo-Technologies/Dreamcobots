@@ -1,10 +1,18 @@
 import os
-from pathlib import Path
 import subprocess
 import sys
+from pathlib import Path
+
+from scripts.buddy_pr_healer import (
+    is_healer_owned_pr,
+    pytest_gate,
+    redact,
+    resolve_token,
+    root_cause,
+    strip_process_secrets,
+)
 
 from scripts import buddy_pr_healer
-from scripts.buddy_pr_healer import is_healer_owned_pr, pytest_gate, redact, resolve_token, root_cause, strip_process_secrets
 
 
 def test_resolve_token_accepts_dedicated_healer_secret(monkeypatch) -> None:
@@ -40,6 +48,7 @@ def test_script_entrypoint_help_resolves_repo_package() -> None:
     result = subprocess.run(
         [sys.executable, str(script), "--help"],
         cwd=repository_root,
+        check=False,
         text=True,
         capture_output=True,
         timeout=30,

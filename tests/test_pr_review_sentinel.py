@@ -6,7 +6,14 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from scripts.pr_review_sentinel import inspect_pr, leak_findings, linked_issue_numbers, path_findings, render, title_findings
+from scripts.pr_review_sentinel import (
+    inspect_pr,
+    leak_findings,
+    linked_issue_numbers,
+    path_findings,
+    render,
+    title_findings,
+)
 
 
 class PRReviewSentinelTests(unittest.TestCase):
