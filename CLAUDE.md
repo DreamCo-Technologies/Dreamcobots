@@ -31,6 +31,7 @@ Buddy is the assistant people talk to. Behind Buddy are 65 MasterBots (trainers)
 | Plan to launch and who does what | `docs/BUDDY_END_TO_END_LAUNCH_PLAN.md`, built by `tools/build_end_to_end_plan.py` |
 | Document search | `docs/KNOWLEDGE_CATALOG.json`, `docs/MARKDOWN_CATEGORY_INDEX.md` |
 | Which documents lack code or tests | `config/generated/markdown-implementation-gap-audit.json` |
+| Outside contributions (lessons, rated examples, jobs, test sets, arena code) | `contributions/`, checked by `tools/check_contributions.py` and the Beginner PR check |
 | Industry parity with real estate | `docs/INDUSTRY_PARITY.md`, `config/industry-parity-scorecard.json`, `python3 tools/generate_industry_parity.py --write` |
 
 ## What is real today
@@ -72,7 +73,7 @@ Do not investigate these again unless the message changes.
 - `media_studio` tests need `cd media_studio` with `PYTHONPATH=.` and PyTorch, torchvision, torchaudio, and PyAV.
 - Never push in the same command as a secret scan. Read the scan first.
 - GitHub refuses pull request diffs over 20,000 lines. Fetch `refs/pull/N/merge` and compare locally.
-- Of 334 workflows, 231 can start on a pull request.
+- Of 348 workflows, about 242 can start on a pull request, and 23 start even on a contributions-only one (2026-12-31). See `docs/BEGINNER_PR_CHECKS_PLAN.md`.
 
 ## Commands
 

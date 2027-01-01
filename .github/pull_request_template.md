@@ -1,3 +1,20 @@
+<!-- First pull request? Thank you! Fill in the 3 short parts below and you're done.
+     The detailed checklist further down is only needed for big or risky changes. -->
+
+## What did you change?
+
+
+## Why?
+
+
+## Quick checks
+- [ ] This is my own work, or it's openly licensed, and I have the right to share it
+- [ ] It doesn't include anyone's voice, face, personal details, passwords or keys
+- [ ] (If you added a contribution) `python3 tools/check_contributions.py` passes, or the Beginner PR check is green
+
+<details>
+<summary><b>Detailed checklist for bigger changes (code, workflows, deployments)</b></summary>
+
 ## Summary
 <!-- What changed, why, and which user-visible or engineering problem does it solve? -->
 
@@ -37,3 +54,5 @@ Commands and results (include links to CI runs):
 - [ ] CI checks on the latest PR head are complete and passing
 - [ ] No draft/review branch can trigger production deployment
 - [ ] Human review and approval obtained
+
+</details>

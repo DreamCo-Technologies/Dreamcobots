@@ -1,6 +1,54 @@
 # Contributing to DreamCo
 
-DreamCo should be easy to improve without knowing the whole repository.
+Welcome! You can help even if this is your first pull request ever. You don't need to know the
+whole repository, and you don't need to install anything.
+
+## Your first pull request in 4 steps
+
+1. **Pick a task.** Easiest: add something that teaches Buddy. See
+   [Help train Buddy](contributions/README.md). Or pick an issue labelled
+   [`good first issue`](https://github.com/DreamCo-Technologies/Dreamcobots/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
+   Comment "I'd like to work on this" so nobody else starts the same thing.
+2. **Make the change.** Either:
+   - **In your browser:** open the file on GitHub, press the pencil, edit, and press
+     **Commit changes**. GitHub makes your own copy (a fork) for you.
+   - **In Codespaces:** press **Code > Codespaces > Create codespace**. A full editor opens
+     with everything installed.
+3. **Open the pull request.** GitHub shows a **Compare & pull request** button. Fill in the
+   short form at the top. The longer checklist below it is only for big changes.
+4. **Wait for the checks.** The one that matters for beginners is **Beginner PR check**. It
+   finishes in a few minutes.
+
+## What the checks mean
+
+- **Green tick:** that check passed.
+- **Red cross:** something needs fixing. Press **Details**. The Beginner PR check lists each
+  problem with a fix in plain words.
+- **Yellow dot:** still running. Give it a few minutes.
+- **"Waiting for approval":** GitHub asks a maintainer to approve checks for first-time
+  contributors. That's normal; you don't need to do anything.
+
+Some big checks only matter for changes to Buddy's engine or deployments. If one of those is red
+on a pull request that only adds a lesson or fixes a typo, a maintainer will tell you whether to
+worry. You never need to fix a check you didn't break.
+
+## Check your work before you push (optional)
+
+```bash
+python3 tools/check_contributions.py        # contributions
+python3 -m unittest tests.test_check_contributions
+```
+
+## Getting help
+
+- Comment on your pull request. Someone will answer.
+- Open an issue with one of the forms: bug, idea, or **Help train Buddy**.
+- Please follow the [code of conduct](CODE_OF_CONDUCT.md). Be kind; everyone started somewhere.
+- Found a security problem? Don't open an issue: see [SECURITY.md](SECURITY.md).
+
+---
+
+# For bigger changes
 
 ## Before you code
 
@@ -35,4 +83,3 @@ Read `AGENTS.md` and `docs/PRODUCTION_READY_DEFINITION_AND_CONTRIBUTOR_CONTRACT.
 
 Open the failed run, inspect its logs/artifacts, then use **Agents → Buddy Debugger**. Give it the run URL and ask it to fix the first root cause and rerun the affected suite.
 
-- Model-foundry changes must implement 120 independent, fully trainable models: 65 MasterBots plus 55 domain profiles, each with exactly 54,342,144 measured parameters. Shared training infrastructure is allowed; shared trainable weights and adapter-only substitutes are not.
