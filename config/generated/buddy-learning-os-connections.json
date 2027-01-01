@@ -77,6 +77,11 @@
     },
     {
       "from": "buddy:learning-os",
+      "to": "repo:50546adbcd704cd4",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
       "to": "repo:0af7f383dcdf57c3",
       "type": "routes_to"
     },
@@ -1758,6 +1763,11 @@
     {
       "from": "buddy:learning-os",
       "to": "repo:ef7409a37c96c935",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
+      "to": "repo:659d34c7c99966d1",
       "type": "routes_to"
     },
     {
@@ -10442,6 +10452,11 @@
     },
     {
       "from": "buddy:learning-os",
+      "to": "repo:b96287a5f3a07281",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
       "to": "repo:3101a18ccf038f2f",
       "type": "routes_to"
     },
@@ -16540,6 +16555,20 @@
     },
     {
       "categories": [
+        "runtime_workflows"
+      ],
+      "evidence": [
+        ".github/workflows/beginner-pr-check.yml"
+      ],
+      "id": "repo:50546adbcd704cd4",
+      "kind": "repository_component",
+      "name": "beginner-pr-check.yml",
+      "readiness": "source_verified",
+      "source_path": ".github/workflows/beginner-pr-check.yml",
+      "status": "connected"
+    },
+    {
+      "categories": [
         "benchmarks",
         "runtime_workflows"
       ],
@@ -21318,6 +21347,20 @@
       "name": "watchtower-source-ingestion.yml",
       "readiness": "source_verified",
       "source_path": ".github/workflows/watchtower-source-ingestion.yml",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "runtime_workflows"
+      ],
+      "evidence": [
+        ".github/workflows/welcome-first-contributors.yml"
+      ],
+      "id": "repo:659d34c7c99966d1",
+      "kind": "repository_component",
+      "name": "welcome-first-contributors.yml",
+      "readiness": "source_verified",
+      "source_path": ".github/workflows/welcome-first-contributors.yml",
       "status": "connected"
     },
     {
@@ -45843,6 +45886,20 @@
         "tools"
       ],
       "evidence": [
+        "tools/check_contributions.py"
+      ],
+      "id": "repo:b96287a5f3a07281",
+      "kind": "repository_component",
+      "name": "check_contributions.py",
+      "readiness": "source_verified",
+      "source_path": "tools/check_contributions.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "tools"
+      ],
+      "evidence": [
         "tools/check_deployment_cost_policy.py"
       ],
       "id": "repo:3101a18ccf038f2f",
@@ -62501,7 +62558,7 @@
       "kind": "referenced_source_index",
       "name": "Repository study and benchmark source index",
       "readiness": "terms_and_authorization_required",
-      "reference_count": 11391,
+      "reference_count": 11396,
       "resolution": "Rebuild the graph to resolve each individual tracked URL from repository source before use.",
       "source_path": "tools/build_buddy_learning_os_connection_graph.py",
       "status": "partial"
@@ -62519,24 +62576,24 @@
       "models": 335,
       "ontology": 16,
       "resources": 213,
-      "runtime_workflows": 497,
-      "tools": 718,
+      "runtime_workflows": 499,
+      "tools": 719,
       "wrappers_adapters": 111
     },
     "competitor_or_baseline_reference_count": 2170,
-    "edge_count": 3262,
-    "external_reference_count": 11391,
-    "node_count": 3263,
+    "edge_count": 3265,
+    "external_reference_count": 11396,
+    "node_count": 3266,
     "readiness_counts": {
       "adapter_ready": 10,
       "credentials_required": 3,
       "owner_export_required": 1,
       "repository_verified": 1,
-      "source_verified": 3247,
+      "source_verified": 3250,
       "terms_and_authorization_required": 1
     },
     "status_counts": {
-      "connected": 3248,
+      "connected": 3251,
       "partial": 15
     },
     "unlinked_node_count": 0
