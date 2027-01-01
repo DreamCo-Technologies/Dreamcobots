@@ -28,6 +28,8 @@ def test_no_training_and_no_pin_without_evidence():
             if e["revision"] is not None:
                 runs = (ROOT / t / "evidence").glob("run_*.json")
                 assert any(e["revision"] in run.read_text() for run in runs), e
+                assert e["pin_status"] == "pinned" and e["license"] != "TBD", e
+                continue
             # Unverified seeds stay "TBD"; known non-commercial seeds are labelled and never commercial.
             assert e["license"] == "TBD" or (
                 e["license"].startswith("cc-by-nc") and e.get("commercial_ok") is False
