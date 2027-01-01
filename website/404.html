@@ -5,6 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Page Not Found - DreamCo Empire OS</title>
   <meta name="robots" content="noindex" />
+  <script>
+    // GitHub Pages serves this page at any unknown address, including nested ones, where
+    // relative links would point at the wrong folder, so point them at the site's folder.
+    // When the repository root is published, the root 404.html redirects here, to
+    // /Dreamcobots/website/404.html. When the website folder is published, the site folder
+    // is /Dreamcobots/. Served locally (tests, previews), the links stay relative.
+    (function () {
+      var path = location.pathname;
+      var legacy = path.match(/^\/Dreamcobots\/website\/404\.html$/i);
+      var site = path.match(/^\/Dreamcobots\//i);
+      if (!legacy && !site) return;
+      var base = document.createElement("base");
+      base.href = legacy ? path.slice(0, path.length - "404.html".length) : site[0];
+      document.head.appendChild(base);
+    })();
+  </script>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
