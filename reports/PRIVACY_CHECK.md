@@ -1,6 +1,6 @@
 # Privacy check for the public documentation library
 
-Scanned 2211 documents and 36 library volumes that the public site would publish. `.agents/` and `.github/` working notes are never published.
+Scanned 2212 documents and 36 library volumes that the public site would publish. `.agents/` and `.github/` working notes are never published.
 
 - **Held back from the site:** 3 documents and 3 volumes.
 - **Notes only (still published):** 19 documents mention local addresses or computer paths, which are normal in setup instructions.
@@ -38,4 +38,4 @@ A volume is held back when it bundles a held-back document or a working note.
 
 1. Open it and remove or replace the private detail (or confirm it is meant to be public).
 2. Run `python3 tools/check_public_privacy.py` again. It drops the document from the list once it is clean.
-3. To publish something the scanner still flags, a person must remove it from `config/public-library-exclusions.json` by hand and say why in the pull request.
+3. To publish something the scanner still flags, a person adds it to `config/public-library-approvals.json` with `approved_by` and `reason`, then runs this tool again.

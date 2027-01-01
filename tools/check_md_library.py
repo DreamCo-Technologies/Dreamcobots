@@ -71,7 +71,10 @@ def main():
     total = kept = 0
     for f in files:
         d = by_path.get(f)
-        if not d or d["volume"] not in vol_text:
+        if not d:
+            continue
+        if d["volume"] not in vol_text:
+            problems.append(f"index points {f} at a missing volume: {d['volume']}")
             continue
         vol = vol_text[d["volume"]]
         start = vol.find(f'<a id="{d["anchor"]}"></a>')
@@ -87,42 +90,40 @@ def main():
             else:
                 problems.append(f"lost paragraph in {f}: {n[:90]!r}")
 
-    broken = 0
-    link = re.compile(r"\]\(([^)\s#]+)(?:#[^)\s]*)?(?:\s+\"[^\"]*\")?\)")
-    for rel, t in list(vol_text.items()) + [
-        ("docs/LIBRARY_INDEX.md", (ROOT / "docs/LIBRARY_INDEX.md").read_text())
-    ]:
+    def broken_links(rel: str, text: str) -> int:
         base = (ROOT / rel).parent
-        for target in link.findall(t):
+        count = 0
+        for target in link.findall(text):
             if re.match(
                 r"[a-z][a-z0-9+.-]*:", target, re.IGNORECASE
             ) or target.startswith("/"):
                 continue
             if not (base / target).exists():
-                broken += 1
+                count += 1
+        return count
+
+    link = re.compile(r"\]\(([^)\s#]+)(?:#[^)\s]*)?(?:\s+\"[^\"]*\")?\)")
+    index_md = ROOT / "docs/LIBRARY_INDEX.md"
+    broken = sum(broken_links(rel, t) for rel, t in vol_text.items())
+    if index_md.is_file():
+        index_broken = broken_links("docs/LIBRARY_INDEX.md", index_md.read_text())
+        if index_broken:
+            problems.append(f"LIBRARY_INDEX.md has {index_broken} broken links")
+    # Volumes copy their sources' links, so they may only be as broken as the originals.
+    ob = sum(broken_links(f, (ROOT / f).read_text(errors="replace")) for f in files)
+    if broken > ob:
+        problems.append(
+            f"volumes have {broken} broken relative links, more than the {ob} already in the originals"
+        )
     print(f"original files:      {len(files)}")
     print(f"library volumes:     {len(vol_text)}")
     print(f"paragraphs checked:  {total}")
     print(f"paragraphs kept:     {kept}")
     print(f"paragraphs lost:     {total - kept}")
-    print(
-        f"relative links that point at a missing file: {broken} "
-        "(these were already broken in the originals if the count matches check --originals)"
-    )
+    print(f"relative links that point at a missing file: {broken}")
     for p in problems[:50]:
         print("PROBLEM:", p)
-    if "--originals" in sys.argv:
-        ob = 0
-        for f in files:
-            base = (ROOT / f).parent
-            for target in link.findall((ROOT / f).read_text(errors="replace")):
-                if re.match(
-                    r"[a-z][a-z0-9+.-]*:", target, re.IGNORECASE
-                ) or target.startswith("/"):
-                    continue
-                if not (base / target).exists():
-                    ob += 1
-        print(f"broken relative links already in the originals: {ob}")
+    print(f"broken relative links already in the originals: {ob}")
     sys.exit(1 if problems else 0)
 
 

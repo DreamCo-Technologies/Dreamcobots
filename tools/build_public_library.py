@@ -38,6 +38,12 @@ LEARNING_CATEGORIES = {"training-education"}
 PROGRAMS = ROOT / "website" / "data" / "dreamco-institute-programs.json"
 # Working notes for coding agents and repository settings are not reader documentation.
 EXCLUDED = (".agents/", ".github/")
+# Internal indexes that summarize working notes. Readers use the filtered
+# subject pages and library/index.json instead.
+NEVER_PUBLISH = frozenset({"docs/LIBRARY_INDEX.md"})
+# The only raw HTML kept: the contents anchors that build_md_library.py writes.
+VOLUME_ANCHOR = re.compile(r'^<a id="(src-[a-z0-9-]{1,120})"></a>$', re.MULTILINE)
+ANCHOR_MARK = "DREAMCOVOLUMEANCHOR"
 RELATED_LIMIT = 6
 CSS = """:root{color-scheme:light dark;--bg:#fff;--fg:#1c2430;--soft:#5b6675;--line:#d9dee6;--link:#0b57d0;--card:#f5f7fa}
 @media(prefers-color-scheme:dark){:root{--bg:#10141a;--fg:#e8ecf2;--soft:#a3aebd;--line:#2c3541;--link:#8ab4f8;--card:#191f28}}
@@ -84,7 +90,13 @@ def tracked_markdown() -> list[str]:
     # Library volumes are build output (not committed), so list them from disk.
     lib = ROOT / "docs" / "library"
     names |= {p.relative_to(ROOT).as_posix() for p in lib.glob("*/volume-*.md")}
-    return sorted(name for name in names if not name.startswith(EXCLUDED))
+    return sorted(
+        name
+        for name in names
+        if not name.startswith(EXCLUDED)
+        and name not in NEVER_PUBLISH
+        and (ROOT / name).is_file()
+    )
 
 
 def page_for(path: str) -> str:
@@ -152,6 +164,9 @@ def render(path: str, text: str, pages: set[str]) -> tuple[str, set[str]]:
     engine = MarkdownIt("commonmark", {"html": False}).enable(
         ["table", "strikethrough"]
     )
+    # Volume contents anchors are kept as real anchors; their ids are checked
+    # against VOLUME_ANCHOR, so nothing else a document writes becomes HTML.
+    text = VOLUME_ANCHOR.sub(lambda m: f"{ANCHOR_MARK}:{m.group(1)}", text)
     tokens, targets = engine.parse(text), set()
     seen: dict[str, int] = defaultdict(int)
     for index, token in enumerate(tokens):
@@ -170,7 +185,13 @@ def render(path: str, text: str, pages: set[str]) -> tuple[str, set[str]]:
                             f"{SOURCE}/", f"{SOURCE.replace('/blob/', '/raw/')}/"
                         )
                     child.attrSet(name, link)
-    return engine.renderer.render(tokens, engine.options, {}), targets - {path}
+    html = engine.renderer.render(tokens, engine.options, {})
+    html = re.sub(
+        rf"<p>{ANCHOR_MARK}:(src-[a-z0-9-]{{1,120}})</p>",
+        lambda m: f'<a id="{m.group(1)}"></a>',
+        html,
+    )
+    return html, targets - {path}
 
 
 ORGANIZATION = {

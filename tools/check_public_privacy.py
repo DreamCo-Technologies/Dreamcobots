@@ -21,6 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 EXCLUSIONS = ROOT / "config" / "public-library-exclusions.json"
+APPROVALS = ROOT / "config" / "public-library-approvals.json"
 REPORT = ROOT / "reports" / "PRIVACY_CHECK.md"
 VOLUMES = "docs/library/"
 # Working notes for coding agents and repository settings are never published.
@@ -117,8 +118,27 @@ def scan(name: str, text: str) -> list[dict]:
     return found
 
 
+def approvals() -> dict[str, dict]:
+    """Documents a person reviewed and approved for the public site, even though
+    the scanner flags them. An approval needs who approved it and why."""
+    if not APPROVALS.is_file():
+        return {}
+    data = json.loads(APPROVALS.read_text(encoding="utf-8"))
+    out = {}
+    for row in data.get("approved", []):
+        path = row.get("path")
+        if (
+            isinstance(path, str)
+            and str(row.get("approved_by", "")).strip()
+            and str(row.get("reason", "")).strip()
+        ):
+            out[path] = row
+    return out
+
+
 def run() -> tuple[dict, str]:
     names = tracked_markdown()
+    approved = approvals()
     results = {}
     for name in names:
         if name.startswith(NOT_PUBLISHED) or name.startswith(VOLUMES):
@@ -128,7 +148,9 @@ def run() -> tuple[dict, str]:
         if hits:
             results[name] = hits
     excluded = sorted(
-        n for n, hits in results.items() if any(h["level"] == "exclude" for h in hits)
+        n
+        for n, hits in results.items()
+        if any(h["level"] == "exclude" for h in hits) and n not in approved
     )
     excluded_set = set(excluded)
     # A volume is a bound copy of its sources, so it is held back if any source is.
@@ -154,6 +176,7 @@ def run() -> tuple[dict, str]:
         "note": "Documents left off the public site until a person reviews them. Remove a path only after fixing or approving it.",
         "documents": excluded,
         "volumes": sorted(held_volumes),
+        "approved": sorted(n for n in approved if n in results),
     }
     kinds = defaultdict(int)
     for hits in results.values():
@@ -215,8 +238,8 @@ def run() -> tuple[dict, str]:
         "1. Open it and remove or replace the private detail (or confirm it is meant to be public).",
         "2. Run `python3 tools/check_public_privacy.py` again. It drops the document from the list once it is clean.",
         (
-            "3. To publish something the scanner still flags, a person must remove it from "
-            "`config/public-library-exclusions.json` by hand and say why in the pull request."
+            "3. To publish something the scanner still flags, a person adds it to "
+            "`config/public-library-approvals.json` with `approved_by` and `reason`, then runs this tool again."
         ),
         "",
     ]
@@ -233,6 +256,16 @@ def main() -> int:
         missing = sorted(
             set(data["documents"]) - set(current.get("documents", []))
         ) + sorted(set(data["volumes"]) - set(current.get("volumes", [])))
+        stale = sorted(
+            set(current.get("documents", [])) - set(data["documents"])
+        ) + sorted(set(current.get("volumes", [])) - set(data["volumes"]))
+        if stale:
+            print(
+                "Held back but no longer flagged (run the tool to refresh):",
+                *stale[:20],
+                sep="\n  ",
+            )
+            return 1
         if missing:
             print(
                 "Not yet held back, but flagged as private:", *missing[:20], sep="\n  "
