@@ -2276,7 +2276,7 @@ Generated reports, audits, scan results, benchmark results and test evidence.
 - [SET 7 — Course-Level Mastery Floors & Holdout Policy](../eval/edu_benchmark/SET7_COURSE_MASTERY_FLOORS_AND_HOLDOUT_POLICY.md) — Owner: Grok-Edu-Benchmark-Planner Status: Draft v0.1 (evidence-aligned; awaiting track lock) Repos of truth overlay: DreamCo-Technologies/Dreamcobots Hard rule: No vanity certs.
 - [Course Mastery Evidence Card: spec v1.0](../eval/edu_mastery_scorecards/docs/EVIDENCE_CARD_SPEC.md) — One card per (course, learner).
 - [DreamCo held-out evaluations](../evals/README.md) — This directory is an evaluation-only plane.
-- [Native starter model scoreboard](../starter_models/results-2027-01-01-linux/SCOREBOARD.md) — 2027-01-01 16:00 UTC.
+- [Native starter model scoreboard](../starter_models/results-2027-01-01-linux/SCOREBOARD.md) — 2027-01-01 16:38 UTC.
 - [Fallback vs HF evaluate parity (2026-09-28)](../study_packs/evaluate/evidence/2026-09-28_fallback_parity.md) — This checks the pack's own offline fallbacks against real evaluate==0.4.6 metrics.
 - [evidence/frontier/f0](../evidence/frontier/f0/README.md) *(generated)* — - Store signed packets in packets/f0-.json matching schemas/buddy-f0-evidence-packet.schema.json.
 - [FOUR DOMAIN GATE](../evidence/ledger/FOUR_DOMAIN_GATE.md) *(generated)* — This is an additive certification primitive.
