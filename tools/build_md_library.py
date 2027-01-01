@@ -236,11 +236,8 @@ def build():
                     "github_url": REPO_URL + d["path"],
                 })
 
-    commit = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"],
-                            capture_output=True, text=True).stdout.strip()
     index = {
         "schema": "dreamco.markdown_library.v1",
-        "source_commit": commit,
         "documents_total": len(index_entries),
         "categories": [{"id": c, "title": t, "description": d,
                         "documents": sum(1 for e in index_entries if e["category"] == c),
