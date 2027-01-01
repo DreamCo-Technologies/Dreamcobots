@@ -49,8 +49,16 @@ def gh_json(*args: str) -> Any:
     return json.loads(proc.stdout or "null")
 
 
+def total_count_is_capped(reported_counts: set[int]) -> bool:
+    return bool(reported_counts and max(reported_counts) >= WORKFLOW_SEARCH_CAP)
+
+
 def gh_pages(
-    endpoint: str, items_key: str | None = None, max_pages: int = MAX_PAGES
+    endpoint: str,
+    items_key: str | None = None,
+    max_pages: int = MAX_PAGES,
+    *,
+    split_capped_window: bool = False,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Read all available API pages up to a hard cap and disclose truncation."""
     if max_pages < 1:
@@ -71,6 +79,14 @@ def gh_pages(
             raise TypeError(f"Expected a list response from {endpoint}")
         items.extend(item for item in page_items if isinstance(item, dict))
         pages_read = page
+        # A parent date range above the search cap must be subdivided anyway.
+        # Keep its first page as evidence and let child ranges recover the rest.
+        if (
+            split_capped_window
+            and items_key == "workflow_runs"
+            and total_count_is_capped(reported_counts)
+        ):
+            break
         if len(page_items) < PAGE_SIZE:
             complete = True
             break
@@ -110,7 +126,6 @@ def workflow_history_pages(
     """
     if max_pages < 1 or start > end:
         raise ValueError("max_pages must be positive and start must not exceed end")
-    fetch = fetch_pages or gh_pages
     total_page_limit = max_pages * 4
     pages_read = 0
     windows_read = 0
@@ -129,11 +144,20 @@ def workflow_history_pages(
                 }
             )
             return {}, False
-        rows, coverage = fetch(
-            f"repos/{repo}/actions/runs?created={date_range}",
-            max_pages=min(max_pages, remaining),
-            items_key="workflow_runs",
-        )
+        endpoint = f"repos/{repo}/actions/runs?created={date_range}"
+        if fetch_pages is None:
+            rows, coverage = gh_pages(
+                endpoint,
+                max_pages=min(max_pages, remaining),
+                items_key="workflow_runs",
+                split_capped_window=left < right,
+            )
+        else:
+            rows, coverage = fetch_pages(
+                endpoint,
+                max_pages=min(max_pages, remaining),
+                items_key="workflow_runs",
+            )
         windows_read += 1
         pages_read += coverage.get("pages_read", 1)
         rows_by_id: dict[int, dict[str, Any]] = {}

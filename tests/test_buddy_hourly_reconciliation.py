@@ -359,3 +359,73 @@ def test_hourly_workflow_history_uses_a_bounded_30_day_window():
     )
     assert created_range == "2026-11-14..2026-12-14"
     assert endpoint.endswith("?created=2026-11-14..2026-12-14")
+
+
+def test_workflow_history_splits_after_first_capped_page_without_losing_rows():
+    from datetime import date
+    from urllib.parse import parse_qs
+
+    calls = []
+
+    def fake_gh_json(endpoint):
+        params = parse_qs(endpoint.split("?", 1)[1])
+        window = params["created"][0]
+        page = int(params["page"][0])
+        calls.append((window, page))
+        all_rows = [
+            {
+                "id": i,
+                "created_at": f"2026-12-{1 if i <= 600 else 2:02d}T00:00:00Z",
+            }
+            for i in range(1, 1201)
+        ]
+        if window == "2026-12-01..2026-12-01":
+            rows = all_rows[:600]
+        elif window == "2026-12-02..2026-12-02":
+            rows = all_rows[600:]
+        else:
+            rows = all_rows
+        return {
+            "total_count": len(rows),
+            "workflow_runs": rows[(page - 1) * 100 : page * 100],
+        }
+
+    with patch("tools.buddy_hourly_reconciliation.gh_json", side_effect=fake_gh_json):
+        rows, coverage = workflow_history_pages(
+            "example/project", date(2026, 12, 1), date(2026, 12, 2)
+        )
+
+    assert coverage["complete"] is True
+    assert sorted(row["id"] for row in rows) == list(range(1, 1201))
+    assert [page for window, page in calls if window == "2026-12-01..2026-12-02"] == [1]
+    assert coverage["pages_read"] == len(calls) == 15
+
+
+def test_single_day_cap_still_reads_available_pages_and_reports_incomplete():
+    from datetime import date
+
+    calls = []
+
+    def fake_gh_json(endpoint):
+        page = int(endpoint.rpartition("page=")[2])
+        calls.append(page)
+        return {
+            "total_count": 1500,
+            "workflow_runs": (
+                [
+                    {"id": i, "created_at": "2026-12-01T00:00:00Z"}
+                    for i in range(1 + (page - 1) * 100, 1 + page * 100)
+                ]
+                if page <= 10
+                else []
+            ),
+        }
+
+    with patch("tools.buddy_hourly_reconciliation.gh_json", side_effect=fake_gh_json):
+        rows, coverage = workflow_history_pages(
+            "example/project", date(2026, 12, 1), date(2026, 12, 1)
+        )
+
+    assert len(rows) == 1000
+    assert calls == list(range(1, 12))
+    assert coverage["complete"] is False
