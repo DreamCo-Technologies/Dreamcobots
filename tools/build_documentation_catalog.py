@@ -173,11 +173,11 @@ def build_catalog(
     all_paths = set(paths)
     raw_overrides = overrides.get("overrides", [])
     if not isinstance(raw_overrides, list):
-        raise ValueError("documentation status overrides must be a list")
+        raise TypeError("documentation status overrides must be a list")
     override_map: dict[str, dict[str, Any]] = {}
     for item in raw_overrides:
         if not isinstance(item, dict) or not isinstance(item.get("path"), str):
-            raise ValueError("each documentation override must contain a path")
+            raise TypeError("each documentation override must contain a path")
         if item["path"] in override_map:
             raise ValueError(f"duplicate documentation override: {item['path']}")
         override_map[item["path"]] = item
