@@ -72,7 +72,7 @@
     }
   ],
   "extensions": {
-    ".blood": 54,
+    ".blood": 55,
     ".c": 4,
     ".cjs": 17,
     ".cpp": 2,
@@ -125,7 +125,7 @@
     "generator_or_tool": 570,
     "platform_module": 33,
     "policy": 29,
-    "project_file": 2536,
+    "project_file": 2537,
     "provider_adapter": 17,
     "reference_asset": 153,
     "server_source": 58,
@@ -3011,13 +3011,13 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 3543,
+      "bytes": 3631,
       "kind": "project_file",
       "path": "arena/blood_lab/check_answers.py",
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 2643,
+      "bytes": 2986,
       "kind": "documentation",
       "path": "arena/blood_lab/README.md",
       "suite_id": "repository-contracts"
@@ -3146,6 +3146,12 @@
       "bytes": 707,
       "kind": "project_file",
       "path": "arena/blood_lab/tests/ai/a17_generate_sequence.blood",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 273,
+      "kind": "project_file",
+      "path": "arena/blood_lab/tests/ai/a18_const_from_consts.blood",
       "suite_id": "repository-contracts"
     },
     {
@@ -19277,7 +19283,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 223761,
+      "bytes": 223823,
       "kind": "configuration",
       "path": "config/divisions/dreamagents.json",
       "suite_id": "bot-fleet"
@@ -19289,7 +19295,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 260146,
+      "bytes": 260208,
       "kind": "configuration",
       "path": "config/divisions/dreamaiinfra.json",
       "suite_id": "bot-fleet"
@@ -19349,7 +19355,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 200296,
+      "bytes": 200358,
       "kind": "configuration",
       "path": "config/divisions/dreamdata.json",
       "suite_id": "bot-fleet"
@@ -19505,7 +19511,7 @@
       "suite_id": "leads"
     },
     {
-      "bytes": 227986,
+      "bytes": 228048,
       "kind": "configuration",
       "path": "config/divisions/dreamscience.json",
       "suite_id": "bot-fleet"
@@ -35063,7 +35069,7 @@
       "suite_id": "model-routing"
     },
     {
-      "bytes": 22764,
+      "bytes": 22852,
       "kind": "project_file",
       "path": "starter_models/blood/starter.blood",
       "suite_id": "model-routing"
@@ -35135,7 +35141,7 @@
       "suite_id": "model-routing"
     },
     {
-      "bytes": 8969,
+      "bytes": 9060,
       "kind": "documentation",
       "path": "starter_models/README.md",
       "suite_id": "model-routing"
@@ -57253,7 +57259,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "552d292da5a7d8a9dd278281",
+  "scan_id": "6f851a878c1ea2180ee278dd",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -57912,7 +57918,7 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 14,
-    "files_scanned": 8958,
+    "files_scanned": 8959,
     "literal_api_routes": 312,
     "locally_testable_suites": 26,
     "platform_modules": 33,
