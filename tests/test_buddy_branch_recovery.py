@@ -108,6 +108,35 @@ class BranchRecoveryTests(unittest.TestCase):
         ):
             list_remote_branches()
 
+    def test_remote_branch_inventory_skips_its_own_ledger_branch(self):
+        sha = "a" * 40
+        rows = "\n".join(
+            [
+                f"origin/HEAD\t{sha}",
+                f"origin/buddy-branch-recovery-ledger\t{sha}",
+                f"origin/feature/keep\t{sha}",
+            ]
+        )
+        with patch("tools.buddy_branch_recovery.git", return_value=rows):
+            self.assertEqual(list_remote_branches(), [("feature/keep", sha)])
+
+    def test_ledger_branches_are_not_under_the_existing_buddy_branch(self):
+        # The repository has a branch named exactly `buddy`, so git refuses any
+        # `buddy/...` branch ("directory file conflict"). Ledgers use flat names.
+        workflows = Path(__file__).resolve().parents[1] / ".github" / "workflows"
+        for wf in sorted(workflows.glob("*.y*ml")):
+            text = wf.read_text(encoding="utf-8")
+            self.assertNotRegex(text, r"refs/heads/buddy/", wf.name)
+            self.assertNotRegex(text, r"HEAD:buddy/", wf.name)
+        inventory = (workflows / "buddy-branch-recovery-inventory.yml").read_text(
+            encoding="utf-8"
+        )
+        readiness = (workflows / "production-readiness-registry.yml").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("HEAD:refs/heads/buddy-branch-recovery-ledger", inventory)
+        self.assertIn("HEAD:refs/heads/buddy-production-readiness-ledger", readiness)
+
     def test_report_binds_exact_shas_and_prohibits_mutations(self):
         rows = [
             {
