@@ -10,6 +10,10 @@
     },
     {
       "description": "Supporting repository files",
+      "id": ".devcontainer"
+    },
+    {
+      "description": "Supporting repository files",
       "id": ".dreamco"
     },
     {
@@ -99,6 +103,10 @@
     {
       "description": "Supporting repository files",
       "id": "contracts"
+    },
+    {
+      "description": "Supporting repository files",
+      "id": "contributions"
     },
     {
       "description": "Supporting repository files",
@@ -395,6 +403,12 @@
       "protected": false
     },
     {
+      "area": ".devcontainer",
+      "kind": "supporting",
+      "path": ".devcontainer/devcontainer.json",
+      "protected": false
+    },
+    {
       "area": ".dreamco",
       "kind": "supporting",
       "path": ".dreamco/capability.json",
@@ -427,7 +441,19 @@
     {
       "area": ".github",
       "kind": "delivery",
+      "path": ".github/ISSUE_TEMPLATE/config.yml",
+      "protected": false
+    },
+    {
+      "area": ".github",
+      "kind": "delivery",
       "path": ".github/ISSUE_TEMPLATE/feature_request.yml",
+      "protected": false
+    },
+    {
+      "area": ".github",
+      "kind": "delivery",
+      "path": ".github/ISSUE_TEMPLATE/help_train_buddy.yml",
       "protected": false
     },
     {
@@ -547,6 +573,12 @@
     {
       "area": ".github",
       "kind": "delivery",
+      "path": ".github/labels.yml",
+      "protected": false
+    },
+    {
+      "area": ".github",
+      "kind": "delivery",
       "path": ".github/pull_request_template.md",
       "protected": false
     },
@@ -638,6 +670,12 @@
       "area": ".github",
       "kind": "delivery",
       "path": ".github/workflows/autonomous-systems-builder.yml",
+      "protected": false
+    },
+    {
+      "area": ".github",
+      "kind": "delivery",
+      "path": ".github/workflows/beginner-pr-check.yml",
       "protected": false
     },
     {
@@ -740,6 +778,12 @@
       "area": ".github",
       "kind": "delivery",
       "path": ".github/workflows/bootcamp-track-readiness.yml",
+      "protected": false
+    },
+    {
+      "area": ".github",
+      "kind": "delivery",
+      "path": ".github/workflows/bot-course-run.yml",
       "protected": false
     },
     {
@@ -2203,6 +2247,12 @@
     {
       "area": ".github",
       "kind": "delivery",
+      "path": ".github/workflows/md-library.yml",
+      "protected": false
+    },
+    {
+      "area": ".github",
+      "kind": "delivery",
       "path": ".github/workflows/media-creator-pipeline.yml",
       "protected": false
     },
@@ -2569,6 +2619,12 @@
     {
       "area": ".github",
       "kind": "delivery",
+      "path": ".github/workflows/starter-model-daily.yml",
+      "protected": false
+    },
+    {
+      "area": ".github",
+      "kind": "delivery",
       "path": ".github/workflows/startup-factory-contract.yml",
       "protected": false
     },
@@ -2660,6 +2716,12 @@
       "area": ".github",
       "kind": "delivery",
       "path": ".github/workflows/watchtower-source-ingestion.yml",
+      "protected": false
+    },
+    {
+      "area": ".github",
+      "kind": "delivery",
+      "path": ".github/workflows/welcome-first-contributors.yml",
       "protected": false
     },
     {
@@ -3080,6 +3142,12 @@
       "area": "(root)",
       "kind": "supporting",
       "path": "CLAUDE.md",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "CODE_OF_CONDUCT.md",
       "protected": false
     },
     {
@@ -15091,6 +15159,12 @@
     {
       "area": "buddy",
       "kind": "orchestration",
+      "path": "buddy/security/local_file_inspection.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
       "path": "buddy/security/production_checklist.py",
       "protected": false
     },
@@ -17503,6 +17577,12 @@
     {
       "area": "config",
       "kind": "configuration",
+      "path": "config/ai-college-carryover.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
       "path": "config/ai-college-task-assignments.json",
       "protected": false
     },
@@ -17672,6 +17752,12 @@
       "area": "config",
       "kind": "configuration",
       "path": "config/bot-pr-policy.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/bot-training-courses.json",
       "protected": false
     },
     {
@@ -23107,6 +23193,18 @@
     {
       "area": "config",
       "kind": "configuration",
+      "path": "config/public-library-approvals.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/public-library-exclusions.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
       "path": "config/public_development_capabilities.json",
       "protected": false
     },
@@ -23750,6 +23848,48 @@
       "area": "contracts",
       "kind": "supporting",
       "path": "contracts/study_guide.schema.json",
+      "protected": false
+    },
+    {
+      "area": "contributions",
+      "kind": "supporting",
+      "path": "contributions/README.md",
+      "protected": false
+    },
+    {
+      "area": "contributions",
+      "kind": "supporting",
+      "path": "contributions/arena/_example-submission/main.py",
+      "protected": false
+    },
+    {
+      "area": "contributions",
+      "kind": "supporting",
+      "path": "contributions/arena/_example-submission/submission.json",
+      "protected": false
+    },
+    {
+      "area": "contributions",
+      "kind": "supporting",
+      "path": "contributions/eval-sets/_example.jsonl",
+      "protected": false
+    },
+    {
+      "area": "contributions",
+      "kind": "supporting",
+      "path": "contributions/jobs/_example.json",
+      "protected": false
+    },
+    {
+      "area": "contributions",
+      "kind": "supporting",
+      "path": "contributions/lessons/_example.json",
+      "protected": false
+    },
+    {
+      "area": "contributions",
+      "kind": "supporting",
+      "path": "contributions/rated-examples/_example.jsonl",
       "protected": false
     },
     {
@@ -24565,6 +24705,30 @@
     {
       "area": "data",
       "kind": "supporting",
+      "path": "data/dreamco_training/division_jobs/part1.txt",
+      "protected": false
+    },
+    {
+      "area": "data",
+      "kind": "supporting",
+      "path": "data/dreamco_training/division_jobs/part2.txt",
+      "protected": false
+    },
+    {
+      "area": "data",
+      "kind": "supporting",
+      "path": "data/dreamco_training/division_jobs/part3.txt",
+      "protected": false
+    },
+    {
+      "area": "data",
+      "kind": "supporting",
+      "path": "data/dreamco_training/division_jobs/part4.txt",
+      "protected": false
+    },
+    {
+      "area": "data",
+      "kind": "supporting",
       "path": "data/dreamco_training/lessons/universal_task_mastery_lessons_v1.json",
       "protected": false
     },
@@ -24907,7 +25071,19 @@
     {
       "area": "docs",
       "kind": "documentation",
+      "path": "docs/AI_COLLEGE_CARRYOVER.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
       "path": "docs/AI_COLLEGE_FOUR_TIER_EXECUTION.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/AI_COLLEGE_MASTER_PLAN.md",
       "protected": false
     },
     {
@@ -24938,6 +25114,12 @@
       "area": "docs",
       "kind": "documentation",
       "path": "docs/ARCHITECTURE_RECONCILIATION.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/BEGINNER_PR_CHECKS_PLAN.md",
       "protected": false
     },
     {
@@ -26743,6 +26925,12 @@
     {
       "area": "docs",
       "kind": "documentation",
+      "path": "docs/FLEET_TRAINING_ROADMAP.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
       "path": "docs/FOUNDRY_GPU_AND_DISTILLATION.md",
       "protected": false
     },
@@ -27037,6 +27225,12 @@
     {
       "area": "docs",
       "kind": "documentation",
+      "path": "docs/LIBRARY_INDEX.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
       "path": "docs/LOCAL_BACKEND.md",
       "protected": false
     },
@@ -27050,6 +27244,12 @@
       "area": "docs",
       "kind": "documentation",
       "path": "docs/LOCAL_MODEL_WEIGHT_DISTRIBUTION.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/MAKE_ANYTHING.md",
       "protected": false
     },
     {
@@ -27667,6 +27867,12 @@
     {
       "area": "docs",
       "kind": "documentation",
+      "path": "docs/VIBE_CODING_GAP_PLAN.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
       "path": "docs/VOICE_AND_IMAGE_STATUS.md",
       "protected": false
     },
@@ -27686,6 +27892,12 @@
       "area": "docs",
       "kind": "documentation",
       "path": "docs/YOUTUBE_DISCOVERY_AND_RIGHTS.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/_config.yml",
       "protected": false
     },
     {
@@ -29083,6 +29295,18 @@
     {
       "area": "docs",
       "kind": "documentation",
+      "path": "docs/library/MOVE_PLAN.csv",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/library/index.json",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
       "path": "docs/local-command-center.md",
       "protected": false
     },
@@ -29180,6 +29404,12 @@
       "area": "docs",
       "kind": "documentation",
       "path": "docs/security/FULL_SYSTEM_CERTIFICATION_EVIDENCE_GATES.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/security/LOCAL_FILE_INSPECTION.md",
       "protected": false
     },
     {
@@ -29372,6 +29602,12 @@
       "area": "(root)",
       "kind": "supporting",
       "path": "downloads.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "dream-maker.html",
       "protected": false
     },
     {
@@ -30908,6 +31144,12 @@
       "area": "(root)",
       "kind": "supporting",
       "path": "leads.html",
+      "protected": false
+    },
+    {
+      "area": "(root)",
+      "kind": "supporting",
+      "path": "learn-by-doing.html",
       "protected": false
     },
     {
@@ -33607,6 +33849,12 @@
     {
       "area": "reports",
       "kind": "supporting",
+      "path": "reports/PRIVACY_CHECK.md",
+      "protected": false
+    },
+    {
+      "area": "reports",
+      "kind": "supporting",
       "path": "reports/PRODUCTION_CERT_GATE.md",
       "protected": false
     },
@@ -34058,6 +34306,12 @@
       "area": "reverse_engineer",
       "kind": "supporting",
       "path": "reverse_engineer/contract_gap.py",
+      "protected": false
+    },
+    {
+      "area": "reverse_engineer",
+      "kind": "supporting",
+      "path": "reverse_engineer/deep.py",
       "protected": false
     },
     {
@@ -35972,6 +36226,12 @@
       "area": "shared",
       "kind": "contracts",
       "path": "shared/universal-verification-policy.ts",
+      "protected": false
+    },
+    {
+      "area": "shared",
+      "kind": "contracts",
+      "path": "shared/universal-verification-skip-audit.ts",
       "protected": false
     },
     {
@@ -40897,6 +41157,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/buddy-maker-routing.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/buddy-model-auth-notice.test.mjs",
       "protected": false
     },
@@ -41179,7 +41445,19 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/division-jobs.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/division-production-policy.test.ts",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/dream-maker.test.mjs",
       "protected": false
     },
     {
@@ -41192,6 +41470,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/dreamco-investigation-planner.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/dreamco-search-nav-service-worker-maker.test.mjs",
       "protected": false
     },
     {
@@ -41234,6 +41518,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/family-circle-page.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/film-export-4k.test.mjs",
       "protected": false
     },
     {
@@ -41354,6 +41644,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/lead-engine-storage-contract.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/learn-by-doing.browser.cjs",
       "protected": false
     },
     {
@@ -41851,6 +42147,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/skill-sim.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/specialist-prospectus-page.test.mjs",
       "protected": false
     },
@@ -42068,6 +42370,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_agentic_workbench.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_ai_college_carryover.py",
       "protected": false
     },
     {
@@ -43639,6 +43947,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_buddy_security_local_file_inspection.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_buddy_self_bootcamp.py",
       "protected": false
     },
@@ -44263,6 +44577,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_check_contributions.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_check_must_have_study_resources.py",
       "protected": false
     },
@@ -44426,6 +44746,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_connected_product.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_contribution_example_submission.py",
       "protected": false
     },
     {
@@ -46777,6 +47103,18 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_public_library_site.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_public_privacy_check.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_public_radar_export.py",
       "protected": false
     },
@@ -47119,6 +47457,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_reverse_engineer_deep.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_reverse_engineer_generator_code_data.py",
       "protected": false
     },
@@ -47408,6 +47752,18 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_specialist_repository_registry.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_starter_model.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_starter_model_rights.py",
       "protected": false
     },
     {
@@ -48032,6 +48388,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/world-source-center.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/world-view-and-play.test.mjs",
       "protected": false
     },
     {
@@ -48709,6 +49071,12 @@
     {
       "area": "tools",
       "kind": "tooling",
+      "path": "tools/build_ai_college_carryover.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
       "path": "tools/build_ai_college_task_routing.py",
       "protected": false
     },
@@ -48944,6 +49312,12 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/build_division_huggingface_taxonomy_map.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/build_division_jobs.mjs",
       "protected": false
     },
     {
@@ -49321,6 +49695,12 @@
     {
       "area": "tools",
       "kind": "tooling",
+      "path": "tools/build_md_library.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
       "path": "tools/build_model_benchmark_scorecard.py",
       "protected": false
     },
@@ -49591,6 +49971,12 @@
     {
       "area": "tools",
       "kind": "tooling",
+      "path": "tools/check_contributions.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
       "path": "tools/check_deployment_cost_policy.py",
       "protected": false
     },
@@ -49621,6 +50007,12 @@
     {
       "area": "tools",
       "kind": "tooling",
+      "path": "tools/check_md_library.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
       "path": "tools/check_must_have_study_resources.py",
       "protected": false
     },
@@ -49628,6 +50020,12 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/check_pages_discovery.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/check_public_privacy.py",
       "protected": false
     },
     {
@@ -50983,6 +51381,36 @@
     {
       "area": "tools",
       "kind": "tooling",
+      "path": "tools/starter_model/build_corpus.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/starter_model/build_fleet_roadmap.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/starter_model/courses.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/starter_model/rights.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/starter_model/train_tester.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
       "path": "tools/study_buddy_repair_history.py",
       "protected": false
     },
@@ -51410,6 +51838,12 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/video_scan_manifest.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/withhold_public_docs.py",
       "protected": false
     },
     {
@@ -53605,6 +54039,12 @@
     {
       "area": "website",
       "kind": "public_ui",
+      "path": "website/data/division-jobs.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
       "path": "website/data/divisions-live.json",
       "protected": false
     },
@@ -54307,6 +54747,12 @@
     {
       "area": "website",
       "kind": "public_ui",
+      "path": "website/data/skill-sims.json",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
       "path": "website/data/social-formats.json",
       "protected": false
     },
@@ -54542,6 +54988,18 @@
       "area": "website",
       "kind": "public_ui",
       "path": "website/downloads.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/dream-maker.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/dream-maker.js",
       "protected": false
     },
     {
@@ -55465,6 +55923,12 @@
     {
       "area": "website",
       "kind": "public_ui",
+      "path": "website/learn-by-doing.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
       "path": "website/learn-failures.html",
       "protected": false
     },
@@ -55592,6 +56056,42 @@
       "area": "website",
       "kind": "public_ui",
       "path": "website/lora-techniques.html",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/maker-invent.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/maker-lesson.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/maker-people.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/maker-share.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/maker-study.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/maker-words.js",
       "protected": false
     },
     {
@@ -56353,6 +56853,12 @@
     {
       "area": "website",
       "kind": "public_ui",
+      "path": "website/reverse-deep.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
       "path": "website/reverse-engineer.html",
       "protected": false
     },
@@ -56360,6 +56866,12 @@
       "area": "website",
       "kind": "public_ui",
       "path": "website/reverse-engineer.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/reverse-fetch.js",
       "protected": false
     },
     {
@@ -56540,6 +57052,12 @@
       "area": "website",
       "kind": "public_ui",
       "path": "website/sitemap.xml",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/skill-sim.js",
       "protected": false
     },
     {
@@ -56971,6 +57489,12 @@
     {
       "area": "website",
       "kind": "public_ui",
+      "path": "website/world-engine.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
       "path": "website/world-lens.html",
       "protected": false
     },
@@ -56995,6 +57519,18 @@
     {
       "area": "website",
       "kind": "public_ui",
+      "path": "website/world-play.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/world-sims.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
       "path": "website/world-source-center.html",
       "protected": false
     },
@@ -57002,6 +57538,12 @@
       "area": "website",
       "kind": "public_ui",
       "path": "website/world-source-center.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/world-view.js",
       "protected": false
     },
     {
@@ -57178,6 +57720,7 @@
     "divisions.html",
     "documentation-library.html",
     "downloads.html",
+    "dream-maker.html",
     "dreamco-institute.html",
     "dreampayments.html",
     "dual-teacher.html",
@@ -57283,6 +57826,7 @@
     "irean-jordan.html",
     "leaders.html",
     "leads.html",
+    "learn-by-doing.html",
     "learn-failures.html",
     "learn-hf.html",
     "learn.html",
@@ -57428,8 +57972,8 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 9462,
-    "pages": 328,
+    "files": 9551,
+    "pages": 330,
     "protected_paths": 4
   }
 }

@@ -1,5 +1,5 @@
-const SHELL_CACHE = 'buddy-shell-v80';
-const RUNTIME_CACHE = 'buddy-runtime-v80';
+const SHELL_CACHE = 'buddy-shell-v81';
+const RUNTIME_CACHE = 'buddy-runtime-v81';
 const APP_SHELL = [
   './',
   './buddy.html',
@@ -25,8 +25,22 @@ const APP_SHELL = [
   './space-4d.js',
   './reverse-engineer.html',
   './reverse-engineer.js',
+  './reverse-fetch.js',
   './reverse-reader.js',
   './reverse-studio.js',
+  './dream-maker.html',
+  './dream-maker.js',
+  './world-sims.js',
+  './world-engine.js',
+  './world-view.js',
+  './world-play.js',
+  './maker-words.js',
+  './maker-invent.js',
+  './maker-people.js',
+  './maker-study.js',
+  './maker-share.js',
+  './maker-lesson.js',
+  './reverse-deep.js',
   './my-studio.html',
   './my-studio.js',
   './beat-engine.js',

@@ -50,3 +50,8 @@ test('bootcamp links research findings to benchmark diagnosis and learning point
   assert.match(page, /Only verified repeated benchmark mastery can earn non-cash learning points/);
   assert.match(page, /do not start runs, change weights, execute source code, or transfer financial tokens/);
 });
+
+test('the published catalog is stored without wasted space', () => {
+  const raw = fs.readFileSync('website/data/buddy-bootcamp-resource-catalog.json', 'utf8');
+  assert.ok(raw.trimEnd().split('\n').length === 1, 'run tools/build_buddy_bootcamp_resource_catalog.py');
+});

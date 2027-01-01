@@ -28,9 +28,22 @@ from tools.build_buddy_public_site import SECRET_VALUE_PATTERNS
 BASE = "https://dreamco-technologies.github.io/Dreamcobots"
 SOURCE = "https://github.com/DreamCo-Technologies/Dreamcobots/blob/main"
 CATALOG = ROOT / "docs" / "knowledge-base" / "catalog.json"
+# The categorized library: bound volumes of full text plus an index of every document.
+LIBRARY_INDEX = ROOT / "docs" / "library" / "index.json"
+VOLUME_PREFIX = "docs/library/"
+# Written by tools/check_public_privacy.py; held-back documents are not published.
+EXCLUSIONS = ROOT / "config" / "public-library-exclusions.json"
+# Document categories whose pages are learning material rather than technical articles.
+LEARNING_CATEGORIES = {"training-education"}
 PROGRAMS = ROOT / "website" / "data" / "dreamco-institute-programs.json"
 # Working notes for coding agents and repository settings are not reader documentation.
 EXCLUDED = (".agents/", ".github/")
+# Internal indexes that summarize working notes. Readers use the filtered
+# subject pages and library/index.json instead.
+NEVER_PUBLISH = frozenset({"docs/LIBRARY_INDEX.md"})
+# The only raw HTML kept: the contents anchors that build_md_library.py writes.
+VOLUME_ANCHOR = re.compile(r'^<a id="(src-[a-z0-9-]{1,120})"></a>$', re.MULTILINE)
+ANCHOR_MARK = "DREAMCOVOLUMEANCHOR"
 RELATED_LIMIT = 6
 CSS = """:root{color-scheme:light dark;--bg:#fff;--fg:#1c2430;--soft:#5b6675;--line:#d9dee6;--link:#0b57d0;--card:#f5f7fa}
 @media(prefers-color-scheme:dark){:root{--bg:#10141a;--fg:#e8ecf2;--soft:#a3aebd;--line:#2c3541;--link:#8ab4f8;--card:#191f28}}
@@ -44,6 +57,27 @@ input{width:100%;font:inherit;padding:12px;border:1px solid var(--line);border-r
 """
 
 
+def exclusions() -> tuple[set[str], set[str]]:
+    if not EXCLUSIONS.is_file():
+        return set(), set()
+    data = json.loads(EXCLUSIONS.read_text(encoding="utf-8"))
+    return set(data.get("documents", [])), set(data.get("volumes", []))
+
+
+def is_volume(path: str) -> bool:
+    return path.startswith(VOLUME_PREFIX) and Path(path).name.startswith("volume-")
+
+
+def front_matter(text: str) -> dict[str, str]:
+    head = re.match(r"\A---\r?\n(.*?)\r?\n---", text, re.DOTALL)
+    if not head:
+        return {}
+    return {
+        k: v.strip().strip('"')
+        for k, v in re.findall(r"^(\w+):\s*(.+)$", head[1], re.MULTILINE)
+    }
+
+
 def tracked_markdown() -> list[str]:
     output = subprocess.run(
         ["git", "ls-files", "-z", "*.md"],
@@ -52,8 +86,16 @@ def tracked_markdown() -> list[str]:
         capture_output=True,
         text=True,
     ).stdout
+    names = {name for name in output.split("\0") if name}
+    # Library volumes are build output (not committed), so list them from disk.
+    lib = ROOT / "docs" / "library"
+    names |= {p.relative_to(ROOT).as_posix() for p in lib.glob("*/volume-*.md")}
     return sorted(
-        name for name in output.split("\0") if name and not name.startswith(EXCLUDED)
+        name
+        for name in names
+        if not name.startswith(EXCLUDED)
+        and name not in NEVER_PUBLISH
+        and (ROOT / name).is_file()
     )
 
 
@@ -122,6 +164,9 @@ def render(path: str, text: str, pages: set[str]) -> tuple[str, set[str]]:
     engine = MarkdownIt("commonmark", {"html": False}).enable(
         ["table", "strikethrough"]
     )
+    # Volume contents anchors are kept as real anchors; their ids are checked
+    # against VOLUME_ANCHOR, so nothing else a document writes becomes HTML.
+    text = VOLUME_ANCHOR.sub(lambda m: f"{ANCHOR_MARK}:{m.group(1)}", text)
     tokens, targets = engine.parse(text), set()
     seen: dict[str, int] = defaultdict(int)
     for index, token in enumerate(tokens):
@@ -140,33 +185,62 @@ def render(path: str, text: str, pages: set[str]) -> tuple[str, set[str]]:
                             f"{SOURCE}/", f"{SOURCE.replace('/blob/', '/raw/')}/"
                         )
                     child.attrSet(name, link)
-    return engine.renderer.render(tokens, engine.options, {}), targets - {path}
+    html = engine.renderer.render(tokens, engine.options, {})
+    html = re.sub(
+        rf"<p>{ANCHOR_MARK}:(src-[a-z0-9-]{{1,120}})</p>",
+        lambda m: f'<a id="{m.group(1)}"></a>',
+        html,
+    )
+    return html, targets - {path}
+
+
+ORGANIZATION = {
+    "@type": "Organization",
+    "name": "DreamCo Technologies",
+    "url": f"{BASE}/",
+    "sameAs": ["https://github.com/DreamCo-Technologies"],
+}
 
 
 def shell(
-    url: str, title: str, summary: str, body: str, kind: str = "TechArticle"
+    url: str,
+    title: str,
+    summary: str,
+    body: str,
+    kind: str = "TechArticle",
+    robots: str = "index,follow",
+    extra_data: list[dict] | None = None,
 ) -> str:
+    record = {
+        "@context": "https://schema.org",
+        "@type": kind,
+        "name": title,
+        "headline": title[:110],
+        "description": summary,
+        "url": f"{BASE}/{url}",
+        "publisher": {"@type": "Organization", "name": "DreamCo Technologies"},
+    }
+    if kind == "LearningResource":
+        record["provider"] = ORGANIZATION
+        record["isAccessibleForFree"] = True
+    graph = [record, *(extra_data or [])]
     data = json.dumps(
-        {
-            "@context": "https://schema.org",
-            "@type": kind,
-            "name": title,
-            "headline": title[:110],
-            "description": summary,
-            "url": f"{BASE}/{url}",
-            "publisher": {"@type": "Organization", "name": "DreamCo Technologies"},
-        },
+        (
+            graph[0]
+            if len(graph) == 1
+            else {"@context": "https://schema.org", "@graph": graph}
+        ),
         ensure_ascii=False,
     ).replace("<", "\\u003c")
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{escape(title)} | DreamCo Library</title>
 <meta name="description" content="{escape(summary)}">
-<meta name="robots" content="index,follow">
+<meta name="robots" content="{robots}">
 <link rel="canonical" href="{BASE}/{escape(url)}">
 <link rel="stylesheet" href="{BASE}/library/library.css">
 <script type="application/ld+json">{data}</script></head>
-<body><header><nav aria-label="Site"><a href="{BASE}/buddy.html">Ask Buddy</a> · <a href="{BASE}/library/index.html">Library</a> · <a href="{BASE}/dreamco-institute.html">Institute</a></nav></header>
+<body><header><nav aria-label="Site"><a href="{BASE}/buddy.html">Ask Buddy</a> · <a href="{BASE}/library/index.html">Library</a> · <a href="{BASE}/library/collections/index.html">Subjects</a> · <a href="{BASE}/dreamco-institute.html">Institute</a></nav></header>
 <main>{body}</main></body></html>
 """
 
@@ -244,13 +318,25 @@ def site_pages(site: Path) -> list[str]:
 
 
 def build(site: Path) -> dict[str, int]:
-    names = tracked_markdown()
+    held_docs, held_volumes = exclusions()
+    names = [
+        name
+        for name in tracked_markdown()
+        if name not in held_docs and name not in held_volumes
+    ]
     pages = set(names)
+    volumes = {name for name in names if is_volume(name)}
     catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
     programs = json.loads(PROGRAMS.read_text(encoding="utf-8"))["programs"]
+    library = (
+        json.loads(LIBRARY_INDEX.read_text(encoding="utf-8"))
+        if LIBRARY_INDEX.is_file()
+        else {"categories": [], "documents": []}
+    )
+    subject_of = {row["path"]: row["category"] for row in library["documents"]}
     records = {row["path"]: row for row in catalog["documents"]}
     categories = {row["key"]: row for row in catalog["categories"]}
-    texts = {}
+    texts, meta = {}, {}
     for name in names:
         text = (ROOT / name).read_text(encoding="utf-8", errors="replace")
         for label, pattern in SECRET_VALUE_PATTERNS.items():
@@ -258,23 +344,61 @@ def build(site: Path) -> dict[str, int]:
                 raise SystemExit(
                     f"Refusing to publish {name}: it looks like it holds a {label}"
                 )
+        meta[name] = front_matter(text)
         texts[name] = strip_front_matter(text)
-    titles = {name: title_of(name, text) for name, text in texts.items()}
+    titles = {
+        name: meta[name].get("title") or title_of(name, text)
+        for name, text in texts.items()
+    }
     tags = {name: set(records.get(name, {}).get("tags", [])) for name in names}
     groups: dict[str, list[str]] = defaultdict(list)
     for name in names:
+        if name in volumes:
+            continue
         for tag in tags[name]:
             groups[tag].append(name)
     rendered = {name: render(name, text, pages) for name, text in texts.items()}
     inbound: dict[str, list[str]] = defaultdict(list)
     for name in names:
+        if name in volumes:
+            continue
         for target in rendered[name][1]:
             inbound[target].append(name)
 
     members: dict[str, list[str]] = defaultdict(list)
     for name in names:
-        members[records.get(name, {}).get("category", "other-review")].append(name)
-        category = categories[records.get(name, {}).get("category", "other-review")]
+        url = page_for(name)
+        if name in volumes:
+            # A volume repeats documents that have their own pages, so search engines are told
+            # to follow its links but not list it. People and Buddy can still read or download it.
+            subject = meta[name].get("category", "")
+            raw = f"library/volumes/{name.removeprefix(VOLUME_PREFIX)}"
+            write(
+                site, raw, (ROOT / name).read_text(encoding="utf-8", errors="replace")
+            )
+            body = (
+                f'<nav aria-label="Subject"><a href="{BASE}/library/collections/{quote(subject)}.html">'
+                f"{escape(subject.replace('-', ' ').capitalize())}</a></nav>{rendered[name][0]}"
+                f'<aside><p class="meta">This volume gathers the full text of several documents in one place. '
+                f'Each document also has its own page. <a href="{BASE}/{quote(raw)}">Download this volume as Markdown</a> · '
+                f'<a href="{SOURCE}/{quote(name)}">View the source</a></p></aside>'
+            )
+            write(
+                site,
+                url,
+                shell(
+                    url,
+                    titles[name],
+                    meta[name].get("summary") or summary_of(titles[name], texts[name]),
+                    body,
+                    "CreativeWork",
+                    robots="noindex,follow",
+                ),
+            )
+            continue
+        key = records.get(name, {}).get("category", "other-review")
+        members[key].append(name)
+        category = categories[key]
         extra = ""
         matches = programs_for(texts[name], programs)
         if matches:
@@ -298,23 +422,36 @@ def build(site: Path) -> dict[str, int]:
         if inbound[name]:
             rows = [(page_for(row), titles[row]) for row in sorted(inbound[name])[:20]]
             extra += "<h2>Mentioned in</h2>" + links(rows)
-        url = page_for(name)
+        subject = subject_of.get(name)
+        subject_link = (
+            f' · <a href="{BASE}/library/collections/{quote(subject)}.html">'
+            f"{escape(subject.replace('-', ' ').capitalize())}</a>"
+            if subject
+            else ""
+        )
         heading = (
             "" if "<h1" in rendered[name][0] else f"<h1>{escape(titles[name])}</h1>"
         )
         body = (
             f'<nav aria-label="Category"><a href="{BASE}/library/category-{category["key"]}.html">'
-            f"{escape(category['name'])}</a></nav>{heading}{rendered[name][0]}"
+            f"{escape(category['name'])}</a>{subject_link}</nav>{heading}{rendered[name][0]}"
             f'<aside>{extra}<p class="meta">A document describes a plan or a design. It does not prove '
             f'the feature is running. <a href="{SOURCE}/{quote(name)}">View or edit the source</a></p></aside>'
         )
+        learning = key in LEARNING_CATEGORIES or subject == "courses-and-learning"
         write(
             site,
             url,
-            shell(url, titles[name], summary_of(titles[name], texts[name]), body),
+            shell(
+                url,
+                titles[name],
+                meta[name].get("summary") or summary_of(titles[name], texts[name]),
+                body,
+                "LearningResource" if learning else "TechArticle",
+            ),
         )
 
-    urls = [page_for(name) for name in names]
+    urls = [page_for(name) for name in names if name not in volumes]
     for key, rows in sorted(members.items()):
         category, url = categories[key], f"library/category-{key}.html"
         listing = links(
@@ -332,6 +469,7 @@ def build(site: Path) -> dict[str, int]:
             ),
         )
         urls.append(url)
+    urls += build_collections(site, library, pages, titles)
     cards = "".join(
         f'<li><a href="{BASE}/library/category-{key}.html">{escape(categories[key]["name"])}</a> '
         f"({len(rows)})<br>{escape(categories[key]['description'])}</li>"
@@ -339,7 +477,21 @@ def build(site: Path) -> dict[str, int]:
             members.items(), key=lambda item: categories[item[0]]["name"]
         )
     )
-    summary = f"Browse {len(names)} DreamCo and Buddy documents by category."
+    subjects = "".join(
+        f'<li><a href="{BASE}/library/collections/{quote(row["id"])}.html">{escape(row["title"])}</a>'
+        f"<br>{escape(row['description'])}</li>"
+        for row in library["categories"]
+    )
+    documents = len(names) - len(volumes)
+    summary = (
+        f"Browse {documents} DreamCo and Buddy documents by subject or by category."
+    )
+    website = {
+        "@type": "WebSite",
+        "name": "DreamCo Technologies",
+        "url": f"{BASE}/",
+        "publisher": ORGANIZATION,
+    }
     write(
         site,
         "library/index.html",
@@ -347,11 +499,44 @@ def build(site: Path) -> dict[str, int]:
             "library/index.html",
             "DreamCo Library",
             summary,
-            f"<h1>DreamCo Library</h1><p>{summary}</p><ul>{cards}</ul>",
+            f"<h1>DreamCo Library</h1><p>{summary}</p>"
+            + (f"<h2>By subject</h2><ul>{subjects}</ul>" if subjects else "")
+            + f"<h2>By category</h2><ul>{cards}</ul>",
             "CollectionPage",
+            extra_data=[ORGANIZATION, website],
         ),
     )
     write(site, "library/library.css", CSS)
+    add_to_llms(site, library, volumes)
+    # A data copy of the index for Buddy and model training, with unpublished documents removed.
+    write(
+        site,
+        "library/index.json",
+        json.dumps(
+            {
+                **{
+                    k: v
+                    for k, v in library.items()
+                    if k not in ("documents", "categories")
+                },
+                "categories": [
+                    {
+                        **row,
+                        "volumes": [v for v in row.get("volumes", []) if v in volumes],
+                    }
+                    for row in library["categories"]
+                ],
+                "documents": [
+                    {**row, "page": f"{BASE}/{page_for(row['path'])}"}
+                    for row in library["documents"]
+                    if row["path"] in pages
+                ],
+            },
+            indent=1,
+            ensure_ascii=False,
+        )
+        + "\n",
+    )
     extra_pages = site_pages(site)
     urls = ["library/index.html", *extra_pages, *sorted(urls)]
     if len(urls) != len(set(urls)):
@@ -361,10 +546,104 @@ def build(site: Path) -> dict[str, int]:
         raise SystemExit(f"The library sitemap lists missing pages: {missing[:5]}")
     write(site, "library-sitemap.xml", sitemap(urls))
     return {
-        "documents": len(names),
+        "documents": documents,
         "categories": len(members),
+        "subjects": len(library["categories"]),
+        "volumes": len(volumes),
+        "held_back": len(held_docs) + len(held_volumes),
         "website_pages": len(extra_pages),
     }
+
+
+def build_collections(
+    site: Path, library: dict, pages: set[str], titles: dict[str, str]
+) -> list[str]:
+    """One page per library subject, listing every document with its one-line summary."""
+    by_subject: dict[str, list[dict]] = defaultdict(list)
+    for row in library["documents"]:
+        by_subject[row["category"]].append(row)
+    urls = []
+    cards = []
+    for subject in library["categories"]:
+        key, url = subject["id"], f"library/collections/{subject['id']}.html"
+        items = []
+        for row in sorted(by_subject[key], key=lambda r: r["title"].lower()):
+            path = row["path"]
+            if path not in pages:
+                continue  # working notes and held-back documents stay off the site
+            note = f" — {escape(row['summary'])}" if row.get("summary") else ""
+            items.append(
+                f'<li><a href="{BASE}/{quote(page_for(path))}">{escape(titles.get(path, row["title"]))}</a>{note}</li>'
+            )
+        shelf = [
+            f'<li><a href="{BASE}/{quote(page_for(v))}">{escape(titles.get(v, Path(v).stem))}</a> · '
+            f'<a href="{BASE}/library/volumes/{quote(v.removeprefix(VOLUME_PREFIX))}">Markdown</a></li>'
+            for v in subject.get("volumes", [])
+            if v in pages
+        ]
+        body = (
+            f"<h1>{escape(subject['title'])}</h1><p>{escape(subject['description'])}</p>"
+            f"<p>{len(items)} documents.</p><ul>{''.join(items)}</ul>"
+            + (
+                "<h2>Full-text volumes</h2><p>Every document in this subject in one place, for "
+                f"reading start to finish or training a model.</p><ul>{''.join(shelf)}</ul>"
+                if shelf
+                else ""
+            )
+        )
+        write(
+            site,
+            url,
+            shell(
+                url, subject["title"], subject["description"], body, "CollectionPage"
+            ),
+        )
+        urls.append(url)
+        cards.append(
+            f'<li><a href="{BASE}/{quote(url)}">{escape(subject["title"])}</a> ({len(items)})'
+            f"<br>{escape(subject['description'])}</li>"
+        )
+    if cards:
+        url = "library/collections/index.html"
+        summary = "Every DreamCo and Buddy document, sorted into subjects."
+        write(
+            site,
+            url,
+            shell(
+                url,
+                "DreamCo Library by subject",
+                summary,
+                f"<h1>DreamCo Library by subject</h1><p>{summary}</p><ul>{''.join(cards)}</ul>",
+                "CollectionPage",
+            ),
+        )
+        urls.append(url)
+    return urls
+
+
+def add_to_llms(site: Path, library: dict, volumes: set[str]) -> None:
+    """List the library in llms.txt so AI crawlers can find the subjects and full-text volumes."""
+    target = site / "llms.txt"
+    if not target.is_file() or not library["categories"]:
+        return
+    lines = [
+        "",
+        "## Documentation library",
+        f"- Library home: {BASE}/library/index.html",
+        f"- Library by subject: {BASE}/library/collections/index.html",
+    ]
+    for subject in library["categories"]:
+        lines.append(
+            f"- {subject['title']}: {BASE}/library/collections/{quote(subject['id'])}.html"
+        )
+        for volume in subject.get("volumes", []):
+            if volume in volumes:
+                lines.append(
+                    f"  - Full text (Markdown): {BASE}/library/volumes/{quote(volume.removeprefix(VOLUME_PREFIX))}"
+                )
+    text = target.read_text(encoding="utf-8").rstrip("\n")
+    if "## Documentation library" not in text:
+        target.write_text(text + "\n" + "\n".join(lines) + "\n", encoding="utf-8")
 
 
 def main() -> int:

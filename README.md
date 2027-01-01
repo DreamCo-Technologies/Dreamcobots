@@ -1,3 +1,22 @@
+# DreamCo and Buddy
+
+**Buddy is an open AI helper that learns from the people who use it.** DreamCo is the workshop
+around it: bots for dozens of industries, a school that trains models and people, and a
+language arena where Python, Rust, C, C++, Swift and more race on the same jobs.
+Everything is built in the open, and you can help train it.
+
+### Start here in 5 minutes
+
+| I want to... | Go here |
+|---|---|
+| Help train Buddy (no coding needed) | [contributions/README.md](contributions/README.md) |
+| Make my first pull request | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Open the project in an editor with everything installed | **Code > Codespaces > Create codespace** |
+| See what's built and what isn't | [Production readiness registry](PRODUCTION_READINESS_REGISTRY.md) |
+| Report a bug or suggest an idea | [Issues](https://github.com/DreamCo-Technologies/Dreamcobots/issues/new/choose) |
+
+---
+
 # DreamCo / Buddy Global Intelligence Hub
 
 See [Buddy Global Intelligence Hub](docs/BUDDY_GLOBAL_INTELLIGENCE_HUB.md) for the current implementation scope, public-data provenance, API contract, family-circle privacy controls, and exact verification requirements.

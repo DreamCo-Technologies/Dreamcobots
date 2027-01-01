@@ -341,7 +341,7 @@
 
   async function routePrompt(objective) {
     const fallback = localRoute(objective);
-    const staticPreview = location.hostname.endsWith('github.io') || location.port === '8765';
+    const staticPreview = location.hostname.endsWith('.github.io') || location.port === '8765';
     if (!location.protocol.startsWith('http') || staticPreview) {
       return { ...fallback, previewOnly: true, providerCallExecuted: false };
     }
@@ -1063,7 +1063,7 @@
   }
 
   async function restoreBuddyConversation() {
-    if (location.hostname.endsWith('github.io') || location.hostname.endsWith('vercel.app') || location.port === '8765') return;
+    if (location.hostname.endsWith('.github.io') || location.hostname.endsWith('.vercel.app') || location.port === '8765') return;
     if (params.get('new') === '1') {
       try { localStorage.removeItem(conversationStorageKey); } catch (_) {}
       return;
@@ -1133,6 +1133,20 @@
         }
       } catch (error) {
         console.warn('App builder unavailable; using normal routing.', error);
+      }
+    }
+    const asked = /^\W*(?:(?:hey |hi )?buddy[ ,]+|please |(?:can|could|will) you |i want (?:you )?to |help me )*(?:make|build|create|design|invent|simulate|vibe ?code|start)\b/i;
+    if (asked.test(objective) && !/\b(?:plan|report|email|list|post|unity|unreal|godot|roblox)\b/i.test(objective)) {
+      try {
+        await import(new URL('maker-words.js', document.baseURI).href);
+        const kind = /^\W*simulate\b/i.test(objective) ? 'simulation' : window.DreamWords.wants(objective);
+        const special = /\b(?:3d|4d|rac(?:e|ing)|shoot\w*|surviv\w*|platform\w*|jump\w*|quiz|times tables|coding|reverse.?engineer\w*)\b/i.test(objective);
+        if (['simulation', 'ad', 'invention', 'hustle', 'lesson'].includes(kind) || (kind === 'game' && special)) {
+          const about = { simulation: 'I can build that as a simulation you can steer, with time you can move back and forth.', ad: 'I can make that ad from the facts you give me. I won\'t invent prices or reviews.', invention: 'I can draw a first 4D prototype with its parts, tools, steps and costs to check.', hustle: 'I can work out the numbers and a first week with you. It is a plan, not a promise of income.', lesson: 'I can set up that lesson. You can add your own voice, pictures and a game.', game: 'I can build that game in 3D or 4D. A robot player wins it once before you get it.' }[kind];
+          return { text: about, page: 'dream-maker.html#make=' + kind + '&idea=' + encodeURIComponent(objective), label: 'Open it in the maker' };
+        }
+      } catch (error) {
+        console.warn('The maker is unavailable; using normal routing.', error);
       }
     }
     if (!/\bgame\b/i.test(objective)) return null;
@@ -1992,7 +2006,7 @@
     routeStatus.textContent = `Ready to route across ${Number(index.summary.profiles).toLocaleString()} verified specialists in local-only mode.`;
   }
   const pagesPreviewNotice = document.getElementById('buddy-pages-preview-notice');
-  if (pagesPreviewNotice && location.hostname.endsWith('github.io')) pagesPreviewNotice.hidden = false;
+  if (pagesPreviewNotice && location.hostname.endsWith('.github.io')) pagesPreviewNotice.hidden = false;
   renderBehaviorControls();
   renderCurrentTasks();
   renderSchedules();

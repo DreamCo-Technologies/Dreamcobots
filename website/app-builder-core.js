@@ -405,6 +405,69 @@
   }
 
   /** Is this a request for an app or website? Buddy chat asks before answering. */
+
+  /** The project plus everything needed to publish it free on GitHub Pages. */
+  function publishPack(files, name) {
+    const title = String(name || "My Buddy app").replace(/[\r\n]+/g, " ").slice(0, 80);
+    const out = Object.assign({}, files);
+    if (!out["index.html"]) {
+      const page = Object.keys(out).filter(function (file) { return /\.html$/.test(file); })[0];
+      if (page) out["index.html"] = '<!doctype html><meta charset="utf-8"><title>' + title.replace(/</g, "") + '</title><meta http-equiv="refresh" content="0; url=' + page + '">';
+    }
+    out[".nojekyll"] = "";
+    out[".github/workflows/pages.yml"] = [
+      "name: Publish to GitHub Pages",
+      "on:",
+      "  push:",
+      "    branches: [main]",
+      "  workflow_dispatch:",
+      "permissions:",
+      "  contents: read",
+      "  pages: write",
+      "  id-token: write",
+      "concurrency:",
+      "  group: pages",
+      "  cancel-in-progress: true",
+      "jobs:",
+      "  publish:",
+      "    runs-on: ubuntu-latest",
+      "    environment:",
+      "      name: github-pages",
+      "      url: ${{ steps.deployment.outputs.page_url }}",
+      "    steps:",
+      "      - uses: actions/checkout@v4",
+      "      - uses: actions/configure-pages@v5",
+      "      - uses: actions/upload-pages-artifact@v3",
+      "        with:",
+      "          path: .",
+      "      - id: deployment",
+      "        uses: actions/deploy-pages@v4",
+      ""
+    ].join("\n");
+    out["README.md"] = [
+      "# " + title,
+      "",
+      "Built with Buddy's app builder (DreamCo). Plain HTML, CSS and JavaScript; no build step.",
+      "",
+      "## Publish it free (GitHub Pages)",
+      "",
+      "1. Create a new repository on GitHub and upload every file in this pack, keeping the folders.",
+      "2. In the repository, open Settings -> Pages and set Source to GitHub Actions.",
+      "3. Push to the main branch (or run the Publish workflow). Your app gets a public https address.",
+      "",
+      "## Run it on your computer",
+      "",
+      "Open index.html in a browser. Data the app saves stays in that browser (localStorage).",
+      "",
+      "## Honest limits",
+      "",
+      "This is a front-end app: no server, database, accounts or payments are included.",
+      "Anything secret must never be put in these files, because published pages are public.",
+      ""
+    ].join("\n");
+    return out;
+  }
+
   function wants(words) {
     const text = String(words).toLowerCase().trim().slice(0, 300);
     const start = /^(?:(?:hey |hi )?buddy[ ,]+|please |(?:can|could|will) you |i want you to |i need you to )*(?:make|build|create|generate|code|vibe ?code|design)\b(.*)/s;
@@ -414,5 +477,5 @@
     return Boolean(thing) && !/\b(?:plan|script|email|report|video|song|image|logo|post|ad|list) (?:for|about|of)\b/.test(thing[1] + " ");
   }
 
-  root.DreamApp = { ask: ask, build: build, check: check, finishSignIn: finishSignIn, fixRequest: fixRequest, freeModels: freeModels, isFree: isFree, join: join, localName: localName, preview: preview, readFiles: readFiles, safeAddress: safeAddress, safeName: safeName, signIn: signIn, stream: stream, wants: wants, zip: zip };
+  root.DreamApp = { ask: ask, build: build, check: check, finishSignIn: finishSignIn, fixRequest: fixRequest, freeModels: freeModels, isFree: isFree, join: join, localName: localName, preview: preview, publishPack: publishPack, readFiles: readFiles, safeAddress: safeAddress, safeName: safeName, signIn: signIn, stream: stream, wants: wants, zip: zip };
 })(typeof globalThis !== "undefined" ? globalThis : this);

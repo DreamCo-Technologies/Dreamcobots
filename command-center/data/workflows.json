@@ -178,6 +178,18 @@
     },
     {
       "evidence_refs": [
+        ".github/workflows/beginner-pr-check.yml"
+      ],
+      "execution_status": "not_checked_by_offline_generator",
+      "id": "beginner-pr-check",
+      "name": "Beginner PR check",
+      "source_refs": [
+        ".github/workflows/beginner-pr-check.yml"
+      ],
+      "status": "implemented"
+    },
+    {
+      "evidence_refs": [
         ".github/workflows/benchmark-65-orchestrator.yml"
       ],
       "execution_status": "not_checked_by_offline_generator",
@@ -377,6 +389,18 @@
       "name": "Google and freeCodeCamp Bootcamp Readiness",
       "source_refs": [
         ".github/workflows/bootcamp-track-readiness.yml"
+      ],
+      "status": "implemented"
+    },
+    {
+      "evidence_refs": [
+        ".github/workflows/bot-course-run.yml"
+      ],
+      "execution_status": "not_checked_by_offline_generator",
+      "id": "bot-course-run",
+      "name": "Run a Bot's Training Course",
+      "source_refs": [
+        ".github/workflows/bot-course-run.yml"
       ],
       "status": "implemented"
     },
@@ -3298,6 +3322,18 @@
     },
     {
       "evidence_refs": [
+        ".github/workflows/md-library.yml"
+      ],
+      "execution_status": "not_checked_by_offline_generator",
+      "id": "md-library",
+      "name": "Markdown library",
+      "source_refs": [
+        ".github/workflows/md-library.yml"
+      ],
+      "status": "implemented"
+    },
+    {
+      "evidence_refs": [
         ".github/workflows/media-creator-pipeline.yml"
       ],
       "execution_status": "not_checked_by_offline_generator",
@@ -4030,6 +4066,18 @@
     },
     {
       "evidence_refs": [
+        ".github/workflows/starter-model-daily.yml"
+      ],
+      "execution_status": "not_checked_by_offline_generator",
+      "id": "starter-model-daily",
+      "name": "Starter Model Daily Training",
+      "source_refs": [
+        ".github/workflows/starter-model-daily.yml"
+      ],
+      "status": "implemented"
+    },
+    {
+      "evidence_refs": [
         ".github/workflows/startup-factory-contract.yml"
       ],
       "execution_status": "not_checked_by_offline_generator",
@@ -4219,12 +4267,24 @@
         ".github/workflows/watchtower-source-ingestion.yml"
       ],
       "status": "implemented"
+    },
+    {
+      "evidence_refs": [
+        ".github/workflows/welcome-first-contributors.yml"
+      ],
+      "execution_status": "not_checked_by_offline_generator",
+      "id": "welcome-first-contributors",
+      "name": "Welcome first-time contributors",
+      "source_refs": [
+        ".github/workflows/welcome-first-contributors.yml"
+      ],
+      "status": "implemented"
     }
   ],
   "schema": "dreamco.command_center.workflows.v1",
-  "source_sha256": "2474a2635047559596a50ad901282c966044c02bc3b1f4b3db4befe44fdc5702",
+  "source_sha256": "0c38328c5f610c4955c48dbcc09c0cc854acc9c6e2e388698067852c3c727b85",
   "summary": {
     "live_runs_checked": 0,
-    "workflow_definitions": 351
+    "workflow_definitions": 356
   }
 }

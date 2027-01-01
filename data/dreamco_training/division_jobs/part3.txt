@@ -1,0 +1,166 @@
+Division: dreamops
+Title: Handle a service outage
+Field: Operations
+Tools: status page, incident log
+Wrong picks: blame list
+1. Confirm the problem and how many customers it affects | Why: The size of the problem decides how fast and big the response is | Uses: incident log | Not: Start fixing before you know what's broken - you may fix the wrong thing
+2. Post a short update for customers on the status page | Why: Customers are calmer when they know you're working on it | Uses: status page | Not: Stay quiet until it's fixed - customers assume the worst
+3. Stop the damage first, for example by rolling back the last change | Why: Stopping the harm matters more than finding the root cause right away | Uses: incident log | Not: Investigate for hours while customers stay down - restore service first
+4. Fix it, check that it's really working, and post an update | Why: Checking makes sure the fix worked before you say so | Uses: status page | Not: Announce it's fixed before checking - it may still be broken
+5. Write down what happened and what will stop it happening again, without blaming people | Why: Blame hides mistakes, and a blame-free review fixes the system | Uses: incident log | Not: Find someone to blame - people stop reporting problems
+
+Division: dreampayments
+Title: Match a day's card payments
+Field: Payments
+Tools: sales report, processor report, deposit record
+Wrong picks: guesswork
+1. Print the day's sales from your register or shop | Why: Your sales are what you expect to be paid for | Uses: sales report | Not: Start from the bank deposit - you won't know what's missing
+2. Compare them with the payment processor's report, line by line | Why: The processor report shows what it actually collected | Uses: processor report | Not: Compare only the totals - two errors can cancel each other out
+3. Subtract processing fees and refunds | Why: Fees and refunds explain why the deposit is less than sales | Uses: processor report | Not: Treat the whole difference as missing money - part of it is fees
+4. Match the result to the bank deposit | Why: The deposit is the money you really received | Uses: deposit record | Not: Assume the deposit arrived - check the bank
+5. Investigate any leftover difference the same week | Why: Small mismatches are easier to fix while they're fresh | Not: Let small differences pile up - months later they're hard to trace
+
+Division: dreampersonalcare
+Title: Patch test a new skin product
+Field: Personal care
+Tools: new product, cotton swab
+Wrong picks: full face application
+1. Read the label for warnings and ingredients you already react to | Why: Known problem ingredients can be spotted before you use it | Uses: new product | Not: Skip the label because it's a popular brand - anyone can react to an ingredient
+2. Dab a small amount on the inner arm or behind the ear | Why: A small hidden spot shows a reaction without harming your face | Uses: new product, cotton swab | Not: Try it on your whole face first - a reaction would cover your face
+3. Leave it and don't wash the spot for the time the label says, often 24 to 48 hours | Why: Some reactions take time to show | Not: Check after five minutes and call it safe - reactions can take a day
+4. Check for redness, itching, burning, or swelling | Why: These are signs your skin doesn't tolerate it | Not: Ignore mild itching - it can be the start of a reaction
+5. Use it normally only if there's no reaction, and stop if one shows up | Why: Stopping early prevents a bigger reaction | Not: Keep using it to let your skin get used to it - reactions usually get worse
+
+Division: dreamplanetary
+Title: Measure rainfall with a rain gauge
+Field: Earth science
+Tools: rain gauge, level, logbook
+Wrong picks: bucket under a roof edge
+1. Place the gauge in an open spot away from trees and buildings | Why: Trees and roofs block or add water and spoil the reading | Uses: rain gauge | Not: Put it next to the house - the roof splashes extra water in
+2. Mount it level and a little above the ground | Why: A tilted gauge catches the wrong amount | Uses: rain gauge, level | Not: Set it on the grass at an angle - the reading is off
+3. Read it at the same time every day | Why: The same time each day makes daily totals comparable | Uses: rain gauge | Not: Read it whenever you remember - days overlap
+4. Write the amount and the date right away | Why: Writing immediately prevents mistakes | Uses: logbook | Not: Remember several days and write them later - numbers get mixed up
+5. Empty the gauge after each reading | Why: Leftover water would be counted again the next day | Uses: rain gauge | Not: Leave the water in - tomorrow's reading would be too high
+
+Division: dreamproservices
+Title: Write a project proposal
+Field: Professional services
+Tools: client notes, proposal template
+Wrong picks: copy of another client's proposal
+1. Restate the client's problem in their own words | Why: It shows you listened and that you're solving their real problem | Uses: client notes | Not: Start by listing your services - the client cares about their problem first
+2. Describe what you'll deliver and what's not included | Why: Clear limits prevent arguments about extra work later | Uses: proposal template | Not: Leave the scope vague to keep it flexible - vague scope causes disputes
+3. List the steps with a timeline | Why: The client can see how the work gets done and when | Uses: proposal template | Not: Promise it all by next week - impossible deadlines break trust
+4. Give the price and the payment terms | Why: Clear terms make the decision easier | Uses: proposal template | Not: Hide the price at the end in small print - clients trust clear pricing
+5. Say how you'll both know the project succeeded | Why: A shared measure of success keeps the project on target | Uses: client notes | Not: Skip success measures - you can't prove the work worked
+
+Division: dreamproduction
+Title: Check the first part made in a run
+Field: Manufacturing
+Tools: drawing, calipers, inspection sheet
+Wrong picks: eyeballing it
+1. Get the current version of the part drawing | Why: An old drawing can have wrong measurements | Uses: drawing | Not: Use the copy pinned on the wall - it may be out of date
+2. Measure every key size with calipers | Why: Measuring the first part catches setup mistakes before hundreds are made | Uses: calipers, drawing | Not: Check it by eye - small errors don't show
+3. Compare each measurement with the allowed range on the drawing | Why: The allowed range decides pass or fail, not a guess | Uses: drawing | Not: Pass it if it looks close - close might still be out of range
+4. Record the results and sign the inspection sheet | Why: The record proves the run started correctly | Uses: inspection sheet | Not: Skip the paperwork when it passes - there'd be no proof later
+5. Start the full run only after the first part passes | Why: Stopping now saves a whole batch of scrap | Uses: inspection sheet | Not: Run the batch while you wait for results - a bad setup makes a bad batch
+
+Division: dreamprotection
+Title: Make a home fire escape plan
+Field: Protection
+Tools: floor plan sketch, smoke alarms
+Wrong picks: elevator
+Safety:
+1. Test every smoke alarm and replace dead batteries | Why: Alarms give you the minutes you need to get out | Uses: smoke alarms | Not: Assume the alarms work - dead batteries are common
+2. Draw your home and mark two ways out of every room | Why: If one exit is blocked by fire, you need another | Uses: floor plan sketch | Not: Plan only the front door - fire can block it
+3. Pick a meeting place outside, in front of the home | Why: A meeting spot shows quickly whether everyone got out | Uses: floor plan sketch | Not: Meet back inside to count people - never go back into a burning home
+4. Practice the plan with everyone, at least twice a year | Why: Practice makes escape automatic when people are scared | Not: Just talk about it once - people freeze without practice
+5. Teach everyone to get out first, then call for help | Why: Getting out fast saves lives, and calls can wait until you're safe | Not: Stop to grab belongings - seconds matter
+
+Division: dreamrealestate
+Title: Check a rental's monthly cash flow
+Field: Real estate
+Tools: rent estimate, expense list, calculator
+Wrong picks: listing photos
+1. Find the realistic monthly rent from similar nearby homes | Why: Real rents nearby are better than the seller's hopeful number | Uses: rent estimate | Not: Use the highest rent in the listing - sellers often overstate rent
+2. List the monthly costs: mortgage, taxes, insurance, and any fees | Why: These costs are due every month no matter what | Uses: expense list | Not: Count only the mortgage - taxes and insurance are big costs too
+3. Set aside money for repairs and empty months | Why: Homes need repairs, and tenants move out | Uses: expense list, calculator | Not: Assume it's never empty and never breaks - that never happens
+4. Subtract all costs from the rent | Why: What's left is your real monthly cash flow | Uses: calculator | Not: Subtract only the mortgage - the result looks far better than it is
+5. Test what happens if rent drops or costs rise | Why: A deal that only works in the best case is risky | Uses: calculator | Not: Look only at the best case - small changes can turn profit into loss
+
+Division: dreamretail
+Title: Do a cycle count of inventory
+Field: Retail
+Tools: inventory list, scanner
+Wrong picks: last year's count
+1. Pick a small section of the store to count today | Why: Counting a little each day keeps records right without closing the store | Uses: inventory list | Not: Count the whole store in one night - errors rise when people are tired
+2. Count every item on the shelves and in the back room | Why: Items often hide in storage and get missed | Uses: scanner | Not: Count only the shelf - back-room stock gets missed
+3. Compare your count with what the system says | Why: Differences show loss, theft, or mistakes in records | Uses: inventory list | Not: Change the count to match the system - you'd hide the problem
+4. Recount anything that doesn't match | Why: A recount checks whether the first count was a mistake | Uses: scanner | Not: Accept the first count without checking - counting mistakes happen
+5. Fix the record and note the likely reason | Why: Reasons help stop the same loss from happening again | Uses: inventory list | Not: Fix the number with no note - the cause repeats
+
+Division: dreamsalespro
+Title: Run a discovery call
+Field: Sales
+Tools: call plan, notes sheet
+Wrong picks: full product demo script
+1. Research the customer's business before the call | Why: Knowing the basics lets you ask better questions | Uses: call plan | Not: Ask questions you could have looked up - it wastes their time
+2. Open by agreeing on the goal and the time for the call | Why: A clear agenda respects their time and keeps the call focused | Uses: call plan | Not: Jump into your pitch - they haven't said what they need yet
+3. Ask open questions about their problem and what it costs them | Why: Their answers show whether and how you can help | Uses: notes sheet | Not: Ask only yes-or-no questions - you learn very little
+4. Listen more than you talk, and write down their words | Why: Their words help you describe the solution the way they think about it | Uses: notes sheet | Not: Interrupt to talk about features - you stop learning
+5. Agree on a clear next step before hanging up | Why: A next step keeps the conversation moving | Uses: call plan | Not: End with I'll follow up sometime - it often goes nowhere
+
+Division: dreamscience
+Title: Plan a fair test
+Field: Science
+Tools: lab notebook, measuring tools
+Wrong picks: memory
+1. Write a question that can be tested | Why: A testable question has an answer you can measure | Uses: lab notebook | Not: Ask something you can't measure - you can't test it
+2. Change only one thing and keep everything else the same | Why: Then any difference comes from the one thing you changed | Uses: lab notebook | Not: Change several things at once - you won't know which one caused the result
+3. Decide what you'll measure and how, before starting | Why: Deciding first stops you from picking the measure that looks best later | Uses: measuring tools | Not: Pick the measure after seeing the results - it biases the answer
+4. Repeat the test several times | Why: Repeats show whether a result is real or just chance | Uses: measuring tools | Not: Run it once and trust it - one result can be a fluke
+5. Record all the results, including ones you didn't expect | Why: Unexpected results are data too | Uses: lab notebook | Not: Leave out results that don't fit - that's how false findings happen
+
+Division: dreamsocial
+Title: Plan a week of social posts
+Field: Social media
+Tools: content calendar, analytics
+Wrong picks: buying followers
+1. Check which past posts got real engagement | Why: Your own results show what your audience wants | Uses: analytics | Not: Copy what worked for someone else - their audience is different
+2. Pick a goal for the week, like teaching something or announcing something | Why: A goal makes every post point the same way | Uses: content calendar | Not: Post random things - the audience gets mixed messages
+3. Plan a mix of helpful, personal, and promotional posts | Why: Too much selling turns people away | Uses: content calendar | Not: Make every post an ad - people stop following
+4. Schedule posts for when your audience is most active | Why: Timing changes how many people see a post | Uses: analytics, content calendar | Not: Post everything at once - most of it gets missed
+5. Reply to comments within a day | Why: Replies build a community instead of just an audience | Not: Post and never reply - people feel ignored
+
+Division: dreamtrade
+Title: Compare two suppliers
+Field: Trade
+Tools: supplier quotes, samples, checklist
+Wrong picks: lowest price alone
+1. Ask both suppliers to quote the same amount and the same specs | Why: The same request makes the quotes comparable | Uses: supplier quotes | Not: Compare quotes for different amounts - the prices can't be compared
+2. Add shipping, duties, and fees to each price | Why: The delivered cost is what you actually pay | Uses: supplier quotes | Not: Compare only the factory price - shipping and duties can change the winner
+3. Test samples from both | Why: Samples show real quality before you order in bulk | Uses: samples | Not: Order in bulk from photos - the quality may be lower
+4. Check delivery times, minimum orders, and references | Why: A cheap supplier who delivers late can cost more | Uses: checklist | Not: Ignore reviews and references - reliability matters
+5. Start with a small first order | Why: A small order tests the supplier with little risk | Uses: checklist | Not: Place your largest order first - a problem would be expensive
+
+Division: dreamtransport
+Title: Do a pre-trip vehicle check
+Field: Transport
+Tools: checklist, tire gauge
+Wrong picks: radio
+Safety:
+1. Walk around the vehicle and look for leaks, damage, and low tires | Why: Problems are easier to spot before you drive | Uses: checklist | Not: Skip the walk-around when you're running late - that's when mistakes happen
+2. Check tire pressure with a gauge | Why: The right pressure helps braking, grip, and fuel use | Uses: tire gauge | Not: Judge tires by looking - a tire can look fine and still be low
+3. Check that the lights and signals work | Why: Other drivers need to see you and know where you're going | Uses: checklist | Not: Assume the lights work - bulbs burn out without warning
+4. Test the brakes at low speed before leaving | Why: Finding a brake problem at low speed is far safer | Not: Test the brakes on the highway - that's too late
+5. Write down any problem and fix it before the trip | Why: A record keeps problems from being forgotten | Uses: checklist | Not: Drive anyway and fix it later - small problems get worse on the road
+
+Division: gametitan
+Title: Playtest a game level
+Field: Games
+Tools: game build, notes sheet, timer
+Wrong picks: telling players the solution
+1. Give the level to a player who hasn't seen it | Why: A new player shows what's confusing to real players | Uses: game build | Not: Test it only yourself - you already know the solution
+2. Watch without helping or explaining | Why: You won't be there to explain when real players play | Uses: notes sheet | Not: Tell them what to do when they get stuck - you hide the problem
+3. Time how long each part takes | Why: Times show where the level drags or goes too fast | Uses: timer | Not: Guess the pace - players are slower than you think
+4. Write down every place they got stuck or confused | Why: Those are the spots to fix | Uses: notes sheet | Not: Only note what they liked - problems matter more for fixing
+5. Fix the biggest problem and test with a new player | Why: A new player checks whether the fix really worked | Uses: game build | Not: Test the fix with the same player - they already learned the level

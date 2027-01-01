@@ -104,7 +104,7 @@
     by("fresh").hidden = true;
     frame("");
     by("idea-label").textContent = "What should Buddy build?";
-    by("build").textContent = "Build it";
+    by("build").textContent = link ? "Build it" : "Connect free model & build";
     by("idea").value = "";
     say("");
   }
@@ -184,9 +184,10 @@
   async function work(request, label) {
     if (stopper) return;
     if (!link) {
-      by("model").open = true;
-      by("model").scrollIntoView({ block: "start" });
-      say("Connect a free model first. Your words are still in the box.");
+      // One tap: go straight to the free-model sign-in. The request is kept
+      // and the build starts by itself when the user comes back connected.
+      say("Connecting a free model first — your request is saved and will build when you return.");
+      await connect();
       return;
     }
     stopper = new AbortController();
@@ -233,6 +234,7 @@
     by("disconnect").hidden = !next;
     by("connect").hidden = Boolean(next && next.kind === "openrouter");
     by("pick-row").hidden = !next || next.kind !== "openrouter";
+    if (!project) by("build").textContent = next ? "Build it" : "Connect free model & build";
     if (next && next.kind === "openrouter") loadModels();
   }
 
@@ -268,7 +270,8 @@
     if (!wait || (query.get("state") && query.get("state") !== wait.state)) { say("That sign-in didn't start in this tab. Press Connect free model again."); by("model").open = true; return wait; }
     try {
       setLink({ kind: "openrouter", key: await DreamApp.finishSignIn(code, wait.secret), model: "openrouter/free" }, wait.keep);
-      say("Connected. Press " + (wait.project ? "Change it" : "Build it") + " when you're ready.");
+      if (!wait.project && wait.idea && wait.idea.trim()) { say("Connected. Building your request now."); fixesLeft = 1; if (await work(wait.idea.trim())) by("idea").value = ""; }
+      else say("Connected. Press " + (wait.project ? "Change it" : "Build it") + " when you're ready.");
     } catch (error) { say(error.message || "Sign-in didn't finish. Try again."); by("model").open = true; }
     return wait;
   }
@@ -311,6 +314,10 @@
     download(new Blob([DreamApp.join(files)], { type: "text/html" }), fileName() + ".html");
   });
   by("save-zip").addEventListener("click", function () { download(DreamApp.zip(now().files), fileName() + ".zip"); });
+  by("save-publish").addEventListener("click", function () {
+    download(DreamApp.zip(DreamApp.publishPack(now().files, project.name)), fileName() + "-publish.zip");
+    say("Publish pack downloaded. Its README shows how to put this app online free with GitHub Pages.");
+  });
   by("connect").addEventListener("click", connect);
   by("disconnect").addEventListener("click", function () { setLink(null); say("Disconnected. The key was removed from this device."); });
   by("pick").addEventListener("change", function () { link.model = by("pick").value; link.chosen = true; remember(); });
@@ -341,7 +348,7 @@
     const back = await comeBack();
     // Another page can hand over a request. It waits in the box until the person presses Build.
     if (location.hash.indexOf("#idea=") === 0) {
-      try { by("idea").value = decodeURIComponent(location.hash.slice(6)).slice(0, 12000); say("Your request is ready. Press Build it."); } catch (error) { say("That link is broken. Type your request."); }
+      try { by("idea").value = decodeURIComponent(location.hash.slice(6)).slice(0, 12000); say(link ? "Your request is ready. Press Build it." : "Your request is ready. One tap connects a free model and builds it."); } catch (error) { say("That link is broken. Type your request."); }
     }
     await list();
     if (back && back.project) {

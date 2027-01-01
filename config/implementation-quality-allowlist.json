@@ -25,12 +25,12 @@
     },
     {
       "pattern": "website/nav.js",
-      "line": "328",
+      "line": "329",
       "reason": "nav-placeholder is the id of the page element that the finished navigation replaces, not unfinished code."
     },
     {
       "pattern": "website/nav.js",
-      "line": "329",
+      "line": "330",
       "reason": "The variable holds the page element that the finished navigation replaces, not unfinished code."
     },
     {
@@ -102,6 +102,11 @@
       "pattern": "website/reverse-reader.js",
       "line": "421",
       "reason": "\"placeholder\" is the name of an HTML input attribute the reader looks for, not unfinished code."
+    },
+    {
+      "pattern": "tools/check_public_privacy.py",
+      "line": "41",
+      "reason": "The word list inside the password-detection regex names values that are not real passwords (placeholder, redacted, example); it is not unfinished code."
     }
   ]
 }

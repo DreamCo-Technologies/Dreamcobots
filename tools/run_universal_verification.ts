@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import type { VerificationExpectation, UniversalVerificationReport } from "../shared/universal-verification-contract.js";
 import { isVerificationRunSuccessful } from "../shared/universal-verification-policy.js";
 import { failingTestDetails, persistVerificationLog, summarizeVerificationOutput } from "../shared/universal-verification-diagnostics.js";
+import { allVerificationChecksPassed, inspectTestSkips, scopeSkip, type SkipObservation } from "../shared/universal-verification-skip-audit.js";
 
 const args = new Set(process.argv.slice(2));
 const mode = args.has("--production") ? "production" : args.has("--full") ? "full" : args.has("--quick") ? "quick" : "ci";
@@ -44,18 +45,22 @@ const expectations: VerificationExpectation[] = [
   { id: "build", owner: "platform", level: "build", description: "Production application build completes successfully", command: "npm run build", requiredForMerge: true, requiredForProduction: true, requiresCredentials: false, timeoutSeconds: 1800 }
 ];
 
-function shouldRun(item: VerificationExpectation) {
-  if (mode === "quick") return ["types", "dependencies", "governed-tests", "vision", "build"].includes(item.id);
-  if (mode === "ci") return item.requiredForMerge;
-  return true;
-}
+const skipObservations: SkipObservation[] = [];
+let omittedObservationCount = 0;
 
 function run(item: VerificationExpectation) {
   const started = Date.now();
-  if (!shouldRun(item)) return { expectationId: item.id, state: "skipped" as const, exitCode: null, durationMs: 0, summary: `Skipped in ${mode} mode` };
+  const deferred = scopeSkip(mode, item);
+  if (deferred) {
+    skipObservations.push(deferred);
+    return { expectationId: item.id, state: "skipped" as const, exitCode: null, durationMs: 0, summary: `Deferred by ${deferred.reason}: ${deferred.nextAction}` };
+  }
   const result = spawnSync(item.command, { shell: true, encoding: "utf8", timeout: item.timeoutSeconds * 1000, env: process.env });
   const output = `${result.stdout ?? ""}\n${result.stderr ?? ""}\n${result.error?.message ?? ""}`.trim();
   persistVerificationLog(resolve("tmp", "dreamco-verification"), item.id, output);
+  const observed = inspectTestSkips(item, output);
+  skipObservations.push(...observed.observations);
+  omittedObservationCount += observed.omittedObservationCount;
   const timedOut = result.error && (result.error as NodeJS.ErrnoException).code === "ETIMEDOUT";
   const state = result.status === 0 ? "passed" as const : "failed" as const;
   const failures = state === "failed" ? failingTestDetails(output) : "";
@@ -81,11 +86,21 @@ const totals = {
 const failedIds = new Set(results.filter(r => r.state === "failed").map(r => r.expectationId));
 const mergeReady = expectations.filter(e => e.requiredForMerge).every(e => !failedIds.has(e.id) && results.find(r => r.expectationId === e.id)?.state === "passed");
 const productionReady = expectations.filter(e => e.requiredForProduction).every(e => results.find(r => r.expectationId === e.id)?.state === "passed");
-const report: UniversalVerificationReport = { schema: "dreamco.universal_verification_report.v1", startedAt, completedAt: new Date().toISOString(), mode, results, totals, mergeReady, productionReady };
+const softwareVerified = allVerificationChecksPassed(expectations, results);
+const report: UniversalVerificationReport = { softwareVerified, schema: "dreamco.universal_verification_report.v1", startedAt, completedAt: new Date().toISOString(), mode, results, totals, mergeReady, productionReady };
 
 const outDir = resolve("tmp", "dreamco-verification");
 mkdirSync(outDir, { recursive: true });
 writeFileSync(resolve(outDir, "latest.json"), JSON.stringify(report, null, 2));
-const runPassed = isVerificationRunSuccessful({ mode, ...totals, mergeReady, productionReady });
-console.log(`\nVerification summary: ${JSON.stringify({ mode, ...totals, mergeReady, productionReady, runPassed })}`);
+writeFileSync(resolve(outDir, "skip-investigation.json"), JSON.stringify({
+  schema: "dreamco.verification_skip_investigation.v1", mode, startedAt, completedAt: report.completedAt,
+  // The parent artifact's current commit/run identity remains authoritative. This is an invocation-local receipt.
+  scope: "universal verification expectations and recognized skip markers in captured command output; not every external workflow or test framework",
+  observations: skipObservations, omittedObservationCount,
+  observedNestedSkips: skipObservations.filter(row => row.scope === "test_output").reduce((sum, row) => sum + row.count, 0),
+  deferredExpectations: totals.skipped,
+  softwareVerified,
+}, null, 2));
+const runPassed = isVerificationRunSuccessful({ mode, ...totals, mergeReady, productionReady, softwareVerified });
+console.log(`\nVerification summary: ${JSON.stringify({ mode, ...totals, mergeReady, productionReady, softwareVerified, runPassed })}`);
 process.exit(runPassed ? 0 : 1);

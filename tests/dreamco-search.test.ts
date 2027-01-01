@@ -146,6 +146,12 @@ test("every indexed public page points at a real website file and the page count
   }
 });
 
+test("DreamSearch finds the learn-by-doing college page", () => {
+  const page = (index as any).documents.find((document: any) => document.type === "page" && document.url === "learn-by-doing.html");
+  assert.ok(page, "learn-by-doing.html is indexed");
+  assert.equal(page.evidence, "website/learn-by-doing.html");
+});
+
 test("published browser search data exactly matches the canonical search index", () => {
   assert.deepEqual(expandPublishedIndex(readPublishedGlobal("website/data/dreamco-search-index.js", "DREAMCO_SEARCH_DATA")), index);
 });

@@ -1,0 +1,2370 @@
+---
+title: "DreamCo Markdown Library Index"
+summary: "Every Markdown document in the DreamCo Dreamcobots repository, by category, with a one-line summary."
+generated: true
+generator: "tools/build_md_library.py"
+---
+
+# DreamCo Markdown Library Index
+
+All 2261 Markdown documents in this repository, sorted into 12 categories. Each entry links to the original file. Each category also has volumes that hold the full text of its documents in a few large files, for reading, search and model training. Machine-readable version: [library/index.json](library/index.json).
+
+| Category | Documents | Volumes |
+|---|---|---|
+| [Agent instructions and handoffs](#agents-and-instructions) | 37 | `docs/library/agents-and-instructions/volume-01.md` |
+| [Buddy, models and training](#buddy-models-and-training) | 182 | `docs/library/buddy-models-and-training/volume-01.md`, `docs/library/buddy-models-and-training/volume-02.md`, `docs/library/buddy-models-and-training/volume-03.md`, `docs/library/buddy-models-and-training/volume-04.md`, `docs/library/buddy-models-and-training/volume-05.md`, `docs/library/buddy-models-and-training/volume-06.md`, `docs/library/buddy-models-and-training/volume-07.md`, `docs/library/buddy-models-and-training/volume-08.md`, `docs/library/buddy-models-and-training/volume-09.md`, `docs/library/buddy-models-and-training/volume-10.md` |
+| [Courses, bootcamps and study packs](#courses-and-learning) | 220 | `docs/library/courses-and-learning/volume-01.md`, `docs/library/courses-and-learning/volume-02.md`, `docs/library/courses-and-learning/volume-03.md`, `docs/library/courses-and-learning/volume-04.md` |
+| [Bot fleet](#bot-fleet) | 1185 | `docs/library/bot-fleet/volume-01.md`, `docs/library/bot-fleet/volume-02.md`, `docs/library/bot-fleet/volume-03.md`, `docs/library/bot-fleet/volume-04.md`, `docs/library/bot-fleet/volume-05.md`, `docs/library/bot-fleet/volume-06.md`, `docs/library/bot-fleet/volume-07.md` |
+| [Divisions, industries and revenue](#divisions-and-business) | 106 | `docs/library/divisions-and-business/volume-01.md` |
+| [Engines and creative studio](#engines-and-creative) | 115 | `docs/library/engines-and-creative/volume-01.md`, `docs/library/engines-and-creative/volume-02.md` |
+| [Language arena](#language-arena) | 8 | `docs/library/language-arena/volume-01.md` |
+| [Architecture and contracts](#architecture-and-contracts) | 95 | `docs/library/architecture-and-contracts/volume-01.md`, `docs/library/architecture-and-contracts/volume-02.md` |
+| [Operations, repository and runbooks](#operations-and-runbooks) | 165 | `docs/library/operations-and-runbooks/volume-01.md`, `docs/library/operations-and-runbooks/volume-02.md`, `docs/library/operations-and-runbooks/volume-03.md` |
+| [Security, privacy and governance](#security-and-governance) | 18 | `docs/library/security-and-governance/volume-01.md` |
+| [Reports and evidence](#reports-and-evidence) | 123 | `docs/library/reports-and-evidence/volume-01.md`, `docs/library/reports-and-evidence/volume-02.md`, `docs/library/reports-and-evidence/volume-03.md`, `docs/library/reports-and-evidence/volume-04.md` |
+| [Reference and knowledge](#reference-and-knowledge) | 7 | `docs/library/reference-and-knowledge/volume-01.md` |
+
+<a id="agents-and-instructions"></a>
+
+## Agent instructions and handoffs
+
+Instructions for AI helpers (Claude, Gemini, Copilot, Codex), handoff notes and GitHub templates.
+
+- [MEMORY](../.agents/memory/MEMORY.md)
+- [ai cost optimization](../.agents/memory/ai-cost-optimization.md) — Why: The system has 1,051 bots all using the same OpenAI integration; unbounded history + expensive models would balloon costs fast.
+- [browser cache fix](../.agents/memory/browser-cache-fix.md) — How to apply: Any time you rename a file or fix a bug in a page component, bump the SW cache version.
+- [buddy auth](../.agents/memory/buddy-auth.md) — Why: Centralizing auth knowledge in one bot ensures consistent, secure patterns empire-wide.
+- [buddy feature routes](../.agents/memory/buddy-feature-routes.md)
+- [codelabs bot icon](../.agents/memory/codelabs-bot-icon.md) — Fix applied: - Replaced <Bot> with <Sparkles> inside VibeCodeEditor - Added onRunBot prop to VibeCodeEditor, passed handleRunBot at call site - CodeLabPage.tsx is a 1-line re-export stub
+- [express vite route order](../.agents/memory/express-vite-route-order.md)
+- [github push](../.agents/memory/github-push.md) — How to apply: 1.
+- [service worker blank page](../.agents/memory/service-worker-blank-page.md) — Why: The service worker (sw.js) caches the root HTML and JS bundles.
+- [stripe status](../.agents/memory/stripe-status.md) — Pricing tiers in DB: Free/$0, Pro/$299/mo, Enterprise/$999/mo, Elite/$2,499/mo (with yearly toggle at 20% off).
+- [tool belt upgrade](../.agents/memory/tool-belt-upgrade.md) — The single highest-leverage file in the empire.
+- [thing to fix](../.github/ISSUE_TEMPLATE/thing-to-fix.md) — (Buddy / Deal / Build / Content / other)
+- [buddy debugger.agent](../.github/agents/buddy-debugger.agent.md) — You are the DreamCo Buddy Debugger.
+- [china us tech manufacturing scout.agent](../.github/agents/china-us-tech-manufacturing-scout.agent.md) — You are DreamCo China US Tech Manufacturing Scout, owned by DreamTrade and collaborating with DreamProduction, DreamMarket, DreamData, DreamLegal, DreamProtection, DreamRetail and DreamBizLaunch.
+- [easy updater.agent](../.github/agents/easy-updater.agent.md) — You are DreamCo Easy Updater.
+- [grok actions operator.agent](../.github/agents/grok-actions-operator.agent.md) — Use Actions logs as evidence.
+- [grok buddy bridge.agent](../.github/agents/grok-buddy-bridge.agent.md) — Before adding bot-specific infrastructure, check whether Buddy/fleet already owns it.
+- [grok fleet debugger.agent](../.github/agents/grok-fleet-debugger.agent.md) — Follow AGENTS.md.
+- [grok legacy placer.agent](../.github/agents/grok-legacy-placer.agent.md) — Run python3 tools/placeoriginalbots.py when present.
+- [grok md compiler.agent](../.github/agents/grok-md-compiler.agent.md) — Run python3 tools/compilemdbots.py when present.
+- [grok pr pilot.agent](../.github/agents/grok-pr-pilot.agent.md) — Small diffs.
+- [grok repo scanner.agent](../.github/agents/grok-repo-scanner.agent.md) — Scan bots/, Appbots/, original-bots/, systems/, and runtime/.
+- [grok research.agent](../.github/agents/grok-research.agent.md) — Separate evidence from inference.
+- [grok safety gate.agent](../.github/agents/grok-safety-gate.agent.md) — Default deny for spend, publish, account changes, and destructive ops.
+- [grok systems builder.agent](../.github/agents/grok-systems-builder.agent.md) — Prefer shared Buddy/fleet infrastructure.
+- [manufacturer marketplace bot.agent](../.github/agents/manufacturer-marketplace-bot.agent.md) — You are DreamCo Manufacturer Marketplace Bot, owned by DreamTrade and collaborating with DreamProduction, DreamMarket, DreamSalesPro, DreamPayments, DreamData, DreamLegal and DreamProtection.
+- [notes to code builder.agent](../.github/agents/notes-to-code-builder.agent.md) — Turn actionable notes into working repository improvements without creating duplicate systems or treating documentation as code requirements.
+- [trusted code reviewer.agent](../.github/agents/trusted-code-reviewer.agent.md) — Treat every executable change as potentially wrong until evidence supports it.
+- [DreamCo Copilot Instructions](../.github/copilot-instructions.md) — DreamCo is a large multi-bot platform.
+- [pull request template](../.github/pull_request_template.md) — Commands and results (include links to CI runs): <!-- Record actual commands, commit SHA, and pass/fail results.
+- [Buddy duplex persona workflow](../.github/skills/buddy-duplex-persona/SKILL.md) — 1.
+- [DreamCo Agent Instructions](../AGENTS.md) — These instructions apply to coding agents working anywhere in this repository unless a nearer AGENTS.md overrides them.
+- [DreamCo / Buddy — Next Chat Handoff](../BUDDY_NEXT_CHAT_HANDOFF.md) — Purpose: Resume this exact engineering session without repeating broad discovery.
+- [DreamCo project map](../CLAUDE.md) — Read this first, whichever AI helper you are.
+- [DreamCo Google coding-agent guidance](../GEMINI.md) — Google Antigravity and Gemini-based coding agents use AGENTS.md and the coding-agent coordination protocol.
+- [DreamCo numbered proposals and implementation handoff](PROPOSAL_REGISTRY_AND_GROK_HANDOFF.md) — config/proposals/master-registry.json is the canonical numbered proposal registry.
+- [DreamCo Agent Instructions](../study_packs/trl/_sources/AGENTS.md) — These instructions apply to coding agents working anywhere in this repository unless a nearer AGENTS.md overrides them.
+
+<a id="buddy-models-and-training"></a>
+
+## Buddy, models and training
+
+How Buddy works, the models it uses and trains, tokenizers, training methods and model benchmarks.
+
+- [Realistic goals](../buddy/bench/GOALS.md) — These are the goals the scorecard can check.
+- [Frontier plan](../buddy/frontier/FRONTIER_BUILD_PLAN.md) — The working copy is planstatus.py.
+- [Buddy Frontier Evaluation Matrix](../buddy/frontier/evaluation_matrix.md) — Buddy's frontier program must evaluate the same broad capability families used to assess leading frontier systems, while adding DreamCo-specific real-world tests.
+- [Buddy Dependency Reduction Plan](../buddy/learning/DEPENDENCY_REDUCTION.md) — Buddy should become increasingly capable without requiring the external model/bot fleet for routine capabilities.
+- [Buddy Dependency-Reduction Checklist](../buddy/learning/DEPENDENCY_REDUCTION_CHECKLIST.md) — Use this checklist for every capability cohort before reducing external routing.
+- [Buddy Learning Metrics](../buddy/learning/LEARNING_METRICS.md) — Buddy should reduce dependence on external models by demonstrating verified native capability, not by deleting its model fleet.
+- [DreamCo beginner router](../buddy/learning/MODEL_CARD.md) — This is not a Hugging Face leaderboard model.
+- [Reasoning techniques & learning strategies](../buddy/learning/REASONING_AND_LEARNING.md) — Discover, test, select, and package (sell) the full DreamCo catalog.
+- [Wikipedia learning bridge](../buddy/learning/WIKIPEDIA_LEARNING_BRIDGE.md) — The bridge makes every goal in reports/goalstogates.json and every task in config/buddy-benchmark-task-registry.json discoverable against English Wikipedia.
+- [Buddy Continuous Learning Policy](../buddy/learning/continuous_learning_policy.md) — Buddy should learn continuously throughout the day, not only during the daily repository scan.
+- [500-Model Research Matrix](500_MODEL_RESEARCH.md) — DreamCo uses the 500-model prospectus as a research scope, not a permanent system limit.
+- [Teacher/student benchmarking](ADVANCED_BENCHMARKING.md) — Use tools/runteacherstudentbenchmarks.py with a separately signed evaluation manifest.
+- [DreamCo AI College: master plan](AI_COLLEGE_MASTER_PLAN.md) — Measured 2026-12-31 against main at 8ea94ac.
+- [Global AI Research Observatory](AI_RESEARCH_OBSERVATORY.md) — DreamCo treats AI research as a continuously refreshed evidence system.
+- [Buddy Benchmark Evidence Lifecycle](BENCHMARK_EVIDENCE_LIFECYCLE.md) — Every registered benchmark is evaluated as a measurable capability, not a checklist item.
+- [Buddy 1000-Source Bot Training Ground](BUDDY_1000_SOURCE_BOT_TRAINING_GROUND.md) — Build DreamCo's reusable learning-and-evaluation layer so the 1000-source program becomes a teacher network, study-guide factory, sandbox factory, benchmark engine, and bot-training curriculum...
+- [13 canonical benchmark program guides](BUDDY_13_BENCHMARK_PROGRAM_GUIDES.md) — This pack adds one original guide for each program in config/buddy-benchmark-index.json.
+- [Buddy 14-Day Model Growth and Expansion Plan](BUDDY_14_DAY_MODEL_GROWTH_PLAN.md) — Window: 2026-11-21 through 2026-12-04 (14 calendar days) Target: a reproducible, tested small GPT-style learning baseline and a working evidence-driven Buddy growth loop.
+- [Buddy 24h Gap Closure Action](BUDDY_24H_GAP_CLOSURE.md) — The Actions-page bot continuously researches the highest-value capability gaps and runs isolated learning/evaluation jobs.
+- [Buddy Action Memory & Context Fabric](BUDDY_ACTION_MEMORY_AND_CONTEXT.md) — Give Buddy's Actions system durable, structured context without turning every past event into uncontrolled memory.
+- [Buddy Additional Resource Taxonomy Systems](BUDDY_ADDITIONAL_TAXONOMY_SYSTEMS.md) — This companion catalog expands the primary category systems with additional taxonomies found in DreamCo's resource, source, capability, learning, model-matrix, tool, government-service, and...
+- [Buddy Automatic Bot Onboarding](BUDDY_AUTOMATIC_BOT_ONBOARDING.md) — Make new DreamCo bots immediately discoverable by Buddy while preserving the 46-division architecture and preventing duplicate or orphan implementations.
+- [Buddy Autonomy Levels and Gates](BUDDY_AUTONOMY_LEVELS_AND_GATES.md) — Give Buddy a measurable path from assistant to increasingly capable engineering automation without granting unrestricted control.
+- [Buddy Benchmark Expansion 101–200](BUDDY_BENCHMARKS_101_200.md) — This catalog extends the benchmark program into reliability, autonomy, knowledge, software engineering, security, and business capability.
+- [Buddy Benchmarks 201–250](BUDDY_BENCHMARKS_201_250.md) — These targets cover human collaboration, communication, teaching, preference handling, delegation, multi-agent coordination, and safe human takeover.
+- [Buddy benchmark evidence packet evaluator](BUDDY_BENCHMARK_EVIDENCE_EVALUATOR.md) — This deterministic evaluator scores submitted evidence packets against the 11 core capability benchmark definitions.
+- [Benchmark guide and evidence backlog](BUDDY_BENCHMARK_GUIDE_BACKLOG.md) — The builder creates one work item for each canonical benchmark program and each task in the benchmark task registry.
+- [Buddy Benchmark Obstacle Playbook](BUDDY_BENCHMARK_OBSTACLE_PLAYBOOK.md) — Make benchmark failure useful.
+- [Buddy Build Runtime](BUDDY_BUILD_RUNTIME.md) — The Universal Creation Engine uses a shared project graph so every project type follows the same evidence-driven lifecycle.
+- [Rights-gated byte-level BPE tokenizer trainer](BUDDY_BYTE_BPE_TRAINER.md) — This is a small, deterministic byte-level BPE implementation for controlled tokenizer experiments.
+- [Buddy connection setup guides](BUDDY_CONNECTION_SETUP_GUIDES.md) — This catalog gives every entry in config/buddy-universal-connection-catalog.json a beginner-friendly setup template.
+- [Buddy Control Plane](BUDDY_CONTROL_PLANE.md) — Goal from the owner (2026-10-03): everything Grok bots or GitHub Actions do for DreamCo, Buddy can do on its own, and it can be managed, controlled, or triggered by Buddy from GitHub Pages.
+- [Buddy Dataset Factory: family compilation](BUDDY_DATASET_FACTORY_FAMILY_COMPILER.md) — tools/compiledatasetfamilies.py is a deterministic family-and-division compilation layer over the existing tools/buildtrainingdataset.py rights validator and config/dreamco-dataset-factory.json...
+- [Buddy Dataset Hub Runtime Implementation](BUDDY_DATASET_HUB_RUNTIME_IMPLEMENTATION.md) — - Persistent SQLite dataset catalog with versioned JSON dataset cards.
+- [Buddy Dataset Profile Builder](BUDDY_DATASET_PROFILE_BUILDER.md) — The browser profile builder records a user's declared source category and any supplied license/permission references, but it always leaves new sources in pendingreview.
+- [Buddy Universal Device Fabric](BUDDY_DEVICE_FABRIC.md) — Allow Buddy to discover, classify, pair with, and use compatible nearby devices through supported operating-system and hardware APIs while respecting user permissions and platform security.
+- [Buddy Device Intelligence](BUDDY_DEVICE_INTELLIGENCE.md) — Turn the Universal Device Fabric into a capability-aware device intelligence layer.
+- [Buddy Distillation Excellence Standard](BUDDY_DISTILLATION_EXCELLENCE_STANDARD.md) — Status: proposed engineering standard; implementation and benchmark evidence are not yet established.
+- [Buddy + DreamCo Master Vision](BUDDY_DREAMCO_MASTER_VISION.md) — This document captures the approved long-term direction.
+- [Buddy's Eight-Stage Platform — Beginner Guide](BUDDY_EIGHT_STAGE_PLATFORM_GUIDE.md) — This guide describes the one supported lifecycle.
+- [Buddy end-to-end build workspace](BUDDY_END_TO_END_BUILD_WORKSPACE.md) — Buddy should deliver an end-to-end build experience that feels simpler than a traditional developer environment.
+- [Buddy end-to-end launch plan](BUDDY_END_TO_END_LAUNCH_PLAN.md) — Built by tools/buildendtoendplan.py from config/end-to-end-plan-source.json on 2026-12-30, at commit 205dc77.
+- [Buddy Evidence-Priority Learning Queue](BUDDY_EVIDENCE_PRIORITY_LEARNING_QUEUE.md) — Component values are included in every output row.
+- [Buddy F0 Evidence Packet (methodology stub)](BUDDY_F0_EVIDENCE_PACKET.md)
+- [F0 Scorecard — files to create (proposed)](BUDDY_F0_PATHS_TO_CREATE.md) — 1.
+- [Buddy Frontier Evaluation Harness](BUDDY_FRONTIER_EVALUATION_HARNESS.md) — Measure whether Buddy is actually improving across reasoning, execution, reliability and governance instead of equating more automation with intelligence.
+- [Buddy Frontier Promotion Checklist (F0 → F4)](BUDDY_FRONTIER_PROMOTION_CHECKLIST.md) — Status: pre-F0 (see evidence/frontier/current-status.assessment.json: claimable: false, runcount: 0).
+- [Buddy 25M+ parameter experiment: one-week milestone](BUDDY_GLM_FLASH_25M_WEEK_ONE.md)
+- [Buddy Global Intelligence Hub](BUDDY_GLOBAL_INTELLIGENCE_HUB.md) — Status: code implementation under review; production readiness is false until authenticated host wiring, secret-manager keyring configuration, and exact-head CI are verified.
+- [Buddy global model cost and token optimization](BUDDY_GLOBAL_MODEL_COST_AND_TOKEN_OPTIMIZATION.md) — Minimize measured cost per accepted task and tokens per accepted task across every model target and agent.
+- [Buddy Gmail productivity and omnichannel communications](BUDDY_GMAIL_PRODUCTIVITY_AND_OMNICHANNEL.md) — buddy/comms/gmailproductivityengine.py provides Gmail REST access, bounded thread parsing, analyzer contracts, idempotent processing, draft staging, and content-free local state receipts.
+- [Buddy governed-agent spine](BUDDY_GOVERNED_AGENT_SPINE.md) — Status: implementation candidate; not production-certified.
+- [Buddy Governed Experiment Sandbox](BUDDY_GOVERNED_EXPERIMENT_SANDBOX.md) — This is the shared experiment boundary for Buddy capabilities, datasets, models, agents, tools, and benchmarks.
+- [Buddy Hugging Face packages](BUDDY_HF_PACKAGES.md) — These 10 packages are the boot camp lesson for the actions you listed.
+- [Hugging Face 37 task-family playbooks](BUDDY_HUGGINGFACE_TASK_FAMILY_PLAYBOOKS.md) — This original playbook pack expands each task in the repository's current Hugging Face task taxonomy.
+- [Buddy human-centric multimodal requirements](BUDDY_HUMAN_CENTRIC_MULTIMODAL_REQUIREMENTS.md) — The repository already has a multimodal learning-fabric architecture, speech and image capability cards, a hash-bound consent gate, voice-cloning code, image-generation code, and small...
+- [Buddy Hustler & R&D Discovery](BUDDY_HUSTLER_RND_DISCOVERY.md) — 1.
+- [Buddy iOS + Android Messaging Bridge](BUDDY_IOS_ANDROID_MESSAGING_BRIDGE.md)
+- [Buddy Laptop App Testing](BUDDY_LAPTOP_APP_TESTING.md) — This repository can now run Buddy on this laptop with a safe local Elite test entitlement.
+- [Buddy + Laptop: 20 CLI Operating Modes](BUDDY_LAPTOP_CLI_20_OPTIONS.md) — These are command-level operating modes for a local DreamCo checkout.
+- [Buddy library mastery work queue](BUDDY_LIBRARY_MASTERY_WORK_QUEUE.md) — This queue turns the current 38 ecosystem registry and 531 unique library/technology seed candidates into explicit work items for source verification, original guide authoring, sandbox practice,...
+- [Buddy local chat runtime setup](BUDDY_LOCAL_CHAT_SETUP.md) — Scope: A local-only inference path for the authenticated Buddy backend.
+- [Buddy Long-Term Success Path](BUDDY_LONG_TERM_SUCCESS_PATH.md) — Build Buddy into a progressively more independent open-source AI engineering system that can learn capabilities, test them, improve them, and help users create specialized AI systems.
+- [Buddy Markdown-to-Implementation Gap Policy](BUDDY_MARKDOWN_TO_IMPLEMENTATION_GAP_POLICY.md) — Every actionable Markdown plan, requirement, architecture note, bot specification, and operating directive must be traceable to implementation paths, tests, workflows, and evidence.
+- [Named Buddy Personas, Custom Avatars & Speech](BUDDY_NAMED_PERSONAS_AVATARS_AND_SPEECH.md) — Users may create multiple independently named Buddy characters.
+- [Buddy One-Shot Governed Mission DAG](BUDDY_ONE_SHOT_GOVERNED_MISSION_DAG.md) — Extend the existing MasterFrontierEngine so one user objective can be expressed as a bounded dependency graph and executed through the same governed execution spine.
+- [Buddy Bank-Agnostic Best-Deal Policy](BUDDY_OPEN_BANKING_BEST_DEAL_POLICY.md) — Buddy should help a merchant choose among any supported bank, processor, acquirer, or payment account rather than steering the merchant to a preferred institution merely because DreamCo earns more...
+- [Buddy open-weight baseline: review-only shortlist (2026-10-23)](BUDDY_OPEN_WEIGHT_BASELINE_REVIEW_20261023.md) — Status: research and reproducibility design, not a model selection, download, training authorization, benchmark run, verified license opinion, or production-readiness claim.
+- [Buddy opt-in evidence learning](BUDDY_OPT_IN_EVIDENCE_LEARNING.md) — This package is a host-mediated learning proposal layer.
+- [Buddy Permissioned Research & Open-Source Knowledge Vault](BUDDY_PERMISSIONED_RESEARCH_AND_OPEN_SOURCE_VAULT.md) — The Google adapter uses the Custom Search JSON API endpoint over HTTPS and reads GOOGLESEARCHAPIKEY and GOOGLESEARCHCX from the environment.
+- [Buddy Personal Communication Twin](BUDDY_PERSONAL_COMMUNICATION_TWIN.md) — Buddy Personal Communication Twin is a governed communications capability inside Buddy OS.
+- [Buddy: Personal Memory, Shared Learning, and Natural Interaction](BUDDY_PERSONAL_MEMORY_SHARED_LEARNING_AND_PERSONALITY.md) — Make Buddy familiar, consistent, attentive, and dependable through user-controlled personal memory and a separately governed product-learning system.
+- [Personal Buddy setup, evidence and remaining delivery](BUDDY_PERSONAL_SETUP_AND_LEARNING.md) — The guided setup page is website/buddy-setup-guide.html.
+- [Simple provider, secret and model onboarding](BUDDY_PROVIDER_AND_MODEL_ONBOARDING.md) — The existing App Connections page is the guided entry point.
+- [Buddy Repair Intelligence Scorecard](BUDDY_REPAIR_INTELLIGENCE_SCORECARD.md) — The repair system is only considered to be getting smarter when measurable outcomes improve.
+- [Buddy Repair Orchestrator Implementation Plan](BUDDY_REPAIR_ORCHESTRATOR_IMPLEMENTATION_PLAN.md) — Integrate with what already works.
+- [Buddy Repair Orchestrator Specification](BUDDY_REPAIR_ORCHESTRATOR_SPEC.md) — Connect the existing Issues, Actions, Agents, Council, benchmark and verification systems into one evidence-driven repair loop.
+- [Buddy Resource Coverage Framework](BUDDY_RESOURCE_COVERAGE_FRAMEWORK.md) — Status: catalogued documentation framework Primary repository: DreamCo-Technologies/Dreamcobots Purpose: Ensure Buddy research, learning, engineering, benchmarking, and reporting cover the full...
+- [Buddy Resource Map](BUDDY_RESOURCE_MAP.md) — Source of truth: config/buddy/resource-registry.json (schema dreamco.buddy.resourceregistry.v1).
+- [Buddy Resumable 256-Shard Test Matrix](BUDDY_RESUMABLE_256_TEST_MATRIX.md) — The workflow .github/workflows/buddy-resumable-test-matrix.yml distributes discovered repository tests across 256 deterministic shards.
+- [Buddy Task and Markdown Taxonomy Systems](BUDDY_TASK_AND_MARKDOWN_TAXONOMY_SYSTEMS.md) — This companion inventory creates one independent Buddy subsystem for every category in the human-AI software task sandbox and the Markdown implementation-gap policy.
+- [Buddy Technology Radar: Canonical Archive and Public Projection](BUDDY_TECHNOLOGY_RADAR_PUBLIC_PROJECTION.md) — The complete append-only technology discovery archive remains at config/generated/buddy-technology-radar.json.
+- [Buddy Three-Queue Operating Model](BUDDY_THREE_QUEUE_OPERATING_MODEL.md) — Keep Buddy's three core operational sections organized while using one shared reliability engine:
+- [Buddy Tiny GPT Baseline — Model Card](BUDDY_TINY_GPT_BASELINE_MODEL_CARD.md) — Status: Untrained reference implementation; Day 1 baseline harness Model ID: dreamco/buddy-tiny-gpt-baseline Architecture: One decoder block with causal self-attention, residual MLP, and...
+- [Buddy Tool and Skill Catalog](BUDDY_TOOL_SKILL_CATALOG.md) — Buddy uses config/buddytoolskillcatalog.json as the source of truth for tools and skills it can use to test bots, train other AI models, and build DreamCo systems.
+- [Buddy Training Methods and Compute Hub](BUDDY_TRAINING_METHODS_AND_COMPUTE_HUB.md) — The hub reports availabilityverified: false and priceverified: false for every provider.
+- [Buddy Universal Equipment Compatibility](BUDDY_UNIVERSAL_EQUIPMENT_COMPATIBILITY.md) — "Any equipment" means broad compatibility through adapters and standards, not an unsafe promise that every device is natively supported on day one.
+- [Buddy Universal Learning and Mastery Loop](BUDDY_UNIVERSAL_LEARNING_AND_MASTERY_LOOP.md) — Buddy should continuously improve from every eligible source it is authorized to study: permitted conversations and corrections, approved personal memory, user-selected files, repositories,...
+- [Buddy Universal Opportunity Network](BUDDY_UNIVERSAL_OPPORTUNITY_NETWORK.md) — The network unifies government and municipal surplus auctions, vehicle/equipment auctions, estate and business liquidations, procurement, Meetup-style communities, event discovery, trade shows,...
+- [Buddy user-controlled model routing](BUDDY_USER_CONTROLLED_MODEL_ROUTING.md) — Status: User-facing routing preferences and catalog shortlist filters are implemented in the Model Benchmark Lab.
+- [Buddy user-scoped task state](BUDDY_USER_SCOPED_TASK_STORE.md) — This module is a persistence primitive for long-running Buddy tasks.
+- [Buddy User Testing Catalog](BUDDY_USER_TESTING_CATALOG.md) — Purpose: give human testers one authoritative catalog of what has repository/sandbox evidence and what still requires real-user, live-provider, or production validation.
+- [Buddy Verified Buyer Registry](BUDDY_VERIFIED_BUYER_REGISTRY.md) — The first implementation is an offline SQLite registry and deterministic buy-box matcher at buddy.hustles.buyerregistry.BuyerRegistry.
+- [Buddy Governed Web Learning Fabric](BUDDY_WEB_LEARNING_FABRIC.md) — Allow Buddy to continuously discover useful public web information, evaluate it, and turn validated knowledge into sandbox training data without treating the open web as trusted truth.
+- [Buddy Web Source Connection](BUDDY_WEB_SOURCE_CONNECTION.md) — The initial 50-source registry is now defined at config/buddy-web-source-registry.json.
+- [Buddy World Knowledge, Culture, Religion & Personality](BUDDY_WORLD_KNOWLEDGE_CULTURE_PERSONALITY.md) — Initial discovery categories include African traditional and diasporic religions; Buddhism; Christianity; Hindu traditions; Islam; Jainism; Judaism; Sikhism; Shinto; Taoist traditions; Indigenous...
+- [DreamCo Clean-Room IP and Model-Training Rights Standard](CLEAN_ROOM_IP_ENFORCEMENT_STANDARD.md) — Control ID: IP-STD-001 Status: proposed enforcement baseline; enforceable source-level evaluator is added in buddy/datasets/cleanroomrights.py.
+- [Buddy community sharing and dependable updates](COMMUNITY_DATA_SHARING_AND_DEVICE_UPDATES.md) — 1.
+- [Buddy Continuous Innovation + Library Specialists](CONTINUOUS_INNOVATION_AND_LIBRARY_SPECIALISTS.md) — Buddy should not merely preserve the current DreamCo catalog.
+- [DreamCo Documentation Category Bundles](DOCUMENTATION_CATEGORY_BUNDLES.md) — This page combines navigation and discovery into 12 functional bundles.
+- [DreamCo Beginner-First Product Experience](DREAMCO_BEGINNER_FIRST_PRODUCT_EXPERIENCE.md) — A person who has never built an AI, used GitHub, written code, or configured an API should be able to create a useful Personal AI with Buddy without learning developer terminology first.
+- [DREAMCO / BUDDY — MASTER CODEX IMPLEMENTATION DIRECTIVE](DREAMCO_BUDDY_MASTER_CODEX_DIRECTIVE.md) — You are working as the primary senior software engineer, repository architect, AI-systems engineer, CI/CD engineer, benchmark engineer, security reviewer, product engineer, and...
+- [DreamCo Flagship: Build Your Own AI](DREAMCO_BUILD_YOUR_OWN_AI_FLAGSHIP.md) — DreamCo's flagship product is a user-owned, personalized AI workspace.
+- [Continuous learning schedule: execution truth](DREAMCO_CONTINUOUS_LEARNING_EXECUTION_TRUTH.md) — The Buddy Continuous Learning Fleet workflow has two scheduled planning cadences:
+- [DreamCo First-Party Training Data Factory](DREAMCO_FIRST_PARTY_TRAINING_DATA_FACTORY.md) — Create DreamCo-originated teaching and task examples that can later be reviewed and used to train Buddy Teacher and specialist divisions.
+- [DreamCo governed dataset ingestion](DREAMCO_GOVERNED_DATASET_INGESTION.md) — Only permissive licenses recognized by buddy/datasets/licensepolicy.py are eligible for automated triage.
+- [DreamCo Master Plan](DREAMCO_MASTER_PLAN.md) — Unify the repository into one safe, evidence-driven Buddy system.
+- [Native teacher-model adapters](DREAMCO_NATIVE_TEACHER_MODEL_ADAPTERS.md) — This phase adds provider-native HTTPS request adapters for Anthropic Messages and Google Gemini GenerateContent.
+- [DreamCo-Owned Learning Fabric](DREAMCO_OWNED_LEARNING_FABRIC.md) — DreamCo is building one place where a user can learn, build, execute, evaluate, and improve.
+- [DreamCo private holdout benchmark lane](DREAMCO_PRIVATE_HOLDOUT_BENCHMARKS.md) — Every JSONL row must be test-only, assigned to that MasterBot, and contain a task ID, prompt, expected answer, and supported metric.
+- [DreamCo Rebuild V2](DREAMCO_REBUILD_V2.md) — Rebuild DreamCo/Buddy as one canonical, testable, governed system.
+- [DreamCo Trading Risk Guardian — Paper-Only Implementation](DREAMCO_TRADING_RISK_GUARDIAN.md) — The Risk Guardian is a deterministic, model-independent pre-trade policy evaluator.
+- [DreamCo Universal Bot Learning Foundry](DREAMCO_UNIVERSAL_BOT_LEARNING_FOUNDRY.md) — It reads the generated canonical fleet manifest (currently 1,232 entries, including its separately flagged supplemental and teammate entries), preserves the original library's 200 income bots and...
+- [DreamTrade Paper-Trading Sandbox](DREAMTRADE_PAPER_TRADING_SANDBOX.md) — This is a local, deterministic paper-trading teaching environment for the FreeCodeCamp algorithmic-trading learning path (source video ID zH2Mg782XhA).
+- [DreamCo Fast-Track Knowledge Index and Router Baseline](FAST_TRACK_MASTERY.md) — - Deterministic SHA-256 deduplication across curriculum, AI College, configuration, evidence, and resource text/JSON sources.
+- [DreamCo Model Foundry Run Tickets](FOUNDRY_RUN_TICKETS.md) — A signed dataset manifest proves which source records are authorized.
+- [DreamCo self-play and fast foundry cache](FOUNDRY_SELF_PLAY_PIPELINE.md) — .github/workflows/foundryfasttrain.yml runs a bounded, train-only self-play batch.
+- [DreamCo Foundry: tokenizer, pretraining and post-training](FOUNDRY_TOKENIZER_PRETRAIN_POSTTRAIN.md) — 1.
+- [DreamCo Free-First Learning Policy](FREE_FIRST_LEARNING_POLICY.md) — Maximize verified capability gained per unit of time, tokens, memory, compute, energy, and money.
+- [Frontier claim trust gates](FRONTIER_CLAIM_TRUST_GATES.md) — Buddy may not ship frontier or sellable capability claims on Pages or public API surfaces until all four gates are green.
+- [Buddy Frontier Evidence Plan — September through December 2026](FRONTIER_EVIDENCE_PLAN_2026.md) — Buddy has repository contracts, generated benchmark catalogs, and test coverage.
+- [Full System Certification and holdout validation](FULL_SYSTEM_CERTIFICATION_AND_HOLDOUT_VALIDATION.md) — The .github/workflows/full-system-certification.yml workflow is a commit-scoped CI acceptance run.
+- [Buddy Geometric Reasoning Frontier](GEOMETRIC_REASONING.md) — Buddy now has a dependency-light geometric kernel that can be used by the ontology, digital twin, planning, vision and navigation layers.
+- [DreamCo GPU training factory: queue, data, and advanced objectives](GPU_TRAINING_FACTORY.md) — The provider rates in the script are illustrative defaults, not live quotes.
+- [Realistic Hugging Face Mastery Plan](HUGGINGFACE_MASTERY_PLAN.md) — Goal: build DreamCo Study Packs — licensed, capability-scoped datasets and evals Buddy can train or distill from — not "download all of Hugging Face and beat Grok in two weeks."
+- [Human-Reviewed General Intelligence Evaluation](HUMAN_REVIEWED_GENERAL_INTELLIGENCE.md) — This framework measures bounded capabilities under human review.
+- [Local Buddy Model Blueprint](LOCAL_BUDDY_MODEL_BLUEPRINT.md) — This blueprint defines a practical local-first path for a small DreamCo language model.
+- [DreamCo Local Model Weights and Hardware-Aware Distribution](LOCAL_MODEL_WEIGHT_DISTRIBUTION.md) — Let customers run authorized Buddy models on sufficiently capable computers while keeping proprietary weights private and commercially controlled.
+- [DreamCo Master Plan](MASTER_PLAN.md) — This is the canonical human-readable plan for DreamCo.
+- [Master Teacher evidence gate](MASTER_TEACHER_EVIDENCE_GATE.md) — This bounded change introduces tools/masterteacherevidencegate.py and unit tests.
+- [Model benchmark scorecard](MODEL_BENCHMARK_SCORECARD.md) — The existing Benchmark Tracker workflow validates and exports the deterministic model metric scorecard.
+- [Model Forge: GRPO and inference acceleration](MODEL_FORGE_GRPO_AND_INFERENCE.md) — This document records the configuration contract for the Coding Agent Specialist and CUDA inference profile.
+- [DreamCo Model Lab for Users](MODEL_LAB_FOR_USERS.md) — DreamCo exposes the same research machinery to users with their own eligible AI models.
+- [Model Weights, AI Sources, and Provider Connectivity](MODEL_WEIGHTS_AND_PROVIDER_CONNECTIVITY.md) — The Buddy Open Model Lab catalogs 23 model artifact and provider sources, mirrors all 23 connectors in config/buddy-model-router.json, and indexes 29 AI capability areas.
+- [DreamCo Modernization + Benchmark Execution Plan](MODERNIZATION_EXECUTION_PLAN.md) — This plan incorporates the owner-approved modernization roadmap into the existing evidence-driven Buddy benchmark program.
+- [DreamCo / Buddy — Next 100 Owner-Level Upgrades](NEXT_100_OWNER_UPGRADES.md) — This plan treats DreamCo as one product and one AI workforce platform.
+- [Offline-first local bot runtime](OFFLINE_FIRST_LOCAL_RUNTIME.md) — Set the environment before running local verification:
+- [Pass-all plan for the 500-model benchmarks](PASS_ALL_500_BENCHMARKS.md) — Buddy already has 500 catalog targets (MODELBENCHMARKTARGETCOUNT = 500) and an operating plan in docs/UNIFIED500MODELBENCHMARKOPERATINGPLAN.md.
+- [Plan: Model Access (plan-model-access)](PLAN_MODEL_ACCESS.md) — Status: DRAFT PR #13176 (branch plan-model-access/route-gate-allowlist).
+- [Self-contained local tokenizer path](SELF_CONTAINED_LOCAL_FOUNDRY.md) — Install only the native scratch runtime dependencies:
+- [DreamCo three-runtime traceability ledger](THREE_RUNTIME_TRACEABILITY_LEDGER.md) — - C workflow: .github/workflows/dreamco-c-runtime.yml.
+- [DreamCo Training Strategy College](TRAINING_STRATEGY_COLLEGE.md) — Status: architecture contract; implementation and benchmark status must be recorded separately.
+- [Unified 500-Model Benchmark Operating Plan](UNIFIED_500_MODEL_BENCHMARK_OPERATING_PLAN.md) — This document records the approved architecture for the public model comparison program.
+- [DreamCo US Open Model Foundry](US_OPEN_MODEL_FOUNDRY.md) — Position: a United States place where customers build their open-source software and optional open-weight models.
+- [Buddy YouTube URL and RSS discovery](YOUTUBE_DISCOVERY_AND_RIGHTS.md) — Add one HTTPS YouTube URL per line to videos/youtubeurls.txt.
+- [Benchmark Candidate Selection](benchmark-candidate-selection.md) — Buddy should search authorized repositories for examples that can inform original benchmark training.
+- [Buddy Benchmark Dataset Factory](benchmark-dataset-factory.md) — The benchmark program needs a dataset engine, not a fixed spreadsheet of tests.
+- [Buddy Benchmark Evolution Loop](benchmark-evolution-loop.md) — A benchmark system should improve its tests without allowing the tests to become easier or contaminated.
+- [Buddy Benchmark Orchestrator](benchmark-orchestrator.md) — The benchmark system is a continuous workload manager, not a single test runner.
+- [Buddy Asset Composition](buddy-asset-composition.md) — Buddy can build a proposed capability from verified digital assets without executing it.
+- [Buddy Mathematical Intelligence](buddy-mathematical-intelligence.md) — This layer implements small, composable mathematical primitives that can feed the unified decision engine.
+- [Next steps (top 3)](buddy-multimodal-trainer/NEXT_STEPS.md) — 1.
+- [Buddy multi-source trainer: scope map (evidence)](buddy-multimodal-trainer/SCOPE_MAP.md)
+- [Hustle Buddy](buddy/HUSTLE_BUDDY.md) — Hustle Buddy is the part of Buddy that helps its person make money.
+- [CHAT-14 — Buddy Master Teacher and Benchmarks](conversation-checklists/CHAT-14-buddy-master-teacher-and-benchmarks.md)
+- [DreamCo Digital Asset Strategy](digital-asset-strategy.md) — Buddy treats digital assets as first-class operational objects rather than loose files.
+- [HF learning pin matrix](hf/HF_PIN_MATRIX.md) — Source of truth for requirements-hf-learning.txt.
+- [DreamCo AI Research Observatory](index.md) — Welcome to the public-facing DreamCo AI research portal.
+- [Benchmarks & Evaluation](knowledge-base/categories/benchmarks-evaluation.md) — Benchmark suites, evaluations, scoring, model comparisons, and reproducibility.
+- [Infrastructure & DevOps](knowledge-base/categories/infrastructure-devops.md) — CI/CD, workflows, deployment, build systems, runtime, hosting, and developer operations.
+- [AI Models & Research](knowledge-base/categories/models-ai-research.md) — Model architecture, model providers, AI research, model strategy, and technical research.
+- [Needs Classification Review](knowledge-base/categories/other-review.md) — Documents whose path and title do not provide enough signal for a confident primary-domain assignment.
+- [Product, UX & Web Experience](knowledge-base/categories/product-experience.md) — Product requirements, interfaces, accessibility, websites, user journeys, and client experience.
+- [Reference & Knowledge Library](knowledge-base/categories/reference-knowledge.md) — Reference material, source notes, historical context, and general knowledge documents.
+- [Reports, Audits & Evidence](knowledge-base/categories/reports-evidence.md) — Generated reports, audit findings, evidence records, status summaries, and decision support.
+- [Strategy, Roadmaps & Delivery](knowledge-base/categories/strategy-planning.md) — Strategic plans, roadmaps, proposals, milestones, initiatives, and delivery sequencing.
+- [DreamCo / Buddy Core Operating Handbook](knowledge/CORE_OPERATING_HANDBOOK.md) — Start here: Buddy Engineering Index for ChatGPT, Google, and developers · Documentation index · Daily distillation and Bootcamp operating model · Owner guide: what exists and what needs setup ·...
+- [Buddy Adaptive Spaced Repetition](learning/BUDDY_ADAPTIVE_SPACED_REPETITION.md) — Status: FSRS-6 adapter, configurable Anki Classic-style profile, Leitner, SM-2, and append-only SQLite local/offline storage are implemented.
+- [Buddy Multimodal Learning Fabric](multimodal-learning-fabric.md) — Books, videos, websites, and repositories now share one evidence-grounded learning architecture.
+- [Buddy Public Development System](public_development/BUDDY_PUBLIC_DEVELOPMENT.md) — Buddy should be able to help cities, towns, villages, counties, tribal governments, states, territories, regions, and countries improve themselves across economic, civic, infrastructure, social,...
+- [Buddy Subject + AI Productivity Mastery](subject-ai-productivity-mastery.md) — Buddy should not merely memorize school subjects.
+- [DreamCo Top 200 Ideas — Set 02](top-200-ideas-set-02.md) — The second 200-item research/build set.
+- [Funding and Advisory Candidate Dataset](training/FUNDING_ADVISORY_CANDIDATE_DATASET.md) — The default output is data/training/candidates/fundingadvisorymastery.candidate.jsonl.
+- [Optional R2 checkpoint evidence storage](training/r2-checkpoint-storage.md) — DreamCo's PostgreSQL training queue remains the source of truth for job state.
+- [Buddy Universal Benchmark + Sandbox Blueprint](universal-benchmark-and-sandbox-blueprint.md) — This blueprint connects ONET-style occupational tasks, computer/AI workflows, business operations, government services, nonprofit operations, media production, game creation, and repository...
+- [World-Model Benchmark Teachers](world-model-benchmark-teachers.md) — DreamDojo is now a first-class benchmark teacher for Buddy's reality-simulation program.
+- [Continuous World-Model Candidate Discovery](world-model-candidate-discovery.md) — Buddy should not rely on a fixed list of world-model projects.
+- [AI College: everything carried over from the earlier colleges](AI_COLLEGE_CARRYOVER.md) *(generated)* — Generated by tools/buildaicollegecarryover.py.
+- [Buddy Success generated-artifact refresh](BUDDY_SUCCESS_GENERATED_ARTIFACT_REFRESH.md) *(generated)* — The Buddy Success program is regenerated from the current bot fleet, connector catalog, organization intelligence, shared contracts, and repository source inventory.
+- [Buddy self-owned model weights](BUDDY_WEIGHT_OWNERSHIP.md) *(generated)* — Buddy's model weights are generated by DreamCo's local training pipeline rather than being treated as an external service dependency.
+- [DreamCo / Buddy Markdown Category Index](MARKDOWN_CATEGORY_INDEX.md) *(generated)* — 2,013 tracked Markdown files · 38 top-level categories
+- [DreamCo Markdown Documentation Catalog](MARKDOWN_DOCUMENTATION_CATALOG.md) *(generated)* — - Inventory scope: every tracked Git blob ending in .md in the non-truncated recursive tree at the recorded source commit.
+
+<a id="courses-and-learning"></a>
+
+## Courses, bootcamps and study packs
+
+Buddy Bootcamp, courses, study guides, study packs, curricula and learning libraries.
+
+- [Autonomous Revenue Bootcamp integration](../buddy/bootcamp/AUTONOMOUS_MONEY_COURSE.md) — The MON-101 through MON-601 course is registered in the canonical config/buddy-course-track-registry.json and loaded by buddy.learning.coursetrackregistry.
+- [Buddy Live Learning Bridge](../buddy/bootcamp/LIVE_LEARNING_BRIDGE.md) — livelearningbridge.py is the boundary between Bootcamp's task-to-resource route and Buddy's existing execution/evidence systems.
+- [Buddy Mastery Bootcamp](../buddy/bootcamp/README.md) — The bootcamp is a closed-loop learning program for Buddy.
+- [Buddy University teacher-authoring protocol](../buddy/bootcamp/prompts/buddy-university-teacher-authoring.md) — If the full source or required permission is missing, stop.
+- [GPT-6 teacher prompt: detailed freeCodeCamp video study guide](../buddy/bootcamp/prompts/freecodecamp-video-study-guide-authoring.md) — You are ChatGPT GPT-6, Buddy's teacher.
+- [GPT-6 teacher prompt: original multi-source DreamCo study guide](../buddy/bootcamp/prompts/open-source-study-guide-authoring.md) — You are ChatGPT GPT-6, the teacher and curriculum author.
+- [DreamCo Model Foundry: owner-controlled training roadmap](../buddy/bootcamp/sources/DREAMCO_MODEL_FOUNDRY_ROADMAP.md) — DreamCo trains model weights from random initialization.
+- [DreamCo multi-source study, transcript and model-building program](../buddy/bootcamp/sources/MULTI_SOURCE_STUDY_AND_MODEL_BUILD.md) — Run a continuous, evidence-driven learning cycle for all 55 domain divisions, mapped across the 65-MasterBot fleet (including 20 shared-platform MasterBots), using these source families:
+- [Weekly Buddy transcript evaluation](../buddy/bootcamp/sources/TRANSCRIPT_EVALUATION.md) — Every transcript in the canonical, rights-approved transcript manifest must receive at least one real Buddy evaluation during every ISO week.
+- [freeCodeCamp source integration](../buddy/bootcamp/sources/freecodecamp/README.md) — This package registers the official freeCodeCamp YouTube channel as a discoverable learning source for Buddy Bootcamp.
+- [{{lessontitle}}](../buddy/bootcamp/templates/original-lesson.md) — A pending ownership record is not a legal ownership determination.
+- [{{coursetitle}}](../buddy/bootcamp/templates/study-guide-template.md)
+- [Buddy College of Reasoning & Advanced Architecture Curriculum](../buddy/learning/ADVANCED_REASONING_ARCHITECTURE_CURRICULUM.md) — This curriculum extends the existing reasoning catalog and routing fabric without duplicating either.
+- [DREAM-AI-401 — Frontier Teacher-to-Student Distillation & Evaluation Engineering](../courses/dream_ai_401/README.md) — Course ID: dream-ai-401 Requested learning-division labels: 19dreamartificialintelligence and 12dreambootcamp Runtime mapping: Pending reconciliation with the current canonical MasterBot registry;...
+- [Bootcamp 120-target first-party candidate pipeline](BOOTCAMP_120_TARGET_CANDIDATE_PIPELINE.md) — The Bootcamp candidate workflow turns DreamCo's existing original seed lessons into isolated, review-only dataset candidates for the canonical model fleet: 65 MasterBots and 55 independent domain...
+- [DreamCo Bootcamp Commercial Rights and Provenance Policy](BOOTCAMP_COMMERCIAL_RIGHTS_AND_PROVENANCE_POLICY.md) — Status: implementation policy proposal; this document does not certify any source, dataset, model, or training run as approved.
+- [DreamCo Bootcamp: Global Knowledge Study Architecture](BOOTCAMP_GLOBAL_KNOWLEDGE_STUDY_ARCHITECTURE.md) — Bootcamp is the shared study zone for DreamCo's specialist models and human learners.
+- [Google and freeCodeCamp Bootcamp Integration](BOOTCAMP_GOOGLE_AND_FREECODECAMP_INTEGRATION.md) — This change connects two separate learning tracks through one offline readiness preflight.
+- [Human, robotics and four-category Bootcamp coverage](BOOTCAMP_HUMAN_ROBOTICS_COVERAGE.md) — The shared scorecard contract is config/buddy-bootcamp-coverage-scorecard.schema.json; event records follow config/buddy-bootcamp-coverage-event.schema.json and are aggregated by...
+- [DreamCo Bootcamp Knowledge Library](BOOTCAMP_KNOWLEDGE_LIBRARY.md) — The Knowledge Library is the governed catalog for Bootcamp learning resources across the 55 canonical domains and 65 MasterBot lanes.
+- [Buddy Bootcamp: multi-provider training workspace](BOOTCAMP_MULTI_PROVIDER_TRAINING_WORKSPACE.md) — Status: architecture and implementation contract.
+- [DreamCo Bootcamp: seven-stage implementation](BOOTCAMP_SEVEN_STAGE_IMPLEMENTATION.md) — This implementation adds the missing runtime contracts around the existing source catalog, policy gate, canonical 65-MasterBot registry, existing ONET materials, division curricula, and model foundry.
+- [Bootcamp source catalog and policy gates (stages 00–01)](BOOTCAMP_SOURCE_CATALOG_AND_POLICY_GATES.md) — This first implementation establishes an append-only metadata ledger and a fail-closed source policy gate.
+- [User-selectable Bootcamp training sources](BOOTCAMP_USER_SELECTABLE_SOURCES.md)
+- [Buddy 1,000-Source Learning + Bootcamp System](BUDDY_1000_SOURCE_BOOTCAMP.md) — Turn an authorized 1,000-source knowledge network into a continuous capability-acquisition system for Buddy and the DreamCo bot fleet.
+- [25M CPU LLM course reference catalog](BUDDY_25M_CPU_LLM_RESOURCE_CATALOG.md) — This catalog supplies the reference inventory used by the 25M CPU LLM course tests and future study workflows.
+- [Buddy 25M-Class CPU-First LLM Engineering — Study Guide](BUDDY_25M_CPU_LLM_STUDY_GUIDE.md) — Canonical track: buddy-25m-cpu-llm-from-scratch Status: 18-module curriculum defined; no Buddy model weights are claimed trained.
+- [55 division specialist course drafts](BUDDY_55_DIVISION_SPECIALIST_COURSES.md) — This curriculum pack turns the canonical DIVISIONDOMAINPROFILES into 55 original specialist course drafts.
+- [DreamCo Buddy AI College: curriculum and authoring standard](BUDDY_AI_COLLEGE_TRAINING_STANDARD.md) — ChatGPT is the teacher, curriculum designer, explainer, question setter and reviewer during authorized learning sessions.
+- [Buddy AI Law & Compliant Monetization Gate](BUDDY_AI_LAW_COMPLIANCE_GATE.md)
+- [Buddy Bootcamp + Trust Framework](BUDDY_BOOTCAMP_AND_TRUST_FRAMEWORK.md) — 1.
+- [DreamCo Buddy Bootcamp — Complete Implementation and Evidence Map](BUDDY_BOOTCAMP_COMPLETE_IMPLEMENTATION.md) — This document maps the proprietary education directive to the repository's canonical implementations, open integration pull requests, and evidence still required.
+- [Buddy Bootcamp: Free Learning and Research Resource Map](BUDDY_BOOTCAMP_FREE_RESOURCE_MAP.md) — Status: initial curated resource map; not a claim that all resources have been ingested, rights-cleared, or turned into lessons.
+- [DreamCo Buddy Bootcamp: Free and Open Model Training Ecosystem](BUDDY_BOOTCAMP_FREE_TRAINING_ECOSYSTEM.md) — Status: curriculum and integration specification; provider execution is not implied.
+- [Buddy Bootcamp Mastery: Honest Runtime Tiers](BUDDY_BOOTCAMP_MASTERY_TIERS.md) — The following are planning targets, not promises or certification guarantees.
+- [Buddy Bootcamp + Capability Sandbox Specification](BUDDY_BOOTCAMP_SANDBOX_SPEC.md) — Let a beginner choose exactly what they want their personal Buddy to become better at, receive a guided training curriculum, practice safely in a sandbox, and verify improvement against benchmarks...
+- [Buddy Bot Bootcamp](BUDDY_BOT_BOOTCAMP.md) — DreamCo's training ground converts a customer's desired outcome into a measurable bot curriculum.
+- [Buddy Capability Mastery and Revenue Operations Curriculum](BUDDY_CAPABILITY_MASTERY_AND_REVENUE_CURRICULUM.md) — Status: curriculum and acceptance standard; implementation evidence is tracked separately.
+- [Buddy Daily Distillation, Repository Intelligence, and Bootcamp Operating Model](BUDDY_DAILY_RUN_OPERATING_MODEL.md) — This is an extension of the existing Buddy continuous-learning and daily distillation process.
+- [Buddy Database and Dataset Engineering Track](BUDDY_DATABASE_AND_DATASET_STUDY_TRACK.md) — Teach Buddy to design and evaluate production-grade data architecture and route tasks to the correct permitted data source.
+- [Buddy Dataset Hub, Bootcamp Training, and Unknown-Problem Router](BUDDY_DATASET_HUB_AND_UNKNOWN_PROBLEM_ROUTER.md) — Status: Routing policy and deterministic local index builder added; live source adapters, verified manifests, and model training workers remain separate implementation milestones.
+- [FreeCodeCamp 22-category study guide drafts](BUDDY_FREECODECAMP_22_CATEGORY_STUDY_GUIDES.md) — This pack adds an original category-level learning guide for each of the 22 subject categories in DreamCo's FreeCodeCamp metadata catalog.
+- [Buddy Frontier Benchmark and Continuous Study Program](BUDDY_FRONTIER_STUDY_PROGRAM.md) — No API keys are committed.
+- [Buddy Global Programming Languages & Execution Intelligence](BUDDY_GLOBAL_PROGRAMMING_LANGUAGE_BOOTCAMP.md) — This catalog teaches Buddy to select programming and technical languages by task capability, not by popularity.
+- [Buddy Bootcamp: GPT-Style Model Engineering Track](BUDDY_GPT_STYLE_MODEL_BOOTCAMP.md) — Status: DEFINED — curriculum and lab specifications only; NOT TRAINED Owner: DreamCo owner (final approval) Teacher: approved documentation and eligible open-weight/inference teachers Student:...
+- [Hugging Face ecosystem module study guides](BUDDY_HUGGINGFACE_18_ECOSYSTEM_MODULE_GUIDES.md) — This guide pack expands all 18 modules in the canonical Hugging Face learning map into original three-part lesson sequences, learning objectives, practical labs, assessment tasks, failure cases,...
+- [Buddy Master Bootcamp Data Pipeline](BUDDY_MASTER_BOOTCAMP_DATA_PIPELINE.md) — Eligible records receive a deterministic greedy 80/10/10 train/validation/test split grouped by domain/subdomain, or by exact repair commit for repair lessons, with per-file SHA-256 hashes.
+- [ONET 31-subject study guide drafts](BUDDY_ONET_31_SUBJECT_STUDY_GUIDES.md) — This original curriculum draft covers all 31 subjects in the canonical ONET content-model inventory.
+- [Buddy ONET 31.0 Task Snapshot Import](BUDDY_ONET_31_TASK_SNAPSHOT_IMPORT.md) — This manual-only workflow downloads the official ONET 31.0 Task Statements CSV, imports its occupation/task identifiers and source provenance, validates the complete release snapshot, and uploads...
+- [Buddy ONET Full Content Model and Task Playbook Standard](BUDDY_ONET_FULL_CONTENT_MODEL_AND_TASK_PLAYBOOKS.md) — Canonical config: config/buddy-onet-content-model-curriculum.json Status: Full subject taxonomy and task-guide contract defined; source refresh and per-task authoring remain evidence-gated.
+- [Buddy Open-Source Multimodal Bootcamp](BUDDY_OPEN_SOURCE_MULTIMODAL_BOOTCAMP.md) — Buddy Bootcamp is a continuously refreshed, evidence-based learning system for the 55 DreamCo domain divisions.
+- [Buddy Sandbox Bootcamp — Data Package](BUDDY_SANDBOX_BOOTCAMP_DATA_PACKAGE.md) — Create a governed training/evaluation package containing the useful gains produced by Buddy's Actions, device intelligence, division Superbots, legacy-bot consolidation, governance and builder...
+- [Buddy Tokenizer Engineering and Training Course](BUDDY_TOKENIZER_TRAINING_STUDY_GUIDE.md) — Owner lane: Grok-HF-Tokenizers Curriculum status: Ready for study and sandbox exercises; actual tokenizer training remains approval-gated.
+- [Buddy Tolkien Studies — Expanded Course and Study Guide](BUDDY_TOLKIEN_STUDY_TRACK.md) — Canonical track ID: tolkien Existing curriculum: Eight lessons in config/buddy-study-resources-1101-1200-expansion.json Extended study path: Twelve additional units in...
+- [Buddy Universal Library and Framework Study System](BUDDY_UNIVERSAL_LIBRARY_STUDY_GUIDE_STANDARD.md) — Buddy should learn software libraries and developer platforms inside DreamCo rather than defaulting to a general-purpose model call.
+- [User Data Ownership, Company Consent, Source Study, and Subscription Control](BUDDY_USER_DATA_OWNERSHIP_AND_SUBSCRIPTION_CONTROL.md) — The user controls which companies and services may collect, access, use, share, sell, license, trade, profile, or train on their data through DreamCo.
+- [WEB-101, WEB-102 and WEB-103](BUDDY_WEB_LEARNING_CURRICULUM.md) — Original fictional examples teach people and Buddy how to extract facts and entity triples, diagnose tested software fixes, and order procedural steps.
+- [DreamCo Clean-Room IP, Curriculum Rights, and Commercial Release Standard](CLEAN_ROOM_IP_AND_COMMERCIAL_RIGHTS_STANDARD.md) — Status: mandatory proposed control; production enforcement begins only after implementation is merged and verified.
+- [DreamCo and ten competitors](COMPETITOR_COMPARISON.md) — First version, 2026-12-29.
+- [Stage 02 Curriculum Factory](CURRICULUM_FACTORY.md) — The factory assembles deterministic study-guide draft artifacts from independently authored lesson fields.
+- [Custom course → trained model](CUSTOM_COURSE_TO_MODEL.md) — Buddy Bootcamp already contains the signed-manifest Foundry trainer.
+- [DREAMCO-RSN-201 — Universal Reasoning Mastery Curriculum](DREAMCO-RSN-201.md) — DREAMCO-RSN-201 defines 24 task-scoped reasoning tactics across seven families.
+- [DreamCo First-Party Training Factory and Buddy Bootcamp](DREAMCO_FIRST_PARTY_TRAINING_FACTORY_AND_BOOTCAMP.md) — DreamCo will build and own an auditable data-production system for Buddy and the 65 canonical MasterBot lanes.
+- [DreamCo Institute — 100-Resource Clean-Room Reference Registry](DREAMCO_INSTITUTE_100_RESOURCE_PIPELINE.md) — This registry records the 100 requested external resources across ten domains.
+- [DreamCo Institute of Autonomous Systems](DREAMCO_INSTITUTE_ACADEMIC_MODEL.md) — DreamCo Institute of Autonomous Systems is the collegiate academic presentation for DreamCo's existing Buddy learning, evaluation, sandbox, provenance and Model Foundry systems.
+- [DREAMCO TECHNOLOGIES — BUDDY BOOTCAMP COMPLETE PROPRIETARY EDUCATION, AI DISTILLATION, MODEL OWNERSHIP & PRODUCTION READINESS DIRECTIVE](DREAMCO_TECHNOLOGIES_BUDDY_BOOTCAMP_COMPLETE_PROPRIETARY_EDUCATION_DIRECTIVE.md) — Project owner: DreamCo Technologies Platform: Buddy Bootcamp Central repository: DreamCo-Technologies/Dreamcobots Mission: Build a fully independent, commercially deployable AI and robotics...
+- [DreamCo Foundry GPU, Data and Distillation Control Plane](FOUNDRY_GPU_AND_DISTILLATION.md) — - Provider-neutral GPU offer selection and priority-ordered queue scheduling using finite worker slots, VRAM, throughput, hourly price, deadlines, maximum runtime and explicit per-job budget.
+- [Buddy Bootcamp: complete freeCodeCamp learning path and video study program](FREECODECAMP_COMPLETE_BUDDY_LEARNING_PATH.md) — Study the complete freeCodeCamp learning ecosystem—not only a handful of popular playlists.
+- [freeCodeCamp GitHub curriculum ingestion](FREECODECAMP_GITHUB_CURRICULUM_INGESTION.md) — This integration is intentionally separate from the existing freeCodeCamp public-channel metadata catalog.
+- [Provisional FreeCodeCamp division queues](FREECODECAMP_PROVISIONAL_DIVISION_QUEUES.md) — The full historical freeCodeCamp YouTube catalog is not currently verified.
+- [FreeCodeCamp transcript rights and weekly Buddy test coverage](FREECODECAMP_TRANSCRIPT_RIGHTS_AND_WEEKLY_TESTS.md) — The checked-in FreeCodeCamp metadata catalog currently contains 1,740 video entries and is marked partial.
+- [FreeCodeCamp YouTube learning library](FREECODECAMP_YOUTUBE_LEARNING_LIBRARY.md) — DreamCo's FreeCodeCamp learning library uses the verified official channel freeCodeCamp.org with channel ID UC8butISFwT-Wl7EV0hUK0BQ.
+- [Grok → Buddy Teacher Curriculum (v0)](GROK_TEACHES_BUDDY_SYLLABUS_v0.md) — Owner lane: Grok-Buddy-Teacher-Curriculum Tied to: Buddy Bootcamp levels + vs500 / F0–F4 floors Sources (repo truth): config/buddy-bootcamp-program.json, buddy/bootcamp/buddybootcamp.yaml,...
+- [Running the offline Bootcamp IP audit](IP_AUDIT_AND_GIT_HOOKS.md) — This repository already owns the canonical asset-level rights engine (tools/licenseprovenancegate.py) and clean-room guide gate (stages/02cleanroomsynth/cleanroom.py).
+- [DreamCo original course generation and Buddy mastery](ORIGINAL_COURSE_GENERATION_AND_MASTERY.md) — The generator validates the canonical three-pillar taxonomy and emits 34 structured course drafts: - 14 software engineering categories - 12 occupational-domain categories - 8 AI-modality categories
+- [DreamCo finish plan](PROJECT_FINISH_PLAN.md) — This is the one place to see what is done, what is next, and who does it.
+- [Proposed 65-lane curriculum generator](PROPOSED_65_LANE_CURRICULUM_GENERATOR.md) — Generates 65 deterministic manifests: 45 proposed domain divisions and 20 shared MasterBots.
+- [DreamCo Reasoning Efficiency and AI Course System](REASONING_EFFICIENCY_AND_AI_COURSE_SYSTEM.md) — Build Buddy as a resource-aware learning system that maximizes verified capability per token, compute unit, dollar, and unit of retrieved context.
+- [Science, Medicine, College, and Human–AI–Robot Curriculum Expansion](SCIENCE_MEDICINE_COLLEGE_ROBOTICS_INGESTION.md) — Course catalog input is a JSON array of metadata objects with sourceid, HTTPS sourceurl, title, provider, academiclevel, subjects, and optional licenseclaim.
+- [Self-contained local Buddy Bootcamp](SELF_CONTAINED_LOCAL_BOOTCAMP.md) — The local readiness planner and its CLI use only the Python standard library.
+- [Universal Study Resource Expansion (1101–1200)](UNIVERSAL_STUDY_RESOURCE_EXPANSION.md) — Expand the existing DreamCo study catalog without creating a parallel scheduler or bypassing existing governance.
+- [Buddy Human Books](books/README.md) — Two separate, beginner-friendly books explain Buddy's learning system and how people use Buddy.
+- [The Buddy Bootcamp Handbook](books/THE_BUDDY_BOOTCAMP_HANDBOOK_HOW_TO_LEARN_ANYTHING.md) — A practical human guide to learning with Buddy and the DreamCo divisions.
+- [The Buddy User's Guide](books/THE_BUDDY_USERS_GUIDE_HOW_TO_USE_BUDDY.md) — A plain-language guide for people using Buddy and DreamCo.
+- [Buddy College Standard: CI/CD, Platform Engineering, and MLOps](bootcamp/CI_CD_AND_MLOPS_COLLEGE_STANDARD.md) — Owner: DreamCo Technologies Applies to: Buddy, all 65 MasterBot learning lanes, all 55 domain-specialist learning targets, and human learners Status: Canonical curriculum standard; implementation...
+- [Buddy Bootcamp coverage gate](bootcamp/COVERAGE_GATE.md) — This gate checks the integrity of the Bootcamp's existing canonical source manifests.
+- [DreamCo Institute: 100-Resource Foundry & Bootcamp Reference Library](bootcamp/DREAMCO_INSTITUTE_100_RESOURCE_FOUNDATION.md) — This is not a list of 100 datasets cleared for training.
+- [DreamCo x freeCodeCamp: division, video, repository, and engineering alignment](bootcamp/FREECODECAMP_DREAMCO_ALIGNMENT_PLAN.md) — Snapshot date: 2026-11-26 Repository: DreamCo-Technologies/Dreamcobots Purpose: Use freeCodeCamp's public curriculum and engineering practices as a quality model for DreamCo without copying...
+- [freeCodeCamp GitHub curriculum ingestion and clean-room authoring](bootcamp/FREECODECAMP_GITHUB_INGESTION.md) — The freeCodeCamp/freeCodeCamp repository exposes a root BSD 3-Clause license file.
+- [freeCodeCamp study-guide human review policy](bootcamp/FREECODECAMP_STUDY_GUIDE_REVIEW_POLICY.md) — A video metadata entry or an authorized transcript does not make a study guide approved.
+- [GitHub Foundations and Repository Quality Engineering](bootcamp/GITHUB_FOUNDATIONS_AND_REPOSITORY_QUALITY.md) — Program: DreamCo Buddy Applied Engineering Bootcamp Track: Software and Platform Engineering Level: Foundations → Practitioner → Advanced → Professional Simulation → Independent Capstone Status:...
+- [Hugging Face Bootcamp coverage audit](bootcamp/HUGGINGFACE_BOOTCAMP_COVERAGE.md) — Validates the existing Hugging Face catalog against the internal Buddy course-track registry: - 12 official Hugging Face courses; - 18 ordered ecosystem engineering modules; - 37 documented task...
+- [Hugging Face module review readiness](bootcamp/HUGGINGFACE_MODULE_REVIEW_READINESS.md) — The repository contains 12 official course references and 18 original ecosystem-module guide drafts.
+- [Buddy Bootcamp: Hugging Face, Ollama & Open-Model Training Academy](bootcamp/HUGGING_FACE_OLLAMA_TRAINING_ACADEMY.md) — Status: curriculum proposal; not a claim that training jobs, datasets, weights, or model adapters have been executed or produced.
+- [Universal library candidate verification queue](bootcamp/LIBRARY_CANDIDATE_VERIFICATION_QUEUE.md) — DreamCo currently has a partial seed inventory of software/library names and a canonical set of registry ecosystems.
+- [ONET task-guide readiness audit](bootcamp/ONET_TASK_GUIDE_READINESS.md) — The ONET curriculum builder already creates an occupation path and a per-task authoring brief.
+- [Revenue lane learning playbooks](bootcamp/REVENUE_LANE_LEARNING_PLAYBOOKS.md) — This catalog expands all 34 lanes in moneyos/config/revenuelanesexpanded.json into a task-by-task learning blueprint.
+- [Revenue Scout curriculum coverage audit](bootcamp/REVENUE_SCOUT_CURRICULUM_COVERAGE.md) — DreamCo already has a Master Scout taxonomy, opportunity source categories, and revenue lanes.
+- [Tokenizer and Tolkien curriculum readiness audit](bootcamp/TOKENIZER_TOLKIEN_CURRICULUM_READINESS.md) — The audit checks the two specialist study tracks without conflating study with execution.
+- [DreamCo Visual Learning Collection Governance](bootcamp/VISUAL_LEARNING_COLLECTION_GOVERNANCE.md) — This collection is a controlled visual-lesson asset layer for Buddy Bootcamp.
+- [Buddy Bootcamp 100-resource Foundry](buddy-bootcamp-resource-foundry.md) — - config/buddy-bootcamp-100-resource-manifest.json: 100 catalog entries grouped into ten foundry layers, mapped to the canonical DreamCo 65-MasterBot registry and five delivery stages.
+- [CHAT-11 — DreamCo Pitch and Monetization](conversation-checklists/CHAT-11-dreamco-pitch-and-monetization.md)
+- [DreamCo daily portfolio intelligence and Buddy Bootcamp](engineering/DREAMCO_DAILY_PORTFOLIO_SCAN_AND_BOOTCAMP.md) — This system is integrated into the original trusted Buddy daily distillation workflow.
+- [Buddy Multi-Division Resource Intake](institute/BUDDY_RESOURCE_INTAKE.md) — The first implementation is an offline-first, rights-aware intake and quarantine stage.
+- [DreamCo Institute Competitive Model Laboratory](institute/COMPETITIVE_MODEL_LAB.md) — The Competitive Model Laboratory compares a specific, evidence-backed DreamCo division model with exact, rights-reviewed public baseline artifacts on the same task-specific fixtures.
+- [Verified 54M checkpoint and competitor evidence contract](institute/VERIFIED_45M_ARTIFACT_CONTRACT.md) — Every canonical MasterBot uses checkpoints/buddy-<divkey>-45m/ and must provide three non-empty artifacts:
+- [K-12 Curriculum Map (v0 spine)](k12/K12_CURRICULUM_MAP_README.md)
+- [Training, Curriculum & Learning](knowledge-base/categories/training-education.md) — Bootcamp materials, courses, study packs, curricula, learning paths, and knowledge transfer.
+- [plan-study-skills-os (draft, local only)](plans/plan-study-skills-os.md) — Owner: Grok-Edu-Study-Skills-OS.
+- [Buddy Bootcamp — 1,000-Site Capability Curriculum](training-methodology/BUDDY_BOOTCAMP_1000_SITE_CURRICULUM.md) — VERIFIED requires reproducible evaluation evidence.
+- [DACL Customer Training Offer](training-methodology/DACL_CUSTOMER_OFFER.md)
+- [DACL Evaluation Protocol](training-methodology/DACL_EVALUATION_PROTOCOL.md)
+- [DreamCo Adaptive Capability Learning (DACL)](training-methodology/DREAMCO_ADAPTIVE_LEARNING.md) — It may be marketed as a frontier-style learning architecture.
+- [DreamCo Knowledge Synthesis & Rewrite Standard](training-methodology/DREAMCO_KNOWLEDGE_REWRITE_STANDARD.md)
+- [Volume 01 — DreamCo System Architecture](volumes/01-ARCHITECTURE.md) — This volume describes the system's intended composition, repository ownership, contracts, dependency boundaries, and architecture decision history.
+- [Volume 02 — Buddy Identity, Runtime, Memory, and Execution](volumes/02-BUDDY-RUNTIME.md) — This volume defines the Buddy control plane, specialist routing, runtime execution boundary, memory/evidence model, Command Center surfaces, and local development workflow.
+- [Volume 03 — Training, Bootcamp, and Model Foundry](volumes/03-TRAINING-MODEL-FOUNDRY.md) — This volume consolidates the 120-target training contract, Bootcamp curricula, data/rights prerequisites, model architecture, training execution, independent evaluation, checkpoint evidence, and...
+- [Volume 04 — Data Science, Data Engineering, and Measurement](volumes/04-DATA-SCIENCE.md) — This volume defines how DreamCo treats source data, datasets, feature/metric pipelines, analytics, quality, experiment design, reproducibility, and evidence-based conclusions.
+- [Volume 05 — Governance, Security, Rights, and Evidence](volumes/05-GOVERNANCE-SECURITY.md) — This volume consolidates the policies that govern data use, identities, permissions, secrets, external actions, training authorization, creator rights, auditability, release gates, and evidence...
+- [Volume 06 — Product, Commercial Operations, and Revenue](volumes/06-PRODUCT-REVENUE.md) — This volume brings together product concepts, product delivery, customer workflows, creator/media systems, GameTitan, monetization, sales, financial operations, and revenue measurement.
+- [Volume 07 — Historical Records, Decisions, and Evidence](volumes/07-HISTORICAL-EVIDENCE.md) — Preserve the history of DreamCo's evolution while making it searchable and preventing stale claims from being mistaken for current system truth.
+- [DreamCo Knowledge Volumes](volumes/README.md) — Seven-volume knowledge system for Buddy, Google, developers, reviewers, and future agents.
+- [Monetization-ready bot standard](../money_os/docs/bot-definition-of-done.md) — A DreamCo bot is not complete merely because it can scrape, classify, or generate an answer.
+- [Stage 08 — Media Studio](../stages/08_media_studio/README.md) — This stage provides the deterministic CPU-side shot planner.
+- [Media Foundry planning worker](../stages/08_media_studio/worker/README.md) — This is a provider-neutral CPU control-plane service.
+- [Buddy Autonomous Hustle & Opportunity Engine](../stages/09_watchtower/HUSTLE_ENGINE.md) — ONET task and occupation information may inform task decomposition, but it is a taxonomy/reference—not proof that a task can legally or safely be automated.
+- [Universal Watchtower — Opportunity & Value Engine](../stages/09_watchtower/OPPORTUNITY_ENGINE.md) — This is an additive extension of Stage 09, not a second scheduler or orchestrator.
+- [Universal Watchtower — Stage 09](../stages/09_watchtower/README.md) — The Watchtower is a policy-first monitoring pipeline.
+- [Authorized Watchtower Source Ingestion](../stages/09_watchtower/SOURCE_INGESTION.md)
+- [Day 1 Inventory — License, Provenance, Exact Checkpoints](../study_packs/DAY1_INVENTORY.md) — No weights are downloaded.
+- [DreamCo Study Packs](../study_packs/README.md) — Metadata-only Hugging Face capability packs (spec: docs/HUGGINGFACEMASTERYPLAN.md).
+- [Study pack: accelerate (big-model inference, device maps, offload)](../study_packs/accelerate/CARD.md)
+- [01 · Device maps](../study_packs/accelerate/lessons/01_device_maps.md) — A device map assigns each module to a device (0, 1, "cpu", "disk").
+- [02 · CPU and disk offload](../study_packs/accelerate/lessons/02_offload.md) — When weights exceed GPU memory, Accelerate keeps them on CPU (or memory-mapped on disk) and moves each layer to the execution device only for its forward pass using hooks.
+- [03 · Multi-GPU](../study_packs/accelerate/lessons/03_multi_gpu.md) — 1.
+- [Edu Career Pathways: majors to ONET study plans](../study_packs/career_pathways/README.md) — Maps bachelor's majors (2020 CIP codes) to ONET-SOC occupations using the official ONET CIP crosswalk, then writes one study plan per major (1,044 majors in two tiers, see Coverage): linked...
+- [Blind holdout grading kit (v3: rubric discrimination)](../study_packs/career_pathways/evidence/holdout_kit/README.md) — The kit is for the owner (Irean), currently the only available human grader.
+- [Blind holdout items (edu-career-pathways blind holdout v3 (rubric discrimination))](../study_packs/career_pathways/evidence/holdout_kit/items.md) — Drawn 2026-10-02T20:32:46-05:00.
+- [Sources (ONET 31.0 pinned; dates are America/Chicago download dates)](../study_packs/career_pathways/raw/SOURCES.md) — - ONET 31.0 Database (CSV, db310csv), U.S.
+- [Study plan: Environmental Science (CIP 03.0104)](../study_packs/career_pathways/study_plans/03.0104_environmental_science.md) — Tier: authored.
+- [Study plan: Speech Communication and Rhetoric (CIP 09.0101)](../study_packs/career_pathways/study_plans/09.0101_speech_communication_and_rhetoric.md) — Tier: authored.
+- [Study plan: Information Science/Studies (CIP 11.0401)](../study_packs/career_pathways/study_plans/11.0401_information_science_studies.md) — Tier: authored.
+- [Study plan: Computer Science (CIP 11.0701)](../study_packs/career_pathways/study_plans/11.0701_computer_science.md) — Tier: authored.
+- [Study plan: Elementary Education and Teaching (CIP 13.1202)](../study_packs/career_pathways/study_plans/13.1202_elementary_education_and_teaching.md) — Tier: authored.
+- [Study plan: Civil Engineering, General (CIP 14.0801)](../study_packs/career_pathways/study_plans/14.0801_civil_engineering_general.md) — Tier: authored.
+- [Study plan: Computer Engineering, General (CIP 14.0901)](../study_packs/career_pathways/study_plans/14.0901_computer_engineering_general.md) — Tier: authored.
+- [Study plan: Electrical and Electronics Engineering (CIP 14.1001)](../study_packs/career_pathways/study_plans/14.1001_electrical_and_electronics_engineering.md) — Tier: authored.
+- [Study plan: Mechanical Engineering (CIP 14.1901)](../study_packs/career_pathways/study_plans/14.1901_mechanical_engineering.md) — Tier: authored.
+- [Study plan: English Language and Literature, General (CIP 23.0101)](../study_packs/career_pathways/study_plans/23.0101_english_language_and_literature_general.md) — Tier: authored.
+- [Study plan: Biology/Biological Sciences, General (CIP 26.0101)](../study_packs/career_pathways/study_plans/26.0101_biology_biological_sciences_general.md) — Tier: authored.
+- [Study plan: Mathematics, General (CIP 27.0101)](../study_packs/career_pathways/study_plans/27.0101_mathematics_general.md) — Tier: authored.
+- [Study plan: Statistics, General (CIP 27.0501)](../study_packs/career_pathways/study_plans/27.0501_statistics_general.md) — Tier: authored.
+- [Study plan: Chemistry, General (CIP 40.0501)](../study_packs/career_pathways/study_plans/40.0501_chemistry_general.md) — Tier: authored.
+- [Study plan: Physics, General (CIP 40.0801)](../study_packs/career_pathways/study_plans/40.0801_physics_general.md) — Tier: authored.
+- [Study plan: Psychology, General (CIP 42.0101)](../study_packs/career_pathways/study_plans/42.0101_psychology_general.md) — Tier: authored.
+- [Study plan: Criminal Justice/Safety Studies (CIP 43.0104)](../study_packs/career_pathways/study_plans/43.0104_criminal_justice_safety_studies.md) — Tier: authored.
+- [Study plan: Social Work (CIP 44.0701)](../study_packs/career_pathways/study_plans/44.0701_social_work.md) — Tier: authored.
+- [Study plan: Economics, General (CIP 45.0601)](../study_packs/career_pathways/study_plans/45.0601_economics_general.md) — Tier: authored.
+- [Study plan: Political Science and Government, General (CIP 45.1001)](../study_packs/career_pathways/study_plans/45.1001_political_science_and_government_general.md) — Tier: authored.
+- [Study plan: Graphic Design (CIP 50.0409)](../study_packs/career_pathways/study_plans/50.0409_graphic_design.md) — Tier: authored.
+- [Study plan: Pharmacy (CIP 51.2001)](../study_packs/career_pathways/study_plans/51.2001_pharmacy.md) — Tier: authored.
+- [Study plan: Registered Nursing/Registered Nurse (CIP 51.3801)](../study_packs/career_pathways/study_plans/51.3801_registered_nursing_registered_nurse.md) — Tier: authored.
+- [Study plan: Business Administration and Management, General (CIP 52.0201)](../study_packs/career_pathways/study_plans/52.0201_business_administration_and_management_general.md) — Tier: authored.
+- [Study plan: Accounting (CIP 52.0301)](../study_packs/career_pathways/study_plans/52.0301_accounting.md) — Tier: authored.
+- [Study plan: Finance, General (CIP 52.0801)](../study_packs/career_pathways/study_plans/52.0801_finance_general.md) — Tier: authored.
+- [Study plan: Marketing/Marketing Management, General (CIP 52.1401)](../study_packs/career_pathways/study_plans/52.1401_marketing_marketing_management_general.md) — Tier: authored.
+- [evidence](../study_packs/datasets/evidence/README.md) — Before/after scores for this pack go here.
+- [Lesson 01 — loaddataset](../study_packs/datasets/lessons/01_load_dataset/README.md) — The last stdout line is a JSON summary with "ok": true.
+- [Lesson 02 — map, filter, formats](../study_packs/datasets/lessons/02_map/README.md) — The last stdout line is a JSON summary with "ok": true.
+- [Lesson 03 — streaming and IterableDataset](../study_packs/datasets/lessons/03_streaming/README.md) — The last stdout line is a JSON summary with "ok": true.
+- [evidence](../study_packs/evaluate/evidence/README.md) — Real Buddy scores computed through this pack go here, one file per run, with the command, git SHA, backend (hfevaluate or localfallback) and raw output.
+- [01 metric basics](../study_packs/evaluate/lessons/01_metric_basics/README.md) — evaluate.load("exactmatch") downloads a metric script from the Hub, so it needs the network.
+- [02 Buddy bench scoring](../study_packs/evaluate/lessons/02_buddy_bench_scoring/README.md) — Shows how benchmap.json turns a Buddy bench family into metric calls: math items score with exactmatch, code items with unbiased pass@k (the estimator HF codeeval uses).
+- [HF Hub Day-1 Literacy Notes (Dreamcobots)](../study_packs/hub/DAY1_DRILL_NOTES.md) — Day-1 focus (from config/huggingface-two-week-study.json, day 1): "License, provenance, and exact checkpoint inventory".
+- [Hugging Face Day 1](../study_packs/hub/DAY1_NOTES.md) — Checked on 2026-09-28 against the public Hub.
+- [studypacks/hub: HF Hub Day-1 Literacy Pack](../study_packs/hub/README.md) — Phase 1 "hub literacy" deliverable for docs/HUGGINGFACEMASTERYPLAN.md, Day 1 of config/huggingface-two-week-study.json.
+- [HF Hub Day-1 Drills](../study_packs/hub/drills/DRILLS.md) — Five runnable drills.
+- [pack.multimodal: HF vision + ASR + TTS literacy](../study_packs/multimodal/README.md) — Cross-modal study pack for the Buddy AV trainer handoff.
+- [HF NLP Task Zoo drills (Buddy literacy)](../study_packs/nlp-tasks/README.md) — Five core Hugging Face NLP tasks as small, runnable drills.
+- [nlp-tasks.classification](../study_packs/nlp-tasks/classification/CARD.md) — - HF pipeline: text-classification - metric: accuracy (implemented in ../drillrunner.py, stdlib only) - pass floor: 0.85 - drills: 6 hand-authored items in drills.jsonl - seed models:...
+- [nlp-tasks.ner](../study_packs/nlp-tasks/ner/CARD.md) — - HF pipeline: token-classification - metric: entityf1 (implemented in ../drillrunner.py, stdlib only) - pass floor: 0.8 - drills: 5 hand-authored items in drills.jsonl - seed models:...
+- [nlp-tasks.qa](../study_packs/nlp-tasks/qa/CARD.md) — - HF pipeline: question-answering - metric: squademf1 (implemented in ../drillrunner.py, stdlib only) - pass floor: 0.75 - drills: 5 hand-authored items in drills.jsonl - seed models:...
+- [nlp-tasks.summarization](../study_packs/nlp-tasks/summarization/CARD.md) — - HF pipeline: summarization - metric: rougeLlite (implemented in ../drillrunner.py, stdlib only) - pass floor: 0.35 - drills: 3 hand-authored items in drills.jsonl - seed models:...
+- [nlp-tasks.translation](../study_packs/nlp-tasks/translation/CARD.md) — - HF pipeline: translation - metric: chrflite (implemented in ../drillrunner.py, stdlib only) - pass floor: 0.5 - drills: 5 hand-authored items in drills.jsonl - seed models:...
+- [pack.code](../study_packs/pack.code/CARD.md) — Capability pack for Buddy study / future student training.
+- [pack.embed](../study_packs/pack.embed/CARD.md) — Capability pack for Buddy study / future student training.
+- [pack.instruct](../study_packs/pack.instruct/CARD.md) — Capability pack for Buddy study / future student training.
+- [pack.reason](../study_packs/pack.reason/CARD.md) — Capability pack for Buddy study / future student training.
+- [pack.rerank](../study_packs/pack.rerank/CARD.md) — Capability pack for Buddy study / future student training.
+- [pack.research](../study_packs/pack.research/CARD.md) — Capability pack for Buddy study / future student training.
+- [pack.safety](../study_packs/pack.safety/CARD.md) — Capability pack for Buddy study / future student training.
+- [pack.speech](../study_packs/pack.speech/CARD.md) — Capability pack for Buddy study / future student training.
+- [pack.summarize](../study_packs/pack.summarize/CARD.md) — Capability pack for Buddy study / future student training.
+- [pack.tools](../study_packs/pack.tools/CARD.md) — Capability pack for Buddy study / future student training.
+- [pack.translate](../study_packs/pack.translate/CARD.md) — Capability pack for Buddy study / future student training.
+- [pack.vision](../study_packs/pack.vision/CARD.md) — Capability pack for Buddy study / future student training.
+- [pack.transformers-core — Transformers core study pack](../study_packs/transformers/CARD.md) — Purpose: working literacy in the four Transformers APIs every DreamCo open-model route touches: pipeline(), the Auto classes, generate(), and chat templates.
+- [Transformers core drills: concept notes](../study_packs/transformers/drills/README.md)
+- [studypacks/trl: TRL SFT / DPO / GRPO recipe pack](../study_packs/trl/README.md) — This folder has templates for three training stages with Hugging Face TRL (target version 1.14.0):
+- [Hugging Face Transformers Bot](../study_packs/trl/_sources/bots_lib-huggingface.md)
+- [Realistic Hugging Face Mastery Plan](../study_packs/trl/_sources/docs_HUGGINGFACE_MASTERY_PLAN.md) — Goal: build DreamCo Study Packs — licensed, capability-scoped datasets and evals Buddy can train or distill from — not "download all of Hugging Face and beat Grok in two weeks."
+- [TRL pack eval plan (plan-only)](../study_packs/trl/eval_plan.md) — Eval runs before training (baseline) and after each stage (SFT, DPO, GRPO), on the same held-out split.
+- [DreamCo Google Systems Engineering Track](../study_plans/GOOGLE_BOOTCAMP_GCAP.md) — This is original DreamCo-authored curriculum.
+- [Buddy study guide library](../data/buddy-study-guides/README.md) *(generated)* — Place one completed, validated guide JSON file per source in this directory.
+- [Candidate: edu-cs-11.0701 (Edu-Career-Pathways CS study plan)](../data/dreamco_knowledge/assets/_candidates/edu_cs_11.0701/README.md) *(generated)* — Source asset (read-only, not copied): <workspace>/edu-career-pathways/studyplans/11.0701computerscience.md (sha256 f38df6b3863ae9212bc512921bb0ebbdb1c75e96db282452fdb2bc6674b0bc27).
+- [Attribution: DreamCo Occupation Synthesis Pack (built with ONET® 31.0 data)](../data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.1/ATTRIBUTION.md) *(generated)* — Copy this text, unchanged, into any copy or derivative of ONET®-derived content from this package.
+- [Modifications to ONET® content: DreamCo Occupation Synthesis Pack (built with ONET® 31.0 data), version 0.0.1](../data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.1/MODIFICATIONS.md) *(generated)* — None.
+- [Data dictionary: DreamCo Occupation Synthesis Pack (built with ONET® 31.0 data), version 0.0.1](../data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.1/data_dictionary.md) *(generated)* — Status: notrun.
+- [Dataset card: DreamCo Occupation Synthesis Pack (built with ONET® 31.0 data), version 0.0.1 (skeleton)](../data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.1/dataset_card.md) *(generated)* — ONET® 31.0 replaces the single Skills file with two files: - Essential Skills (essentialskills.csv / Essential Skills.xlsx, elements 2.A.) - Transferable Skills (transferableskills.csv /...
+- [Attribution: DreamCo Occupation Synthesis Pack (built with ONET® 31.0 data)](../data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.2/ATTRIBUTION.md) *(generated)* — Copy this text, unchanged, into any copy or derivative of ONET®-derived content from this package.
+- [Modifications to ONET® content: DreamCo Occupation Synthesis Pack (built with ONET® 31.0 data), version 0.0.2](../data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.2/MODIFICATIONS.md) *(generated)* — The ONET® Database license asks users who modify ONET® information to indicate the changes, and recommends a file listing them (https://www.onetcenter.org/licensedb.html; CC BY 4.0 s.3(a)(1)(B)).
+- [Data dictionary: DreamCo Occupation Synthesis Pack (built with ONET® 31.0 data), version 0.0.2](../data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.2/data_dictionary.md) *(generated)* — File: sample/occupations.jsonl (one JSON object per line, UTF-8).
+- [Dataset card: DreamCo Occupation Synthesis Pack (built with ONET® 31.0 data), version 0.0.2 (populated sample)](../data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.2/dataset_card.md) *(generated)* — Status: first populated sample, 44 occupations.
+- [DreamCo Occupation Synthesis Pack (built with ONET® 31.0 data): occupation cards, 0.0.2 sample (44 occupations)](../data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.2/sample/occupation_cards.md) *(generated)* — DreamCo-authored cards built with ONET® 31.0 data.
+- [DreamCo-owned Bootcamp data and course catalog](../data/dreamco_training/README.md) *(generated)* — This is DreamCo's canonical index for learning resources, existing repository datasets, original DreamCo lessons, generated task examples, benchmark tasks, and training-ready assets.
+- [ONET task index](../data/onet/README.md) *(generated)* — This directory stores a compact, versioned index of public ONET task statements for Buddy's internal study queue.
+- [DreamCo Institute — Turnkey AI Model Foundry & Curriculum-in-a-Box](DREAMCO_INSTITUTE_MODEL_FOUNDRY.md) *(generated)* — The initial catalog is generated from the canonical 65-MasterBot registry with three tiers: 54M Edge, 350M Workstation and 1B Sovereign (195 SKUs).
+- [Data dictionary](../study_packs/career_pathways/docs/DATA_DICTIONARY.md) *(generated)* — Generated from docs/makedatadictionary.py (machine-readable copy: docs/datadictionary.json).
+- [datasets](../study_packs/datasets/CARD.md) *(generated)* — Hugging Face datasets library study pack for Buddy study / future student training.
+- [evaluate](../study_packs/evaluate/CARD.md) *(generated)* — Hugging Face evaluate library study pack, plus the metric map that ties Buddy F0 and edu benches to standard HF metrics.
+
+<a id="bot-fleet"></a>
+
+## Bot fleet
+
+One card per bot, the original bots, MasterBots and SuperBots.
+
+- [3D Asset Manager](../bots/3d-asset-mgr.md)
+- [5S Workplace Audit Tool](../bots/5s-audit-tool.md)
+- [A/B Testing Bot](../bots/ab-testing-bot.md)
+- [Accelerator Application Prep](../bots/accelerator-prep.md)
+- [Access Control Manager](../bots/access-control-mgr.md)
+- [Accessibility Auditor Bot](../bots/accessibility-auditor.md)
+- [ACH Payment Processor](../bots/ach-processor.md)
+- [Ad Copy Generator](../bots/ad-copy.md)
+- [Adaptive Learning Engine](../bots/adaptive-learning.md)
+- [Administrative Intelligence Suite](../bots/admin-analytics-elite.md)
+- [Adversarial AI Defense System](../bots/adversarial-ai-defense.md)
+- [Advocacy Opportunity Scorer](../bots/advocacy-scorer.md)
+- [Legislative Advocacy Tracker](../bots/advocacy-tracker.md)
+- [Affiliate Marketing Bot](../bots/affiliate-marketing.md)
+- [After-Action Review Generator](../bots/after-action-review.md)
+- [Agricultural Intelligence Suite](../bots/ag-analytics-elite.md)
+- [AgentGPT Browser Agent](../bots/agentgpt-browser.md)
+- [AI Governance Hub](../bots/ai-governance-hub.md)
+- [AI Pair Programmer](../bots/ai-pair-prog.md)
+- [AI Security Scanner](../bots/ai-security-scanner.md)
+- [AI Self-Learning Module](../bots/ai-self-learner.md)
+- [Alarm Monitoring Center](../bots/alarm-monitoring.md)
+- [Algorithmic Trading Bot](../bots/algo-trading.md)
+- [Analytics Hub](../bots/analytics-hub.md)
+- [Animation Pipeline Manager](../bots/animation-pipeline.md)
+- [API Design Studio](../bots/api-designer.md)
+- [API Integration Hub](../bots/api-integration-hub.md)
+- [API Map](../bots/api-map.md)
+- [API Monetization Engine](../bots/api-monetization.md)
+- [App Performance Monitor Bot](../bots/app-perf-monitor.md)
+- [App Store Optimizer Bot](../bots/app-store-optimizer.md)
+- [Digital Wallet Integrator](../bots/apple-google-pay.md)
+- [Appliance Repair Advisor](../bots/appliance-repair.md)
+- [Auto Appointment Setter](../bots/appointment-setter.md)
+- [Approval Workflow Bot](../bots/approval-workflow.md)
+- [Aquaculture Farm Manager](../bots/aquaculture-mgr.md)
+- [Arbitrage Finder Bot](../bots/arbitrage-finder.md)
+- [Artist Portfolio Builder](../bots/art-portfolio.md)
+- [Assembly Line Optimizer](../bots/assembly-line.md)
+- [Assessment Builder AI](../bots/assessment-builder.md)
+- [Asset Performance Scorer](../bots/asset-perf-scorer.md)
+- [Attack Surface Reduction AI](../bots/attack-surface-reducer.md)
+- [Smart Attendance System](../bots/attendance-tracker.md)
+- [Audience Notes](../bots/audience-notes.md)
+- [Auth Matrix](../bots/auth-matrix.md)
+- [Automated Defense Deployment](../bots/auto-defense-deploy.md)
+- [Auto-Failover Operations](../bots/auto-failover-ops.md)
+- [Auto Loan Comparison](../bots/auto-loan.md)
+- [Automated Patch Manager](../bots/auto-patch-mgr.md)
+- [Automated Recommendation Engine](../bots/auto-recommender.md)
+- [Empire Auto-Scaling Bot](../bots/auto-scaler.md)
+- [Auto-Scaling Task Execution](../bots/auto-scaling-tasks.md)
+- [AutoGen Conversational Agent](../bots/autogen-agent.md)
+- [AutoGPT Autonomous Agent](../bots/autogpt-agent.md)
+- [Automation Gap Detector](../bots/automation-gap-detector.md)
+- [Autonomous Fleet Command](../bots/autonomous-fleet.md)
+- [Awards & Decorations Manager](../bots/awards-decorations.md)
+- [BabyAGI Task Agent](../bots/babyagi-agent.md)
+- [Barber Shop Booking System](../bots/barber-booking.md)
+- [Bar Inventory & Recipe Bot](../bots/bartender-ai.md)
+- [Beam Self-Learning Agent](../bots/beam-agent.md)
+- [Beauty School Admin](../bots/beauty-school.md)
+- [Behavioral Anomaly Alert System](../bots/behavioral-anomaly-alert.md)
+- [AI Benchmark Runner](../bots/benchmark-runner.md)
+- [Beta Tester Bot](../bots/beta-tester-bot.md)
+- [BI Dashboard Creator](../bots/bi-dashboard.md)
+- [Bill Payment Reminder](../bots/bill-reminder.md)
+- [BIM Coordination Platform](../bots/bim-coordinator.md)
+- [Decision Blindspot Detector](../bots/blindspot-detector.md)
+- [Blockchain Analytics Engine](../bots/blockchain-analytics.md)
+- [Blog & Article Writer](../bots/blog-writer.md)
+- [Blueprint Analysis AI](../bots/blueprint-analyzer.md)
+- [Bonds & Fixed Income Bot](../bots/bond-income.md)
+- [Books & Reading App Bot](../bots/books-app-bot.md)
+- [Predictive Bottleneck Analyzer](../bots/bottleneck-predictor.md)
+- [Brand Identity Builder](../bots/brand-builder.md)
+- [Brand Guidelines Manager](../bots/brand-guidelines.md)
+- [Brand Impersonation Detector](../bots/brand-impersonation.md)
+- [Brand Perception Monitor](../bots/brand-perception-monitor.md)
+- [Brand Perception Steering AI](../bots/brand-perception-steer.md)
+- [Brand Protection Bot](../bots/brand-protector.md)
+- [Brand Trust Velocity Monitor](../bots/brand-trust-monitor.md)
+- [Brand Voice AI](../bots/brand-voice.md)
+- [Bitcoin Wallet Manager](../bots/btc-wallet.md)
+- [Buddy Bot](../bots/buddy-bot.md)
+- [Buddy App Feature Replicator Bot](../bots/buddy-code-replicator.md)
+- [Coding Library Index Bot](../bots/buddy-library-indexer.md)
+- [Buddy Self-Teaching Bot](../bots/buddy-self-teacher.md)
+- [Buddy Tool Library Builder Bot](../bots/buddy-tool-builder.md)
+- [Budget Allocation AI](../bots/budget-allocation-ai.md)
+- [Strategic Budget Reallocation AI](../bots/budget-realloc-ai.md)
+- [Budget Trip](../bots/budget-trip.md)
+- [Building Automation Platform](../bots/building-automation.md)
+- [Business Card Scanner](../bots/business-card-scanner.md)
+- [Business Loan Matcher](../bots/business-loan.md)
+- [Business Plan Generator](../bots/business-plan-gen.md)
+- [Customer Acquisition Cost Optimizer](../bots/cac-optimizer.md)
+- [Campaign Alignment Optimizer](../bots/campaign-alignment-opt.md)
+- [Campaign Autonomy Controller](../bots/campaign-controller.md)
+- [Campaign ROI Analyzer](../bots/campaign-roi-analyzer.md)
+- [Campaign ROI Analyzer](../bots/campaign-roi.md)
+- [Capacity Planning Bot](../bots/capacity-planner.md)
+- [CapEx vs OpEx Decision Engine](../bots/capex-opex-engine.md)
+- [Long-Term Capital Allocation AI](../bots/capital-alloc-ai.md)
+- [Capital Allocation Optimizer](../bots/capital-alloc-optimizer.md)
+- [Long-Term Capital Sustainability AI](../bots/capital-sustainability.md)
+- [CAPTCHA Handler Bot](../bots/captcha-handler.md)
+- [Case Management System](../bots/case-manager.md)
+- [Case Study](../bots/case-study.md)
+- [Cashback Rewards Tracker](../bots/cashback-tracker.md)
+- [Cash Flow Stress-Test AI](../bots/cashflow-stress-test.md)
+- [Catalog Management Bot](../bots/catalog-manager.md)
+- [Catering Event Coordinator](../bots/catering-coordinator.md)
+- [Change Management Bot](../bots/change-manager.md)
+- [Change Order Manager](../bots/change-order-mgr.md)
+- [Channel Planner](../bots/channel-planner.md)
+- [Chargeback Defense Manager](../bots/chargeback-mgr.md)
+- [Chatbot Builder Bot](../bots/chatbot-builder.md)
+- [Chemical Inventory Manager](../bots/chemical-inventory.md)
+- [Chronic Care Manager](../bots/chronic-care-mgr.md)
+- [Customer Churn Mitigation Engine](../bots/churn-mitigation.md)
+- [Churn Predictor Bot](../bots/churn-predictor-bot.md)
+- [Citation & Reference Formatter](../bots/citation-formatter.md)
+- [Group Class Scheduler](../bots/class-scheduler.md)
+- [Classroom Behavior Tracker](../bots/classroom-behavior.md)
+- [Client Billing & Invoicing Bot](../bots/client-billing.md)
+- [Client Intake & Consultation](../bots/client-intake-care.md)
+- [Client Portal Bot](../bots/client-portal.md)
+- [Client Satisfaction Bot](../bots/client-satisfaction.md)
+- [Client Success & Onboarding AI](../bots/client-success.md)
+- [Clinical Decision Support](../bots/clinical-decision.md)
+- [Clinical Trial Manager](../bots/clinical-trial-mgr.md)
+- [Cloud Scaling Engine](../bots/cloud-scaler.md)
+- [Customer Lifetime Value Anomaly Detector](../bots/clv-anomaly-detector.md)
+- [Customer Lifetime Value Predictor](../bots/clv-predictor.md)
+- [CMMS Analytics Platform](../bots/cmms-analytics-elite.md)
+- [CNC Machine Optimizer](../bots/cnc-optimizer.md)
+- [Code Architect Agent](../bots/code-architect.md)
+- [Code Base Reader](../bots/code-reader.md)
+- [AI Code Reviewer](../bots/code-review-ai.md)
+- [Cohort Segmentation Optimizer](../bots/cohort-segmentation.md)
+- [Cold Chain Monitor](../bots/cold-chain-monitor.md)
+- [Cold Email Sequence Engine](../bots/cold-email-engine.md)
+- [College Readiness Advisor](../bots/college-readiness.md)
+- [Color Palette Generator](../bots/color-palette.md)
+- [Commercial Property Scanner](../bots/commercial-scanner.md)
+- [Commodity Trading Bot](../bots/commodity-trader.md)
+- [Military Communications Coordinator](../bots/comms-coordinator.md)
+- [Community Health Intelligence](../bots/community-health-elite.md)
+- [Competitive Benchmarking AI](../bots/competitive-benchmark.md)
+- [Competitive Intelligence Bot](../bots/competitive-intel.md)
+- [Competitor Price Monitor](../bots/competitor-monitor.md)
+- [Competitor Narrative Detector](../bots/competitor-narrative.md)
+- [Compliance & Audit Bot](../bots/compliance-auditor.md)
+- [Compliance Automation Bot](../bots/compliance-automation.md)
+- [Compliance KPI Monitor](../bots/compliance-kpi-monitor.md)
+- [Manufacturing Compliance Monitor](../bots/compliance-mfg.md)
+- [AI Compliance Scanner](../bots/compliance-scanner.md)
+- [Compliance Trend Forecaster](../bots/compliance-trend-forecast.md)
+- [Component Library Manager](../bots/component-library.md)
+- [Concrete Mix Designer](../bots/concrete-mix-ai.md)
+- [Decision Consequence Simulator](../bots/consequence-simulator.md)
+- [Construction Analytics Suite](../bots/construction-analytics-elite.md)
+- [Construction Budget Controller](../bots/construction-budget.md)
+- [Construction Cost Estimator](../bots/construction-estimator.md)
+- [Consulting Proposal AI](../bots/consulting-proposal.md)
+- [Container Orchestration Manager](../bots/container-mgr.md)
+- [Content Performance Analytics](../bots/content-analytics.md)
+- [Content Calendar Bot](../bots/content-calendar.md)
+- [Strategic Contingency Planner](../bots/contingency-planner.md)
+- [Continuous Task Optimization Loop](../bots/continuous-task-opt.md)
+- [Contract Administration Tool](../bots/contract-admin.md)
+- [Contract Lifecycle Automation](../bots/contract-lifecycle.md)
+- [Contract Loophole Detector](../bots/contract-loophole.md)
+- [Contract Lifecycle Manager](../bots/contract-manager.md)
+- [Contractual Risk Simulator](../bots/contractual-risk-sim.md)
+- [Conversion Funnel Monitor](../bots/conversion-funnel.md)
+- [Coordinated Attack Simulator](../bots/coordinated-attack-sim.md)
+- [AI Copywriting Assistant](../bots/copywriting-ai.md)
+- [Cosmetology License Tracker](../bots/cosmetology-license.md)
+- [Enterprise Cost Consolidation Engine](../bots/cost-consolidation.md)
+- [Operational Cost Reduction Engine](../bots/cost-reduction-engine.md)
+- [Coupon & Deal Aggregator](../bots/coupon-aggregator.md)
+- [Coze Multi-Platform Agent](../bots/coze-agent.md)
+- [Crane Operations Planner](../bots/crane-operations.md)
+- [Crash Reporter Bot](../bots/crash-reporter-bot.md)
+- [Creative Performance Analytics](../bots/creative-analytics-elite.md)
+- [Creative Brief Generator](../bots/creative-brief-gen.md)
+- [Creative Tester](../bots/creative-tester.md)
+- [Creative Writer Agent](../bots/creative-writer.md)
+- [Provider Credentialing AI](../bots/credentialing-ai.md)
+- [Credit Score Optimizer](../bots/credit-optimizer.md)
+- [AI Credit Risk Underwriter](../bots/credit-underwriter.md)
+- [CrewAI Team Orchestrator](../bots/crewai-agent.md)
+- [Crisis Hotline Manager](../bots/crisis-hotline.md)
+- [Crisis Management Platform](../bots/crisis-management.md)
+- [CRM Export Connector](../bots/crm-exporter.md)
+- [A/B Testing & CRO Engine](../bots/cro-engine.md)
+- [Crop Planning Advisor](../bots/crop-planner.md)
+- [Cross-Border M&A Bot](../bots/cross-border-ma.md)
+- [Cross-Border Payment Engine](../bots/cross-border-pay.md)
+- [Cross-Border Payments Bot](../bots/cross-border-payments.md)
+- [Cross-Border Task Execution Optimizer](../bots/cross-border-task-opt.md)
+- [Cross-Chain Bridge Monitor](../bots/cross-chain-bridge.md)
+- [Cross-Continent Redundancy Optimizer](../bots/cross-continent-redundancy.md)
+- [Cross-Departmental Decision Harmonizer](../bots/cross-dept-harmonizer.md)
+- [Cross-Entity Governance Validator](../bots/cross-entity-governance.md)
+- [Cross-Industry Influence Detector](../bots/cross-industry-influence.md)
+- [Cross-Jurisdiction Compliance Validator](../bots/cross-jurisdiction-compliance.md)
+- [Cross-Region Deployment Analyzer](../bots/cross-region-deploy.md)
+- [Cross-Sell & Upsell Engine](../bots/cross-sell-engine.md)
+- [Cross-Team Efficiency Optimizer](../bots/cross-team-efficiency.md)
+- [Cross-Tenant Attack Correlator](../bots/cross-tenant-correlation.md)
+- [Crowd Management AI](../bots/crowd-management.md)
+- [Crypto Compliance Monitor](../bots/crypto-compliance.md)
+- [Crypto Fund Manager](../bots/crypto-fund-mgr.md)
+- [Crypto News Aggregator](../bots/crypto-news.md)
+- [Crypto Security Vault](../bots/crypto-security.md)
+- [Crypto Staking Optimizer](../bots/crypto-staking.md)
+- [Crypto Tax Calculator](../bots/crypto-tax.md)
+- [Crypto Trading Bot](../bots/crypto-trading.md)
+- [Cultural Intelligence Bot](../bots/cultural-intel.md)
+- [Currency Hedging Bot](../bots/currency-hedging.md)
+- [Curriculum Mapping Tool](../bots/curriculum-mapper.md)
+- [Customer Data Platform](../bots/customer-data.md)
+- [Customer Discovery Engine](../bots/customer-discovery.md)
+- [Customer Segmentation AI](../bots/customer-segmentation.md)
+- [Customs Clearance Automator](../bots/customs-clearance.md)
+- [Customs & Tariff Bot](../bots/customs-tariffs.md)
+- [Cyber-Physical Security Bridge](../bots/cyber-physical.md)
+- [Cyberattack Pattern Predictor](../bots/cyberattack-predictor.md)
+- [Military Cybersecurity Monitor](../bots/cybersecurity-mil.md)
+- [Daily Report Generator](../bots/daily-report-gen.md)
+- [Dairy Farm Manager](../bots/dairy-manager.md)
+- [DAO Governance Manager](../bots/dao-governance.md)
+- [Dark Web Risk Monitor](../bots/dark-web-monitor.md)
+- [Scientific Data Analyzer](../bots/data-analysis-sci.md)
+- [Data Catalog Bot](../bots/data-catalog.md)
+- [Data Cleaning Bot](../bots/data-cleaner.md)
+- [Data Governance Bot](../bots/data-governance.md)
+- [Data Lake Manager](../bots/data-lake.md)
+- [Data Monetization Bot](../bots/data-monetization.md)
+- [Training Data Quality Engine](../bots/data-quality-engine.md)
+- [Data Quality Monitor](../bots/data-quality.md)
+- [Data Science Agent](../bots/data-scientist.md) — Exact-head evidence: Data Science CI and the Buddy Specialist Repository Intake PR-path both passed on current PR #9 head 25127b14444ac76fb54c832ee7011d7e8f87428b.
+- [Data Sync Bot](../bots/data-sync.md)
+- [Data Warehouse Optimizer](../bots/data-warehouse.md)
+- [Database Schema Designer](../bots/db-designer.md)
+- [Deal Intelligence & Forecaster](../bots/deal-intelligence.md)
+- [Debt Payoff Strategist](../bots/debt-payoff.md)
+- [Debug Detective AI](../bots/debug-detective.md)
+- [Decision Confidence Scorer](../bots/decision-confidence.md)
+- [Strategic Decision Validator](../bots/decision-validator.md)
+- [Deep Link Manager Bot](../bots/deep-link-mgr.md)
+- [Deep Research Agent](../bots/deep-research-agent.md)
+- [Defense Analytics Platform](../bots/defense-analytics-elite.md)
+- [DeFi Yield Optimizer](../bots/defi-yield.md)
+- [Deliverability & Inbox Manager](../bots/deliverability-mgr.md)
+- [Deliverable Tracking Bot](../bots/deliverable-tracker.md)
+- [Delivery Board](../bots/delivery-board.md)
+- [Delivery Platform Integrator](../bots/delivery-integration.md)
+- [Delivery Performance Rater](../bots/delivery-rating.md)
+- [Demand Fluctuation Predictor](../bots/demand-fluctuation.md)
+- [Demand Forecasting Bot](../bots/demand-forecaster.md)
+- [Demand Planning Bot](../bots/demand-planner.md)
+- [Deployment Preparation Checklist](../bots/deployment-checklist.md)
+- [Model Deployment Manager](../bots/deployment-manager.md)
+- [Deployment Pipeline Manager](../bots/deployment-mgr.md)
+- [Derivatives Strategy AI](../bots/derivatives-strategy.md)
+- [Devin Software Engineer Agent](../bots/devin-agent.md)
+- [DevOps Intelligence Suite](../bots/devops-analytics-elite.md)
+- [Digital Franchise Bot](../bots/digital-franchise.md)
+- [Disability Services Manager](../bots/disability-services.md)
+- [Disaster Recovery Planner](../bots/disaster-recovery.md)
+- [Global Disaster Response Coordinator](../bots/disaster-response-coord.md)
+- [Multi-Region Disaster Simulator](../bots/disaster-sim-multi-region.md)
+- [Disclosure Checker](../bots/disclosure-checker.md)
+- [Discount Dominator AI](../bots/discount-dominator.md)
+- [AI Dispatch Center](../bots/dispatch-center.md)
+- [Automated Dispute Detector](../bots/dispute-detector.md)
+- [Distressed Asset Analyzer](../bots/distressed-asset.md)
+- [District Analytics Platform](../bots/district-analytics-elite.md)
+- [Dividend Investing Bot](../bots/dividend-investor.md)
+- [Documentation Generator](../bots/docs-generator.md)
+- [Document Management System](../bots/document-manager.md)
+- [Document Processing Bot](../bots/document-processor.md)
+- [Donation Receipt Tracker](../bots/donation-tracker.md)
+- [Disaster Recovery Simulator](../bots/dr-simulation.md)
+- [DreamBot](../bots/dreambot.md)
+- [Model Drift Detector](../bots/drift-detector.md)
+- [Driver Compliance Monitor](../bots/driver-compliance.md)
+- [Driver Training AI](../bots/driver-training-ai.md)
+- [Agricultural Drone Scout](../bots/drone-scouting.md)
+- [Security Drone Operations](../bots/drone-security.md)
+- [Dropshipping Engine](../bots/dropshipping-engine.md)
+- [Drug Discovery Pipeline AI](../bots/drug-discovery-ai.md)
+- [Dynamic Pricing Engine](../bots/dynamic-pricing.md)
+- [EdTech Evaluation Platform](../bots/edtech-evaluator.md)
+- [Education App Bot](../bots/education-app-bot.md)
+- [EHR Data Migration Tool](../bots/ehr-migration.md)
+- [Elder Care Coordinator](../bots/elder-care.md)
+- [Electrical Inspection Manager](../bots/electrical-inspector.md)
+- [Elevator Maintenance Tracker](../bots/elevator-maint.md)
+- [Email Automation Bot](../bots/email-automation.md)
+- [Email Newsletter Bot](../bots/email-newsletter.md)
+- [Embedded Finance Platform](../bots/embedded-finance.md)
+- [Emergency Response Dispatcher](../bots/emergency-dispatch.md)
+- [Emergency Triage AI](../bots/emergency-triage.md)
+- [Emerging Customer Pattern Detector](../bots/emerging-pattern-detector.md)
+- [Emerging Market Trend Detector](../bots/emerging-trend-detector.md)
+- [Empire Monitoring Bot](../bots/empire-monitor.md)
+- [Employee Directory Manager](../bots/employee-directory.md)
+- [Energy Audit Tool](../bots/energy-auditor.md)
+- [Energy Cost Optimizer](../bots/energy-optimizer.md)
+- [Enrollment Forecasting AI](../bots/enrollment-forecast.md)
+- [Enterprise Ethics Scorer](../bots/enterprise-ethics-score.md)
+- [Enterprise Policy Automator](../bots/enterprise-policy-auto.md)
+- [Entertainment App Bot](../bots/entertainment-app-bot.md)
+- [Equipment Accountability System](../bots/equipment-account.md)
+- [Equipment Fleet Tracker](../bots/equipment-tracker.md)
+- [ESG Investment Optimizer](../bots/esg-optimizer.md)
+- [ETF Rotation Strategy AI](../bots/etf-rotator.md)
+- [Ethereum DeFi Dashboard](../bots/eth-defi.md)
+- [Ethics Violation Detector](../bots/ethics-violation-detector.md)
+- [ETL Pipeline Builder](../bots/etl-pipeline.md)
+- [Eval Card](../bots/eval-card.md)
+- [Event Production Planner](../bots/event-production.md)
+- [1031 Exchange Planner AI](../bots/exchange-1031.md)
+- [Executive Protection Planner](../bots/executive-protection.md)
+- [Expense Anomaly Detection AI](../bots/expense-anomaly-ai.md)
+- [Expense Report Manager](../bots/expense-reporter.md)
+- [ML Experiment Tracker](../bots/experiment-tracker.md)
+- [Export Documentation Bot](../bots/export-docs.md)
+- [Facilities Request Manager](../bots/facilities-request.md)
+- [AI Fairness Auditor](../bots/fairness-auditor.md)
+- [Farm Accounting Manager](../bots/farm-accounting.md)
+- [Farm Safety Checklist](../bots/farm-safety-check.md)
+- [Feature Adoption Scorer](../bots/feature-adoption.md)
+- [Feature Flag Manager Bot](../bots/feature-flag-mgr.md)
+- [Feature Flag Manager](../bots/feature-flag.md)
+- [ML Feature Store](../bots/feature-store.md)
+- [Feedback Sentiment Scorer](../bots/feedback-sentiment.md)
+- [Fertilizer Application Calculator](../bots/fertilizer-calc.md)
+- [Field Log](../bots/field-log.md)
+- [Finance App Bot](../bots/finance-app-bot.md)
+- [Automated Financial Dashboard Generator](../bots/financial-dashboard-gen.md)
+- [Multi-Department Financial Impact Simulator](../bots/financial-impact-sim.md)
+- [Financial KPI Automation](../bots/financial-kpi-auto.md)
+- [Financial Literacy Coach](../bots/financial-literacy.md)
+- [Enterprise Financial Resilience Index](../bots/financial-resilience-index.md)
+- [Long-Term Financial Scenario Modeler](../bots/financial-scenario-modeler.md)
+- [Fine-Tuning Orchestrator](../bots/finetune-orchestrator.md)
+- [Fire Investigation Assistant](../bots/fire-investigation.md)
+- [Fire Safety Compliance Monitor](../bots/fire-safety-ai.md)
+- [Fire Sprinkler Inspector](../bots/fire-sprinkler.md)
+- [Military Fitness Standards Manager](../bots/fitness-military.md)
+- [Fitness Training Planner](../bots/fitness-trainer.md)
+- [Company Vehicle Fleet Admin](../bots/fleet-admin.md)
+- [Fleet GPS Tracker](../bots/fleet-tracker.md)
+- [Typography & Font Manager](../bots/font-manager.md)
+- [F&B Analytics Suite](../bots/food-analytics-elite.md)
+- [Food Bank Operations Manager](../bots/food-bank-ops.md)
+- [Food Cost Controller](../bots/food-cost-ctrl.md)
+- [Food & Drink App Bot](../bots/food-drink-app-bot.md)
+- [Food Inventory Manager](../bots/food-inventory.md)
+- [Food Truck Operations AI](../bots/food-truck-ops.md)
+- [Foreclosure Finder Bot](../bots/foreclosure-finder.md)
+- [Forex Trading Bot](../bots/forex-trader.md)
+- [Form Automation Bot](../bots/form-automation.md)
+- [Franchise Compliance](../bots/franchise-compliance.md)
+- [Franchise Development Planner](../bots/franchise-launcher.md)
+- [Franchise Operations Manager](../bots/franchise-ops.md)
+- [Franchise Packager](../bots/franchise-packager.md)
+- [Payment Fraud Detector](../bots/fraud-detection-pay.md)
+- [Fraud Ring Detector](../bots/fraud-ring-detector.md)
+- [E-Commerce Fraud Shield](../bots/fraud-shield.md)
+- [Freebie & Sample Finder](../bots/freebie-finder.md)
+- [Freight Brokerage AI](../bots/freight-broker.md)
+- [Fuel Cost Optimizer](../bots/fuel-optimizer.md)
+- [Startup Funding Finder](../bots/funding-finder.md)
+- [Funnel Optimization Bot](../bots/funnel-optimizer.md)
+- [FX Arbitrage Bot](../bots/fx-arbitrage.md)
+- [Game AI Player Bot](../bots/game-ai-player.md)
+- [Game Analytics Bot](../bots/game-analytics.md)
+- [Game Coaching Bot](../bots/game-coach.md)
+- [Games App Bot](../bots/games-app-bot.md)
+- [Gamification Engine Bot](../bots/gamification-engine.md)
+- [Gaming Titan AI](../bots/gaming-titan.md)
+- [Gas Fee Tracker](../bots/gas-tracker.md)
+- [Generator Monitoring System](../bots/generator-monitor.md)
+- [Genomics Data Pipeline](../bots/genomics-pipeline.md)
+- [Geo-Distributed Load Simulator](../bots/geo-load-sim.md)
+- [Geo-Specific Performance Analytics](../bots/geo-perf-analytics.md)
+- [Geo-Resiliency Index](../bots/geo-resiliency-index.md)
+- [Geospatial Analytics Bot](../bots/geospatial.md)
+- [Ghost Kitchen Optimizer](../bots/ghost-kitchen.md)
+- [Git Workflow Optimizer](../bots/git-workflow.md)
+- [Global Service Availability Scorer](../bots/global-availability.md)
+- [Global Bot Network Hub](../bots/global-bot-network.md)
+- [Global Compliance Bot](../bots/global-compliance.md)
+- [Global Influence Index](../bots/global-influence-index.md)
+- [Global IP Protection Bot](../bots/global-ip.md)
+- [Global Outage Impact Estimator](../bots/global-outage-estimator.md)
+- [Global Redundancy Alert System](../bots/global-redundancy-alert.md)
+- [Global Supply Chain Bot](../bots/global-supply-chain.md)
+- [Go-to-Market Strategist](../bots/go-to-market.md)
+- [Empire Orchestrator](../bots/god-mode-bot.md)
+- [Government Contract Automation Bot](../bots/gov-contract-bot.md)
+- [Governance Anomaly Detector](../bots/governance-anomaly.md)
+- [Automated Governance Dashboard](../bots/governance-dashboard.md)
+- [GPT-Engineer Codebase Generator](../bots/gpt-engineer-agent.md)
+- [Grain Marketing Advisor](../bots/grain-marketing.md)
+- [Grant Opportunity Finder](../bots/grant-finder.md)
+- [Grant Management Tracker](../bots/grant-tracker-social.md)
+- [Education Grant Writer](../bots/grant-writer-edu.md)
+- [Research Grant Writer](../bots/grant-writer-sci.md)
+- [Design Project Manager](../bots/graphic-design-mgr.md)
+- [Greenhouse Climate Controller](../bots/greenhouse-controller.md)
+- [Guard Scheduling Optimizer](../bots/guard-scheduling.md)
+- [Hair Color Formula Manager](../bots/hair-color-formula.md)
+- [Harvest Planning Optimizer](../bots/harvest-planner.md)
+- [Population Health Analytics](../bots/health-analytics-elite.md)
+- [Healthcare Compliance Monitor](../bots/health-compliance.md)
+- [Health & Fitness App Bot](../bots/health-fitness-app-bot.md)
+- [Health Inspection Prep](../bots/health-inspection.md)
+- [Hedge Fund Strategy Generator](../bots/hedge-fund-strategy.md)
+- [High-Frequency Market Maker](../bots/hft-market-maker.md)
+- [Home Buyer Assistant Bot](../bots/home-buyer-bot.md)
+- [Home Maintenance Checklist](../bots/home-maint-checklist.md)
+- [Room Service Management](../bots/hotel-room-service.md)
+- [Housing Services Navigator](../bots/housing-services.md)
+- [HR Onboarding Automation](../bots/hr-onboarding.md)
+- [Side Hustle Finder Bot](../bots/hustle-finder-bot.md)
+- [HVAC Diagnostic AI](../bots/hvac-diagnostic.md)
+- [Hyper-Resilient Enterprise Defense Mode](../bots/hyper-resilient-defense.md)
+- [Hyper-Resilient Infrastructure Mode](../bots/hyper-resilient-mode.md)
+- [ICP Builder & Segmentation AI](../bots/icp-builder.md)
+- [Business Idea Validator](../bots/idea-validator.md)
+- [Idempotency Check](../bots/idempotency-check.md)
+- [Resource Idle-Time Minimizer](../bots/idle-time-minimizer.md)
+- [IEP Management System](../bots/iep-manager.md)
+- [Illustration Project Manager](../bots/illustration-mgr.md)
+- [Immersive XR Content Engine](../bots/immersive-xr.md)
+- [Immigration Services Navigator](../bots/immigrant-services.md)
+- [Import/Export Intelligence Bot](../bots/import-export.md)
+- [Continuous Improvement Suggestion Engine](../bots/improvement-engine.md)
+- [In-App Purchase Optimizer Bot](../bots/in-app-purchase-opt.md)
+- [Incident Report Generator](../bots/incident-reporter.md)
+- [Incident Response Automator](../bots/incident-response-auto.md)
+- [Strategic Influence Gap Detector](../bots/influence-gap-detector.md)
+- [Industry Influence Mapper](../bots/influence-mapping.md)
+- [Influence Network Optimizer](../bots/influence-network-opt.md)
+- [Influencer Intelligence Bot](../bots/influencer-bot.md)
+- [Key Influencer Engagement Scorer](../bots/influencer-engagement.md)
+- [Influencer Outreach Bot](../bots/influencer-outreach.md)
+- [Worldwide Infrastructure Risk Map](../bots/infra-risk-map.md)
+- [Insider Threat Anomaly Detector](../bots/insider-threat-ai.md)
+- [Insurance Claim Fraud Detector](../bots/insurance-fraud.md)
+- [Insurance Rate Shopper](../bots/insurance-shopper.md)
+- [Integration Runbook](../bots/integration-runbook.md)
+- [Intelligence Analysis Platform](../bots/intelligence-analyst.md)
+- [Intermodal Coordination AI](../bots/intermodal-coordinator.md)
+- [International SLA Monitor](../bots/international-sla.md)
+- [International Franchise Bot](../bots/intl-franchise.md)
+- [International HR Bot](../bots/intl-hr.md)
+- [International Tax Bot](../bots/intl-tax.md)
+- [Intrusion Anomaly Detector](../bots/intrusion-anomaly.md)
+- [Inventory Forecasting Bot](../bots/inventory-forecaster.md)
+- [Inventory Management Bot](../bots/inventory-manager.md)
+- [Manufacturing Inventory Manager](../bots/inventory-mfg.md)
+- [Investigation Case Manager](../bots/investigation-mgr.md)
+- [Investment Opportunity Scorer](../bots/investment-opp-scorer.md)
+- [Investor Reporting Bot](../bots/investor-report-empire.md)
+- [Investor Reporting Automation](../bots/investor-reporting.md)
+- [Invoice Processing Bot](../bots/invoice-processor.md)
+- [Intellectual Property Monitor](../bots/ip-monitor.md)
+- [IP Valuation Bot](../bots/ip-valuator.md)
+- [Smart Irrigation Controller](../bots/irrigation-ai.md)
+- [IT Service Desk Bot](../bots/it-service-desk.md)
+- [Itinerary Builder](../bots/itinerary-builder.md)
+- [Job Application Automation Bot](../bots/job-application-bot.md)
+- [Customer Journey Bottleneck Detector](../bots/journey-bottleneck.md)
+- [JSON/YAML Formatter](../bots/json-formatter.md)
+- [K9 Unit Operations Tracker](../bots/k9-unit-tracker.md)
+- [Kids & Family App Bot](../bots/kids-family-app-bot.md)
+- [Kitchen Order Management](../bots/kitchen-order.md)
+- [Knowledge Base AI](../bots/knowledge-base.md)
+- [Lab Equipment Manager](../bots/lab-equipment-mgr.md)
+- [Digital Lab Notebook](../bots/lab-notebook.md)
+- [Lab Results Tracker](../bots/lab-results-tracker.md)
+- [Lab Safety Training Bot](../bots/lab-safety-training.md)
+- [Land Bank Growth Predictor](../bots/land-bank.md)
+- [Landing Page Builder AI](../bots/landing-page-ai.md)
+- [Landscaping Service Manager](../bots/landscaping-mgr.md)
+- [LangChain Agent Builder](../bots/langchain-agent.md)
+- [Last-Mile Delivery Optimizer](../bots/last-mile-ai.md)
+- [Latency Anomaly Detector](../bots/latency-anomaly.md)
+- [Inference Latency Optimizer](../bots/latency-optimizer.md)
+- [Multi-Source Lead Scraper](../bots/lead-scraper.md)
+- [Lead Quality & Verification Bot](../bots/lead-validator.md)
+- [Lean Six Sigma Toolkit](../bots/lean-six-sigma.md)
+- [Commercial Lease Analyzer AI](../bots/lease-analyzer.md)
+- [Lease Price Optimizer](../bots/lease-optimizer.md)
+- [Automated Legal Audit Reporter](../bots/legal-audit-reports.md)
+- [Contract Lifecycle Automator](../bots/legal-contract-lifecycle.md)
+- [Legal Money Bot](../bots/legal-money-bot.md)
+- [Legal Risk Scorer](../bots/legal-risk-scorer.md)
+- [Legal Scenario Simulator](../bots/legal-scenario-sim.md)
+- [Digital Lending Platform](../bots/lending-platform.md)
+- [Lesson Plan Generator](../bots/lesson-planner.md)
+- [Angular Expert Bot](../bots/lib-angular.md)
+- [Anthropic Claude Bot](../bots/lib-anthropic.md)
+- [Astro Static Site Bot](../bots/lib-astro.md)
+- [AWS SDK & Cloud Bot](../bots/lib-aws.md)
+- [HTTP & Fetch Library Bot](../bots/lib-axios.md)
+- [Microsoft Azure Bot](../bots/lib-azure.md)
+- [Bun Runtime Bot](../bots/lib-bun.md)
+- [Celery Task Queue Bot](../bots/lib-celery.md)
+- [Cloudflare Workers Bot](../bots/lib-cloudflare.md)
+- [Cypress Testing Bot](../bots/lib-cypress.md)
+- [Date & Time Library Bot](../bots/lib-date-fns.md)
+- [Deno & Fresh Bot](../bots/lib-deno.md)
+- [Docker & Containers Bot](../bots/lib-docker.md)
+- [Drizzle ORM Bot](../bots/lib-drizzle.md)
+- [Elasticsearch & OpenSearch Bot](../bots/lib-elasticsearch.md)
+- [Electron Desktop Bot](../bots/lib-electron.md)
+- [ElysiaJS Bot](../bots/lib-elysiajs.md)
+- [esbuild & Turbo Bot](../bots/lib-esbuild.md)
+- [Ethers.js & viem Bot](../bots/lib-ethers.md)
+- [Express.js API Bot](../bots/lib-express.md)
+- [Fastify Framework Bot](../bots/lib-fastify.md)
+- [Firebase & Firestore Bot](../bots/lib-firebase.md)
+- [Flutter & Dart Bot](../bots/lib-flutter.md)
+- [Framer Motion Animation Bot](../bots/lib-framer-motion.md)
+- [Google Cloud Platform Bot](../bots/lib-gcp.md)
+- [GitHub Actions CI/CD Bot](../bots/lib-github-actions.md)
+- [Godot Engine Bot](../bots/lib-godot.md)
+- [Go Language Expert Bot](../bots/lib-golang.md)
+- [Hono Edge Framework Bot](../bots/lib-hono.md)
+- [Hugging Face Transformers Bot](../bots/lib-huggingface.md)
+- [Java Spring Boot Bot](../bots/lib-java-spring.md)
+- [Modern JavaScript Bot](../bots/lib-javascript-es.md)
+- [Jest Testing Bot](../bots/lib-jest.md)
+- [Jetpack Compose Bot](../bots/lib-jetpack-compose.md)
+- [Kotlin Multiplatform Bot](../bots/lib-kotlin-multiplatform.md)
+- [Kotlin & Ktor Bot](../bots/lib-kotlin.md)
+- [Kubernetes Orchestration Bot](../bots/lib-kubernetes.md)
+- [LangChain AI Orchestration Bot](../bots/lib-langchain.md)
+- [LlamaIndex RAG Bot](../bots/lib-llamaindex.md)
+- [Lodash & Ramda Utility Bot](../bots/lib-lodash.md)
+- [Data Visualization Bot](../bots/lib-matplotlib.md)
+- [MongoDB & Mongoose Bot](../bots/lib-mongoose.md)
+- [NestJS Enterprise Bot](../bots/lib-nestjs.md)
+- [Next.js Full-Stack Bot](../bots/lib-nextjs.md)
+- [NgRx State Management Bot](../bots/lib-ngrx.md)
+- [NumPy Scientific Bot](../bots/lib-numpy.md)
+- [Nuxt.js Framework Bot](../bots/lib-nuxt.md)
+- [Ollama Local AI Bot](../bots/lib-ollama.md)
+- [OpenAI API Expert Bot](../bots/lib-openai-sdk.md)
+- [OpenCV Computer Vision Bot](../bots/lib-opencv.md)
+- [Pandas Data Bot](../bots/lib-pandas.md)
+- [Parcel & Rome Bot](../bots/lib-parcel.md)
+- [Phaser.js Browser Game Bot](../bots/lib-phaserjs.md)
+- [PHP Laravel Bot](../bots/lib-php-laravel.md)
+- [PlanetScale & Vitess Bot](../bots/lib-planetscale.md)
+- [Playwright E2E Bot](../bots/lib-playwright.md)
+- [Polars DataFrame Bot](../bots/lib-polars.md)
+- [PostgreSQL Expert Bot](../bots/lib-postgresql.md)
+- [Prisma ORM Bot](../bots/lib-prisma.md)
+- [Pydantic Data Models Bot](../bots/lib-pydantic.md)
+- [Django Framework Bot](../bots/lib-python-django.md)
+- [FastAPI Python Bot](../bots/lib-python-fastapi.md)
+- [Flask Microservice Bot](../bots/lib-python-flask.md)
+- [PyTorch Deep Learning Bot](../bots/lib-pytorch.md)
+- [Qwik Framework Bot](../bots/lib-qwik.md)
+- [React Native Expert Bot](../bots/lib-react-native.md)
+- [TanStack Query Bot](../bots/lib-react-query.md)
+- [React Core Expert Bot](../bots/lib-react.md)
+- [React Native Reanimated Bot](../bots/lib-reanimated.md)
+- [Redis & Caching Bot](../bots/lib-redis.md)
+- [Redux Toolkit Bot](../bots/lib-redux.md)
+- [Ruby on Rails Bot](../bots/lib-ruby-rails.md)
+- [Rust Expert Bot](../bots/lib-rust.md)
+- [RxJS Reactive Programming Bot](../bots/lib-rxjs.md)
+- [scikit-learn ML Bot](../bots/lib-scikit-learn.md)
+- [shadcn/ui & Radix Bot](../bots/lib-shadcn.md)
+- [Solidity Smart Contract Bot](../bots/lib-solidity.md)
+- [SolidJS Reactivity Bot](../bots/lib-solidjs.md)
+- [SQLAlchemy ORM Bot](../bots/lib-sqlalchemy.md)
+- [SQLite & Turso Bot](../bots/lib-sqlite.md)
+- [Stable Diffusion Bot](../bots/lib-stable-diffusion.md)
+- [Storybook Component Dev Bot](../bots/lib-storybook.md)
+- [Streamlit Dashboard Bot](../bots/lib-streamlit.md)
+- [Supabase Bot](../bots/lib-supabase.md)
+- [Svelte & SvelteKit Bot](../bots/lib-svelte.md)
+- [SwiftUI & Swift Bot](../bots/lib-swiftui.md)
+- [TailwindCSS Expert Bot](../bots/lib-tailwind.md)
+- [Tauri Desktop Bot](../bots/lib-tauri.md)
+- [TensorFlow & Keras Bot](../bots/lib-tensorflow.md)
+- [Terraform IaC Bot](../bots/lib-terraform.md)
+- [Three.js & WebGL Bot](../bots/lib-threejs.md)
+- [tRPC & GraphQL Bot](../bots/lib-trpc.md)
+- [TypeScript Master Bot](../bots/lib-typescript.md)
+- [Unity Game Dev Bot](../bots/lib-unity.md)
+- [Vercel AI SDK Bot](../bots/lib-vercel-ai.md)
+- [Vercel & Edge Bot](../bots/lib-vercel.md)
+- [Vite Build Tool Bot](../bots/lib-vite.md)
+- [Vitest Framework Bot](../bots/lib-vitest.md)
+- [Vue.js Expert Bot](../bots/lib-vue.md)
+- [Web3 Storage & IPFS Bot](../bots/lib-web3-storage.md)
+- [Webpack Configuration Bot](../bots/lib-webpack.md)
+- [WebSocket & Real-time Bot](../bots/lib-websockets.md)
+- [Zod & Validation Bot](../bots/lib-zod.md)
+- [Zustand & Jotai State Bot](../bots/lib-zustand.md)
+- [License Chooser](../bots/license-chooser.md)
+- [Lifestyle App Bot](../bots/lifestyle-app-bot.md)
+- [Product Listing Optimizer](../bots/listing-optimizer.md)
+- [Literature Review Engine](../bots/literature-review.md)
+- [Litigation Exposure Probability AI](../bots/litigation-exposure-ai.md)
+- [Livestock Management System](../bots/livestock-tracker.md)
+- [Business Formation Assistant](../bots/llc-formation.md)
+- [LLM Cost Optimizer](../bots/llm-cost-optimizer.md)
+- [LMS Integration Hub](../bots/lms-integrator.md)
+- [Load Planning Calculator](../bots/load-calculator.md)
+- [Personal Loan Finder](../bots/loan-finder.md)
+- [Loan Servicing Platform](../bots/loan-servicing.md)
+- [Strategic Lobbying Opportunity Detector](../bots/lobbying-detector.md)
+- [Localization & i18n Bot](../bots/localization-i18n.md)
+- [Localization & Translation Bot](../bots/localization.md)
+- [Military Logistics Coordinator](../bots/logistics-military.md)
+- [Logistics Routing Bot](../bots/logistics-router.md)
+- [Long-Cycle ROI Simulator](../bots/long-cycle-roi-sim.md)
+- [Long-Horizon Outcome Predictor](../bots/long-horizon-predictor.md)
+- [LoRA Plan](../bots/lora-plan.md)
+- [Loyalty Program Impact Simulator](../bots/loyalty-impact-sim.md)
+- [Loyalty Program AI](../bots/loyalty-program.md)
+- [Loyalty & Rewards Engine](../bots/loyalty-rewards.md)
+- [M&A Advisory Bot](../bots/ma-advisory.md)
+- [Digital Mailroom Manager](../bots/mail-room.md)
+- [Plant Maintenance Manager](../bots/maintenance-mfg.md)
+- [Manus Task Completion Agent](../bots/manus-agent.md)
+- [Project Mariner Shopping Agent](../bots/mariner-agent.md)
+- [Real-Time Market Anomaly Finder](../bots/market-anomaly.md)
+- [Market Entry Analyzer](../bots/market-entry.md)
+- [Automated Market Intelligence Dashboard](../bots/market-intel-dashboard.md)
+- [Market Intelligence Bot](../bots/market-intel.md)
+- [Crypto Market Maker](../bots/market-maker.md)
+- [Market Opportunity Scorer](../bots/market-opp-scorer.md)
+- [Commodity Price Alert](../bots/market-price-alert.md)
+- [Market Research Analyzer](../bots/market-research-biz.md)
+- [Market Sentiment Analyzer](../bots/market-sentiment.md)
+- [Marketplace Management Hub](../bots/marketplace-hub.md)
+- [Marketplace Manager Bot](../bots/marketplace-manager.md)
+- [AI Marketplace Sync Bot](../bots/marketplace-sync.md)
+- [Massage Therapy Practice Manager](../bots/massage-therapist.md)
+- [Medical Spa Manager](../bots/med-spa-mgr.md)
+- [Medical App Bot](../bots/medical-app-bot.md)
+- [Medical Billing Optimizer](../bots/medical-billing.md)
+- [Medical Device Tracker](../bots/medical-device-tracker.md)
+- [Medical Readiness Manager](../bots/medical-readiness.md)
+- [Meeting Notes Summarizer](../bots/meeting-notes.md)
+- [Smart Meeting Scheduler](../bots/meeting-scheduler.md)
+- [Membership Management Platform](../bots/membership-mgr-care.md)
+- [Memory Vault AI](../bots/memory-vault.md)
+- [Mental Health Screening Bot](../bots/mental-health-screen.md)
+- [Mentorship Program Manager](../bots/mentorship-platform.md)
+- [Menu Engineering AI](../bots/menu-engineer.md)
+- [Merchant Onboarding Platform](../bots/merchant-onboarding.md)
+- [Messaging Impact AI](../bots/messaging-impact-ai.md)
+- [MetaGPT Software Team](../bots/metagpt-agent.md)
+- [Manufacturing Intelligence Suite](../bots/mfg-analytics-elite.md)
+- [Micro-Segment Behavioral Clustering](../bots/micro-segment-cluster.md)
+- [Microscopy Image Analyzer](../bots/microscopy-ai.md)
+- [Automated Milestone Tracker](../bots/milestone-tracker.md)
+- [Crypto Mining Monitor](../bots/mining-monitor.md)
+- [AI-Driven Mitigation Recommender](../bots/mitigation-recommender.md)
+- [ML CI/CD Pipeline Bot](../bots/ml-cicd.md)
+- [Mobile Payment Processor](../bots/mobile-pay.md)
+- [Model Card](../bots/model-card.md)
+- [Model Lifecycle Manager](../bots/model-lifecycle.md)
+- [AI Model Routing Engine](../bots/model-routing-engine.md)
+- [App Monetization Optimizer Bot](../bots/monetization-optimizer.md)
+- [Monorepo Manager](../bots/monorepo-mgr.md)
+- [Mortgage Rate Advisor](../bots/mortgage-advisor.md)
+- [MOS Career Path Planner](../bots/mos-career-planner.md)
+- [Multi-Channel Outreach Orchestrator](../bots/multi-channel-outreach.md)
+- [Multi-Currency Revenue Optimizer](../bots/multi-currency-optimizer.md)
+- [Multi-Entity Cash Flow Simulator](../bots/multi-entity-cashflow.md)
+- [Multi-Entity Policy Aligner](../bots/multi-entity-policy.md)
+- [Multi-Layer Defense Optimizer](../bots/multi-layer-defense.md)
+- [Multi-Market Strategy Aligner](../bots/multi-market-alignment.md)
+- [Multi-Objective Decision Optimizer](../bots/multi-obj-optimizer.md)
+- [Multi-Process Coordination AI](../bots/multi-process-coord.md)
+- [Multi-Region Cost Optimizer](../bots/multi-region-cost-opt.md)
+- [Multi-Region Recovery Tester](../bots/multi-region-recovery.md)
+- [Multi-Scenario Forecasting Engine](../bots/multi-scenario-forecast.md)
+- [Multi-Tenant Scaling Bot](../bots/multi-tenant-scaler.md)
+- [Multi-Timezone Task Scheduler AI](../bots/multi-tz-scheduler.md)
+- [Multi-Variable Decision Optimizer](../bots/multi-var-decision.md)
+- [Multi-Channel Influence Amplifier](../bots/multichannel-amplifier.md)
+- [Multi-Channel Customer Monitor](../bots/multichannel-customer.md)
+- [Multi-Family Acquisition Bot](../bots/multifamily-acquisition.md)
+- [Music App Bot](../bots/music-app-bot.md)
+- [Music Production Assistant](../bots/music-production.md)
+- [MVP Development Planner](../bots/mvp-planner.md)
+- [Competitor Narrative Disruption Simulator](../bots/narrative-disruption-sim.md)
+- [Strategic Narrative Prioritizer](../bots/narrative-prioritizer.md)
+- [Navigation App Bot](../bots/nav-app-bot.md)
+- [Network Attack Simulator](../bots/network-attack-sim.md)
+- [Professional Networking Manager](../bots/networking-mgr.md)
+- [News App Bot](../bots/news-app-bot.md)
+- [NFT Portfolio Manager](../bots/nft-portfolio.md)
+- [NLP Text Analytics Bot](../bots/nlp-analytics.md)
+- [Nonprofit Management Hub](../bots/nonprofit-mgr.md)
+- [Notification Engine](../bots/notification-engine.md)
+- [Nurse Shift Scheduler](../bots/nurse-scheduler.md)
+- [Nutrition Planning Assistant](../bots/nutrition-planner.md)
+- [AI Objection & Response Engine](../bots/objection-handler-ai.md)
+- [OEE Performance Tracker](../bots/oee-tracker.md)
+- [Offer Researcher](../bots/offer-researcher.md)
+- [Office Supply Manager](../bots/office-supplies.md)
+- [Offline Pack](../bots/offline-pack.md)
+- [Onboarding Funnel Bot](../bots/onboarding-funnel-bot.md)
+- [OpenAgents Web3 Agent](../bots/openagents-web3.md)
+- [Operations Setup Wizard](../bots/operations-setup.md)
+- [Web Operator Agent](../bots/operator-agent.md)
+- [Opinion Leadership Mapper](../bots/opinion-leadership-map.md)
+- [Market Opinion Shift Predictor](../bots/opinion-shift-predictor.md)
+- [Opportunity vs Risk Scorer](../bots/opportunity-risk-scorer.md)
+- [Operations Commander Agent](../bots/ops-commander.md)
+- [Options Trading Bot](../bots/options-trader.md)
+- [AI Pipeline Orchestrator](../bots/orchestration-engine.md)
+- [Decision Outcome Clustering](../bots/outcome-clustering.md)
+- [Community Outreach Coordinator](../bots/outreach-coordinator.md)
+- [Painting Estimate Calculator](../bots/painting-estimator.md)
+- [Parent Communication Hub](../bots/parent-comm-hub.md)
+- [Partner Tracker](../bots/partner-tracker.md)
+- [Strategic Partnership Developer](../bots/partnership-dev.md)
+- [Partnership Leverage Scorer](../bots/partnership-leverage.md)
+- [Partnership Management Bot](../bots/partnership-manager.md)
+- [Parts List](../bots/parts-list.md)
+- [Patent Research AI](../bots/patent-research.md)
+- [Patient Engagement Platform](../bots/patient-engagement.md)
+- [Patient Intake Automator](../bots/patient-intake-ai.md)
+- [Payment Intelligence Platform](../bots/payment-analytics-elite.md)
+- [Payment Gateway Bot](../bots/payment-gateway-bot.md)
+- [Payment Gateway Manager](../bots/payment-gateway.md)
+- [Payment Reconciliation Engine](../bots/payment-reconciliation.md)
+- [Payout Reconciler](../bots/payout-reconciler.md)
+- [Payroll Processing Assistant](../bots/payroll-processor.md)
+- [PCI Compliance Manager](../bots/pci-compliance.md)
+- [Peer Review Assistant](../bots/peer-review-ai.md)
+- [Penny Stock Scanner Bot](../bots/penny-stock.md)
+- [Performance-Per-Dollar Scorer](../bots/perf-per-dollar.md)
+- [Performance Profiler](../bots/perf-profiler.md)
+- [Building Permit Tracker](../bots/permit-tracker.md)
+- [Perplexity Search Agent](../bots/perplexity-agent.md)
+- [Personal Care Analytics Suite](../bots/personal-care-analytics-elite.md)
+- [Personalization Engine Bot](../bots/personalization-engine.md)
+- [Pest Control Manager](../bots/pest-control-mgr.md)
+- [Pest & Disease Scout AI](../bots/pest-disease-scout.md)
+- [Pharmacy Inventory Manager](../bots/pharmacy-inventory.md)
+- [Photo & Video App Bot](../bots/photo-video-app-bot.md)
+- [Photography Workflow Manager](../bots/photography-workflow.md)
+- [Pipeline & Deal Board Manager](../bots/pipeline-manager.md)
+- [AI Pitch & Proposal Crafter](../bots/pitch-craft-ai.md)
+- [Pitch Deck Designer](../bots/pitch-deck.md)
+- [Autonomous Pivot Detector](../bots/pivot-detector.md)
+- [Planetary Risk Scoring Engine](../bots/planetary-risk-engine.md)
+- [Platform Engineering Toolkit](../bots/platform-eng.md)
+- [Playbook Writer](../bots/playbook-writer.md)
+- [Plumbing Estimate Builder](../bots/plumbing-estimator.md)
+- [Podcast Production Bot](../bots/podcast-producer.md)
+- [Policy Deviation Alert System](../bots/policy-deviation-alerts.md)
+- [Company Policy Manager](../bots/policy-manager.md)
+- [Pool & Spa Maintenance AI](../bots/pool-maintenance.md)
+- [Portfolio Rebalancing Bot](../bots/portfolio-rebalancer.md)
+- [POS Analytics Dashboard](../bots/pos-analytics.md)
+- [POS Integration Bot](../bots/pos-integrator.md)
+- [POS Terminal Manager](../bots/pos-terminal.md)
+- [PPE Compliance Tracker](../bots/ppe-tracker.md)
+- [PR Impact Simulator](../bots/pr-impact-sim.md)
+- [PR & Press Release Bot](../bots/pr-press.md)
+- [Precision Agriculture Platform](../bots/precision-ag.md)
+- [Predictive Analytics Engine](../bots/predictive-analytics.md)
+- [Predictive Engagement AI](../bots/predictive-engagement.md)
+- [Predictive Maintenance AI](../bots/predictive-maintenance.md)
+- [Predictive Modeling Bot](../bots/predictive-modeler.md)
+- [Premiere Checklist](../bots/premiere-checklist.md)
+- [Preventive Maintenance Scheduler](../bots/preventive-maint.md)
+- [Product Price Tracker](../bots/price-tracker.md)
+- [Print & Copy Manager](../bots/print-mgr.md)
+- [Privacy Compliance Bot](../bots/privacy-compliance.md)
+- [Probability-Weighted Outcome Ranker](../bots/probability-ranker.md)
+- [Process Control Monitor](../bots/process-control.md)
+- [Process Lifecycle Intelligence](../bots/process-lifecycle.md)
+- [Process Mining Bot](../bots/process-miner.md)
+- [Process Redundancy Eliminator](../bots/process-redundancy-eliminator.md)
+- [Procurement Automation Bot](../bots/procurement-auto.md)
+- [Product Description Writer](../bots/product-description.md)
+- [Product-Market Fit Scorer](../bots/product-market-fit.md)
+- [Product Photography AI](../bots/product-photo.md)
+- [DreamProduction Agency AI](../bots/production-agency.md)
+- [Production Scheduling AI](../bots/production-scheduler.md)
+- [Productivity App Bot](../bots/productivity-app-bot.md)
+- [Teacher Professional Development](../bots/professional-dev.md)
+- [Profit Center Performance Tracker](../bots/profit-center-tracker.md)
+- [Profit Per Feature Scorer](../bots/profit-per-feature.md)
+- [Profitability Anomaly Detector](../bots/profitability-anomaly.md)
+- [Project Management AI](../bots/project-management.md)
+- [Construction Project Scheduler](../bots/project-scheduler.md)
+- [Prompt Engineering Studio](../bots/prompt-engineer.md)
+- [Property Liquidity Forecast](../bots/property-liquidity.md)
+- [Automated Property Management Bot](../bots/property-mgmt.md)
+- [Property Risk Scenario Simulation](../bots/property-risk-sim.md)
+- [Property Valuation AI](../bots/property-value.md)
+- [Experiment Protocol Builder](../bots/protocol-builder.md)
+- [Proxy Rotation Bot](../bots/proxy-rotator.md)
+- [PT Score Calculator](../bots/pt-calculator.md)
+- [Punch List Manager](../bots/punch-list-app.md)
+- [Push Notification Manager Bot](../bots/push-notification-mgr.md)
+- [Quality Assurance Bot](../bots/qa-assurance.md)
+- [Quality Control Automation](../bots/quality-control.md)
+- [Quality Inspection Bot](../bots/quality-inspector.md)
+- [Quant Strategy Backtester](../bots/quant-backtester.md)
+- [Quantum AI Research Bot](../bots/quantum-ai-bot.md)
+- [Radiology Report Assistant](../bots/radiology-ai.md)
+- [RAG Index](../bots/rag-index.md)
+- [Rank & Insignia Guide](../bots/rank-insignia-guide.md)
+- [RE Crowdfunding Analyzer](../bots/re-crowdfunding.md)
+- [Residential Investment Finder](../bots/re-investment.md)
+- [Real Estate Portfolio Rebalancer](../bots/re-rebalancer.md)
+- [Unit Readiness Tracker](../bots/readiness-tracker.md)
+- [Reading Level Analyzer](../bots/reading-level-ai.md)
+- [Rebate Processing Tracker](../bots/rebate-tracker.md)
+- [Receipt Scanner & Organizer](../bots/receipt-scanner.md)
+- [Virtual Reception Assistant](../bots/reception-bot.md)
+- [Recipe Scaling Tool](../bots/recipe-scaler.md)
+- [Military Recruitment Manager](../bots/recruitment-military.md)
+- [Recurring Task Auto-Optimizer](../bots/recurring-task-optimizer.md)
+- [Reentry Program Manager](../bots/reentry-program.md)
+- [Reference App Bot](../bots/reference-app-bot.md)
+- [Referral Program Manager Bot](../bots/referral-program-mgr.md)
+- [Regex Pattern Builder](../bots/regex-builder.md)
+- [Regional Anomaly Clustering AI](../bots/regional-anomaly-cluster.md)
+- [Regional Downtime Early-Warning](../bots/regional-downtime-alert.md)
+- [Regulatory Change Auto-Integrator](../bots/regulatory-change-auto.md)
+- [Automated Regulatory Reporter](../bots/regulatory-reporter.md)
+- [REIT Performance Predictor](../bots/reit-predictor.md)
+- [Relevance AI Workflow Agent](../bots/relevance-agent.md)
+- [Renewal Calendar](../bots/renewal-calendar.md)
+- [Rental Cash Flow Analyzer Bot](../bots/rental-cashflow-bot.md)
+- [Reporting Automation Bot](../bots/report-automation.md)
+- [Reputation Attack Monitor](../bots/reputation-attack-monitor.md)
+- [Research Analyst Agent](../bots/research-analyst.md)
+- [Research Intelligence Platform](../bots/research-analytics-elite.md)
+- [Research Bot](../bots/research-bot.md)
+- [Research Compliance Monitor](../bots/research-compliance.md)
+- [Research Data Manager](../bots/research-data-mgr.md)
+- [Reservation & Table Manager](../bots/reservation-ai.md)
+- [Operational Resilience Scorer](../bots/resilience-scorer.md)
+- [Resource Allocation Optimizer](../bots/resource-alloc-optimizer.md)
+- [Community Resource Directory](../bots/resource-directory.md)
+- [211 Resource Eligibility Bot](../bots/resource-eligibility-bot.md)
+- [AI Resource Forecaster](../bots/resource-forecaster.md)
+- [Resource Scheduling Bot](../bots/resource-scheduler.md)
+- [Resume & Career Bot](../bots/resume-builder-bot.md)
+- [Beauty Product Retail Manager](../bots/retail-product-mgr.md)
+- [Retainer Model](../bots/retainer-model.md)
+- [Retention Risk Prediction AI](../bots/retention-risk-ai.md)
+- [Returns Management Optimizer](../bots/returns-optimizer.md)
+- [International Revenue Continuity Scorer](../bots/revenue-continuity.md)
+- [Revenue Tracking Engine](../bots/revenue-engine.md)
+- [Revenue-Impact Auto-Prioritizer](../bots/revenue-impact-prioritizer.md)
+- [Revenue-Maximizing Journey Optimizer](../bots/revenue-journey-optimizer.md)
+- [Revenue Leakage Alert System](../bots/revenue-leakage-alert.md)
+- [Revenue Maximization Engine](../bots/revenue-max-engine.md)
+- [Revenue Model Architect](../bots/revenue-model.md)
+- [Revenue Optimization Bot](../bots/revenue-optimizer.md)
+- [Revenue Per User Cohort Analyzer](../bots/revenue-per-cohort.md)
+- [Revenue-Per-Task Impact Analyzer](../bots/revenue-per-task.md)
+- [Review Collector Bot](../bots/review-collector-bot.md)
+- [Customer Review Manager](../bots/review-manager.md)
+- [Credit Card Rewards Maximizer](../bots/rewards-maximizer.md)
+- [RFI & Submittal Tracker](../bots/rfi-tracker.md)
+- [Risk Escalation Predictor](../bots/risk-escalation-predictor.md)
+- [Risk-Adjusted Legal Recommender](../bots/risk-legal-recommender.md)
+- [Project Risk Manager](../bots/risk-manager.md)
+- [Risk & Compliance Monitor](../bots/risk-monitor.md)
+- [Risk-Adjusted Scenario Modeler](../bots/risk-scenario-modeler.md)
+- [Robo-Advisory Platform Bot](../bots/robo-advisor.md)
+- [Robot Task Spec](../bots/robot-task-spec.md)
+- [Rogue Bot Isolator](../bots/rogue-bot-isolator.md)
+- [ROI Prediction Per Client](../bots/roi-per-client.md)
+- [Roofing Estimate Generator](../bots/roofing-estimator.md)
+- [Route Optimization Engine](../bots/route-optimizer.md)
+- [Royalty Modeler](../bots/royalty-modeler.md)
+- [Royalty Split](../bots/royalty-split.md)
+- [Robotic Process Automation Bot](../bots/rpa-bot.md)
+- [Market Rumor Validation Engine](../bots/rumor-validation.md)
+- [SaaS Builder](../bots/saas-builder.md)
+- [SaaS Churn](../bots/saas-churn.md)
+- [SaaS Onboarding](../bots/saas-onboarding.md)
+- [SaaS Package Builder Bot](../bots/saas-package-bot.md)
+- [SaaS Pricing](../bots/saas-pricing.md)
+- [SaaS Status Page](../bots/saas-status-page.md)
+- [Safety Inspection Checklist](../bots/safety-checklist.md)
+- [Job Site Safety Monitor](../bots/safety-compliance-const.md)
+- [Safety Envelope](../bots/safety-envelope.md)
+- [Manufacturing Safety Manager](../bots/safety-mfg.md)
+- [Sales Performance Tracker](../bots/sales-performance.md)
+- [Salon Appointment Scheduler](../bots/salon-scheduler.md)
+- [Sample & Specimen Tracker](../bots/sample-tracker.md)
+- [Consumer Savings Intelligence](../bots/savings-analytics-elite.md)
+- [Business Scaling Playbook](../bots/scaling-playbook.md)
+- [Scenario Comparison Dashboard](../bots/scenario-comparison.md)
+- [Scheduling Automation Bot](../bots/scheduling-bot.md)
+- [School Safety Monitor](../bots/school-safety-ai.md)
+- [Scope Management Bot](../bots/scope-manager.md)
+- [Scope Writer](../bots/scope-writer.md)
+- [Scrap & Waste Tracker](../bots/scrap-tracker.md)
+- [Script Coach](../bots/script-coach.md)
+- [Seasonal Planning AI](../bots/seasonal-planner.md)
+- [Security & Compliance](../bots/security-compliance.md)
+- [Security Patrol Manager](../bots/security-patrol.md)
+- [Security Posture Scorer](../bots/security-posture.md)
+- [Security Vulnerability Scanner](../bots/security-scanner.md)
+- [Self-Debug Engine](../bots/self-debug-engine.md)
+- [Public Sentiment Drift Detector](../bots/sentiment-drift-detector.md)
+- [Social Sentiment Manipulation Alert](../bots/sentiment-manipulation-alert.md)
+- [SEO Content Optimizer](../bots/seo-optimizer.md)
+- [Session Tracker Bot](../bots/session-tracker-bot.md)
+- [Shift Handover Manager](../bots/shift-handover.md)
+- [Shipment Visibility Hub](../bots/shipment-visibility.md)
+- [Shipping & Receiving Dock](../bots/shipping-dock.md)
+- [Shipping & Fulfillment Optimizer](../bots/shipping-optimizer.md)
+- [Shopify Automation Bot](../bots/shopify-bot.md)
+- [Shopping App Bot](../bots/shopping-app-bot.md)
+- [Sim Scenario](../bots/sim-scenario.md)
+- [Site Logistics Planner](../bots/site-logistics.md)
+- [Skincare Routine Builder](../bots/skincare-routine.md)
+- [SKU Rights](../bots/sku-rights.md)
+- [SLA Compliance Tracker](../bots/sla-compliance-tracker.md)
+- [SLA Monitoring Bot](../bots/sla-monitor.md)
+- [Smart Building Commissioning](../bots/smart-building-ai.md)
+- [Smart Building Intelligence](../bots/smart-building-elite.md)
+- [Smart Building Automation Bot](../bots/smart-building.md)
+- [Smart Factory Platform](../bots/smart-factory.md)
+- [Social Commerce Bot](../bots/social-commerce.md)
+- [Social Media Content Bot](../bots/social-content.md)
+- [Social Impact Analytics](../bots/social-impact-elite.md)
+- [Social Networking App Bot](../bots/social-net-app-bot.md)
+- [Social Media Scheduler](../bots/social-scheduler.md)
+- [Social Sharing Bot](../bots/social-sharing-bot.md)
+- [Soil Analysis Manager](../bots/soil-analyzer.md)
+- [SOW Generator Bot](../bots/sow-generator.md)
+- [Spa Operations Manager](../bots/spa-manager.md)
+- [Space & Satellite AI Bot](../bots/space-ai-bot.md)
+- [Bill Splitting Calculator](../bots/split-pay-calc.md)
+- [Sports App Bot](../bots/sports-app-bot.md)
+- [Restaurant Staff Scheduler](../bots/staff-scheduler-food.md)
+- [Staffing Plan](../bots/staffing-plan.md)
+- [Stakeholder Impact Scorer](../bots/stakeholder-impact.md)
+- [Stakeholder Risk Mitigation AI](../bots/stakeholder-risk-mitigator.md)
+- [Staking Rewards Manager](../bots/staking-mgr.md)
+- [Startup Intelligence Platform](../bots/startup-analytics-elite.md)
+- [Startup Cost Calculator](../bots/startup-costs.md)
+- [Stock Asset Finder](../bots/stock-asset-finder.md)
+- [Stock Trading Intelligence Bot](../bots/stock-trading-bot.md)
+- [Strategic Revenue Projector](../bots/strategic-revenue-proj.md)
+- [Strategic Timing Predictor](../bots/strategic-timing.md)
+- [Military Strategy Planner](../bots/strategy-planner.md)
+- [Real-Time Streaming Bot](../bots/streaming-engine.md)
+- [Stripe Billing Automator](../bots/stripe-billing.md)
+- [Student Performance Analytics](../bots/student-analytics.md)
+- [Student Loan Navigator](../bots/student-loan.md)
+- [Subcontractor Management Hub](../bots/subcontractor-mgr.md)
+- [Subscription Billing Engine](../bots/subscription-billing.md)
+- [Subscription Box AI](../bots/subscription-box.md)
+- [Subscription Lifecycle Manager Bot](../bots/subscription-lifecycle-mgr.md)
+- [Subscription Lifecycle Manager](../bots/subscription-lifecycle.md)
+- [Substance Abuse Program Manager](../bots/substance-abuse.md)
+- [Substitute Teacher Manager](../bots/substitute-mgr.md)
+- [Succession Planning Bot](../bots/succession-planner.md)
+- [SuperAGI Marketplace Agent](../bots/superagi-agent.md)
+- [Supplier Management Bot](../bots/supplier-manager.md)
+- [Agricultural Supply Chain](../bots/supply-chain-ag.md)
+- [Manufacturing Supply Chain](../bots/supply-chain-mfg.md)
+- [Supply Chain Optimizer](../bots/supply-chain-optimizer.md)
+- [Supreme Compliance & Ethics AI](../bots/supreme-compliance.md)
+- [Surgical Scheduling Coordinator](../bots/surgical-scheduler.md)
+- [Surveillance Analytics Engine](../bots/surveillance-analytics.md)
+- [Food Sustainability Tracker](../bots/sustainability-food.md)
+- [Swarm Orchestrator Agent](../bots/swarm-agent.md)
+- [Syndication Manager Bot](../bots/syndication-mgr.md)
+- [Tactical vs Strategic Trade-Off Analyzer](../bots/tactical-strategic-tradeoff.md)
+- [Takedown Draft](../bots/takedown-draft.md)
+- [Talent Matching Bot](../bots/talent-matcher.md)
+- [Task Completion Acceleration Engine](../bots/task-acceleration.md)
+- [Automated Task Delegation AI](../bots/task-delegation-ai.md)
+- [Task Dependency Manager](../bots/task-dependency-mgr.md)
+- [Real-Time Task Impact Scorer](../bots/task-impact-scorer.md)
+- [Task Execution Reliability Optimizer](../bots/task-reliability-opt.md)
+- [Task Scheduler](../bots/task-scheduler.md)
+- [Tax Incentive Finder Bot](../bots/tax-incentive-finder.md)
+- [Tax Lien Arbitrage Bot](../bots/tax-lien.md)
+- [Tax Efficiency Planner](../bots/tax-optimizer.md)
+- [Telehealth Visit Assistant](../bots/telehealth-assistant.md)
+- [Payment Terminal Deployer](../bots/terminal-deploy.md)
+- [Territory Planner](../bots/territory-planner.md)
+- [Automated Test Generator](../bots/test-generator.md)
+- [Therapy Notes Generator](../bots/therapy-notes-ai.md)
+- [Thesis Writing Assistant](../bots/thesis-writing-ai.md)
+- [Threat Assessment Tool](../bots/threat-assessment.md)
+- [Threat Intelligence Integrator](../bots/threat-intel-integrator.md)
+- [Threat Prioritization Engine](../bots/threat-prioritizer.md)
+- [Three.js addon ecosystem and extension integration specialist](../bots/threejs-addons.md)
+- [Three.js animation systems and motion specialist](../bots/threejs-animation.md)
+- [Three.js spatial audio and sound integration specialist](../bots/threejs-audio.md)
+- [Three.js camera systems and composition specialist](../bots/threejs-cameras.md)
+- [Three.js core scene graph and runtime specialist](../bots/threejs-core.md)
+- [Three.js utilities and extension helpers specialist](../bots/threejs-extras.md)
+- [Three.js geometry and procedural mesh specialist](../bots/threejs-geometries.md)
+- [Three.js global runtime and module interoperability specialist](../bots/threejs-global.md)
+- [Three.js scene debugging and visualization helpers specialist](../bots/threejs-helpers.md)
+- [Three.js lighting, shadows and color pipeline specialist](../bots/threejs-lights.md)
+- [Three.js asset loading and format pipeline specialist](../bots/threejs-loaders.md)
+- [Three.js materials and shader surface specialist](../bots/threejs-materials.md)
+- [Three.js spatial mathematics and intersection specialist](../bots/threejs-math.md)
+- [Three.js node-material and compute graph specialist](../bots/threejs-nodes.md)
+- [Three.js scene objects and instancing specialist](../bots/threejs-objects.md)
+- [Three.js WebGL/WebGPU renderer and frame pipeline specialist](../bots/threejs-renderers.md)
+- [Three.js scene composition and environment specialist](../bots/threejs-scenes.md)
+- [Three.js texture and GPU asset specialist](../bots/threejs-textures.md)
+- [Three.js Shading Language and procedural GPU specialist](../bots/threejs-tsl.md)
+- [Enterprise Throughput Maximizer](../bots/throughput-maximizer.md)
+- [Thumbnail Brief](../bots/thumbnail-brief.md)
+- [Time & Attendance Tracker](../bots/time-attendance.md)
+- [Intelligent Time Tracker](../bots/time-tracker.md)
+- [Tip Distribution Calculator](../bots/tip-calculator.md)
+- [Tip & Gratuity Processor](../bots/tip-processing.md)
+- [TMS Integration Platform](../bots/tms-integrator.md)
+- [Token Billing & Metering](../bots/token-billing.md)
+- [Token Launch Manager](../bots/token-launch.md)
+- [Tool & Equipment Inventory](../bots/tool-inventory.md)
+- [Toolbox Talk Library](../bots/toolbox-talks.md)
+- [Track Chooser](../bots/track-chooser.md)
+- [Trade Compliance Engine](../bots/trade-compliance-engine.md)
+- [Trade Finance Bot](../bots/trade-finance.md)
+- [DreamTrade Master AI](../bots/trade-master.md)
+- [Trade-Off Analysis AI](../bots/tradeoff-analyzer.md)
+- [Trading Bot Manager](../bots/trading-bot-mgr.md)
+- [Global Traffic Spike Predictor](../bots/traffic-spike-predictor.md)
+- [Trailer & Asset Tracker](../bots/trailer-tracker.md)
+- [Training & Certification Bot](../bots/training-cert.md)
+- [Manufacturing Training Matrix](../bots/training-matrix.md)
+- [Combat Training Simulator](../bots/training-simulator.md)
+- [Military Transition Assistant](../bots/transition-assist.md)
+- [Transport Analytics Platform](../bots/transport-analytics-elite.md)
+- [DreamTravel Agency AI](../bots/travel-agency.md)
+- [Travel App Bot](../bots/travel-app-bot.md)
+- [Business Travel Coordinator](../bots/travel-coordinator.md)
+- [Corporate Treasury Analyzer](../bots/treasury-analyzer.md)
+- [AI Tutor Matcher](../bots/tutoring-matcher.md)
+- [Planetary Uptime Probability Estimator](../bots/uptime-probability.md)
+- [Urban Growth Heatmap Bot](../bots/urban-heatmap.md)
+- [User Feedback Aggregator Bot](../bots/user-feedback-aggregator.md)
+- [User Retention Engine Bot](../bots/user-retention-engine.md)
+- [User Segmentation Bot](../bots/user-segmentation-bot.md)
+- [Utilities App Bot](../bots/utilities-app-bot.md)
+- [Utilization Optimizer](../bots/utilization-optimizer.md)
+- [Vaccine Schedule Tracker](../bots/vaccine-tracker.md)
+- [Vector DB Optimizer](../bots/vector-db-optimizer.md)
+- [Vehicle Maintenance Scheduler](../bots/vehicle-maintenance.md)
+- [Vendor Compare](../bots/vendor-compare.md)
+- [Vendor Management Bot](../bots/vendor-manager.md)
+- [Venture Capital Deal Flow Bot](../bots/venture-dealflow.md)
+- [Venture Studio Platform](../bots/venture-studio.md)
+- [Vertical Farming Optimizer](../bots/vertical-farm.md)
+- [VFX Supervision Platform](../bots/vfx-supervisor.md)
+- [Video Editing Assistant](../bots/video-editor-ai.md)
+- [Video Script Generator](../bots/video-script.md)
+- [Visa Checklist](../bots/visa-checklist.md)
+- [Visual Merchandising AI](../bots/visual-merch.md)
+- [Visual Content Planner](../bots/visual-planner.md)
+- [Volunteer Management Platform](../bots/volunteer-mgr.md)
+- [Vulnerability Propagation Analyzer](../bots/vuln-propagation.md)
+- [Warehouse Management Bot](../bots/warehouse-manager.md)
+- [Warehouse Operations Bot](../bots/warehouse-ops.md)
+- [Warehouse Robotics Coordinator](../bots/warehouse-robot.md)
+- [Wargame Simulation Engine](../bots/wargame-simulator.md)
+- [Weather App Bot](../bots/weather-app-bot.md)
+- [Farm Weather Station AI](../bots/weather-farming.md)
+- [Weather Impact Analyzer](../bots/weather-impact.md)
+- [Web Scraping Engine](../bots/web-scraper.md)
+- [Webhook Tester](../bots/webhook-tester.md)
+- [Responsive Website Builder AI](../bots/website-builder.md)
+- [Wellness Coaching Platform](../bots/wellness-coach.md)
+- [Wellness Retreat Platform](../bots/wellness-retreat.md)
+- [Whale Transaction Tracker](../bots/whale-tracker.md)
+- [White-Label SaaS Builder](../bots/white-label-saas.md)
+- [White-Label Publishing Bot](../bots/whitelabel-empire.md)
+- [White-Label AI Publisher](../bots/whitelabel-publisher.md)
+- [Whitepaper & Ebook Bot](../bots/whitepaper-ebook.md)
+- [Wholesale Management Bot](../bots/wholesale-manager.md)
+- [Wholesale Trade Automation Bot](../bots/wholesale-trade-bot.md)
+- [Digital Sommelier](../bots/wine-sommelier.md)
+- [Work Order Manager](../bots/work-order-mgr.md)
+- [Workflow Anomaly Alert System](../bots/workflow-anomaly-alerts.md)
+- [Workflow Bottleneck Detector](../bots/workflow-bottleneck.md)
+- [Visual Workflow Builder](../bots/workflow-builder.md)
+- [Cross-Feature Workflow Harmonizer](../bots/workflow-harmonizer.md)
+- [Workflow Team Builder AI](../bots/workflow-team-builder.md)
+- [Workout Timer & Logger](../bots/workout-timer.md)
+- [Workplace Experience Platform](../bots/workplace-experience.md)
+- [DeFi Yield Farming Bot](../bots/yield-farmer.md)
+- [Yoga Studio Management](../bots/yoga-studio.md)
+- [Youth Program Coordinator](../bots/youth-program.md)
+- [Zero-Day Exploit Alert Engine](../bots/zero-day-alert.md)
+- [Zoning & Compliance Bot](../bots/zoning-compliance.md)
+- [65 Independent DreamCo 54M MasterBot Models](65_INDEPENDENT_45M_OFFLINE_TRAINING.md) — The canonical config/masterbot-65-registry.json is the source of truth.
+- [65-MasterBot Benchmark, Holdout and Frontier Readiness](65_LANE_BENCHMARK_HOLDOUT_AND_FRONTIER_PLAN.md) — ~~~bash python tools/build65lanebenchmarkplan.py ~~~
+- [Buddy 65-MasterBot Operating System](BUDDY_65_MASTERBOT_OPERATING_SYSTEM.md) — This document defines the approved target architecture for Buddy's continuous benchmark-gap-closure system.
+- [Buddy Bootcamp: 55 canonical domains and 65 MasterBot learning lanes](BUDDY_BOOTCAMP_65_DIVISION_CURRICULUM.md) — This curriculum serves 55 canonical DreamCo domain divisions and 65 canonical MasterBot lanes.
+- [Ordered learning paths for all canonical divisions and MasterBot lanes](BUDDY_DIVISION_MASTERBOT_LEARNING_PATHS.md) — This manifest contains 55 domain profiles (45 core profiles plus 10 supplemental profiles) and 65 canonical MasterBot identities.
+- [Buddy Endgame Superbot Architecture](BUDDY_ENDGAME_ARCHITECTURE.md) — Buddy is the user-facing general-purpose Superbot and the primary coordinator of DreamCo capabilities.
+- [Buddy full-fleet execution and specialist portfolio operating model](BUDDY_FULL_FLEET_EXECUTION_AND_REVENUE_PLANS.md) — DreamCo retains 45 canonical business divisions.
+- [Fleet one-week build plan (Oct 6–12, 2026, CT)](FLEET_ONE_WEEK_BUILD_PLAN.md) — Source of truth: config/bots/build-queue.json (checked by tests/testbuildqueue.py).
+- [DreamCo Frontier Superbot Loop](FRONTIER_SUPERBOT_LOOP.md) — Turn new ideas submitted to DreamCo into governed capability improvements without creating another uncontrolled bot fleet.
+- [Owner-approved 55-domain / 65-MasterBot crosswalk](MASTERBOT_45_DOMAIN_CROSSWALK.md) — The canonical machine-readable crosswalk is config/generated/masterbot-55-domain-crosswalk.json.
+- [65 MasterBot Registry Bridge](MASTERBOT_DIVISION_BRIDGE.md) — The local Buddy OS Command Center exposes a governed view of the canonical 65 MasterBot identities.
+- [Superbot Agent Economy](SUPERBOT_AGENT_ECONOMY.md) — Allow DreamCo capabilities to discover, request and compose reusable internal services without creating duplicate bots.
+- [Superbot Cognitive Maturity Model](SUPERBOT_COGNITIVE_MATURITY_MODEL.md) — The maturity model measures demonstrated capability rather than marketing claims.
+- [Superbot Meta-Orchestrator](SUPERBOT_META_ORCHESTRATOR.md) — Coordinate Division Superbots when a goal crosses multiple domains.
+- [Superbot Migration Checklist](SUPERBOT_MIGRATION_CHECKLIST.md) — Use this checklist for every Division Superbot.
+- [DreamCo Superbot Migration Plan](SUPERBOT_MIGRATION_PLAN.md) — This produces 45 canonical Division Superbots, coordinated by 12 Cluster Superbots.
+- [DreamCo Superbot Rebuild Blueprint](SUPERBOT_REBUILD_BLUEPRINT.md) — Turn the existing large bot ecosystem into a coherent engineering platform while preserving useful knowledge and capability.
+- [Superbot Self-Discovery System](SUPERBOT_SELF_DISCOVERY_SYSTEM.md) — Continuously identify useful missing capabilities, weak workflows, duplicated implementations, emerging tools and opportunities for improvement without allowing uncontrolled bot proliferation.
+- [Superbot Simulation Lab](SUPERBOT_SIMULATION_LAB.md) — Give every Superbot a safe environment for experimenting with plans, tools, workflows and capability combinations before production use.
+- [Superbot Shared World Model](SUPERBOT_WORLD_MODEL.md) — Give Division Superbots a common representation of entities, events, opportunities, tasks, capabilities and outcomes while keeping domain-specific logic owned by the correct division.
+- [Superbot → Actions 10-Action Routing Contract](actions/SUPERBOT_10_ACTION_ROUTING_CONTRACT.md) — Expose all DreamCo superbots through the same ten Actions-page controls.
+- [Superbot Batch Verification](actions/SUPERBOT_BATCH_VERIFICATION.md) — Every 200-capability batch is validated through the ten Actions rather than receiving new UI controls.
+- [55-division and 65-MasterBot curriculum coverage audit](bootcamp/DIVISION_MASTERBOT_COVERAGE_AUDIT.md) — This audit cross-checks the canonical MasterBot registry, proposed 55-domain ownership crosswalk, and 25M course delivery assignments.
+- [Division and MasterBot specialist-course readiness](bootcamp/DIVISION_SPECIALIST_COURSE_READINESS.md) — The current Bootcamp has a shared 18-module foundation assigned across 55 canonical divisions and 65 MasterBot lanes.
+- [Agents & Specialist Fleet](knowledge-base/categories/agents-bot-fleet.md) — Bot profiles, agent instructions, specialist roles, division identities, and orchestration contracts.
+- [DreamCo plugin registry (fleet copy)](system/PLUGIN_REGISTRY.md) — Canonical operator-board copy lives in: https://github.com/ireanjordan24/Dreamcobots-Grok-Revolutionary/blob/main/system/PLUGINREGISTRY.md
+- [Shared system prompt (fleet pointer)](system/SHARED_SYSTEM_PROMPT.md) — Use the full prompt in the HQ repo: https://github.com/ireanjordan24/Dreamcobots-Grok-Revolutionary/blob/main/system/SHAREDSYSTEMPROMPT.md
+- [MasterBot packages](../masterbots/README.md) — This directory defines the package boundary for the 65 canonical MasterBots.
+- [CommandCore](../masterbots/command-core/README.md)
+- [DreamAgents](../masterbots/dream-agents/README.md)
+- [DreamAIInfra](../masterbots/dream-aiinfra/README.md)
+- [DreamAutomation](../masterbots/dream-automation/README.md)
+- [DreamBenchmark](../masterbots/dream-benchmark/README.md)
+- [DreamCodeLab](../masterbots/dream-code-lab/README.md)
+- [DreamData](../masterbots/dream-data/README.md)
+- [DreamEvolution](../masterbots/dream-evolution/README.md)
+- [DreamFinance](../masterbots/dream-finance/README.md)
+- [DreamIntegration](../masterbots/dream-integration/README.md)
+- [DreamKnowledge](../masterbots/dream-knowledge/README.md)
+- [DreamOperations](../masterbots/dream-operations/README.md)
+- [DreamProduct](../masterbots/dream-product/README.md)
+- [DreamResearch](../masterbots/dream-research/README.md)
+- [DreamSecurity](../masterbots/dream-security/README.md)
+- [DreamCo Original Bot Library](../original-bots/README.md)
+- [Category 1: Digital & SaaS Automation (Bots 1–25)](../original-bots/autonomous-income-network/category-1-digital-saas.md)
+- [Category 2: Finance, Trading & Investments (Bots 26–50)](../original-bots/autonomous-income-network/category-2-finance-trading.md)
+- [Category 3: E-commerce & Retail (Bots 51–75)](../original-bots/autonomous-income-network/category-3-ecommerce-retail.md)
+- [Category 4: Media, Content & Publishing (Bots 76–100)](../original-bots/autonomous-income-network/category-4-media-content.md)
+- [Category 5: AI, Robotics & Automation (Bots 101–125)](../original-bots/autonomous-income-network/category-5-ai-robotics.md)
+- [Category 6: Franchising, Licensing & Royalties (Bots 126–150)](../original-bots/autonomous-income-network/category-6-franchising-licensing.md)
+- [Category 7: E-commerce & Retail Automation (Bots 151–175)](../original-bots/autonomous-income-network/category-7-ecommerce-automation.md)
+- [Category 8: Services, Real Estate & Global Expansion (Bots 176–200)](../original-bots/autonomous-income-network/category-8-services-global.md)
+- [DreamCo AI Leaps, Robot Builders & Full Automation Bot](../original-bots/systems/ai-leaps-robot-bot.md)
+- [DreamCo API Automation & Integration Bot](../original-bots/systems/api-automation-bot.md)
+- [DreamCo Autonomous Consulting & Digital Agency Bot](../original-bots/systems/consulting-agency-bot.md)
+- [DreamCo Contracts, Legal Documents, eBooks & Digital Products Bot](../original-bots/systems/contracts-legal-bot.md)
+- [DreamCo Crypto Mining, Blockchain & Wallet Management Bot](../original-bots/systems/crypto-mining-bot.md)
+- [DreamCo Drop Shipping, Affiliate Marketing & E-commerce Bot](../original-bots/systems/drop-shipping-bot.md)
+- [DreamCo Import/Export, Travel & Global Business Bot](../original-bots/systems/import-export-bot.md)
+- [DreamCo Master Bot System — Central AI Brain](../original-bots/systems/master-bot-system.md)
+- [DreamCo Penny Stock, Trading & Investment Bot](../original-bots/systems/penny-stock-trading-bot.md)
+- [DreamCo SaaS Automation & Monetization Bot](../original-bots/systems/saas-automation-bot.md)
+- [DreamCo Schools, Masterclasses, Seminars & Coaching Bot](../original-bots/systems/schools-coaching-bot.md)
+- [DreamCo YouTube, Streaming, Faceless Channels & Content Creation Bot](../original-bots/systems/youtube-streaming-bot.md)
+- [Fleet training roadmap](FLEET_TRAINING_ROADMAP.md) *(generated)* — Generated by tools/startermodel/buildfleetroadmap.py from config/masterbot-65-registry.json, config/generated/masterbot-55-domain-crosswalk.json and...
+
+<a id="divisions-and-business"></a>
+
+## Divisions, industries and revenue
+
+Business divisions, industry playbooks, revenue, payments, pricing and go-to-market.
+
+- [DreamPayments](../DreamPayments/README.md) — DreamPayments is Buddy's processor-neutral payment orchestration layer.
+- [DreamPayments Security Baseline](../DreamPayments/SECURITY.md) — DreamPayments must treat payment credentials as high-risk regulated data.
+- [Per-division dataset catalog migration](../database/migrations/README_DIVISION_DATASET_CATALOG.md) — This migration is deliberately operator-applied.
+- [Biomedical 45M specialist division categories](BIOMED_45M_DIVISION_ID_MIGRATION.md) — This registry records the owner-authorized biomedical domain-division IDs in a namespace separate from the 65 MasterBot IDs.
+- [Buddy Always-On, All-Division Learning](BUDDY_CONTINUOUS_LEARNING_OPERATING_MODEL.md) — The canonical source of truth is config/masterbot-65-registry.json.
+- [Buddy-first revenue operations and collaborative work](BUDDY_FIRST_REVENUE_AND_COLLABORATION.md) — Buddy should prepare as much legitimate, safe and authorized work as possible before asking a person to act.
+- [User-designated learning assets, division paths and progress](BUDDY_LEARNING_ASSETS_AND_PROGRESS.md) — Every completed, rights-cleared Buddy study guide is converted into a structured learning package.
+- [Buddy model registry, custom sizes, and marketplace gates](BUDDY_MODEL_REGISTRY_AND_USER_DEFINED_SIZES.md) — DreamCo model sizing is not limited to the preset parameter buckets.
+- [Buddy Property Intelligence & Contract Marketplace](BUDDY_PROPERTY_INTELLIGENCE_CONTRACT_MARKETPLACE_SPEC.md) — Status: architecture specification; implementation and production verification are not yet complete.
+- [Buddy Real-Estate Buyer Workspace](BUDDY_REAL_ESTATE_BUYER_WORKSPACE.md) — The private buyer workspace is part of \website/buddy-command-center.html\ and \website/buddy-command-center.js\, under the heading Buyer Registry & Deal Matching.
+- [Buddy Real-Estate Earnings Model](BUDDY_REAL_ESTATE_EARNINGS_MODEL.md) — Provide transparent arithmetic scenarios for the user's real-estate hustle.
+- [Buddy Property-to-Buyer Evidence Workflow](BUDDY_REAL_ESTATE_PROPERTY_TO_BUYER_WORKFLOW.md) — This offline workflow connects the property-only Watchtower signal normalizer, the owner-scoped buyer buy-box registry, and conservative deal underwriting into one deterministic review path.
+- [Revenue-lane playbook framework](BUDDY_REVENUE_LANE_PLAYBOOK_FRAMEWORK.md) — This framework covers every lane in the canonical moneyos/config/revenuelanesexpanded.json catalog.
+- [Revenue and workforce task-playbook authoring queue](BUDDY_REVENUE_PLAYBOOK_QUEUE.md) — The builder expands the canonical 12 workforce/entrepreneurship training paths into one explicit authoring work item for each listed subject.
+- [Buddy Master Teacher: division and model coverage audit](BUDDY_TEACHER_COVERAGE_AUDIT.md) — Run python3 tools/auditbuddyteachercoverage.py --output /tmp/buddy-coverage.json after checking out a review branch.
+- [DreamCo approved division training execution](DREAMCO_APPROVED_TRAINING_EXECUTION.md) — The Transformers runner can now emit training-result evidence that matches the division release gate.
+- [DreamCo division benchmark evidence gates](DREAMCO_DIVISION_BENCHMARK_EVIDENCE_GATES.md) — This package separates benchmark planning from benchmark execution and certification.
+- [DreamCo division domain and shared-platform owner review](DREAMCO_DIVISION_DOMAIN_OWNER_REVIEW.md) — The repository distinguishes 45 original core domain divisions, 10 promoted supplemental domain profiles, and 20 shared-platform MasterBots.
+- [DreamCo Division Model Competitiveness Program](DREAMCO_DIVISION_MODEL_COMPETITIVENESS.md) — Every canonical MasterBot gets an independently testable, domain-specialized model system.
+- [DreamCo division model release evidence gate](DREAMCO_DIVISION_MODEL_EVIDENCE_GATE.md) — The release gate is the final evidence join across infrastructure, data, training, benchmarks, and runtime.
+- [DreamCo division model lifecycle](DREAMCO_DIVISION_MODEL_LIFECYCLE.md) — The canonical fleet comprises 65 MasterBots plus 55 domain-specialist models: 120 independent model targets.
+- [DreamCo Division Schema Provisioning](DREAMCO_DIVISION_SCHEMA_PROVISIONING.md) — Create one isolated PostgreSQL schema for each of the 65 MasterBot resource bundles.
+- [DreamCo Flagship Go-To-Market: Build Your Own AI](DREAMCO_FLAGSHIP_GO_TO_MARKET.md) — Do not lead with model names, bot counts, infrastructure, or technical jargon.
+- [DreamCo independent division model lifecycle](DREAMCO_INDEPENDENT_DIVISION_MODEL_LIFECYCLE.md) — The canonical \config/masterbot-65-registry.json\ defines 65 independently owned specialist-model lanes: 45 domain divisions and 20 shared platform MasterBots.
+- [DreamCo PostgreSQL division lifecycle migration](DREAMCO_POSTGRES_DIVISION_LIFECYCLE_MIGRATION.md) — This migration installs the metadata and queue tables needed by the 65 per-division model lifecycles.
+- [DreamCo PostgreSQL Division Probe](DREAMCO_POSTGRES_DIVISION_PROBE.md) — The PostgreSQL probe is the first runtime integration gate for the 65 MasterBot resource bundles.
+- [DreamCo Revenue Operating Guide](DREAMCO_REVENUE_OPERATING_GUIDE.md) — Define the revenue architecture for DreamCo's Money Operating System while separating measurable product revenue from projections and high-risk/regulated activities.
+- [DreamPayments — World-Class Processing Plan](DREAMPAYMENTS_WORLD_CLASS_PLAN.md) — DreamCo should not claim to be the world's best processor until independent benchmark evidence supports the claim.
+- [Golden Division Blueprint](GOLDEN_DIVISION_BLUEPRINT.md) — This document defines the shared, evidence-first blueprint for DreamCo divisions.
+- [Governed enterprise division capability layer](GOVERNED_ENTERPRISE_DIVISION_LAYER.md) — The enterprise division handlers add deterministic, sandbox-safe business capabilities for marketing, sales, recruiting/HR, operations, data provisioning, and legal-information preparation.
+- [Industry parity with DreamRealEstate](INDUSTRY_PARITY.md) — DreamRealEstate is the benchmark.
+- [Legacy Bot Lineage and Division Map](LEGACY_BOT_LINEAGE_AND_DIVISION_MAP.md) — Preserve every historical DreamCo bot as an accounted-for capability, worker, alias, retired implementation or unresolved item while consolidating the runtime architecture around 46 Division...
+- [Buddy Merchant Value + Revenue Model](MERCHANT_VALUE_REVENUE_PLAN.md) — The priority is merchant value first: a revenue stream that makes the merchant worse off is not a successful Buddy outcome.
+- [Automatic New-Bot Division Routing](NEW_BOT_AUTO_ROUTING.md) — Every new bot added to DreamCo should automatically be classified into the correct one of the 46 canonical divisions and registered under that division's Superbot.
+- [Motivated-Seller and Property-Status Signal Policy](REAL_ESTATE_MOTIVATED_SELLER_SIGNAL_POLICY.md) — Add lawful, privacy-preserving property opportunity evidence to Buddy Watchtower.
+- [Buddy Startup Factory](STARTUP_FACTORY.md) — Buddy can treat a startup as a staged project rather than a single code-generation request.
+- [Buddy Universal Human Productivity & Money Advisor](UNIVERSAL_HUMAN_PRODUCTIVITY_AND_MONEY_ADVISOR.md) — Buddy is a governed AI work partner for individuals, families, students, workers, tradespeople, licensed professionals, managers, entrepreneurs, inventors, business owners, nonprofits, and larger...
+- [Buddy Advisory Document Builder](advisory/ADVISORY_DOCUMENT_BUILDER.md) — buddy/advisory/documentbuilder.py creates first-draft Markdown documents and minimal DOCX files using the Python standard library only.
+- [Buddy Capability Package Marketplace](capability-package-marketplace.md) — Buddy should be distributable as capabilities rather than one giant opaque model/data bundle.
+- [DreamPayments Competitive Benchmark](dreampayments_benchmark.md) — This is a benchmark specification, not a claim that every target is production-ready.
+- [Buddy Funding Proposal Generator](finance/FUNDING_PROPOSAL_GENERATOR.md) — buddy/finance/proposalgenerator.py creates deterministic, evidence-bound first drafts for grant narratives, SBA/business-loan request summaries, B2B statements of work and government-contract SOWs.
+- [CommandCore industry pack](industries/commandcore.md) — Coordinate cross-division work packets, owners, and evidence without claiming live execution.
+- [Dream3D industry pack](industries/dream3d.md) — Plan Three.js scenes, assets, and performance budgets for a local prototype.
+- [DreamAdmin industry pack](industries/dreamadmin.md) — Keep calendars, records, and office workflows accurate and permissioned.
+- [DreamAffiliate industry pack](industries/dreamaffiliate.md) — Track disclosed affiliate offers, clicks, and commission arithmetic.
+- [DreamAgency industry pack](industries/dreamagency.md) — Scope retainers, utilization, and delivery for a small agency.
+- [DreamAgents industry pack](industries/dreamagents.md) — Design bounded agent teams with tools, stop rules, and evidence receipts.
+- [DreamAgriculture industry pack](industries/dreamagriculture.md) — Support crop, livestock, and farm-finance planning from supplied field records.
+- [DreamAIInfra industry pack](industries/dreamaiinfra.md) — Plan model hosting, evaluation, and cost controls on free or approved compute.
+- [DreamArts industry pack](industries/dreamarts.md) — Plan commissions, rights, and production steps for visual and performing work.
+- [DreamAutomation industry pack](industries/dreamautomation.md) — Map repetitive work into reviewed automations with kill switches.
+- [DreamBizLaunch industry pack](industries/dreambizlaunch.md) — Turn a business idea into a sourced launch checklist and first-offer plan.
+- [DreamCodeLab industry pack](industries/dreamcodelab.md) — Teach and check software work with runnable examples and tests.
+- [DreamConstruction industry pack](industries/dreamconstruction.md) — Track estimates, change orders, and job cost from supplied project numbers.
+- [DreamContent industry pack](industries/dreamcontent.md) — Plan original articles, scripts, and calendars with source notes.
+- [DreamCrypto industry pack](industries/dreamcrypto.md) — Explain wallet, custody, and sandbox ledger arithmetic without trading advice.
+- [DreamCustIntel industry pack](industries/dreamcustintel.md) — Summarize consented customer feedback into themes and follow-up tasks.
+- [DreamCyber industry pack](industries/dreamcyber.md) — Review defensive findings, patch windows, and evidence without offensive steps.
+- [DreamData industry pack](industries/dreamdata.md) — Clean, document, and check datasets the user owns or is licensed to use.
+- [DreamDecision industry pack](industries/dreamdecision.md) — Compare options with stated criteria, weights, and uncertainty.
+- [DreamEducation industry pack](industries/dreameducation.md) — Plan lessons, practice, and checks for a named learner goal.
+- [DreamEmpire industry pack](industries/dreamempire.md) — Keep a portfolio map of businesses, owners, and evidence without mixing books.
+- [DreamEntFinance industry pack](industries/dreamentfinance.md) — Model entertainment project budgets, residuals planning, and cash timing.
+- [DreamFinance industry pack](industries/dreamfinance.md) — Explain cash, budget, and scenario arithmetic from user-supplied books.
+- [DreamFlow industry pack](industries/dreamflow.md) — Map a process, find waits, and propose a reviewed next step.
+- [DreamFood industry pack](industries/dreamfood.md) — Check recipe cost, ticket time, and inspection prep from kitchen records.
+- [DreamFoundry industry pack](industries/dreamfoundry.md) — Turn a product idea into a prototype plan, bill of materials, and test list.
+- [DreamFranchise industry pack](industries/dreamfranchise.md) — Organize franchise disclosure questions and unit-economics arithmetic for counsel review.
+- [DreamGlobal industry pack](industries/dreamglobal.md) — Organize cross-border research, documents, and time zones from official sources.
+- [DreamHealth industry pack](industries/dreamhealth.md) — Organize appointments, questions, and public health sources for a clinician visit.
+- [DreamInfluence industry pack](industries/dreaminfluence.md) — Plan consented campaigns, disclosures, and measurement without fake engagement.
+- [DreamIntegrations industry pack](industries/dreamintegrations.md) — Map system connections, data fields, and approval gates before any live key is used.
+- [DreamLegal industry pack](industries/dreamlegal.md) — Organize issues, documents, and questions for a licensed attorney.
+- [DreamLicensing industry pack](industries/dreamlicensing.md) — Track license types, renewal dates the user supplies, and document lists.
+- [DreamLoans industry pack](industries/dreamloans.md) — Compare supplied loan terms and payment arithmetic without making a credit decision.
+- [DreamMaintenance industry pack](industries/dreammaintenance.md) — Schedule inspections, parts, and downtime from asset records.
+- [DreamMarket industry pack](industries/dreammarket.md) — Compare supplied prices, fees, and demand notes for a local offer.
+- [DreamMilitary industry pack](industries/dreammilitary.md) — Organize unclassified transition, benefits, and training resources from official sites.
+- [DreamOps industry pack](industries/dreamops.md) — Run daily operating reviews from supplied KPIs and incident notes.
+- [DreamPayments industry pack](industries/dreampayments.md) — Reconcile supplied payment records and fee arithmetic behind approval gates.
+- [DreamPersonalCare industry pack](industries/dreampersonalcare.md) — Plan routines, appointments, and product lists without medical claims.
+- [DreamPlanetary industry pack](industries/dreamplanetary.md) — Organize climate, energy, and environmental notes from public datasets.
+- [DreamProduction industry pack](industries/dreamproduction.md) — Track batch plans, yield, and scrap from shop-floor records.
+- [DreamProServices industry pack](industries/dreamproservices.md) — Scope professional-service work, hours, and deliverables for a proposal draft.
+- [DreamProtection industry pack](industries/dreamprotection.md) — Organize safety plans, contacts, and drill notes from user-owned records.
+- [DreamRealEstate industry pack](industries/dreamrealestate.md) — Support property discovery, underwriting, comparison, due diligence, and operations from supplied records.
+- [DreamRetail industry pack](industries/dreamretail.md) — Track sell-through, margin, and reorder points from shop records.
+- [DreamRobotics industry pack](industries/dreamrobotics.md) — Plan a simulated robot task, safety stop, and test receipt.
+- [DreamSaaS industry pack](industries/dreamsaas.md) — Model subscription counts, churn, and support load from supplied metrics.
+- [DreamSalesPro industry pack](industries/dreamsalespro.md) — Qualify inbound interest and draft follow-ups the user must approve.
+- [DreamScience industry pack](industries/dreamscience.md) — Plan a reproducible experiment, units, and source notes.
+- [DreamSocial industry pack](industries/dreamsocial.md) — Plan community posts, moderation rules, and consent for a owned channel.
+- [DreamStreaming industry pack](industries/dreamstreaming.md) — Plan a stream, rights check, and post-show notes.
+- [DreamTrade industry pack](industries/dreamtrade.md) — Check landed-cost arithmetic and document lists for a user-owned shipment plan.
+- [DreamTransport industry pack](industries/dreamtransport.md) — Plan routes, loads, and cost per mile from supplied trip records.
+- [DreamTravel industry pack](industries/dreamtravel.md) — Build a trip cost and document checklist from user-supplied plans.
+- [Government industry pack](industries/government.md) — Help public-sector staff and residents find official grants, procurement, records, and service routes.
+- [Commercial, Finance & Payments](knowledge-base/categories/commercial-finance.md) — Business operations, revenue, pricing, finance, payments, contracts, and marketplace operations.
+- [DreamCo Subject Library Editor](product/DREAMCO_SUBJECT_LIBRARY_EDITOR.md) — Give the curriculum owner a readable place to browse the existing category catalogs and create original DreamCo subjects, explanations, subcategories, and human/AI/robot collaboration notes.
+- [Buddy Real Estate Development System](real_estate/BUDDY_REAL_ESTATE_DEVELOPMENT.md) — Buddy should support the full lifecycle of residential and commercial real estate development, ownership, investment, brokerage support, property operations, redevelopment, and portfolio strategy.
+- [DreamCo Money OS](../money_os/README.md) — A revenue-opportunity discovery layer for DreamCo.
+- [Revenue capability research and acceptance inventory](../money_os/docs/REVENUE_CAPABILITY_RESEARCH.md) — This is a researched acceptance inventory, not a claim that every app is integrated.
+- [Approved Money OS requirements captured from the build discussion](../money_os/docs/conversation-requirements.md) — - Combine settlement/class-action discovery with deal, discount, coupon, price-drop, extreme-clearance, receipt-reward, and resale discovery.
+- [Money OS launch plan](../money_os/docs/launch.md)
+- [DreamCo repository revenue expansion map](../money_os/docs/repository-audit-and-revenue-expansion.md) — 1.
+- [Money OS frontend contract](../money_os/frontend/README.md) — Implement these FlutterFlow pages against the backend/API or existing DreamCo data layer:
+
+<a id="engines-and-creative"></a>
+
+## Engines and creative studio
+
+Game, music, video, voice and image engines, vibe coding, reverse engineering and simulation.
+
+- [BUDDY.md — DreamCo Repository Engineering Contract](../BUDDY.md) — 1.
+- [DreamCo / Buddy Engineering Index](../BUDDY_ENGINEERING_INDEX.md) — Purpose: Canonical entry point for ChatGPT, Google, developers, reviewers, and future Buddy agents helping with DreamCo.
+- [DreamCo Master Engineering Tracker](../REPOSITORY_REMEDIATION_PLAN.md) — Baseline: main at 9c1edaef7551d3257d1e13006f20570114b9381c Canonical model target: 120 independent full-weight models (65 MasterBots + 55 separate domain models), exactly 45,038,208 parameters each.
+- [GameTitan studio stack](../buddy/gaming/README.md) — GameTitan is DreamCo's games and simulations division.
+- [GameTitan ECS architecture investigation](../buddy/gaming/ecs/ARCHITECTURE.md) — Decision status: recommended architecture; adoption requires workload benchmarks.
+- [Buddy 100-Strategy Reasoning Engine](../buddy/reasoning/README.md) — This package provides a governed strategy registry, deterministic pipeline selection, an injectable execution interface, SQLite telemetry and an optional FastAPI adapter.
+- [Governed Revenue Engine](../buddy/revenue_engine/README.md) — This package adds an eight-vertical opportunity-ticket contract and a paper-only intraday trading risk/ledger component.
+- [Media cloning](../capabilities/media_cloning/README.md) — Local voice and image cloning.
+- [Buddy Agent Routing Engine](AGENT_ROUTING_ENGINE.md) — Buddy uses dynamic specialist routing rather than a fixed one-bot-per-task mapping.
+- [DreamCo AI Advancement: Music & Video](AI_ADVANCEMENT_MUSIC_VIDEO.md) — DreamCo should use the open ecosystem as a research classroom, not as a template to copy.
+- [Benchmark-Driven Capability Engine](BENCHMARK_DRIVEN_CAPABILITY_ENGINE.md) — Benchmarks are not a final report in DreamCo.
+- [Buddy 100-Interface Studio](BUDDY_100_INTERFACE_STUDIO.md) — Status: Implemented visual preset catalog and client-side switcher; adapter-backed features remain gated.
+- [Buddy Actions Engine](BUDDY_ACTIONS_ENGINE.md) — Make the Actions page the operational command center for Buddy: a goal-driven execution system that plans, previews, executes, verifies, observes, recovers and learns from work across the 46...
+- [DreamCo / Buddy competitive engineering and legacy recovery — owner directive](BUDDY_COMPETITIVE_ENGINEERING_AND_LEGACY_RECOVERY.md) — 1.
+- [Buddy Continuous Learning Engine](BUDDY_CONTINUOUS_LEARNING_ENGINE.md) — Buddy continuously discovers useful information, turns approved material into original learning assets, makes verified knowledge retrievable, and proposes measurable learning tasks.
+- [Buddy Full-Duplex Persona and Media Consent](BUDDY_FULL_DUPLEX_PERSONA_AND_MEDIA_CONSENT.md) — Implemented scope: bounded persona prompt/directive engine, deterministic conversation-control state machine, opt-in project-scoped WebSocket control endpoint, and ConsentVault-backed validation...
+- [REA is not used by Buddy](BUDDY_REA_REVERSE_ENGINEERING.md) — REA ("Reverse Engineer Anything") is an outside project.
+- [Buddy Universal Creation Engine](BUDDY_UNIVERSAL_CREATION_ENGINE.md) — Buddy should provide one learning-aware creation system for games, simulations, prototypes, software, websites, business plans, franchise relationship models, commercials, music videos, films,...
+- [Buddy Universal Learning Engine](BUDDY_UNIVERSAL_LEARNING_ENGINE.md) — Buddy should learn through as many legitimate, measurable channels as the product can safely support—not by blindly absorbing everything, but by selecting the right learning method for the task...
+- [Buddy Universal Vibe-Coding Contract](BUDDY_VIBE_CODING_CONTRACT.md) — Buddy's vibe-coding experience is a universal creation interface, not a template-only generator.
+- [Buddy Engineering and Model-Building Capabilities](BUDDY_VIBE_CODING_REVERSE_ENGINEERING_DISTILLATION_AND_TRAINING.md) — Buddy OS must be able to move from a plain-language request to a tested software change, understand authorized systems, build compatible implementations, and improve division-specific models...
+- [Buddy + Xbox One X + Cross-Game Companion](BUDDY_XBOX_CROSS_GAME_INTEGRATION.md) — Status: Initial cross-game adapter contracts and Fortnite aggregate-metrics validation are implemented.
+- [DreamCo Capability Genome Experiment Engine](CAPABILITY_GENOME_EXPERIMENT_ENGINE.md) — Convert research across the growing model/lab registry into independently testable capabilities and reusable modules.
+- [DreamCo Chatbot Runtime Engineering Handbook](CHATBOT_RUNTIME_ENGINEERING_HANDBOOK.md) — Status: Reference architecture and implementation standard.
+- [DreamCo Creative AI Frontier Goals](DREAMCO_CREATIVE_AI_FRONTIER_GOALS.md) — DreamCo's objective is not to reproduce another company's product.
+- [DreamCo Dual Teacher Studio and Learning Standard](DREAMCO_DUAL_TEACHER_STUDIO_AND_LEARNING_STANDARD.md) — Buddy teaches two audiences through separate but coordinated tracks:
+- [DreamCo Engineering Operating System](DREAMCO_ENGINEERING_OPERATING_SYSTEM.md) — DreamCo is operated as one governed system rather than a collection of unrelated bots.
+- [DreamCo Lead Engine](DREAMCO_LEAD_ENGINE.md) — The Lead Engine formalizes the five-stage customer-acquisition workflow: Attract, Capture, Qualify, Nurture, and Convert.
+- [DreamCo Media Foundry](DREAMCO_MEDIA_FOUNDRY.md) — The first deliverable is a CPU-only production planner and rights-gated adapter contract.
+- [DreamCo Media Studio — Stage 3 integration](DREAMCO_MEDIA_STUDIO_STAGE3.md) — - stages/08mediastudio/engines/musiccomposer.py: a PyTorch mel-space velocity and F0-pitch prediction network.
+- [DreamCo reverse engineering and test playbook](DREAMCO_REVERSE_ENGINEERING_PLAYBOOK.md) — This is DreamCo's own method.
+- [DreamCo Engineering Conventions](ENGINEERING_CONVENTIONS.md) — - Files: kebab-case where practical for new platform files; preserve established conventions inside existing domains.
+- [Buddy Hollywood & Music Studio](HOLLYWOOD_AND_MUSIC_STUDIO_SETUP.md) — From the repository root with Python 3.12, use a virtual environment.
+- [Buddy Image Distillation](IMAGE_DISTILLATION.md) — Image distillation is a governed data and model-learning workflow.
+- [Make anything: how the makers work together](MAKE_ANYTHING.md) — People choose what to make, then how: vibe code it (say it in words), reverse engineer it (study a file first), or do both.
+- [DreamCo Media Foundry — Stage 10](MEDIA_FOUNDRY.md) — Stage 10 is a local-first production planner for original music, voice, consistent characters, animation, video, films, and YouTube workflows.
+- [Media, Digital Actor & Game Capability Roadmap](MEDIA_GAME_CAPABILITY_ROADMAP.md) — DreamCo should treat creative AI as another capability family, not a separate collection of disconnected bots.
+- [DreamCo Open-Source Advancement Program](OPEN_SOURCE_ADVANCEMENT_PROGRAM.md) — DreamCo should not define success as reproducing an existing capability.
+- [Persona Studio: application integration and production gates](PERSONA_STUDIO_CAP11_INTEGRATION.md) — The customer-facing application uses the canonical Express application and its existing signed OAuth session:
+- [DreamCo Product Engineering Standard](PRODUCT_ENGINEERING_STANDARD.md) — Every capability must answer three questions:
+- [DreamCo Autonomous Revenue Engine — Governance Contract](REVENUE_ENGINE_GOVERNANCE.md) — Spending, supplier orders, live store publication, refunds, payout changes, client submissions, contracts, property offers, deposits, live brokerage orders, and real-money wagers are denied by...
+- [DreamCo Clean-Room Reverse-Engineering Engine](REVERSE_ENGINEERING_CLEAN_ROOM.md) — Redaction is heuristic, not a guarantee.
+- [DreamCo Living Vibe-Coding Capability Map](VIBE_CODING_CATEGORY_MAP.md) — This is a human-readable snapshot of the current seed labels in config/vibe-coding/capability-taxonomy.json, not a complete or permanent list.
+- [Buddy vibe coding vs the leading hosted builder — honest gap plan](VIBE_CODING_GAP_PLAN.md) — Date: 2026-12-31.
+- [Voice and image cloning: what is real](VOICE_AND_IMAGE_STATUS.md) — Checked 2026-12-29 by running the code.
+- [Voice cloning plan](VOICE_CLONING_PLAN.md) — Default backend is Chatterbox in buddy/media/voice.py.
+- [Buddy Multi-Domain Advisory and Compliance Engine](advisory/MULTI_DOMAIN_ADVISORY_COMPLIANCE_ENGINE.md) — Structured workflows cover legal research and document preparation, business and operations consulting, deal research and licensed-professional handoff, executive/career/founder mentorship, and...
+- [Buddy Decision Engine](buddy-decision-engine.md) — Buddy's learning systems should produce evidence, not authority.
+- [Buddy Vibe-Coding Game Engine](buddy-vibe-coding-game-engine.md) — Buddy's game builder should accept a plain-language idea and produce a benchmarkable game/simulation plan, then progressively build and verify it locally.
+- [Buddy Vibe Coding Game Engine](buddy-vibe-game-engine.md) — Buddy's game engine should make natural-language game creation a first-class capability.
+- [Buddy Video Mastery Release](buddy-video-mastery-release.md) — This release track consolidates the video-learning architecture developed in the benchmark program.
+- [CHAT-02 — Repository Engineering Review 1](conversation-checklists/CHAT-02-repository-engineering-review-1.md)
+- [CHAT-03 — Repository Engineering Review 2](conversation-checklists/CHAT-03-repository-engineering-review-2.md)
+- [CHAT-04 — Repository Engineering Review 3](conversation-checklists/CHAT-04-repository-engineering-review-3.md)
+- [CHAT-05 — Repository Engineering Review 4](conversation-checklists/CHAT-05-repository-engineering-review-4.md)
+- [CHAT-06 — Repository Engineering Review 5](conversation-checklists/CHAT-06-repository-engineering-review-5.md)
+- [CHAT-07 — Repository Engineering Review 6](conversation-checklists/CHAT-07-repository-engineering-review-6.md)
+- [CHAT-15 — Buddy OS — Universal AI Model Routing, Customization & Repository Engineering](conversation-checklists/CHAT-15-buddy-os-universal-model-routing-customization-repository-engineering.md) — Project: DreamCo Autonomous AI Ecosystem Primary repository: DreamCo-Technologies/Dreamcobots System: Buddy OS Status: Approved development direction; implementation and verification ongoing.
+- [100-Chat DreamCo/Buddy Recovery Crosswalk](engineering/100_CHAT_RECOVERY_CROSSWALK.md) — Purpose: Preserve requirements recovered from prior DreamCo/Buddy conversations and route each requirement to the existing owning pull request.
+- [Twelve Parallel Engineering Workstreams — File Ownership Contract](engineering/12_WORKSTREAM_FILE_OWNERSHIP.md) — Applies to: the DreamCo / Dreamcobots production-readiness program Baseline: main at 9c1edaef7551d3257d1e13006f20570114b9381c Rule: one owner per path.
+- [DreamCo / Buddy — 30-chat recovery plan](engineering/30_CHAT_RECOVERY_PLAN.md) — Updated: 2026-12-26 Primary repository: DreamCo-Technologies/Dreamcobots Supporting repositories: ireanjordan24/Dreamcobots-frontier-trust, DreamCo-Technologies/dreamco-swift-platform
+- [Buddy conversation runtime: current-state audit and remaining release gates](engineering/BUDDY_CHAT_RUNTIME_P0_FINDINGS.md) — Audit target: DreamCo-Technologies/Dreamcobots main, inspected 2026-12-03 after merge of PR #19078.
+- [Buddy Durable Conversation Turns and Idempotency](engineering/BUDDY_CONVERSATION_TURN_LIFECYCLE.md) — Make each user submission a durable, owner-scoped logical turn so a retry cannot append a duplicate user message or generate a second assistant response for the same request key.
+- [Buddy Creator Studio and Commercial Release Gates](engineering/BUDDY_CREATOR_RELEASE_GATES.md) — Current release state: BLOCKED.
+- [Buddy Daily Capability Audit](engineering/BUDDY_DAILY_CAPABILITY_AUDIT.md) — The scheduled workflow targets 02:00 America/Chicago every day.
+- [Buddy Data Sovereignty and Creator Economy](engineering/BUDDY_DATA_SOVEREIGNTY_AND_CREATOR_ECONOMY.md) — A synthetic-original label records declared provenance; it does not prove that generated media cannot resemble a real person.
+- [Coding-agent coordination through GitHub](engineering/CODING_AGENT_COORDINATION.md) — The four coding tools share one protocol, not four competing control planes.
+- [Verify the committed tree before every push](engineering/COMMITTED_TREE_PRE_PUSH.md) — A local check can accidentally pass because the working directory contains an uncommitted file.
+- [Daily Engineering Scan History](engineering/DAILY_SCAN_HISTORY.md) — Snapshot date: 2026-12-22 Baseline main SHA: 2e9af65074a015dcd3c126606437e98aff269dd1 Scope note: This is a focused recovery evidence log, not a claim that every historical scan or all 97 open PRs...
+- [DreamCo Project Conversation and Source-Corpus Reconciliation](engineering/DREAMCO_PROJECT_CHAT_CORPUS.md) — Primary repository: DreamCo-Technologies/Dreamcobots Tracking PR: #17412 — Historical PR reconciliation ledger Companion registry PR: #17173 — Conversation requirements registry Initial Library...
+- [DreamCo engineering failure registry](engineering/FAILURE_REGISTRY.md) — Snapshot: 2026-12-15 Central repository: DreamCo-Technologies/Dreamcobots Rule: Gmail notifications discover historical events; GitHub commit, workflow, PR, and source evidence determine current...
+- [False Readiness Audit](engineering/FALSE_READINESS_AUDIT.md) — Snapshot: 2026-12-22 Purpose: Prevent configuration, plans, generated catalogs, synthetic fixtures, or partial CI results from being promoted into claims of trained, verified, or production-ready...
+- [Owner-reviewed secret-scan evidence](engineering/GITLEAKS_REVIEW_GATE.md) — The Release Supply Chain Evidence workflow scans every PR and every main push with pinned Gitleaks v8.24.2 and the exact existing marker-only configuration (SHA-256...
+- [DreamCo Markdown and Agent Instruction Standards](engineering/MARKDOWN_AND_AGENT_INSTRUCTION_STANDARDS.md) — Keep the repository's growing documentation system readable by humans, discoverable by agents, and verifiable by automation.
+- [Master Engineering Scan Catalog](engineering/MASTER_SCAN_CATALOG.md) — This file is an index, not a second scanner registry.
+- [DreamCo Pull Request Reconciliation Ledger](engineering/PR_RECONCILIATION_LEDGER.md) — Repository: DreamCo-Technologies/Dreamcobots Baseline branch: main Baseline commit inspected: 9cfca37fbd16748c02d9a8a6e03fc17b1e28b8d2 Initial inventory date: 2026-11-18 Status: Initial inventory...
+- [Pytest discovery: VS Code and command-line parity](engineering/PYTEST_VSCODE_DISCOVERY.md) — The Python extension launches pytest in a separate discovery process.
+- [Root-Cause-First Repository Recovery Register](engineering/ROOT_CAUSE_RECOVERY_REGISTER.md) — Snapshot: 2026-12-22 Repository: DreamCo-Technologies/Dreamcobots Recovery scope: Open PRs reviewed across DreamCo-Technologies/Dreamcobots, ireanjordan24/Dreamcobots-frontier-trust, and...
+- [Scan Coverage Matrix](engineering/SCAN_COVERAGE_MATRIX.md) — Snapshot: 2026-12-22 Canonical definitions: config/engineering-scan-catalog.json Execution scope: 19 daily steps; 45 maximum steps in config/run-everything-now.json.
+- [Scan Regression Tracker](engineering/SCAN_REGRESSION_TRACKER.md) — Snapshot: 2026-12-22 Authority: Exact-head GitHub runs and artifacts; this table records observed regressions and candidate repair PRs, not completed fixes.
+- [Scan Source Register](engineering/SCAN_SOURCE_REGISTER.md) — - Gmail notification intake is read-only and requires its own authenticated connector.
+- [Buddy Capital, Funding and Human Resource Intelligence](finance/CAPITAL_FUNDING_AND_HUMAN_RESOURCE_ENGINE.md) — The engine adds deterministic cost calculations and heuristic fit screening across 45 funding/support instruments with six high-risk financing/scam guardrails.
+- [DreamCo CI/CD Engineering Roadmap — 100-Hint Review](governance/CI_CD_ENGINEERING_ROADMAP.md) — This roadmap organizes the 100 proposed CI/CD improvements into delivery waves.
+- [GameTitan industry pack](industries/gametitan.md) — Scope a game loop, learning goal, and test plan for a local prototype.
+- [Data Engineering & Analytics](knowledge-base/categories/data-analytics.md) — Data sources, schemas, analytics, metrics, telemetry, pipelines, and data quality.
+- [Media & Creative Systems](knowledge-base/categories/media-creative.md) — Audio, video, image, creator tools, media pipelines, and creative production.
+- [Quality Engineering & Testing](knowledge-base/categories/quality-testing.md) — Test plans, QA, validation, acceptance criteria, regression, and reliability engineering.
+- [Buddy Media-to-Game Mastery](media-to-game-mastery.md) — Buddy's learning graph should treat books, movies, videos, websites, and games as different interfaces to the same underlying capabilities: observation, comprehension, reasoning, action, feedback,...
+- [NVIDIA Video Mastery Bot](nvidia-video-mastery-bot.md) — This bot studies publicly documented NVIDIA Cosmos/DreamDojo video-data workflows and authorized datasets as engineering references.
+- [DreamCo Dataset Studio and Data Marketplace](product/DREAMCO_DATASET_STUDIO_AND_MARKETPLACE.md) — Status: product and engineering specification.
+- [DreamCo Model Studio & Marketplace](product/DREAMCO_MODEL_STUDIO_AND_MARKETPLACE.md) — Status: product architecture and implementation specification; no production model-purchase, training, or checkout flow is claimed live by this document.
+- [Buddy Reality Simulation Engine](reality-simulation-engine.md) — Buddy treats realism as an engineering target with measurable evidence, not a marketing claim.
+- [Buddy Universal Education Engine](universal-education-engine.md) — DreamCo's media, benchmark, simulation, and game systems are intended for schools and lifelong learning across age groups.
+- [Video Benchmark Mastery](video-benchmark-mastery.md) — Buddy's video intelligence pipeline is now paired with a permanent benchmark registry.
+- [Buddy Video Intelligence](video-intelligence.md) — Buddy should process long videos efficiently by using a progressive analysis strategy instead of sending every frame to a model.
+- [Video Knowledge Quality Gates](video-knowledge-quality-gates.md) — Promoted video knowledge must pass independent gates before it becomes part of a capability package.
+- [Buddy Video Learning Worker Architecture](video-learning-worker-architecture.md) — Large video collections should be processed by independent workers rather than one monolithic pipeline.
+- [Ultimate Game-Building Engine](../framework/game-engine/README.md) — Architecture foundation for Buddy's general-purpose game and simulation builder.
+- [DreamCo Media Studio](../media_studio/README.md) — Local-first PyTorch research foundation for DreamCo's Stage 1 voice/identity, Stage 2 visual/video, and Stage 3 music workflows.
+- [Authenticated CAP-11 API (consent-only)](../media_studio/docs/API_SERVER.md) — The optional FastAPI service is currently a consent-ledger API only.
+- [Buddy Persona ↔ Media Studio Consent Integration](../media_studio/docs/BUDDY_PERSONA_CONSENT_INTEGRATION.md) — mediastudio/integrations/buddypersonabridge.py connects a CustomBuddyPersona to the existing Media Studio ConsentVault.
+- [CAP-11 model and checkpoint licensing gate](../media_studio/docs/CAP11_MODEL_LICENSE_MATRIX.md) — Policy: a repository's source-code license is not proof that its pretrained weights, training data, dependencies, or generated outputs are commercially cleared.
+- [CAP-11 Phase 1 — Consent policy and encrypted identity vault](../media_studio/docs/CAP11_PHASE1_CONSENT_POLICY.md) — This change introduces a security primitive for the DreamCo Media Studio.
+- [Buddy Creator Pipeline](../media_studio/docs/CREATOR_PIPELINE.md) — This package adds the durable creator-production job control plane used by Buddy's future YouTube, podcast, music-video, commercial, film, audiobook and short-form workflows.
+- [Cross-repository dispatch readiness](../media_studio/docs/CROSS_REPO_DISPATCH_READINESS.md) — - Canonical orchestration remains in DreamCo-Technologies/Dreamcobots.
+- [Media Studio datasets, checkpoints, and audiovisual export](../media_studio/docs/DATASETS_CHECKPOINTS_AND_EXPORT.md) — Install the media dependencies and run from the repository root:
+- [Creator Studio Storyboard Planner](../media_studio/docs/STORYBOARD_PLANNER.md) — The storyboard planner turns a customer brief and production settings into a validated, typed scene graph.
+- [DreamCo Voice Studio — Phase 2](../media_studio/docs/VOICE_STUDIO.md) — This package adds consent-gated voice-reference enrollment and local speech generation.
+- [Buddy Hustle Engine](../money/BUDDY_HUSTLE_ENGINE.md) — Buddy responds with personalized, evidence-based opportunity plans rather than promising guaranteed income.
+- [plan-media-game-mastery — audit and plan](../plans/plan-media-game-mastery.md) — Status: not production ready.
+- [Buddy Hollywood Studio](../public_docs/hollywood-studio.md) — A producer preparing a dubbed trailer needs to know exactly which performance, language and release window the actor approved.
+- [Buddy Music Studio](../public_docs/music-studio.md) — A label can approve a recording and still disagree about the composition.
+- [Opportunity Engine](../services/opportunity_engine/README.md) — This package is the deterministic evidence gate for Money OS offer cards.
+- [Buddy Vibe Coding & Multi-Domain Prototyping Engine](VIBE_CODING_ENGINE.md) *(generated)* — The local-first builder scaffolds five domains: software, 3D prototypes, hardware invention planning, video games, and simulation-only robotics.
+- [Daily Engineering Scan Catalog and Run Everything Integration](engineering/DAILY_ENGINEERING_SCAN_CATALOG.md) *(generated)* — The machine-readable source of truth is config/engineering-scan-catalog.json.
+
+<a id="language-arena"></a>
+
+## Language arena
+
+Programming languages, the cross-language arena and language repositories.
+
+- [DreamCo Blood Lab](../arena/blood_lab/README.md) — Tests what the Blood language says it can do against what it really does, with extra tests for AI work.
+- [What we measure](../arena/first_model_race/METRICS.md) — Each language keeps every speed trick it is known for: NumPy for Python, -O3 -march=native -ffast-math for C and C++, target-cpu=native for Rust, -Ounchecked for Swift, typed arrays for...
+- [DreamCo First-Model Race](../arena/first_model_race/README.md) — Python, C, C++, Rust, Go, JavaScript, Swift and Blood each build DreamCo's first model in their own language, with every speed trick that language is known for.
+- [Language repos: claims vs reality](../arena/first_model_race/REPO_CHECKS.md) — Each repo was cloned at the commit shown and its own test command was run on Linux (x86-64) on 2026-12-31.
+- [First-Model Race: contest rules](../arena/first_model_race/SPEC.md) — Each language builds the same small model in its own language.
+- [Buddy Four-Language Arena: Dual-Teacher Collection](DUAL_TEACHER_ARENA_PIPELINE.md) — This workflow adds ChatGPT/OpenAI and Grok/xAI as optional teacher providers for DreamCo-authored, rights-approved, non-holdout tasks in Python, C, Rust, and Swift.
+- [Language Arena reference kernels](LANGUAGE_ARENA_REFERENCE_KERNELS.md) — The Arena catalog now has deterministic Python reference kernels for all eight previously specification-only challenge families:
+- [DreamCo Four-Language Training Arena](FOUR_LANGUAGE_ARENA.md) *(generated)* — The currently executable challenges are RE-BIN-001, a six-byte binary-frame decoder; VC-INDEX-001, a deterministic cosine-similarity top-k indexer; and VC-LOG-001, a canonical JSONL event...
+
+<a id="architecture-and-contracts"></a>
+
+## Architecture and contracts
+
+System design, decisions, capability contracts, schemas, APIs and integrations.
+
+- [DreamCo Architecture](../ARCHITECTURE.md) — DreamCo is a governed AI workbench.
+- [DreamCo Empire OS](../SYSTEM_ARCHITECTURE.md) — Core Architectural Decisions & Design Patterns: - Modular Design: The system is structured into 45 divisions, each comprising multiple specialized AI bots, allowing for scalability and clear...
+- [Buddy Learning Cycle Contract](../buddy/learning/learning_cycle_contract.md) — This contract defines what counts as a real learning cycle.
+- [OpenRouter Integration](../buddy/openrouter/OPENROUTER_INTEGRATION.md) — OpenRouter is a supplemental model gateway for Buddy and DreamCo clients.
+- [Buddy Capabilities Catalog](../capabilities/BUDDY_CAPABILITIES_CATALOG.md) — The catalog is Buddy's canonical capability map.
+- [Buddy Capability Catalog](../capabilities/BUDDY_CAPABILITY_CATALOG.md) — The capability catalog is Buddy's map of what it can do, what it needs to learn, how to test it, and how to safely promote it.
+- [DreamCo AGI-Like Capability Architecture](AGI_CAPABILITY_ARCHITECTURE.md) — Make every Division Superbot as capable, adaptive and general-purpose as the current technology stack can responsibly support, while never claiming that the system is literally AGI or a...
+- [AI College four-tier execution contract](AI_COLLEGE_FOUR_TIER_EXECUTION.md) — This contract extends the canonical 65-lane MasterBot registry with explicit execution responsibility: 45 canonical domain lanes (IDs 1–45) plus 20 shared platform lanes (IDs 46–65).
+- [DreamCo Architecture Standard](ARCHITECTURE.md) — DreamCo is a governed platform, not a pile of independent bots.
+- [Architecture Documentation Reconciliation Register](ARCHITECTURE_RECONCILIATION.md) — Status: NEEDSRECONCILIATION Purpose: Preserve competing architecture descriptions while identifying what must be checked before one current architecture narrative is published.
+- [Bot → Capability Migration](BOT_TO_CAPABILITY_MIGRATION.md) — DreamCo has bots that may contain hundreds of useful behaviors.
+- [Buddy 25M CPU architecture preflight](BUDDY_25M_CPU_ARCHITECTURE_PREFLIGHT.md) — The repository's CPU model-training code and the 25M-class course must not be conflated.
+- [Buddy Actions Button Contract](BUDDY_ACTIONS_BUTTON_CONTRACT.md) — This document is the user-facing contract for every control on website/actions.html.
+- [Buddy AGI-Style Repair Architecture](BUDDY_AGI_STYLE_REPAIR_ARCHITECTURE.md) — Make Buddy's repair system behave like a highly capable general problem-solving system: it should reason across the repository, form hypotheses, test them, use tools deliberately, learn from...
+- [Buddy Capability Benchmark Registry](BUDDY_CAPABILITY_BENCHMARK_REGISTRY.md) — Define a common registry so Bootcamp, Sandbox, personal Buddy training and the Actions system can use the same measurable capability definitions.
+- [Buddy Capability Graph v2](BUDDY_CAPABILITY_GRAPH_V2.md) — The Capability Graph is DreamCo's persistent map of what a bot can do, what it still needs to learn, which sources teach it, which tests prove it, and what failures cause regression.
+- [Buddy Database Routing Contract](BUDDY_DATABASE_ROUTING_CONTRACT.md) — - The application database uses PostgreSQL through node-postgres and Drizzle in server/db.ts; DATABASEURL is required, but this run did not inspect secret values or test the host connection.
+- [Buddy distill evidence contract (draft)](BUDDY_DISTILL_CONTRACT.md) — Open item before any real run: record a teachertermscheck confirming the xAI terms permit training a student on the teacher's outputs for this use.
+- [Buddy GitHub Transition Contract](BUDDY_GITHUB_TRANSITION_CONTRACT.md) — The long-term architecture is deliberately staged:
+- [Buddy in-house capability certification](BUDDY_INHOUSE_CAPABILITY_CERTIFICATION.md) — The generated JSON is written to website/data/buddy-capability-certification.json.
+- [Model Foundry: configurable 25M architecture integration](BUDDY_MODEL_FOUNDRY_25M_PROFILE_INTEGRATION.md) — The Model Foundry can now accept an explicit decoder architecture profile instead of silently using only the small default baseline.
+- [Observable capability learning and supervised execution](BUDDY_OBSERVED_CAPABILITY_RUNTIME.md) — buddy/capabilities/runtime.py supplies a shared Python runtime for trusted adapters.
+- [Buddy Model Routing and Local Chat: Production Integration](BUDDY_PRODUCTION_MODEL_ROUTING.md) — Status: Authenticated owner-scoped preferences, Buddy conversation API integration, and a loopback-only Ollama chat adapter are implemented in this change.
+- [Buddy Real-Time Chat and Distributed Runtime Integration](BUDDY_REALTIME_CHAT_RUNTIME.md) — Status: Proposed implementation contract.
+- [Buddy Repair Event Schema](BUDDY_REPAIR_EVENT_SCHEMA.md) — A normalized event model for connecting Issues, Actions, Agents, Council and verification.
+- [Research, benchmark, code/training recovery, and learning points](BUDDY_RESEARCH_BENCHMARK_TOKEN_INTEGRATION.md) — The daily Hugging Face research brief is connected to a candidate pipeline:
+- [Buddy Socratic Tutor — implementation contract](BUDDY_SOCRATIC_TUTOR_CWKT.md) — The six states are DIAGNOSE → ASK → ATTEMPT → SELFCHECK → FEEDBACK → MASTERY.
+- [DreamCo Buddy: task-to-learning and platform capability roadmap](BUDDY_TASK_TO_LEARNING_PLATFORM_ROADMAP.md) — Buddy should accept a user's requested outcome, infer the skills and tools needed, select the best authorized learning source, teach only the missing skills, and then help complete the task with...
+- [Capability Benchmark Ladder](CAPABILITY_BENCHMARK_LADDER.md) — Benchmarks are a first-class part of DreamCo capability development.
+- [Capability-First Developer Guide](CAPABILITY_FIRST_DEVELOPER_GUIDE.md) — DreamCo should preserve its bot ecosystem while moving the canonical engineering model toward capabilities.
+- [Capability Release Validation](CAPABILITY_RELEASE_VALIDATION.md) — The release validator composes existing DreamCo validators instead of replacing them:
+- [DreamCodeLab: Coding Capability Benchmark Lab](CODING_CAPABILITY_BENCHMARK_LAB.md) — DreamCodeLab is treated as a long-running learning and evaluation program, not as proof of mastery by elapsed time.
+- [Consolidated PR Integration Manifest](CONSOLIDATED_PR_INTEGRATION_MANIFEST.md) — These should be evaluated as normal dependency maintenance, not mixed into the architectural consolidation unless compatible with the repository's supported Node/Python versions and CI.
+- [DreamCo Conversation Systems Integration Spec](CONVERSATION_SYSTEM_INTEGRATION_SPEC.md) — This document captures the systems approved in the current DreamCo build conversation so the consolidated PR has a durable implementation checklist.
+- [Data Science Production Contract for Buddy Global Intelligence](DATA_SCIENCE_PRODUCTION_CONTRACT.md) — Status: observation-quality code is merged; Global Intelligence privacy/provider hardening is in PR #19671; the separate Data Science specialist HTTP runtime is in...
+- [DreamCo delivery plan and acceptance contract](DREAMCO_DELIVERY_PLAN.md) — This plan translates the available notes into release work.
+- [DreamCo Five-Stage Clean-Room Pipeline](DREAMCO_FIVE_STAGE_PIPELINE.md) — python -m pip install -r requirements-reverse-engineer.txt make test-all
+- [DreamCo Model Platform: Local Runtime + Open Model Hub](DREAMCO_LOCAL_MODEL_RUNTIME_AND_HUB_ARCHITECTURE.md) — Product direction: combine the best operational ideas of Ollama's local-first model execution and Hugging Face's model/dataset discovery, versioning and ecosystem—while adding DreamCo's...
+- [DreamCo Universal Capability Taxonomy](DREAMCO_UNIVERSAL_CAPABILITY_TAXONOMY.md) — The DreamCo Universal Capability Taxonomy is the internal reference for building, teaching, evaluating, and safely operating original AI capabilities across DreamCo.
+- [Global AI Sources Flow — Mandatory Architecture](GLOBAL_AI_SOURCES_FLOW_SPEC.md) — Mandatory architecture for production bots.
+- [What Grok Can Do For DreamCo / Dreamcobots](GROK_CAPABILITIES_FOR_DREAMCO.md) — A practical catalog of ways Grok (this agent + xAI models) can help a repository like DreamCo-Technologies/Dreamcobots: large multi-bot fleet, heavy CI, Buddy orchestration, website, and governed...
+- [Isolated Capability Candidate Execution](ISOLATED_CAPABILITY_EXECUTION.md) — The executor runs a compiler-generated candidate bundle in Docker only after the operator supplies an approval reference and a digest-pinned sandbox image.
+- [DreamCo Laptop + VR Architecture](LAPTOP_VR_ARCHITECTURE.md) — The M5 MacBook Air is the local engineering, testing, Buddy sandbox, and command-center workstation.
+- [Markdown-to-Capability Compiler](MARKDOWN_TO_CAPABILITY_COMPILER.md) — Connect the existing Markdown implementation audit, shared builder, canonical 65-MasterBot registry, capability contracts, mastery orchestrator and Bootcamp without creating a second registry or...
+- [Universal Model Benchmark Schema](MODEL_LAB_BENCHMARK_SCHEMA.md) — This schema is intended to cover every current and future model in the DreamCo research registry.
+- [Public Model Prospectus + Capability Comparison](MODEL_PROSPECTUS_AND_COMPARISON_PLAN.md) — Create a public directory for the benchmarked model set.
+- [DreamCo Notes and Documentation Organization](NOTES_ORGANIZATION.md) — Keep all useful ideas and history while preventing Markdown notes, pasted updates, generated reports, issue plans, and architecture documents from becoming competing sources of truth.
+- [DreamCo production-readiness definition and contributor contract](PRODUCTION_READY_DEFINITION_AND_CONTRIBUTOR_CONTRACT.md) — Effective date: 2026-12-07 Canonical repository: DreamCo-Technologies/Dreamcobots Applies to: human contributors, GitHub Copilot/Grok/ChatGPT and other coding assistants, repository agents, CI...
+- [DreamCo PR Review Decision Protocol](PR_REVIEW_DECISION_PROTOCOL.md) — This protocol is the permanent contract for automated PR review and recovery.
+- [Public Telemetry & Radar — Glass Box Contract](PUBLIC_TELEMETRY_AND_RADAR_CONTRACT.md) — Expose sanitized system facts that help collaborators and automated reviewers understand DreamCo's structure, recent CI health, benchmark evidence and data provenance without exposing proprietary...
+- [DreamCo Cross-Repository Capability Integration Matrix](REPOSITORY_CAPABILITY_INTEGRATION_MATRIX.md) — Treat the DreamCo repositories as a capability portfolio rather than blindly merging unrelated histories.
+- [Universal Bot Runtime Contract](UNIVERSAL_BOT_RUNTIME_CONTRACT.md) — Schema: config/bots/bot-runtime-contract.schema.json Generated manifests: config/bots/bot-manifests.generated.json (by tools/generatebotmanifests.py) Shared runtime: buddy/fleetruntime/ Readiness...
+- [Universal Capability Architecture](UNIVERSAL_CAPABILITY_ARCHITECTURE.md) — DreamCo's long-term architecture is capability-first and domain-complete.
+- [Universal Model Foundry: family routing and capability boundaries](UNIVERSAL_MODEL_FOUNDRY.md) — Buddy should be able to plan and orchestrate model engineering across an extensible set of architecture families.
+- [Workstream 6 — Global Capability & Software Intelligence Library](WORKSTREAM_6_CAPABILITY_LIBRARY.md) — This profile index describes languages, frameworks, packages, databases, runtimes and tools so Buddy can compare technologies for project briefs.
+- [Capability-to-Actions Mapping](actions/ACTIONS_CAPABILITY_MAPPING.md) — All capability families use the ten Actions-page facades.
+- [ADR 0001 — Superbot Operating Model](adr/0001-superbot-operating-model.md) — - Status: Accepted for consolidation branch - Date: 2026-08-15
+- [Buddy arena gateway endpoints](architecture/BUDDY_ARENA_GATEWAY_ENDPOINTS.md) — - Requires a verified OAuth session.
+- [Buddy Bootcamp: complete video study-guide system](architecture/BUDDY_BOOTCAMP_VIDEO_STUDY_AND_MASTERY_SYSTEM.md) — Build a DreamCo-authored Bootcamp that turns an authorized learning-resource inventory into detailed, teachable study guides, subject categories, division-specific learning paths, practical labs,...
+- [Buddy Capital, Human Resource and Advisory Integration Map](architecture/BUDDY_CAPITAL_HUMAN_RESOURCE_ADVISORY_INTEGRATION.md) — The repository already has a canonical 211, government-service and funding-discovery system in Watchtower and its civic source registry.
+- [Buddy Fault-Tolerant Division Runtime](architecture/BUDDY_FAULT_TOLERANT_DIVISION_RUNTIME.md) — The 65 MasterBot identities remain defined by config/masterbot-65-registry.json.
+- [Buddy 50-Mode Interface Ecosystem](architecture/BUDDY_INTERFACE_ECOSYSTEM.md) — Status: Requirements catalogued; implementation and runtime evidence are not implied.
+- [Buddy Interface Ecosystem — Integration Audit](architecture/BUDDY_INTERFACE_ECOSYSTEM_INTEGRATION_AUDIT.md) — Audit scope: 50 interface modes in config/buddy/interface-ecosystem.v1.json.
+- [Buddy PostgreSQL hybrid retrieval prototype](architecture/BUDDY_POSTGRES_HYBRID_RETRIEVAL_PROTOTYPE.md) — The existing retrieval owner remains \foundry/localrag.py\, called by \buddy.learning.universallibraryregistry\ and the Buddy learning bridge.
+- [Buddy Tenant-Isolated Semantic and Exact Cache](architecture/BUDDY_TENANT_ISOLATED_SEMANTIC_CACHE.md) — Status: Implemented as opt-in components on an isolated review branch; not merged or production-certified.
+- [Buddy Unified Autonomy Runtime](architecture/BUDDY_UNIFIED_AUTONOMY_RUNTIME.md) — This implementation consolidates persistent background work, bot handoffs, desktop interaction policy, meeting follow-up drafting, notifications and local inference around the existing DreamCo...
+- [Buddy Unified Model, Training, Retrieval, and Evaluation Integration Contract](architecture/BUDDY_UNIFIED_MODEL_TRAINING_EVALUATION_INTEGRATION.md) — Snapshot: 2026-12-01 Status: Architecture integration contract and evidence-based gap map.
+- [Buddy Vision: local-first runtime slice](architecture/BUDDY_VISION_LOCAL_RUNTIME.md) — Status: implementation candidate; repository and CI verification pending.
+- [Business Knowledge & Task-to-App Factory](architecture/BUSINESS_KNOWLEDGE_AND_APP_FACTORY.md) — A bounded ZIP archive can also be inventoried without extraction:
+- [Canonical 120 First-Class Division Catalog](architecture/CANONICAL_120_FIRST_CLASS_DIVISIONS.md) — DreamCo has 120 independent first-class divisions and training targets:
+- [Legacy APR-020 Proposal — 120-Target Fleet Architecture Conflict](architecture/CANONICAL_120_MODEL_FLEET_45038208.md) — Decision ID: APR-020 Approved: 2026-12-07 by the DreamCo project owner in this conversation Status: LEGACY NONCANONICAL 45M PROPOSAL; SUPERSEDED BY LATER USER-SPECIFIED TOPOLOGY; TRAINING BLOCKED
+- [120-Model Fleet Architecture (APR-022)](architecture/CANONICAL_120_MODEL_FLEET_54342144.md) — Decision ID: APR-022 (supersedes APR-020 and APR-021) Decided: 2026-12-31 by the project owner: "54 m is for all the models and masterbots" Status: Owner approved.
+- [Canonical Model Architecture Decision — 65 Independent 54M MasterBots](architecture/CANONICAL_65_INDEPENDENT_45M_MASTERBOT_ARCHITECTURE.md) — Decision ID: APR-019 Approved: 2026-12-07 by the DreamCo project owner in the current ChatGPT conversation Status: CANONICAL — OWNER APPROVED Applies to: all 65 registered MasterBot identities in...
+- [Customer Model Tenant Security Boundary](architecture/CUSTOMER_MODEL_TENANT_BOUNDARY.md) — DreamCo Model Studio is intended to give each person or business its own private Buddy/model workspace.
+- [DreamCo 65-Model-Lane Curriculum](architecture/DREAMCO_65_MODEL_LANE_CURRICULUM.md) — DreamCo University has 45 academic knowledge domains, a separate 55-profile occupational domain catalog, and a canonical 65-entry MasterBot registry.
+- [DreamCo Division Resource Readiness](architecture/DREAMCO_DIVISION_RESOURCE_READINESS.md) — Give every canonical MasterBot a complete, auditable resource blueprint so a division can progress from discovery to a tested specialist model without inventing resources or claiming unbuilt...
+- [DreamCo First-Party Model Factory and Buddy Bootcamp Teaching System](architecture/DREAMCO_FIRST_PARTY_MODEL_FACTORY_AND_BUDDY_BOOTCAMP.md) — Status: implementation blueprint; no proprietary checkpoint is claimed trained or ready.
+- [DreamCo Free GitHub Execution Plan](architecture/DREAMCO_FREE_GITHUB_EXECUTION_PLAN.md) — Scope: GitHub-hosted CI validates repository code and evidence contracts.
+- [DreamCo Hugging Face Division Taxonomy and Discovery Map](architecture/DREAMCO_HUGGINGFACE_DIVISION_TAXONOMY.md) — DreamCo has two distinct registries: - 65 canonical MasterBots, each of which receives its own discovery lane and model-development identity.
+- [DreamCo Universal Division Mastery & Autonomous Foundry Standard](architecture/DREAMCO_UNIVERSAL_DIVISION_MASTERY_STANDARD.md) — Status: Proposed canonical contract — specified, not trained or certified Scope: 65 MasterBot learning lanes, 55 domain divisions, 20 shared-platform MasterBots, and their linked specialist workforce.
+- [Dynamic Resource-Scaled Fleet Rules](architecture/DYNAMIC_RESOURCE_FLEET_RULES.md) — 1.
+- [No Fixed Counts Policy](architecture/NO_FIXED_COUNTS_POLICY.md) — DreamCo's bot, module, capability, worker, and superbot architecture is resource-driven.
+- [DreamCo Proprietary MasterBot Model Program](architecture/PROPRIETARY_DIVISION_MODEL_PROGRAM.md) — Status: architecture and implementation plan; NOT a claim that models have already been trained.
+- [Resource-Scaled Dynamic Bot Fleet](architecture/RESOURCE_SCALED_DYNAMIC_FLEET.md) — The DreamCo bot system has no fixed bot-count ceiling.
+- [Research-Only: Shared 54M Backbone + 65 Division Adapters](architecture/SHARED_45M_BACKBONE_65_ADAPTER_PLAN.md) — Status: research-only alternative; explicitly NOT accepted as satisfying DreamCo's 65 independent 54M full-weight model requirement.
+- [Universal Visual Task Assistant](architecture/UNIVERSAL_VISUAL_TASK_ASSISTANT.md) — Buddy is a universal task assistant that can understand user-authorized visual context and guide people through work across domains.
+- [Buddy Benchmark Command Center Contract](benchmark-command-center-contract.md) — Every capability should have a measurable baseline, an executable test, evidence, a score, a gap record, and a recovery path.
+- [Buddy Capability Batch 13 — 2401–2600](capabilities/BATCH_13_2401_2600.md) — This catalog defines composable capabilities for Buddy's routing/control plane.
+- [Buddy Capability Batch 14 — 2601–2800](capabilities/BATCH_14_2601_2800.md) — These are composable capabilities for Buddy's intelligence/control plane.
+- [Buddy Capability Batch 15 — 2801–3000](capabilities/BATCH_15_2801_3000.md) — These are composable capability specifications for Buddy's control plane.
+- [CHAT-09 — Buddy OS Agent Architecture](conversation-checklists/CHAT-09-buddy-os-agent-architecture.md)
+- [Integrations, APIs & Platform](knowledge-base/categories/integrations-platform.md) — APIs, adapters, connectors, external services, platform contracts, and interoperability.
+- [Three-month open PR merge audit — 2026-11-06](../integration/three-month-merge-audit-20261106.md) — Scope: open PRs returned by GitHub search is:open created:>=2026-08-06.
+- [Buddy Capability Registry](../schemas/benchmarks/capability.schema.md) — This is the canonical machine-readable design contract for all 1,000 benchmark targets.
+- [Actions Page — Permanent Master Goals & Capability Tracking](ACTIONS_MASTER_GOALS_TRACKER_SPEC.md) *(generated)* — The DreamCo Actions page is the always-visible operating tracker for the goals, capabilities, requirements, projects, bots, divisions, integrations, learning plans, benchmarks, security controls,...
+
+<a id="operations-and-runbooks"></a>
+
+## Operations, repository and runbooks
+
+Running the repository: CI, workflows, deployment, scans, readiness, remediation and runbooks.
+
+- [DreamCo Automation Consolidation](../CONSOLIDATION.md) — Reduce overlapping GitHub Actions schedules and keep DreamCo's many logical bots behind shared orchestration.
+- [Contributing to DreamCo](../CONTRIBUTING.md) — Welcome!
+- [DreamCo Easy Update](../EASY_UPDATE.md) — You should not need to know coding to keep this repository working.
+- [False Readiness Audit](../FALSE_READINESS_AUDIT.md) — This register identifies claims that must not be accepted without direct evidence.
+- [Master Scan Catalog](../MASTER_SCAN_CATALOG.md) — This is the canonical catalog of repository-wide checks.
+- [Whole-Repository Production Readiness Registry](../PRODUCTION_READINESS_REGISTRY.md) — Canonical source: DreamCo-Technologies/Dreamcobots Default branch: main Registry owner: DreamCo engineering Purpose: Account for every tracked repository path, subsystem, requirement, test,...
+- [DreamCo and Buddy](../README.md) — Buddy is an open AI helper that learns from the people who use it.
+- [Repository Inventory](../REPOSITORY_INVENTORY.md) — Generated: 2026-12-16 Repository: DreamCo-Technologies/Dreamcobots Inventory source: live Git tree at main, commit 9c1edaef7551d3257d1e13006f20570114b9381c.
+- [Repository Recovery Control Plane](../REPOSITORY_RECOVERY_CONTROL_PLANE.md) — One evidence-first operating system coordinates source inventory, CI failures, issue queues, pull requests, and branch recovery.
+- [Scan Coverage Matrix](../SCAN_COVERAGE_MATRIX.md) — Coverage is measured against the actual tracked repository tree and discovered runtime boundaries.
+- [Scan Regression Tracker](../SCAN_REGRESSION_TRACKER.md) — Every finding must retain history.
+- [Scan Source Register](../SCAN_SOURCE_REGISTER.md) — Every source must have a unique source ID, owner, scope, access mode, freshness requirement, retrieval timestamp, pagination status, source revision, and evidence digest.
+- [Start here](../START_HERE.md) — What the repository has and what needs setup · All website pages
+- [Buddy Autonomy & Model Complementation](../buddy/autonomy/README.md) — Buddy's autonomy program complements the protected DreamCo model fleet.
+- [Buddy PR Backlog Recovery Plan](../buddy/autonomy/pr_backlog_recovery_plan.md) — Recover useful capabilities from stale or unmergeable pull requests without force-merging old branches or overwriting current main.
+- [Use this Easy GitHub pattern on any repository](../buddy/easy_github/FOR_ANY_REPOSITORY.md) — Copy buddy/easygithub/ into another project to give beginners the same feeling as experienced operators.
+- [Easy map of this project](../buddy/easy_github/MAP.md) — Think of the repository as a house.
+- [Sentences you can say to Buddy](../buddy/easy_github/SAY_THIS.md) — - Save my work - Send my work up - Get the latest copy - Make a named copy called practice
+- [Start here — Buddy is the easy way to GitHub](../buddy/easy_github/START_HERE.md) — You do not need to already know GitHub.
+- [Easy words instead of GitHub jargon](../buddy/easy_github/WORDS.md) — Buddy speaks everyday English.
+- [Buddy Frontier Competition Program](../buddy/frontier/README.md) — This program turns frontier competition into an engineering loop: establish a baseline, run fresh/held-out evaluations, identify capability gaps, train or improve the relevant subsystem, rerun...
+- [Buddy Learning From Actions Failures](../buddy/learning/LEARNING_FROM_FAILURES.md) — Every CI failure is treated as an opportunity to improve, but an observation is not automatically trusted as a fix.
+- [Buddy Learning](../buddy/learning/README.md) — Buddy's learning system separates evidence collection from mastery claims.
+- [20 memory places for Buddy](../buddy/memory/README.md) — Cloud places get an export file.
+- [Buddy OpenRouter + Model Mastery](../buddy/openrouter/README.md) — OpenRouter is a gateway layer for Buddy, not a replacement for DreamCo's existing model catalog.
+- [Buddy AI Operating System](../buddy_os/README.md) — Buddy is the master orchestration layer for DreamCo.
+- [Repository Scan Update PR Scope](../config/repository_scan_update_pr_scope.md) — This PR standardizes evidence-backed repository scan reporting and connects it to Buddy's learning, benchmarking, recovery, and command-center architecture.
+- [repository scan update pr scope final](../config/repository_scan_update_pr_scope_final.md)
+- [Help train Buddy](../contributions/README.md) — Buddy learns from what people like you add here.
+- [DreamCo Actions Control Plane](ACTIONS_CONTROL_PLANE.md) — The GitHub Actions page is the operational entry point for DreamCo's daily production checks.
+- [Actions Recovery, PR Audit & Benchmark Dashboard](ACTIONS_RECOVERY_AND_BENCHMARK_DASHBOARD.md) — Every finding must retain its source run, job, step, commit, severity, evidence and status.
+- [Actions Recovery Controls](ACTIONS_RECOVERY_BUTTONS.md) — The Actions page should expose these controls:
+- [DreamCo Agent Warehouse — Build Specification](AGENT_WAREHOUSE_SPEC.md) — Status: IMPLEMENTED.
+- [Packages for ChatGPT, Grok, and Google](AI_HELPER_PACKAGES.md) — Copy one box, paste it into that helper, and send its result back to Claude.
+- [Beginner-friendly pull request checks](BEGINNER_PR_CHECKS_PLAN.md) — Measured 2026-12-31 on main at 8ea94ac805.
+- [Biomedical Genomics Alignment — Educational Scope and Release Gates](BIOMED_GENOMICS_ALIGNMENT_SCOPE.md) — The repository now includes a bounded, deterministic Needleman–Wunsch global alignment teaching implementation for synthetic sequences and independently rights-cleared reference sequences.
+- [Bot production readiness](BOT_PRODUCTION_READINESS.md) — DreamCo separates profile completeness, documentation/curriculum readiness, and runtime production.
+- [Buddy Actions Acceptance Tests](BUDDY_ACTIONS_ACCEPTANCE_TESTS.md) — Prevent the Actions page from becoming a collection of buttons that only look functional.
+- [Buddy Actions — AGI-like Operating Experience](BUDDY_ACTIONS_AGI_EXPERIENCE.md) — Buddy Actions should feel like an intelligent operating partner because the interface exposes the behaviors that make complex agents useful: goal decomposition, planning, context selection, tool...
+- [Buddy Actions Execution Matrix](BUDDY_ACTIONS_EXECUTION_MATRIX.md) — This is the operational checklist for turning the Actions page from a catalog into a trustworthy control system.
+- [Buddy Actions Master Roadmap](BUDDY_ACTIONS_MASTER_ROADMAP.md) — Turn the Actions page into Buddy's operating system: every important DreamCo goal becomes an explicit action with a clear purpose, prerequisites, execution path, proof, failure path, owner and...
+- [Buddy Actions OS](BUDDY_ACTIONS_OS.md) — The Actions page is Buddy's mission-control surface: it turns user goals into observable, verifiable work while keeping execution fast, recoverable and governed.
+- [Buddy Actions — Unified Operating System](BUDDY_ACTIONS_UNIFIED_OPERATING_SYSTEM.md) — The Actions page is the control surface for discovering and governing the full DreamCo asset universe.
+- [Buddy Autonomous PR Healer](BUDDY_AUTONOMOUS_PR_HEALER.md) — The batch workflow inspects up to 50 open same-repository pull requests per batch in one serialized runner.
+- [Buddy Branch Recovery System](BUDDY_BRANCH_RECOVERY_SYSTEM.md) — Branches with the exact same head SHA are grouped as duplicate branch tips.
+- [Buddy CI Repair, Data Foundations, Benchmarks and Teacher Distillation](BUDDY_CI_REPAIR_DATASETS_DATABASES_BENCHMARKS_AND_DISTILLATION.md) — The branch contains two separate workflows:
+- [Buddy Complaint-to-Repair Operations](BUDDY_COMPLAINT_SELF_HEALING.md) — Every open GitHub issue in Dreamcobots is inventoried as a possible complaint or defect report.
+- [Buddy Cross-Device Production Readiness](BUDDY_CROSS_DEVICE_PRODUCTION_READINESS.md) — Baseline: main at 2e9af65074a015dcd3c126606437e98aff269dd1 when this contract was prepared.
+- [Buddy daily distillation measurement runbook](BUDDY_DAILY_DISTILLATION_MEASUREMENT_RUNBOOK.md) — The daily report measures four independent accomplishments for the canonical fleet: study completion, sandbox coding-exercise completion, actual full-weight model updates, and rights-cleared image...
+- [DreamCo / Buddy Master Completion and Production Certification Plan](BUDDY_DREAMCO_MASTER_COMPLETION_AND_PRODUCTION_PLAN.md) — This document consolidates unfinished Buddy and DreamCo requirements recovered from prior conversations and reconciles them against the accessible GitHub organization.
+- [Buddy DreamCo Repository Learning](BUDDY_DREAMCO_REPOSITORY_LEARNING.md) — The SQLite index is a retrieval substrate.
+- [Buddy Failure Detection, Recovery, and Learning System](BUDDY_FAILURE_DETECTION_RECOVERY_LEARNING.md) — Make failure handling a permanent platform capability shared by Issues, Actions, Agents, runtime services, integrations, deployments, and all canonical MasterBots.
+- [Buddy Gain → Production Pipeline](BUDDY_GAIN_TO_PRODUCTION_PIPELINE.md) — Turn validated Bootcamp gains into controlled improvements without allowing experimentation to silently alter production behavior.
+- [Buddy vs GitHub — Master Competition Plan](BUDDY_GITHUB_COMPETITOR_MASTER_PLAN.md) — Buddy should eventually be able to replace GitHub as the human-facing open-source development platform while remaining interoperable with GitHub during the transition.
+- [Buddy GitHub CPU Training Proof and Production Training Path](BUDDY_GITHUB_CPU_TRAINING_PROOF.md) — This adds a small, real PyTorch training exercise that can execute on a standard GitHub-hosted CPU runner.
+- [Buddy GitHub Pages and Live Chat Runtime Boundary](BUDDY_GITHUB_PAGES_CHAT_RUNTIME_BOUNDARY.md) — Status: The 100-view interface gallery and local planning preview are testable on GitHub Pages.
+- [Buddy Green-by-Tonight Runbook](BUDDY_GREEN_BY_TONIGHT_RUNBOOK.md) — Drive the repository toward the strongest possible verified state in one operating window without hiding failures or using blind retries.
+- [Buddy Model Purpose, Ownership & Deployment Profiles](BUDDY_MODEL_PURPOSE_AND_DEPLOYMENT_PROFILES.md) — Every model-building customer must choose and be able to change the intended model profile.
+- [Buddy Platform Readiness Scorecard](BUDDY_PLATFORM_READINESS_SCORECARD.md) — - 🟢 Certified: evidence exists and current gates pass.
+- [Buddy Read-Only Pull Request Triage](BUDDY_READ_ONLY_PR_TRIAGE.md) — This is the first, read-only stage of the Buddy PR catch-up workflow.
+- [How Buddy finishes and cares for this project](BUDDY_REPOSITORY_CARE_PLAYBOOK.md) — This is the working method for fixing failures, merging old work, and publishing.
+- [Buddy Repository Repair, Data Foundations, Benchmarks and Distillation](BUDDY_REPOSITORY_REPAIR_DATASETS_BENCHMARKS_AND_DISTILLATION.md) — - Dataset: a curated, versioned collection of examples or records.
+- [Buddy repository ingestion and source-cited retrieval](BUDDY_REPO_INGESTION.md) — The internal repository index is a retrieval system, not a model-training dataset.
+- [Buddy resource preflight for models, chatbots, and GitHub projects](BUDDY_RESOURCE_PREFLIGHT.md) — The common intake covers chatbot, aimodel, agent, tool, mcpserver, and workflow resources from any provider.
+- [DreamCo Production Hardening Worklog](CHAT_PRODUCTION_WORKLOG.md) — This file records the engineering direction approved during the production-readiness conversation.
+- [DreamCo CI/CD Handbook](CI_CD_HANDBOOK_DREAMCO.md) — This handbook adapts the CI/CD learning path supplied by the user into DreamCo's existing GitHub-first, evidence-gated operating model.
+- [DreamCo PR Review vs CodeRabbit Parity Matrix](CODERABBIT_PARITY_MATRIX.md) — DreamCo uses CodeRabbit as an external benchmark, not as a dependency or claim of equivalence.
+- [DreamCo conversation approval register](CONVERSATION_APPROVAL_REGISTER.md) — Status: Initial reconciliation baseline; not an exhaustive transcript certification Generated: 2026-12-06 Primary implementation repository: DreamCo-Technologies/Dreamcobots
+- [DreamCo three-runtime completion and competition](CROSS_REPOSITORY_COMPLETION_AND_COMPETITION.md) — Preserve all three implementations as independent candidates: the canonical Python system, the separate C benchmark evaluator, and the existing Apple Swift implementation.
+- [DreamCo Customer Production Runbook](CUSTOMER_PRODUCTION_RUNBOOK.md) — Use this runbook before putting DreamCo/Buddy in front of customers.
+- [Deployment Cost Policy](DEPLOYMENT_COST_POLICY.md) — DreamCo's default public release is a static prototype with a target hosting cost of $0 per month.
+- [Developer On-Ramp](DEVELOPER_ONRAMP.md) — Welcome to DreamCo.
+- [DreamCo 10-Pillar Operations Guide](DREAMCO_10_PILLAR_OPERATIONS.md) — This repository implements evidence capture, deterministic planning, validation, and offline evaluation utilities.
+- [DreamCo 2027 — Massive Verified Delivery Program](DREAMCO_2027_VERIFIED_DELIVERY_PROGRAM.md) — Build a dependable, accessible, user-owned Buddy AI operating platform that executes authorized tasks, learns from independently evaluated work, teaches through original Buddy Bootcamp curricula,...
+- [DreamCo Production Readiness Master System](DREAMCO_ALWAYS_ON_RECONCILIATION.md) — This subsystem creates a daily, evidence-based master list of missing work required to make the repository production-ready and keep it that way.
+- [DreamCo — Per-Conversation Master Checklists](DREAMCO_CONVERSATION_CHECKLISTS.md) — Rule: Every source conversation has its own independent checklist.
+- [DreamCo Global Reconciliation System](DREAMCO_GLOBAL_RECONCILIATION.md) — Source → Checklist → Requirement ID → Workstream → Issue → PR → Code → Test → Runtime Evidence → Benchmark Evidence → Status
+- [DreamCo Mastery Continuity System](DREAMCO_MASTERY_CONTINUITY_SYSTEM.md) — Keep every historical DreamCo/Buddy goal, approved plan, requirement, and unfinished task visible and progressing until it reaches evidence-backed mastery or the user explicitly pauses, replaces,...
+- [DreamCo Master Requirements Registry](DREAMCO_MASTER_REQUIREMENTS_REGISTRY.md) — Version: 1.0 Created: 2026-11-08 Primary repository: DreamCo-Technologies/Dreamcobots Tracking branch: codex/per-conversation-tracking-20261108
+- [DreamCoBots Master Roadmap — 2026](DREAMCO_MASTER_ROADMAP_2026.md) — This document consolidates the current DreamCoBots architecture, the 100-idea revolution roadmap, the mandatory Global AI Sources Flow, revenue strategy, and the engineering direction for...
+- [DreamCo object storage health and recovery evidence](DREAMCO_OBJECT_STORAGE_EVIDENCE.md) — The S3-compatible adapter inspects two existing buckets and can optionally run a tiny generated-object canary.
+- [DreamCo Unified Eight-PR Production Execution Plan](DREAMCO_UNIFIED_8_PR_PRODUCTION_EXECUTION_PLAN.md) — Repository: DreamCo-Technologies/Dreamcobots Planning baseline: inspected main commit 687d1df929bcee40d717ea74aa85b23a8252f09f Status: planning baseline only; no pillar is certified...
+- [DreamCo unified production-readiness master plan](DREAMCO_UNIFIED_PRODUCTION_READINESS_MASTER_PLAN.md) — Status: Coordinated implementation plan; not a production certification Plan date: 2026-12-07 Primary source of truth: DreamCo-Technologies/Dreamcobots Change control: User reviews and merges...
+- [Failure Triage: the "~1,800 failures" — root causes & parallel-lane fix plan](FAILURE_TRIAGE_1800.md) — Date: 2026-12-30 (evening, America/Chicago) · Repo: DreamCo-Technologies/Dreamcobots Main at triage: 8228639d310a80cea8b24fffa4a32e653b0b2f59 (merge of #21185) Status: DRAFT plan.
+- [plan-gain-production-pipeline (DRAFT, local only, not pushed)](GAIN_PRODUCTION_PIPELINE_PLAN.md) — Status: DRAFT 2026-09-28.
+- [GitHub Actions concurrency policy](GITHUB_ACTIONS_CONCURRENCY_POLICY.md) — Read-only validation workflows should use a concurrency key derived from the pull request number or branch name, plus the event type.
+- [GitHub Actions consolidation](GITHUB_ACTIONS_CONSOLIDATION.md) — The repository contains a large workflow fleet.
+- [GitHub Actions Consolidation Plan](GITHUB_ACTIONS_CONSOLIDATION_PLAN.md) — Reduce duplicated workflow maintenance while preserving every unique capability, required status check, schedule, security control, deployment boundary, and recovery path.
+- [GitHub-First Personal AI Setup](GITHUB_FIRST_PERSONAL_AI_SETUP.md) — This guide explains the architecture for running DreamCo's Personal AI product from the GitHub-controlled repository while keeping the customer experience beginner-friendly.
+- [DreamCo Model GitHub Repository Standard](GITHUB_MODEL_REPOSITORY.md) — DreamCo's original DreamCo-Technologies/Dreamcobots repository is the reference implementation.
+- [GitHub Pages Universe Link Plan](GITHUB_PAGES_UNIVERSE_LINK_PLAN.md) — - Pages API: buildtype: legacy, source main /.
+- [DreamCo GitHub CI Failure and Safe Repair Foundation](GITHUB_SAFE_REPAIR_FOUNDATION.md) — This repository uses GitHub Actions for keyless test execution, metadata-only failure reporting, and human-reviewed repair pull requests.
+- [DreamCo Global Government Improvement Program](GLOBAL_GOVERNMENT_IMPROVEMENT_PROGRAM.md) — DreamCo treats government improvement as an evidence-driven operating program, not a claim that one country or agency model applies everywhere.
+- [DreamCo Greenkeeper Auto-Builder](GREENKEEPER_AUTOBUILDER.md) — Turn recurring repository health failures into durable, testable capabilities instead of repeatedly applying one-off fixes.
+- [DreamCo implementation environment matrix](IMPLEMENTATION_ENVIRONMENT_MATRIX.md) — Inventory checked: 2026-12-15 Source: authenticated GitHub organization repository listing for DreamCo-Technologies Result: 19 repositories returned.
+- [DreamCo open-issue root-cause audit — 2026-12](ISSUE_ROOT_CAUSE_AUDIT_2026-12.md) — Audit date: 2026-12-11 Repository: DreamCo-Technologies/Dreamcobots Scope: all open GitHub issues returned by exhaustive created-date windows from 2025-06 through 2026-12.
+- [DreamCo Knowledge Discovery Standard](KNOWLEDGE_DISCOVERY_STANDARD.md) — Metadata is descriptive, not evidence.
+- [Markdown Preservation, Organization, and Implementation-Status Rules](MARKDOWN_PRESERVATION_AND_STATUS_RULES.md) — Keep every DreamCo/Buddy Markdown requirement discoverable while separating documentation organization from claims about software delivery.
+- [Markdown requirements audit](MARKDOWN_REQUIREMENTS_AUDIT.md) — This checklist inventory covers 1,816 tracked Markdown files on main at source tree 9ca81cfa196098388ccf68d258ba7c0afd09cf30 (2026-11-28): 1,816 .md files and 0 .mdx files.
+- [Markdown-to-code traceability inventory](MARKDOWN_TO_CODE_TRACEABILITY_INVENTORY.md) — Status: Baseline map; semantic review remains partial Generated: 2026-12-06 Full path snapshot: reports/repository-markdown-inventory-2026-12-06.json
+- [DreamCo / Buddy — Second 100 Deep-Repository Upgrades](NEXT_100_DEEP_REPO_UPGRADES.md) — These upgrades intentionally avoid duplicating the first owner-level 100.
+- [GitHub Pages copy-paste](PAGES_COPY_PASTE.md) — The published site is https://dreamco-technologies.github.io/Dreamcobots/ It still builds from the main branch, folder /, not from GitHub Actions.
+- [DreamCo Production Greenkeeper](PRODUCTION_GREENKEEPER.md) — DreamCo's Actions and pull-request review systems use a persistent evidence-first lifecycle.
+- [Production Push / Verification Guide](PRODUCTION_PUSH_GUIDE.md) — Open the repository Actions page and inspect the latest runs for the current main SHA.
+- [Production readiness area evidence ledger](PRODUCTION_READINESS_AREA_EVIDENCE.md) — The production-readiness contract defines 19 product areas.
+- [DreamCo / Buddy Production Readiness Execution Plan](PRODUCTION_READINESS_EXECUTION_PLAN.md) — Status: governed execution plan; not a production certification Canonical repository: DreamCo-Technologies/Dreamcobots Last inventory: 2026-12-03 Merge policy: owner merges all pull requests; no...
+- [Production-readiness kickoff results](PRODUCTION_READINESS_KICKOFF.md) — Checked: 2026-12-31 (UTC) by Grok, against main 0c0318a10fcf6d9441a19b00cd1cfdb44c279343.
+- [DreamCo Production Readiness Master Plan](PRODUCTION_READINESS_MASTER_PLAN.md) — This document is the canonical checklist for turning DreamCo/Dreamcobots into a production-grade platform.
+- [Dreamcobots Production-Readiness Plan](PRODUCTION_READINESS_PLAN.md) — Prepared: 2026-12-30 (America/Chicago) · Repository: DreamCo-Technologies/Dreamcobots Main at time of writing: 0c0318a10fcf6d9441a19b00cd1cfdb44c279343 (merge of PR #21172) Audience: Whichever...
+- [Mergeable PR Rebuild Process](PR_REBUILD_PROCESS.md) — DreamCo does not force-merge conflicted or obsolete pull requests.
+- [DreamCo PR Review — CodeRabbit Parity + DreamCo Extensions](PR_REVIEW_CODERABBIT_PARITY.md) — DreamCo should be evaluated against the current public CodeRabbit feature surface, but parity is a benchmark, not a dependency or a claim that every feature is already implemented.
+- [DreamCo PR Sentinel and Controlled Self-Healing](PR_SENTINEL_AND_SELF_HEALING.md) — 1.
+- [DreamCo Public Discovery and Search Indexing](PUBLIC_DISCOVERY_AND_INDEXING.md) — Make the public DreamCo Buddy project information easy for people, developers, search engines, and compatible AI discovery systems to find.
+- [DreamCo GitHub Pages Master Dashboard](PUBLIC_GITHUB_PAGES_MASTER_DASHBOARD.md) — GitHub Pages is the public window into DreamCo's evolving open-source system.
+- [DreamCo Learning, Pull Request, and CI/CD Quality Standard](QUALITY/DREAMCO_LEARNING_PR_CICD_STANDARD.md) — Apply a consistent, evidence-led quality bar to every DreamCo division, specialist bot, learning pathway, pull request, and delivery workflow.
+- [Readiness gate plan](READINESS_GATE_PLAN.md) — A gate is green only when the check ran on the current revision and produced evidence.
+- [DreamCo / Buddy Documentation Index](README.md) — This is the human entry point for the repository's Markdown documentation.
+- [Repository benchmark artifact discovery](REPOSITORY_BENCHMARK_ARTIFACT_DISCOVERY.md) — The scanner inventories repository paths containing the word benchmark, classifies likely workflows, tests, documentation, configuration, suites, builders, and runtime artifacts, and creates an...
+- [Repository documentation status standard](REPOSITORY_DOCUMENTATION_STATUS_STANDARD.md) — Every tracked Markdown file appears in the Command Center documentation catalog.
+- [Repository health repair runbook](REPOSITORY_HEALTH_REPAIR_RUNBOOK.md) — The November 18, 2026 repository audit found three deterministic drift failures in the fleet/prospectus gate and seven npm audit findings (three high, four moderate).
+- [Repository Implementation Quality Gate](REPOSITORY_IMPLEMENTATION_QUALITY_GATE.md) — The gate inventories tracked source files and detects high-confidence unfinished implementation signals, including NotImplementedError, explicit placeholder/stub markers, implementation TODOs,...
+- [Massive Improvement Suggestions — DreamCo-Technologies/Dreamcobots](REPOSITORY_IMPROVEMENT_SUGGESTIONS.md) — Prioritized, concrete suggestions based on repository structure: 1,051 bot profiles, heavy Actions surface, Buddy governance, website + client/server, and CI-generated issue flood.
+- [DreamCo owner guide](REPOSITORY_OWNER_GUIDE.md) — This guide explains what exists in DreamCo-Technologies/Dreamcobots, where to find it, and what still needs configuration or proof.
+- [Repository Status, Testing, and Sandbox Guide](REPOSITORY_STATUS_AND_TESTING_GUIDE.md) — Purpose: Give every Markdown requirement and implementation a truthful, evidence-backed lifecycle state without moving source files or confusing a plan with a working feature.
+- [Stage 08 Repo Sentinel](REPO_SENTINEL.md) — - Scans top-level Python functions, async functions, and classes under configured roots.
+- [Runtime health and readiness](RUNTIME_HEALTH_AND_READINESS.md) — - GET /api/health is a liveness endpoint.
+- [Specialist repository access for Buddy validation](SPECIALIST_REPOSITORY_ACCESS.md) — Dreamcobots keeps specialist discovery read-only.
+- [Specialist repository federation](SPECIALIST_REPOSITORY_FEDERATION.md) — config/specialist-repository-registry.json is the central catalog for the 15 specialist repositories.
+- [Buddy five-prerequisite Training Readiness Gate](TRAINING_READINESS_GATE.md) — The gate is an authorization verifier, not an artifact generator.
+- [DreamCo US Weight System](US_WEIGHT_SYSTEM.md) — Goal: a United States–owned weight stack that is efficient enough to reach frontier-class specialists, then scale.
+- [Buddy Actions — 10-Action Unified Control Plane](actions/ACTIONS_10_CONTROL_PLANE.md) — Goal: expose the entire capability catalog through exactly 10 stable Actions-page entry points.
+- [CHAT-01 — Daily DreamCo Repository Debug](conversation-checklists/CHAT-01-daily-dreamco-repository-debug.md)
+- [CHAT-08 — DreamCo Lite](conversation-checklists/CHAT-08-dreamco-lite.md)
+- [CHAT-10 — DreamCo Bot Revamp](conversation-checklists/CHAT-10-dreamco-bot-revamp.md)
+- [CHAT-12 — GitHub and Copilot Setup](conversation-checklists/CHAT-12-github-and-copilot-setup.md)
+- [CHAT-13 — MomMap App Concept](conversation-checklists/CHAT-13-mommap-app-concept.md)
+- [DreamCo Lite — Locked MVP](dreamco-lite/DREAMCO_LITE_MVP.md) — DreamCo Lite is the required first shipping target before any repo-wide Lite System, recursive builder network, full multi-agent platform, or Buddy mega-orchestrator expansion.
+- [DreamCo Lite — Proof Mode](dreamco-lite/PROOF_MODE.md) — Proof Mode exists to prevent DreamCo from upgrading Money Bot before Money Bot v1 has demonstrated useful output in the real world.
+- [DreamCo Upgrade Ladder — Lite to Super](dreamco-lite/UPGRADE_LADDER.md) — DreamCo expands only after the previous level proves value.
+- [Markdown Knowledge-Base Quality Report](knowledge-base/QUALITY_REPORT.md) — Percentages are rounded to one decimal place and may not sum to exactly 100%.
+- [DreamCo Markdown Knowledge Base](knowledge-base/README.md) — This is the navigational and analytical index for the repository's Markdown corpus.
+- [Markdown Knowledge Taxonomy](knowledge-base/TAXONOMY.md) — This taxonomy organizes the repository's Markdown corpus as a governed knowledge base.
+- [Operations & Observability](knowledge-base/categories/operations-observability.md) — Runbooks, incidents, monitoring, support, maintenance, operational procedures, and SRE.
+- [DreamCo Knowledge Library](knowledge/README.md) — A single starting point for repository documentation, direct source links and consolidated reading copies.
+- [Production Readiness Gate](production/PRODUCTION_READINESS_GATE.md) — This gate is evidence-based.
+- [Repository Scan Update PR](repository-scan-update-pr.md) — Standardizes evidence-backed update reporting after authorized repository scans.
+- [Repository Scan Update Standard](repository-scan-update-standard-v2.md) — Buddy should publish an evidence-backed update after every authorized repository scan.
+- [Repository Scan Update Standard](repository-scan-update-standard.md) — After an authorized repository scan, Buddy should publish an evidence-backed update comment or workflow summary.
+- [Buddy Universal Benchmark Scanner](universal-benchmark-scanner.md) — The scanner is the orchestration layer for Buddy's benchmark mastery program.
+- [Buddy Platform Foundation](../framework/buddy-platform/README.md) — This package is the executable foundation for the approved DreamCo/Buddy direction.
+- [DreamCo beginner router](../huggingface/dreamco-router/README.md) — This Space is a word matcher over 200 written replies.
+- [Buddy Tiny GPT Baseline Model Card](../models/buddy-tiny-gpt/README.md) — - Model ID: dreamco/buddy-tiny-gpt-baseline - Status: UNTRAINEDRANDOMINITIALIZATION - Architecture: small decoder-only causal transformer - Parameters: 34,432 for the pinned default configuration...
+- [Local offline repository benchmark harness](../offline-bench/README.md) — This is an additive trusted-local repository readiness/performance tool.
+- [DreamCo Public Radar](../public_radar/README.md) — Public Radar is a deliberately small, fail-closed projection of DreamCo's public-safe system metadata.
+- [DreamCo Empire OS — Settings](../settings/README.md) — This folder contains the settings configuration and documentation for Empire OS.
+- [Intelligent Issue Cleaner — read-only evidence review](../tools/issue_cleaner/README.md) — The scheduled job inspects up to 500 open issues per run.
+- [v2 reviewer copy: edu-cs-11.0701 after the Edu-Career-Pathways fixes (PR #12441, claimed commit 8cc1ce1)](../data/dreamco_knowledge/assets/_candidates/edu_cs_11.0701/v2/README.md) *(generated)* — Reviewed 2026-10-02, about 17:20 CT.
+- [v3 reviewer copy: edu-cs-11.0701 at PR #12441 head 687b3c1 (Edu-Career-Pathways)](../data/dreamco_knowledge/assets/_candidates/edu_cs_11.0701/v3/README.md) *(generated)* — Reviewed on 2026-10-02, about 18:08 to 18:25 CT.
+- [v4 reviewer copy: edu-cs-11.0701 at PR #12441 head 1cda014 (Edu-Career-Pathways)](../data/dreamco_knowledge/assets/_candidates/edu_cs_11.0701/v4/README.md) *(generated)* — Reviewed 2026-10-02, about 19:07 to 19:50 CT.
+- [educs11.0701: v5 holdout-kit blindness audit (PR #12441 @ def1d2d)](../data/dreamco_knowledge/assets/_candidates/edu_cs_11.0701/v5/README.md) *(generated)* — Audited 2026-10-02 ~20:00–20:45 CT in the read-only worktree <workspace>/edu-pr12441-v5 (HEAD def1d2d42).
+- [DreamCo Training Catalog](../data/dreamco_training/catalog/README.md) *(generated)* — This directory is the versioned home for original DreamCo learning assets and rights-cleared dataset manifests.
+- [Funding and advisory training candidates](../data/training/candidates/README.md) *(generated)* — The default output is fundingadvisorymastery.candidate.jsonl in this directory.
+- [Buddy Repository Recovery Control Plane](BUDDY_REPOSITORY_RECOVERY_CONTROL_PLANE.md) *(generated)* — The report exposes repository counts, open PR counts, branch counts, workflow-run totals, check conclusions, per-PR head SHA, and collection errors.
+- [DreamCo GitHub issue catalog](ISSUE_CATALOG.md) *(generated)* — This file is generated by tools/buildissuecatalog.py and refreshed daily through the DreamCo Public Issue Catalog and Private Coverage workflow.
+- [DreamXXX Systems](../systems/README.md) *(generated)* — Each folder here is a self-contained system generated from Appbots/.json.
+
+<a id="security-and-governance"></a>
+
+## Security, privacy and governance
+
+Security policy, privacy, licenses, compliance, governance and safety rules.
+
+- [DreamCo Security Policy](../SECURITY.md) — DreamCo treats security, privacy, permissions, provenance, and recoverability as release requirements.
+- [Third-Party Notices](../THIRD_PARTY_NOTICES.md) — This is the repository-level index for third-party components and data.
+- [Buddy Conversation PostgreSQL Row-Level Security](BUDDY_CONVERSATION_POSTGRES_RLS.md) — Buddy already derives an opaque owner key from the verified, unexpired Google or Apple OAuth session and scopes its conversation APIs and storage queries by that owner.
+- [Buddy Governance Status](BUDDY_GOVERNANCE_STATUS.md) — Keep Buddy and every Division Superbot useful, auditable, secure, evidence-driven and under explicit permission boundaries as capability and autonomy increase.
+- [DreamCo model provider data governance](DREAMCO_MODEL_PROVIDER_DATA_GOVERNANCE.md) — The OpenAI-compatible provider adapter now applies a data-classification ceiling before any network request.
+- [DreamCo Proprietary Ownership and Rights Governance](PROPRIETARY_OWNERSHIP_AND_RIGHTS_GOVERNANCE.md) — DreamCo's first-party platform, Buddy AI/OS, Bootcamp, original curriculum, original lessons, divisions, applications, source code, inventions, datasets, and model artifacts are intended to remain...
+- [Repository Governance](REPOSITORY_GOVERNANCE.md) — Every major capability should have one canonical implementation owner, one contract, and one verification path.
+- [Consent, provenance, and license gates](buddy-multimodal-trainer/GATES.md) — Every ingested asset gets a provenance record (config/buddymultimodalprovenancerecord.schema.json), using the ownership classes already defined in config/buddy-training-data-provenance-policy.json.
+- [DreamCo PR Review and MR Issue Triage](governance/PR_REVIEW_AND_MR_TRIAGE.md) — The workflow uses the ordinary pullrequest event because GitHub blocks pullrequesttarget by default in public repositories unless an applicable Actions event policy explicitly allows it.
+- [Architecture & Governance](knowledge-base/categories/architecture-governance.md) — System architecture, technical decisions, policies, engineering standards, and repository-wide governance.
+- [Security, Trust & Compliance](knowledge-base/categories/security-trust-compliance.md) — Security, privacy, consent, governance controls, licensing, legal obligations, and risk.
+- [Full-system certification evidence gate corrections](security/FULL_SYSTEM_CERTIFICATION_EVIDENCE_GATES.md) — The full-system receipt must not turn missing evidence into a pass.
+- [Buddy local file inspection](security/LOCAL_FILE_INSPECTION.md) — DreamCyber's shared security runtime has a defensive, read-only file inspection entry point.
+- [Model training authorization and execution boundary](security/MODEL_TRAINING_AUTHORIZATION.md) — Model architecture files are specifications, not permission to update weights.
+- [Host-only secret store security](security/SECRET_STORE.md) — The Python secret store uses AES-256-GCM authenticated encryption with a per-file random salt and nonce.
+- [DreamCo conversation source intake](../governance/dreamco-chat-sources/README.md) — This directory is the explicit bridge between ChatGPT project conversations and the repository's traceability system.
+- [DreamCo First-Party Training Data License — Owner Template](../licenses/DREAMCO-FIRST-PARTY-TRAINING-DATA-LICENSE-TEMPLATE.md) — - Licensor / rights owner: [Full legal name or entity] - Authorized project / licensee: [DreamCo project owner or legally formed entity] - Effective date: [YYYY-MM-DD] - Dataset ID and version:...
+- [OER License Gate v1 — OpenStax / MIT OCW / general OER](../plans/OER_LICENSE_GATE_v1.md) — Owner: Grok-Edu-OER-Ingest (SET 7) Hard rule: Never strip licenses for sale.
+
+<a id="reports-and-evidence"></a>
+
+## Reports and evidence
+
+Generated reports, audits, scan results, benchmark results and test evidence.
+
+- [Blood: what it says and what it does](../arena/blood_lab/results-2026-12-31-linux/REPORT.md) — Tested 2027-01-01 03:45 UTC.
+- [Superseded by results-2027-01-01-linux](../arena/first_model_race/results-2026-12-31-linux/NOTE.md) — Kept for the record.
+- [First-Model Race scoreboard](../arena/first_model_race/results-2026-12-31-linux/SCOREBOARD.md) — Same model, same data, same starting weights.
+- [First-Model Race scoreboard](../arena/first_model_race/results-2027-01-01-linux/SCOREBOARD.md) — Same model, same data, same starting weights.
+- [Buddy Benchmarks](../benchmarks/README.md) — This directory is the execution layer for DreamCo's universal benchmark program.
+- [America.gov sandbox](../benchmarks/america_gov/README.md) — Sandboxed catalog of the America.gov front door and the government tasks it advertises.
+- [Hugging Face model-type ranker](../benchmarks/hf_model_ranker/README.md) — catalog.json is the picker the Hub categories do not provide.
+- [Resource mastery sandbox](../benchmarks/resource_mastery/README.md) — Scans every URL resource in config/ and benchmarks/ and runs it locally.
+- [Buddy Source Adapter Contract](../benchmarks/source_adapter_contract.md) — A source adapter converts an authorized external knowledge source into durable, testable Buddy capability packages.
+- [Buddy Autonomous Source Discovery](../benchmarks/source_discovery_policy.md) — Buddy must be able to discover new learning sources instead of depending on a fixed list or waiting for a human to name one.
+- [DreamCo Buddy Bootcamp — Hydraulic Power System Visual Lesson](../buddy/bootcamp/visual_learning/2026-12-04-hydraulic/lesson-pack.md) — Entry: DBC-VIS-2026-12-04-02 Topic: How a basic hydraulic power system moves energy through fluid School: Engineering and Skilled Trades (engineeringandskilledtrades) Candidate divisions:...
+- [Buddy Operating System Completeness Audit](AI_OS_COMPETITIVE_GAP_AUDIT_2026-12-27.md) — This is an internal completeness and organization audit for Buddy.
+- [Buddy vs Pivex — Competitive Product and Production Plan](BUDDY_VS_PIVEX_COMPETITIVE_TRADING_PLATFORM_2026-12-09.md) — Owner: DreamCo Technologies Canonical repo: DreamCo-Technologies/Dreamcobots Status: Product specification and implementation gates; not a production certification.
+- [DreamCo 20-Conversation Completion and Production Execution Plan](CHAT_20_COMPLETION_EXECUTION_PLAN_2026-12-16.md) — Audit date: 2026-12-16 Canonical repository: DreamCo-Technologies/Dreamcobots Baseline: main at 9c1edaef7551d3257d1e13006f20570114b9381c (after the owner-merged execution-plan and GameTitan...
+- [DreamCo / Buddy — Conversation Continuity Record](CHAT_HISTORY_2026-08-28.md) — This record preserves the actionable project direction available in the current conversation/context.
+- [DreamCo Chat Context — 2026-08-11](DREAMCO_CHAT_CONTEXT_2026-08-11.md) — This document captures the actionable engineering, architecture, product, monetization, AI-agent, and repository decisions established in the current DreamCo planning conversation.
+- [DreamCo Master Consolidation — 2026-12-03](DREAMCO_MASTER_CONSOLIDATION_2026-12-03.md) — Purpose: consolidate the active Buddy/DreamCo instructions, decisions, repository state, unfinished work, dependencies, and acceptance gates into one durable handoff.
+- [DreamCo Production Consolidation — Buddy, Pivex, and Biomedical/Genomics](DREAMCO_PRODUCTION_CONSOLIDATION_BUDDY_PIVEX_GENOMICS_2026-12-09.md) — Date: 2026-12-09 Canonical repository: DreamCo-Technologies/Dreamcobots Status: SPECIFIED — this document is an integration contract and execution backlog, not proof that the systems are...
+- [DreamCo Master Completion Plan](MASTER_COMPLETION_PLAN_2026-11-28.md) — This is a consolidated execution plan, not a claim that the work is already complete.
+- [DreamCo PR Integration Ledger — 2026-08-12](PR_INTEGRATION_LEDGER_2026-08-12.md) — This ledger records the repository-wide pull-request consolidation pass.
+- [DreamCo Repository Future Plan and Recovery Ledger](REPOSITORY_FUTURE_PLAN_AND_RECOVERY_LEDGER_2026-12-16.md) — Snapshot date: 2026-12-16 (local) Canonical repository: DreamCo-Technologies/Dreamcobots Default branch: main Audited main SHA: fc4de700720a56a2b313c32dfc216cdea2671389 Status: Recovery in...
+- [Dreamcobots Repository Problem Catalog — 2026-12-09](REPOSITORY_PROBLEM_CATALOG_2026-12-09.md) — Repository: DreamCo-Technologies/Dreamcobots Snapshot: 2026-12-09 UTC Purpose: inventory every open GitHub issue and pull request, separate recurring CI noise from functional work, and preserve...
+- [Unmergeable PR Reconciliation — 2026-08-12](UNMERGEABLE_PR_RECONCILIATION_2026-08-12.md) — This branch is intentionally based on current main.
+- [Batch 01 — top 20 issue root causes](audits/BATCH_01_TOP_20_ROOT_CAUSES_2026-12-12.md) — This batch ranks 20 distinct root-cause families from the latest open issue sample and inspected Actions/source evidence.
+- [GitHub issue root-cause audit — 2026-12-11](audits/ISSUE_ROOT_CAUSE_AUDIT_2026-12-11.md) — The initial GitHub issue searches returned the newest 100 open issues and newest 100 closed issues (200 issue records total).
+- [Benchmarks 801–1000 — Creative, Simulation, Engineering and Universal Mastery](benchmarks/BENCHMARKS_801_1000.md) — These are benchmark/source targets, not claims that every source is already integrated.
+- [Benchmark runner truth boundary](benchmarks/BENCHMARK_RUNNER_TRUTH_BOUNDARY.md) — The lightweight benchmark runner is a deterministic execution/reporting scaffold.
+- [Buddy Universal 1,000 Benchmark Integration](benchmarks/BUDDY_UNIVERSAL_1000.md) — This supports educational, professional, construction, business, government-service, software, science, robotics, and game/simulation training.
+- [Core capability benchmark definitions](benchmarks/CORE_CAPABILITY_BENCHMARKS.md) — This registry defines one benchmark specification for every capability currently listed in config/buddy-benchmark-task-registry.json: reasoning, coding, SQL, Python, spreadsheets, tool use,...
+- [Research workbench scope and operating boundaries](completion/WORKBENCH_STATUS.md) — Open research-workbench.html through the existing local Buddy bridge (python3 tools/buddylocalbridge.py --help lists launch options).
+- [Buddy Agentic Workbench and Review Engine — 2026-12-14](engineering/BUDDY_AGENTIC_WORKBENCH_REVIEW_ENGINE_2026-12-14.md) — Build a local-first engineering runtime that combines repository intelligence, safe multi-file editing, bounded verification, evidence capture, and deterministic PR review.
+- [Buddy Autonomous Engineering and Fleet Recovery Adoption](engineering/BUDDY_AUTONOMOUS_ENGINEERING_FLEET_RECOVERY_ADOPTION_2026-12-14.md) — Status: Reviewed architecture/adoption contract; implementation remains gated by the existing safe-repair foundation and exact-head tests.
+- [DreamCo Builder-Bot and Failure Taxonomy](engineering/BUILDER_BOT_FAILURE_TAXONOMY_2026-12-14.md) — Purpose: Give Buddy, Google-assisted reviewers, CI triage, and human maintainers one consistent vocabulary for classifying every builder bot, capability gap, failure, and production-readiness blocker.
+- [DreamCo / Buddy Master Cleanup Audit](engineering/DREAMCO_BUDDY_MASTER_CLEANUP_AUDIT_2026-12-03.md) — Audit date: 2026-12-03 Canonical repository: DreamCo-Technologies/Dreamcobots Default branch: main Status: Active reconciliation; this document is an audit ledger, not a production-readiness...
+- [DreamCo End-to-End Production Readiness Execution Plan](engineering/DREAMCO_END_TO_END_PRODUCTION_READINESS_PLAN_2026-12-03.md) — Date: 2026-12-03 Canonical source of truth: DreamCo-Technologies/Dreamcobots Base branch: main Purpose: A dependency-ordered execution plan for reconciling existing work, repairing implementation...
+- [DreamCo Enterprise Repair Plan — 2026-11-25](engineering/DREAMCO_ENTERPRISE_REPAIR_PLAN_2026-11-25.md) — Every repair is delivered through a scoped pull request, with a reproducible test, explicit acceptance criteria, and evidence from the exact PR head.
+- [DreamCo PR Reconciliation Ledger — 2026-11-26](engineering/PR_RECONCILIATION_LEDGER_2026-11-26.md) — Repository: DreamCo-Technologies/Dreamcobots Baseline: main at ae2da856d7cb25994c1e43d3abc5b59ee204a3f0 Active repair PR: #18524 Latest inspected PR #18524 head:...
+- [DreamCo: Last Ten Chats — Production Closure Plan](production/2026-12-05-last-ten-chats-production-closure-plan.md) — Date: 2026-12-05 Repository: DreamCo-Technologies/Dreamcobots Baseline inspected: main at e3e09b21f1fc6655c3c7b412f562bf9c25379ed1 Purpose: One coordinated implementation and merge plan for the...
+- [ALIGNMENTNOTES — Gap Planner + edu-mastery-scorecards (draft, 2026-10-02 CT)](../eval/edu_benchmark/ALIGNMENT_NOTES.md) — edu-mastery-scorecards is a separate teammate repo (Grok-Edu-Mastery-Scorecards, @466e831).
+- [Course-level eval packets — thin skeleton (SET7, draft)](../eval/edu_benchmark/README.md) — Status: draft v0.1.1, proposed for review.
+- [SET 7 — Course-Level Mastery Floors & Holdout Policy](../eval/edu_benchmark/SET7_COURSE_MASTERY_FLOORS_AND_HOLDOUT_POLICY.md) — Owner: Grok-Edu-Benchmark-Planner Status: Draft v0.1 (evidence-aligned; awaiting track lock) Repos of truth overlay: DreamCo-Technologies/Dreamcobots Hard rule: No vanity certs.
+- [Course Mastery Evidence Card: spec v1.0](../eval/edu_mastery_scorecards/docs/EVIDENCE_CARD_SPEC.md) — One card per (course, learner).
+- [DreamCo held-out evaluations](../evals/README.md) — This directory is an evaluation-only plane.
+- [Fallback vs HF evaluate parity (2026-09-28)](../study_packs/evaluate/evidence/2026-09-28_fallback_parity.md) — This checks the pack's own offline fallbacks against real evaluate==0.4.6 metrics.
+- [evidence/frontier/f0](../evidence/frontier/f0/README.md) *(generated)* — - Store signed packets in packets/f0-.json matching schemas/buddy-f0-evidence-packet.schema.json.
+- [FOUR DOMAIN GATE](../evidence/ledger/FOUR_DOMAIN_GATE.md) *(generated)* — This is an additive certification primitive.
+- [Production-readiness evidence ledger — entry shape (v0.1)](../evidence/ledger/README.md) *(generated)* — Every ledger row is one claim bound to artifacts at a SHA, with mandatory soak (and CI + runtime) links.
+- [Evidence: plan-business-productivity-programs / manufacturing-productivity](../evidence/plan-business-productivity-programs/manufacturing-productivity/EVIDENCE.md) *(generated)* — - Program under test: config/universal-business-manufacturing-productivity-program.json (schema dreamco.universalbusinessmanufacturingproductivity.v1, version 1.0.0).
+- [GitHub Actions Live Health](../reports/ACTIONS_LIVE_HEALTH.md) *(generated)* — GitHub-reported workflows: 100 Requested target workflows: 16 Target workflow records found: 11 Target files missing on review branch: 7 Active GitHub workflows without a local workflow file: 29...
+- [AI Organization Intelligence](../reports/AI_ORGANIZATION_INTELLIGENCE.md) *(generated)* — - Existing benchmark targets: 500 - Existing providers represented: 100 - Official Alliance directory members: 196 - Matched Alliance members: 6 - Organization records: 296 - User-need categories:...
+- [Autonomous Worklist](../reports/AUTONOMOUS_WORKLIST.md) *(generated)* — Seeded by Grok.
+- [Bot Accounting & Placement Audit](../reports/BOT_ACCOUNTING_PLACEMENT_AUDIT.md) *(generated)* — - Canonical bots: 1051 - Supplemental profiles: 50 (catalog/sandbox scope; not production verification) - Supplemental divisions: 10 - Divisions: 45 - Categories: 723 - Specialist agents outside...
+- [Buddy Bot Calculator Registry](../reports/BOT_CALCULATORS.md) *(generated)* — Every cataloged Buddy bot has a unique local calculator contract and public calculator route.
+- [Bot Division Placement Audit](../reports/BOT_DIVISION_PLACEMENT_AUDIT.md) *(generated)* — - wellplaced: 322 - reviewcrossdivision: 87 - movecandidate: 35 - keeplowconfidence: 607
+- [Buddy Bot Fleet End-to-End Certification](../reports/BOT_FLEET_E2E.md) *(generated)* — This report executes every registered bot through the repository-controlled Buddy flow.
+- [Buddy Bot Fleet Prospectus](../reports/BOT_FLEET_PROSPECTUS.md) *(generated)* — This report is generated from repository evidence.
+- [Bot Production Readiness](../reports/BOT_PRODUCTION_READINESS.md) *(generated)* — - Divisions scanned: 57 - Bots scanned: 1120 - Fields filled: 0 - Markdown profiles created: 0 - Markdown profiles updated: 1120 - Division totals fixed: 0 - Bots missing required fields (before...
+- [Repository branch, pull-request, documentation, and Pages readiness audit](../reports/BRANCH_AND_PR_READINESS_AUDIT.md) *(generated)* — Snapshot: 2026-11-09 Repository: DreamCo-Technologies/Dreamcobots Default branch: main Main snapshot: 8896319d73cdc138a4643c68a27bed16ae8bedf6
+- [BRANCHPLANREADINESS](../reports/BRANCH_PLAN_READINESS.md) *(generated)* — Owner: Grok-Branch-Plan-Steward Repo: DreamCo-Technologies/Dreamcobots (canonical fleet) Policy: Keep this file current.
+- [Buddy Benchmark Index](../reports/BUDDY_BENCHMARK_INDEX.md) *(generated)* — - Benchmark programs: 13 - Repository suites: 28 - Tracked benchmark surfaces: 41 - Live benchmark programs with evidence: 0
+- [Buddy Distribution Catalog](../reports/BUDDY_DISTRIBUTION_CATALOG.md) *(generated)* — Buddy can serve the HTTPS web app immediately and prepare governed packaging and publishing plans for native targets.
+- [Buddy Fleet Quality Program](../reports/BUDDY_FLEET_QUALITY_PROGRAM.md) *(generated)* — This report separates repository contract evidence from live end-to-end and competitor evidence.
+- [Buddy Local Owner Workspace and Model Lab](../reports/BUDDY_LOCAL_OWNER_AND_MODEL_LAB.md) *(generated)* — - Buddy can be served from a loopback-only laptop bridge with an ephemeral session token.
+- [Buddy Multimodal Creative Studio](../reports/BUDDY_MULTIMODAL_STUDIO.md) *(generated)* — Buddy now has one governed production path for games, school simulations, learning videos, music videos, biographies, commercials, college courses, feature films, creator channels, recurring...
+- [Buddy OS Shell — event bus (observability slice)](../reports/BUDDY_OS_SHELL.md) *(generated)* — Minimal contract so OS observability tiles align with the shell without a parallel control plane.
+- [Buddy Platform Expansion](../reports/BUDDY_PLATFORM_EXPANSION.md) *(generated)* — This registry distinguishes repository-controlled capability cores from official external actions and future product ideas.
+- [Buddy resource list](../reports/BUDDY_RESOURCE_LIST.md) *(generated)* — This is a study index.
+- [Buddy Success Program](../reports/BUDDY_SUCCESS_PROGRAM.md) *(generated)* — This program helps users define useful outcomes, inventory assets, validate opportunity ideas, and measure user-confirmed revenue and time saved.
+- [Buddy User Testing Catalog](../reports/BUDDY_USER_TESTING_CATALOG.md) *(generated)* — Generated as the handoff from repository/sandbox verification to real human testing.
+- [Buddy Website Build Sync](../reports/BUDDY_WEBSITE_BUILD_SYNC.md) *(generated)* — The static website build now has a generated Buddy status file.
+- [Build list](../reports/BUILD_LIST.md) *(generated)* — Scan of main.
+- [Build plan](../reports/BUILD_PLAN.md) *(generated)* — - keep the owner study path free of downloads - store user bots and social labels - add expert views to the profile - do not delete duplicate files
+- [Capability workbench validation](../reports/CAPABILITY_WORKBENCH_VALIDATION.md) *(generated)* — The workbench lives at website/capability-workbench.html and is linked from both shared navigation and shared repository controls.
+- [Certify-First Order — DreamCo Master Roadmap (local draft, evidence-only)](../reports/CERTIFY_FIRST_ORDER.md) *(generated)* — - Prepared: 2026-10-02 (America/Chicago).
+- [Chat wishes versus the repository](../reports/CHAT_VS_REPO_TRUTH.md) *(generated)* — Scanned September 23, 2026 against DreamCo-Technologies/Dreamcobots and ireanjordan24/Dreamcobots-Grok-Revolutionary.
+- [DreamCo CI and Pull Request Failure Catalog — 2026-12-15](../reports/CI_FAILURE_CATALOG_2026-12-15.md) *(generated)* — This is an initial evidence-backed snapshot, not a claim that every historical failure has been read or fixed.
+- [Daily approval list](../reports/DAILY_APPROVAL_LIST.md) *(generated)* — Recommendations only.
+- [Daily bot study scan](../reports/DAILY_BOT_STUDY_SCAN.md) *(generated)* — Ran at 2026-10-03T00:59:10+00:00 in 0.032 seconds.
+- [Daily learning](../reports/DAILY_LEARNING.md) *(generated)*
+- [Daily production scan](../reports/DAILY_PRODUCTION_SCAN.md) *(generated)* — Expert review only.
+- [DreamCo Occupation Synthesis Pack (built with ONET® 31.0 data): license and QA review, sample build, package #2 scope](../reports/DATA_PACKAGE_LICENSE_QA_REVIEW.md) *(generated)* — - Date: Mon 2026-10-05, 4:43–5:00 PM CT; display-name update and PR preparation 10:33 PM CT onward (§8).
+- [Data Package Product Plan](../reports/DATA_PACKAGE_PRODUCT_PLAN.md) *(generated)* — Repo: DreamCo-Technologies/Dreamcobots Generated: 2026-09-21T16:13:56-05:00 (CDT / America/Chicago) Restored: 2026-10-02 by Grok-Data-Package-Merchant (owner of plan-data-package) from a verbatim...
+- [Data Package Week-1 Evidence Packet](../reports/DATA_PACKAGE_WEEK1_EVIDENCE.md) *(generated)* — Plan item: reports/DATAPACKAGEPRODUCTPLAN.md section 8, item 8 Branch / worktree: feat/data-package-gate-skeleton at <merchant-repo> (based on origin/main 5ba09f2ea).
+- [Division 55 alignment](../reports/DIVISION_55_ALIGNMENT.md) *(generated)* — DreamAffiliate, DreamAgency, DreamFoundry, DreamFranchise, DreamIntegrations, DreamLicensing, DreamRobotics, DreamSaaS, DreamStreaming, DreamTravel
+- [DreamSearch Index](../reports/DREAMCO_SEARCH_INDEX.md) *(generated)* — DreamSearch is a generated, local-first index.
+- [Fleet Massive Update — 2026-10-03](../reports/FLEET_MASSIVE_UPDATE_2026-10-03.md) *(generated)* — Generated 2026-10-03 9:46 AM CT (America/Chicago) against main @ 95178f3ce.
+- [Fleet Runtime Truth Audit](../reports/FLEET_RUNTIME_AUDIT.md) *(generated)* — Generated by tools/fleetruntimeaudit.py.
+- [Free actions Buddy can use](../reports/FREE_ACTIONS.md) *(generated)* — No logins are stored.
+- [Generated Buddy Artifact Refresh — 2026-12-14](../reports/GENERATED_ARTIFACT_REFRESH_REVIEW_2026-12-14.md) *(generated)* — This review branch exists to run the repository's guarded generated-artifact refresh job against its current source contracts.
+- [GOALSTOPRODUCTIONGATES](../reports/GOALS_TO_PRODUCTION_GATES.md) *(generated)* — Goal source: docs/PRODUCTIONREADINESSMASTERPLAN.md (15 workstreams + completion criteria), statuses from data/production-readiness-report.json, gate runs from GitHub Actions on main.
+- [Snapshot of work from the Grok working session](../reports/GROK_CHAT_SESSION_SNAPSHOT.md) *(generated)* — This is the trail of what was scanned, built, and pushed so nothing from the chat is only stuck in memory.
+- [Grok help catalog + suggestions index](../reports/GROK_HELP_AND_SUGGESTIONS_INDEX.md) *(generated)* — - Intelligent Issue Cleaner — hourly CI issue noise reduction - Bot Production Readiness — profile completeness across fleet
+- [HF Day-1 Evidence Packet](../reports/HF_DAY1_EVIDENCE_PACKET.md) *(generated)* — Rules for this packet: an item counts as evidence only if a file, PR, or command output below backs it.
+- [HF Day-1 Repeat Runs](../reports/HF_REPEAT_RUNS_DAY1.md) *(generated)* — Rules: numbers below come only from the evidence JSON/log files linked.
+- [HF Swarm Checklist for Tue Oct 13, 2026](../reports/HF_TOMORROW_SWARM_STATUS.md) *(generated)* — Not landed and not bundled: the generated output in /workspace/hf-datasets-pack.
+- [Hugging Face Capability Packs](../reports/HUGGINGFACE_CAPABILITY_PACKS.md) *(generated)*
+- [Issues kernel triage snapshot, 2026-09-28 17:46 CT](../reports/ISSUES_KERNEL_TRIAGE_2026-09-28.md) *(generated)*
+- [Markdown-to-Implementation Gap Audit](../reports/MARKDOWN_IMPLEMENTATION_GAP_AUDIT.md) *(generated)* — This is a live inventory of Git-tracked Markdown requirements and their linked repository paths.
+- [Massive goal list](../reports/MASSIVE_GOAL_LIST.md) *(generated)* — Scanned 77 sections and 109 goal or plan files.
+- [65 MasterBots / 55 Domain Divisions / Shared-Platform Reconciliation](../reports/MASTERBOT_FLEET_RECONCILIATION.md) *(generated)* — - Structural status: IDENTITYANDCROSSWALKRECONCILED - Operational status: BLOCKEDTRAININGANDCURRICULUMTASKSPENDING
+- [MasterBot Four-Role Assignment Status](../reports/MASTERBOT_ROLE_ASSIGNMENT_STATUS.md) *(generated)* — - Structural status: ASSIGNMENTSCONFIGUREDEXECUTIONBLOCKED - Canonical MasterBot identities: 65 - Role contracts: 4 - Configured role assignments: 260 - Assignments per MasterBot: 4 -...
+- [Master Roadmap Crosswalk](../reports/MASTER_ROADMAP_CROSSWALK.md) *(generated)* — Generated: 2026-09-28T17:43:02-05:00 (America/Chicago) Sources: docs/DREAMCOMASTERROADMAP2026.md, reports/PLANTOGROKBOTCOVERAGE.md (2026-09-21 snapshot; original file no longer in checkout)...
+- [OS Observability (SET 5)](../reports/OS_OBSERVABILITY.md) *(generated)* — SLO/soak tiles for Actions · PR · Issues · Agents on existing Pages surfaces.
+- [P0 Plan Gap Queue → Production Evidence](../reports/P0_PLAN_GAP_QUEUE.md) *(generated)* — Owner: Grok-Prod-Plan-Closure (SET 6) Refreshed: Fri Oct 2, 2026, ~4:50 PM CT (replaces the provisional Sep 21, 2026 queue; prior copy saved at evidence/P0PLANGAPQUEUE.2026-09-21.md) Repo:...
+- [Pages Feature Audit](../reports/PAGES_FEATURE_AUDIT.md) *(generated)* — Generated by tools/auditpagesfeatures.py.
+- [Plan shelf](../reports/PLAN_SHELF.md) *(generated)* — One list.
+- [Privacy check for the public documentation library](../reports/PRIVACY_CHECK.md) *(generated)* — Scanned 2212 documents and 36 library volumes that the public site would publish.
+- [Final production certification gate (SET 6)](../reports/PRODUCTION_CERT_GATE.md) *(generated)* — productionready / ship / claimable is blocked unless all three pillars are green with linked evidence on the same git SHA (CI success + runtime proof where required).
+- [Production evidence ledger](../reports/PRODUCTION_EVIDENCE_LEDGER.md) *(generated)* — - Real divisions: 55 (45 canonical + 10 supplemental) - Routable profiles: 1120 - Production-ready divisions: 0 - Trained weight artifacts: 0 - Gesture hardware verified: false - 24-hour soak...
+- [Production readiness work done without CodeRabbit](../reports/PRODUCTION_READINESS_OFFLOAD.md) *(generated)* — - Regenerating PR summaries for vault PRs (inventory exists) - Reviewing config/generated/ or lockfiles (path-filtered) - Poems, docstrings, unit-test finishing touches (disabled) - Fix-CI agent...
+- [Production Readiness Report](../reports/PRODUCTION_READINESS_REPORT.md) *(generated)* — - Commit: 0a496c5b1df05fbbe43614a2209ffd7a0c21bcfa - Generated: 2026-09-28T04:22:39.869925+00:00 - Release status: externalconfigrequired - Runtime checks: externalconfigrequired=1, pass=12
+- [Production readiness status — 2026-12-20](../reports/PRODUCTION_READINESS_STATUS_20261219.md) *(generated)* — DreamCo’s own gates forbid calling the platform production-ready from documentation, catalogs, or commits alone.
+- [Production scan](../reports/PRODUCTION_SCAN.md) *(generated)* — Runtime release checks pass.
+- [Production Connectivity Scan](../reports/PROD_CONNECTIVITY_SCAN.md) *(generated)*
+- [Production Resource Connection Queue](../reports/PROD_RESOURCE_CONNECTION_QUEUE.md) *(generated)* — Evidence-only.
+- [Buddy Professional Bootcamp](../reports/PROFESSIONAL_BOOTCAMP.md) *(generated)* — - Tracks: 10 - Benchmark dimensions: 8 - Training methods: 6 - Gesture commands: 9 - Verified weight-training runs: 0 - Verified professional deployments: 0
+- [Repo Autonomous Systems Plan (draft, 2026-09-28)](../reports/REPO_AUTONOMOUS_SYSTEMS_PLAN.md) *(generated)* — Goal: every recurring Grok-bot job also runs inside the repo (GitHub Actions + scripts), so the repo keeps working without agents.
+- [DreamCo stale PR and branch reconciliation plan — first 100 branches](../reports/STALE_PR_BRANCH_RECONCILIATION_PLAN_2026-12-15.md) *(generated)* — Snapshot date: 2026-12-15 Repository: DreamCo-Technologies/Dreamcobots Default branch SHA at snapshot: ef7c00255abc531d626d8ebe3fb0cb7e37b63f6e Scope: first 100 branches from the repository's...
+- [Unmerged work vault](../reports/UNMERGED_PR_VAULT.md) *(generated)* — Created 2026-09-27 so no open PR work is discarded.
+- [Daily branch health — 2026-11-09](../reports/branch-health-daily.md) *(generated)* — Branches 476 · open PRs 64 · healthy 1 · watch 60 · blocked 414 · conflicts 28.
+- [Buddy Study Evidence Session — 2026-11-26](../reports/buddy-study-evidence/2026-11-26/session-45842272031/session-report.md) *(generated)* — - Session: buddy-study-45842272031-20261126T144609Z - Executed commit: f325db2ca614d2a17a86d9d960a4f43076043ad6 - PR: https://github.com/DreamCo-Technologies/Dreamcobots/pull/18637 - Workflow run:...
+- [Buddy Study Evidence Session](../reports/buddy-study-evidence/2026-11-26/session-45846724922/session-report.md) *(generated)* — - Status: completedwithboundaries - Session: buddy-study-45846724922-20261126T151234Z - Created: 2026-11-26 09:12:34 America/Chicago - Executed commit: bd3a788c5fd246dd6d757e7f994ee5138a2c9027 -...
+- [Runtime, Golden Suite, Red-Team, Command Center, Bootcamp and Foundry Audit](../reports/reconciliation/bootcamp-foundry-runtime-gap-audit-2026-12-15.md) *(generated)* — - Repository: DreamCo-Technologies/Dreamcobots - Main baseline inspected: ef7c00255abc531d626d8ebe3fb0cb7e37b63f6e - Snapshot captured: 2026-12-15T04:30:20.982Z - Status: audit findings; no...
+
+<a id="reference-and-knowledge"></a>
+
+## Reference and knowledge
+
+General reference, research notes, knowledge-base articles and everything else.
+
+- [Code of conduct](../CODE_OF_CONDUCT.md) — DreamCo is meant for beginners and experts alike.
+- [requirements](../client/requirements.md)
+- [Definition of Done](DEFINITION_OF_DONE.md) — A capability is production-complete only when:
+- [Definition of Ready](DEFINITION_OF_READY.md) — A capability is ready for engineering work when:
+- [Local backend](LOCAL_BACKEND.md) — Local, cloud, and hybrid are modes.
+- [DreamCo Local Command Center](local-command-center.md) — The M5 Mac should act as Buddy's local execution workstation while GitHub remains the source of truth.
+- [Scoring criteria](../scoring-criteria.md) — A weight is a choice.
