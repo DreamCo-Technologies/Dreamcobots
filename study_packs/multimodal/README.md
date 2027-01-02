@@ -8,7 +8,7 @@ one real cross-modal loop (TTS audio transcribed back by ASR).
 - train_allowed: false (study + eval only)
 - min_native_pass_rate: 0.7
 - automatic weight download: no (runner downloads pinned revisions only when run by hand)
-- evidence: `evidence/latest.json` (plus timestamped `run_*.json`)
+- evidence: `study_packs/multimodal/evidence/latest.json` (plus timestamped `run_*.json`)
 
 ## Pinned models (verified against the Hub API on 2026-09-28)
 
@@ -42,13 +42,13 @@ Run: `python study_packs/multimodal/drill_runner.py` (needs `torch`, `transforme
 
 ## Handoff to the Buddy AV trainer
 
-`recipes/av_trainer_handoff.yaml` lists the gates. Only models with
+`study_packs/multimodal/recipes/av_trainer_handoff.yaml` lists the gates. Only models with
 `commercial_ok: true` may feed sellable CP/LP packages. MMS TTS is non-commercial,
 and CLIP stays blocked until its license is verified.
 
 ## Latest run (2026-09-28, CPU, transformers 5.17.0, torch 2.14.0)
 
-5 of 5 drills passed (`evidence/run_20260928T225217.json`). Observed results:
+5 of 5 drills passed (`study_packs/multimodal/evidence/run_20260928T225217.json`). Observed results:
 CLIP got all 3 shapes right; Whisper heard "The quick-brown fox jumps over the lazy die."
 (WER 0.333); the MMS clip ran 3.94 s. Caveats: AST labeled the TTS "yes" as "visual"
 (top-1 wrong, so synthetic single-word audio isn't a usable keyword-spotting check), and

@@ -32,3 +32,7 @@ This is the trail of what was scanned, built, and pushed so nothing from the cha
 - Write access to the org repo works when the GitHub connector is authorized as the owner.
 - Profile completeness is not the same as every bot running in production.
 - Live Grok replies inside the product still need an xAI API key on the server, not in the browser.
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

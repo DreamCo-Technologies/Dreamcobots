@@ -30,3 +30,10 @@ Connectivity-Scanner · Resource-Graph · Evidence-Ledger · Config-Triangulator
 
 ## Policy
 Cert-Gate blocks `production_ready` unless connectivity + evidence ledger + soak agree. Yellow ≠ green.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/actions-page.test.mjs](tests/actions-page.test.mjs)
+- [tests/buddy-local-compute-actions-worker.test.mjs](tests/buddy-local-compute-actions-worker.test.mjs)
+- [tests/deploy_actions_runs_live_monitor.test.mjs](tests/deploy_actions_runs_live_monitor.test.mjs)

@@ -113,3 +113,7 @@ These endpoints read curated repository catalogs only. They do not store persona
 The optional specialist-agent extension is in `buddy/hustler_rnd/`. It reuses the canonical Stage 09 revenue router, shopping/hustle/inventor-support lanes, SQLite `OpportunityLedger`, and read-only Command Center snapshot. It does not add a second scheduler or evidence store.
 
 Read-only source adapters require host-verified per-source authorization and bounded quotas. The scheduler hook remains pending. No revenue, provider connection, clinical result, patentability, live storefront publication, or training run is inferred from a plan or catalog entry.
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

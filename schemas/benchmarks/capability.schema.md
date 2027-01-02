@@ -74,3 +74,15 @@ A new task is routed through: understand -> decompose -> identify capabilities -
 
 ## Evidence requirements
 Each benchmark result should preserve task input hash, benchmark version, capability versions, model/provider route, cost, duration, human interventions, test results, source provenance, failure taxonomy, remediation actions and final score.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_capability_scheduler.py](tools/buddy_capability_scheduler.py)
+- [tools/buddy_connector_capability_audit.py](tools/buddy_connector_capability_audit.py)
+- [tools/generate_buddy_category_system_registry.py](tools/generate_buddy_category_system_registry.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_connector_capability_audit.py](tests/test_buddy_connector_capability_audit.py)

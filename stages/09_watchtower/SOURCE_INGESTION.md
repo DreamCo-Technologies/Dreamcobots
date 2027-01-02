@@ -21,3 +21,13 @@ This module is the controlled boundary between curated civic source definitions 
 
 ## Current status
 The module and offline contract tests are implemented. The curated civic catalog has no production adapters registered by this PR. Live government, 211, workforce, grant, and local business ingestion remains unconnected until each source adapter is implemented and authorized.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/knowledge/authorized_web_ingestion.py](buddy/knowledge/authorized_web_ingestion.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_authorized_web_ingestion.py](tests/test_authorized_web_ingestion.py)

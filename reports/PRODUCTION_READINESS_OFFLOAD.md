@@ -58,3 +58,8 @@ Disable later (do not delete in this PR): Run Everything Now, Keep Green, Failur
 1. One `@coderabbitai review` on this PR and on #9575/#9576 after rebase.
 2. Nothing else until GitHub App write is accepted on the org.
 3. Never `@coderabbitai full review` on #9573 or other 100k-line PRs.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_grok_run_owner_systems.py](tests/test_grok_run_owner_systems.py)

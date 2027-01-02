@@ -27,3 +27,13 @@ A generated commit is review material, not certification. The resulting PR must 
 ## Safety boundary
 
 No generator or gate is weakened. No stale workflow artifact is copied into the branch. Missing runtime evidence remains missing, and no model is represented as trained by generated catalog output. No production deployment or public Pages publication is authorized by this refresh.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/refresh_buddy_technology_radar.py](tools/refresh_buddy_technology_radar.py)
+- [tools/validate_generated_artifact_pr.py](tools/validate_generated_artifact_pr.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

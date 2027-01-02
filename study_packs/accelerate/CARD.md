@@ -13,7 +13,7 @@ multi-GPU layer splitting, `accelerate config` / `accelerate launch`, and quanti
 - Test model `hf-internal-testing/tiny-random-gpt2` @ `71034c5d8bde858ff824298bdedc65515b97d2b9` (random weights, license unspecified on the Hub; used only for local smoke tests, never packaged).
 
 ## Evals
-See `evals.json`. CPU tasks run via `scripts/smoke_offload.py`. The multi-GPU task is `requires_gpu` and has **not** been run (no GPU on the evidence box).
+See `evals.json`. CPU tasks run via `study_packs/accelerate/scripts/smoke_offload.py`. The multi-GPU task is `requires_gpu` and has **not** been run (no GPU on the evidence box).
 
 ## Truth flags
 - automatic weight download in CI: no

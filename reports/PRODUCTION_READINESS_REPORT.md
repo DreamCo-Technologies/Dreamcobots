@@ -28,3 +28,10 @@
 Partial/unknown is intentional until executable evidence is attached. This report is not a claim of production certification.
 
 External production services still require live smoke tests on the actual deployment host before customers use the platform.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/observability.test.ts](tests/observability.test.ts)
+- [tests/openai-config.test.ts](tests/openai-config.test.ts)
+- [tests/os-observability-tiles.test.mjs](tests/os-observability-tiles.test.mjs)

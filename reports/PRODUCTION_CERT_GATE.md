@@ -15,7 +15,7 @@ Aligned with: **Grok-PRC-Certifier** + Frontier-Trust [PR #9575](https://github.
 |--------|---------------|--------------------|--------------|
 | **Connectivity** | Runtime/connection truth — not config-only | Full-system `resource_connections` + connection_rule in `config/full-system-operational-certification.json`; adapters via `config/buddy/500-model-operating-contract.json` + `config/buddy-frontier-readiness-gates.json` (`never_claim_frontier_without_evidence: true`); platform/bot reports must not claim connected without probe evidence | Allowlist + model contract |
 | **Ledger** | Evidence ledger shape + PRC outputs current | Contract: `config/production-readiness-contract.json`. Platform: `data/production-readiness-report.json` + `reports/PRODUCTION_READINESS_REPORT.md`. Fleet: `config/generated/bot-production-readiness.json` + `reports/BOT_PRODUCTION_READINESS.md`. Full-system: `config/full-system-operational-certification.json`. Frontier claim: `evidence/frontier/current-status.assessment.json`. Entry shape: **Grok-Prod-Evidence-Ledger schema v0.1** (claim→artifact→SHA→soak + CI + runtime on SAME git SHA) | Provenance + disclosure/`claimable` |
-| **Soak** | Timed sandbox soak passed | Workflow `.github/workflows/buddy-24h-sandbox-soak.yml` + `tools/run_24h_sandbox_soak.py` → tick `config/generated/sandbox-24h-tick.json` (`sandbox_tick_ok`) + `reports/SANDBOX_24H.md` | Sandbox soak |
+| **Soak** | Timed sandbox soak passed | Workflow `.github/workflows/buddy-24h-sandbox-soak.yml` + `tools/run_24h_sandbox_soak.py` → tick config/generated/sandbox-24h-tick.json (planned — not in the repository yet) (`sandbox_tick_ok`) + `reports/SANDBOX_24H.md` | Sandbox soak |
 
 ## Checklist (fail closed)
 
@@ -70,3 +70,7 @@ ELSE:
 | Soak | Missing artifacts on `main` | Soak workflow/tool exist; tick + SANDBOX_24H.md not on `main` |
 
 **Decision: DO NOT certify. DO NOT flip `production_ready`.**
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

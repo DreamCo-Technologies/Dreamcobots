@@ -235,3 +235,16 @@ The following is the first 100 alphabetically returned branches, with abbreviate
 ## Truth and safety boundary
 
 This report does not claim that the remaining branches have been inspected, that any PR is stale merely due to age, or that any branch is safe to delete. It does not merge, close, delete, deploy, change permissions, or start training. Re-run the inventory immediately before any action because the repository changes continuously.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/cleanup_stale_branches.py](tools/cleanup_stale_branches.py)
+- [tools/build_dreamco_institute_resource_plan.py](tools/build_dreamco_institute_resource_plan.py)
+- [tools/dreamco_global_reconciliation.py](tools/dreamco_global_reconciliation.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_cleanup_stale_branches.py](tests/test_cleanup_stale_branches.py)
+- [tests/test_dreamco_global_reconciliation.py](tests/test_dreamco_global_reconciliation.py)

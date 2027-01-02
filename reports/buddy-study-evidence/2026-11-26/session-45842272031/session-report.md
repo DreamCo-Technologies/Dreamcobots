@@ -70,3 +70,15 @@ No division mastery was awarded. All 55 specialist mappings remain pending owner
 - Independent Buddy model inference remains unverified; the learner harness is deterministic.
 
 The full artifact contains the tokenizer JSON, glossary, active-recall answers, worked exercises, held-out cases, all 55 detailed division packets, test output, checksums, and machine-readable session evidence. The two repository files above preserve the durable index and all per-division hashes beyond the artifact's retention window.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/run_buddy_study_evidence_session.py](tools/run_buddy_study_evidence_session.py)
+- [tools/buddy_failure_report.mjs](tools/buddy_failure_report.mjs)
+- [tools/buddy_study_dataset.py](tools/buddy_study_dataset.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/buddy-failure-report.test.mjs](tests/buddy-failure-report.test.mjs)

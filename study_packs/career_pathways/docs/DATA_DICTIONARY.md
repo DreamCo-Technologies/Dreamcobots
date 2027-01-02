@@ -1,12 +1,12 @@
 # Data dictionary
 
-Generated from `docs/make_data_dictionary.py` (machine-readable copy: `docs/data_dictionary.json`).
+Generated from `study_packs/career_pathways/docs/make_data_dictionary.py` (machine-readable copy: `study_packs/career_pathways/docs/data_dictionary.json`).
 
 - **timestamps**: created_at, evaluated_at, retrieved_at of evidence records and graded_at are ISO 8601 date-times with UTC offset; source retrieved_at values in provenance.json are calendar dates (the download time was not recorded).
 - **paths**: a.b = key b inside object a; a[] = each element of list a; <key> = a data-dependent map key.
 - **optional**: Descriptions starting with 'Optional' are fields that appear only in some records.
 
-## `data/majors_selected.json`
+## data/majors_selected.json (planned — not in the repository yet)
 
 Selection and machine data for every major. Built by build.py; gitignored (about 11 MB); sha256 in evidence/GENERATED_MANIFEST.json. Format: JSON array, one object per included major (1,044).
 
@@ -114,7 +114,7 @@ Selection and machine data for every major. Built by build.py; gitignored (about
 | `[].target_plausibility.flags[].suggested_fit` | Its fit. |
 | `[].target_plausibility.flags[].detail` | Explanation. |
 
-## `data/practice_tasks.json`
+## data/practice_tasks.json (planned — not in the repository yet)
 
 All practice tasks of all majors with per-item licensing. Built by build.py; gitignored (about 25 MB); sha256 in evidence/GENERATED_MANIFEST.json. Format: JSON object.
 
@@ -643,7 +643,7 @@ Regression results: current build vs the previous release (git baseline). Format
 | `determinism` | Why the file is reproducible byte for byte. |
 | `run_at` | Optional: run time; only in the 20261002-01/-02 results files, written before results were made deterministic (kept unchanged; evidence is append-only). |
 
-## `evidence/holdout_kit/items.json`
+## `study_packs/career_pathways/evidence/holdout_kit/items.json`
 
 The 18 blind holdout items (kit v3, rubric discrimination). Format: JSON object (grader-facing; reveals nothing about the key).
 
@@ -776,8 +776,8 @@ Holdout results for one asset. Format: JSON object; NOT PRODUCED YET.
 - `evidence/holdout_kit/README.md`: Grader instructions, pass rule, threat model of the encrypted key, and the notes on replacing the v1 kit and the v2 draw.
 - `evidence/holdout_kit/KEY_COMMITMENT.txt`: sha256 of the plaintext private answer key (which contains a 256-bit nonce) and of items.json; the key itself is kept outside the repository, encrypted (AES-256-GCM).
 - `evidence/holdout_kit/GRADING_FINAL.txt`: NOT PRODUCED YET. Written by the grader (score_holdout.py --declare-final): FINAL: grader=<name>; declared_at=<ISO>; sheet_sha256=<sha256 of grading_sheet.csv>.
-- `evidence/holdout_kit/REVEALED_KEY.json`: NOT PRODUCED YET. Written by score_holdout.py --finalize after scoring: the exact plaintext answer key (nonce and draw seed included); its sha256 equals key_sha256 in KEY_COMMITMENT.txt, so anyone can recompute the commitment and every score.
+- evidence/holdout_kit/REVEALED_KEY.json (planned — not in the repository yet): NOT PRODUCED YET. Written by score_holdout.py --finalize after scoring: the exact plaintext answer key (nonce and draw seed included); its sha256 equals key_sha256 in KEY_COMMITMENT.txt, so anyone can recompute the commitment and every score.
 - `verify_holdout.py`: Independent, stdlib-only verifier of a holdout evidence record against the canonical remote (CLI and importable verify()): reveal order (REVEALED_KEY.json absent at and before grading_commit, added exactly once in a later reveal_commit, never changed, the only commit touching it on both allowed branches, the key's blob and nonce found under no other path outside the reveal and its descendants), sheet frozen from grading to reveal, one grading_commit across all evidence for the key commitment, optional --expect-shas and --require-signer (signed grading_commit that itself adds GRADING_FINAL.txt and changes the sheet); returns the verified SHAs.
-- `evidence/GENERATED_MANIFEST.json`: Committed manifest of sha256s and counts for the gitignored build outputs (majors_selected.json, practice_tasks.json, every study plan md/plan.json). build.py rewrites it; a test checks it after generation. Licensing note for private use and O*NET CC BY 4.0 is included.
-- `evidence/holdout_kit/VERIFIED_SHAS.json`: NOT PRODUCED YET. Written by score_holdout.py --record-shas after the reveal commit is pushed: run_id, grading_commit, reveal_commit, remote_branch, remote_tip_sha, remote_url, test_only and the verifier's sha256, for verify_holdout.py --expect-shas (detects a later force-push).
+- `study_packs/career_pathways/evidence/GENERATED_MANIFEST.json`: Committed manifest of sha256s and counts for the gitignored build outputs (majors_selected.json, practice_tasks.json, every study plan md/plan.json). build.py rewrites it; a test checks it after generation. Licensing note for private use and O*NET CC BY 4.0 is included.
+- evidence/holdout_kit/VERIFIED_SHAS.json (planned — not in the repository yet): NOT PRODUCED YET. Written by score_holdout.py --record-shas after the reveal commit is pushed: run_id, grading_commit, reveal_commit, remote_branch, remote_tip_sha, remote_url, test_only and the verifier's sha256, for verify_holdout.py --expect-shas (detects a later force-push).
 - `evidence/holdout_kit/FINALIZED.txt`: NOT PRODUCED YET. Written by score_holdout.py --finalize: the key commitment, run id, grading_commit, remote_url, remote_branch, remote_tip_sha and test_only of the scoring run; a second --finalize of the same commitment is refused.

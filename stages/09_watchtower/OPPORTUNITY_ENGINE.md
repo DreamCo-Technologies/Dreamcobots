@@ -112,3 +112,12 @@ The specialist agent package at `buddy/hustler_rnd/` extends the existing Watcht
 The extension supplies Scout, Builder, R&D Synthesizer and Risk/Compliance Gatekeeper agents, read-only PubMed/NCBI Gene/ChEMBL/YouTube collectors, structured LLM synthesis through existing approved provider adapters, and TRIZ-inspired query preparation. Live source calls require trusted per-source authorization. The Watchtower scheduler hook is still pending and scheduled execution remains disabled.
 
 Capital movement, brokerage execution, purchases, paid calls, outbound messages, storefront writes, legal filings, clinical/lab actions and training remain approval-gated or disabled. Scientific hypotheses, prior-art searches and revenue projections are not verified outcomes.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/validate_buddy_universal_opportunity_contract.py](tools/validate_buddy_universal_opportunity_contract.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

@@ -120,3 +120,15 @@ Conflict team never force-merges `main` and skips money/Stripe PRs.
 - #13278 Bundle safe unmerged work: bot slugs, control plane, F0, deps — `needs_human`: Conflicts. Conflict team may update-from-main or open a resolution PR.
 
 Inventory is not mastery. Auto-merge to main is off. Review team votes; conflict team never force-merges main.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/branch_health_daily.py](tools/branch_health_daily.py)
+- [website/branch-health.html](website/branch-health.html)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_branch_health_fail_closed.py](tests/test_branch_health_fail_closed.py)
+- [tests/test_branch_health_public_report.py](tests/test_branch_health_public_report.py)

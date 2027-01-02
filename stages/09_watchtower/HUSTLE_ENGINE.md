@@ -53,3 +53,15 @@ The Scout, Builder, R&D Synthesizer and Risk/Compliance Gatekeeper are specialis
 Read-only PubMed E-utilities, NCBI Gene, ChEMBL and YouTube Data API collectors require a trusted host-injected per-source authorization callback. API terms, quota, source provenance and reuse rights remain separate checks. Other named sources are catalog-only until their official APIs and terms are verified.
 
 No bank/brokerage transactions, purchases, customer outreach, storefront publication, patent filings, clinical actions, lab operations or dataset training are enabled. A local product-page draft or R&D hypothesis is not a deployed product, revenue result, cure, validated invention or patentability opinion.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [shared/buddy-role-engine-contract.ts](shared/buddy-role-engine-contract.ts)
+- [tools/buddy_bootcamp_engine.py](tools/buddy_bootcamp_engine.py)
+- [tools/buddy_learning_income_engine.py](tools/buddy_learning_income_engine.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_learning_income_engine.py](tests/test_buddy_learning_income_engine.py)

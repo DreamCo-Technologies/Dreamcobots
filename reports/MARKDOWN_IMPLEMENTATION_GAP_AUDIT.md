@@ -1,20 +1,20 @@
 # Markdown-to-Implementation Gap Audit
 
-Generated: 2026-12-31T07:15:37Z
+Generated: 2027-01-02T06:37:36Z
 
 This is a live inventory of Git-tracked Markdown requirements and their linked repository paths. Counts are computed from the current Git tree; no document, claim, or reference count is a fixed ceiling.
 
 ## Current derived summary
 
-- Markdown documents scanned: 2238
-- Actionable claim lines detected: 17873
-- Documents with missing path references: 109
+- Markdown documents scanned: 2266
+- Actionable claim lines detected: 19902
+- Documents with missing path references: 0
 - Path-template references (not concrete repository paths): 48 across 28 documents
 - Machine-local absolute paths (not repository paths): 110 across 6 documents
-- Documents without implementation references: 1959
-- Documents with implementation references but no test references: 235
-- Documents with inventory count claims: 242
-- Inventory count claims requiring review: 712
+- Documents without implementation references: 1489
+- Documents with implementation references but no test references: 0
+- Documents with inventory count claims: 250
+- Inventory count claims requiring review: 752
 
 ## Structured Markdown-to-capability compilation
 
@@ -34,7 +34,7 @@ This is a live inventory of Git-tracked Markdown requirements and their linked r
 - .agents/memory/tool-belt-upgrade.md:3 — description: shared/tool-belt.ts is injected into every bot's system prompt via buildEnhancedSystemPrompt(); upgrading it simultaneously upgrades all 1,051+ bots.
 - AGENTS.md:9 — - Treat the canonical registry and approved taxonomy crosswalk as the authority. The current 55-domain-route versus 65-MasterBot-lane distinction must be reconciled by its owner; do not silently relabel or fabricate 65 division records.
 - ARCHITECTURE.md:7 — The goal is not to make 1,000 bots independently clever. The goal is to build **shared intelligence once and reuse it everywhere**.
-- ARCHITECTURE.md:9 — For the exact owner-approved training fleet target (65 independent MasterBot models plus 55 separate domain models), parameter count, identity boundaries, and migration gates, see [Canonical 120-Model Fleet Architecture]\(docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md). T
+- ARCHITECTURE.md:9 — For the exact owner-approved training fleet target (65 independent MasterBot models plus 55 separate domain models), parameter count, identity boundaries, and migration gates, see [Canonical 120-Model Fleet Architecture]\(docs/architecture/CANONICAL_120_MODEL_FLEET_54342144.md). T
 - BUDDY_ENGINEERING_INDEX.md:48 — | 65 + 55 model registries | config/model-fleet-120-registry.json, config/domain-55-training-registry.json |
 - BUDDY_ENGINEERING_INDEX.md:98 — **Readiness boundary:** API routers are factories requiring an injected trusted per-user `AuthenticatedPrincipal`; do not mount them with a platform-wide admin token or caller-supplied identity. The resource registry is US-first with selected multi-country grant/procurement direc
 - BUDDY_ENGINEERING_INDEX.md:110 — - 120 category-specific daily Bootcamp packages, 1,200 new exercises (one image-distillation task per target), G0–G6 progression, 120 learning-map images, SHA-256 package/image fingerprints, and package run controls.
@@ -45,10 +45,13 @@ This is a live inventory of Git-tracked Markdown requirements and their linked r
 - BUDDY_NEXT_CHAT_HANDOFF.md:244 — - Non-US queries are filtered to sources explicitly marked multi-country or to exact country-tagged sources. US-only SBA, WEDC, benefit and local 211 sources are not returned to non-US users.
 - CLAUDE.md:9 — Buddy is the assistant people talk to. Behind Buddy are 65 MasterBots (trainers) and 55 divisions (specialists), which makes 120 study paths. The bootcamp is a college for people, AI models, and robots. The owner has a $0 budget, so every plan must work on free tiers.
 - CLAUDE.md:19 — | Division lessons (55 divisions, 6 each) | `data/dreamco_training/division_curricula/` |
-- CLAUDE.md:40 — - **Lessons:** the 330 division lessons are outlines built from one pattern. DreamLegal and DreamFood lessons were about 80% the same text in a sampled comparison. They need real teaching, examples, and answers.
-- CLAUDE.md:73 — - Of 334 workflows, 231 can start on a pull request.
-- README.md:146 — The Model Benchmark Lab audits 200 targets across 12 capability suites: 100 curated catalog records plus 100 task-specific discovery lanes that refresh exact model IDs from official provider catalogs. Catalog checks run locally. Live quality, latency, and cost scores remain empty
-- README.md:146 — The Model Benchmark Lab audits 200 targets across 12 capability suites: 100 curated catalog records plus 100 task-specific discovery lanes that refresh exact model IDs from official provider catalogs. Catalog checks run locally. Live quality, latency, and cost scores remain empty
+- CLAUDE.md:38 — | Native starter models (the 54,342,144-parameter APR-022 model, built natively in 8 languages, with tokenizer, training, AdamW, inference, safetensors checkpoints, continual learning with a regression guard and benchmarks) | `starter_models/` (`python3 starter_models/judge.py`),
+- CLAUDE.md:45 — - **Model size:** APR-022 (2026-12-31): all 120 models use one 54,342,144-parameter shape (vocab 32,000, hidden 512, 12 layers, 8 heads, FFN 1,376). It is recorded in `config/model-architecture-decision.json` and [the fleet page]\(docs/architecture/CANONICAL_120_MODEL_FLEET_543421
+- CLAUDE.md:47 — - **Lessons:** the 330 division lessons are outlines built from one pattern. DreamLegal and DreamFood lessons were about 80% the same text in a sampled comparison. They need real teaching, examples, and answers.
+- CLAUDE.md:87 — - Of 356 workflows, 247 can start on a pull request (counted 2027-01-01).
+- CLAUDE.md:89 — - Of 348 workflows, about 242 can start on a pull request, and 23 start even on a contributions-only one (2026-12-31). See `docs/BEGINNER_PR_CHECKS_PLAN.md`.
+- README.md:165 — The Model Benchmark Lab audits 200 targets across 12 capability suites: 100 curated catalog records plus 100 task-specific discovery lanes that refresh exact model IDs from official provider catalogs. Catalog checks run locally. Live quality, latency, and cost scores remain empty
+- README.md:165 — The Model Benchmark Lab audits 200 targets across 12 capability suites: 100 curated catalog records plus 100 task-specific discovery lanes that refresh exact model IDs from official provider catalogs. Catalog checks run locally. Live quality, latency, and cost scores remain empty
 - SYSTEM_ARCHITECTURE.md:7 — DreamCo Empire OS is a 6-layer autonomous wealth-generation system orchestrating over 875+ AI bots across 45 divisions (including the new DreamAgents autonomous agent division). Its primary purpose is revenue generation through a SaaS model, covering a vast array of job categorie
 - SYSTEM_ARCHITECTURE.md:22 — - **Modular Design**: The system is structured into 45 divisions, each comprising multiple specialized AI bots, allowing for scalability and clear separation of concerns.
 - SYSTEM_ARCHITECTURE.md:34 — - Dedicated pages for Dashboard, Divisions, Bots, Autonomy, Chat (with Plan/Build/Execute/Teach mode selector), Ecosystem, Orchestration, Marketplace (with Plugins tab), Formulas, Deals, Debug, Learning Matrix, AI Leaders (Top 100 AI companies), AI Models Hub (100 models with fre
@@ -61,8 +64,8 @@ This is a live inventory of Git-tracked Markdown requirements and their linked r
 - bots/resource-eligibility-bot.md:47 — Test every declared capability for 211 Resource Eligibility Bot in sandbox mode: Local resource database; Eligibility screening; Application guidance; Benefits gap analysis; Housing assistance finder; Food assistance locator; Mental health resource referral; Crisis intervention r
 - buddy/bootcamp/README.md:34 — Generate deterministic study candidates for the canonical 65 divisions with:
 - buddy/bootcamp/README.md:53 — The full source-route manifest is generated with `python tools/build_freecodecamp_routes.py` for audit/review artifacts. It keeps one route record for every discovered video and grants all 65 divisions catalog access; subject tags add specialty recommendations without hiding the
-- buddy/bootcamp/README.md:212 — The canonical learning fabric covers 55 domain profiles and 65 MasterBot identities. Both populations receive Bootcamp study plans and independent model-training pathways: 120 model identities total, each targeting 45,038,208 trainable parameters. The 55 domain profiles are not r
-- buddy/bootcamp/sources/MULTI_SOURCE_STUDY_AND_MODEL_BUILD.md:90 — A 45,038,208-parameter model is a useful compact research model, not a frontier GPT-5 system. Reaching similar behavior cannot be inferred from parameter count. It requires independent evidence across capability, reliability, safety and scale.
+- buddy/bootcamp/README.md:212 — The canonical learning fabric covers 55 domain profiles and 65 MasterBot identities. Both populations receive Bootcamp study plans and independent model-training pathways: 120 model identities total, each targeting 54,342,144 trainable parameters. The 55 domain profiles are not r
+- buddy/bootcamp/sources/MULTI_SOURCE_STUDY_AND_MODEL_BUILD.md:90 — A 54,342,144-parameter model is a useful compact research model, not a frontier GPT-5 system. Reaching similar behavior cannot be inferred from parameter count. It requires independent evidence across capability, reliability, safety and scale.
 - buddy/bootcamp/sources/MULTI_SOURCE_STUDY_AND_MODEL_BUILD.md:162 — The tokenizer stage now has a 12-lesson Buddy course: [Buddy Tokenizer Engineering and Training Course]\(../../../docs/BUDDY_TOKENIZER_TRAINING_STUDY_GUIDE.md), with its syllabus at `config/buddy-tokenizer-training-curriculum.json`. Make the lessons available as shared foundations
 - buddy/learning/continuous_learning_policy.md:30 — Each category has its own status, numerator, denominator, evidence references, and blockers. A successful result in one category MUST NOT increment or imply success in any other category. Missing evidence is `unknown` or `blocked`, never a pass. Daily rollups must report all four
 - buddy/openrouter/README.md:13 — OpenRouter currently advertises 500+ models and 80+ providers, with provider routing and model fallback support. OpenRouter also supports provider controls such as data-collection restrictions and ZDR where available.
@@ -116,12 +119,26 @@ This is a live inventory of Git-tracked Markdown requirements and their linked r
 - data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.2/sample/occupation_cards.md:308 — ## 53-6031.00 Automotive and Watercraft Service Attendants
 - data/training/candidates/README.md:28 — A generated Q&A record is not evidence that any of the 120 model targets has trained or achieved mastery.
 - docs/500_MODEL_RESEARCH.md:61 — `tools/plan_500_model_shards.py` builds ten deterministic shards of 50 models only when every inventory gate passes. If the inventory is empty, incomplete, duplicated, mutable, or unapproved, all ten shards remain blocked and contain zero models. It never pads the inventory with
+- docs/65_LANE_BENCHMARK_HOLDOUT_AND_FRONTIER_PLAN.md:33 — The planner requires the owner-approved APR-022 architecture: every one of the 120 models (65 MasterBots and 55 domain models) is a 54,342,144-parameter full-weight model with its own 32,000-token tokenizer and its own resources. Until the canonical policy and generated resource
+- docs/AI_COLLEGE_CARRYOVER.md:75 — The DreamCo Institute of Autonomous Systems has five colleges: Cognitive & Algorithmic Sciences (CS), Autonomous Robotics & Physical Systems (ROBO), Systems Security & Trust Governance (GOV), Human-Machine Interaction & Design (HMI) and Autonomous Enterprise & Operations (OPS). T
+- docs/AI_COLLEGE_CARRYOVER.md:87 — Links from the university map to the 55 divisions are suggestions until the owner reviews them.
+- docs/AI_COLLEGE_CARRYOVER.md:93 — All 55 divisions may start diagnostics, foundations, source discovery and rights-cleared study paths at the same time.
+- docs/AI_COLLEGE_CARRYOVER.md:338 — O*NET 31.0 Task Statements (CC BY 4.0, with USDOL/ETA attribution) are imported with the version and a SHA-256 of the file. The index is complete only when all 18,838 rows arrive with none skipped. Imported tasks are course-writing backlog only, need owner review, and are not tra
+- docs/AI_COLLEGE_CARRYOVER.md:475 — 1. First-order Markov chain., 2. Higher-order n-gram Markov chain., 3. Variable-order Markov model / context tree., 4. Hidden Markov model., 5. Maximum Entropy Markov Model., 6. Conditional Random Field., 7. Semi-Markov Conditional Random Field., 8. Markov Decision Process — Coll
+- docs/AI_COLLEGE_CARRYOVER.md:475 — 1. First-order Markov chain., 2. Higher-order n-gram Markov chain., 3. Variable-order Markov model / context tree., 4. Hidden Markov model., 5. Maximum Entropy Markov Model., 6. Conditional Random Field., 7. Semi-Markov Conditional Random Field., 8. Markov Decision Process — Coll
+- docs/AI_COLLEGE_CARRYOVER.md:493 — College 5 agent learning runs untrusted code only in a separate, network-disabled, resource-limited sandbox. A temporary folder is not a security boundary.
+- docs/AI_COLLEGE_CARRYOVER.md:503 — ## The 120 models
 - docs/AI_COLLEGE_FOUR_TIER_EXECUTION.md:26 — Obtain the official O*NET 31.0 Task Statements CSV from [the O*NET database download page]\(https://www.onetcenter.org/database.html), then run:
 - docs/AI_COLLEGE_FOUR_TIER_EXECUTION.md:33 — The importer writes reviewable JSONL candidates to `stages/02_curriculum/onet_task_candidates.jsonl` and a Buddy-compatible index to `data/onet/onet-task-index.json`. The index matches the existing O*NET parser in `buddy/learning/course_track_registry.py`; that adapter exposes im
-- docs/AI_HELPER_PACKAGES.md:29 — Problem: 231 of 334 workflows can start on a pull request. On #21106 they used up GitHub's hourly API limit, so CodeQL and the triage check failed without finding a problem.
+- docs/AI_COLLEGE_MASTER_PLAN.md:13 — | Study paths | 120 programs (65 MasterBots and 55 divisions), each with seven stages G0 to G6 and separate proof rules for people, AI and robots (`website/data/dreamco-institute-programs.json`) | Documented and generated. The structure is good. |
+- docs/AI_COLLEGE_MASTER_PLAN.md:37 — The first three jobs are changing a flat tire, replacing an engine air filter, and patching a small hole in drywall. Every one of the 55 divisions now also has its own practice job (`website/data/division-jobs.json`), checked and finished by the robot player, and each division's
+- docs/AI_COLLEGE_MASTER_PLAN.md:97 — - **What is studied.** The 45 university knowledge domains and their source families, the 34 college domains and their tracks, and every field of study in the Subject Gap Program (C-050 to C-054, C-100, C-101). New subjects go to a review queue and are never thrown away (C-012).
+- docs/AI_HELPER_PACKAGES.md:38 — Problem: 231 of 334 workflows can start on a pull request. On #21106 they used up GitHub's hourly API limit, so CodeQL and the triage check failed without finding a problem.
 - docs/ARCHITECTURE_RECONCILIATION.md:22 — | Bot population | `SYSTEM_ARCHITECTURE.md` refers to 875+, 857, and 1,051+ bots in different sections. | Treat all these as historical counts. Use current generated registries for inventory, and never treat a profile count as a running-agent count. |
 - docs/ARCHITECTURE_RECONCILIATION.md:23 — | Divisions | Historical document describes 45 divisions. | Reconcile against the current canonical division registry and generated crosswalk before publishing a current total. |
 - docs/ARCHITECTURE_RECONCILIATION.md:27 — | Providers and integrations | Historical document claims 200+ providers/APIs and names specific providers. | A registry, setup guide, signup link, or adapter class is not an authenticated working connection. Require provider-specific integration and live evidence. |
+- docs/BEGINNER_PR_CHECKS_PLAN.md:14 — - The repository has **348 workflows**. **About 242 of them can start on a pull request.**
+- docs/BEGINNER_PR_CHECKS_PLAN.md:19 — - A pull request that only adds a file under `contributions/` still starts **23 workflows**,
 - docs/BOOTCAMP_GOOGLE_AND_FREECODECAMP_INTEGRATION.md:54 — A future full-source release requires the CAP-001–CAP-300 source and an approved canonical crosswalk for Google; verified complete upstream video inventory and per-item permissions/approved guides for the selected freeCodeCamp scope; current attribution/notices; independent asses
 - docs/BOOTCAMP_SEVEN_STAGE_IMPLEMENTATION.md:11 — | 04 Division matrix | `stages/04_division_matrix` | Reads canonical 65 registry; no inferred O*NET mappings |
 - docs/BOOTCAMP_SEVEN_STAGE_IMPLEMENTATION.md:12 — | 05 Model foundry | `stages/05_model_foundry` | Stable SHA-256 holdout split and pinned recipe metadata |
@@ -142,7 +159,7 @@ This is a live inventory of Git-tracked Markdown requirements and their linked r
 - docs/BUDDY_ADDITIONAL_TAXONOMY_SYSTEMS.md:9646 — - **Mission:** Dedicated 211 source priority subsystem for "official agency APIs/data feeds".
 - docs/BUDDY_ADDITIONAL_TAXONOMY_SYSTEMS.md:9663 — - **Mission:** Dedicated 211 source priority subsystem for "verified nonprofit/service-provider sources".
 - docs/BUDDY_AI_COLLEGE_TRAINING_STANDARD.md:11 — The canonical configuration is `config/buddy-university-curriculum.json`. It currently defines 45 knowledge domains and nine source families. Separately, DreamCo's approved model fleet has 55 domain-specialist profiles plus 65 MasterBots; all 120 model identities require independ
-- docs/BUDDY_AI_COLLEGE_TRAINING_STANDARD.md:133 — Buddy AI College serves both the 55 domain-specialist models and the 65 MasterBot models. Every domain profile is trained as its own model, even when its curriculum and routing relationship maps to a same-named or collaborator MasterBot. Each of the 120 models targets exactly 45,
+- docs/BUDDY_AI_COLLEGE_TRAINING_STANDARD.md:133 — Buddy AI College serves both the 55 domain-specialist models and the 65 MasterBot models. Every domain profile is trained as its own model, even when its curriculum and routing relationship maps to a same-named or collaborator MasterBot. Each of the 120 models targets exactly 54,
 - docs/BUDDY_AUTOMATIC_BOT_ONBOARDING.md:55 — The classifier compares the bot against the canonical 46 divisions and existing capabilities. A high-confidence match is assigned automatically. Ambiguous matches become review items while remaining visible.
 - docs/BUDDY_BOOTCAMP_65_DIVISION_CURRICULUM.md:9 — - All 37 task families from the repository's refreshable Hugging Face task taxonomy.
 - docs/BUDDY_BOOTCAMP_65_DIVISION_CURRICULUM.md:10 — - All 10 capability packs from the HF capability download map.
@@ -155,8 +172,8 @@ This is a live inventory of Git-tracked Markdown requirements and their linked r
 - docs/BUDDY_DATASET_FACTORY_FAMILY_COMPILER.md:97 — This is not a declaration that all 65 divisions have training-ready data.
 - docs/BUDDY_DREAMCO_MASTER_COMPLETION_AND_PRODUCTION_PLAN.md:51 — - 195 clean-room kits: three tiers for each of the 65 divisions.
 - docs/BUDDY_END_TO_END_LAUNCH_PLAN.md:17 — | Payments and pricing | 17 | PARTIAL | Checkout code and tests exist and pass. Checkout is switched off until the Stripe keys, webhook and database are set. The pricing page promises 45 divisions and autonomy that are not live. | `server/stripeClient.ts`, `server/billing-auth.ts
-- docs/BUDDY_END_TO_END_LAUNCH_PLAN.md:20 — | Bots, divisions and MasterBots | 1139 | PARTIAL | 1,122 bot pages compile and run offline through shared engines, and the division smoke tests pass. Most bots produce template output, not finished customer work. | `buddy/fleet_runtime/executor.py`, `tests/test_fleet_divisions.p
-- docs/BUDDY_END_TO_END_LAUNCH_PLAN.md:21 — | Buddy bootcamp and DreamCo Institute | 157 | PARTIAL | 120 study paths and seven stages exist. The 330 division lessons are outlines from one pattern, so nobody can learn a full subject yet. | `website/dreamco-institute.html`, `website/buddy-bootcamp.html`, `data/dreamco_traini
+- docs/BUDDY_END_TO_END_LAUNCH_PLAN.md:20 — | Bots, divisions and MasterBots | 1141 | PARTIAL | 1,122 bot pages compile and run offline through shared engines, and the division smoke tests pass. Most bots produce template output, not finished customer work. | `buddy/fleet_runtime/executor.py`, `tests/test_fleet_divisions.p
+- docs/BUDDY_END_TO_END_LAUNCH_PLAN.md:21 — | Buddy bootcamp and DreamCo Institute | 159 | PARTIAL | 120 study paths and seven stages exist. The 330 division lessons are outlines from one pattern, so nobody can learn a full subject yet. | `website/dreamco-institute.html`, `website/buddy-bootcamp.html`, `data/dreamco_traini
 - docs/BUDDY_END_TO_END_LAUNCH_PLAN.md:22 — | The 120 models and training | 50 | SPEC-ONLY | None of the 120 models is trained. The approved-data list is empty, so training is blocked by design. The weekly GitHub job trains a tiny proof model. The 65-lane job writes plans only, and the self-play job is skipped every day be
 - docs/BUDDY_END_TO_END_LAUNCH_PLAN.md:22 — | The 120 models and training | 50 | SPEC-ONLY | None of the 120 models is trained. The approved-data list is empty, so training is blocked by design. The weekly GitHub job trains a tiny proof model. The 65-lane job writes plans only, and the self-play job is skipped every day be
 - docs/BUDDY_END_TO_END_LAUNCH_PLAN.md:27 — | GitHub Actions and checks | 36 | CONTRADICTORY | 335 workflows, and 231 can start on one pull request. That burns the hourly API limit and fails checks that found nothing. Several checks stay red on purpose because they truthfully report untrained models. | `.github/workflows`,
@@ -165,7 +182,7 @@ This is a live inventory of Git-tracked Markdown requirements and their linked r
 - docs/BUDDY_GITHUB_COMPETITOR_MASTER_PLAN.md:171 — This repository already contains substantial infrastructure for the direction, including Buddy success/governance systems, benchmark tracking, model progress tooling, local repository integration, self-repair tooling, and dedicated Buddy pages. The generated success program curre
 - docs/BUDDY_GITHUB_COMPETITOR_MASTER_PLAN.md:171 — This repository already contains substantial infrastructure for the direction, including Buddy success/governance systems, benchmark tracking, model progress tooling, local repository integration, self-repair tooling, and dedicated Buddy pages. The generated success program curre
 - docs/BUDDY_GLOBAL_PROGRAMMING_LANGUAGE_BOOTCAMP.md:74 — The 121 language profiles and 28 task/repository planning rows are draft review records available through `load_course_lessons`; the five-unit manifest builder emits 633 queued units, not trained weights or mastery. All 55 domains and 65 lanes are intended shared scope, not appro
-- docs/BUDDY_GPT_STYLE_MODEL_BOOTCAMP.md:121 — This is a training-engine smoke proof only. It does not complete the 45M GPT-style course, train any canonical MasterBot/domain model, certify Bootcamp mastery, or create a commercial asset. The canonical 120 model program still requires the signed, per-division Foundry data/tick
+- docs/BUDDY_GPT_STYLE_MODEL_BOOTCAMP.md:121 — This is a training-engine smoke proof only. It does not complete the 54M GPT-style course, train any canonical MasterBot/domain model, certify Bootcamp mastery, or create a commercial asset. The canonical 120 model program still requires the signed, per-division Foundry data/tick
 - docs/BUDDY_HUGGINGFACE_TASK_FAMILY_PLAYBOOKS.md:1 — # Hugging Face 37 task-family playbooks
 - docs/BUDDY_ONET_31_TASK_SNAPSHOT_IMPORT.md:1 — # Buddy O*NET 31.0 Task Snapshot Import
 - docs/BUDDY_ONET_31_TASK_SNAPSHOT_IMPORT.md:5 — This manual-only workflow downloads the official O*NET 31.0 Task Statements CSV, imports its occupation/task identifiers and source provenance, validates the complete release snapshot, and uploads a review artifact. It does not assign DreamCo lanes, execution tiers, training righ
@@ -197,6 +214,7 @@ This is a live inventory of Git-tracked Markdown requirements and their linked r
 - docs/CHAT_20_COMPLETION_EXECUTION_PLAN_2026-12-16.md:25 — 9. **65 divisions / specialist fleet:** retain 65 division identities and four bots per division, with documented goals/courses and capability-specific tests. Generated fixtures are adapter smoke evidence only; they cannot promote bots/divisions to hand-written task-tested status
 - docs/CHAT_20_COMPLETION_EXECUTION_PLAN_2026-12-16.md:25 — 9. **65 divisions / specialist fleet:** retain 65 division identities and four bots per division, with documented goals/courses and capability-specific tests. Generated fixtures are adapter smoke evidence only; they cannot promote bots/divisions to hand-written task-tested status
 - docs/CHAT_20_COMPLETION_EXECUTION_PLAN_2026-12-16.md:144 — This plan does not claim all 20 conversations are implemented, all repositories are present, all 120 targets have trained weights, all 65 divisions are certified, all 500-model benchmarks have run, providers are live, production secrets are configured, or the system is production
+- docs/CONVERSATION_APPROVAL_REGISTER.md:87 — | APR-022 | All 120 models (65 MasterBots and 55 domain models) use one 54,342,144-parameter decoder: vocab 32,000, hidden 512, 12 layers, 8 heads, FFN 1,376. Owner's words on 2026-12-31: "54 m is for all the models and masterbots". | OWNER APPROVED — CANONICAL TARGET | Follow `d
 - docs/CONVERSATION_SYSTEM_INTEGRATION_SPEC.md:41 — ## 8. 65 division dashboards
 - docs/DREAMCO-RSN-201.md:5 — DREAMCO-RSN-201 defines 24 task-scoped reasoning tactics across seven families. It supersedes the six-module DREAMCO-RSN-101 course as the expanded curriculum taxonomy while preserving the earlier course identifier and records for historical traceability.
 - docs/DREAMCO_10_PILLAR_OPERATIONS.md:5 — This repository implements evidence capture, deterministic planning, validation, and offline evaluation utilities. GitHub Actions on the free tier can run these CPU-only checks within the account's current quota. GitHub Actions is not a free GPU-training service. These workflows
@@ -242,9 +260,9 @@ This is a live inventory of Git-tracked Markdown requirements and their linked r
 - docs/DREAMCO_INSTITUTE_100_RESOURCE_PIPELINE.md:38 — tools/build_dreamco_institute_resource_plan.py reads the canonical MasterBot registry and this 100-source catalog. It creates a metadata-only plan with 100 references visible to each of 65 division learning lanes (6,500 division-resource assignments). Each resource carries catego
 - docs/DREAMCO_INSTITUTE_100_RESOURCE_PIPELINE.md:38 — tools/build_dreamco_institute_resource_plan.py reads the canonical MasterBot registry and this 100-source catalog. It creates a metadata-only plan with 100 references visible to each of 65 division learning lanes (6,500 division-resource assignments). Each resource carries catego
 - docs/DREAMCO_MASTERY_CONTINUITY_SYSTEM.md:92 — The new engine connects all 65 registry entries to logical lanes, goal routing, dependency metadata, shared regression execution, the existing lane planner, benchmark execution, and evidence artifacts. It does **not** yet implement every domain capability, execute every historica
-- docs/DREAMCO_MASTER_CONSOLIDATION_2026-12-03.md:9 — - Preserve the 65 divisions and the user's current target of 65 independently trained 45M division models. Do not silently replace this with a shared-backbone/adapter plan.
+- docs/DREAMCO_MASTER_CONSOLIDATION_2026-12-03.md:9 — - Preserve the 65 divisions and the user's current target of 65 independently trained 54M division models. Do not silently replace this with a shared-backbone/adapter plan.
 - docs/DREAMCO_MASTER_CONSOLIDATION_2026-12-03.md:15 — - Keep all 65 divisions, the 300-capability target from the latest discussion, and the 14 specialist repositories as distinct governed workstreams. Reuse shared infrastructure rather than duplicating orchestrators.
-- docs/DREAMCO_MASTER_CONSOLIDATION_2026-12-03.md:67 — | #19005 | Full-weight 45M training for 65 divisions | Open; API reported not mergeable |
+- docs/DREAMCO_MASTER_CONSOLIDATION_2026-12-03.md:67 — | #19005 | Full-weight 54M training for 65 divisions | Open; API reported not mergeable |
 - docs/DREAMCO_MASTER_CONSOLIDATION_2026-12-03.md:100 — - Preserve the 65 divisions and 300 capabilities, with stable IDs, owners, prerequisites, job/task mappings, lesson mappings, and benchmark mappings.
 - docs/DREAMCO_MASTER_CONSOLIDATION_2026-12-03.md:100 — - Preserve the 65 divisions and 300 capabilities, with stable IDs, owners, prerequisites, job/task mappings, lesson mappings, and benchmark mappings.
 - docs/DREAMCO_MASTER_CONSOLIDATION_2026-12-03.md:117 — - Train, evaluate, and record each of the 65 models independently. Do not substitute a plan artifact, tokenizer artifact, synthetic CI smoke run, or one shared model for 65 independent model checkpoints.
@@ -259,7 +277,7 @@ This is a live inventory of Git-tracked Markdown requirements and their linked r
 - docs/DREAMCO_MASTER_ROADMAP_2026.md:121 — ### 81–95 Advanced Innovation
 - docs/DREAMCO_MASTER_ROADMAP_2026.md:139 — ### 96–100 Transformative
 - docs/DREAMCO_MEDIA_STUDIO_STAGE3.md:37 — The Stage 3 workflow compiles the new modules and runs the new safety-contract tests plus the existing Media Director and model-license regression suites. A green CI run verifies these contracts only; it is not evidence of trained model quality, a completed media render, GPU exec
-- docs/DREAMCO_PRODUCTION_CONSOLIDATION_BUDDY_PIVEX_GENOMICS_2026-12-09.md:11 — - Keep the existing 65 divisions, the 300-capability target, and 14 specialist responsibilities distinct. Keep the user's approved 65 independent 45M division-model target; do not silently replace it with a shared-backbone/adapter strategy.
+- docs/DREAMCO_PRODUCTION_CONSOLIDATION_BUDDY_PIVEX_GENOMICS_2026-12-09.md:11 — - Keep the existing 65 divisions, the 300-capability target, and 14 specialist responsibilities distinct. Keep the user's approved 65 independent 54M division-model target; do not silently replace it with a shared-backbone/adapter strategy.
 - docs/DREAMCO_REBUILD_V2.md:12 — 2. One canonical division registry drives all 45 divisions.
 - docs/DREAMCO_REBUILD_V2.md:19 — 9. All 1,051 bot profiles must pass the same validation contract.
 - docs/DREAMCO_REBUILD_V2.md:85 — ### Phase 3 — 45 divisions / 1,051 bots
@@ -271,6 +289,9 @@ This is a live inventory of Git-tracked Markdown requirements and their linked r
 - docs/DREAMCO_UNIVERSAL_BOT_LEARNING_FOUNDRY.md:6 — It reads the generated canonical fleet manifest (currently 1,232 entries, including its separately flagged supplemental and teammate entries), preserves the original library's 200 income bots and 12 major systems as historical-source candidates, and includes all 55 business micro
 - docs/DREAMCO_UNIVERSAL_BOT_LEARNING_FOUNDRY.md:42 — The default run writes an inventory index. `--materialize` writes a separate JSON file for each canonical, legacy and business bot plus all 120 division learning manifests under `config/generated/dreamco-bot-learning-manifests/`. Generated artifacts should be rebuilt from their s
 - docs/DUAL_TEACHER_ARENA_PIPELINE.md:25 — Run the workflow manually with a prompt file that follows the sample at config/language_arena/teacher-prompts.jsonl. Each public task must state DreamCo ownership or documented assignment, permission_to_derive=true, holdout=false, contains_answer_key=false, sensitive=false, and p
+- docs/FAILURE_TRIAGE_1800.md:60 — | R8 | **Workflow fan-out / queue saturation** — 323 workflow YAMLs, ~50–100 check-runs per PR, most queued | Not failures, but makes every signal slow and expensive | Check-run counts in §1; #20020 | Medium | Muse (integrator, Lane G) |
+- docs/FAILURE_TRIAGE_1800.md:122 — | C | **Google Antigravity** | `requirements*.txt`, `requirements/`, CI install steps | Dependency audit: one install command that makes collection errors = 0; pin/fragmentation fix per #21185 task 1.9 | Fresh-env `pytest --collect-only` has 0 import errors |
+- docs/FAILURE_TRIAGE_1800.md:251 — LANE C — Antigravity (dependencies): Read docs/FAILURE_TRIAGE_1800.md §9 + #21185 task 1.9.
 - docs/FLEET_ONE_WEEK_BUILD_PLAN.md:3 — Source of truth: `config/bots/build-queue.json` (checked by `tests/test_build_queue.py`). Starting point is the audit in #13731: 1232 bots (1213 TESTED, 19 SPEC_ONLY), all 55 App_bots divisions TESTED by the division smoke, 200 Pages (189 working, 10 stub, 1 broken), 105 workflow
 - docs/FLEET_ONE_WEEK_BUILD_PLAN.md:3 — Source of truth: `config/bots/build-queue.json` (checked by `tests/test_build_queue.py`). Starting point is the audit in #13731: 1232 bots (1213 TESTED, 19 SPEC_ONLY), all 55 App_bots divisions TESTED by the division smoke, 200 Pages (189 working, 10 stub, 1 broken), 105 workflow
 - docs/FLEET_ONE_WEEK_BUILD_PLAN.md:3 — Source of truth: `config/bots/build-queue.json` (checked by `tests/test_build_queue.py`). Starting point is the audit in #13731: 1232 bots (1213 TESTED, 19 SPEC_ONLY), all 55 App_bots divisions TESTED by the division smoke, 200 Pages (189 working, 10 stub, 1 broken), 105 workflow
@@ -288,18 +309,34 @@ This is a live inventory of Git-tracked Markdown requirements and their linked r
 - docs/LEGACY_BOT_LINEAGE_AND_DIVISION_MAP.md:5 — Preserve every historical DreamCo bot as an accounted-for capability, worker, alias, retired implementation or unresolved item while consolidating the runtime architecture around 46 Division Superbots and Buddy.
 - docs/LEGACY_BOT_LINEAGE_AND_DIVISION_MAP.md:12 — └── 46 Division Superbots
 - docs/LEGACY_BOT_LINEAGE_AND_DIVISION_MAP.md:86 — - all 46 divisions;
+- docs/LIBRARY_INDEX.md:10 — All 2266 Markdown documents in this repository, sorted into 12 categories. Each entry links to the original file. Each category also has volumes that hold the full text of its documents in a few large files, for reading, search and model training. Machine-readable version: [libra
+- docs/LIBRARY_INDEX.md:34 — - [ai cost optimization]\(../.agents/memory/ai-cost-optimization.md) — Why: The system has 1,051 bots all using the same OpenAI integration; unbounded history + expensive models would balloon costs fast.
+- docs/LIBRARY_INDEX.md:131 — - [Hugging Face 37 task-family playbooks]\(BUDDY_HUGGINGFACE_TASK_FAMILY_PLAYBOOKS.md) — This original playbook pack expands each task in the repository's current Hugging Face task taxonomy.
+- docs/LIBRARY_INDEX.md:210 — - [Model Weights, AI Sources, and Provider Connectivity]\(MODEL_WEIGHTS_AND_PROVIDER_CONNECTIVITY.md) — The Buddy Open Model Lab catalogs 23 model artifact and provider sources, mirrors all 23 connectors in config/buddy-model-router.json, and indexes 29 AI capability areas.
+- docs/LIBRARY_INDEX.md:293 — - [55 division specialist course drafts]\(BUDDY_55_DIVISION_SPECIALIST_COURSES.md) — This curriculum pack turns the canonical DIVISIONDOMAINPROFILES into 55 original specialist course drafts.
+- docs/LIBRARY_INDEX.md:307 — - [FreeCodeCamp 22-category study guide drafts]\(BUDDY_FREECODECAMP_22_CATEGORY_STUDY_GUIDES.md) — This pack adds an original category-level learning guide for each of the 22 subject categories in DreamCo's FreeCodeCamp metadata catalog.
+- docs/LIBRARY_INDEX.md:314 — - [Buddy ONET 31.0 Task Snapshot Import]\(BUDDY_ONET_31_TASK_SNAPSHOT_IMPORT.md) — This manual-only workflow downloads the official ONET 31.0 Task Statements CSV, imports its occupation/task identifiers and source provenance, validates the complete release snapshot, and uploads...
+- docs/LIBRARY_INDEX.md:314 — - [Buddy ONET 31.0 Task Snapshot Import]\(BUDDY_ONET_31_TASK_SNAPSHOT_IMPORT.md) — This manual-only workflow downloads the official ONET 31.0 Task Statements CSV, imports its occupation/task identifiers and source provenance, validates the complete release snapshot, and uploads...
+- docs/LIBRARY_INDEX.md:327 — - [DREAMCO-RSN-201 — Universal Reasoning Mastery Curriculum]\(DREAMCO-RSN-201.md) — DREAMCO-RSN-201 defines 24 task-scoped reasoning tactics across seven families.
+- docs/LIBRARY_INDEX.md:1356 — - [211 Resource Eligibility Bot]\(../bots/resource-eligibility-bot.md)
+- docs/LIBRARY_INDEX.md:1716 — - [Legacy Bot Lineage and Division Map]\(LEGACY_BOT_LINEAGE_AND_DIVISION_MAP.md) — Preserve every historical DreamCo bot as an accounted-for capability, worker, alias, retired implementation or unresolved item while consolidating the runtime architecture around 46 Division...
+- docs/LIBRARY_INDEX.md:1899 — - [CAP-11 model and checkpoint licensing gate]\(../media_studio/docs/CAP11_MODEL_LICENSE_MATRIX.md) — Policy: a repository's source-code license is not proof that its pretrained weights, training data, dependencies, or generated outputs are commercially cleared.
+- docs/LIBRARY_INDEX.md:1936 — - [DreamCo Empire OS]\(../SYSTEM_ARCHITECTURE.md) — Core Architectural Decisions & Design Patterns: - Modular Design: The system is structured into 45 divisions, each comprising multiple specialized AI bots, allowing for scalability and clear...
+- docs/LIBRARY_INDEX.md:2019 — - [Research-Only: Shared 54M Backbone + 65 Division Adapters]\(architecture/SHARED_45M_BACKBONE_65_ADAPTER_PLAN.md) — Status: research-only alternative; explicitly NOT accepted as satisfying DreamCo's 65 independent 54M full-weight model requirement.
+- docs/LIBRARY_INDEX.md:2132 — - [DreamCo implementation environment matrix]\(IMPLEMENTATION_ENVIRONMENT_MATRIX.md) — Inventory checked: 2026-12-15 Source: authenticated GitHub organization repository listing for DreamCo-Technologies Result: 19 repositories returned.
+- docs/LIBRARY_INDEX.md:2159 — - [Massive Improvement Suggestions — DreamCo-Technologies/Dreamcobots]\(REPOSITORY_IMPROVEMENT_SUGGESTIONS.md) — Prioritized, concrete suggestions based on repository structure: 1,051 bot profiles, heavy Actions surface, Buddy governance, website + client/server, and CI-generated
 - docs/MASTERBOT_45_DOMAIN_CROSSWALK.md:38 — - Each of the 120 model targets still requires its own lawful data lineage,
 - docs/MASTER_COMPLETION_PLAN_2026-11-28.md:31 — ### 4. Bootcamp / 65 divisions / proprietary learning
 - docs/MEDIA_FOUNDRY.md:16 — - FLUX.2 Klein 4B — Apache-2.0 model card and official repository; exact revision,
 - docs/MODEL_WEIGHTS_AND_PROVIDER_CONNECTIVITY.md:7 — The Buddy Open Model Lab catalogs **23 model artifact and provider sources**, mirrors all **23 connectors** in `config/buddy-model-router.json`, and indexes **29 AI capability areas**. Seven access classes distinguish free public weights, gated weights, paid or entitlement-gated
 - docs/MODEL_WEIGHTS_AND_PROVIDER_CONNECTIVITY.md:9 — This is a maintained discovery registry, not a claim that every model on the internet has been enumerated. The Hugging Face scan queries 21 task families (up to 100 results per task plus a general recent-model query), datasets, and GitHub AI repositories. Other sources are catalo
 - docs/NEXT_100_OWNER_UPGRADES.md:45 — 29. Add a large-task-list virtualized UI that can display 100,000 tasks without freezing.
-- docs/PRODUCTION_READINESS_EXECUTION_PLAN.md:143 — | #19005 | Enforce full-weight 45M training jobs for all 65 divisions | Model Foundry |
+- docs/PRODUCTION_READINESS_EXECUTION_PLAN.md:143 — | #19005 | Enforce full-weight 54M training jobs for all 65 divisions | Model Foundry |
 - docs/PRODUCTION_READINESS_EXECUTION_PLAN.md:172 — | #14849 | Regenerate Pages feature audit for 223 pages | CI / Pages audit |
 - docs/PRODUCTION_READINESS_EXECUTION_PLAN.md:320 — - At first check, #19060 workflows were queued; no tests were yet proven on the exact head. Keep draft until Native Local Foundry Contract, repository-wide required checks, Actions health, and exact-head reviews pass. No real training or production isolation is claimed.
 - docs/PRODUCTION_READINESS_KICKOFF.md:20 — | 1.8 Workflow fan-out | Audit only | No workflow was changed or removed. |
 - docs/PRODUCTION_READINESS_KICKOFF.md:34 — | F7 | Workflow fan-out | **Still open.** 337 workflow files, up from 323. In roughly the first hour on this commit, 410 runs were recorded: 54 from pushes, 259 from `workflow_run`, 54 from `issue_comment`, 33 from `check_suite`. | Actions API, filtered by head SHA |
-- docs/PRODUCTION_READINESS_KICKOFF.md:146 — | #19005 | 2026-12-02 | no | Unassigned | Rebase or close | Enforce full-weight 45M training jobs for all 65 divisions |
+- docs/PRODUCTION_READINESS_KICKOFF.md:146 — | #19005 | 2026-12-02 | no | Unassigned | Rebase or close | Enforce full-weight 54M training jobs for all 65 divisions |
 - docs/PRODUCTION_READINESS_KICKOFF.md:229 — 337 workflow files.
 - docs/PRODUCTION_READINESS_KICKOFF.md:248 — - `17 */6 * * *`: 7 workflows
 - docs/PRODUCTION_READINESS_KICKOFF.md:249 — - `17 * * * *`: 5 workflows
@@ -337,7 +374,7 @@ This is a live inventory of Git-tracked Markdown requirements and their linked r
 - docs/REPOSITORY_PROBLEM_CATALOG_2026-12-09.md:123 — - #19037 — bootcamp: restore CAP-001–CAP-300 source and reconcile GCAP division ownership [enhancement]
 - docs/REPOSITORY_PROBLEM_CATALOG_2026-12-09.md:314 — - **Actions run <run> failed: Buddy 500 Model Governance** (1): #13670
 - docs/REPOSITORY_PROBLEM_CATALOG_2026-12-09.md:353 — - #14849 — fix(ci): regenerate pages feature audit for 223 pages (was 205) — `fix/ci-pages-feature-audit` → `main` (draft)
-- docs/REPOSITORY_PROBLEM_CATALOG_2026-12-09.md:375 — - #19005 — Enforce full-weight 45M training jobs for all 65 divisions — `fix/enforce-independent-45m-training-runs-20261202` → `main` (draft)
+- docs/REPOSITORY_PROBLEM_CATALOG_2026-12-09.md:375 — - #19005 — Enforce full-weight 54M training jobs for all 65 divisions — `fix/enforce-independent-45m-training-runs-20261202` → `main` (draft)
 - docs/REPOSITORY_STATUS_AND_TESTING_GUIDE.md:121 — The canonical `config/model-fleet-120-registry.json` does independently contain **65 MasterBot records plus 55 separate domain-model records = 120 unique model targets**, with zero shared trainable backbones and zero adapter-only models counted. The 55 names in `config/generated/
 - docs/REVENUE_ENGINE_GOVERNANCE.md:30 — - All 120 model identities remain independent; training status changes only on actual dataset, update, checkpoint-hash, and evaluation evidence.
 - docs/SELF_CONTAINED_LOCAL_BOOTCAMP.md:36 — No blanket approval authorizes all 65 divisions. Each division needs a correctly bound authorization and budget. The planner never launches training.
@@ -366,15 +403,18 @@ This is a live inventory of Git-tracked Markdown requirements and their linked r
 - docs/architecture/BUDDY_UNIFIED_MODEL_TRAINING_EVALUATION_INTEGRATION.md:335 — | O*NET | Curriculum declares 18,838 task-statement rows; 31 subject inventory entries; task index status says first verified generated snapshot is pending | Source curriculum is defined, but the generated task index and task-level assignment coverage are not complete |
 - docs/architecture/BUDDY_VISION_LOCAL_RUNTIME.md:9 — - Source SHA-256, provider revision, policy revision, prompt, tenant, owner, session and modality bind cache identity.
 - docs/architecture/BUDDY_VISION_LOCAL_RUNTIME.md:45 — The existing `POST /api/buddy/analyze-image` route is now guarded by same-origin validation, the signed Buddy OAuth session, and an eight-request-per-minute rate limit. The global 100 KB JSON parser defers this route so the route can authenticate before invoking its own 9 MB boun
-- docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md:46 — Every one of the 120 models must have:
-- docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md:65 — This architecture approval does not grant data rights, authorize a particular dataset, approve paid compute, or claim any training has occurred. Each of the 120 models remains individually blocked until its own data manifest, rights review, compute budget, run ticket, tokenizer,
+- docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md:48 — Every one of the 120 models must have:
+- docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md:67 — This architecture approval does not grant data rights, authorize a particular dataset, approve paid compute, or claim any training has occurred. Each of the 120 models remains individually blocked until its own data manifest, rights review, compute budget, run ticket, tokenizer,
+- docs/architecture/CANONICAL_120_MODEL_FLEET_54342144.md:62 — - APR-019: 65 models at 45,000,000. Superseded.
+- docs/architecture/CANONICAL_120_MODEL_FLEET_54342144.md:63 — - APR-020: 120 models at 45,038,208 (vocab 512, hidden 384, 19 layers, FFN 1,536). Superseded; see [the old page]\(CANONICAL_120_MODEL_FLEET_45038208.md).
+- docs/architecture/CANONICAL_120_MODEL_FLEET_54342144.md:65 — - APR-022: 54,342,144 for all 120 models with one tokenizer size. Current.
 - docs/architecture/CANONICAL_65_INDEPENDENT_45M_MASTERBOT_ARCHITECTURE.md:30 — Each of the 65 models must have:
 - docs/architecture/DREAMCO_FREE_GITHUB_EXECUTION_PLAN.md:93 — **Status:** This document and the free CI workflow define a free-first operating path. They do not certify the full 10-pillar system, prove that 500 models have been executed, or imply that Buddy's model weights have been trained.
 - docs/architecture/DREAMCO_UNIVERSAL_DIVISION_MASTERY_STANDARD.md:67 — **Truth status:** This standard defines the contract. It does not claim that 195 models are trained, 65 lanes are mastered, or any division is production-certified.
 - docs/architecture/DYNAMIC_RESOURCE_FLEET_RULES.md:7 — 3. The historical 1,051 bot set is treated as discovered/reusable module inventory, not a permanent fleet size.
 - docs/architecture/PROPRIETARY_DIVISION_MODEL_PROGRAM.md:5 — Baseline: 65 canonical MasterBot identities plus 55 independently trainable domain profiles (120 models total). The live `config/masterbot-65-registry.json` remains the MasterBot source of truth; `config/domain-55-training-registry.json` is the domain model source of truth. The o
 - docs/architecture/PROPRIETARY_DIVISION_MODEL_PROGRAM.md:64 — B. Pilot 3 divisions with distinct modalities/domains; prove reproducible small-model fine-tuning and independent deployment.
-- docs/architecture/SHARED_45M_BACKBONE_65_ADAPTER_PLAN.md:3 — # Research-Only: Shared 45M Backbone + 65 Division Adapters
+- docs/architecture/SHARED_45M_BACKBONE_65_ADAPTER_PLAN.md:3 — # Research-Only: Shared 54M Backbone + 65 Division Adapters
 - docs/audits/ISSUE_ROOT_CAUSE_AUDIT_2026-12-11.md:66 — - The issue records that the authoritative CAP-001–CAP-300 source is absent and the requested GCAP ownership keys do not match the current canonical registries.
 - docs/benchmarks/BENCHMARKS_801_1000.md:181 — - **977 agent recovery benchmark** — recovery from failed tasks.
 - docs/benchmarks/BENCHMARKS_801_1000.md:182 — - **978 agent planning benchmark** — long-horizon execution.
@@ -772,14 +812,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### .agents/memory/browser-cache-fix.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: client/public/sw.js
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### .agents/memory/buddy-auth.md
@@ -796,14 +836,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### .agents/memory/buddy-feature-routes.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: tools/buddy_feature_reconstruction.py, tools/build_buddy_dataset_routes.py
+- Test paths: tests/test_buddy_feature_reconstruction.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### .agents/memory/codelabs-bot-icon.md
@@ -820,14 +860,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### .agents/memory/express-vite-route-order.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 1
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
 - Implementation paths: server/routes.ts, server/vite.ts
-- Test paths: None detected
+- Test paths: tests/routes-buddy-complaints.test.mjs, tests/routes-communication-twin-contract.test.mjs, tests/routes-demand-model-api.test.mjs
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### .agents/memory/github-push.md
@@ -868,14 +908,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### .agents/memory/tool-belt-upgrade.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: shared/tool-belt.ts
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### .github/ISSUE_TEMPLATE/thing-to-fix.md
@@ -892,14 +932,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### .github/agents/buddy-debugger.agent.md
 
-- Status: broken_path_references
+- Status: implementation_reference_missing
 - Actionable claim lines: 10
 - Implementation paths: None detected
 - Test paths: None detected
-- Missing paths: tmp/dreamco-verification/latest.json
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
 ### .github/agents/china-us-tech-manufacturing-scout.agent.md
@@ -1048,50 +1088,50 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### .github/agents/manufacturer-marketplace-bot.agent.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: tools/build_manufacturer_marketplace_catalog.py, website/manufacturer-marketplace.html
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### .github/agents/notes-to-code-builder.agent.md
 
-- Status: broken_path_references
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: config/generated/notes-to-code-backlog.json
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
+- Implementation paths: tools/build_notes_to_code_backlog.py
+- Test paths: tests/test_documented_implementations_exist.py
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### .github/agents/trusted-code-reviewer.agent.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 5
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
+- Implementation paths: buddy/review/code_reviewer.py, tools/audit_trusted_code_delivery.py
+- Test paths: tests/test_buddy_code_reviewer.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### .github/copilot-instructions.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 10
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 11
 - Implementation paths: tools/audit_actions_health.py, tools/buddy_local_repository.py
-- Test paths: None detected
+- Test paths: tests/test_buddy_benchmark_runner_main_postcss_vite_audit_actions_health_optional.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### .github/pull_request_template.md
@@ -1144,50 +1184,62 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### BUDDY.md
 
-- Status: implementation_reference_missing
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: shared/buddy-personality-contract.ts, shared/buddy-role-engine-contract.ts, shared/buddy-success-contract.ts
+- Test paths: tests/test_documented_implementations_exist.py
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
+- Execution verified: No; run-specific evidence is required.
+
+### BUDDY_ENGINEERING_INDEX.md
+
+- Status: implementation_and_test_paths_referenced_not_verified
 - Actionable claim lines: 5
+- Implementation paths: buddy/advisory/document_builder.py, buddy/advisory/multi_domain_advisory_engine.py, buddy/api/advisory_router.py, buddy/api/funding_router.py, buddy/finance/capital_funding_engine.py, buddy/finance/proposal_generator.py, buddy/integration/cross_repo_dispatcher.py, buddy/resources/human_resource_navigator.py, buddy/world/data_quality.py, tools/generate_dreamco_search_index.ts, website/search.html
+- Test paths: tests/test_advisory_document_builder.py, tests/test_buddy_advisory_api_factories.py, tests/test_buddy_world_data_quality.py, tests/test_capital_funding_engine.py, tests/test_funding_advisory_exporter.py, tests/test_funding_proposal_generator.py, tests/test_human_resource_navigator.py, tests/test_multi_domain_advisory_engine.py
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
+- Execution verified: No; run-specific evidence is required.
+
+### BUDDY_NEXT_CHAT_HANDOFF.md
+
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 43
+- Implementation paths: buddy/advisory/document_builder.py, buddy/advisory/multi_domain_advisory_engine.py, buddy/api/advisory_router.py, buddy/api/funding_router.py, buddy/finance/capital_funding_engine.py, buddy/finance/proposal_generator.py, buddy/resources/human_resource_navigator.py
+- Test paths: tests/test_advisory_document_builder.py, tests/test_advisory_router_case_research.py, tests/test_capital_funding_engine.py
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
+- Execution verified: No; run-specific evidence is required.
+
+### CLAUDE.md
+
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 15
+- Implementation paths: server/api-auth.ts, tools/build_dreamco_institute_programs.py, tools/build_end_to_end_plan.py, tools/build_md_library.py, tools/check_contributions.py, tools/settle_generated_catalogs.sh, tools/starter_model/rights.py, website/app-builder-core.js, website/app-builder.js, website/data/division-jobs.json, website/data/dreamco-institute-programs.json, website/data/skill-sims.json, website/dream-maker.js, website/game-builder.js, website/game-rules.js, website/learn-by-doing.html, website/my-studio.js, website/skill-sim.js, website/space-4d.js, website/vibe-maker.js
+- Test paths: tests/api-auth-middleware.test.ts, tests/test_pages_feature_audit.py
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
+- Execution verified: No; run-specific evidence is required.
+
+### CODE_OF_CONDUCT.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 1
 - Implementation paths: None detected
 - Test paths: None detected
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
-- Execution verified: No; run-specific evidence is required.
-
-### BUDDY_ENGINEERING_INDEX.md
-
-- Status: broken_path_references
-- Actionable claim lines: 5
-- Implementation paths: buddy/advisory/document_builder.py, buddy/advisory/multi_domain_advisory_engine.py, buddy/api/advisory_router.py, buddy/api/funding_router.py, buddy/finance/capital_funding_engine.py, buddy/finance/proposal_generator.py, buddy/integration/cross_repo_dispatcher.py, buddy/resources/human_resource_navigator.py, buddy/world/data_quality.py, tools/generate_dreamco_search_index.ts, website/search.html
-- Test paths: tests/test_advisory_document_builder.py, tests/test_buddy_advisory_api_factories.py, tests/test_buddy_world_data_quality.py, tests/test_capital_funding_engine.py, tests/test_funding_advisory_exporter.py, tests/test_funding_proposal_generator.py, tests/test_human_resource_navigator.py, tests/test_multi_domain_advisory_engine.py
-- Missing paths: contracts/specialist-result.v1.schema.json, contracts/specialist-task.v1.schema.json
-- Path templates: None detected
-- Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
-- Execution verified: No; run-specific evidence is required.
-
-### BUDDY_NEXT_CHAT_HANDOFF.md
-
-- Status: test_reference_missing
-- Actionable claim lines: 42
-- Implementation paths: buddy/advisory/document_builder.py, buddy/advisory/multi_domain_advisory_engine.py, buddy/api/advisory_router.py, buddy/api/funding_router.py, buddy/finance/capital_funding_engine.py, buddy/finance/proposal_generator.py, buddy/resources/human_resource_navigator.py
-- Test paths: None detected
-- Missing paths: None detected
-- Path templates: None detected
-- Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
-- Execution verified: No; run-specific evidence is required.
-
-### CLAUDE.md
-
-- Status: test_reference_missing
-- Actionable claim lines: 9
-- Implementation paths: tools/build_dreamco_institute_programs.py, tools/build_end_to_end_plan.py, website/app-builder-core.js, website/app-builder.js, website/data/dreamco-institute-programs.json, website/game-builder.js, website/game-rules.js, website/my-studio.js, website/space-4d.js, website/vibe-maker.js
-- Test paths: None detected
-- Missing paths: None detected
-- Path templates: None detected
-- Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
 - Execution verified: No; run-specific evidence is required.
 
 ### CONSOLIDATION.md
@@ -1205,7 +1257,7 @@ These are candidate count claims, not automatically incorrect values. Convert li
 ### CONTRIBUTING.md
 
 - Status: implementation_reference_missing
-- Actionable claim lines: 6
+- Actionable claim lines: 5
 - Implementation paths: None detected
 - Test paths: None detected
 - Missing paths: None detected
@@ -1216,14 +1268,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### DreamPayments/README.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 2
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
 - Implementation paths: server/sales-processing-policy.ts
-- Test paths: None detected
+- Test paths: tests/sales-processing-policy.test.ts
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### DreamPayments/SECURITY.md
@@ -1252,14 +1304,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### FALSE_READINESS_AUDIT.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
+- Implementation paths: tools/audit_bootcamp_track_readiness.py, tools/audit_division_specialist_course_readiness.py, tools/audit_huggingface_module_review_readiness.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### GEMINI.md
@@ -1276,14 +1328,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### MASTER_SCAN_CATALOG.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 17
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 18
 - Implementation paths: tools/buddy_branch_recovery.py, tools/github_recovery_inventory.py, tools/production_readiness_ledger.py
-- Test paths: None detected
+- Test paths: tests/test_buddy_branch_recovery.py, tests/test_buddy_branch_recovery_executor.py, tests/test_buddy_branch_recovery_ledger.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### PRODUCTION_READINESS_REGISTRY.md
@@ -1300,50 +1352,50 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### README.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 11
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 16
 - Implementation paths: website/actions.html, website/autonomy.html, website/bootcamp-wrappers.html, website/bots.html, website/buddy.html, website/build.html, website/capability-workbench.html, website/category-systems.html, website/chat-sync.html, website/connections.html, website/devices.html, website/divisions.html, website/documentation-library.html, website/goals-build-status.html, website/goals.html, website/hf-bootcamp.html, website/hub.html, website/learn-hf.html, website/learn.html, website/markdown-gap-audit.html, website/marketplace.html, website/models.html, website/open-model-lab.html, website/os.html, website/own-bootcamp.html, website/pretrained-model-store.html, website/professional-bootcamp.html, website/recover.html, website/sources.html, website/technology-radar.html, website/test-center.html, website/work.html
-- Test paths: None detected
+- Test paths: tests/actions-page.test.mjs, tests/buddy-app-builder.test.mjs, tests/buddy-arena-gateway.test.ts
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### REPOSITORY_INVENTORY.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: tools/build_superbot_repository_inventory.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### REPOSITORY_RECOVERY_CONTROL_PLANE.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 14
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 15
 - Implementation paths: tools/branch_audit.py, tools/buddy_branch_recovery.py, tools/buddy_failure_learning.py, tools/github_recovery_inventory.py, tools/production_readiness_registry.py, tools/recovery_queue.py
-- Test paths: None detected
+- Test paths: tests/test_branch_audit.py, tests/test_buddy_branch_recovery.py, tests/test_buddy_branch_recovery_executor.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### REPOSITORY_REMEDIATION_PLAN.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 11
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 14
+- Implementation paths: tools/build_dreamco_institute_resource_plan.py, tools/build_engineering_gap_closure_plan.py, tools/generate_dreamco_repository_master_map.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### SCAN_COVERAGE_MATRIX.md
@@ -1372,14 +1424,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### SCAN_SOURCE_REGISTER.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: tools/dreamco_portfolio_source_scan.py, tools/scan_open_source_ai_ecosystem.py
+- Test paths: tests/test_dreamco_portfolio_source_scan.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### SECURITY.md
@@ -1396,26 +1448,26 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### START_HERE.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: buddy/easy_github/buddy_easy_github.py
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### SYSTEM_ARCHITECTURE.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 3
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
 - Implementation paths: client/index.html, client/public/manifest.json, client/public/sw.js, client/src/main.tsx, server/routes.ts, server/seed-bots.ts, server/seed-buddy-bot.ts, server/seed-codelabs.ts, server/seed-github-bots.ts, shared/schema.ts, shared/tool-belt.ts
-- Test paths: None detected
+- Test paths: tests/routes-buddy-complaints.test.mjs, tests/routes-communication-twin-contract.test.mjs, tests/routes-demand-model-api.test.mjs
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### THIRD_PARTY_NOTICES.md
@@ -1430,7 +1482,7 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
-### benchmarks/README.md
+### arena/blood_lab/README.md
 
 - Status: implementation_reference_missing
 - Actionable claim lines: 2
@@ -1440,6 +1492,114 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Path templates: None detected
 - Machine-local paths: None detected
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### arena/blood_lab/results-2026-12-31-linux/REPORT.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 12
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### arena/first_model_race/METRICS.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 7
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### arena/first_model_race/README.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 7
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### arena/first_model_race/REPO_CHECKS.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 6
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### arena/first_model_race/SPEC.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 5
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### arena/first_model_race/results-2026-12-31-linux/NOTE.md
+
+- Status: reference_only
+- Actionable claim lines: 0
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### arena/first_model_race/results-2026-12-31-linux/SCOREBOARD.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 2
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### arena/first_model_race/results-2027-01-01-linux/SCOREBOARD.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 2
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### benchmarks/README.md
+
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: tools/build_buddy_211_government_service_benchmarks.py, tools/check_buddy_model_benchmarks.mjs, tools/generate_buddy_model_benchmarks.ts
+- Test paths: tests/test_documented_implementations_exist.py
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### benchmarks/america_gov/README.md
@@ -1480,26 +1640,26 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### benchmarks/source_adapter_contract.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
+- Implementation paths: server/buddy-local-chat-adapter.ts, shared/buddy-personality-contract.ts, shared/buddy-role-engine-contract.ts
+- Test paths: tests/buddy-local-chat-adapter.test.ts
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### benchmarks/source_discovery_policy.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: framework/buddy_navigation_policy.py, server/buddy-kill-switch-policy.ts, server/buddy-model-policy.ts
+- Test paths: tests/buddy-kill-switch-policy.test.mjs, tests/buddy-model-policy.test.ts, tests/test_buddy_navigation_policy.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/3d-asset-mgr.md
@@ -1600,14 +1760,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/adaptive-learning.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: buddy/teaching/adaptive_learning.py, tools/buddy_learning_income_engine.py, tools/buddy_source_learning_engine.py
+- Test paths: tests/test_adaptive_learning.py, tests/test_buddy_learning_income_engine.py, tests/test_buddy_source_learning_engine.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/admin-analytics-elite.md
@@ -2260,14 +2420,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/benchmark-runner.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: buddy/datasets/benchmark_runner.py
+- Test paths: tests/test_benchmark_runner_mastery_truth.py, tests/test_buddy_benchmark_runner_main_postcss_vite_audit_actions_health_optional.py, tests/test_foundry_benchmark_runner.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/beta-tester-bot.md
@@ -2524,50 +2684,50 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/buddy-code-replicator.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: tools/buddy_code_asset_scanner.py, tools/buddy_feature_reconstruction.py
+- Test paths: tests/test_buddy_feature_reconstruction.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/buddy-library-indexer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: tools/buddy_library_knowledge.py, tools/build_buddy_library_seed_catalog.py, tools/create_buddy_library_guide_draft.py
+- Test paths: tests/test_buddy_library_knowledge_router.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/buddy-self-teacher.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: server/buddy-self-improvement-policy.ts, tools/audit_buddy_teacher_coverage.py, tools/build_buddy_self_bootcamp.py
+- Test paths: tests/buddy-self-improvement-policy.test.ts, tests/test_audit_buddy_teacher_coverage.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/buddy-tool-builder.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: tools/buddy_library_knowledge.py, tools/build_buddy_library_seed_catalog.py, tools/create_buddy_library_guide_draft.py
+- Test paths: tests/test_buddy_library_knowledge_router.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/budget-allocation-ai.md
@@ -2656,14 +2816,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/cac-optimizer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: server/buddy-cost-optimizer.ts
+- Test paths: tests/buddy-cost-optimizer.test.ts
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/campaign-alignment-opt.md
@@ -2728,14 +2888,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/capex-opex-engine.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: buddy_os/learning/decision_engine.py
+- Test paths: tests/test_decision_engine.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/capital-alloc-ai.md
@@ -3172,14 +3332,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/code-review-ai.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: buddy/review/code_reviewer.py, website/actions-code-review.js
+- Test paths: tests/test_buddy_code_reviewer.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/cohort-segmentation.md
@@ -3436,14 +3596,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/consequence-simulator.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: bots/sandbox/consequence-simulator.js
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/construction-analytics-elite.md
@@ -4408,38 +4568,38 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/data-quality-engine.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: buddy/world/data_quality.py
+- Test paths: tests/test_buddy_world_data_quality.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/data-quality.md
 
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: buddy/world/data_quality.py
+- Test paths: tests/test_buddy_world_data_quality.py
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
+- Execution verified: No; run-specific evidence is required.
+
+### bots/data-scientist.md
+
 - Status: implementation_reference_missing
-- Actionable claim lines: 7
+- Actionable claim lines: 6
 - Implementation paths: None detected
 - Test paths: None detected
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
-- Execution verified: No; run-specific evidence is required.
-
-### bots/data-scientist.md
-
-- Status: broken_path_references
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: contracts/specialist-result.v1.schema.json, contracts/specialist-task.v1.schema.json, src/dreamco_data_science/adapter.py, src/dreamco_data_science/analytics.py, src/dreamco_data_science/profile.py
-- Path templates: None detected
-- Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/data-sync.md
@@ -5260,14 +5420,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/energy-optimizer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: server/buddy-cost-optimizer.ts
+- Test paths: tests/buddy-cost-optimizer.test.ts
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/enrollment-forecast.md
@@ -5296,14 +5456,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/enterprise-policy-auto.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: tools/auto_repair_policy.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/entertainment-app-bot.md
@@ -5776,14 +5936,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/fitness-trainer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: buddy/certification/training_planner.py
+- Test paths: tests/test_buddy_training_planner.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/fleet-admin.md
@@ -6040,14 +6200,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/fuel-optimizer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: server/buddy-cost-optimizer.ts
+- Test paths: tests/buddy-cost-optimizer.test.ts
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/funding-finder.md
@@ -6832,14 +6992,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/import-export.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: shared/commerce-import-export-contract.ts
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/improvement-engine.md
@@ -7612,14 +7772,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/lesson-planner.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: tools/bootcamp_lesson_planner.py, tools/build_daily_lesson_plan.py
+- Test paths: tests/test_bootcamp_lesson_planner.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-angular.md
@@ -7708,14 +7868,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/lib-celery.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: shared/task-queue-runtime-contract.ts
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-cloudflare.md
@@ -8956,14 +9116,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/llm-cost-optimizer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: server/buddy-cost-optimizer.ts
+- Test paths: tests/buddy-cost-optimizer.test.ts
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lms-integrator.md
@@ -9652,26 +9812,26 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/model-lifecycle.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: buddy/models/model_lifecycle.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/model-routing-engine.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: framework/agent_routing_engine.py
+- Test paths: tests/test_agent_routing_engine.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/monetization-optimizer.md
@@ -9820,14 +9980,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/multi-region-cost-opt.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: server/buddy-cost-optimizer.ts
+- Test paths: tests/buddy-cost-optimizer.test.ts
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/multi-region-recovery.md
@@ -9844,14 +10004,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/multi-scenario-forecast.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: buddy/advisory/multi_domain_advisory_engine.py
+- Test paths: tests/test_multi_domain_advisory_engine.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/multi-tenant-scaler.md
@@ -11320,14 +11480,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/pt-calculator.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 11
+- Implementation paths: website/score-calculator.html
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/punch-list-app.md
@@ -11476,14 +11636,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/re-rebalancer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: buddy/hustles/daily_real_estate_digest.py, buddy/hustles/real_estate_flipper.py, server/real-estate-buyer-storage.ts
+- Test paths: tests/test_daily_real_estate_digest.py, tests/test_real_estate_flipper.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/readiness-tracker.md
@@ -11884,14 +12044,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/resource-scheduler.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: buddy/learning/study_resource_scheduler.py
+- Test paths: tests/test_study_resource_scheduler.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/resume-builder-bot.md
@@ -12340,14 +12500,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/saas-package-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: buddy/bootcamp/daily_package_builder.py
+- Test paths: tests/test_buddy_daily_package_builder.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/saas-pricing.md
@@ -13744,14 +13904,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/threejs-core.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 11
+- Implementation paths: website/vendor/three/three.core.min.js
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/threejs-extras.md
@@ -13780,14 +13940,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/threejs-global.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 11
+- Implementation paths: website/vendor/three/three.module.js
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/threejs-helpers.md
@@ -14068,14 +14228,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/trade-compliance-engine.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: buddy/compliance/ai_law_compliance_engine.py
+- Test paths: tests/test_ai_law_compliance_engine.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/trade-finance.md
@@ -14164,26 +14324,26 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/training-matrix.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: tools/build_division_training_matrix.py
+- Test paths: tests/test_build_division_training_matrix.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/training-simulator.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: bots/sandbox/training-simulator.js
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/transition-assist.md
@@ -14584,14 +14744,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/wargame-simulator.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: bots/sandbox/wargame-simulator.js
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/weather-app-bot.md
@@ -14848,14 +15008,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/workflow-team-builder.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: tools/check_builder_team_readiness.ts
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/workout-timer.md
@@ -14944,26 +15104,26 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### buddy/autonomy/README.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: server/buddy-model-policy.ts, server/buddy-model-preferences.ts, server/buddy-model-route-gate.ts
+- Test paths: tests/buddy-model-policy.test.ts, tests/buddy-model-preferences.test.ts, tests/buddy-model-route-gate.test.ts
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### buddy/autonomy/pr_backlog_recovery_plan.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: tools/buddy_branch_recovery.py, tools/buddy_branch_recovery_executor.py, tools/buddy_branch_recovery_ledger.py
+- Test paths: tests/test_buddy_branch_recovery.py, tests/test_buddy_branch_recovery_executor.py, tests/test_buddy_branch_recovery_ledger.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### buddy/bench/GOALS.md
@@ -14980,134 +15140,134 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### buddy/bootcamp/AUTONOMOUS_MONEY_COURSE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: buddy/bootcamp/autonomous_money_course.py
+- Test paths: tests/test_autonomous_money_course.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### buddy/bootcamp/LIVE_LEARNING_BRIDGE.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 9
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
 - Implementation paths: buddy/fleet_runtime/executor.py
-- Test paths: None detected
+- Test paths: tests/test_buddy_branch_recovery_executor.py, tests/test_buddy_reasoning_local_executor.py, tests/test_division_benchmark_executor.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### buddy/bootcamp/README.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 23
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 26
+- Implementation paths: tools/audit_buddy_bootcamp_coverage.py, tools/buddy_bootcamp_engine.py, tools/buddy_source_bootcamp_planner.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### buddy/bootcamp/prompts/buddy-university-teacher-authoring.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 9
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 11
+- Implementation paths: tools/audit_buddy_teacher_coverage.py, tools/build_buddy_university_curriculum.py, tools/build_buddy_university_daily_plan.py
+- Test paths: tests/test_audit_buddy_teacher_coverage.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### buddy/bootcamp/prompts/freecodecamp-video-study-guide-authoring.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: tools/audit_freecodecamp_division_video_coverage.py, tools/build_freecodecamp_study_guides.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### buddy/bootcamp/prompts/open-source-study-guide-authoring.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: buddy/learning/dreamco_summary_source.py, tools/build_buddy_source_study_queue.py, tools/dreamco_portfolio_source_scan.py
+- Test paths: tests/test_dreamco_portfolio_source_scan.py, tests/test_dreamco_summary_source.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### buddy/bootcamp/sources/DREAMCO_MODEL_FOUNDRY_ROADMAP.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 8
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
 - Implementation paths: website/pretrained-model-store.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### buddy/bootcamp/sources/MULTI_SOURCE_STUDY_AND_MODEL_BUILD.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 18
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 19
 - Implementation paths: tools/build_division_45m_model_blueprints.py, tools/generate_55_domain_model_recipes.py, tools/organize_buddy_learning_assets.py
-- Test paths: None detected
+- Test paths: tests/test_organize_buddy_learning_assets.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### buddy/bootcamp/sources/TRANSCRIPT_EVALUATION.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: tools/build_weekly_transcript_evaluation.py, tools/validate_buddy_evaluation_receipt.py
+- Test paths: tests/test_validate_buddy_evaluation_receipt.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### buddy/bootcamp/sources/freecodecamp/README.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 3
+- Implementation paths: buddy/learning/freecodecamp_source.py
+- Test paths: tests/test_freecodecamp_source_routes.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### buddy/bootcamp/templates/original-lesson.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: tools/validate_original_lesson.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### buddy/bootcamp/templates/study-guide-template.md
@@ -15124,14 +15284,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### buddy/bootcamp/visual_learning/2026-12-04-hydraulic/lesson-pack.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: tools/audit_buddy_bootcamp_coverage.py, tools/buddy_bootcamp_engine.py, tools/buddy_source_bootcamp_planner.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### buddy/easy_github/FOR_ANY_REPOSITORY.md
@@ -15172,26 +15332,26 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### buddy/easy_github/START_HERE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: buddy/easy_github/buddy_easy_github.py, buddy/easy_github/buddy_easy_github_test.py, tools/run_buddy_github_training_proof.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### buddy/easy_github/WORDS.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: buddy/easy_github/buddy_easy_github.py, buddy/easy_github/buddy_easy_github_test.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### buddy/frontier/FRONTIER_BUILD_PLAN.md
@@ -15208,38 +15368,38 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### buddy/frontier/README.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: tools/check_buddy_personality_acting_program.py, tools/generate_buddy_fleet_quality_program.ts, tools/generate_buddy_success_program.ts
+- Test paths: tests/generate_buddy_success_program.test.ts
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### buddy/frontier/evaluation_matrix.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 10
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 12
+- Implementation paths: tools/validate_buddy_evaluation_receipt.py
+- Test paths: tests/test_validate_buddy_evaluation_receipt.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### buddy/gaming/README.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 5
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
 - Implementation paths: dreamco_platform/games/harness.py, website/gametitan-studio.html, website/gametitan-studio.js
-- Test paths: None detected
+- Test paths: tests/gametitan-studio-page.test.mjs, tests/test_gametitan_studio_core.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### buddy/gaming/ecs/ARCHITECTURE.md
@@ -15256,134 +15416,134 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### buddy/learning/ADVANCED_REASONING_ARCHITECTURE_CURRICULUM.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 10
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 11
 - Implementation paths: buddy/learning/reasoning_and_learning_registry.py, buddy/learning/reasoning_techniques_catalog.json, buddy_os/intelligence/geometric_reasoning.py, buddy_os/intelligence/reasoning_evaluation.py, buddy_os/intelligence/reasoning_fabric.py, buddy_os/intelligence/reasoning_pipeline.py
-- Test paths: None detected
+- Test paths: tests/test_geometric_reasoning.py, tests/test_reasoning_evaluation.py, tests/test_reasoning_fabric.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### buddy/learning/DEPENDENCY_REDUCTION.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: buddy/autonomy/dependency_reduction.py, buddy/learning/dependency_reduction_score.py, tools/build_buddy_university_daily_plan.py
+- Test paths: tests/test_dependency_reduction_score.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### buddy/learning/DEPENDENCY_REDUCTION_CHECKLIST.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 3
+- Implementation paths: buddy/autonomy/dependency_reduction.py, buddy/learning/dependency_reduction_score.py
+- Test paths: tests/test_dependency_reduction_score.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### buddy/learning/LEARNING_FROM_FAILURES.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: tools/buddy_conversation_learning_policy.py, tools/buddy_failure_learning.py, tools/buddy_learning_economics.py
+- Test paths: tests/test_buddy_conversation_learning_policy.py, tests/test_buddy_failure_learning.py, tests/test_buddy_learning_economics.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### buddy/learning/LEARNING_METRICS.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 3
+- Implementation paths: tools/buddy_conversation_learning_policy.py, tools/buddy_failure_learning.py, tools/buddy_learning_economics.py
+- Test paths: tests/test_buddy_conversation_learning_policy.py, tests/test_buddy_failure_learning.py, tests/test_buddy_learning_economics.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### buddy/learning/MODEL_CARD.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: buddy/easy_github/skills_00.json
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### buddy/learning/README.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 10
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 11
 - Implementation paths: buddy/datasets/unknown_router.py, tools/buddy_library_knowledge.py, tools/create_buddy_engineering_exam.py, tools/create_buddy_library_guide_draft.py
-- Test paths: None detected
+- Test paths: tests/test_buddy_library_knowledge_router.py, tests/test_create_buddy_engineering_exam.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### buddy/learning/REASONING_AND_LEARNING.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: buddy/learning/reasoning_and_learning_registry.py, buddy/learning/reasoning_and_learning_registry_test.py, tools/generate_buddy_learning_strategies.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### buddy/learning/WIKIPEDIA_LEARNING_BRIDGE.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 1
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 3
 - Implementation paths: website/data/wikipedia-learning-target-map.json
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### buddy/learning/continuous_learning_policy.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: framework/buddy_navigation_policy.py, tools/buddy_conversation_learning_policy.py, tools/validate_buddy_continuous_study_policy.py
+- Test paths: tests/test_buddy_conversation_learning_policy.py, tests/test_buddy_navigation_policy.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### buddy/learning/learning_cycle_contract.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
+- Implementation paths: shared/buddy-personality-contract.ts, shared/buddy-role-engine-contract.ts, shared/buddy-success-contract.ts
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### buddy/memory/README.md
@@ -15412,26 +15572,26 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### buddy/openrouter/README.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: server/buddy-model-policy.ts, server/buddy-model-preferences.ts, server/buddy-model-route-gate.ts
+- Test paths: tests/buddy-model-policy.test.ts, tests/buddy-model-preferences.test.ts, tests/buddy-model-route-gate.test.ts
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### buddy/reasoning/README.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: shared/buddy-role-engine-contract.ts, tools/buddy_bootcamp_engine.py, tools/buddy_learning_income_engine.py
+- Test paths: tests/test_buddy_learning_income_engine.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### buddy/revenue_engine/README.md
@@ -15460,26 +15620,26 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### capabilities/BUDDY_CAPABILITIES_CATALOG.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: tools/buddy_opportunity_catalog.py, tools/build_buddy_bootcamp_resource_catalog.py, tools/build_buddy_library_seed_catalog.py
+- Test paths: tests/test_buddy_opportunity_catalog.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### capabilities/BUDDY_CAPABILITY_CATALOG.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 13
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 15
+- Implementation paths: tools/buddy_capability_scheduler.py, tools/buddy_connector_capability_audit.py, tools/buddy_opportunity_catalog.py
+- Test paths: tests/test_buddy_connector_capability_audit.py, tests/test_buddy_opportunity_catalog.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### capabilities/media_cloning/README.md
@@ -15508,50 +15668,62 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### config/repository_scan_update_pr_scope.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: tools/scan_repository_benchmark_artifacts.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### config/repository_scan_update_pr_scope_final.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: tools/scan_repository_benchmark_artifacts.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
+- Execution verified: No; run-specific evidence is required.
+
+### contributions/README.md
+
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: tools/buddy_train_local.py, tools/train_buddy_division_model.py
+- Test paths: tests/test_train_buddy_division_model_cli.py
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### courses/dream_ai_401/README.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: tools/master_teacher_distillation_loop.py, tools/run_teacher_student_benchmarks.py
+- Test paths: tests/test_master_teacher_distillation_loop.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### data/buddy-study-guides/README.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: tools/buddy_library_knowledge.py, tools/buddy_study_dataset.py, tools/create_buddy_library_guide_draft.py
+- Test paths: tests/test_buddy_library_knowledge_router.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### data/dreamco_knowledge/assets/_candidates/edu_cs_11.0701/README.md
@@ -15568,62 +15740,62 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### data/dreamco_knowledge/assets/_candidates/edu_cs_11.0701/v2/README.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 5
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
 - Implementation paths: tools/score_data_package_candidate.py
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: data/dreamco_knowledge/evidence/<kind>/<asset_id>/<YYYYMMDD>-<NN>.json
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### data/dreamco_knowledge/assets/_candidates/edu_cs_11.0701/v3/README.md
 
-- Status: broken_path_references
+- Status: implementation_and_test_paths_referenced_not_verified
 - Actionable claim lines: 8
 - Implementation paths: tools/license_provenance_gate.py, tools/score_data_package_candidate.py
 - Test paths: tests/test_license_provenance_gate.py
-- Missing paths: authored/target_overrides.json, data/practice_tasks.json, verification/diversity_report.json, verification/leakage_report.json, verification/regression_and_evidence_check.json
+- Missing paths: None detected
 - Path templates: projections/*.candidate.json
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### data/dreamco_knowledge/assets/_candidates/edu_cs_11.0701/v4/README.md
 
-- Status: broken_path_references
+- Status: implementation_and_test_paths_referenced_not_verified
 - Actionable claim lines: 14
 - Implementation paths: tools/license_provenance_gate.py, tools/minimal_json_schema.py, tools/score_data_package_candidate.py
 - Test paths: tests/test_license_provenance_gate.py
-- Missing paths: data/practice_tasks.json, docs/data_dictionary.json, tests/test_build.py, verification/gate_all_1044_summary.json, verification/leakage_report_v4.json, verification/license_gate_cs_without_repo_root.json, verification/license_gate_generated_sample_14.4802.json
+- Missing paths: None detected
 - Path templates: <repo>/<evidence_root>/<kind>/<asset_id>/<run>.json, <repo_root>/<evidence_root>/<kind>/<asset_id>/<run>.json
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### data/dreamco_knowledge/assets/_candidates/edu_cs_11.0701/v5/README.md
 
-- Status: broken_path_references
+- Status: implementation_reference_missing
 - Actionable claim lines: 7
 - Implementation paths: None detected
 - Test paths: None detected
-- Missing paths: data/practice_tasks.json
+- Missing paths: None detected
 - Path templates: <evidence_root>/holdout/edu-cs-11.0701/<run>.json, authored/*.json
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
 ### data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.1/ATTRIBUTION.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: tools/build_dreamco_bootcamp_seed_data.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.1/MODIFICATIONS.md
@@ -15652,110 +15824,110 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.1/dataset_card.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 2
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 3
 - Implementation paths: tools/build_universal_work_ai_catalog.py, tools/license_provenance_gate.py
-- Test paths: None detected
+- Test paths: tests/test_license_provenance_gate.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.2/ATTRIBUTION.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: tools/build_dreamco_bootcamp_seed_data.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.2/MODIFICATIONS.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 1
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: tools/build_dp_onet_occ_syn_sample.py
-- Test paths: None detected
+- Test paths: tests/test_build_dp_onet_occ_syn_sample.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.2/data_dictionary.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 1
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: tools/build_dp_onet_occ_syn_sample.py
-- Test paths: None detected
+- Test paths: tests/test_build_dp_onet_occ_syn_sample.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.2/dataset_card.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 1
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: tools/score_data_package_dataset.py
-- Test paths: None detected
+- Test paths: tests/test_score_data_package_dataset.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.2/sample/occupation_cards.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 30
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 33
+- Implementation paths: tools/build_dreamco_bootcamp_seed_data.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### data/dreamco_training/README.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 8
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
 - Implementation paths: buddy/bootcamp/learning_source_catalog.yaml, buddy/bootcamp/resource_registry.yaml, website/data/free-datasets.json, website/data/open-platforms.json
-- Test paths: None detected
+- Test paths: tests/test_buddy_resource_registry.py, tests/test_dreamco_resource_registry.py
 - Missing paths: None detected
 - Path templates: data/dreamco_knowledge/packages/*/*/manifest.json, study_packs/*/index.json, study_packs/*/sources.json
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### data/dreamco_training/catalog/README.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: tools/build_dreamco_training_catalog.py, tools/build_dreamco_training_examples.py, tools/build_dreamco_training_factory.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### data/onet/README.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: tools/build_onet_task_index.py
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### data/training/candidates/README.md
@@ -15772,134 +15944,134 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### database/migrations/README_DIVISION_DATASET_CATALOG.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 8
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
 - Implementation paths: buddy/datasets/postgres_catalog.py
-- Test paths: None detected
+- Test paths: tests/test_buddy_postgres_catalog.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/500_MODEL_RESEARCH.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 4
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
 - Implementation paths: tools/plan_500_model_shards.py, tools/run_500_model_benchmarks.py
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/65_INDEPENDENT_45M_OFFLINE_TRAINING.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: tools/aggregate_masterbot_training_runs.py, tools/buddy_masterbot_training_lane.py, tools/build_dreamco_training_catalog.py
+- Test paths: tests/test_buddy_masterbot_training_lane.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/65_LANE_BENCHMARK_HOLDOUT_AND_FRONTIER_PLAN.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: tools/buddy_masterbot_training_lane.py, tools/build_65_lane_benchmark_plan.py, tools/scan_frontier_readiness.py
+- Test paths: tests/test_buddy_masterbot_training_lane.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/ACTIONS_CONTROL_PLANE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: framework/dynamic_fleet/action_control_plane.py, tools/audit_dreamco_control_plane.py, tools/buddy_control_plane.py
+- Test paths: tests/test_buddy_control_plane.py, tests/test_dynamic_fleet_action_control_plane.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/ACTIONS_MASTER_GOALS_TRACKER_SPEC.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 8
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
 - Implementation paths: tools/generate_master_directive_status.py, website/data/master-directive-status.json
-- Test paths: None detected
+- Test paths: tests/test_generate_master_directive_status.py, tests/test_master_directive_status.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/ACTIONS_RECOVERY_AND_BENCHMARK_DASHBOARD.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 10
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 12
+- Implementation paths: tools/actions_recovery_dashboard.py, tools/audit_actions_health.py, tools/audit_actions_live.py
+- Test paths: tests/test_buddy_benchmark_runner_main_postcss_vite_audit_actions_health_optional.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/ACTIONS_RECOVERY_BUTTONS.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: tools/actions_recovery_dashboard.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/ADVANCED_BENCHMARKING.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 1
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 3
 - Implementation paths: tools/run_teacher_student_benchmarks.py
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/AGENT_ROUTING_ENGINE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: framework/agent_routing_engine.py, shared/buddy-role-engine-contract.ts, tools/buddy_bootcamp_engine.py
+- Test paths: tests/test_agent_routing_engine.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/AGENT_WAREHOUSE_SPEC.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 11
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 12
 - Implementation paths: website/agent-warehouse.html, website/buddy-command-center.html
-- Test paths: None detected
+- Test paths: tests/test_nav_agent_warehouse.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/AGI_CAPABILITY_ARCHITECTURE.md
@@ -15926,6 +16098,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
+### docs/AI_COLLEGE_CARRYOVER.md
+
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 16
+- Implementation paths: tools/build_ai_college_carryover.py
+- Test paths: tests/test_dreamco_institute_registrar.py
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
+- Execution verified: No; run-specific evidence is required.
+
 ### docs/AI_COLLEGE_FOUR_TIER_EXECUTION.md
 
 - Status: implementation_reference_missing
@@ -15938,10 +16122,22 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
+### docs/AI_COLLEGE_MASTER_PLAN.md
+
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 14
+- Implementation paths: tools/starter_model/rights.py, website/data/division-jobs.json, website/data/dreamco-institute-programs.json, website/data/skill-sims.json, website/learn-by-doing.html, website/skill-sim.js, website/vibe-maker.js
+- Test paths: tests/division-jobs.test.mjs, tests/skill-sim.test.mjs, tests/test_clean_room_rights.py
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
+- Execution verified: No; run-specific evidence is required.
+
 ### docs/AI_HELPER_PACKAGES.md
 
 - Status: implementation_reference_missing
-- Actionable claim lines: 12
+- Actionable claim lines: 14
 - Implementation paths: None detected
 - Test paths: None detected
 - Missing paths: None detected
@@ -15952,14 +16148,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/AI_OS_COMPETITIVE_GAP_AUDIT_2026-12-27.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 10
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 14
 - Implementation paths: website/actions.html, website/bots.html, website/buddy-command-center.html, website/buddy-learning-lab.html, website/buddy-model-lab.html, website/buddy-operating-system.html, website/buddy.html, website/costs.html, website/data-control.html, website/divisions.html, website/documentation-library.html, website/goals.html, website/leads.html, website/model-hub.html, website/models.html, website/ops.html, website/resource-connection-center.html, website/studio.html, website/test-center.html, website/timecapsule.html, website/world-map.html
-- Test paths: None detected
+- Test paths: tests/actions-page.test.mjs, tests/buddy-app-builder.test.mjs, tests/buddy-arena-gateway.test.ts
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/AI_RESEARCH_OBSERVATORY.md
@@ -15998,10 +16194,10 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
-### docs/BENCHMARK_DRIVEN_CAPABILITY_ENGINE.md
+### docs/BEGINNER_PR_CHECKS_PLAN.md
 
 - Status: implementation_reference_missing
-- Actionable claim lines: 2
+- Actionable claim lines: 5
 - Implementation paths: None detected
 - Test paths: None detected
 - Missing paths: None detected
@@ -16010,16 +16206,28 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
-### docs/BENCHMARK_EVIDENCE_LIFECYCLE.md
+### docs/BENCHMARK_DRIVEN_CAPABILITY_ENGINE.md
 
-- Status: implementation_reference_missing
+- Status: implementation_and_test_paths_referenced_not_verified
 - Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Implementation paths: tools/build_universal_capability_benchmark.py, tools/dreamco_benchmark_v2_engine.py
+- Test paths: tests/test_dreamco_benchmark_v2_engine.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/BENCHMARK_EVIDENCE_LIFECYCLE.md
+
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
+- Implementation paths: tools/buddy_research_benchmark_bridge.py, tools/build_buddy_benchmark_guide_queue.py, tools/build_buddy_pages_mastery_evidence.py
+- Test paths: tests/test_documented_implementations_exist.py
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BIOMED_45M_DIVISION_ID_MIGRATION.md
@@ -16036,146 +16244,146 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/BIOMED_GENOMICS_ALIGNMENT_SCOPE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: buddy/bootcamp/biomed_alignment.py
+- Test paths: tests/test_biomed_alignment.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BOOTCAMP_120_TARGET_CANDIDATE_PIPELINE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 5
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
+- Implementation paths: buddy/learning/bootcamp_candidate_hydrator.py, buddy/learning/first_bootcamp_pass.py
+- Test paths: tests/test_bootcamp_candidate_hydrator.py, tests/test_first_bootcamp_pass.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BOOTCAMP_COMMERCIAL_RIGHTS_AND_PROVENANCE_POLICY.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 18
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 21
+- Implementation paths: tools/build_dreamco_bootcamp_120_candidates.py, tools/build_dreamco_bootcamp_seed_data.py, tools/build_dreamco_bootcamp_tokenizer_manifest.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BOOTCAMP_GLOBAL_KNOWLEDGE_STUDY_ARCHITECTURE.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 9
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
 - Implementation paths: buddy/learning/course_track_registry.py, buddy/learning/study_resource_scheduler.py
-- Test paths: None detected
+- Test paths: tests/test_buddy_course_track_registry.py, tests/test_course_track_registry.py, tests/test_study_resource_scheduler.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BOOTCAMP_GOOGLE_AND_FREECODECAMP_INTEGRATION.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 6
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
 - Implementation paths: buddy/learning/course_track_registry.py, tools/build_freecodecamp_division_queues.py, tools/build_freecodecamp_study_guides.py, tools/ingest_freecodecamp_github_curriculum.py, tools/sync_freecodecamp_catalog.py
-- Test paths: None detected
+- Test paths: tests/test_buddy_course_track_registry.py, tests/test_course_track_registry.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BOOTCAMP_HUMAN_ROBOTICS_COVERAGE.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 5
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
 - Implementation paths: tools/build_bootcamp_coverage_scorecard.py
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BOOTCAMP_KNOWLEDGE_LIBRARY.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: buddy/learning/library_knowledge_router.py, tools/buddy_library_knowledge.py, tools/build_dreamco_bootcamp_120_candidates.py
+- Test paths: tests/test_buddy_library_knowledge_router.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BOOTCAMP_MULTI_PROVIDER_TRAINING_WORKSPACE.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 22
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 23
 - Implementation paths: buddy/bootcamp/local_first_orchestrator.py, buddy/bootcamp/resource_categories.py, buddy/bootcamp/training_methods_hub.py, buddy/bootcamp/training_taxonomy.py
-- Test paths: None detected
+- Test paths: tests/test_buddy_bootcamp_resource_categories.py, tests/test_buddy_training_methods_hub.py, tests/test_buddy_training_taxonomy.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BOOTCAMP_SEVEN_STAGE_IMPLEMENTATION.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 3
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
 - Implementation paths: buddy/learning/model_foundry.py
-- Test paths: None detected
+- Test paths: tests/test_dreamco_model_foundry.py, tests/test_dreamco_model_foundry_workflow.py, tests/test_model_foundry.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BOOTCAMP_SOURCE_CATALOG_AND_POLICY_GATES.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: buddy/learning/bootcamp_resource_catalog.py, server/stripe-catalog-seed-policy.ts, tools/build_buddy_bootcamp_resource_catalog.py
+- Test paths: tests/stripe-catalog-seed-policy.test.ts, tests/test_bootcamp_resource_catalog.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BOOTCAMP_USER_SELECTABLE_SOURCES.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 5
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: buddy/accounts/training_sources.py, tools/discover_open_source_bootcamp_sources.py, website/training-doc-sources.html
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BOT_PRODUCTION_READINESS.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 5
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
+- Implementation paths: tools/build_production_readiness_evidence_manifest.py, tools/dreamco_production_readiness.py, tools/production_readiness_gate.py
+- Test paths: tests/test_dreamco_production_readiness.py, tests/test_production_readiness_gate.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BOT_TO_CAPABILITY_MIGRATION.md
@@ -16192,26 +16400,26 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/BUDDY_1000_SOURCE_BOOTCAMP.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: tools/audit_buddy_bootcamp_coverage.py, tools/buddy_source_bootcamp_planner.py, tools/buddy_source_learning_engine.py
+- Test paths: tests/test_buddy_source_learning_engine.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_1000_SOURCE_BOT_TRAINING_GROUND.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 12
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 14
+- Implementation paths: shared/personal-buddy-training-contract.ts, tools/buddy_masterbot_training_lane.py, tools/buddy_source_bootcamp_planner.py
+- Test paths: tests/test_buddy_masterbot_training_lane.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_100_INTERFACE_STUDIO.md
@@ -16228,50 +16436,50 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/BUDDY_13_BENCHMARK_PROGRAM_GUIDES.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: tools/buddy_research_benchmark_bridge.py, tools/build_buddy_benchmark_guide_queue.py, tools/validate_buddy_benchmark_program_guides.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_14_DAY_MODEL_GROWTH_PLAN.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 9
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
 - Implementation paths: buddy/gpt_baseline/tiny_gpt.py, tools/run_buddy_gpt_baseline.py
-- Test paths: None detected
+- Test paths: tests/test_tiny_gpt_baseline.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_24H_GAP_CLOSURE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: tools/buddy_gap_closure_runner.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_25M_CPU_ARCHITECTURE_PREFLIGHT.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: buddy/learning/model_architecture_preflight.py, tools/buddy_local_compute_preflight.py, tools/buddy_resource_preflight.py
+- Test paths: tests/test_buddy_local_compute_preflight.py, tests/test_buddy_model_architecture_preflight.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_25M_CPU_LLM_RESOURCE_CATALOG.md
@@ -16288,38 +16496,38 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/BUDDY_25M_CPU_LLM_STUDY_GUIDE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 11
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 14
+- Implementation paths: tools/buddy_reverse_engineering.py, tools/buddy_study_dataset.py, tools/build_buddy_benchmark_guide_queue.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_55_DIVISION_SPECIALIST_COURSES.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: tools/audit_division_specialist_course_readiness.py, tools/build_buddy_division_curricula.py, tools/validate_buddy_division_specialist_courses.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_65_MASTERBOT_OPERATING_SYSTEM.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 19
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 21
+- Implementation paths: tools/buddy_masterbot_training_lane.py, tools/buddy_system_integrator.py, website/buddy-operating-system.html
+- Test paths: tests/test_buddy_masterbot_training_lane.py, tests/test_buddy_system_integrator.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_ACTIONS_ACCEPTANCE_TESTS.md
@@ -16336,62 +16544,62 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/BUDDY_ACTIONS_AGI_EXPERIENCE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: website/buddy-operating-system.html
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_ACTIONS_BUTTON_CONTRACT.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 14
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 18
 - Implementation paths: website/actions.html
-- Test paths: None detected
+- Test paths: tests/actions-page.test.mjs, tests/buddy-local-compute-actions-worker.test.mjs, tests/deploy_actions_runs_live_monitor.test.mjs
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_ACTIONS_ENGINE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 10
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 12
+- Implementation paths: shared/buddy-role-engine-contract.ts, tools/buddy_bootcamp_engine.py, tools/buddy_learning_income_engine.py
+- Test paths: tests/test_buddy_learning_income_engine.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_ACTIONS_EXECUTION_MATRIX.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 15
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 18
+- Implementation paths: tools/build_buddy_fleet_execution_map.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_ACTIONS_MASTER_ROADMAP.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 18
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 21
+- Implementation paths: website/actions-master-tracker.js
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_ACTIONS_OS.md
@@ -16408,74 +16616,74 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/BUDDY_ACTIONS_UNIFIED_OPERATING_SYSTEM.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: tools/buddy_system_integrator.py, tools/generate_buddy_category_system_registry.py, website/buddy-operating-system.html
+- Test paths: tests/test_buddy_system_integrator.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_ACTION_MEMORY_AND_CONTEXT.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: tools/buddy_learning_memory.py
+- Test paths: tests/test_buddy_learning_memory.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_ADDITIONAL_TAXONOMY_SYSTEMS.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 783
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 785
 - Implementation paths: website/category-systems.html, website/data/additional-taxonomy-system-registry.json
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_AGI_STYLE_REPAIR_ARCHITECTURE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 15
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 17
+- Implementation paths: tools/buddy_repair_orchestrator.py, tools/buddy_safe_repair.py, tools/study_buddy_repair_history.py
+- Test paths: tests/test_buddy_repair_orchestrator.py, tests/test_buddy_safe_repair.py, tests/test_buddy_safe_repair_workflow_safety.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_AI_COLLEGE_TRAINING_STANDARD.md
 
-- Status: broken_path_references
-- Actionable claim lines: 14
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 16
 - Implementation paths: tools/build_dreamco_bootcamp_tokenizer_manifest.py
-- Test paths: None detected
-- Missing paths: data/buddy-authorized-corpora/dreamco-bootcamp-core-v1-manifest.json
+- Test paths: tests/test_documented_implementations_exist.py
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_AI_LAW_COMPLIANCE_GATE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
+- Implementation paths: server/buddy-model-route-gate.ts, tools/check_buddy_distill_gate.py
+- Test paths: tests/buddy-model-route-gate.test.ts, tests/test_check_buddy_distill_gate.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_AUTOMATIC_BOT_ONBOARDING.md
@@ -16516,26 +16724,26 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/BUDDY_BENCHMARKS_101_200.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: tools/buddy_research_benchmark_bridge.py, tools/build_buddy_211_government_service_benchmarks.py, tools/build_buddy_benchmark_guide_queue.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_BENCHMARKS_201_250.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
+- Implementation paths: tools/build_buddy_211_government_service_benchmarks.py, tools/check_buddy_model_benchmarks.mjs, tools/generate_buddy_model_benchmarks.ts
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_BENCHMARK_EVIDENCE_EVALUATOR.md
@@ -16552,110 +16760,110 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/BUDDY_BENCHMARK_GUIDE_BACKLOG.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: tools/buddy_research_benchmark_bridge.py, tools/build_buddy_benchmark_guide_queue.py, tools/build_buddy_pages_mastery_evidence.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_BENCHMARK_OBSTACLE_PLAYBOOK.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 11
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 14
+- Implementation paths: tools/buddy_research_benchmark_bridge.py, tools/build_buddy_benchmark_guide_queue.py, tools/build_buddy_revenue_playbook_queue.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_BOOTCAMP_65_DIVISION_CURRICULUM.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: tools/audit_bootcamp_division_masterbot_coverage.py, tools/build_buddy_bootcamp_curriculum.py, tools/validate_buddy_division_masterbot_learning_paths.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_BOOTCAMP_AND_TRUST_FRAMEWORK.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 11
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 14
+- Implementation paths: tools/audit_buddy_bootcamp_coverage.py, tools/buddy_bootcamp_engine.py, tools/buddy_source_bootcamp_planner.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_BOOTCAMP_COMPLETE_IMPLEMENTATION.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 17
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 20
+- Implementation paths: tools/audit_buddy_bootcamp_coverage.py, tools/buddy_bootcamp_engine.py, tools/buddy_source_bootcamp_planner.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_BOOTCAMP_FREE_RESOURCE_MAP.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 13
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 16
+- Implementation paths: tools/audit_buddy_bootcamp_coverage.py, tools/build_buddy_bootcamp_resource_catalog.py, website/buddy-bootcamp-resource-picker.js
+- Test paths: tests/buddy-bootcamp-resource-picker.test.mjs
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_BOOTCAMP_FREE_TRAINING_ECOSYSTEM.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 18
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 21
+- Implementation paths: server/buddy-model-policy.ts, tools/generate_buddy_open_model_lab.py, website/data/buddy-open-model-coding-lab.js
+- Test paths: tests/buddy-model-policy.test.ts
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_BOOTCAMP_MASTERY_TIERS.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
+- Implementation paths: tools/audit_buddy_bootcamp_coverage.py, tools/buddy_bootcamp_engine.py, tools/buddy_source_bootcamp_planner.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_BOOTCAMP_SANDBOX_SPEC.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 18
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 21
+- Implementation paths: buddy/sandbox/buddy_sandbox.py, tools/audit_buddy_bootcamp_coverage.py, tools/buddy_bootcamp_engine.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_BOT_BOOTCAMP.md
@@ -16672,146 +16880,146 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/BUDDY_BRANCH_RECOVERY_SYSTEM.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: tools/buddy_branch_recovery.py, tools/buddy_branch_recovery_executor.py, tools/buddy_branch_recovery_ledger.py
+- Test paths: tests/test_buddy_branch_recovery.py, tests/test_buddy_branch_recovery_executor.py, tests/test_buddy_branch_recovery_ledger.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_BUILD_RUNTIME.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 5
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: tools/build_buddy_211_government_service_benchmarks.py, tools/build_buddy_auto_ingest_manifest.py, tools/build_buddy_benchmark_guide_queue.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_BYTE_BPE_TRAINER.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 3
+- Implementation paths: buddy/learning/byte_bpe_trainer.py
+- Test paths: tests/test_buddy_byte_bpe_trainer.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_CAPABILITY_BENCHMARK_REGISTRY.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 5
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
+- Implementation paths: tools/buddy_capability_scheduler.py, tools/buddy_connector_capability_audit.py, tools/buddy_research_benchmark_bridge.py
+- Test paths: tests/test_buddy_connector_capability_audit.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_CAPABILITY_GRAPH_V2.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: tools/buddy_capability_scheduler.py, tools/buddy_connector_capability_audit.py, tools/build_buddy_learning_os_connection_graph.py
+- Test paths: tests/test_buddy_connector_capability_audit.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_CAPABILITY_MASTERY_AND_REVENUE_CURRICULUM.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 37
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 39
+- Implementation paths: tools/buddy_adaptive_curriculum.py, tools/buddy_capability_scheduler.py, tools/buddy_connector_capability_audit.py
+- Test paths: tests/test_buddy_adaptive_curriculum.py, tests/test_buddy_connector_capability_audit.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_CI_REPAIR_DATASETS_DATABASES_BENCHMARKS_AND_DISTILLATION.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 10
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 12
+- Implementation paths: tools/audit_buddy_teacher_coverage.py, tools/buddy_repair_orchestrator.py, tools/buddy_safe_repair.py
+- Test paths: tests/test_audit_buddy_teacher_coverage.py, tests/test_buddy_repair_orchestrator.py, tests/test_buddy_safe_repair.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_COMPETITIVE_ENGINEERING_AND_LEGACY_RECOVERY.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 9
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 11
+- Implementation paths: tools/buddy_branch_recovery.py, tools/buddy_branch_recovery_executor.py, tools/buddy_branch_recovery_ledger.py
+- Test paths: tests/test_buddy_branch_recovery.py, tests/test_buddy_branch_recovery_executor.py, tests/test_buddy_branch_recovery_ledger.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_COMPLAINT_SELF_HEALING.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 11
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 12
 - Implementation paths: tools/buddy_safe_repair.py
-- Test paths: None detected
+- Test paths: tests/test_buddy_safe_repair.py, tests/test_buddy_safe_repair_workflow_safety.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_CONNECTION_SETUP_GUIDES.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
+- Implementation paths: tools/build_buddy_learning_os_connection_graph.py, tools/generate_buddy_connection_catalog.py, tools/validate_buddy_connection_setup_guides.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_CONTINUOUS_LEARNING_ENGINE.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 6
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
 - Implementation paths: buddy/bootcamp/daily_learning_cycle.py, buddy/bootcamp/daily_package_builder.py, buddy/bootcamp/live_learning_bridge.py, buddy/learning/continuous_ingestion.py, buddy/learning/continuous_learning_controller.py, buddy/training/training_gate.py
-- Test paths: None detected
+- Test paths: tests/test_buddy_continuous_ingestion.py, tests/test_buddy_daily_learning_cycle.py, tests/test_buddy_daily_package_builder.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_CONTINUOUS_LEARNING_OPERATING_MODEL.md
 
-- Status: broken_path_references
-- Actionable claim lines: 4
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
 - Implementation paths: tools/buddy_masterbot_training_lane.py, tools/dreamco_division_mastery_orchestrator.py
-- Test paths: None detected
-- Missing paths: contracts/training_queue_65.json, scripts/continuous_learning_loop.py, scripts/run_65_division_learning_batch.py, scripts/select_division_batch.py
+- Test paths: tests/test_buddy_masterbot_training_lane.py, tests/test_dreamco_division_mastery_orchestrator.py
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_CONTROL_PLANE.md
@@ -16828,134 +17036,134 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/BUDDY_CONVERSATION_POSTGRES_RLS.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: tools/buddy_conversation_learning_policy.py
 - Test paths: tests/conversation-owner-rls.integration.test.mjs
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_CROSS_DEVICE_PRODUCTION_READINESS.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 28
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 32
 - Implementation paths: website/buddy.html, website/my-buddy.js, website/service-worker.js
-- Test paths: None detected
+- Test paths: tests/buddy-app-builder.test.mjs, tests/buddy-arena-gateway.test.ts, tests/buddy-bootcamp-resource-picker.test.mjs
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_DAILY_DISTILLATION_MEASUREMENT_RUNBOOK.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 9
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 11
 - Implementation paths: buddy/learning/daily_distillation_events.json
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_DAILY_RUN_OPERATING_MODEL.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 20
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 25
+- Implementation paths: server/buddy-model-policy.ts, server/buddy-model-preferences.ts, server/buddy-model-route-gate.ts
+- Test paths: tests/buddy-model-policy.test.ts, tests/buddy-model-preferences.test.ts, tests/buddy-model-route-gate.test.ts
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_DATABASE_AND_DATASET_STUDY_TRACK.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 11
+- Implementation paths: tools/buddy_discover_hf_dataset.py, tools/buddy_reverse_engineering.py, tools/buddy_study_dataset.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_DATABASE_ROUTING_CONTRACT.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
+- Implementation paths: shared/buddy-personality-contract.ts, shared/buddy-role-engine-contract.ts, shared/buddy-success-contract.ts
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_DATASET_FACTORY_FAMILY_COMPILER.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 14
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 16
 - Implementation paths: tools/build_training_dataset.py, tools/compile_dataset_families.py
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_DATASET_HUB_AND_UNKNOWN_PROBLEM_ROUTER.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: buddy/learning/buddy_knowledge_router.py, shared/personal-buddy-training-contract.ts, tools/route_buddy_unknown_problem.py
+- Test paths: tests/test_buddy_knowledge_router.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_DATASET_HUB_RUNTIME_IMPLEMENTATION.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 18
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 21
+- Implementation paths: tools/buddy_discover_hf_dataset.py, tools/buddy_study_dataset.py, tools/build_buddy_dataset_routes.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_DATASET_PROFILE_BUILDER.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 5
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
+- Implementation paths: buddy/learning/dataset_profile_builder.py, tools/buddy_discover_hf_dataset.py, website/dataset-profile-builder.html
+- Test paths: tests/test_buddy_dataset_profile_builder.py, tests/test_buddy_dataset_profile_builder_ui.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_DEVICE_FABRIC.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 9
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 12
+- Implementation paths: tools/validate_buddy_universal_opportunity_contract.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_DEVICE_INTELLIGENCE.md
@@ -17008,50 +17216,50 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/BUDDY_DREAMCO_MASTER_COMPLETION_AND_PRODUCTION_PLAN.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 18
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 20
+- Implementation paths: tools/build_buddy_university_daily_plan.py, tools/build_dreamco_institute_resource_plan.py, website/data/buddy-production-group.js
+- Test paths: tests/test_buddy_production_group.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_DREAMCO_MASTER_VISION.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 36
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 39
+- Implementation paths: tools/generate_dreamco_repository_master_map.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_DREAMCO_REPOSITORY_LEARNING.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: tools/buddy_conversation_learning_policy.py, tools/buddy_failure_learning.py, tools/buddy_learning_economics.py
+- Test paths: tests/test_buddy_conversation_learning_policy.py, tests/test_buddy_failure_learning.py, tests/test_buddy_learning_economics.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_EIGHT_STAGE_PLATFORM_GUIDE.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 9
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
 - Implementation paths: buddy/training/training_gate.py
-- Test paths: None detected
+- Test paths: tests/test_buddy_training_gate.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_ENDGAME_ARCHITECTURE.md
@@ -17068,14 +17276,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/BUDDY_END_TO_END_BUILD_WORKSPACE.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 14
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 15
 - Implementation paths: buddy_os/builders/vibe_engine.py
-- Test paths: None detected
+- Test paths: tests/test_vibe_engine.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_END_TO_END_LAUNCH_PLAN.md
@@ -17092,62 +17300,62 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/BUDDY_EVIDENCE_PRIORITY_LEARNING_QUEUE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: tools/buddy_failure_priority_queue.py, website/buddy-learning-evidence.html, website/buddy-learning-evidence.js
 - Test paths: tests/test_dora_aft.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_F0_EVIDENCE_PACKET.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: tools/build_buddy_pages_mastery_evidence.py, tools/evaluate_buddy_benchmark_packet.py, tools/run_buddy_study_evidence_session.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_F0_PATHS_TO_CREATE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: tools/create_buddy_engineering_exam.py, tools/create_buddy_library_guide_draft.py, tools/create_buddy_model_benchmark.py
+- Test paths: tests/test_create_buddy_engineering_exam.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_FAILURE_DETECTION_RECOVERY_LEARNING.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 13
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 14
 - Implementation paths: tools/buddy_failure_learning.py
-- Test paths: None detected
+- Test paths: tests/test_buddy_failure_learning.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_FIRST_REVENUE_AND_COLLABORATION.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 6
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
 - Implementation paths: buddy/hustler_rnd/collaboration.py
-- Test paths: None detected
+- Test paths: tests/test_buddy_hustler_collaboration.py, tests/test_capability_collaboration_matrix.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_FREECODECAMP_22_CATEGORY_STUDY_GUIDES.md
@@ -17164,134 +17372,134 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/BUDDY_FRONTIER_EVALUATION_HARNESS.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: tools/validate_buddy_evaluation_receipt.py
+- Test paths: tests/test_validate_buddy_evaluation_receipt.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_FRONTIER_PROMOTION_CHECKLIST.md
 
-- Status: broken_path_references
+- Status: implementation_reference_missing
 - Actionable claim lines: 1
 - Implementation paths: None detected
 - Test paths: None detected
-- Missing paths: config/buddy/approved-models-allowlist.json
+- Missing paths: None detected
 - Path templates: evidence/frontier/<suite>.bundle.json
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_FRONTIER_STUDY_PROGRAM.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: tools/buddy_research_benchmark_bridge.py, tools/validate_buddy_benchmark_program_guides.py, tools/validate_buddy_continuous_study_policy.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_FULL_DUPLEX_PERSONA_AND_MEDIA_CONSENT.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
+- Implementation paths: tools/generate_buddy_local_media_catalog.py, tools/generate_buddy_media_quality_lab.py, website/data/buddy-local-media-engines.js
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_FULL_FLEET_EXECUTION_AND_REVENUE_PLANS.md
 
-- Status: broken_path_references
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: config/generated/buddy-fleet-execution-map.json
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 12
+- Implementation paths: server/buddy-model-policy.ts, server/buddy-model-preferences.ts, tools/build_buddy_fleet_execution_map.py
+- Test paths: tests/buddy-model-policy.test.ts, tests/buddy-model-preferences.test.ts
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_GAIN_TO_PRODUCTION_PIPELINE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 5
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
+- Implementation paths: website/data/buddy-production-group.js
+- Test paths: tests/test_buddy_production_group.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_GITHUB_COMPETITOR_MASTER_PLAN.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 16
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 19
+- Implementation paths: buddy/easy_github/buddy_easy_github.py, buddy/easy_github/buddy_easy_github_test.py, tools/build_buddy_university_daily_plan.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_GITHUB_CPU_TRAINING_PROOF.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 11
+- Implementation paths: buddy/easy_github/buddy_easy_github.py, buddy/easy_github/buddy_easy_github_test.py, tools/run_buddy_github_training_proof.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_GITHUB_PAGES_CHAT_RUNTIME_BOUNDARY.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 11
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 14
+- Implementation paths: buddy/easy_github/buddy_easy_github.py, buddy/easy_github/buddy_easy_github_test.py, server/buddy-local-chat-adapter.ts
+- Test paths: tests/buddy-local-chat-adapter.test.ts
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_GITHUB_TRANSITION_CONTRACT.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: buddy/easy_github/buddy_easy_github.py, buddy/easy_github/buddy_easy_github_test.py, shared/buddy-personality-contract.ts
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_GLM_FLASH_25M_WEEK_ONE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: tools/verify_buddy_parameter_learning.py
+- Test paths: tests/test_verify_buddy_parameter_learning.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_GLOBAL_INTELLIGENCE_HUB.md
@@ -17320,26 +17528,26 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/BUDDY_GLOBAL_PROGRAMMING_LANGUAGE_BOOTCAMP.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
+- Implementation paths: tools/audit_buddy_bootcamp_coverage.py, tools/buddy_bootcamp_engine.py, tools/build_buddy_global_language_bootcamp.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_GMAIL_PRODUCTIVITY_AND_OMNICHANNEL.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 10
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 11
 - Implementation paths: buddy/comms/gmail_sync.py
-- Test paths: None detected
+- Test paths: tests/test_gmail_sync.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_GOVERNANCE_STATUS.md
@@ -17356,26 +17564,26 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/BUDDY_GOVERNED_AGENT_SPINE.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 8
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
 - Implementation paths: buddy/orchestrator/master_frontier_engine.py, website/command-center/app.js
-- Test paths: None detected
+- Test paths: tests/test_master_frontier_engine.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_GOVERNED_EXPERIMENT_SANDBOX.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: buddy/sandbox/buddy_sandbox.py, framework/buddy-platform/experiment-sandbox.ts
+- Test paths: tests/experiment-sandbox.test.ts
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_GPT_STYLE_MODEL_BOOTCAMP.md
@@ -17404,14 +17612,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/BUDDY_HF_PACKAGES.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/data/buddy-hf-packages.json
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_HUGGINGFACE_18_ECOSYSTEM_MODULE_GUIDES.md
@@ -17428,254 +17636,254 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/BUDDY_HUGGINGFACE_TASK_FAMILY_PLAYBOOKS.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: tools/evaluate_buddy_task.py, tools/validate_buddy_huggingface_module_guides.py, tools/validate_buddy_huggingface_task_family_playbooks.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_HUMAN_CENTRIC_MULTIMODAL_REQUIREMENTS.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: tools/generate_buddy_multimodal_studio.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_HUSTLER_RND_DISCOVERY.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 2
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 3
 - Implementation paths: buddy/hustler_rnd/agents.py, buddy/hustler_rnd/collectors.py, buddy/hustler_rnd/dispatcher.py, buddy/hustler_rnd/llm_client.py, buddy/hustler_rnd/risk_gate.py
-- Test paths: None detected
+- Test paths: tests/test_buddy_hustler_collectors.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_INHOUSE_CAPABILITY_CERTIFICATION.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: tools/buddy_capability_scheduler.py, tools/buddy_connector_capability_audit.py, website/buddy-capability-evidence.html
+- Test paths: tests/test_buddy_connector_capability_audit.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_IOS_ANDROID_MESSAGING_BRIDGE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: server/mobile-messaging-bridge.ts, tools/buddy_local_bridge.py, tools/buddy_research_benchmark_bridge.py
+- Test paths: tests/mobile-messaging-bridge.test.ts, tests/test_buddy_local_bridge.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_LAPTOP_APP_TESTING.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 5
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: tools/run_buddy_laptop_app.mjs
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_LAPTOP_CLI_20_OPTIONS.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
+- Implementation paths: tools/run_buddy_laptop_app.mjs, website/buddy-operating-system.html
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_LEARNING_ASSETS_AND_PROGRESS.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: tools/build_buddy_learning_progress.py, tools/organize_buddy_learning_assets.py, tools/validate_buddy_division_masterbot_learning_paths.py
+- Test paths: tests/test_organize_buddy_learning_assets.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_LIBRARY_MASTERY_WORK_QUEUE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: tools/buddy_failure_priority_queue.py, tools/buddy_library_knowledge.py, tools/validate_buddy_library_mastery_work_queue.py
+- Test paths: tests/test_buddy_failure_priority_queue.py, tests/test_buddy_library_knowledge_router.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_LOCAL_CHAT_SETUP.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 11
+- Implementation paths: server/buddy-local-chat-adapter.ts, tools/buddy_local_bridge.py, tools/buddy_local_chat.py
+- Test paths: tests/buddy-local-chat-adapter.test.ts, tests/test_buddy_local_bridge.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_LONG_TERM_SUCCESS_PATH.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 5
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: server/buddy-success-policy.ts, shared/buddy-success-contract.ts, tools/generate_buddy_success_program.ts
+- Test paths: tests/buddy-success-policy.test.ts, tests/generate_buddy_success_program.test.ts
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_MARKDOWN_TO_IMPLEMENTATION_GAP_POLICY.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 7
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
 - Implementation paths: tools/audit_markdown_implementation_gaps.py, website/data/markdown-implementation-gap-audit.json, website/markdown-gap-audit.html
-- Test paths: None detected
+- Test paths: tests/test_markdown_gap_audit_workflow_safety.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_MASTER_BOOTCAMP_DATA_PIPELINE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 5
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: tools/audit_buddy_bootcamp_coverage.py, tools/buddy_bootcamp_engine.py, tools/buddy_source_bootcamp_planner.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_MODEL_FOUNDRY_25M_PROFILE_INTEGRATION.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: server/buddy-model-policy.ts, server/buddy-model-preferences.ts, server/buddy-model-route-gate.ts
+- Test paths: tests/buddy-model-policy.test.ts, tests/buddy-model-preferences.test.ts, tests/buddy-model-route-gate.test.ts
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_MODEL_PURPOSE_AND_DEPLOYMENT_PROFILES.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 15
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 20
+- Implementation paths: server/buddy-model-policy.ts, server/buddy-model-preferences.ts, server/buddy-model-route-gate.ts
+- Test paths: tests/buddy-model-policy.test.ts, tests/buddy-model-preferences.test.ts, tests/buddy-model-route-gate.test.ts
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_MODEL_REGISTRY_AND_USER_DEFINED_SIZES.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: server/buddy-model-policy.ts, server/buddy-model-preferences.ts, server/buddy-model-route-gate.ts
+- Test paths: tests/buddy-model-policy.test.ts, tests/buddy-model-preferences.test.ts, tests/buddy-model-route-gate.test.ts
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_NAMED_PERSONAS_AVATARS_AND_SPEECH.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 3
+- Implementation paths: tools/buddy_custom_rewards.py
+- Test paths: tests/test_buddy_custom_rewards.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_OBSERVED_CAPABILITY_RUNTIME.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 5
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
 - Implementation paths: buddy/capabilities/runtime.py, buddy/store/own_model.py, server/open-model-lab-policy.ts, shared/model-provider-sources.ts, tools/check_buddy_distill_gate.py
-- Test paths: None detected
+- Test paths: tests/buddy-realtime-chat-runtime.test.ts, tests/fleet-runtime.test.ts, tests/open-model-lab-policy.test.ts
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_ONET_31_SUBJECT_STUDY_GUIDES.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: tools/buddy_study_dataset.py, tools/build_buddy_benchmark_guide_queue.py, tools/validate_buddy_onet_31_subject_guides.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_ONET_31_TASK_SNAPSHOT_IMPORT.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 3
+- Implementation paths: tools/evaluate_buddy_task.py, tools/import_onet_task_statements.py, tools/validate_onet_task_import.py
+- Test paths: tests/test_import_onet_task_statements.py, tests/test_validate_onet_task_import.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_ONET_FULL_CONTENT_MODEL_AND_TASK_PLAYBOOKS.md
 
-- Status: broken_path_references
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: data/onet/onet-task-index.json
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: server/buddy-model-policy.ts, server/buddy-model-preferences.ts, tools/validate_buddy_huggingface_task_family_playbooks.py
+- Test paths: tests/buddy-model-policy.test.ts, tests/buddy-model-preferences.test.ts
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_ONE_SHOT_GOVERNED_MISSION_DAG.md
@@ -17692,326 +17900,326 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/BUDDY_OPEN_BANKING_BEST_DEAL_POLICY.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 11
+- Implementation paths: framework/buddy_navigation_policy.py, server/buddy-kill-switch-policy.ts, server/buddy-model-policy.ts
+- Test paths: tests/buddy-kill-switch-policy.test.mjs, tests/buddy-model-policy.test.ts, tests/test_buddy_navigation_policy.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_OPEN_SOURCE_MULTIMODAL_BOOTCAMP.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 37
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 38
 - Implementation paths: buddy/learning/course_track_registry.py, tools/fetch_onet_task_curricula.py, tools/organize_buddy_learning_assets.py, tools/process_authorized_bootcamp_media.py
-- Test paths: None detected
+- Test paths: tests/test_buddy_course_track_registry.py, tests/test_course_track_registry.py, tests/test_organize_buddy_learning_assets.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_OPEN_WEIGHT_BASELINE_REVIEW_20261023.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 10
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 12
+- Implementation paths: tools/generate_buddy_open_model_lab.py, tools/generate_buddy_open_secure_ai_defense.ts, tools/validate_buddy_open_weight_candidates.py
+- Test paths: tests/test_validate_buddy_open_weight_candidates.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_OPT_IN_EVIDENCE_LEARNING.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: tools/buddy_conversation_learning_policy.py, website/buddy-learning-evidence.html, website/buddy-learning-evidence.js
+- Test paths: tests/test_buddy_conversation_learning_policy.py, tests/test_buddy_learning_evidence.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_PERMISSIONED_RESEARCH_AND_OPEN_SOURCE_VAULT.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: buddy/learning/buddy_knowledge_router.py, tools/buddy_knowledge_synthesis.py, tools/buddy_library_knowledge.py
+- Test paths: tests/test_buddy_knowledge_router.py, tests/test_buddy_knowledge_synthesis.py, tests/test_buddy_library_knowledge_router.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_PERSONAL_COMMUNICATION_TWIN.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 8
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
 - Implementation paths: server/communication-behavior.ts
-- Test paths: None detected
+- Test paths: tests/communication-behavior.test.ts
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_PERSONAL_MEMORY_SHARED_LEARNING_AND_PERSONALITY.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 3
+- Implementation paths: shared/buddy-personality-contract.ts, shared/personal-buddy-training-contract.ts, tools/buddy_learning_memory.py
+- Test paths: tests/test_buddy_learning_memory.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_PERSONAL_SETUP_AND_LEARNING.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 11
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 13
 - Implementation paths: tools/prove_buddy_learning.py, website/buddy-learning-evidence.html, website/buddy-setup-guide.html
-- Test paths: None detected
+- Test paths: tests/buddy-setup-guide.test.mjs, tests/test_buddy_learning_evidence.py, tests/test_prove_buddy_learning.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_PLATFORM_READINESS_SCORECARD.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 15
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 17
+- Implementation paths: tools/generate_buddy_platform_expansion.py, tools/render_buddy_training_readiness.py
+- Test paths: tests/test_render_buddy_training_readiness.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_PRODUCTION_MODEL_ROUTING.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 7
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
 - Implementation paths: server/buddy-local-chat-adapter.ts
-- Test paths: None detected
+- Test paths: tests/buddy-local-chat-adapter.test.ts
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_PROPERTY_INTELLIGENCE_CONTRACT_MARKETPLACE_SPEC.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 14
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 18
 - Implementation paths: client/src/pages/DealsPage.tsx, server/routes.ts, shared/deal-calculations.ts
-- Test paths: None detected
+- Test paths: tests/routes-buddy-complaints.test.mjs, tests/routes-communication-twin-contract.test.mjs, tests/routes-demand-model-api.test.mjs
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_PROVIDER_AND_MODEL_ONBOARDING.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 7
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 11
 - Implementation paths: website/connections.html, website/models.html
-- Test paths: None detected
+- Test paths: tests/connection-secret-intake-page.test.mjs, tests/model-source-connection-policy.test.ts, tests/models-demand-page.test.mjs
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_READ_ONLY_PR_TRIAGE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: tools/buddy_pr_triage.py
+- Test paths: tests/test_buddy_pr_triage.py, tests/test_buddy_pr_triage_workflow.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_REALTIME_CHAT_RUNTIME.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 14
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 18
 - Implementation paths: server/routes.ts, server/seed-buddy-bot.ts, server/storage.ts, shared/schema.ts
-- Test paths: None detected
+- Test paths: tests/communication-twin-storage-contract.test.mjs, tests/lead-engine-storage-contract.test.mjs, tests/routes-buddy-complaints.test.mjs
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_REAL_ESTATE_BUYER_WORKSPACE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: server/real-estate-buyer-storage.ts, website/buddy-workspace.html, website/buddy-workspace.js
+- Test paths: tests/buddy-workspace.test.mjs
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_REAL_ESTATE_EARNINGS_MODEL.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: server/buddy-model-policy.ts, server/buddy-model-preferences.ts, server/buddy-model-route-gate.ts
+- Test paths: tests/buddy-model-policy.test.ts, tests/buddy-model-preferences.test.ts, tests/buddy-model-route-gate.test.ts
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_REAL_ESTATE_PROPERTY_TO_BUYER_WORKFLOW.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: buddy/hustles/property_to_buyer_workflow.py, server/real-estate-buyer-storage.ts, tools/build_buddy_pages_mastery_evidence.py
+- Test paths: tests/test_property_to_buyer_workflow.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_REA_REVERSE_ENGINEERING.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 1
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 3
 - Implementation paths: website/reverse-engineer.html
-- Test paths: None detected
+- Test paths: tests/reverse-engineer.test.mjs, tests/test_reverse_engineer.py, tests/test_reverse_engineer_api_parser.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_REPAIR_EVENT_SCHEMA.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: tools/buddy_repair_orchestrator.py, tools/buddy_safe_repair.py, tools/study_buddy_repair_history.py
+- Test paths: tests/test_buddy_repair_orchestrator.py, tests/test_buddy_safe_repair.py, tests/test_buddy_safe_repair_workflow_safety.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_REPAIR_INTELLIGENCE_SCORECARD.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 5
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
+- Implementation paths: tools/buddy_repair_orchestrator.py, tools/buddy_safe_repair.py, tools/study_buddy_repair_history.py
+- Test paths: tests/test_buddy_repair_orchestrator.py, tests/test_buddy_safe_repair.py, tests/test_buddy_safe_repair_workflow_safety.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_REPAIR_ORCHESTRATOR_IMPLEMENTATION_PLAN.md
 
-- Status: broken_path_references
+- Status: implementation_and_test_paths_referenced_not_verified
 - Actionable claim lines: 10
 - Implementation paths: tools/buddy_failure_learning.py
 - Test paths: tests/test_buddy_failure_learning.py
-- Missing paths: .github/workflows/buddy-failure-learning.yml
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_REPAIR_ORCHESTRATOR_SPEC.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 11
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 13
+- Implementation paths: tools/buddy_repair_orchestrator.py, tools/buddy_safe_repair.py, tools/study_buddy_repair_history.py
+- Test paths: tests/test_buddy_repair_orchestrator.py, tests/test_buddy_safe_repair.py, tests/test_buddy_safe_repair_workflow_safety.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_REPOSITORY_CARE_PLAYBOOK.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 5
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: tools/buddy_local_repository.py, tools/build_buddy_revenue_playbook_queue.py, website/grok-buddy-playbook.html
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_REPOSITORY_RECOVERY_CONTROL_PLANE.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 5
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
 - Implementation paths: website/data/recovery/repository-recovery-status.json
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_REPOSITORY_REPAIR_DATASETS_BENCHMARKS_AND_DISTILLATION.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: tools/buddy_local_repository.py, tools/buddy_repair_orchestrator.py, tools/buddy_safe_repair.py
+- Test paths: tests/test_buddy_repair_orchestrator.py, tests/test_buddy_safe_repair.py, tests/test_buddy_safe_repair_workflow_safety.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_REPO_INGESTION.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 5
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
+- Implementation paths: tools/buddy_local_repository.py, tools/buddy_repo_learning.py, tools/buddy_source_bootcamp_planner.py
+- Test paths: tests/test_buddy_repo_learning.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_RESEARCH_BENCHMARK_TOKEN_INTEGRATION.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
+- Implementation paths: shared/personal-buddy-training-contract.ts, tools/buddy_research_benchmark_bridge.py, tools/record_buddy_benchmark_learning.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_RESOURCE_COVERAGE_FRAMEWORK.md
@@ -18028,302 +18236,302 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/BUDDY_RESOURCE_MAP.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 8
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
 - Implementation paths: tools/generate_resource_connection_catalog.py, website/data/buddy-resource-connection-catalog.json
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_RESOURCE_PREFLIGHT.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 5
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: buddy/easy_github/buddy_easy_github.py, buddy/easy_github/buddy_easy_github_test.py, tools/buddy_resource_preflight.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_RESUMABLE_256_TEST_MATRIX.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 16
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 17
 - Implementation paths: tools/buddy_failure_learning.py
-- Test paths: None detected
+- Test paths: tests/test_buddy_failure_learning.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_REVENUE_LANE_PLAYBOOK_FRAMEWORK.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 3
+- Implementation paths: tools/buddy_masterbot_training_lane.py, tools/build_buddy_revenue_playbook_queue.py, website/grok-buddy-playbook.html
+- Test paths: tests/test_buddy_masterbot_training_lane.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_REVENUE_PLAYBOOK_QUEUE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 3
+- Implementation paths: tools/buddy_failure_priority_queue.py, tools/build_buddy_benchmark_guide_queue.py, tools/build_buddy_revenue_playbook_queue.py
+- Test paths: tests/test_buddy_failure_priority_queue.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_SANDBOX_BOOTCAMP_DATA_PACKAGE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 9
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 12
+- Implementation paths: buddy/sandbox/buddy_sandbox.py, tools/audit_buddy_bootcamp_coverage.py, tools/buddy_bootcamp_engine.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_SOCRATIC_TUTOR_CWKT.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 5
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: shared/buddy-personality-contract.ts, shared/buddy-role-engine-contract.ts, shared/buddy-success-contract.ts
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_SUCCESS_GENERATED_ARTIFACT_REFRESH.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: server/buddy-success-policy.ts, shared/buddy-success-contract.ts, tools/generate_buddy_success_program.ts
+- Test paths: tests/buddy-success-policy.test.ts, tests/generate_buddy_success_program.test.ts
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_TASK_AND_MARKDOWN_TAXONOMY_SYSTEMS.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 10
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 12
 - Implementation paths: website/category-systems.html, website/data/task-taxonomy-system-registry.json
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_TASK_TO_LEARNING_PLATFORM_ROADMAP.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 9
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 11
+- Implementation paths: tools/buddy_capability_scheduler.py, tools/buddy_connector_capability_audit.py, tools/buddy_conversation_learning_policy.py
+- Test paths: tests/test_buddy_connector_capability_audit.py, tests/test_buddy_conversation_learning_policy.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_TEACHER_COVERAGE_AUDIT.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 20
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 21
 - Implementation paths: tools/score_buddy_dev_fixtures.py
-- Test paths: None detected
+- Test paths: tests/test_score_buddy_dev_fixtures.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_TECHNOLOGY_RADAR_PUBLIC_PROJECTION.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 1
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/data/buddy-technology-radar.json
-- Test paths: None detected
+- Test paths: tests/test_buddy_technology_radar.py, tests/test_buddy_technology_radar_workflow_safety.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_THREE_QUEUE_OPERATING_MODEL.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 16
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 21
+- Implementation paths: server/buddy-model-policy.ts, server/buddy-model-preferences.ts, server/buddy-model-route-gate.ts
+- Test paths: tests/buddy-model-policy.test.ts, tests/buddy-model-preferences.test.ts, tests/buddy-model-route-gate.test.ts
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_TINY_GPT_BASELINE_MODEL_CARD.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
+- Implementation paths: server/buddy-model-policy.ts, server/buddy-model-preferences.ts, server/buddy-model-route-gate.ts
+- Test paths: tests/buddy-model-policy.test.ts, tests/buddy-model-preferences.test.ts, tests/buddy-model-route-gate.test.ts
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_TOKENIZER_TRAINING_STUDY_GUIDE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 12
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 14
+- Implementation paths: shared/personal-buddy-training-contract.ts, tools/buddy_masterbot_training_lane.py, tools/buddy_reverse_engineering.py
+- Test paths: tests/test_buddy_masterbot_training_lane.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_TOLKIEN_STUDY_TRACK.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 11
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 14
+- Implementation paths: tools/buddy_study_dataset.py, tools/build_buddy_benchmark_guide_queue.py, tools/build_buddy_source_study_queue.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_TOOL_SKILL_CATALOG.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 10
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 12
+- Implementation paths: tools/buddy_opportunity_catalog.py, tools/build_buddy_bootcamp_resource_catalog.py, tools/build_buddy_library_seed_catalog.py
+- Test paths: tests/test_buddy_opportunity_catalog.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_TRAINING_METHODS_AND_COMPUTE_HUB.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 3
+- Implementation paths: shared/personal-buddy-training-contract.ts, tools/buddy_donated_compute_receipts.py, tools/buddy_local_compute_preflight.py
+- Test paths: tests/test_buddy_local_compute_preflight.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_UNIVERSAL_CREATION_ENGINE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 11
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 13
+- Implementation paths: shared/buddy-role-engine-contract.ts, tools/buddy_bootcamp_engine.py, tools/buddy_learning_income_engine.py
+- Test paths: tests/test_buddy_learning_income_engine.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_UNIVERSAL_EQUIPMENT_COMPATIBILITY.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 9
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 11
+- Implementation paths: framework/equipment_compatibility.py, tools/validate_buddy_universal_opportunity_contract.py
+- Test paths: tests/test_equipment_compatibility.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_UNIVERSAL_LEARNING_AND_MASTERY_LOOP.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: tools/buddy_conversation_learning_policy.py, tools/buddy_failure_learning.py, tools/buddy_learning_economics.py
+- Test paths: tests/test_buddy_conversation_learning_policy.py, tests/test_buddy_failure_learning.py, tests/test_buddy_learning_economics.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_UNIVERSAL_LEARNING_ENGINE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 17
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 19
+- Implementation paths: shared/buddy-role-engine-contract.ts, tools/buddy_learning_income_engine.py, tools/buddy_source_learning_engine.py
+- Test paths: tests/test_buddy_learning_income_engine.py, tests/test_buddy_source_learning_engine.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_UNIVERSAL_LIBRARY_STUDY_GUIDE_STANDARD.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 22
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 23
 - Implementation paths: buddy/datasets/unknown_router.py, server/seed-buddy-bot.ts, tools/buddy_library_knowledge.py, tools/build_buddy_library_seed_catalog.py, tools/create_buddy_library_guide_draft.py
-- Test paths: None detected
+- Test paths: tests/test_buddy_library_knowledge_router.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_UNIVERSAL_OPPORTUNITY_NETWORK.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: tools/buddy_opportunity_catalog.py, tools/validate_buddy_universal_opportunity_contract.py
+- Test paths: tests/test_buddy_opportunity_catalog.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_USER_CONTROLLED_MODEL_ROUTING.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
+- Implementation paths: server/buddy-model-policy.ts, server/buddy-model-preferences.ts, server/buddy-model-route-gate.ts
+- Test paths: tests/buddy-model-policy.test.ts, tests/buddy-model-preferences.test.ts, tests/buddy-model-route-gate.test.ts
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_USER_DATA_OWNERSHIP_AND_SUBSCRIPTION_CONTROL.md
@@ -18340,62 +18548,62 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/BUDDY_USER_SCOPED_TASK_STORE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: tools/evaluate_buddy_task.py, tools/validate_buddy_huggingface_task_family_playbooks.py, tools/validate_buddy_task_taxonomy_registry.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_USER_TESTING_CATALOG.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 24
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 26
+- Implementation paths: tools/buddy_opportunity_catalog.py, tools/build_buddy_bootcamp_resource_catalog.py, tools/build_buddy_library_seed_catalog.py
+- Test paths: tests/test_buddy_opportunity_catalog.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_VERIFIED_BUYER_REGISTRY.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: tools/generate_buddy_category_system_registry.py, tools/promote_buddy_verified_incident.py, tools/validate_buddy_adapter_registry.py
+- Test paths: tests/test_promote_buddy_verified_incident.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_VIBE_CODING_CONTRACT.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: shared/buddy-personality-contract.ts, shared/buddy-role-engine-contract.ts, tools/validate_buddy_universal_opportunity_contract.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_VIBE_CODING_REVERSE_ENGINEERING_DISTILLATION_AND_TRAINING.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 16
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 19
+- Implementation paths: tools/buddy_reverse_engineering.py, tools/validate_buddy_engineering_capabilities.py, website/data/buddy-open-model-coding-lab.js
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_VS_PIVEX_COMPETITIVE_TRADING_PLATFORM_2026-12-09.md
@@ -18412,86 +18620,86 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/BUDDY_WEB_LEARNING_CURRICULUM.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: tools/buddy_adaptive_curriculum.py, tools/buddy_conversation_learning_policy.py, tools/buddy_failure_learning.py
+- Test paths: tests/test_buddy_adaptive_curriculum.py, tests/test_buddy_conversation_learning_policy.py, tests/test_buddy_failure_learning.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_WEB_LEARNING_FABRIC.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: tools/buddy_conversation_learning_policy.py, tools/buddy_failure_learning.py, tools/buddy_learning_economics.py
+- Test paths: tests/test_buddy_conversation_learning_policy.py, tests/test_buddy_failure_learning.py, tests/test_buddy_learning_economics.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_WEB_SOURCE_CONNECTION.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: tools/buddy_source_bootcamp_planner.py, tools/buddy_source_learning_engine.py, tools/buddy_source_selector.py
+- Test paths: tests/test_buddy_source_learning_engine.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_WEIGHT_OWNERSHIP.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: server/buddy-model-policy.ts, server/buddy-model-preferences.ts, server/buddy-model-route-gate.ts
+- Test paths: tests/buddy-model-policy.test.ts, tests/buddy-model-preferences.test.ts, tests/buddy-model-route-gate.test.ts
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_WORLD_KNOWLEDGE_CULTURE_PERSONALITY.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: buddy/learning/buddy_knowledge_router.py, shared/buddy-personality-contract.ts, tools/buddy_knowledge_synthesis.py
+- Test paths: tests/test_buddy_knowledge_router.py, tests/test_buddy_knowledge_synthesis.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_XBOX_CROSS_GAME_INTEGRATION.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 9
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 12
+- Implementation paths: website/game-companion.html
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/CAPABILITY_BENCHMARK_LADDER.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: tools/build_universal_capability_benchmark.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/CAPABILITY_FIRST_DEVELOPER_GUIDE.md
@@ -18508,74 +18716,74 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/CAPABILITY_GENOME_EXPERIMENT_ENGINE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 3
+- Implementation paths: tools/dreamco_benchmark_v2_engine.py
+- Test paths: tests/test_dreamco_benchmark_v2_engine.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/CAPABILITY_RELEASE_VALIDATION.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: tools/validate_capability_release.py, tools/verify_capability_release_attestation.py
+- Test paths: tests/test_validate_capability_release.py, tests/test_verify_capability_release_attestation.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/CHATBOT_RUNTIME_ENGINEERING_HANDBOOK.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 16
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 18
 - Implementation paths: server/oauth-login.ts, server/seed-buddy-bot.ts
-- Test paths: None detected
+- Test paths: tests/oauth-login-policy.test.mjs
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/CHAT_20_COMPLETION_EXECUTION_PLAN_2026-12-16.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 20
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 21
 - Implementation paths: tools/create_buddy_engineering_exam.py
-- Test paths: None detected
+- Test paths: tests/test_create_buddy_engineering_exam.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/CHAT_HISTORY_2026-08-28.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: server/buddy-local-chat-adapter.ts, tools/buddy_conversation_learning_policy.py, tools/buddy_local_chat.py
+- Test paths: tests/buddy-local-chat-adapter.test.ts, tests/test_buddy_conversation_learning_policy.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/CHAT_PRODUCTION_WORKLOG.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 7
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
 - Implementation paths: tools/production_readiness_gate.py
-- Test paths: None detected
+- Test paths: tests/test_production_readiness_gate.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/CI_CD_HANDBOOK_DREAMCO.md
@@ -18592,26 +18800,26 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/CLEAN_ROOM_IP_AND_COMMERCIAL_RIGHTS_STANDARD.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 9
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 11
+- Implementation paths: buddy/datasets/clean_room_rights.py
+- Test paths: tests/test_clean_room_rights.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/CLEAN_ROOM_IP_ENFORCEMENT_STANDARD.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 6
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
 - Implementation paths: buddy/datasets/clean_room_rights.py
-- Test paths: None detected
+- Test paths: tests/test_clean_room_rights.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/CODERABBIT_PARITY_MATRIX.md
@@ -18628,14 +18836,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/CODING_CAPABILITY_BENCHMARK_LAB.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 5
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: tools/build_universal_capability_benchmark.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/COMMUNITY_DATA_SHARING_AND_DEVICE_UPDATES.md
@@ -18664,38 +18872,38 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/CONSOLIDATED_PR_INTEGRATION_MANIFEST.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 5
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
 - Implementation paths: client/src/pages/ActionsPage.tsx
-- Test paths: None detected
+- Test paths: tests/actions-page.test.mjs
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/CONTINUOUS_INNOVATION_AND_LIBRARY_SPECIALISTS.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 10
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 12
+- Implementation paths: tools/buddy_library_knowledge.py, tools/build_buddy_library_seed_catalog.py, tools/create_buddy_library_guide_draft.py
+- Test paths: tests/test_buddy_library_knowledge_router.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/CONVERSATION_APPROVAL_REGISTER.md
 
-- Status: broken_path_references
-- Actionable claim lines: 11
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 13
 - Implementation paths: buddy/server/creator_studio_api.py
-- Test paths: None detected
-- Missing paths: artifacts/dreamco-dashboard/src/pages/studio.tsx, client/mesh_control_center.html
+- Test paths: tests/test_documented_implementations_exist.py
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/CONVERSATION_SYSTEM_INTEGRATION_SPEC.md
@@ -18712,14 +18920,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/CROSS_REPOSITORY_COMPLETION_AND_COMPETITION.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 18
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 21
+- Implementation paths: tools/generate_dreamco_repository_master_map.py, tools/validate_cross_runtime_contract.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/CURRICULUM_FACTORY.md
@@ -18736,14 +18944,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/CUSTOMER_PRODUCTION_RUNBOOK.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: tools/dreamco_production_readiness.py
+- Test paths: tests/test_dreamco_production_readiness.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/CUSTOM_COURSE_TO_MODEL.md
@@ -18760,14 +18968,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/DATA_SCIENCE_PRODUCTION_CONTRACT.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 5
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
 - Implementation paths: buddy/world/data_quality.py
-- Test paths: None detected
+- Test paths: tests/test_buddy_world_data_quality.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DEFINITION_OF_DONE.md
@@ -18796,38 +19004,38 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/DEPLOYMENT_COST_POLICY.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: tools/check_deployment_cost_policy.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DEVELOPER_ONRAMP.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 9
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
 - Implementation paths: tools/audit_actions_health.py
-- Test paths: None detected
+- Test paths: tests/test_buddy_benchmark_runner_main_postcss_vite_audit_actions_health_optional.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DOCUMENTATION_CATEGORY_BUNDLES.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 3
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
 - Implementation paths: website/documentation-library.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO-RSN-201.md
@@ -18844,14 +19052,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/DREAMCO_10_PILLAR_OPERATIONS.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 6
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
 - Implementation paths: tools/dreamco_benchmark_v2_engine.py, tools/dreamco_patch_ast_guard.py, tools/leaderboard_math.py, tools/plan_500_model_shards.py
-- Test paths: None detected
+- Test paths: tests/test_dreamco_benchmark_v2_engine.py, tests/test_dreamco_patch_ast_guard.py, tests/test_leaderboard_math.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO_2027_VERIFIED_DELIVERY_PROGRAM.md
@@ -18868,26 +19076,26 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/DREAMCO_ALWAYS_ON_RECONCILIATION.md
 
-- Status: broken_path_references
-- Actionable claim lines: 10
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: artifacts/dreamco-reconciliation/production-readiness-master-list.json, artifacts/dreamco-reconciliation/resource-routing-inventory.json
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 12
+- Implementation paths: tools/dreamco_global_reconciliation.py, tools/dreamco_production_readiness.py, tools/generate_dreamco_repository_master_map.py
+- Test paths: tests/test_dreamco_global_reconciliation.py, tests/test_dreamco_production_readiness.py
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO_APPROVED_TRAINING_EXECUTION.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
+- Implementation paths: tools/build_dreamco_training_catalog.py, tools/build_dreamco_training_examples.py, tools/build_dreamco_training_factory.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: artifacts/buddy-training-jobs/*.json
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO_BEGINNER_FIRST_PRODUCT_EXPERIENCE.md
@@ -18904,26 +19112,26 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/DREAMCO_BUDDY_MASTER_CODEX_DIRECTIVE.md
 
-- Status: broken_path_references
-- Actionable claim lines: 380
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: command-center/data/master-build-status.json, framework/base_bot.py, framework/global_ai_sources_flow.py, global_learning_system/learning_loop.py, integrations/auth.py, integrations/base.py, integrations/errors.py, integrations/health.py, integrations/policies.py, integrations/registry.py, tools/auto_recovery.py, tools/check_bot_framework.py, tools/generate_bot_skeleton.py
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 382
+- Implementation paths: tools/generate_dreamco_repository_master_map.py, tools/generate_master_directive_status.py
+- Test paths: tests/test_generate_master_directive_status.py
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO_BUILD_YOUR_OWN_AI_FLAGSHIP.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 16
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 19
+- Implementation paths: tools/build_dreamco_bootcamp_120_candidates.py, tools/build_dreamco_bootcamp_seed_data.py, tools/build_dreamco_bootcamp_tokenizer_manifest.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO_CHAT_CONTEXT_2026-08-11.md
@@ -18940,26 +19148,26 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/DREAMCO_CONTINUOUS_LEARNING_EXECUTION_TRUTH.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: buddy/learning/continuous_learning_controller.py, buddy/learning/continuous_learning_controller_test.py, tools/build_dreamco_universal_bot_learning_manifests.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO_CONVERSATION_CHECKLISTS.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 49
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 52
+- Implementation paths: tools/generate_dreamco_repository_master_map.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO_CREATIVE_AI_FRONTIER_GOALS.md
@@ -18976,230 +19184,230 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/DREAMCO_DELIVERY_PLAN.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 17
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 18
 - Implementation paths: tools/chat_implementation_audit.py
-- Test paths: None detected
+- Test paths: tests/test_chat_implementation_audit.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO_DIVISION_BENCHMARK_EVIDENCE_GATES.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 7
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
 - Implementation paths: buddy/benchmarks/division_benchmark_executor.py
-- Test paths: None detected
+- Test paths: tests/test_division_benchmark_executor.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO_DIVISION_DOMAIN_OWNER_REVIEW.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: tools/build_division_owner_review_queue.py, tools/dreamco_division_mastery_orchestrator.py
+- Test paths: tests/test_dreamco_division_mastery_orchestrator.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO_DIVISION_MODEL_COMPETITIVENESS.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: buddy/models/division_model_registry.py, tools/build_division_45m_model_blueprints.py, tools/dreamco_division_mastery_orchestrator.py
+- Test paths: tests/test_division_model_registry.py, tests/test_dreamco_division_mastery_orchestrator.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO_DIVISION_MODEL_EVIDENCE_GATE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 9
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 11
+- Implementation paths: buddy/certification/production_release_gate.py, buddy/media/model_license_gate.py, buddy/models/division_release_gate.py
+- Test paths: tests/test_buddy_division_release_gate.py, tests/test_buddy_production_release_gate.py, tests/test_media_model_license_gate.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO_DIVISION_MODEL_LIFECYCLE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: buddy/datasets/migrate_division_lifecycle.py, buddy/models/division_model_registry.py, tools/dreamco_division_mastery_orchestrator.py
+- Test paths: tests/test_division_model_registry.py, tests/test_dreamco_division_mastery_orchestrator.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO_DIVISION_SCHEMA_PROVISIONING.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: tools/dreamco_division_mastery_orchestrator.py
+- Test paths: tests/test_dreamco_division_mastery_orchestrator.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO_DUAL_TEACHER_STUDIO_AND_LEARNING_STANDARD.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 10
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 12
+- Implementation paths: buddy/teaching/dual_teacher_api.py, buddy/teaching/dual_teacher_runtime.py, buddy/teaching/dual_teacher_studio.py
+- Test paths: tests/test_dual_teacher_api.py, tests/test_dual_teacher_studio.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO_ENGINEERING_OPERATING_SYSTEM.md
 
-- Status: broken_path_references
-- Actionable claim lines: 4
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
 - Implementation paths: tools/build_engineering_scan_catalog.py, tools/build_runtime_sync_plan.py, tools/recover_legacy_bots.py, tools/run_everything_now.py
-- Test paths: None detected
-- Missing paths: config/generated/engineering-scan-catalog-latest.json, tools/run_daily_engineering_scans.py
+- Test paths: tests/test_run_everything_now.py, tests/test_run_everything_now_workflow_security.py
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO_FIRST_PARTY_TRAINING_DATA_FACTORY.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: tools/build_dreamco_bootcamp_seed_data.py, tools/build_dreamco_training_catalog.py, tools/build_dreamco_training_factory.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO_FIRST_PARTY_TRAINING_FACTORY_AND_BOOTCAMP.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 6
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
 - Implementation paths: tools/build_dreamco_bootcamp_120_candidates.py, tools/build_dreamco_training_factory.py
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO_FIVE_STAGE_PIPELINE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: buddy/datasets/clean_room_rights.py
+- Test paths: tests/test_clean_room_rights.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO_FLAGSHIP_GO_TO_MARKET.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 24
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 27
+- Implementation paths: tools/build_dreamco_bootcamp_120_candidates.py, tools/build_dreamco_bootcamp_seed_data.py, tools/build_dreamco_bootcamp_tokenizer_manifest.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO_GLOBAL_RECONCILIATION.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 7
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
 - Implementation paths: tools/dreamco_global_reconciliation.py
-- Test paths: None detected
+- Test paths: tests/test_dreamco_global_reconciliation.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO_GOVERNED_DATASET_INGESTION.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 7
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
 - Implementation paths: buddy/datasets/license_policy.py
-- Test paths: None detected
+- Test paths: tests/test_buddy_dataset_license_policy.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO_INDEPENDENT_DIVISION_MODEL_LIFECYCLE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 10
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 12
+- Implementation paths: buddy/datasets/migrate_division_lifecycle.py, buddy/models/division_model_registry.py, tools/dreamco_division_mastery_orchestrator.py
+- Test paths: tests/test_division_model_registry.py, tests/test_dreamco_division_mastery_orchestrator.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO_INSTITUTE_100_RESOURCE_PIPELINE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: buddy/datasets/clean_room_rights.py, tools/build_dreamco_institute_catalog.py, tools/build_dreamco_institute_resource_plan.py
+- Test paths: tests/test_clean_room_rights.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO_INSTITUTE_ACADEMIC_MODEL.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: tools/build_dreamco_institute_catalog.py, tools/build_dreamco_institute_programs.py, tools/build_dreamco_institute_resource_plan.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO_INSTITUTE_MODEL_FOUNDRY.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: buddy/learning/model_foundry.py, tools/build_dreamco_institute_catalog.py, website/model-foundry.html
+- Test paths: tests/test_dreamco_model_foundry.py, tests/test_dreamco_model_foundry_workflow.py, tests/test_model_foundry.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO_LEAD_ENGINE.md
@@ -19216,86 +19424,86 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/DREAMCO_LOCAL_MODEL_RUNTIME_AND_HUB_ARCHITECTURE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: buddy/learning/model_architecture_preflight.py, server/open-model-lab-policy.ts, tools/generate_buddy_open_model_lab.py
+- Test paths: tests/open-model-lab-policy.test.ts, tests/test_buddy_model_architecture_preflight.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO_MASTERY_CONTINUITY_SYSTEM.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: tools/dreamco_division_mastery_orchestrator.py, tools/validate_dreamco_mastery_registry.py
+- Test paths: tests/test_dreamco_division_mastery_orchestrator.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO_MASTER_CONSOLIDATION_2026-12-03.md
 
-- Status: broken_path_references
-- Actionable claim lines: 16
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: command-center/data/master-build-status.json
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 19
+- Implementation paths: tools/generate_dreamco_repository_master_map.py
+- Test paths: tests/test_documented_implementations_exist.py
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO_MASTER_PLAN.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: tools/build_dreamco_institute_resource_plan.py, tools/dreamco_investigation_plan.py, tools/generate_dreamco_repository_master_map.py
+- Test paths: tests/dreamco-investigation-planner.test.mjs
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO_MASTER_REQUIREMENTS_REGISTRY.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 10
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 13
+- Implementation paths: tools/generate_dreamco_repository_master_map.py, tools/validate_dreamco_mastery_registry.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO_MASTER_ROADMAP_2026.md
 
-- Status: broken_path_references
-- Actionable claim lines: 10
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: framework/global_ai_sources_flow.py
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 13
+- Implementation paths: tools/generate_dreamco_repository_master_map.py
+- Test paths: tests/test_documented_implementations_exist.py
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO_MEDIA_FOUNDRY.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 7
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
 - Implementation paths: buddy/media/sellability_gate.py
-- Test paths: None detected
+- Test paths: tests/test_sellability_gate.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO_MEDIA_STUDIO_STAGE3.md
@@ -19312,14 +19520,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/DREAMCO_MODEL_PROVIDER_DATA_GOVERNANCE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: shared/model-provider-sources.ts, tools/build_dreamco_bootcamp_seed_data.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO_NATIVE_TEACHER_MODEL_ADAPTERS.md
@@ -19348,62 +19556,62 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/DREAMCO_OWNED_LEARNING_FABRIC.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 13
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 14
 - Implementation paths: buddy/bootcamp/learning_source_catalog.yaml, buddy/bootcamp/resource_registry.yaml, buddy/bootcamp/task_learning_router.py, buddy/frontier/learning_orchestrator.py, buddy/learning/continuous_learning_controller.py, buddy/learning/own_training.py, buddy/learning/study_resource_scheduler.py, buddy_os/integration/learning_os_connection_graph.py
-- Test paths: None detected
+- Test paths: tests/test_buddy_resource_registry.py, tests/test_dreamco_resource_registry.py, tests/test_frontier_learning_orchestrator.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO_POSTGRES_DIVISION_LIFECYCLE_MIGRATION.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: buddy/datasets/migrate_division_lifecycle.py, tools/dreamco_division_mastery_orchestrator.py
+- Test paths: tests/test_dreamco_division_mastery_orchestrator.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO_POSTGRES_DIVISION_PROBE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: buddy/datasets/postgres_probe.py, tools/dreamco_division_mastery_orchestrator.py
+- Test paths: tests/test_buddy_postgres_probe.py, tests/test_dreamco_division_mastery_orchestrator.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO_PRIVATE_HOLDOUT_BENCHMARKS.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: buddy/datasets/private_holdout_jobs.py, buddy/datasets/private_holdout_runner.py, tools/build_65_lane_benchmark_plan.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO_PRODUCTION_CONSOLIDATION_BUDDY_PIVEX_GENOMICS_2026-12-09.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 29
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 30
 - Implementation paths: buddy/bootcamp/biomed_study_engine.py
-- Test paths: None detected
+- Test paths: tests/test_biomed_study_engine.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO_REBUILD_V2.md
@@ -19420,44 +19628,8 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/DREAMCO_REVENUE_OPERATING_GUIDE.md
 
-- Status: broken_path_references
-- Actionable claim lines: 11
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: money/affiliate_engine.js, money/lead_seller.js, workflows/crypto.json, workflows/fiverr.json, workflows/grants.json, workflows/legal_money.json, workflows/real_estate.json
-- Path templates: None detected
-- Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
-- Execution verified: No; run-specific evidence is required.
-
-### docs/DREAMCO_REVERSE_ENGINEERING_PLAYBOOK.md
-
-- Status: test_reference_missing
-- Actionable claim lines: 19
-- Implementation paths: website/reverse-engineer.html, website/reverse-reader.js, website/reverse-studio.js
-- Test paths: None detected
-- Missing paths: None detected
-- Path templates: None detected
-- Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
-- Execution verified: No; run-specific evidence is required.
-
-### docs/DREAMCO_TECHNOLOGIES_BUDDY_BOOTCAMP_COMPLETE_PROPRIETARY_EDUCATION_DIRECTIVE.md
-
-- Status: broken_path_references
-- Actionable claim lines: 21
-- Implementation paths: buddy/datasets/image_distillation.py, buddy/evaluation/vision_evaluator.py, buddy/training/vision_training.py
-- Test paths: None detected
-- Missing paths: buddy/models/model_registry.py, scripts/benchmark_model_hardware.py, scripts/build_model_distribution_manifest.py
-- Path templates: None detected
-- Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
-- Execution verified: No; run-specific evidence is required.
-
-### docs/DREAMCO_TRADING_RISK_GUARDIAN.md
-
 - Status: implementation_reference_missing
-- Actionable claim lines: 5
+- Actionable claim lines: 11
 - Implementation paths: None detected
 - Test paths: None detected
 - Missing paths: None detected
@@ -19466,16 +19638,52 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
-### docs/DREAMCO_UNIFIED_8_PR_PRODUCTION_EXECUTION_PLAN.md
+### docs/DREAMCO_REVERSE_ENGINEERING_PLAYBOOK.md
 
-- Status: broken_path_references
-- Actionable claim lines: 45
-- Implementation paths: buddy/media/nl_script_writer.py, buddy/orchestrator/master_frontier_engine.py, buddy/persona/custom_persona_studio.py
-- Test paths: None detected
-- Missing paths: buddy/foundry/custom_model_foundry.py, buddy/governance/production_readiness.py, buddy/persona/duplex_persona_engine.py, buddy/routing/command_core_division_bridge.py, buddy/server/app_wiring.py, buddy/server/command_center_api.py, buddy/server/production_gateway.py, buddy/training/local_checkpoint_trainer.py, buddy_os/master_ecosystem_hub.py, client/mesh_control_center.html, config/specialist_repos_catalog.json, scripts/select_division_batch.py, scripts/verify_7_pillars.py
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 21
+- Implementation paths: website/reverse-engineer.html, website/reverse-reader.js, website/reverse-studio.js
+- Test paths: tests/reverse-engineer.test.mjs, tests/test_reverse_engineer.py, tests/test_reverse_engineer_api_parser.py
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/DREAMCO_TECHNOLOGIES_BUDDY_BOOTCAMP_COMPLETE_PROPRIETARY_EDUCATION_DIRECTIVE.md
+
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 22
+- Implementation paths: buddy/datasets/image_distillation.py, buddy/evaluation/vision_evaluator.py, buddy/training/vision_training.py
+- Test paths: tests/test_buddy_image_distillation.py, tests/test_build_division_training_matrix.py, tests/test_vision_training.py
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/DREAMCO_TRADING_RISK_GUARDIAN.md
+
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
+- Implementation paths: buddy/trading/risk_guardian.py
+- Test paths: tests/test_trading_risk_guardian.py
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/DREAMCO_UNIFIED_8_PR_PRODUCTION_EXECUTION_PLAN.md
+
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 46
+- Implementation paths: buddy/media/nl_script_writer.py, buddy/orchestrator/master_frontier_engine.py, buddy/persona/custom_persona_studio.py
+- Test paths: tests/test_custom_persona_studio.py, tests/test_master_frontier_engine.py, tests/test_nl_script_writer.py
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO_UNIFIED_PRODUCTION_READINESS_MASTER_PLAN.md
@@ -19492,26 +19700,26 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/DREAMCO_UNIVERSAL_BOT_LEARNING_FOUNDRY.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 4
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
 - Implementation paths: buddy/fleet_runtime/semantic_router.py
-- Test paths: None detected
+- Test paths: tests/test_buddy_semantic_router.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO_UNIVERSAL_CAPABILITY_TAXONOMY.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: tools/build_dreamco_universal_bot_learning_manifests.py, tools/build_universal_capability_benchmark.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMPAYMENTS_WORLD_CLASS_PLAN.md
@@ -19540,14 +19748,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/DUAL_TEACHER_ARENA_PIPELINE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: server/buddy-arena-gateway.ts, tools/audit_buddy_teacher_coverage.py, tools/build_buddy_global_language_bootcamp.py
+- Test paths: tests/buddy-arena-gateway.test.ts, tests/test_audit_buddy_teacher_coverage.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/ENGINEERING_CONVENTIONS.md
@@ -19562,184 +19770,208 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
-### docs/FAST_TRACK_MASTERY.md
+### docs/FAILURE_TRIAGE_1800.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 29
+- Implementation paths: tools/settle_generated_catalogs.sh
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/FAST_TRACK_MASTERY.md
+
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: tools/dreamco_division_mastery_orchestrator.py, tools/generate_dreamco_search_index.ts, tools/validate_dreamco_mastery_registry.py
+- Test paths: tests/test_dreamco_division_mastery_orchestrator.py
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/FLEET_ONE_WEEK_BUILD_PLAN.md
 
-- Status: broken_path_references
+- Status: implementation_reference_missing
 - Actionable claim lines: 4
 - Implementation paths: None detected
 - Test paths: tests/test_build_queue.py
-- Missing paths: config/bots/run-policy-overrides.json
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/FLEET_TRAINING_ROADMAP.md
+
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: tools/starter_model/build_fleet_roadmap.py
+- Test paths: tests/test_documented_implementations_exist.py
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/FOUNDRY_GPU_AND_DISTILLATION.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: framework/dynamic_fleet/action_control_plane.py, tools/audit_dreamco_control_plane.py, tools/buddy_control_plane.py
+- Test paths: tests/test_buddy_control_plane.py, tests/test_dynamic_fleet_action_control_plane.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/FOUNDRY_RUN_TICKETS.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: buddy/learning/model_foundry.py, website/model-foundry.html
+- Test paths: tests/test_dreamco_model_foundry.py, tests/test_dreamco_model_foundry_workflow.py, tests/test_model_foundry.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/FOUNDRY_SELF_PLAY_PIPELINE.md
 
-- Status: broken_path_references
+- Status: implementation_reference_missing
 - Actionable claim lines: 5
 - Implementation paths: None detected
 - Test paths: None detected
-- Missing paths: data/clean_room/authorization_manifest.json
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/FOUNDRY_TOKENIZER_PRETRAIN_POSTTRAIN.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 12
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 15
+- Implementation paths: tools/build_dreamco_bootcamp_tokenizer_manifest.py, tools/build_dreamco_training_catalog.py, tools/build_dreamco_training_examples.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/FOUR_LANGUAGE_ARENA.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 5
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 11
+- Implementation paths: tools/build_dreamco_training_catalog.py, tools/build_dreamco_training_examples.py, tools/build_dreamco_training_factory.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/FREECODECAMP_COMPLETE_BUDDY_LEARNING_PATH.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 35
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 37
+- Implementation paths: tools/audit_buddy_bootcamp_coverage.py, tools/buddy_bootcamp_engine.py, tools/buddy_conversation_learning_policy.py
+- Test paths: tests/test_buddy_conversation_learning_policy.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/FREECODECAMP_GITHUB_CURRICULUM_INGESTION.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: tools/bootcamp/freecodecamp_github_ingest.py, tools/ingest_freecodecamp_github_curriculum.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/FREECODECAMP_PROVISIONAL_DIVISION_QUEUES.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: tools/audit_freecodecamp_division_video_coverage.py, tools/build_freecodecamp_division_queues.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/FREECODECAMP_TRANSCRIPT_RIGHTS_AND_WEEKLY_TESTS.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 10
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 13
+- Implementation paths: buddy/easy_github/beginner_buddy_test.py, buddy/easy_github/buddy_easy_github_test.py, tools/audit_buddy_bootcamp_coverage.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/FREECODECAMP_YOUTUBE_LEARNING_LIBRARY.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: tools/catalog_freecodecamp_youtube.py, tools/sync_freecodecamp_learning_inventory.py, tools/validate_freecodecamp_learning_evidence.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/FREE_FIRST_LEARNING_POLICY.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: buddy/bootcamp/learning_policy.py, tools/buddy_conversation_learning_policy.py, tools/build_dreamco_universal_bot_learning_manifests.py
+- Test paths: tests/test_bootcamp_learning_policy.py, tests/test_buddy_conversation_learning_policy.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/FRONTIER_CLAIM_TRUST_GATES.md
 
-- Status: broken_path_references
-- Actionable claim lines: 4
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
 - Implementation paths: tools/check_frontier_claim_trust_gates.py, tools/verify_frontier_evidence.py
-- Test paths: None detected
-- Missing paths: config/generated/sandbox-24h-tick.json
+- Test paths: tests/test_verify_frontier_evidence.py
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/FRONTIER_EVIDENCE_PLAN_2026.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 6
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
 - Implementation paths: tools/verify_frontier_evidence.py
-- Test paths: None detected
+- Test paths: tests/test_verify_frontier_evidence.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/FRONTIER_SUPERBOT_LOOP.md
@@ -19756,14 +19988,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/FULL_SYSTEM_CERTIFICATION_AND_HOLDOUT_VALIDATION.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 11
+- Implementation paths: tools/build_full_system_certification.py, tools/certify_full_system.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/GAIN_PRODUCTION_PIPELINE_PLAN.md
@@ -19780,14 +20012,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/GEOMETRIC_REASONING.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: buddy_os/intelligence/geometric_frontier.py, buddy_os/intelligence/geometric_reasoning.py
+- Test paths: tests/test_geometric_frontier.py, tests/test_geometric_reasoning.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/GITHUB_ACTIONS_CONCURRENCY_POLICY.md
@@ -19804,14 +20036,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/GITHUB_ACTIONS_CONSOLIDATION.md
 
-- Status: broken_path_references
-- Actionable claim lines: 9
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
 - Implementation paths: tools/workflow_inventory.py
-- Test paths: None detected
-- Missing paths: artifacts/workflow-inventory.json
+- Test paths: tests/test_workflow_inventory.py
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/GITHUB_ACTIONS_CONSOLIDATION_PLAN.md
@@ -19840,74 +20072,74 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/GITHUB_MODEL_REPOSITORY.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 17
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 19
 - Implementation paths: tools/buddy_local_repository.py
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/GITHUB_PAGES_UNIVERSE_LINK_PLAN.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 7
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 11
 - Implementation paths: website/actions.html, website/autonomy.html, website/bots.html, website/hf-bootcamp.html, website/learn-hf.html, website/models.html, website/nav.js, website/os.html, website/own-bootcamp.html
-- Test paths: None detected
+- Test paths: tests/actions-page.test.mjs, tests/buddy-local-compute-actions-worker.test.mjs, tests/deploy_actions_runs_live_monitor.test.mjs
 - Missing paths: None detected
 - Path templates: website/<page>.html
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/GITHUB_SAFE_REPAIR_FOUNDATION.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 19
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 21
+- Implementation paths: tools/buddy_safe_repair.py, tools/run_safe_self_repair.py
+- Test paths: tests/test_buddy_safe_repair.py, tests/test_buddy_safe_repair_workflow_safety.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/GLOBAL_AI_SOURCES_FLOW_SPEC.md
 
-- Status: broken_path_references
+- Status: implementation_reference_missing
 - Actionable claim lines: 9
 - Implementation paths: None detected
 - Test paths: None detected
-- Missing paths: framework/global_ai_sources_flow.py
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/GLOBAL_GOVERNMENT_IMPROVEMENT_PROGRAM.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: tools/build_global_government_benchmarks.py, tools/build_government_department_improvement_backlog.py, tools/dreamco_global_reconciliation.py
+- Test paths: tests/test_dreamco_global_reconciliation.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/GOLDEN_DIVISION_BLUEPRINT.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 10
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 12
+- Implementation paths: buddy/runtime/golden_division.py
+- Test paths: tests/test_golden_division_blueprint.py, tests/test_golden_division_plan_runtime.py, tests/test_golden_division_runtime.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/GOVERNED_ENTERPRISE_DIVISION_LAYER.md
@@ -19924,14 +20156,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/GPU_TRAINING_FACTORY.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 8
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
 - Implementation paths: tools/build_training_dataset.py, tools/generate_synthetic_candidates.py, website/model-foundry.html
-- Test paths: None detected
+- Test paths: tests/test_dreamco_model_foundry.py, tests/test_dreamco_model_foundry_workflow.py, tests/test_model_foundry.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/GREENKEEPER_AUTOBUILDER.md
@@ -19960,20 +20192,32 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/GROK_TEACHES_BUDDY_SYLLABUS_v0.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 3
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
 - Implementation paths: buddy/bootcamp/buddy_bootcamp.yaml, tools/bootcamp_lesson_planner.py
-- Test paths: None detected
+- Test paths: tests/buddy-bootcamp-resource-picker.test.mjs, tests/test_bootcamp_lesson_planner.py, tests/test_buddy_bootcamp_bootstrap.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/HOLLYWOOD_AND_MUSIC_STUDIO_SETUP.md
 
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 18
+- Implementation paths: tools/generate_buddy_multimodal_studio.py, tools/validate_buddy_connection_setup_guides.py, website/buddy-interface-studio.html
+- Test paths: tests/buddy-interface-studio.test.mjs
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/HUGGINGFACE_MASTERY_PLAN.md
+
 - Status: implementation_reference_missing
-- Actionable claim lines: 15
+- Actionable claim lines: 3
 - Implementation paths: None detected
 - Test paths: None detected
 - Missing paths: None detected
@@ -19982,40 +20226,28 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
-### docs/HUGGINGFACE_MASTERY_PLAN.md
-
-- Status: broken_path_references
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: config/generated/hf-hub-literacy-checklist.json
-- Path templates: None detected
-- Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
-- Execution verified: No; run-specific evidence is required.
-
 ### docs/HUMAN_REVIEWED_GENERAL_INTELLIGENCE.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 10
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 14
 - Implementation paths: buddy_os/actions/autonomy_guardrails.yaml, buddy_os/debate/debate_protocol.yaml, buddy_os/governance/approval_policy.yaml, dreamco_platform/automation/task_runner.py, server/buddy-model-policy.ts, server/fleet-runtime.ts, server/model-benchmark-policy.ts, server/model-progress-policy.ts, tools/buddy_local_bridge.py, tools/verify_frontier_evidence.py
-- Test paths: None detected
+- Test paths: tests/buddy-model-policy.test.ts, tests/fleet-runtime.test.ts, tests/model-benchmark-policy.test.ts
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/IMAGE_DISTILLATION.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 8
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
 - Implementation paths: buddy/evaluation/vision_evaluator.py, buddy/training/vision_training.py
-- Test paths: None detected
+- Test paths: tests/test_build_division_training_matrix.py, tests/test_vision_training.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/IMPLEMENTATION_ENVIRONMENT_MATRIX.md
@@ -20032,74 +20264,74 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/INDUSTRY_PARITY.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 1
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: buddy/industries/specs.py
-- Test paths: None detected
+- Test paths: tests/test_industries_engine_funding_specs.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/IP_AUDIT_AND_GIT_HOOKS.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 4
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
 - Implementation paths: tools/license_provenance_gate.py
-- Test paths: None detected
+- Test paths: tests/test_license_provenance_gate.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/ISOLATED_CAPABILITY_EXECUTION.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: buddy/builder/isolated_capability_executor.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/ISSUE_CATALOG.md
 
-- Status: broken_path_references
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: reports/issue-catalog.json
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: tools/build_dreamco_institute_catalog.py, tools/build_issue_catalog.py, tools/github_issue_snapshot.py
+- Test paths: tests/test_github_issue_snapshot.py
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/ISSUE_ROOT_CAUSE_AUDIT_2026-12.md
 
-- Status: broken_path_references
-- Actionable claim lines: 23
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: artifacts/observability/benchmark-agent-traces.json, artifacts/production-readiness/live-api-health.json, artifacts/production-readiness/rollback-drill.json
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 26
+- Implementation paths: tools/audit_dreamco_control_plane.py, tools/greenkeeper_root_cause.py
+- Test paths: tests/test_documented_implementations_exist.py
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/KNOWLEDGE_DISCOVERY_STANDARD.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 4
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
 - Implementation paths: tools/generate_dreamco_search_index.ts
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/LANGUAGE_ARENA_REFERENCE_KERNELS.md
@@ -20138,28 +20370,40 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
-### docs/LOCAL_BACKEND.md
+### docs/LIBRARY_INDEX.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 158
+- Implementation paths: tools/generate_dreamco_search_index.ts, website/data/dreamco-search-index.js
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/LOCAL_BACKEND.md
+
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: website/local-backend.html
+- Test paths: tests/test_documented_implementations_exist.py
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/LOCAL_BUDDY_MODEL_BLUEPRINT.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 11
+- Implementation paths: server/buddy-local-chat-adapter.ts, server/buddy-model-policy.ts, server/buddy-model-preferences.ts
+- Test paths: tests/buddy-local-chat-adapter.test.ts, tests/buddy-model-policy.test.ts, tests/buddy-model-preferences.test.ts
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/LOCAL_MODEL_WEIGHT_DISTRIBUTION.md
@@ -20174,136 +20418,148 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
-### docs/MARKDOWN_CATEGORY_INDEX.md
+### docs/MAKE_ANYTHING.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 5
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: website/dream-maker.html
+- Test paths: tests/dream-maker.test.mjs
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/MARKDOWN_CATEGORY_INDEX.md
+
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: tools/generate_buddy_benchmark_index.py, tools/generate_buddy_category_system_registry.py, tools/validate_buddy_category_system_registry.py
+- Test paths: tests/test_documented_implementations_exist.py
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/MARKDOWN_DOCUMENTATION_CATALOG.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: tools/build_documentation_catalog.py, tools/build_dreamco_institute_catalog.py, website/data/markdown-documentation-search.js
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/MARKDOWN_PRESERVATION_AND_STATUS_RULES.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
+- Implementation paths: tools/audit_markdown_implementation_gaps.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/MARKDOWN_REQUIREMENTS_AUDIT.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: tools/audit_markdown_implementation_gaps.py, tools/refresh_markdown_requirements_audit.py, tools/validate_markdown_requirements_audit.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/MARKDOWN_TO_CAPABILITY_COMPILER.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 5
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
+- Implementation paths: buddy/builder/markdown_capability_compiler.py, tools/markdown_capability_compiler.py
+- Test paths: tests/test_markdown_capability_compiler.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/MARKDOWN_TO_CODE_TRACEABILITY_INVENTORY.md
 
-- Status: broken_path_references
+- Status: implementation_and_test_paths_referenced_not_verified
 - Actionable claim lines: 18
 - Implementation paths: buddy/media/consent.py, buddy/media/model_license_gate.py, buddy/media/nl_script_writer.py, buddy/media/provenance.py, buddy/media/sellability_gate.py, buddy/persona/custom_persona_studio.py, buddy/server/creator_studio_api.py, buddy_os/learning/requirement_traceability.yaml, tools/audit_markdown_implementation_gaps.py, tools/markdown_capability_compiler.py
 - Test paths: tests/command-center-page.test.mjs, tests/command-center-persistence-contract.test.mjs
-- Missing paths: DreamCo-Command-Center:artifacts/dreamco-dashboard/src/pages/studio.tsx, artifacts/api-server/src/lib/mediaProviders.ts, artifacts/api-server/src/routes/biometric.ts, artifacts/api-server/src/routes/media.ts, artifacts/dreamco-dashboard/src/pages/studio.tsx, client/mesh_control_center.html, lib/db/src/schema/media_jobs.ts
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/MASTERBOT_45_DOMAIN_CROSSWALK.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: tools/build_masterbot_division_crosswalk.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/MASTERBOT_DIVISION_BRIDGE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: buddy/fleet_runtime/masterbot_registry.py, tools/audit_bootcamp_division_masterbot_coverage.py, tools/build_masterbot_division_crosswalk.py
+- Test paths: tests/masterbot-registry.test.mjs, tests/test_masterbot_registry_bridge.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/MASTER_COMPLETION_PLAN_2026-11-28.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 14
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 17
+- Implementation paths: tools/build_dreamco_institute_resource_plan.py, tools/dreamco_investigation_plan.py, tools/generate_dreamco_repository_master_map.py
+- Test paths: tests/dreamco-investigation-planner.test.mjs
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/MASTER_PLAN.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 9
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 12
+- Implementation paths: tools/build_dreamco_institute_resource_plan.py, tools/dreamco_investigation_plan.py, tools/generate_dreamco_repository_master_map.py
+- Test paths: tests/dreamco-investigation-planner.test.mjs
 - Missing paths: None detected
 - Path templates: config/*.json
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/MASTER_TEACHER_EVIDENCE_GATE.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 2
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 3
 - Implementation paths: tools/master_teacher_evidence_gate.py
-- Test paths: None detected
+- Test paths: tests/test_master_teacher_evidence_gate.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/MEDIA_FOUNDRY.md
@@ -20332,26 +20588,26 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/MERCHANT_VALUE_REVENUE_PLAN.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 9
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 14
+- Implementation paths: server/buddy-model-policy.ts, server/buddy-model-preferences.ts, server/buddy-model-route-gate.ts
+- Test paths: tests/buddy-model-policy.test.ts, tests/buddy-model-preferences.test.ts, tests/buddy-model-route-gate.test.ts
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/MODEL_BENCHMARK_SCORECARD.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: server/model-benchmark-policy.ts, shared/model-benchmark-targets.ts, tools/build_model_benchmark_scorecard.py
+- Test paths: tests/model-benchmark-policy.test.ts
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/MODEL_FORGE_GRPO_AND_INFERENCE.md
@@ -20368,14 +20624,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/MODEL_LAB_BENCHMARK_SCHEMA.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: server/model-benchmark-policy.ts, shared/model-benchmark-targets.ts, tools/build_model_benchmark_scorecard.py
+- Test paths: tests/model-benchmark-policy.test.ts
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/MODEL_LAB_FOR_USERS.md
@@ -20392,38 +20648,38 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/MODEL_PROSPECTUS_AND_COMPARISON_PLAN.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: buddy/bootcamp/model_capability_parity.py, tools/build_500_model_prospectus_matrix.py, tools/build_customer_model_plan.py
+- Test paths: tests/test_model_capability_parity.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/MODEL_WEIGHTS_AND_PROVIDER_CONNECTIVITY.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 5
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: shared/model-provider-sources.ts
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/MODERNIZATION_EXECUTION_PLAN.md
 
-- Status: broken_path_references
-- Actionable claim lines: 11
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: tools/create_bot.py
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 14
+- Implementation paths: tools/build_dreamco_institute_resource_plan.py, tools/dreamco_benchmark_v2_engine.py, tools/dreamco_investigation_plan.py
+- Test paths: tests/dreamco-investigation-planner.test.mjs, tests/test_dreamco_benchmark_v2_engine.py
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/NEW_BOT_AUTO_ROUTING.md
@@ -20440,14 +20696,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/NEXT_100_DEEP_REPO_UPGRADES.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 12
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 14
+- Implementation paths: tools/buddy_local_repository.py, tools/buddy_repo_learning.py, tools/generate_dreamco_repository_master_map.py
+- Test paths: tests/test_buddy_repo_learning.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/NEXT_100_OWNER_UPGRADES.md
@@ -20476,74 +20732,74 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/OFFLINE_FIRST_LOCAL_RUNTIME.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: buddy/bootcamp/local_first_orchestrator.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/OPEN_SOURCE_ADVANCEMENT_PROGRAM.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: buddy/knowledge/open_source_harvester.py, buddy/learning/dreamco_summary_source.py, tools/dreamco_portfolio_source_scan.py
+- Test paths: tests/test_dreamco_portfolio_source_scan.py, tests/test_dreamco_summary_source.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/ORIGINAL_COURSE_GENERATION_AND_MASTERY.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: tools/build_buddy_pages_mastery_evidence.py, tools/dreamco_division_mastery_orchestrator.py, tools/validate_buddy_library_mastery_work_queue.py
+- Test paths: tests/test_dreamco_division_mastery_orchestrator.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/PAGES_COPY_PASTE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: tools/preview_github_pages_local.mjs
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/PASS_ALL_500_BENCHMARKS.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 1
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 3
 - Implementation paths: shared/model-benchmark-targets.ts, tools/check_buddy_model_benchmarks.mjs
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/PERSONA_STUDIO_CAP11_INTEGRATION.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 11
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 12
 - Implementation paths: buddy/persona/custom_persona_studio.py, buddy/server/persona_studio_api.py, buddy_os/persona/duplex.py, buddy_os/server/duplex_gateway.py
-- Test paths: None detected
+- Test paths: tests/test_buddy_duplex_persona.py, tests/test_custom_persona_studio.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/PLAN_MODEL_ACCESS.md
@@ -20560,14 +20816,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/PRODUCTION_GREENKEEPER.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: tools/dreamco_production_readiness.py
+- Test paths: tests/test_dreamco_production_readiness.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/PRODUCTION_PUSH_GUIDE.md
@@ -20584,33 +20840,33 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/PRODUCTION_READINESS_AREA_EVIDENCE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: tools/build_production_readiness_evidence_manifest.py, tools/generate_production_evidence_ledger.py, tools/production_readiness_ledger.py
+- Test paths: tests/test_production_readiness_ledger.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/PRODUCTION_READINESS_EXECUTION_PLAN.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 46
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 47
 - Implementation paths: buddy/datasets/training_jobs.py, buddy/datasets/transformers_runner.py, buddy/models/division_model_registry.py, tools/generate_65_division_recipes.py
-- Test paths: None detected
+- Test paths: tests/test_division_model_registry.py, tests/test_domain_model_training_jobs.py, tests/test_generate_65_division_recipes.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/PRODUCTION_READINESS_KICKOFF.md
 
 - Status: implementation_and_test_paths_referenced_not_verified
-- Actionable claim lines: 18
-- Implementation paths: tools/run_system_speed_accuracy_benchmarks.py, website/branch-health.html, website/buddy-live-demos.html, website/buddy-open-core.html, website/buddy.html, website/data/buddy-learning-os-connections.json, website/data/master-directive-status.json, website/data/source-copies/500-model-registry.json, website/data/source-copies/buddy-bootcamp-curriculum-v1.json, website/data/source-copies/client_model_catalog.json, website/data/source-copies/packages.json, website/data/source-copies/pretrained-model-catalog.json
+- Actionable claim lines: 22
+- Implementation paths: buddy/builder/verified_change.py, buddy/reasoning/local_executor.py, tools/run_system_speed_accuracy_benchmarks.py, website/branch-health.html, website/buddy-live-demos.html, website/buddy-open-core.html, website/buddy.html, website/data/buddy-learning-os-connections.json, website/data/master-directive-status.json, website/data/source-copies/500-model-registry.json, website/data/source-copies/buddy-bootcamp-curriculum-v1.json, website/data/source-copies/client_model_catalog.json, website/data/source-copies/packages.json, website/data/source-copies/pretrained-model-catalog.json
 - Test paths: tests/buddy-local-chat-adapter.test.ts, tests/buddy-model-route-gate.test.ts, tests/conversation-owner-isolation.test.mjs, tests/pages-published-data.test.mjs, tests/test_buddy_platform_schema_migration.py, tests/test_reverse_engineer_redaction.py, tests/test_system_speed_accuracy_benchmarks.py
 - Missing paths: None detected
 - Path templates: None detected
@@ -20620,38 +20876,38 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/PRODUCTION_READINESS_MASTER_PLAN.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: tools/build_dreamco_institute_resource_plan.py, tools/dreamco_investigation_plan.py, tools/dreamco_production_readiness.py
+- Test paths: tests/dreamco-investigation-planner.test.mjs, tests/test_dreamco_production_readiness.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/PRODUCTION_READINESS_PLAN.md
 
-- Status: broken_path_references
-- Actionable claim lines: 33
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 35
 - Implementation paths: tools/audit_trusted_code_delivery.py, website/actions-code-review.js, website/buddy-desk.js
-- Test paths: None detected
-- Missing paths: .github/workflows/buddy-complaint-repair.yml
+- Test paths: tests/buddy-desk-claim-review.test.mjs
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/PRODUCTION_READY_DEFINITION_AND_CONTRIBUTOR_CONTRACT.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 18
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 20
 - Implementation paths: shared/division-production-contract.ts
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/PRODUCT_ENGINEERING_STANDARD.md
@@ -20668,26 +20924,26 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/PROJECT_FINISH_PLAN.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 3
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
 - Implementation paths: website/dreamco-institute.html
-- Test paths: None detected
+- Test paths: tests/test_dreamco_institute_catalog_build.py, tests/test_dreamco_institute_programs.py, tests/test_dreamco_institute_registrar.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/PROPOSAL_REGISTRY_AND_GROK_HANDOFF.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 9
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 11
+- Implementation paths: tools/proposal_registry.py, tools/validate_dreamco_mastery_registry.py
+- Test paths: tests/test_proposal_registry.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/PROPOSED_65_LANE_CURRICULUM_GENERATOR.md
@@ -20716,14 +20972,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/PR_INTEGRATION_LEDGER_2026-08-12.md
 
-- Status: broken_path_references
+- Status: implementation_reference_missing
 - Actionable claim lines: 8
 - Implementation paths: None detected
 - Test paths: None detected
-- Missing paths: framework/global_ai_sources_flow.py
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/PR_REBUILD_PROCESS.md
@@ -20740,14 +20996,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/PR_REVIEW_CODERABBIT_PARITY.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 15
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 17
+- Implementation paths: tools/dreamco_10pillar_extensions.py
+- Test paths: tests/test_dreamco_10pillar_extensions.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/PR_REVIEW_DECISION_PROTOCOL.md
@@ -20776,86 +21032,86 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/PUBLIC_DISCOVERY_AND_INDEXING.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: shared/dreamco-search.ts, tools/generate_dreamco_search_index.ts, website/data/dreamco-search-index.js
+- Test paths: tests/dreamco-search-nav-service-worker-maker.test.mjs, tests/dreamco-search.test.ts
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/PUBLIC_GITHUB_PAGES_MASTER_DASHBOARD.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 14
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 17
+- Implementation paths: tools/generate_dreamco_repository_master_map.py, tools/preview_github_pages_local.mjs
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/PUBLIC_TELEMETRY_AND_RADAR_CONTRACT.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: shared/action-risk-radar-contract.ts, tools/export_public_radar.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/QUALITY/DREAMCO_LEARNING_PR_CICD_STANDARD.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 19
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 22
+- Implementation paths: tools/build_dreamco_universal_bot_learning_manifests.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/READINESS_GATE_PLAN.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: tools/production_readiness_gate.py
+- Test paths: tests/test_production_readiness_gate.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/README.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 8
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
 - Implementation paths: tools/audit_markdown_implementation_gaps.py, tools/build_documentation_catalog.py, tools/verify_documentation_evidence.py
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/REAL_ESTATE_MOTIVATED_SELLER_SIGNAL_POLICY.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: buddy/hustles/daily_real_estate_digest.py, buddy/hustles/real_estate_flipper.py, server/real-estate-buyer-storage.ts
+- Test paths: tests/test_daily_real_estate_digest.py, tests/test_real_estate_flipper.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/REASONING_EFFICIENCY_AND_AI_COURSE_SYSTEM.md
@@ -20872,26 +21128,26 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/REPOSITORY_BENCHMARK_ARTIFACT_DISCOVERY.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: buddy/certification/repository_discovery.py, tools/scan_repository_benchmark_artifacts.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/REPOSITORY_CAPABILITY_INTEGRATION_MATRIX.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 5
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: tools/generate_dreamco_repository_master_map.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/REPOSITORY_DOCUMENTATION_STATUS_STANDARD.md
@@ -20932,62 +21188,62 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/REPOSITORY_HEALTH_REPAIR_RUNBOOK.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: tools/repository_health_audit.py
+- Test paths: tests/test_repository_health_audit.py, tests/test_repository_health_audit_pagination.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/REPOSITORY_IMPLEMENTATION_QUALITY_GATE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: tools/implementation_quality_gate.py
+- Test paths: tests/test_implementation_quality_gate.py, tests/test_implementation_quality_gate_html_placeholders.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/REPOSITORY_IMPROVEMENT_SUGGESTIONS.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 10
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 12
 - Implementation paths: tools/ensure_bots_production_ready.py
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/REPOSITORY_OWNER_GUIDE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 10
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 12
+- Implementation paths: tools/generate_dreamco_repository_master_map.py, tools/generate_repository_guide.py, website/repository-guide.html
+- Test paths: tests/test_repository_guide.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/REPOSITORY_PROBLEM_CATALOG_2026-12-09.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 48
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 51
+- Implementation paths: tools/validate_specialist_repository_catalog.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/REPOSITORY_STATUS_AND_TESTING_GUIDE.md
@@ -21016,26 +21272,26 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/REVENUE_ENGINE_GOVERNANCE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: shared/buddy-role-engine-contract.ts, tools/dreamco_benchmark_v2_engine.py, tools/test_pr_recovery_engine_contract.py
+- Test paths: tests/test_dreamco_benchmark_v2_engine.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/REVERSE_ENGINEERING_CLEAN_ROOM.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: buddy/datasets/clean_room_rights.py, tools/buddy_reverse_engineering.py, tools/dreamco_benchmark_v2_engine.py
+- Test paths: tests/test_clean_room_rights.py, tests/test_dreamco_benchmark_v2_engine.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/RUNTIME_HEALTH_AND_READINESS.md
@@ -21064,14 +21320,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/SELF_CONTAINED_LOCAL_BOOTCAMP.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: server/buddy-local-chat-adapter.ts, server/buddy-self-improvement-policy.ts, tools/build_buddy_self_bootcamp.py
+- Test paths: tests/buddy-local-chat-adapter.test.ts, tests/buddy-self-improvement-policy.test.ts
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/SELF_CONTAINED_LOCAL_FOUNDRY.md
@@ -21088,38 +21344,38 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/SPECIALIST_REPOSITORY_ACCESS.md
 
-- Status: broken_path_references
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: contracts/buddy-integration.json
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 3
+- Implementation paths: buddy_os/assets/specialist_repository_registry.py, tools/buddy_local_repository.py, tools/validate_buddy_division_specialist_courses.py
+- Test paths: tests/test_specialist_repository_registry.py
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/SPECIALIST_REPOSITORY_FEDERATION.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 10
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 11
 - Implementation paths: buddy_os/assets/digital_asset_registry.py
-- Test paths: None detected
+- Test paths: tests/test_digital_asset_registry.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/STARTUP_FACTORY.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 9
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 12
+- Implementation paths: tools/validate_startup_factory.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/SUPERBOT_AGENT_ECONOMY.md
@@ -21160,26 +21416,26 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/SUPERBOT_MIGRATION_CHECKLIST.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: tools/compile_superbot_migration.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/SUPERBOT_MIGRATION_PLAN.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
+- Implementation paths: tools/build_dreamco_institute_resource_plan.py, tools/compile_superbot_migration.py, tools/dreamco_investigation_plan.py
+- Test paths: tests/dreamco-investigation-planner.test.mjs
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/SUPERBOT_REBUILD_BLUEPRINT.md
@@ -21220,62 +21476,62 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/SUPERBOT_WORLD_MODEL.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: buddy_os/intelligence/branching_world_model.py, buddy_os/intelligence/world_model.py, buddy_os/intelligence/world_model_confidence.py
+- Test paths: tests/test_branching_world_model.py, tests/test_world_model.py, tests/test_world_model_confidence.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/THREE_RUNTIME_TRACEABILITY_LEDGER.md
 
-- Status: broken_path_references
+- Status: implementation_and_test_paths_referenced_not_verified
 - Actionable claim lines: 20
 - Implementation paths: buddy/datasets/postgres_catalog.py, buddy/models/provider_runtime.py, buddy/storage/object_store.py
 - Test paths: tests/test_buddy_postgres_catalog.py
-- Missing paths: .github/workflows/dreamco-c-runtime.yml
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/TRAINING_READINESS_GATE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 9
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 12
+- Implementation paths: server/buddy-model-route-gate.ts, shared/personal-buddy-training-contract.ts, tools/render_buddy_training_readiness.py
+- Test paths: tests/buddy-model-route-gate.test.ts, tests/test_render_buddy_training_readiness.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/TRAINING_STRATEGY_COLLEGE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 29
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 32
+- Implementation paths: tools/build_dreamco_training_catalog.py, tools/build_dreamco_training_examples.py, tools/build_dreamco_training_factory.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/UNIFIED_500_MODEL_BENCHMARK_OPERATING_PLAN.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 5
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: buddy/models/unified_model_fleet.py, server/model-benchmark-policy.ts, shared/model-benchmark-targets.ts
+- Test paths: tests/model-benchmark-policy.test.ts, tests/test_unified_model_fleet.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/UNIVERSAL_BOT_RUNTIME_CONTRACT.md
@@ -21292,74 +21548,74 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/UNIVERSAL_CAPABILITY_ARCHITECTURE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: tools/build_universal_capability_benchmark.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/UNIVERSAL_HUMAN_PRODUCTIVITY_AND_MONEY_ADVISOR.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 12
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 13
 - Implementation paths: buddy/universal_assistance.py
-- Test paths: None detected
+- Test paths: tests/test_buddy_universal_assistance.py, tests/test_universal_assistance_catalog.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/UNIVERSAL_MODEL_FOUNDRY.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: buddy/learning/model_foundry.py, tools/build_universal_capability_benchmark.py, website/model-foundry.html
+- Test paths: tests/test_dreamco_model_foundry.py, tests/test_dreamco_model_foundry_workflow.py, tests/test_model_foundry.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/UNIVERSAL_STUDY_RESOURCE_EXPANSION.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 9
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
 - Implementation paths: buddy/datasets/discovery_fleet.py, buddy/datasets/license_policy.py, buddy/learning/study_resource_scheduler.py
-- Test paths: None detected
+- Test paths: tests/test_buddy_dataset_discovery_fleet.py, tests/test_buddy_dataset_license_policy.py, tests/test_study_resource_scheduler.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/UNMERGEABLE_PR_RECONCILIATION_2026-08-12.md
 
-- Status: broken_path_references
-- Actionable claim lines: 4
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
 - Implementation paths: client/src/lib/runtimeBackend.ts
-- Test paths: None detected
-- Missing paths: framework/global_ai_sources_flow.py
+- Test paths: tests/test_documented_implementations_exist.py
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/US_OPEN_MODEL_FOUNDRY.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 5
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: buddy/learning/model_foundry.py, server/open-model-lab-policy.ts, website/model-foundry.html
+- Test paths: tests/open-model-lab-policy.test.ts, tests/test_dreamco_model_foundry.py, tests/test_dreamco_model_foundry_workflow.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/US_WEIGHT_SYSTEM.md
@@ -21376,86 +21632,98 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/VIBE_CODING_CATEGORY_MAP.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 12
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 15
+- Implementation paths: framework/buddy-platform/vibe-coding.ts, tools/validate_vibe_coding_taxonomy.py
+- Test paths: tests/vibe-coding.test.ts
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/VIBE_CODING_ENGINE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: buddy/advisory/multi_domain_advisory_engine.py, shared/buddy-role-engine-contract.ts, tools/buddy_bootcamp_engine.py
+- Test paths: tests/test_multi_domain_advisory_engine.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/VIBE_CODING_GAP_PLAN.md
+
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 12
+- Implementation paths: website/app-builder-core.js
+- Test paths: tests/test_documented_implementations_exist.py
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/VOICE_AND_IMAGE_STATUS.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 2
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
 - Implementation paths: buddy/media/image.py, buddy/media/voice.py
-- Test paths: None detected
+- Test paths: tests/test_buddy_image_distillation.py, tests/test_image_training_corpus.py, tests/vision-image-route.test.mjs
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/VOICE_CLONING_PLAN.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 2
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
 - Implementation paths: buddy/media/voice.py
-- Test paths: None detected
+- Test paths: tests/voice-chat.test.ts, tests/voice-command-center.test.mjs
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/WORKSTREAM_6_CAPABILITY_LIBRARY.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: buddy/knowledge/capability_library.py, buddy/world/global_intelligence_hub.py
+- Test paths: tests/test_capability_library.py, tests/test_capability_library_tools.py, tests/test_global_intelligence_hub.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/YOUTUBE_DISCOVERY_AND_RIGHTS.md
 
-- Status: broken_path_references
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: evidence/youtube/manual_queue.json
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: tools/run_buddy_dataset_discovery.py
+- Test paths: tests/test_documented_implementations_exist.py
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/actions/ACTIONS_10_CONTROL_PLANE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 10
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 12
+- Implementation paths: framework/dynamic_fleet/action_control_plane.py, tools/buddy_control_plane.py, website/buddy-control.html
+- Test paths: tests/test_buddy_control_plane.py, tests/test_dynamic_fleet_action_control_plane.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/actions/ACTIONS_CAPABILITY_MAPPING.md
@@ -21472,14 +21740,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/actions/SUPERBOT_10_ACTION_ROUTING_CONTRACT.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 5
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: shared/action-risk-radar-contract.ts, tools/validate_actions_page_contract.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/actions/SUPERBOT_BATCH_VERIFICATION.md
@@ -21508,26 +21776,26 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/advisory/ADVISORY_DOCUMENT_BUILDER.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 3
+- Implementation paths: buddy/advisory/document_builder.py
+- Test paths: tests/test_advisory_document_builder.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/advisory/MULTI_DOMAIN_ADVISORY_COMPLIANCE_ENGINE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: buddy/advisory/multi_domain_advisory_engine.py, shared/buddy-role-engine-contract.ts, tools/buddy_bootcamp_engine.py
+- Test paths: tests/test_multi_domain_advisory_engine.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/architecture/BUDDY_ARENA_GATEWAY_ENDPOINTS.md
@@ -21544,38 +21812,38 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/architecture/BUDDY_BOOTCAMP_VIDEO_STUDY_AND_MASTERY_SYSTEM.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 19
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 22
+- Implementation paths: tools/audit_buddy_bootcamp_coverage.py, tools/buddy_bootcamp_engine.py, tools/buddy_source_bootcamp_planner.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/architecture/BUDDY_CAPITAL_HUMAN_RESOURCE_ADVISORY_INTEGRATION.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 9
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
 - Implementation paths: buddy/advisory/document_builder.py, buddy/finance/proposal_generator.py
-- Test paths: None detected
+- Test paths: tests/test_advisory_document_builder.py, tests/test_funding_proposal_generator.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/architecture/BUDDY_FAULT_TOLERANT_DIVISION_RUNTIME.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: tools/build_buddy_division_curricula.py, tools/train_buddy_division_model.py, tools/validate_buddy_division_masterbot_learning_paths.py
+- Test paths: tests/test_train_buddy_division_model_cli.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/architecture/BUDDY_INTERFACE_ECOSYSTEM.md
@@ -21628,38 +21896,38 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/architecture/BUDDY_UNIFIED_AUTONOMY_RUNTIME.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 14
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 15
 - Implementation paths: buddy/desktop/skydive_engine.py, buddy/local/model_router.py, buddy/orchestrator/bot_swarm_room.py, buddy/orchestrator/meeting_copilot.py, buddy/runtime/notification_gateway.py, buddy/runtime/proactive_dot_daemon.py, buddy/runtime/proactive_scheduler.py, buddy_os/server/duplex_gateway.py
-- Test paths: None detected
+- Test paths: tests/test_buddy_proactive_scheduler.py, tests/test_universal_model_router.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/architecture/BUDDY_UNIFIED_MODEL_TRAINING_EVALUATION_INTEGRATION.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 43
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 47
+- Implementation paths: server/buddy-model-policy.ts, server/buddy-model-preferences.ts, shared/personal-buddy-training-contract.ts
+- Test paths: tests/buddy-model-policy.test.ts, tests/buddy-model-preferences.test.ts
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/architecture/BUDDY_VISION_LOCAL_RUNTIME.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: server/buddy-local-chat-adapter.ts, tools/buddy_local_bridge.py, tools/buddy_local_chat.py
+- Test paths: tests/buddy-local-chat-adapter.test.ts, tests/test_buddy_local_bridge.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/architecture/BUSINESS_KNOWLEDGE_AND_APP_FACTORY.md
@@ -21676,38 +21944,50 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/architecture/CANONICAL_120_FIRST_CLASS_DIVISIONS.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: tools/build_canonical_120_division_catalog.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 8
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
 - Implementation paths: shared/division-production-contract.ts
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/architecture/CANONICAL_120_MODEL_FLEET_54342144.md
+
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: buddy/learning/model_architecture_preflight.py, buddy/models/unified_model_fleet.py, tools/build_division_model_fleet.py
+- Test paths: tests/test_buddy_model_architecture_preflight.py, tests/test_unified_model_fleet.py
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/architecture/CANONICAL_65_INDEPENDENT_45M_MASTERBOT_ARCHITECTURE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 10
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 12
+- Implementation paths: buddy/learning/model_architecture_preflight.py
+- Test paths: tests/test_buddy_model_architecture_preflight.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/architecture/CUSTOMER_MODEL_TENANT_BOUNDARY.md
@@ -21736,62 +22016,62 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/architecture/DREAMCO_DIVISION_RESOURCE_READINESS.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 3
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
 - Implementation paths: buddy/resources/division_resource_router.py
-- Test paths: None detected
+- Test paths: tests/test_division_resource_router.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/architecture/DREAMCO_FIRST_PARTY_MODEL_FACTORY_AND_BUDDY_BOOTCAMP.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 17
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 22
+- Implementation paths: server/buddy-model-policy.ts, server/buddy-model-preferences.ts, server/buddy-model-route-gate.ts
+- Test paths: tests/buddy-model-policy.test.ts, tests/buddy-model-preferences.test.ts, tests/buddy-model-route-gate.test.ts
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/architecture/DREAMCO_FREE_GITHUB_EXECUTION_PLAN.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 9
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
 - Implementation paths: buddy/datasets/benchmark_jobs.py, buddy/datasets/benchmark_runner.py, tools/run_500_model_benchmarks.py, tools/run_buddy_model_benchmark.py
-- Test paths: None detected
+- Test paths: tests/test_benchmark_runner_mastery_truth.py, tests/test_buddy_benchmark_runner_main_postcss_vite_audit_actions_health_optional.py, tests/test_foundry_benchmark_runner.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/architecture/DREAMCO_HUGGINGFACE_DIVISION_TAXONOMY.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 3
+- Implementation paths: tools/build_division_huggingface_taxonomy_map.py, tools/discover_huggingface_subject_taxonomy.py, tools/dreamco_division_mastery_orchestrator.py
+- Test paths: tests/test_dreamco_division_mastery_orchestrator.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/architecture/DREAMCO_UNIVERSAL_DIVISION_MASTERY_STANDARD.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 5
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
+- Implementation paths: tools/build_dreamco_universal_bot_learning_manifests.py, tools/dreamco_division_mastery_orchestrator.py, tools/validate_dreamco_mastery_registry.py
+- Test paths: tests/test_dreamco_division_mastery_orchestrator.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/architecture/DYNAMIC_RESOURCE_FLEET_RULES.md
@@ -21820,14 +22100,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/architecture/PROPRIETARY_DIVISION_MODEL_PROGRAM.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 22
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 24
 - Implementation paths: shared/division-production-contract.ts
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/architecture/RESOURCE_SCALED_DYNAMIC_FLEET.md
@@ -21844,26 +22124,26 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/architecture/SHARED_45M_BACKBONE_65_ADAPTER_PLAN.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 10
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 12
+- Implementation paths: buddy/bootcamp/division_source_plan.py, tools/audit_division_plan_runtime.py
+- Test paths: tests/test_bootcamp_division_source_plan.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/architecture/UNIVERSAL_VISUAL_TASK_ASSISTANT.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 14
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 15
 - Implementation paths: buddy/evaluation/vision_evaluator.py, buddy/server/creator_studio_api.py, buddy/training/vision_training.py
-- Test paths: None detected
+- Test paths: tests/test_build_division_training_matrix.py, tests/test_vision_training.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/audits/BATCH_01_TOP_20_ROOT_CAUSES_2026-12-12.md
@@ -21880,122 +22160,122 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/audits/ISSUE_ROOT_CAUSE_AUDIT_2026-12-11.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 16
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 18
+- Implementation paths: tools/github_issue_snapshot.py, tools/greenkeeper_root_cause.py
+- Test paths: tests/test_github_issue_snapshot.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/benchmark-candidate-selection.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: website/benchmark-candidate-finder.html
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/benchmark-command-center-contract.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: shared/buddy-personality-contract.ts, website/buddy-command-center.html, website/buddy-command-center.js
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/benchmark-dataset-factory.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: tools/buddy_discover_hf_dataset.py, tools/buddy_research_benchmark_bridge.py, tools/buddy_study_dataset.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/benchmark-evolution-loop.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: tools/buddy_research_benchmark_bridge.py, tools/build_buddy_benchmark_guide_queue.py, tools/create_buddy_model_benchmark.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/benchmark-orchestrator.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: tools/buddy_repair_orchestrator.py, tools/buddy_research_benchmark_bridge.py, tools/build_buddy_benchmark_guide_queue.py
+- Test paths: tests/test_buddy_repair_orchestrator.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/benchmarks/BENCHMARKS_801_1000.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: tools/build_creative_mastery_benchmarks.py, tools/build_universal_app_computer_use_benchmarks.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/benchmarks/BENCHMARK_RUNNER_TRUTH_BOUNDARY.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: buddy/datasets/benchmark_runner.py
+- Test paths: tests/test_benchmark_runner_mastery_truth.py, tests/test_buddy_benchmark_runner_main_postcss_vite_audit_actions_health_optional.py, tests/test_foundry_benchmark_runner.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/benchmarks/BUDDY_UNIVERSAL_1000.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 11
+- Implementation paths: tools/buddy_research_benchmark_bridge.py, tools/build_buddy_benchmark_guide_queue.py, tools/create_buddy_model_benchmark.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/benchmarks/CORE_CAPABILITY_BENCHMARKS.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: tools/build_universal_capability_benchmark.py, tools/validate_core_capability_benchmarks.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/books/README.md
@@ -22012,38 +22292,38 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/books/THE_BUDDY_BOOTCAMP_HANDBOOK_HOW_TO_LEARN_ANYTHING.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 37
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 40
+- Implementation paths: tools/audit_buddy_bootcamp_coverage.py, tools/buddy_bootcamp_engine.py, tools/buddy_source_bootcamp_planner.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/books/THE_BUDDY_USERS_GUIDE_HOW_TO_USE_BUDDY.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 53
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 56
+- Implementation paths: tools/build_buddy_benchmark_guide_queue.py, tools/create_buddy_library_guide_draft.py, website/buddy-setup-guide.html
+- Test paths: tests/buddy-setup-guide.test.mjs
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/bootcamp/CI_CD_AND_MLOPS_COLLEGE_STANDARD.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 31
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 33
 - Implementation paths: buddy/bootcamp/universal_model_quality_curriculum.yaml
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/bootcamp/COVERAGE_GATE.md
@@ -22060,14 +22340,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/bootcamp/DIVISION_MASTERBOT_COVERAGE_AUDIT.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: tools/audit_bootcamp_division_masterbot_coverage.py, tools/audit_freecodecamp_division_video_coverage.py, tools/build_masterbot_division_crosswalk.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/bootcamp/DIVISION_SPECIALIST_COURSE_READINESS.md
@@ -22084,26 +22364,26 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/bootcamp/DREAMCO_INSTITUTE_100_RESOURCE_FOUNDATION.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: tools/build_dreamco_bootcamp_120_candidates.py, tools/build_dreamco_bootcamp_seed_data.py, tools/build_dreamco_institute_resource_plan.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/bootcamp/FREECODECAMP_DREAMCO_ALIGNMENT_PLAN.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 30
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 33
+- Implementation paths: tools/audit_freecodecamp_division_video_coverage.py, tools/build_engineering_gap_closure_plan.py, tools/generate_dreamco_repository_master_map.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/bootcamp/FREECODECAMP_GITHUB_INGESTION.md
@@ -22120,14 +22400,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/bootcamp/FREECODECAMP_STUDY_GUIDE_REVIEW_POLICY.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: tools/build_freecodecamp_study_guides.py, tools/validate_buddy_continuous_study_policy.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/bootcamp/GITHUB_FOUNDATIONS_AND_REPOSITORY_QUALITY.md
@@ -22156,38 +22436,38 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/bootcamp/HUGGINGFACE_MODULE_REVIEW_READINESS.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: tools/audit_huggingface_module_review_readiness.py, tools/validate_buddy_huggingface_module_guides.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/bootcamp/HUGGING_FACE_OLLAMA_TRAINING_ACADEMY.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 21
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 24
+- Implementation paths: server/buddy-model-policy.ts, tools/generate_buddy_open_model_lab.py, website/data/buddy-open-model-coding-lab.js
+- Test paths: tests/buddy-model-policy.test.ts
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/bootcamp/LIBRARY_CANDIDATE_VERIFICATION_QUEUE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: buddy/learning/universal_library_registry.py, tools/build_library_candidate_verification_queue.py, tools/validate_buddy_library_mastery_work_queue.py
+- Test paths: tests/test_buddy_universal_library_registry.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/bootcamp/ONET_TASK_GUIDE_READINESS.md
@@ -22204,26 +22484,26 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/bootcamp/REVENUE_LANE_LEARNING_PLAYBOOKS.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: tools/validate_revenue_lane_learning_playbooks.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/bootcamp/REVENUE_SCOUT_CURRICULUM_COVERAGE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: tools/audit_bootcamp_division_masterbot_coverage.py, tools/audit_buddy_bootcamp_coverage.py, tools/audit_revenue_scout_curriculum.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/bootcamp/TOKENIZER_TOLKIEN_CURRICULUM_READINESS.md
@@ -22240,50 +22520,62 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/bootcamp/VISUAL_LEARNING_COLLECTION_GOVERNANCE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
+- Implementation paths: tools/build_dreamco_universal_bot_learning_manifests.py, tools/validate_visual_learning_collection.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/buddy/HUSTLE_BUDDY.md
+
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
+- Implementation paths: buddy/gps/hustle_ledger.py, buddy/hustler_rnd/risk_gate.py
+- Test paths: tests/test_hustle_buddy.py
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/buddy-asset-composition.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: tools/buddy_code_asset_scanner.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/buddy-bootcamp-resource-foundry.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 5
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
 - Implementation paths: tools/generate_buddy_bootcamp_challenges.py
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/buddy-decision-engine.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 3
+- Implementation paths: shared/buddy-role-engine-contract.ts, tools/buddy_bootcamp_engine.py, tools/buddy_learning_income_engine.py
+- Test paths: tests/test_buddy_learning_income_engine.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/buddy-mathematical-intelligence.md
@@ -22300,14 +22592,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/buddy-multimodal-trainer/GATES.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 3
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
 - Implementation paths: buddy/media/consent.py
-- Test paths: None detected
+- Test paths: tests/media-studio-consent-console.test.mjs, tests/test_buddy_sovereignty_creator_consent.py, tests/test_buddy_vision_consent.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/buddy-multimodal-trainer/NEXT_STEPS.md
@@ -22324,50 +22616,50 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/buddy-multimodal-trainer/SCOPE_MAP.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: tools/buddy_source_bootcamp_planner.py, tools/buddy_source_learning_engine.py, tools/buddy_source_selector.py
+- Test paths: tests/test_buddy_source_learning_engine.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/buddy-vibe-coding-game-engine.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: shared/buddy-role-engine-contract.ts, tools/buddy_bootcamp_engine.py, tools/buddy_learning_income_engine.py
+- Test paths: tests/test_buddy_learning_income_engine.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/buddy-vibe-game-engine.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: shared/buddy-role-engine-contract.ts, tools/buddy_bootcamp_engine.py, tools/buddy_learning_income_engine.py
+- Test paths: tests/test_buddy_learning_income_engine.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/buddy-video-mastery-release.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: tools/build_buddy_pages_mastery_evidence.py, tools/validate_buddy_library_mastery_work_queue.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/capabilities/BATCH_13_2401_2600.md
@@ -22384,62 +22676,62 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/capabilities/BATCH_14_2601_2800.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: tools/buddy_capability_scheduler.py, tools/buddy_connector_capability_audit.py, website/buddy-capability-evidence.html
+- Test paths: tests/test_buddy_connector_capability_audit.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/capabilities/BATCH_15_2801_3000.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 3
+- Implementation paths: tools/buddy_capability_scheduler.py, tools/buddy_connector_capability_audit.py, website/buddy-capability-evidence.html
+- Test paths: tests/test_buddy_connector_capability_audit.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/capability-package-marketplace.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: tools/buddy_capability_scheduler.py, tools/buddy_connector_capability_audit.py, website/buddy-capability-evidence.html
+- Test paths: tests/test_buddy_connector_capability_audit.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/completion/WORKBENCH_STATUS.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 5
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: website/research-workbench.html, website/research-workbench.js
+- Test paths: tests/research-workbench.test.mjs
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/conversation-checklists/CHAT-01-daily-dreamco-repository-debug.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 5
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: tools/dreamco_daily_scan.py, tools/generate_dreamco_repository_master_map.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/conversation-checklists/CHAT-02-repository-engineering-review-1.md
@@ -22528,14 +22820,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/conversation-checklists/CHAT-09-buddy-os-agent-architecture.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 5
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: server/buddy-local-chat-adapter.ts, tools/buddy_local_chat.py
+- Test paths: tests/buddy-local-chat-adapter.test.ts
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/conversation-checklists/CHAT-10-dreamco-bot-revamp.md
@@ -22588,38 +22880,38 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/conversation-checklists/CHAT-14-buddy-master-teacher-and-benchmarks.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 5
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: server/buddy-local-chat-adapter.ts, tools/audit_buddy_teacher_coverage.py, tools/buddy_local_chat.py
+- Test paths: tests/buddy-local-chat-adapter.test.ts, tests/test_audit_buddy_teacher_coverage.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/conversation-checklists/CHAT-15-buddy-os-universal-model-routing-customization-repository-engineering.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 12
+- Implementation paths: server/buddy-local-chat-adapter.ts, server/buddy-model-policy.ts, server/buddy-model-preferences.ts
+- Test paths: tests/buddy-local-chat-adapter.test.ts, tests/buddy-model-policy.test.ts, tests/buddy-model-preferences.test.ts
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/digital-asset-strategy.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: buddy_os/assets/digital_asset_registry.py
+- Test paths: tests/test_digital_asset_registry.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/dreamco-lite/DREAMCO_LITE_MVP.md
@@ -22684,50 +22976,50 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/engineering/12_WORKSTREAM_FILE_OWNERSHIP.md
 
-- Status: broken_path_references
-- Actionable claim lines: 8
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
 - Implementation paths: App_bots/CommandCore.json, App_bots/DreamPayments.json, App_bots/GameTitan.json
-- Test paths: None detected
-- Missing paths: buddy/integrations/gmail_intake.py
+- Test paths: tests/gametitan-studio-page.test.mjs, tests/test_commandcore_bootcamp_smoke.py, tests/test_commandcore_masterbot_orchestration.py
+- Missing paths: None detected
 - Path templates: App_bots/*.json
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/engineering/30_CHAT_RECOVERY_PLAN.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 27
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 30
+- Implementation paths: server/buddy-local-chat-adapter.ts, tools/buddy_branch_recovery.py, tools/buddy_branch_recovery_executor.py
+- Test paths: tests/buddy-local-chat-adapter.test.ts, tests/test_buddy_branch_recovery.py, tests/test_buddy_branch_recovery_executor.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/engineering/BUDDY_AGENTIC_WORKBENCH_REVIEW_ENGINE_2026-12-14.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: shared/buddy-role-engine-contract.ts, tools/buddy_bootcamp_engine.py, tools/buddy_learning_income_engine.py
+- Test paths: tests/test_buddy_learning_income_engine.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/engineering/BUDDY_AUTONOMOUS_ENGINEERING_FLEET_RECOVERY_ADOPTION_2026-12-14.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 27
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 28
 - Implementation paths: tools/buddy_safe_repair.py, tools/pr_recovery_engine.py
-- Test paths: None detected
+- Test paths: tests/test_buddy_safe_repair.py, tests/test_buddy_safe_repair_workflow_safety.py, tests/test_pr_recovery_engine.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/engineering/BUDDY_CHAT_RUNTIME_P0_FINDINGS.md
@@ -22744,38 +23036,38 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/engineering/BUDDY_CONVERSATION_TURN_LIFECYCLE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: tools/buddy_conversation_learning_policy.py
+- Test paths: tests/test_buddy_conversation_learning_policy.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/engineering/BUDDY_CREATOR_RELEASE_GATES.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: tools/generate_buddy_multimodal_studio.py, website/buddy-interface-studio.html, website/buddy-interface-studio.js
+- Test paths: tests/buddy-interface-studio.test.mjs
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/engineering/BUDDY_DAILY_CAPABILITY_AUDIT.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: tools/audit_buddy_bootcamp_coverage.py, tools/audit_buddy_independence.py, tools/buddy_connector_capability_audit.py
+- Test paths: tests/test_buddy_connector_capability_audit.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/engineering/BUDDY_DATA_SOVEREIGNTY_AND_CREATOR_ECONOMY.md
@@ -22792,14 +23084,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/engineering/BUILDER_BOT_FAILURE_TAXONOMY_2026-12-14.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 11
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 13
 - Implementation paths: buddy_os/debugging/failure_taxonomy.yaml, buddy_os/registry/bot_registry.yaml, tools/branch_conflict_team.py, tools/buddy_hourly_reconciliation.py
-- Test paths: None detected
+- Test paths: tests/masterbot-registry.test.mjs, tests/test_branch_conflict_team.py, tests/test_buddy_hourly_reconciliation.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/engineering/CODING_AGENT_COORDINATION.md
@@ -22828,122 +23120,122 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/engineering/DAILY_ENGINEERING_SCAN_CATALOG.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 5
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
+- Implementation paths: tools/build_engineering_scan_catalog.py, tools/daily_bot_study_scan.py, tools/dreamco_daily_scan.py
+- Test paths: tests/test_daily_bot_study_scan.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/engineering/DAILY_SCAN_HISTORY.md
 
-- Status: broken_path_references
+- Status: implementation_and_test_paths_referenced_not_verified
 - Actionable claim lines: 68
 - Implementation paths: tools/build_engineering_scan_catalog.py, website/buddy-control.html, website/data/engineering-scan-catalog.json
 - Test paths: tests/conversation-owner-isolation.test.mjs, tests/test_dependabot_auto_merge_policy.py, tests/test_engineering_scan_catalog.py, tests/test_repository_test_matrix_rls.py, tests/test_reverse_engineer.py
-- Missing paths: data/engineering-scan-catalog.json
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/engineering/DREAMCO_BUDDY_MASTER_CLEANUP_AUDIT_2026-12-03.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 45
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 46
 - Implementation paths: tools/generate_65_division_recipes.py, website/data/bot-fleet/Dream3D.json, website/data/run-prospectus-bots.json, website/data/run-prospectus.json
-- Test paths: None detected
+- Test paths: tests/test_generate_65_division_recipes.py, tests/test_run_prospectus.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/engineering/DREAMCO_DAILY_PORTFOLIO_SCAN_AND_BOOTCAMP.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 20
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 22
+- Implementation paths: tools/dreamco_daily_scan.py, tools/dreamco_portfolio_scan.py, tools/dreamco_portfolio_source_scan.py
+- Test paths: tests/test_dreamco_portfolio_scan.py, tests/test_dreamco_portfolio_source_scan.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/engineering/DREAMCO_END_TO_END_PRODUCTION_READINESS_PLAN_2026-12-03.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 40
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 43
+- Implementation paths: tools/build_dreamco_institute_resource_plan.py, tools/dreamco_investigation_plan.py, tools/dreamco_production_readiness.py
+- Test paths: tests/dreamco-investigation-planner.test.mjs, tests/test_dreamco_production_readiness.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/engineering/DREAMCO_ENTERPRISE_REPAIR_PLAN_2026-11-25.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 23
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 26
+- Implementation paths: tools/build_dreamco_institute_resource_plan.py, tools/dreamco_investigation_plan.py
+- Test paths: tests/dreamco-investigation-planner.test.mjs
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/engineering/DREAMCO_PROJECT_CHAT_CORPUS.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 31
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 32
 - Implementation paths: buddy/datasets/database_router.py, buddy/datasets/hub.py, buddy/datasets/postgres_catalog.py, tools/build_daily_lesson_plan.py, website/data/markdown-implementation-gap-audit.json
-- Test paths: None detected
+- Test paths: tests/test_buddy_database_router.py, tests/test_buddy_postgres_catalog.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/engineering/FAILURE_REGISTRY.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 9
-- Implementation paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: tools/validate_dreamco_mastery_registry.py
 - Test paths: tests/test_run_vc_log_demo.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/engineering/FALSE_READINESS_AUDIT.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 10
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 13
+- Implementation paths: tools/audit_bootcamp_track_readiness.py, tools/audit_division_specialist_course_readiness.py, tools/audit_huggingface_module_review_readiness.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/engineering/GITLEAKS_REVIEW_GATE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: tools/build_division_owner_review_queue.py, tools/master_teacher_evidence_gate.py, tools/review_gitleaks_findings.py
+- Test paths: tests/test_master_teacher_evidence_gate.py, tests/test_review_gitleaks_findings.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/engineering/MARKDOWN_AND_AGENT_INSTRUCTION_STANDARDS.md
@@ -22960,62 +23252,62 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/engineering/MASTER_SCAN_CATALOG.md
 
-- Status: broken_path_references
-- Actionable claim lines: 3
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
 - Implementation paths: tools/build_engineering_scan_catalog.py, tools/run_everything_now.py, website/buddy-control.html
-- Test paths: None detected
-- Missing paths: config/generated/daily-engineering-scan-latest.json, config/generated/engineering-scan-catalog-latest.json
+- Test paths: tests/test_buddy_control_plane.py, tests/test_run_everything_now.py, tests/test_run_everything_now_workflow_security.py
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/engineering/PR_RECONCILIATION_LEDGER.md
 
-- Status: broken_path_references
+- Status: implementation_and_test_paths_referenced_not_verified
 - Actionable claim lines: 29
 - Implementation paths: buddy/bootcamp/training_methods_hub.py, tools/audit_markdown_implementation_gaps.py, tools/build_dreamco_training_factory.py, website/data/bot-calculators.json, website/data/bot-fleet-catalog.json, website/data/buddy-technology-radar.json, website/data/command-center/capabilities.json, website/data/dreamco-search-index.js
 - Test paths: tests/test_buddy_resource_registry.py, tests/test_buddy_training_methods_hub.py
-- Missing paths: markdown-inventory/2026-11-26.json, pr-inventory-snapshots/2026-11-26.json
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/engineering/PR_RECONCILIATION_LEDGER_2026-11-26.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 16
-- Implementation paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 17
+- Implementation paths: tools/dreamco_global_reconciliation.py
 - Test paths: tests/test_benchmark_scope_contract.py, tests/test_refresh_repository_evidence.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/engineering/PYTEST_VSCODE_DISCOVERY.md
 
-- Status: broken_path_references
-- Actionable claim lines: 12
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: tests/__init__.py
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 14
+- Implementation paths: tools/pytest_discovery_preflight.py
+- Test paths: tests/test_pytest_discovery_preflight.py
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/engineering/ROOT_CAUSE_RECOVERY_REGISTER.md
 
-- Status: broken_path_references
+- Status: implementation_and_test_paths_referenced_not_verified
 - Actionable claim lines: 195
 - Implementation paths: buddy/capabilities/task_store.py, server/buddy-local-chat-adapter.ts, server/routes.ts, server/seed-codelabs.ts, tools/build_engineering_scan_catalog.py, tools/fleet_runtime_audit.py, tools/generate_65_division_recipes.py, tools/run_everything_now.py, website/buddy-control.html, website/buddy-live-demos.html, website/data/bot-fleet/DreamCodeLab.json, website/data/dreamco-search-index.js, website/data/engineering-scan-catalog.json, website/data/pages-feature-audit.json, website/data/run-prospectus-bots.json
 - Test paths: tests/connection-policy.test.ts, tests/conversation-owner-isolation.test.mjs, tests/test_buddy_portfolio_repair_intake.py, tests/test_buddy_pr_triage.py, tests/test_buddy_task_store.py, tests/test_change_impact_test_policy.py, tests/test_engineering_scan_catalog.py, tests/test_fleet_runtime_audit.py, tests/test_postgres_training_queue.py, tests/test_repository_test_matrix_rls.py, tests/test_reverse_engineer.py, tests/test_system_speed_accuracy_benchmarks.py
-- Missing paths: config/division-model-54m-offline-policy.json, config/generated/sandbox-24h-tick.json, config/masterbot-65-offline-policy.json, data/engineering-scan-catalog.json
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/engineering/SCAN_COVERAGE_MATRIX.md
@@ -23044,38 +23336,38 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/engineering/SCAN_SOURCE_REGISTER.md
 
-- Status: broken_path_references
-- Actionable claim lines: 2
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 3
 - Implementation paths: tools/build_engineering_scan_catalog.py, tools/run_everything_now.py, website/buddy-control.html, website/buddy-control.js
-- Test paths: None detected
-- Missing paths: config/generated/daily-engineering-scan-latest.json, config/generated/engineering-scan-catalog-latest.json
+- Test paths: tests/test_buddy_control_plane.py, tests/test_run_everything_now.py, tests/test_run_everything_now_workflow_security.py
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/finance/CAPITAL_FUNDING_AND_HUMAN_RESOURCE_ENGINE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: buddy/finance/capital_funding_engine.py, shared/buddy-role-engine-contract.ts, tools/buddy_bootcamp_engine.py
+- Test paths: tests/test_capital_funding_engine.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/finance/FUNDING_PROPOSAL_GENERATOR.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: buddy/finance/proposal_generator.py, tools/validate_buddy_lora_proposal.py
+- Test paths: tests/test_funding_proposal_generator.py, tests/test_validate_buddy_lora_proposal.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/governance/CI_CD_ENGINEERING_ROADMAP.md
@@ -23116,734 +23408,734 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/index.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: tools/generate_dreamco_search_index.ts, website/data/dreamco-search-index.js
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/commandcore.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/industry-commandcore.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dream3d.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/industry-dream3d.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreamadmin.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/industry-dreamadmin.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreamaffiliate.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/industry-dreamaffiliate.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreamagency.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/industry-dreamagency.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreamagents.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/industry-dreamagents.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreamagriculture.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 1
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 3
 - Implementation paths: website/industry-dreamagriculture.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreamaiinfra.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/industry-dreamaiinfra.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreamarts.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/industry-dreamarts.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreamautomation.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/industry-dreamautomation.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreambizlaunch.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/industry-dreambizlaunch.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreamcodelab.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 1
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 3
 - Implementation paths: website/industry-dreamcodelab.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreamconstruction.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/industry-dreamconstruction.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreamcontent.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/industry-dreamcontent.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreamcrypto.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/industry-dreamcrypto.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreamcustintel.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 1
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 3
 - Implementation paths: website/industry-dreamcustintel.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreamcyber.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/industry-dreamcyber.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreamdata.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/industry-dreamdata.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreamdecision.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/industry-dreamdecision.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreameducation.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/industry-dreameducation.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreamempire.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/industry-dreamempire.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreamentfinance.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/industry-dreamentfinance.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreamfinance.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 1
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 3
 - Implementation paths: website/industry-dreamfinance.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreamflow.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/industry-dreamflow.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreamfood.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/industry-dreamfood.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreamfoundry.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 1
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 3
 - Implementation paths: website/industry-dreamfoundry.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreamfranchise.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/industry-dreamfranchise.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreamglobal.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/industry-dreamglobal.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreamhealth.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/industry-dreamhealth.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreaminfluence.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/industry-dreaminfluence.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreamintegrations.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 1
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 3
 - Implementation paths: website/industry-dreamintegrations.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreamlegal.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 1
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 3
 - Implementation paths: website/industry-dreamlegal.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreamlicensing.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/industry-dreamlicensing.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreamloans.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/industry-dreamloans.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreammaintenance.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/industry-dreammaintenance.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreammarket.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/industry-dreammarket.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreammilitary.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/industry-dreammilitary.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreamops.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/industry-dreamops.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreampayments.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/industry-dreampayments.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreampersonalcare.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/industry-dreampersonalcare.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreamplanetary.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/industry-dreamplanetary.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreamproduction.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/industry-dreamproduction.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreamproservices.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/industry-dreamproservices.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreamprotection.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/industry-dreamprotection.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreamrealestate.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 1
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 3
 - Implementation paths: website/industry-dreamrealestate.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreamretail.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/industry-dreamretail.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreamrobotics.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 1
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 3
 - Implementation paths: website/industry-dreamrobotics.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreamsaas.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 1
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 3
 - Implementation paths: website/industry-dreamsaas.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreamsalespro.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 1
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 3
 - Implementation paths: website/industry-dreamsalespro.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreamscience.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/industry-dreamscience.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreamsocial.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/industry-dreamsocial.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreamstreaming.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/industry-dreamstreaming.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreamtrade.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/industry-dreamtrade.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreamtransport.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/industry-dreamtransport.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/dreamtravel.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 1
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 3
 - Implementation paths: website/industry-dreamtravel.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/gametitan.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 1
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 3
 - Implementation paths: website/industry-gametitan.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/industries/government.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/industry-government.html
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/institute/BUDDY_RESOURCE_INTAKE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 5
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
+- Implementation paths: tools/buddy_complaint_intake.py, tools/buddy_resource_preflight.py, tools/build_buddy_bootcamp_resource_catalog.py
+- Test paths: tests/test_buddy_complaint_intake.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/institute/COMPETITIVE_MODEL_LAB.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: tools/build_dreamco_institute_catalog.py, tools/build_dreamco_institute_programs.py, tools/build_dreamco_institute_resource_plan.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/institute/VERIFIED_45M_ARTIFACT_CONTRACT.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: tools/build_division_competitor_evidence_queue.py
+- Test paths: tests/test_build_division_competitor_evidence_queue.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/k12/K12_CURRICULUM_MAP_README.md
@@ -23860,26 +24152,26 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/knowledge/CORE_OPERATING_HANDBOOK.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 54
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 58
 - Implementation paths: buddy/easy_github/buddy_easy_github.py, website/actions.html, website/autonomy.html, website/bootcamp-wrappers.html, website/bots.html, website/buddy.html, website/build.html, website/capability-workbench.html, website/category-systems.html, website/chat-sync.html, website/connections.html, website/devices.html, website/divisions.html, website/documentation-library.html, website/goals.html, website/hf-bootcamp.html, website/hub.html, website/learn-hf.html, website/learn.html, website/markdown-gap-audit.html, website/marketplace.html, website/models.html, website/open-model-lab.html, website/os.html, website/own-bootcamp.html, website/pretrained-model-store.html, website/professional-bootcamp.html, website/recover.html, website/sources.html, website/technology-radar.html, website/test-center.html, website/work.html
-- Test paths: None detected
+- Test paths: tests/actions-page.test.mjs, tests/buddy-app-builder.test.mjs, tests/buddy-arena-gateway.test.ts
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/knowledge/README.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
 - Implementation paths: tools/generate_dreamco_search_index.ts, website/documentation-library.html, website/search.html
-- Test paths: None detected
+- Test paths: tests/dream-search-page.test.mjs, tests/dreamco-search-nav-service-worker-maker.test.mjs, tests/dreamco-search.test.ts
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/knowledge-base/QUALITY_REPORT.md
@@ -24136,50 +24428,50 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/learning/BUDDY_ADAPTIVE_SPACED_REPETITION.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 4
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
 - Implementation paths: shared/schema.ts
-- Test paths: None detected
+- Test paths: tests/shared-schema-communication-twin-contract.test.mjs, tests/test_buddy_division_schema_provisioning.py, tests/test_buddy_platform_schema_migration.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/local-command-center.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: tools/build_command_center_data_observability.py, tools/generate_command_center_data.py, website/buddy-command-center.html
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/media-to-game-mastery.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
+- Implementation paths: tools/build_buddy_pages_mastery_evidence.py, tools/generate_buddy_local_media_catalog.py, tools/generate_buddy_media_quality_lab.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/multimodal-learning-fabric.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: tools/buddy_conversation_learning_policy.py, tools/buddy_failure_learning.py, tools/buddy_learning_economics.py
+- Test paths: tests/test_buddy_conversation_learning_policy.py, tests/test_buddy_failure_learning.py, tests/test_buddy_learning_economics.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/nvidia-video-mastery-bot.md
@@ -24196,38 +24488,38 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/plans/plan-study-skills-os.md
 
-- Status: broken_path_references
+- Status: implementation_and_test_paths_referenced_not_verified
 - Actionable claim lines: 0
 - Implementation paths: buddy/learning/learning_strategies_catalog.json, buddy/learning/study_methods.py
 - Test paths: tests/test_buddy_srs_sm2.py
-- Missing paths: tests/test_sm2.py
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/product/DREAMCO_DATASET_STUDIO_AND_MARKETPLACE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 12
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 14
+- Implementation paths: tools/build_dreamco_bootcamp_seed_data.py, tools/score_data_package_dataset.py
+- Test paths: tests/test_score_data_package_dataset.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/product/DREAMCO_MODEL_STUDIO_AND_MARKETPLACE.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 20
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 22
 - Implementation paths: buddy_os/actions/model_marketplace_contract.yaml
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/product/DREAMCO_SUBJECT_LIBRARY_EDITOR.md
@@ -24244,50 +24536,50 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/production/2026-12-05-last-ten-chats-production-closure-plan.md
 
-- Status: broken_path_references
+- Status: implementation_and_test_paths_referenced_not_verified
 - Actionable claim lines: 40
 - Implementation paths: buddy/knowledge/capability_library.py
 - Test paths: tests/test_capability_library.py
-- Missing paths: .github/workflows/ci.yml
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/production/PRODUCTION_READINESS_GATE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: buddy/certification/production_release_gate.py, tools/build_production_readiness_evidence_manifest.py, tools/production_readiness_gate.py
+- Test paths: tests/test_buddy_production_release_gate.py, tests/test_production_readiness_gate.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/public_development/BUDDY_PUBLIC_DEVELOPMENT.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 13
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 15
+- Implementation paths: tools/buddy_system_integrator.py, tools/build_buddy_public_site.py, tools/generate_buddy_category_system_registry.py
+- Test paths: tests/test_buddy_system_integrator.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/real_estate/BUDDY_REAL_ESTATE_DEVELOPMENT.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 13
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 15
+- Implementation paths: tools/buddy_system_integrator.py, tools/generate_buddy_category_system_registry.py, tools/generate_buddy_workforce_system.ts
+- Test paths: tests/test_buddy_system_integrator.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/reality-simulation-engine.md
@@ -24316,50 +24608,62 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/repository-scan-update-standard-v2.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: tools/scan_repository_benchmark_artifacts.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/repository-scan-update-standard.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
+- Implementation paths: tools/scan_repository_benchmark_artifacts.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/security/FULL_SYSTEM_CERTIFICATION_EVIDENCE_GATES.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: tools/build_full_system_certification.py, tools/certify_full_system.py, tools/master_teacher_evidence_gate.py
+- Test paths: tests/test_master_teacher_evidence_gate.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/security/LOCAL_FILE_INSPECTION.md
+
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: buddy/security/local_file_inspection.py, server/buddy-local-chat-adapter.ts, tools/buddy_local_bridge.py
+- Test paths: tests/buddy-local-chat-adapter.test.ts, tests/test_buddy_local_bridge.py, tests/test_buddy_security_local_file_inspection.py
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/security/MODEL_TRAINING_AUTHORIZATION.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: tools/build_training_execution_manifest.py, tools/training_execution_metrics.py, tools/validate_training_execution_manifest.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/security/SECRET_STORE.md
@@ -24376,14 +24680,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/subject-ai-productivity-mastery.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: tools/build_buddy_pages_mastery_evidence.py, tools/validate_buddy_library_mastery_work_queue.py, tools/validate_buddy_onet_31_subject_guides.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/system/PLUGIN_REGISTRY.md
@@ -24448,14 +24752,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/training-methodology/BUDDY_BOOTCAMP_1000_SITE_CURRICULUM.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: tools/audit_buddy_bootcamp_coverage.py, tools/buddy_adaptive_curriculum.py, tools/build_buddy_bootcamp_curriculum.py
+- Test paths: tests/test_buddy_adaptive_curriculum.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/training-methodology/DACL_CUSTOMER_OFFER.md
@@ -24484,62 +24788,62 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/training-methodology/DREAMCO_ADAPTIVE_LEARNING.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: buddy/teaching/adaptive_learning.py, tools/build_dreamco_universal_bot_learning_manifests.py
+- Test paths: tests/test_adaptive_learning.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/training-methodology/DREAMCO_KNOWLEDGE_REWRITE_STANDARD.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 5
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
+- Implementation paths: tools/buddy_knowledge_synthesis.py
+- Test paths: tests/test_buddy_knowledge_synthesis.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/universal-benchmark-and-sandbox-blueprint.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: buddy/sandbox/buddy_sandbox.py, tools/buddy_research_benchmark_bridge.py, tools/build_buddy_benchmark_guide_queue.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/universal-benchmark-scanner.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: tools/buddy_code_asset_scanner.py, tools/buddy_research_benchmark_bridge.py, tools/build_buddy_benchmark_guide_queue.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/universal-education-engine.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: shared/buddy-role-engine-contract.ts, tools/buddy_bootcamp_engine.py, tools/buddy_learning_income_engine.py
+- Test paths: tests/test_buddy_learning_income_engine.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/video-benchmark-mastery.md
@@ -24580,38 +24884,38 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/video-learning-worker-architecture.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: tools/run_buddy_training_queue_worker.py, website/buddy-local-compute-worker.js, website/buddy-model-worker.js
+- Test paths: tests/buddy-model-worker.test.mjs
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/volumes/01-ARCHITECTURE.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 11
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 12
 - Implementation paths: buddy/advisory/document_builder.py, buddy/finance/proposal_generator.py
-- Test paths: None detected
+- Test paths: tests/test_advisory_document_builder.py, tests/test_funding_proposal_generator.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/volumes/02-BUDDY-RUNTIME.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 8
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 12
 - Implementation paths: buddy/advisory/document_builder.py, buddy/api/advisory_router.py, buddy/api/funding_router.py, buddy/bootcamp/daily_learning_cycle.py, buddy/bootcamp/daily_package_builder.py, buddy/bootcamp/live_learning_bridge.py, buddy/bootcamp/task_learning_router.py, buddy/finance/proposal_generator.py, buddy/learning/daily_distillation_measurements.py, buddy_os/data_sovereignty/buddyvault_bundle.py, buddy_os/data_sovereignty/official_export_adapters.py, buddy_os/learning/app_workflow_analyzer.py, tools/buddy_cli.py, website/buddy.html, website/command-center.html, website/documentation-library.html, website/nav.js
-- Test paths: None detected
+- Test paths: tests/buddy-app-builder.test.mjs, tests/buddy-arena-gateway.test.ts, tests/buddy-bootcamp-resource-picker.test.mjs
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/volumes/03-TRAINING-MODEL-FOUNDRY.md
@@ -24652,14 +24956,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/volumes/06-PRODUCT-REVENUE.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 8
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
 - Implementation paths: website/revenue.html
-- Test paths: None detected
+- Test paths: tests/test_buddy_revenue_lane_playbook_framework.py, tests/test_buddy_revenue_playbook_queue.py, tests/test_live_revenue_readiness_coverage.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/volumes/07-HISTORICAL-EVIDENCE.md
@@ -24676,50 +24980,50 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/volumes/README.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 2
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 3
 - Implementation paths: website/documentation-library.html, website/markdown-gap-audit.html
-- Test paths: None detected
+- Test paths: tests/test_markdown_gap_audit_workflow_safety.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/world-model-benchmark-teachers.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: buddy_os/intelligence/branching_world_model.py, buddy_os/intelligence/world_model.py, buddy_os/intelligence/world_model_confidence.py
+- Test paths: tests/test_branching_world_model.py, tests/test_world_model.py, tests/test_world_model_confidence.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/world-model-candidate-discovery.md
 
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: buddy_os/intelligence/branching_world_model.py, buddy_os/intelligence/world_model.py, tools/build_continuous_value_discovery_backlog.py
+- Test paths: tests/test_branching_world_model.py, tests/test_world_model.py, tests/test_world_model_confidence.py
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
+- Execution verified: No; run-specific evidence is required.
+
+### eval/edu_benchmark/ALIGNMENT_NOTES.md
+
 - Status: implementation_reference_missing
-- Actionable claim lines: 2
+- Actionable claim lines: 8
 - Implementation paths: None detected
 - Test paths: None detected
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
-- Execution verified: No; run-specific evidence is required.
-
-### eval/edu_benchmark/ALIGNMENT_NOTES.md
-
-- Status: broken_path_references
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: frontier/F0.packet.json
-- Path templates: None detected
-- Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
 - Execution verified: No; run-specific evidence is required.
 
 ### eval/edu_benchmark/README.md
@@ -24748,14 +25052,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### eval/edu_mastery_scorecards/docs/EVIDENCE_CARD_SPEC.md
 
-- Status: broken_path_references
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: gate/cert_gate.py, schema/course_evidence_card.schema.json
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: tools/build_buddy_pages_mastery_evidence.py
+- Test paths: tests/test_documented_implementations_exist.py
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### evals/README.md
@@ -24784,26 +25088,26 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### evidence/ledger/FOUR_DOMAIN_GATE.md
 
-- Status: broken_path_references
-- Actionable claim lines: 6
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
 - Implementation paths: buddy/evidence/emitter.py
-- Test paths: None detected
-- Missing paths: buddy/connectors/sync_runner.py, buddy/runtime/sandbox_runner.py, command_center/routes/evidence.py, scripts/train_student.py
+- Test paths: tests/test_evidence_emitter.py
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### evidence/ledger/README.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: tools/build_production_readiness_evidence_manifest.py, tools/generate_production_evidence_ledger.py, tools/production_readiness_ledger.py
+- Test paths: tests/test_production_readiness_ledger.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### evidence/plan-business-productivity-programs/manufacturing-productivity/EVIDENCE.md
@@ -24820,14 +25124,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### framework/buddy-platform/README.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: tools/generate_buddy_platform_expansion.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### framework/game-engine/README.md
@@ -24880,26 +25184,26 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### licenses/DREAMCO-FIRST-PARTY-TRAINING-DATA-LICENSE-TEMPLATE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: tools/build_dreamco_bootcamp_seed_data.py, tools/build_dreamco_training_catalog.py, tools/build_dreamco_training_examples.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### masterbots/README.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 1
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 3
 - Implementation paths: tools/validate_masterbot_mission_contracts.py
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### masterbots/command-core/README.md
@@ -25108,26 +25412,26 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### media_studio/docs/BUDDY_PERSONA_CONSENT_INTEGRATION.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: tools/generate_buddy_local_media_catalog.py, tools/generate_buddy_media_quality_lab.py, tools/generate_buddy_multimodal_studio.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### media_studio/docs/CAP11_MODEL_LICENSE_MATRIX.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 11
+- Implementation paths: buddy/media/model_license_gate.py, server/buddy-model-route-gate.ts, tools/license_provenance_gate.py
+- Test paths: tests/buddy-model-route-gate.test.ts, tests/test_license_provenance_gate.py, tests/test_media_model_license_gate.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### media_studio/docs/CAP11_PHASE1_CONSENT_POLICY.md
@@ -25156,14 +25460,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### media_studio/docs/CROSS_REPO_DISPATCH_READINESS.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 11
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 14
+- Implementation paths: buddy/integration/cross_repo_dispatcher.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### media_studio/docs/DATASETS_CHECKPOINTS_AND_EXPORT.md
@@ -25180,14 +25484,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### media_studio/docs/STORYBOARD_PLANNER.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 10
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 13
+- Implementation paths: buddy/server/creator_studio_api.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### media_studio/docs/VOICE_STUDIO.md
@@ -25216,26 +25520,26 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### money/BUDDY_HUSTLE_ENGINE.md
 
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: shared/buddy-role-engine-contract.ts, tools/buddy_bootcamp_engine.py, tools/buddy_learning_income_engine.py
+- Test paths: tests/test_buddy_learning_income_engine.py
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
+- Execution verified: No; run-specific evidence is required.
+
+### money_os/README.md
+
 - Status: implementation_reference_missing
-- Actionable claim lines: 3
+- Actionable claim lines: 5
 - Implementation paths: None detected
 - Test paths: None detected
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
-- Execution verified: No; run-specific evidence is required.
-
-### money_os/README.md
-
-- Status: broken_path_references
-- Actionable claim lines: 5
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: config/earning_roles.catalog.json
-- Path templates: None detected
-- Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
 - Execution verified: No; run-specific evidence is required.
 
 ### money_os/docs/REVENUE_CAPABILITY_RESEARCH.md
@@ -25264,14 +25568,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### money_os/docs/conversation-requirements.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: tools/build_public_money_transparency.py, tools/build_user_money_map.py
+- Test paths: tests/test_build_user_money_map.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### money_os/docs/launch.md
@@ -25288,14 +25592,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### money_os/docs/repository-audit-and-revenue-expansion.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: tools/audit_repository_connections.py, tools/audit_repository_storage.py, tools/audit_revenue_scout_curriculum.py
+- Test paths: tests/test_audit_repository_storage.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### money_os/frontend/README.md
@@ -25312,14 +25616,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### offline-bench/README.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: tools/buddy_local_repository.py, tools/scan_repository_benchmark_artifacts.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### original-bots/README.md
@@ -25420,14 +25724,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### original-bots/autonomous-income-network/category-8-services-global.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 3
+- Implementation paths: buddy/hustles/daily_real_estate_digest.py, buddy/hustles/real_estate_flipper.py, server/real-estate-buyer-storage.ts
+- Test paths: tests/test_daily_real_estate_digest.py, tests/test_real_estate_flipper.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### original-bots/systems/ai-leaps-robot-bot.md
@@ -25504,14 +25808,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### original-bots/systems/import-export-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 3
+- Implementation paths: shared/commerce-import-export-contract.ts, tools/dreamco_global_reconciliation.py
+- Test paths: tests/test_dreamco_global_reconciliation.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### original-bots/systems/master-bot-system.md
@@ -25576,38 +25880,38 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### plans/OER_LICENSE_GATE_v1.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 5
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
+- Implementation paths: buddy/media/model_license_gate.py, tools/license_provenance_gate.py
+- Test paths: tests/test_license_provenance_gate.py, tests/test_media_model_license_gate.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### plans/plan-media-game-mastery.md
 
-- Status: broken_path_references
+- Status: implementation_and_test_paths_referenced_not_verified
 - Actionable claim lines: 8
 - Implementation paths: buddy/frontier/plan_status.py, buddy/media/consent.py, buddy/media/core.py, buddy/media/provenance.py, dreamco_platform/games/harness.py, tools/buddy_source_selector.py, tools/dreamco_file_converter.py, tools/video_evidence_validator.py, tools/video_package_compiler.py, tools/video_scan_fast.py, tools/video_scan_manifest.py, website/data/plan-status.json
 - Test paths: tests/test_buddy_game_lab.py
-- Missing paths: schemas/source_provenance_record.schema.json, tools/validate_source_provenance.py
+- Missing paths: None detected
 - Path templates: config/buddy_video_*.json
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### public_docs/hollywood-studio.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
+- Implementation paths: tools/generate_buddy_multimodal_studio.py, website/buddy-interface-studio.html, website/buddy-interface-studio.js
+- Test paths: tests/buddy-interface-studio.test.mjs
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### public_docs/music-studio.md
@@ -25624,26 +25928,26 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### public_radar/README.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: tools/export_public_radar.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/ACTIONS_LIVE_HEALTH.md
 
-- Status: broken_path_references
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: .github/workflows/all-bot-sandbox-campaign.yml, .github/workflows/auto-merge-intake.yml, .github/workflows/benchmark-mastery-distillation.yml, .github/workflows/buddy-daily-capability-gap-lab.yml, .github/workflows/buddy-evidence-acquisition-tests.yml, .github/workflows/buddy-failure-learning.yml, .github/workflows/buddy-learning-runtime-integration.yml, .github/workflows/buddy-navigation-bootcamp.yml, .github/workflows/buddy-preventive-site-audit.yml, .github/workflows/buddy-production-evidence-preflight.yml, .github/workflows/buddy-recovery-systems.yml, .github/workflows/buddy-safe-repair.yml, .github/workflows/buddy-self-build.yml, .github/workflows/ci-automation.yml, .github/workflows/ci.yml, .github/workflows/compatibility-repair-apply.yml, .github/workflows/consolidated-evidence.yml, .github/workflows/dependency-security-repair.yml, .github/workflows/dreamco-build.yml, .github/workflows/dreamco-five-minute-status-monitor.yml
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: tools/audit_actions_health.py, tools/audit_actions_live.py
+- Test paths: tests/test_buddy_benchmark_runner_main_postcss_vite_audit_actions_health_optional.py
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/AI_ORGANIZATION_INTELLIGENCE.md
@@ -25672,14 +25976,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### reports/BOT_ACCOUNTING_PLACEMENT_AUDIT.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: tools/audit_bot_division_placement.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/BOT_CALCULATORS.md
@@ -25696,74 +26000,74 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### reports/BOT_DIVISION_PLACEMENT_AUDIT.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
+- Implementation paths: buddy/builder/division_audit.py, tools/audit_bootcamp_division_masterbot_coverage.py, tools/audit_bot_division_placement.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/BOT_FLEET_E2E.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 1
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 3
 - Implementation paths: website/data/bot-fleet-e2e.json
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/BOT_FLEET_PROSPECTUS.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: tools/build_buddy_fleet_execution_map.py, tools/generate_buddy_fleet_quality_program.ts, website/data/buddy-fleet-quality-program.js
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/BOT_PRODUCTION_READINESS.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: tools/build_production_readiness_evidence_manifest.py, tools/dreamco_production_readiness.py, tools/production_readiness_gate.py
+- Test paths: tests/test_dreamco_production_readiness.py, tests/test_production_readiness_gate.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/BRANCH_AND_PR_READINESS_AUDIT.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 12
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 13
 - Implementation paths: website/data/branch-health.json
-- Test paths: None detected
+- Test paths: tests/test_branch_health_fail_closed.py, tests/test_branch_health_public_report.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/BRANCH_PLAN_READINESS.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 10
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 14
 - Implementation paths: tools/branch_health_daily.py, website/buddy.html, website/connections.html, website/desks.css, website/index.html, website/nav.js, website/wiring.html
-- Test paths: None detected
+- Test paths: tests/buddy-app-builder.test.mjs, tests/buddy-arena-gateway.test.ts, tests/buddy-bootcamp-resource-picker.test.mjs
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/BUDDY_BENCHMARK_INDEX.md
@@ -25792,110 +26096,110 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### reports/BUDDY_FLEET_QUALITY_PROGRAM.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: tools/build_buddy_fleet_execution_map.py, tools/generate_buddy_fleet_quality_program.ts, website/data/buddy-fleet-quality-program.js
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/BUDDY_LOCAL_OWNER_AND_MODEL_LAB.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: server/buddy-local-chat-adapter.ts, server/buddy-model-policy.ts, server/buddy-model-preferences.ts
+- Test paths: tests/buddy-local-chat-adapter.test.ts, tests/buddy-model-policy.test.ts, tests/buddy-model-preferences.test.ts
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/BUDDY_MULTIMODAL_STUDIO.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: tools/generate_buddy_multimodal_studio.py, website/buddy-interface-studio.html, website/buddy-interface-studio.js
+- Test paths: tests/buddy-interface-studio.test.mjs
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/BUDDY_OS_SHELL.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: website/os-observability.js
-- Test paths: None detected
+- Test paths: tests/os-observability-tiles.test.mjs
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/BUDDY_PLATFORM_EXPANSION.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: tools/generate_buddy_platform_expansion.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/BUDDY_RESOURCE_LIST.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: tools/buddy_resource_preflight.py, tools/build_buddy_bootcamp_resource_catalog.py, website/buddy-bootcamp-resource-picker.js
+- Test paths: tests/buddy-bootcamp-resource-picker.test.mjs
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/BUDDY_SUCCESS_PROGRAM.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: server/buddy-success-policy.ts, tools/generate_buddy_success_program.ts, website/data/buddy-success-program.js
+- Test paths: tests/buddy-success-policy.test.ts, tests/generate_buddy_success_program.test.ts, tests/test_buddy_success_program_generated_artifact.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/BUDDY_USER_TESTING_CATALOG.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 13
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 15
+- Implementation paths: tools/buddy_opportunity_catalog.py, tools/build_buddy_bootcamp_resource_catalog.py, tools/build_buddy_library_seed_catalog.py
+- Test paths: tests/test_buddy_opportunity_catalog.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/BUDDY_WEBSITE_BUILD_SYNC.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 2
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
 - Implementation paths: website/buddy-site-sync.js, website/data/buddy-site-status.json
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/BUILD_LIST.md
@@ -25912,74 +26216,74 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### reports/BUILD_PLAN.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: tools/build_65_lane_benchmark_plan.py, tools/build_buddy_university_daily_plan.py, tools/build_customer_model_plan.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/CAPABILITY_WORKBENCH_VALIDATION.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 5
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
 - Implementation paths: website/capability-workbench.html
-- Test paths: None detected
+- Test paths: tests/capability-workbench.test.mjs
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/CERTIFY_FIRST_ORDER.md
 
-- Status: broken_path_references
-- Actionable claim lines: 10
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 13
 - Implementation paths: buddy/bootcamp/buddy_bootcamp.yaml, buddy/learning/bootcamp.py, buddy_os/actions/paid_model_access_and_resource_import.yaml, tools/audit_repository_connections.py, tools/build_hf_capability_packs.py, tools/build_universal_work_ai_catalog.py, tools/connect_repository_pages.py, tools/score_data_package_candidate.py
-- Test paths: None detected
-- Missing paths: config/generated/repository-system-connections.json, tools/check_bot_framework.py
+- Test paths: tests/buddy-bootcamp-resource-picker.test.mjs, tests/professional-bootcamp-page.test.mjs, tests/test_bootcamp_candidate_hydrator.py
+- Missing paths: None detected
 - Path templates: benchmarks/america_gov/{sandbox.py,test_sandbox.py,catalog.json}, benchmarks/resource_mastery/{sandbox.py,test_sandbox.py}, study_packs/hub/{DAY1_NOTES.md,day1_audit.py,evidence/day1-inventory.json,evidence/drills.json}
 - Machine-local paths: /home/box/roadmap/_crons.json, /home/box/roadmap/coverage_snapshot.json
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/CHAT_VS_REPO_TRUTH.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 2
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
 - Implementation paths: buddy/memory/places.json, website/chat-data.js
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/CI_FAILURE_CATALOG_2026-12-15.md
 
-- Status: broken_path_references
-- Actionable claim lines: 27
-- Implementation paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 28
+- Implementation paths: tools/build_dreamco_institute_catalog.py, tools/build_dreamco_training_catalog.py
 - Test paths: tests/test_dreamco_automation_workflows.py
-- Missing paths: tests/test_ci_failure_workflow_guards.py
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/DAILY_APPROVAL_LIST.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
+- Implementation paths: tools/daily_approval_list.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/DAILY_BOT_STUDY_SCAN.md
@@ -26032,38 +26336,38 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### reports/DATA_PACKAGE_PRODUCT_PLAN.md
 
-- Status: broken_path_references
-- Actionable claim lines: 17
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 21
 - Implementation paths: buddy/learning/multi_perspective_policy.json, buddy/learning/open_code_perspective.py, buddy/learning/study_data_schema.json, server/data-rights-policy.ts, server/routes.ts, tools/build_maximum_sandbox_matrix.py, tools/build_ontology_snapshot.py, tools/build_universal_capability_benchmark.py, tools/build_universal_work_ai_catalog.py, tools/score_data_package_candidate.py
-- Test paths: None detected
-- Missing paths: config/generated/universal-work-ai-catalog.json
+- Test paths: tests/routes-buddy-complaints.test.mjs, tests/routes-communication-twin-contract.test.mjs, tests/routes-demand-model-api.test.mjs
+- Missing paths: None detected
 - Path templates: tools/build_hf_*_packages.py
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/DATA_PACKAGE_WEEK1_EVIDENCE.md
 
-- Status: broken_path_references
+- Status: implementation_and_test_paths_referenced_not_verified
 - Actionable claim lines: 7
 - Implementation paths: buddy/learning/multi_perspective_policy.json, tools/build_sellable_data_package.py, tools/license_provenance_gate.py, tools/minimal_json_schema.py, tools/score_data_package_candidate.py
 - Test paths: tests/test_license_provenance_gate.py
-- Missing paths: as_is/candidate.json, as_is/license_gate.json, buddy/learning/multi_view_synthesizer.py, buddy/learning/sellable_package_schema.json, config/generated/universal-work-ai-catalog.json, templates/license_gate.json
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/DIVISION_55_ALIGNMENT.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: App_bots/Dream3D.json, tools/audit_bot_division_placement.py
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/DREAMCO_SEARCH_INDEX.md
@@ -26080,26 +26384,26 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### reports/FLEET_MASSIVE_UPDATE_2026-10-03.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 41
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 42
 - Implementation paths: website/fleet-status.html, website/nav.js, website/work-desk.html
-- Test paths: None detected
+- Test paths: tests/test_build_fleet_status.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: /home/box/os-scheduler, /home/box/roadmap/CERTIFY_FIRST_ORDER.md, /home/box/roadmap/MASTER_ROADMAP_CROSSWALK.md, /workspace/Dreamcobots-trust-gate, /workspace/Dreamcobots/docs/BUDDY_FRONTIER_PROMOTION_CHECKLIST.md, /workspace/Dreamcobots/reports/HUGGINGFACE_CAPABILITY_PACKS.md, /workspace/Dreamcobots/reports/PROD_CONNECTIVITY_SCAN.md, /workspace/Dreamcobots/study_packs, /workspace/Dreamcobots/study_packs/nlp-tasks, /workspace/agent-proc-table.tsv, /workspace/agents_proc_table.md, /workspace/api-surface, /workspace/biz-productivity-mfg, /workspace/bootcamp-evidence, /workspace/bootcamp-fix, /workspace/buddy-adapter-registry, /workspace/buddy-code-frontier, /workspace/buddy-debug-arena, /workspace/buddy-frontier/FRONTIER_STATUS.md, /workspace/buddy-logic-bench, /workspace/buddy-multimodal-trainer, /workspace/buddy-os-shell, /workspace/buddy-rca, /workspace/buddy-reasoning, /workspace/buddy-tokenizers, /workspace/buddydemo, /workspace/coding-courses, /workspace/college-catalog, /workspace/connectivity-scan, /workspace/cp-factory, /workspace/dc-buddy-demos, /workspace/dc-ecp, /workspace/dc-land, /workspace/deps-license-scan-report.md, /workspace/distill-contract, /workspace/div-gates, /workspace/dp-merchant/reports/DATA_PACKAGE_WEEK1_EVIDENCE.md, /workspace/dreamcobots-9576, /workspace/dreamcobots-branch-plan/BRANCH_PLAN_READINESS.md, /workspace/dreamcobots-edu-pr, /workspace/dreamcobots-model-access, /workspace/ecp-repo, /workspace/edu-benchmark, /workspace/edu-mastery-scorecards, /workspace/eng-gap-closure, /workspace/evidence-ledger, /workspace/f0-scorecard-draft, /workspace/fleet-gap/gap_summary.md, /workspace/gain-repo, /workspace/github-competitor, /workspace/goals-gates, /workspace/hf-accelerate, /workspace/hf-catalog-adapter, /workspace/hf-datasets-pack, /workspace/hf-day1-evidence, /workspace/hf-deps-pins, /workspace/hf-evaluate-pack, /workspace/hf-license-audit, /workspace/hf-license-audit/table.md, /workspace/hf-mastery/HF_CERT_LEDGER.md, /workspace/hf-swarm-status, /workspace/hf-transformers-core, /workspace/hub-day1-wt, /workspace/issues-kernel/triage-2026-09-28.md, /workspace/lp-strategies-wt, /workspace/masterbot-os/MASTERBOT_OS_READINESS.md, /workspace/media-game-mastery/plan-media-game-mastery.md, /workspace/memory-f0-wt, /workspace/mm-pack, /workspace/modernization/MODERNIZATION_TRACK_BASELINE.md, /workspace/nlp-tasks-build, /workspace/oer-ingest, /workspace/onet-ingest, /workspace/os-acl, /workspace/os-scheduler-p0, /workspace/pages-universe, /workspace/parity-fixes/parity-fixes.patch, /workspace/pathb-router, /workspace/plan-model-access, /workspace/platform-expansion, /workspace/prc-audit, /workspace/prod-cert-gate, /workspace/prod-plan-closure, /workspace/push-arena, /workspace/repair-scan, /workspace/resource-graph, /workspace/shared/buddy-tooluse-arena-baseline.md, /workspace/shared/lp-factory, /workspace/study-skills-os, /workspace/study_packs/trl, /workspace/teacher-curriculum/GROK_TEACHES_BUDDY_SYLLABUS_v0.md, /workspace/triangulation, /workspace/wt-k12, /workspace/wt-secrets
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/FLEET_RUNTIME_AUDIT.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 4
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
 - Implementation paths: buddy/fleet_runtime/divisions.py, buddy/fleet_runtime/fixtures.py, tools/fleet_runtime_audit.py, tools/generate_bot_manifests.py
-- Test paths: None detected
+- Test paths: tests/test_audit_65_divisions_readiness.py, tests/test_bootcamp_division_source_plan.py, tests/test_buddy_division_schema_provisioning.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/FREE_ACTIONS.md
@@ -26116,14 +26420,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### reports/GENERATED_ARTIFACT_REFRESH_REVIEW_2026-12-14.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
+- Implementation paths: tools/refresh_buddy_technology_radar.py, tools/validate_generated_artifact_pr.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/GOALS_TO_PRODUCTION_GATES.md
@@ -26140,14 +26444,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### reports/GROK_CHAT_SESSION_SNAPSHOT.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 1
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 3
 - Implementation paths: buddy/learning/learning_strategies_catalog.json, buddy/learning/reasoning_and_learning_registry.py, buddy/learning/reasoning_techniques_catalog.json, tools/ensure_bots_production_ready.py
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/GROK_HELP_AND_SUGGESTIONS_INDEX.md
@@ -26188,14 +26492,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### reports/HF_TOMORROW_SWARM_STATUS.md
 
-- Status: broken_path_references
-- Actionable claim lines: 6
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
 - Implementation paths: tools/buddy_scan_hubs.py, tools/build_hf_capability_packs.py, tools/build_hf_download_packages.py
-- Test paths: None detected
-- Missing paths: drills/drill_03_gated_probe.py, nlp-tasks-build/gen.py, tools/download_hf_package.sh
+- Test paths: tests/test_buddy_scan_hubs.py, tests/test_build_hf_capability_packs.py, tests/test_build_hf_download_packages.py
+- Missing paths: None detected
 - Path templates: study_packs/multimodal/evidence/run_<ts>.json, study_packs/nlp-tasks/*/sources.json, study_packs/transformers/evidence/run_<ts>.json
 - Machine-local paths: /tmp/hf-pins-venv, /workspace/Dreamcobots, /workspace/buddy-tokenizers, /workspace/hf-datasets-pack, /workspace/hf-license-audit/hub_license_audit.json, /workspace/hf-pins-venv, /workspace/hf-transformers-core, /workspace/onet-recon, /workspace/pathb-router, /workspace/study_packs/trl
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/HUGGINGFACE_CAPABILITY_PACKS.md
@@ -26236,26 +26540,26 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### reports/MASTERBOT_FLEET_RECONCILIATION.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: tools/build_fleet_shared_improvement_adoption_map.py, tools/check_shared_fleet_improvement_inheritance.py, tools/reconcile_masterbot_fleet.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/MASTERBOT_ROLE_ASSIGNMENT_STATUS.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 3
+- Implementation paths: buddy/learning/masterbot_role_assignments.py, tools/build_masterbot_role_assignments.py
+- Test paths: tests/test_masterbot_role_assignments.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/MASTER_ROADMAP_CROSSWALK.md
@@ -26272,38 +26576,38 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### reports/OS_OBSERVABILITY.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 1
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
 - Implementation paths: website/actions.html, website/data/os-observability-metrics.json, website/os-observability.js, website/os.html
-- Test paths: None detected
+- Test paths: tests/actions-page.test.mjs, tests/buddy-local-compute-actions-worker.test.mjs, tests/deploy_actions_runs_live_monitor.test.mjs
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/P0_PLAN_GAP_QUEUE.md
 
-- Status: broken_path_references
-- Actionable claim lines: 9
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 13
 - Implementation paths: server/index.ts, server/routes.ts, tools/build_customer_model_plan.py, tools/check_frontier_claim_trust_gates.py, tools/run_weight_balancer.py, website/actions.html
-- Test paths: None detected
-- Missing paths: config/generated/grok-owner-systems.json, evidence/api_scan_main_5ba09f2.json
+- Test paths: tests/actions-page.test.mjs, tests/buddy-local-compute-actions-worker.test.mjs, tests/deploy_actions_runs_live_monitor.test.mjs
+- Missing paths: None detected
 - Path templates: server/**/*.ts
 - Machine-local paths: /workspace/api-surface/API_SURFACE_MAP.md
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/PAGES_FEATURE_AUDIT.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 2
 - Implementation paths: tools/audit_pages_features.py
-- Test paths: None detected
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/PLAN_SHELF.md
@@ -26318,22 +26622,10 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
-### reports/PRODUCTION_CERT_GATE.md
+### reports/PRIVACY_CHECK.md
 
-- Status: broken_path_references
-- Actionable claim lines: 6
-- Implementation paths: tools/check_frontier_claim_trust_gates.py, tools/ensure_bots_production_ready.py, tools/run_24h_sandbox_soak.py
-- Test paths: None detected
-- Missing paths: config/generated/sandbox-24h-tick.json
-- Path templates: None detected
-- Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
-- Execution verified: No; run-specific evidence is required.
-
-### reports/PRODUCTION_EVIDENCE_LEDGER.md
-
-- Status: implementation_reference_missing
-- Actionable claim lines: 5
+- Status: reference_only
+- Actionable claim lines: 0
 - Implementation paths: None detected
 - Test paths: None detected
 - Missing paths: None detected
@@ -26342,40 +26634,64 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
-### reports/PRODUCTION_READINESS_OFFLOAD.md
+### reports/PRODUCTION_CERT_GATE.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 5
-- Implementation paths: tools/grok_run_owner_systems.py
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: tools/check_frontier_claim_trust_gates.py, tools/ensure_bots_production_ready.py, tools/run_24h_sandbox_soak.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
+- Execution verified: No; run-specific evidence is required.
+
+### reports/PRODUCTION_EVIDENCE_LEDGER.md
+
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
+- Implementation paths: buddy/telemetry/evidence_ledger.py, tools/build_production_readiness_evidence_manifest.py, tools/generate_production_evidence_ledger.py
+- Test paths: tests/test_evidence_ledger.py, tests/test_production_evidence_ledger.py
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
+- Execution verified: No; run-specific evidence is required.
+
+### reports/PRODUCTION_READINESS_OFFLOAD.md
+
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: tools/grok_run_owner_systems.py
+- Test paths: tests/test_grok_run_owner_systems.py
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/PRODUCTION_READINESS_REPORT.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 1
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
 - Implementation paths: server/index.ts, server/observability.ts, server/openaiConfig.ts, server/stripeClient.ts, server/webhookHandlers.ts
-- Test paths: None detected
+- Test paths: tests/observability.test.ts, tests/openai-config.test.ts, tests/os-observability-tiles.test.mjs
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/PRODUCTION_READINESS_STATUS_20261219.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 2
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
 - Implementation paths: tools/audit_bot_division_placement.py, website/desks.css, website/wiring.html
-- Test paths: None detected
+- Test paths: tests/factory-desks.test.mjs, tests/test_factory_desks.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/PRODUCTION_SCAN.md
@@ -26392,26 +26708,26 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### reports/PROD_CONNECTIVITY_SCAN.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
 - Implementation paths: website/actions.html
-- Test paths: None detected
+- Test paths: tests/actions-page.test.mjs, tests/buddy-local-compute-actions-worker.test.mjs, tests/deploy_actions_runs_live_monitor.test.mjs
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/PROD_RESOURCE_CONNECTION_QUEUE.md
 
-- Status: broken_path_references
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: config/path-d-buddy-selector-allowlist.json, shared/os-event-bus-contract.ts, website/agents.html, website/bootcamp.html, website/buddy-os-bus.js, website/data-packages.html, website/frontier.html, website/issues.html, website/packages.html, website/pulls.html
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 11
+- Implementation paths: tools/generate_resource_connection_catalog.py, website/resource-connection-center.html, website/resource-connection-center.js
+- Test paths: tests/resource-connection-center.test.mjs
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/PROFESSIONAL_BOOTCAMP.md
@@ -26428,26 +26744,26 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### reports/REPO_AUTONOMOUS_SYSTEMS_PLAN.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 2
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 3
 - Implementation paths: tools/audit_repository_connections.py, tools/build_hf_capability_packs.py, tools/build_universal_work_ai_catalog.py
-- Test paths: None detected
+- Test paths: tests/test_build_hf_capability_packs.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/STALE_PR_BRANCH_RECONCILIATION_PLAN_2026-12-15.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 10
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 12
+- Implementation paths: tools/build_dreamco_institute_resource_plan.py, tools/cleanup_stale_branches.py, tools/dreamco_global_reconciliation.py
+- Test paths: tests/test_cleanup_stale_branches.py, tests/test_dreamco_global_reconciliation.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/UNMERGED_PR_VAULT.md
@@ -26464,26 +26780,26 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### reports/branch-health-daily.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: tools/branch_health_daily.py, website/branch-health.html
+- Test paths: tests/test_branch_health_fail_closed.py, tests/test_branch_health_public_report.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/buddy-study-evidence/2026-11-26/session-45842272031/session-report.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: tools/buddy_failure_report.mjs, tools/buddy_study_dataset.py, tools/run_buddy_study_evidence_session.py
+- Test paths: tests/buddy-failure-report.test.mjs
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/buddy-study-evidence/2026-11-26/session-45846724922/session-report.md
@@ -26500,38 +26816,38 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### reports/reconciliation/bootcamp-foundry-runtime-gap-audit-2026-12-15.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 9
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 13
 - Implementation paths: buddy/agent/agentic_workbench.py, buddy/capabilities/runtime.py, buddy/capabilities/task_store.py, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/permissions.py, buddy/orchestrator/master_frontier_engine.py, buddy_os/governance/approval_policy.yaml, server/oauth-login.ts, tools/run_capability_sandbox.py
-- Test paths: None detected
+- Test paths: tests/buddy-realtime-chat-runtime.test.ts, tests/fleet-runtime.test.ts, tests/oauth-login-policy.test.mjs
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### schemas/benchmarks/capability.schema.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: tools/buddy_capability_scheduler.py, tools/buddy_connector_capability_audit.py, tools/generate_buddy_category_system_registry.py
+- Test paths: tests/test_buddy_connector_capability_audit.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### scoring-criteria.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
+- Implementation paths: website/scoring-criteria.html
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### services/opportunity_engine/README.md
@@ -26584,20 +26900,80 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### stages/09_watchtower/HUSTLE_ENGINE.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: shared/buddy-role-engine-contract.ts, tools/buddy_bootcamp_engine.py, tools/buddy_learning_income_engine.py
+- Test paths: tests/test_buddy_learning_income_engine.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### stages/09_watchtower/OPPORTUNITY_ENGINE.md
 
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 17
+- Implementation paths: tools/validate_buddy_universal_opportunity_contract.py
+- Test paths: tests/test_documented_implementations_exist.py
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
+- Execution verified: No; run-specific evidence is required.
+
+### stages/09_watchtower/README.md
+
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: buddy_os/server/civic_navigator_api.py
+- Test paths: tests/test_documented_implementations_exist.py
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
+- Execution verified: No; run-specific evidence is required.
+
+### stages/09_watchtower/SOURCE_INGESTION.md
+
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: buddy/knowledge/authorized_web_ingestion.py
+- Test paths: tests/test_authorized_web_ingestion.py
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
+- Execution verified: No; run-specific evidence is required.
+
+### starter_models/README.md
+
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: tools/starter_model/rights.py
+- Test paths: tests/test_clean_room_rights.py, tests/test_starter_model_rights.py
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
+- Execution verified: No; run-specific evidence is required.
+
+### starter_models/SPEC.md
+
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: shared/customer-model-tenant-contract.ts
+- Test paths: tests/test_documented_implementations_exist.py
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
+- Execution verified: No; run-specific evidence is required.
+
+### starter_models/results-2027-01-01-ci-linux/SCOREBOARD.md
+
 - Status: implementation_reference_missing
-- Actionable claim lines: 14
+- Actionable claim lines: 1
 - Implementation paths: None detected
 - Test paths: None detected
 - Missing paths: None detected
@@ -26606,22 +26982,22 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
-### stages/09_watchtower/README.md
+### starter_models/results-2027-01-01-ci-macos/SCOREBOARD.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: buddy_os/server/civic_navigator_api.py
+- Status: implementation_reference_missing
+- Actionable claim lines: 1
+- Implementation paths: None detected
 - Test paths: None detected
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
-### stages/09_watchtower/SOURCE_INGESTION.md
+### starter_models/results-2027-01-01-linux/SCOREBOARD.md
 
 - Status: implementation_reference_missing
-- Actionable claim lines: 3
+- Actionable claim lines: 1
 - Implementation paths: None detected
 - Test paths: None detected
 - Missing paths: None detected
@@ -26656,14 +27032,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### study_packs/accelerate/CARD.md
 
-- Status: broken_path_references
+- Status: implementation_reference_missing
 - Actionable claim lines: 2
 - Implementation paths: None detected
 - Test paths: None detected
-- Missing paths: scripts/smoke_offload.py
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
 ### study_packs/accelerate/lessons/01_device_maps.md
@@ -26704,38 +27080,38 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### study_packs/career_pathways/README.md
 
-- Status: broken_path_references
-- Actionable claim lines: 24
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 25
 - Implementation paths: tools/license_provenance_gate.py
-- Test paths: None detected
-- Missing paths: authored/coverage_rules.json, authored/outline_topics.json, authored/release_changes.json, authored/target_overrides.json, data/majors_selected.json, data/practice_tasks.json, docs/data_dictionary.json, docs/make_data_dictionary.py, evidence/GENERATED_MANIFEST.json, evidence/holdout_kit/REVEALED_KEY.json, evidence/holdout_kit/VERIFIED_SHAS.json, evidence/scorer_input_cs_selfassessed.json
+- Test paths: tests/test_license_provenance_gate.py
+- Missing paths: None detected
 - Path templates: <evidence_root>/<kind>/<asset_id>/<run>.json, data/dreamco_knowledge/evidence/regression/<asset_id>/<YYYYMMDD>-<NN>.json
 - Machine-local paths: /home/box/.ecp-holdout/passphrase, /workspace/edu-career-pathways-private
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### study_packs/career_pathways/docs/DATA_DICTIONARY.md
 
-- Status: broken_path_references
+- Status: implementation_reference_missing
 - Actionable claim lines: 50
 - Implementation paths: None detected
 - Test paths: None detected
-- Missing paths: data/majors_selected.json, data/practice_tasks.json, docs/data_dictionary.json, docs/make_data_dictionary.py, evidence/GENERATED_MANIFEST.json, evidence/holdout_kit/REVEALED_KEY.json, evidence/holdout_kit/VERIFIED_SHAS.json, evidence/holdout_kit/items.json
+- Missing paths: None detected
 - Path templates: data/dreamco_knowledge/evidence/holdout/<asset_id>/<run>.json, data/dreamco_knowledge/evidence/holdout/<asset_id>/<run>.results.json, data/dreamco_knowledge/evidence/regression/<asset_id>/<run>.json, data/dreamco_knowledge/evidence/regression/<asset_id>/<run>.results.json, study_plans/<stem>/asset.json, study_plans/<stem>/candidate.json, study_plans/<stem>/license_gate.json, study_plans/<stem>/plan.json, study_plans/<stem>/provenance.json
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
 ### study_packs/career_pathways/evidence/holdout_kit/README.md
 
-- Status: broken_path_references
+- Status: implementation_reference_missing
 - Actionable claim lines: 20
 - Implementation paths: None detected
 - Test paths: None detected
-- Missing paths: data/practice_tasks.json
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: /workspace/dc-ecp
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
 ### study_packs/career_pathways/evidence/holdout_kit/items.md
@@ -26764,338 +27140,338 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### study_packs/career_pathways/study_plans/03.0104_environmental_science.md
 
-- Status: broken_path_references
+- Status: implementation_reference_missing
 - Actionable claim lines: 7
 - Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: data/practice_tasks.json, study_plans/03.0104_environmental_science/license_gate.json, study_plans/03.0104_environmental_science/provenance.json
-- Path templates: None detected
-- Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
-- Execution verified: No; run-specific evidence is required.
-
-### study_packs/career_pathways/study_plans/09.0101_speech_communication_and_rhetoric.md
-
-- Status: broken_path_references
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: data/practice_tasks.json, study_plans/09.0101_speech_communication_and_rhetoric/license_gate.json, study_plans/09.0101_speech_communication_and_rhetoric/provenance.json
-- Path templates: None detected
-- Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
-- Execution verified: No; run-specific evidence is required.
-
-### study_packs/career_pathways/study_plans/11.0401_information_science_studies.md
-
-- Status: broken_path_references
-- Actionable claim lines: 17
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: data/practice_tasks.json, study_plans/11.0401_information_science_studies/license_gate.json, study_plans/11.0401_information_science_studies/provenance.json
-- Path templates: None detected
-- Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
-- Execution verified: No; run-specific evidence is required.
-
-### study_packs/career_pathways/study_plans/11.0701_computer_science.md
-
-- Status: broken_path_references
-- Actionable claim lines: 22
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: data/practice_tasks.json, study_plans/11.0701_computer_science/license_gate.json, study_plans/11.0701_computer_science/provenance.json
-- Path templates: None detected
-- Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
-- Execution verified: No; run-specific evidence is required.
-
-### study_packs/career_pathways/study_plans/13.1202_elementary_education_and_teaching.md
-
-- Status: broken_path_references
-- Actionable claim lines: 9
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: data/practice_tasks.json, study_plans/13.1202_elementary_education_and_teaching/license_gate.json, study_plans/13.1202_elementary_education_and_teaching/provenance.json
-- Path templates: None detected
-- Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
-- Execution verified: No; run-specific evidence is required.
-
-### study_packs/career_pathways/study_plans/14.0801_civil_engineering_general.md
-
-- Status: broken_path_references
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: data/practice_tasks.json, study_plans/14.0801_civil_engineering_general/license_gate.json, study_plans/14.0801_civil_engineering_general/provenance.json
-- Path templates: None detected
-- Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
-- Execution verified: No; run-specific evidence is required.
-
-### study_packs/career_pathways/study_plans/14.0901_computer_engineering_general.md
-
-- Status: broken_path_references
-- Actionable claim lines: 13
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: data/practice_tasks.json, study_plans/14.0901_computer_engineering_general/license_gate.json, study_plans/14.0901_computer_engineering_general/provenance.json
-- Path templates: None detected
-- Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
-- Execution verified: No; run-specific evidence is required.
-
-### study_packs/career_pathways/study_plans/14.1001_electrical_and_electronics_engineering.md
-
-- Status: broken_path_references
-- Actionable claim lines: 11
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: data/practice_tasks.json, study_plans/14.1001_electrical_and_electronics_engineering/license_gate.json, study_plans/14.1001_electrical_and_electronics_engineering/provenance.json
-- Path templates: None detected
-- Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
-- Execution verified: No; run-specific evidence is required.
-
-### study_packs/career_pathways/study_plans/14.1901_mechanical_engineering.md
-
-- Status: broken_path_references
-- Actionable claim lines: 17
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: data/practice_tasks.json, study_plans/14.1901_mechanical_engineering/license_gate.json, study_plans/14.1901_mechanical_engineering/provenance.json
-- Path templates: None detected
-- Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
-- Execution verified: No; run-specific evidence is required.
-
-### study_packs/career_pathways/study_plans/23.0101_english_language_and_literature_general.md
-
-- Status: broken_path_references
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: data/practice_tasks.json, study_plans/23.0101_english_language_and_literature_general/license_gate.json, study_plans/23.0101_english_language_and_literature_general/provenance.json
-- Path templates: None detected
-- Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
-- Execution verified: No; run-specific evidence is required.
-
-### study_packs/career_pathways/study_plans/26.0101_biology_biological_sciences_general.md
-
-- Status: broken_path_references
-- Actionable claim lines: 5
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: data/practice_tasks.json, study_plans/26.0101_biology_biological_sciences_general/license_gate.json, study_plans/26.0101_biology_biological_sciences_general/provenance.json
-- Path templates: None detected
-- Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
-- Execution verified: No; run-specific evidence is required.
-
-### study_packs/career_pathways/study_plans/27.0101_mathematics_general.md
-
-- Status: broken_path_references
-- Actionable claim lines: 10
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: data/practice_tasks.json, study_plans/27.0101_mathematics_general/license_gate.json, study_plans/27.0101_mathematics_general/provenance.json
-- Path templates: None detected
-- Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
-- Execution verified: No; run-specific evidence is required.
-
-### study_packs/career_pathways/study_plans/27.0501_statistics_general.md
-
-- Status: broken_path_references
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: data/practice_tasks.json, study_plans/27.0501_statistics_general/license_gate.json, study_plans/27.0501_statistics_general/provenance.json
-- Path templates: None detected
-- Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
-- Execution verified: No; run-specific evidence is required.
-
-### study_packs/career_pathways/study_plans/40.0501_chemistry_general.md
-
-- Status: broken_path_references
-- Actionable claim lines: 9
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: data/practice_tasks.json, study_plans/40.0501_chemistry_general/license_gate.json, study_plans/40.0501_chemistry_general/provenance.json
-- Path templates: None detected
-- Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
-- Execution verified: No; run-specific evidence is required.
-
-### study_packs/career_pathways/study_plans/40.0801_physics_general.md
-
-- Status: broken_path_references
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: data/practice_tasks.json, study_plans/40.0801_physics_general/license_gate.json, study_plans/40.0801_physics_general/provenance.json
-- Path templates: None detected
-- Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
-- Execution verified: No; run-specific evidence is required.
-
-### study_packs/career_pathways/study_plans/42.0101_psychology_general.md
-
-- Status: broken_path_references
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: data/practice_tasks.json, study_plans/42.0101_psychology_general/license_gate.json, study_plans/42.0101_psychology_general/provenance.json
-- Path templates: None detected
-- Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
-- Execution verified: No; run-specific evidence is required.
-
-### study_packs/career_pathways/study_plans/43.0104_criminal_justice_safety_studies.md
-
-- Status: broken_path_references
-- Actionable claim lines: 5
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: data/practice_tasks.json, study_plans/43.0104_criminal_justice_safety_studies/license_gate.json, study_plans/43.0104_criminal_justice_safety_studies/provenance.json
-- Path templates: None detected
-- Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
-- Execution verified: No; run-specific evidence is required.
-
-### study_packs/career_pathways/study_plans/44.0701_social_work.md
-
-- Status: broken_path_references
-- Actionable claim lines: 9
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: data/practice_tasks.json, study_plans/44.0701_social_work/license_gate.json, study_plans/44.0701_social_work/provenance.json
-- Path templates: None detected
-- Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
-- Execution verified: No; run-specific evidence is required.
-
-### study_packs/career_pathways/study_plans/45.0601_economics_general.md
-
-- Status: broken_path_references
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: data/practice_tasks.json, study_plans/45.0601_economics_general/license_gate.json, study_plans/45.0601_economics_general/provenance.json
-- Path templates: None detected
-- Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
-- Execution verified: No; run-specific evidence is required.
-
-### study_packs/career_pathways/study_plans/45.1001_political_science_and_government_general.md
-
-- Status: broken_path_references
-- Actionable claim lines: 5
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: data/practice_tasks.json, study_plans/45.1001_political_science_and_government_general/license_gate.json, study_plans/45.1001_political_science_and_government_general/provenance.json
-- Path templates: None detected
-- Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
-- Execution verified: No; run-specific evidence is required.
-
-### study_packs/career_pathways/study_plans/50.0409_graphic_design.md
-
-- Status: broken_path_references
-- Actionable claim lines: 11
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: data/practice_tasks.json, study_plans/50.0409_graphic_design/license_gate.json, study_plans/50.0409_graphic_design/provenance.json
-- Path templates: None detected
-- Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
-- Execution verified: No; run-specific evidence is required.
-
-### study_packs/career_pathways/study_plans/51.2001_pharmacy.md
-
-- Status: broken_path_references
-- Actionable claim lines: 4
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: data/practice_tasks.json, study_plans/51.2001_pharmacy/license_gate.json, study_plans/51.2001_pharmacy/provenance.json
-- Path templates: None detected
-- Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
-- Execution verified: No; run-specific evidence is required.
-
-### study_packs/career_pathways/study_plans/51.3801_registered_nursing_registered_nurse.md
-
-- Status: broken_path_references
-- Actionable claim lines: 10
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: data/practice_tasks.json, study_plans/51.3801_registered_nursing_registered_nurse/license_gate.json, study_plans/51.3801_registered_nursing_registered_nurse/provenance.json
-- Path templates: None detected
-- Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
-- Execution verified: No; run-specific evidence is required.
-
-### study_packs/career_pathways/study_plans/52.0201_business_administration_and_management_general.md
-
-- Status: broken_path_references
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: data/practice_tasks.json, study_plans/52.0201_business_administration_and_management_general/license_gate.json, study_plans/52.0201_business_administration_and_management_general/provenance.json
-- Path templates: None detected
-- Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
-- Execution verified: No; run-specific evidence is required.
-
-### study_packs/career_pathways/study_plans/52.0301_accounting.md
-
-- Status: broken_path_references
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: data/practice_tasks.json, study_plans/52.0301_accounting/license_gate.json, study_plans/52.0301_accounting/provenance.json
-- Path templates: None detected
-- Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
-- Execution verified: No; run-specific evidence is required.
-
-### study_packs/career_pathways/study_plans/52.0801_finance_general.md
-
-- Status: broken_path_references
-- Actionable claim lines: 5
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: data/practice_tasks.json, study_plans/52.0801_finance_general/license_gate.json, study_plans/52.0801_finance_general/provenance.json
-- Path templates: None detected
-- Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
-- Execution verified: No; run-specific evidence is required.
-
-### study_packs/career_pathways/study_plans/52.1401_marketing_marketing_management_general.md
-
-- Status: broken_path_references
-- Actionable claim lines: 9
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: data/practice_tasks.json, study_plans/52.1401_marketing_marketing_management_general/license_gate.json, study_plans/52.1401_marketing_marketing_management_general/provenance.json
-- Path templates: None detected
-- Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
-- Execution verified: No; run-specific evidence is required.
-
-### study_packs/datasets/CARD.md
-
-- Status: test_reference_missing
-- Actionable claim lines: 4
-- Implementation paths: tools/build_hf_capability_packs.py
 - Test paths: None detected
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### study_packs/career_pathways/study_plans/09.0101_speech_communication_and_rhetoric.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 7
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### study_packs/career_pathways/study_plans/11.0401_information_science_studies.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 17
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### study_packs/career_pathways/study_plans/11.0701_computer_science.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 22
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### study_packs/career_pathways/study_plans/13.1202_elementary_education_and_teaching.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 9
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### study_packs/career_pathways/study_plans/14.0801_civil_engineering_general.md
+
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 11
+- Implementation paths: tools/build_engineering_gap_closure_plan.py
+- Test paths: tests/test_documented_implementations_exist.py
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
+- Execution verified: No; run-specific evidence is required.
+
+### study_packs/career_pathways/study_plans/14.0901_computer_engineering_general.md
+
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 16
+- Implementation paths: tools/build_engineering_gap_closure_plan.py
+- Test paths: tests/test_documented_implementations_exist.py
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
+- Execution verified: No; run-specific evidence is required.
+
+### study_packs/career_pathways/study_plans/14.1001_electrical_and_electronics_engineering.md
+
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 14
+- Implementation paths: tools/build_engineering_gap_closure_plan.py
+- Test paths: tests/test_documented_implementations_exist.py
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
+- Execution verified: No; run-specific evidence is required.
+
+### study_packs/career_pathways/study_plans/14.1901_mechanical_engineering.md
+
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 20
+- Implementation paths: tools/build_engineering_gap_closure_plan.py
+- Test paths: tests/test_documented_implementations_exist.py
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
+- Execution verified: No; run-specific evidence is required.
+
+### study_packs/career_pathways/study_plans/23.0101_english_language_and_literature_general.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 7
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### study_packs/career_pathways/study_plans/26.0101_biology_biological_sciences_general.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 5
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### study_packs/career_pathways/study_plans/27.0101_mathematics_general.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 10
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### study_packs/career_pathways/study_plans/27.0501_statistics_general.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 6
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### study_packs/career_pathways/study_plans/40.0501_chemistry_general.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 9
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### study_packs/career_pathways/study_plans/40.0801_physics_general.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 8
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### study_packs/career_pathways/study_plans/42.0101_psychology_general.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 4
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### study_packs/career_pathways/study_plans/43.0104_criminal_justice_safety_studies.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 5
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### study_packs/career_pathways/study_plans/44.0701_social_work.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 9
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### study_packs/career_pathways/study_plans/45.0601_economics_general.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 8
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### study_packs/career_pathways/study_plans/45.1001_political_science_and_government_general.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 5
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### study_packs/career_pathways/study_plans/50.0409_graphic_design.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 11
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### study_packs/career_pathways/study_plans/51.2001_pharmacy.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 4
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### study_packs/career_pathways/study_plans/51.3801_registered_nursing_registered_nurse.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 10
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### study_packs/career_pathways/study_plans/52.0201_business_administration_and_management_general.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 8
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### study_packs/career_pathways/study_plans/52.0301_accounting.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 6
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### study_packs/career_pathways/study_plans/52.0801_finance_general.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 5
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### study_packs/career_pathways/study_plans/52.1401_marketing_marketing_management_general.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 9
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### study_packs/datasets/CARD.md
+
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: tools/build_hf_capability_packs.py
+- Test paths: tests/test_build_hf_capability_packs.py
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### study_packs/datasets/evidence/README.md
@@ -27148,14 +27524,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### study_packs/evaluate/CARD.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 1
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
 - Implementation paths: buddy/bench/scorecard.py, buddy/learning/bootcamp.py, tools/build_hf_capability_packs.py
-- Test paths: None detected
+- Test paths: tests/buddy-bootcamp-resource-picker.test.mjs, tests/professional-bootcamp-page.test.mjs, tests/test_bootcamp_candidate_hydrator.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### study_packs/evaluate/evidence/2026-09-28_fallback_parity.md
@@ -27208,14 +27584,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### study_packs/hub/DAY1_DRILL_NOTES.md
 
-- Status: broken_path_references
-- Actionable claim lines: 3
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 4
 - Implementation paths: tools/build_hf_capability_packs.py, tools/build_hf_download_packages.py
-- Test paths: None detected
-- Missing paths: evidence/drill_05_inventory_audit.json, snapshots/169d4a43…/config.json
+- Test paths: tests/test_build_hf_capability_packs.py, tests/test_build_hf_download_packages.py
+- Missing paths: None detected
 - Path templates: study_packs/<pack>/sources.json, study_packs/hf_packages/<pack>/package.json
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### study_packs/hub/DAY1_NOTES.md
@@ -27256,14 +27632,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### study_packs/multimodal/README.md
 
-- Status: broken_path_references
+- Status: implementation_reference_missing
 - Actionable claim lines: 1
 - Implementation paths: None detected
 - Test paths: None detected
-- Missing paths: evidence/latest.json, evidence/run_20260928T225217.json, recipes/av_trainer_handoff.yaml
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
 ### study_packs/nlp-tasks/README.md
@@ -27340,158 +27716,158 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### study_packs/pack.code/CARD.md
 
-- Status: broken_path_references
+- Status: reference_only
 - Actionable claim lines: 0
 - Implementation paths: None detected
 - Test paths: None detected
-- Missing paths: recipes/dpo.yaml, recipes/sft.yaml
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
 ### study_packs/pack.embed/CARD.md
 
-- Status: broken_path_references
+- Status: reference_only
 - Actionable claim lines: 0
 - Implementation paths: None detected
 - Test paths: None detected
-- Missing paths: recipes/dpo.yaml, recipes/sft.yaml
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
 ### study_packs/pack.instruct/CARD.md
 
-- Status: broken_path_references
+- Status: reference_only
 - Actionable claim lines: 0
 - Implementation paths: None detected
 - Test paths: None detected
-- Missing paths: recipes/dpo.yaml, recipes/sft.yaml
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
 ### study_packs/pack.reason/CARD.md
 
-- Status: broken_path_references
+- Status: reference_only
 - Actionable claim lines: 0
 - Implementation paths: None detected
 - Test paths: None detected
-- Missing paths: recipes/dpo.yaml, recipes/sft.yaml
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
 ### study_packs/pack.rerank/CARD.md
 
-- Status: broken_path_references
+- Status: reference_only
 - Actionable claim lines: 0
 - Implementation paths: None detected
 - Test paths: None detected
-- Missing paths: recipes/dpo.yaml, recipes/sft.yaml
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
 ### study_packs/pack.research/CARD.md
 
-- Status: broken_path_references
+- Status: reference_only
 - Actionable claim lines: 0
 - Implementation paths: None detected
 - Test paths: None detected
-- Missing paths: recipes/dpo.yaml, recipes/sft.yaml
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
 ### study_packs/pack.safety/CARD.md
 
-- Status: broken_path_references
+- Status: reference_only
 - Actionable claim lines: 0
 - Implementation paths: None detected
 - Test paths: None detected
-- Missing paths: recipes/dpo.yaml, recipes/sft.yaml
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
 ### study_packs/pack.speech/CARD.md
 
-- Status: broken_path_references
+- Status: reference_only
 - Actionable claim lines: 0
 - Implementation paths: None detected
 - Test paths: None detected
-- Missing paths: recipes/dpo.yaml, recipes/sft.yaml
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
 ### study_packs/pack.summarize/CARD.md
 
-- Status: broken_path_references
+- Status: reference_only
 - Actionable claim lines: 0
 - Implementation paths: None detected
 - Test paths: None detected
-- Missing paths: recipes/dpo.yaml, recipes/sft.yaml
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
 ### study_packs/pack.tools/CARD.md
 
-- Status: broken_path_references
+- Status: reference_only
 - Actionable claim lines: 0
 - Implementation paths: None detected
 - Test paths: None detected
-- Missing paths: recipes/dpo.yaml, recipes/sft.yaml
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
 ### study_packs/pack.translate/CARD.md
 
-- Status: broken_path_references
+- Status: reference_only
 - Actionable claim lines: 0
 - Implementation paths: None detected
 - Test paths: None detected
-- Missing paths: recipes/dpo.yaml, recipes/sft.yaml
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
 ### study_packs/pack.vision/CARD.md
 
-- Status: broken_path_references
+- Status: reference_only
 - Actionable claim lines: 0
 - Implementation paths: None detected
 - Test paths: None detected
-- Missing paths: recipes/dpo.yaml, recipes/sft.yaml
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
 ### study_packs/transformers/CARD.md
 
-- Status: broken_path_references
+- Status: reference_only
 - Actionable claim lines: 0
 - Implementation paths: None detected
 - Test paths: None detected
-- Missing paths: drills/run_drills.py
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
 ### study_packs/transformers/drills/README.md
@@ -27508,14 +27884,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### study_packs/trl/README.md
 
-- Status: broken_path_references
+- Status: reference_only
 - Actionable claim lines: 0
 - Implementation paths: None detected
 - Test paths: None detected
-- Missing paths: recipes/dpo.yaml, recipes/grpo.yaml, recipes/sft.yaml
+- Missing paths: None detected
 - Path templates: scripts/train_*.py
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
 ### study_packs/trl/_sources/AGENTS.md
@@ -27544,14 +27920,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### study_packs/trl/_sources/docs_HUGGINGFACE_MASTERY_PLAN.md
 
-- Status: broken_path_references
+- Status: implementation_reference_missing
 - Actionable claim lines: 3
 - Implementation paths: None detected
 - Test paths: None detected
-- Missing paths: config/generated/hf-hub-literacy-checklist.json
+- Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Repair or explicitly supersede the missing repository path references.
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
 ### study_packs/trl/eval_plan.md
@@ -27568,14 +27944,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### study_plans/GOOGLE_BOOTCAMP_GCAP.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 16
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 19
+- Implementation paths: tools/build_dreamco_bootcamp_120_candidates.py, tools/build_dreamco_bootcamp_seed_data.py, tools/build_dreamco_bootcamp_tokenizer_manifest.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### systems/README.md

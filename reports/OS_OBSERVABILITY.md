@@ -25,3 +25,10 @@ SLO/soak tiles for **Actions · PR · Issues · Agents** on existing Pages surfa
 ## Control-plane feed
 
 When DreamCo Control Plane artifacts exist, overwrite `website/data/os-observability-metrics.json` (and keep the reports stub in sync). Missing or invalid JSON → loader fail-closes to yellow.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/actions-page.test.mjs](tests/actions-page.test.mjs)
+- [tests/buddy-local-compute-actions-worker.test.mjs](tests/buddy-local-compute-actions-worker.test.mjs)
+- [tests/deploy_actions_runs_live_monitor.test.mjs](tests/deploy_actions_runs_live_monitor.test.mjs)
