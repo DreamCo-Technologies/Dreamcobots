@@ -48,6 +48,7 @@ test("unsupported multiplayer, unknown genres and game mechanics are not silentl
   assert.match(D.world("build a multiplayer racing game").note,/local prototype only/);
   assert.match(D.world("build a completely imaginary genre").note,/don't recognize/);
   assert.match(D.world("make a chess game").note,/don't have built-in rules for chess/);
+  assert.equal(D.world("make a chess game").customRequired,true);
   assert.equal(D.world("a shooter with 4 enemy drones").spec.foes,4);
 });
 test("authorized telemetry analyzer reports observed motion and rejects invalid frames", () => {
@@ -91,6 +92,7 @@ test("canonical catalog covers all requested families and runs every locally map
       assert.equal(parsed.customRequired, false, g.id);
       assert.equal(parsed.spec.kind, g.kind, g.id);
       if (g.sim) assert.equal(parsed.spec.sim, g.sim, g.id);
+      if (g.activity) { assert.equal(parsed.spec.activity,g.activity,g.id);assert.equal(parsed.spec.dims,2,g.id); }
       assert.ok(W.make(parsed.spec).test.won, g.id);
       if (g.status === "local_prototype") assert.ok(parsed.note.includes("local playable slice only"), g.id);
     }
@@ -102,7 +104,7 @@ test("canonical catalog covers all requested families and runs every locally map
 
 test("custom category requests cannot be silently satisfied by an unrelated runtime", () => {
   const before = D.world("Create a 3D racing game").spec;
-  const parsed = D.world("Make it a rhythm dance game", before);
+  const parsed = D.world("Make it a VR spatial game", before);
   assert.equal(parsed.customRequired, true);
   assert.match(parsed.note, /requires custom implementation/);
   assert.equal(D.world("Make a 4D prototype inspired by GTA", null, "puzzle_logic").spec.kind, "puzzle");
@@ -200,4 +202,61 @@ test("favorite-parts UI confirmation, preview selection, handoff and stale desig
   const input=find(panel,n=>n.id==="game-part-ideas");
   input.value="Something different";input.handlers.input();
   assert.equal(find(panel,n=>n.textContent==="Open full design in coding builder"),undefined);
+});
+
+test("all 17 original 2D activities have legal actions, objectives, and deterministic robot wins", () => {
+  const names=Object.keys(W.BOARD_NAMES);
+  assert.equal(names.length,17);
+  for(const activity of names) for(const seed of ["board-a","board-b","board-c"]){
+    const built=W.make({kind:"tabletop",activity,dims:4,seed});
+    assert.equal(built.spec.dims,2,activity);
+    assert.equal(built.spec.activity,activity);
+    assert.ok(built.test.won,activity);
+    assert.deepEqual(W.playtest(built.spec),built.test,activity);
+    const s=W.create(built.spec);
+    assert.ok(W.boardView(s).actions.length);
+    const before=JSON.stringify(s.board);
+    assert.equal(W.boardAction(s,"invalid"),false,activity);
+    assert.equal(JSON.stringify(s.board),before,activity);
+    assert.ok(V.scene(s,1.6).list.length,activity);
+  }
+  assert.throws(()=>W.create({kind:"tabletop",activity:"not-a-rule"}),/Unknown 2D/);
+});
+
+test("turn actions implement real economic, combat, construction and loss conditions", () => {
+  const make=activity=>W.create({kind:"tabletop",activity,seed:"mechanics"});
+  const act=(s,id)=>assert.equal(W.boardAction(s,id),true,id);
+  let s=make("tower");
+  act(s,"wave");assert.equal(s.status,"lost");
+  s=make("tower");act(s,"tower:0");assert.equal(s.board.gold,6);assert.equal(s.board.lanes[0],1);assert.ok(W.rewind(s));assert.equal(s.board.gold,9);assert.equal(s.board.lanes[0],0);
+  s=make("deck");act(s,"draft:blade");act(s,"card:0");assert.equal(s.board.enemy,15);assert.equal(s.board.energy,2);act(s,"end");assert.equal(s.board.hp,12);
+  s=make("factory");act(s,"run");assert.equal(s.board.goods,0);act(s,"place:0:belt");act(s,"place:1:processor");act(s,"place:2:belt");for(let j=0;j<3;j++)act(s,"run");assert.equal(s.status,"won");
+  s=make("build");assert.equal(W.boardAction(s,"place:0"),false);for(const i of [13,14,15,16])act(s,"place:"+i);assert.equal(s.status,"won");assert.ok(W.rewind(s));assert.equal(s.status,"playing");
+  s=make("story");act(s,"rush");act(s,"alone");act(s,"repair");assert.equal(s.status,"lost");
+  s=make("life");for(let i=0;i<8&&s.status==="playing";i++)act(s,"work");assert.equal(s.status,"lost");
+  s=make("social");const wrong=(s.board.hidden+1)%3;act(s,"vote:"+wrong);assert.equal(s.status,"lost");
+  s=make("moba");act(s,"ability");assert.equal(s.board.cool,3);assert.equal(s.board.minions[1],0);assert.equal(W.boardAction(s,"ability"),false);
+  s=make("vehicle");act(s,"boost");assert.equal(s.board.speed,2);assert.equal(s.board.distance,5);
+  s=make("rhythm");for(let j=0;j<500&&s.status==="playing";j++)W.step(s,{},W.STEP);assert.equal(s.status,"lost");
+});
+
+test("2D preference parts can produce real rules games without falsely allowing 4D", () => {
+  const plan=D.planGameParts([{id:"tower_waves",rating:3}],2);
+  assert.equal(plan.runtime,"tabletop:tower");assert.equal(plan.preview.dims,2);assert.equal(plan.customRequired,false);
+  const four=D.planGameParts([{id:"tower_waves",rating:3}],4);
+  assert.equal(four.preview.dims,2);assert.equal(four.customRequired,true);
+  const parsed=D.world("Make a 4D rhythm dance game");
+  assert.equal(parsed.spec.kind,"tabletop");assert.equal(parsed.spec.activity,"rhythm");assert.equal(parsed.spec.dims,2);
+  assert.match(parsed.note,/preview is 2D/);
+  assert.ok(!parsed.did.includes("4D: on"));
+  assert.equal(D.world("Make a chess game").customRequired,true);
+});
+
+test("visual rhythm uses the requested BPM and actual cue windows", () => {
+  const parsed=D.world("Make a 128 BPM rhythm dance game");
+  assert.equal(parsed.spec.bpm,128);
+  const s=W.create(parsed.spec);
+  assert.ok(Math.abs(s.board.cues[1].t-s.board.cues[0].t-60/128)<1e-9);
+  assert.equal(W.clean({kind:"tabletop",activity:"rhythm",bpm:300}).bpm,180);
+  assert.ok(W.playtest(parsed.spec).won);
 });

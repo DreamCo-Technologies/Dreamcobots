@@ -6,7 +6,7 @@ People choose what to make, then how: **vibe code it** (say it in words), **reve
 
 | Maker | From words | From a file it may study | What can be downloaded |
 |---|---|---|---|
-| Game | 8 kinds, in 3D or 4D | DreamCo games come back complete. Other game files give their engine, scenes, objects and controls | One HTML file, 3D model (GLB), design, code project |
+| Game | Spatial 3D/4D and 17 local 2D rules activities | DreamCo games come back complete. Other game files give their engine, scenes, objects and controls | One HTML file, 3D model (GLB), design, code project |
 | Simulation | Wildlife, illness, orbit, throwing, shop, hustle, traffic | DreamCo simulations | One HTML file |
 | Song | Any of the built-in styles, plus an approved voice | Speed, key and energy of a recording | WAV, separate parts |
 | Movie | A script, one scene a line | Pace, brightness and look of a video | Video up to 4K |
@@ -126,15 +126,27 @@ and lists missing systems before generation. The Python adapter reads the
 same catalog; no separate, drifting table of genre rules is maintained.
 
 - **Local playable (4):** the stated bounded game loop or simulation exists.
-- **Local prototype (26):** a playable slice exists, but the listed additional
+- **Local prototype (46):** a playable slice exists, but the listed additional
   mechanics must be implemented before claiming full genre support.
-- **Custom required (23):** no honest built-in runtime exists for that genre;
+- **Custom required (3):** no honest built-in runtime exists for that genre;
   choose the custom coding route. No placeholder game is certified as that genre.
 
 The engine includes ordered switch puzzles with a gated exit and sports target
 challenges with stationary targets, scoring, 3D/4D controls and rewind.
-A catalog match is not evidence of a completed native engine, true 2D,
-XR device support, networked games, or hybrid genre mechanics.
+Fifty categories have local mappings, including 17 distinct original 2D rules
+activities: tile matching, deck duels, line boards, unit tactics, auto drafting,
+tower defense, construction, factories, life management, branching stories,
+inventory puzzles, turn-based fighting, clue voting, mini-game rounds, silent
+visual rhythm (60–180 BPM), lane battles, and vehicle arena duels. They have
+legal actions, state transitions, objectives and deterministic robot playtests.
+Turn-based activities support undo; visual timing uses a fixed tick. The
+browser preview uses accessible HTML controls, not a WebGL requirement.
+The MOBA and vehicle arena slices are turn-based, not online matches or
+continuous vehicle physics. Three categories remain custom-required:
+MMO/social worlds, XR, and engineering digital twins.
+A catalog match is not evidence of a completed native engine, spatial 3D/4D
+for the 2D activities, XR device support, networked games, or hybrid genre
+mechanics. Named commercial game recreations are not supported.
 
 ```python
 from pathlib import Path
@@ -172,8 +184,9 @@ design brief with a distinct title, characters, art, music, world and code.
 A full hybrid requires custom implementation and per-mechanic tests.
 The user can explicitly use the local preview only, or open the generic
 design brief in the existing coding builder. Opening it does not
-automatically invoke a coding model. A local preview is never proof
-that every preferred mechanic works together.
+automatically invoke a coding model. Users can request 2D, 3D, or 4D; if only a 2D rules slice is available, the
+plan explicitly reports the actual preview dimension and remaining work.
+A local preview is never proof that every preferred mechanic works together.
 
 The same rules are available to Python callers:
 

@@ -79,3 +79,34 @@ test("sports targets have a distinct rendering and never attack the player", () 
     assert.ok(W.playtest(W.make(spec({kind:"target", dims})).spec).won);
   }
 });
+
+test("2D rules game ships a real no-WebGL UI with action buttons, undo and restart", () => {
+  class Element {
+    constructor(tag){this.tag=tag;this.children=[];this.handlers={};this.style={};this.dataset={};}
+    append(...nodes){this.children.push(...nodes);}
+    replaceChildren(...nodes){this.children=nodes;}
+    setAttribute(k,v){this[k]=v;}
+    addEventListener(k,v){this.handlers[k]=v;}
+    removeEventListener(k){delete this.handlers[k];}
+    click(){return this.handlers.click?.();}
+  }
+  const old=globalThis.document;
+  const head=new Element("head"),holder=new Element("holder");
+  globalThis.document={createElement:tag=>new Element(tag),head,getElementById:()=>null};
+  const find=(n,text)=>n.textContent===text?n:n.children.map(c=>find(c,text)).find(Boolean);
+  try {
+    const ui=Play.attach(holder,{kind:"tabletop",activity:"story",title:"Beacon",seed:"ui"});
+    assert.equal(ui.canvas,null);
+    find(holder,"Pack supplies").click();
+    assert.equal(ui.state().board.chapter,"crossing");
+    find(holder,"Undo last action").click();
+    assert.equal(ui.state().board.chapter,"arrival");
+    find(holder,"Pack supplies").click();
+    find(holder,"Help the stranded courier").click();
+    find(holder,"Repair the beacon").click();
+    assert.equal(ui.state().status,"won");
+    find(holder,"Restart").click();
+    assert.equal(ui.state().status,"playing");
+    ui.stop();assert.equal(holder.children.length,0);
+  }finally{globalThis.document=old;}
+});

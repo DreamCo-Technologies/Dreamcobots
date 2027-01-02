@@ -28,7 +28,7 @@ test("questions and work for other tools are left alone", async () => {
 });
 
 test("Buddy routes new supported and custom-required categories to the honest genre picker", async () => {
-  for (const prompt of ["Build a rhythm dance game","Create a sports target game","Make a visual novel game","Build a tower defense game","Create a spatial puzzle game"]) {
+  for (const prompt of ["Build a rhythm dance game","Build a VR spatial game","Create a sports target game","Make a visual novel game","Build a tower defense game","Create a spatial puzzle game"]) {
     const result = await answer(prompt);
     assert.ok(result?.page.startsWith("dream-maker.html#make=game&idea="), prompt);
     assert.match(result.text, /unsupported features/);

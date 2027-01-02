@@ -68,6 +68,10 @@ if (request.op === 'part_suggestions') {
   for (const [group, kind] of [['items','objective'],['foes',s.spec.kind==='city'?'pedestrian':s.spec.kind==='target'?'target':'npc'],['rivals','vehicle']]) {
     (s[group]||[]).forEach((e,i)=>entities.push({id:group+'_'+i,kind,position:e.at.slice(0,3),w:e.at[3]}));
   }
+  if(s.spec.kind==="tabletop"){
+    const board=W.boardView(s);
+    board.cells.forEach((cell,i)=>entities.push({id:"board_cell_"+i,kind:"board_cell",position:[i%Math.max(1,board.columns),Math.floor(i/Math.max(1,board.columns)),0],w:0,label:cell.label}));
+  }
   const genreRecords = (parsed.genres||[]).map(id=>D.genreCatalog().find(g=>g.id===id));
   console.log(JSON.stringify({world:built.spec, playtest:built.test, note:[parsed.note,built.note].filter(Boolean).join(' '), entities, genres:genreRecords}));
 } else if (request.op === 'export') {
@@ -88,7 +92,7 @@ await import('./world-sims.js');
 await import('./world-engine.js');
 const ir=JSON.parse(await readFile(new URL('./unified_ir.json',import.meta.url),'utf8'));
 const test=DreamWorld.playtest(ir.world);
-console.log(JSON.stringify({project_id:ir.project_id,kind:ir.world.kind,...test}));
+console.log(JSON.stringify({project_id:ir.project_id,kind:ir.world.kind,activity:ir.world.activity||null,dims:ir.world.dims,...test}));
 if (!test.won) process.exitCode=1;
 """
 

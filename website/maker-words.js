@@ -35,10 +35,10 @@
   function inspiration(words) { return INSPIRATION.find(function (row) { return row[1].test(words); }); }
   // A single, extensible capability catalog for the browser and Python adapter.
   // A missing subsystem is a requirement, never an implemented feature claim.
-  const genre = function (id, family, label, match, example, kind, missing, sim) {
+  const genre = function (id, family, label, match, example, kind, missing, sim, activity) {
     return Object.freeze({ id: id, family: family, label: label, match: match, example: example,
       kind: kind || null, status: !kind ? "custom_required" : missing ? "local_prototype" : "local_playable",
-      missing: Object.freeze(missing ? missing.split("|") : []), sim: sim || null });
+      missing: Object.freeze(missing ? missing.split("|") : []), sim: sim || null, activity: activity || null, dimensions: Object.freeze(kind === "tabletop" ? [2] : kind ? [3,4] : []) });
   };
   const GENRES = Object.freeze([
     // Specific subgenres precede broader parent families.
@@ -48,48 +48,48 @@
     genre("bullet_hell","Action","Bullet hell / shoot 'em up",/\b(bullet hell|bullet heaven|shoot ['’]?em up|shmup)\b/i,"Create an original bullet hell game","shooter","projectile patterns|scrolling stages|dodging scoring"),
     genre("immersive_sim","Action","Immersive simulation",/\bimmersive sim\b/i,"Create an original immersive sim game","city","systemic interactions|branching quests|persistent inventory"),
     genre("stealth","Action","Stealth",/\b(stealth|sneak|infiltration)\b/i,"Create an original stealth game","collect","line-of-sight|sound detection|stealth scoring"),
-    genre("fighting_brawler","Action","Fighting / brawler",/\b(fighting|fighter|beat ['’]?em up|brawler|martial arts|combo fighter)\b/i,"Create an original fighting game",null,"melee hitboxes|move frame data|combo rules|opponent AI"),
+    genre("fighting_brawler","Action","Fighting / brawler",/\b(fighting|fighter|beat ['’]?em up|brawler|martial arts|combo fighter)\b/i,"Create an original fighting game","tabletop","real-time melee hitboxes|move frame data|animation and rollback netcode",null,"fighter"),
     genre("fps_tps_shooter","Action","First / third-person shooter",/\b(call of duty|fps|tps|first[ -]person shooter|third[ -]person shooter|shooter|tactical shooter|space blaster)\b/i,"Create an original arena shooter game","shooter","first-person camera/aim|campaign|networked matches"),
     genre("platformer","Action","Platformer / parkour",/\b(platformer|platform jumping|platform game|parkour|side.scroller|jumping game|obby)\b/i,"Create an original platformer game","platform","true 2D side-scrolling|moving platforms|advanced movement abilities"),
     genre("open_world","Adventure","Open-world urban sandbox",/\b(grand theft auto|gta|open[ -]world city|open[ -]world urban|city sandbox|city missions?|urban adventure)\b/i,"Create an original open-world city game","city","streamed persistent world|vehicles with full physics|advanced mission system"),
     genre("walking_simulator","Adventure","Walking simulator / exploration",/\b(walking simulator|walking sim|exploration game)\b/i,"Create an original walking simulator game","collect","environmental storytelling|persistent discovery"),
-    genre("point_click","Adventure","Point-and-click adventure",/\b(point.and.click|point and click)\b/i,"Create an original point-and-click game",null,"click navigation|inventory combinations|branching dialogue"),
+    genre("point_click","Adventure","Point-and-click adventure",/\b(point.and.click|point and click)\b/i,"Create an original point-and-click game","tabletop","authored scene art|larger inventory combinations|branching dialogue",null,"adventure"),
     genre("action_adventure","Adventure","Action-adventure / quests",/\b(action.adventure|adventure game|quest game|open.world)\b/i,"Create an original action-adventure game","collect","combat progression|quest state machine|inventory"),
     genre("roguelike_roguelite","Role-playing","Roguelike / roguelite",/\b(roguelike|roguelite|procedural dungeon crawler|permadeath)\b/i,"Create an original roguelike game","collect","procedural rooms|permadeath loop|items and run progression"),
     genre("rpg_jrpg_arpg","Role-playing","RPG / JRPG / ARPG / CRPG",/\b(rpg|jrpg|arpg|crpg|role.playing|roleplay game|dungeon crawler)\b/i,"Create an original RPG game","collect","experience and stats|skill trees|loot|dialogue and quests"),
-    genre("moba","Strategy","MOBA",/\b(moba|multiplayer online battle arena)\b/i,"Create an original MOBA game",null,"lanes and towers|hero abilities|team AI|server-authoritative multiplayer"),
-    genre("tower_defense","Strategy","Tower defense",/\b(tower defen[cs]e|turret defense)\b/i,"Create an original tower defense game",null,"placeable towers|wave pathing|target priority|upgrade tree"),
-    genre("auto_battler","Strategy","Auto battler",/\b(auto.battler|auto.chess)\b/i,"Create an original auto battler game",null,"unit drafting|synergy combat|round economy"),
-    genre("turn_based_tactics","Strategy","Turn-based tactics",/\b(turn.based tactics|tactical grid|tactical rpg)\b/i,"Create an original turn-based tactics game",null,"turn and action points|grid pathfinding|enemy strategy"),
-    genre("rts_grand_strategy","Strategy","RTS / turn-based / 4X strategy",/\b(rts|4x strategy|grand strategy|real.time strategy|turn.based strategy|strategy game)\b/i,"Create an original RTS strategy game",null,"resources|fog of war|unit orders|tech progression"),
+    genre("moba","Strategy","MOBA",/\b(moba|multiplayer online battle arena)\b/i,"Create an original MOBA game","tabletop","real-time team controls|human multiplayer and authoritative networking|shop and map design",null,"moba"),
+    genre("tower_defense","Strategy","Tower defense",/\b(tower defen[cs]e|turret defense)\b/i,"Create an original tower defense game","tabletop","real-time path following|placeable map geometry|larger upgrade trees",null,"tower"),
+    genre("auto_battler","Strategy","Auto battler",/\b(auto.battler|auto.chess)\b/i,"Create an original auto battler game","tabletop","unit pool and draft opponents|combat animation|online matches",null,"auto"),
+    genre("turn_based_tactics","Strategy","Turn-based tactics",/\b(turn.based tactics|tactical grid|tactical rpg)\b/i,"Create an original turn-based tactics game","tabletop","multi-unit movement|terrain and cover|tactical AI",null,"strategy"),
+    genre("rts_grand_strategy","Strategy","RTS / turn-based / 4X strategy",/\b(rts|4x strategy|grand strategy|real.time strategy|turn.based strategy|strategy game)\b/i,"Create an original RTS strategy game","tabletop","real-time unit orders|fog of war|tech progression|grand campaign",null,"strategy"),
     genre("racing_vehicle","Sports & vehicles","Arcade / kart / circuit racing",/\b(need for speed|street rac(?:e|ing)|racing|race game|kart|drift|rally|motorsport)\b/i,"Create an original racing game","race","advanced suspension and tire simulation|vehicle customization|network races"),
-    genre("vehicle_combat","Sports & vehicles","Vehicle combat",/\b(vehicle combat|car combat|tank battle)\b/i,"Create an original vehicle combat game",null,"vehicle weapons and damage|drivable combat AI"),
+    genre("vehicle_combat","Sports & vehicles","Vehicle combat",/\b(vehicle combat|car combat|tank battle)\b/i,"Create an original vehicle combat game","tabletop","real-time vehicle physics|collision geometry|combat vehicle AI and network matches",null,"vehicle"),
     genre("precision_sports","Sports & vehicles","Precision target sports",/\b(archery|darts|precision (?:target )?sports?|target sports?|target challenge|ball throwing)\b/i,"Create an original precision target sports game","target","real sport-specific equipment and regulations"),
     genre("sports_athletics","Sports & vehicles","Team & individual sports",/\b(sports?|soccer|football|basketball|baseball|tennis|hockey|golf|bowling|cricket|rugby|volleyball|boxing|skating)\b/i,"Create an original sports game","target","sport-specific ball rules|team formations|referee|season and leagues"),
     genre("horror_stealth","Survival & horror","Survival horror",/\b(horror|scary game|thriller|haunted game)\b/i,"Create an original horror game","survival","sound detection|resource scarcity|tension director"),
     genre("survival_crafting","Survival & horror","Survival / crafting / base building",/\b(survival|survive|crafting|base building|hunger game|wilderness survival)\b/i,"Create an original survival game","survival","inventory and crafting recipes|shelters|weather and hunger"),
-    genre("sandbox_voxel","Creative & sandbox","Voxel / physics sandbox",/\b(voxel|sandbox building|creative sandbox|sandbox game|minecraft|terraform)\b/i,"Create an original voxel sandbox game",null,"editable voxel blocks|chunk streaming|crafting and save"),
-    genre("construction","Creative & sandbox","Construction / level editor",/\b(construction game|level editor|building design game)\b/i,"Create an original construction game",null,"interactive construction rules|object placement|structural validation"),
-    genre("match_three","Puzzle & casual","Match-three / tile puzzle",/\b(match[ -]?3|match.three|tile matching)\b/i,"Create an original match-three puzzle game",null,"tile swap and match resolution|cascades|board generation"),
+    genre("sandbox_voxel","Creative & sandbox","Voxel / physics sandbox",/\b(voxel|sandbox building|creative sandbox|sandbox game|minecraft|terraform)\b/i,"Create an original voxel sandbox game","tabletop","editable volumetric voxel blocks|3D/4D chunk streaming|crafting and save",null,"build"),
+    genre("construction","Creative & sandbox","Construction / level editor",/\b(construction game|level editor|building design game)\b/i,"Create an original construction game","tabletop","complex structural solver|full level editor",null,"build"),
+    genre("match_three","Puzzle & casual","Match-three / tile puzzle",/\b(match[ -]?3|match.three|tile matching)\b/i,"Create an original match-three puzzle game","tabletop","larger level catalog|special tiles|stage progression",null,"match3"),
     genre("physics_puzzle","Puzzle & casual","Physics puzzle",/\b(physics puzzle|contraption|projectile puzzle)\b/i,"Create an original physics puzzle game","simulation","arbitrary constraints and physics puzzle editor","cannon"),
     genre("puzzle_logic","Puzzle & casual","Spatial / logic / maze puzzle",/\b(puzzle|maze (?:puzzle|game)|riddle|escape room|logic game|switches)\b/i,"Create an original spatial puzzle game","puzzle",null),
     genre("word_trivia","Puzzle & casual","Word / trivia / quiz",/\b(word game|trivia|quiz|crossword|spelling game|vocabulary game)\b/i,"Create an original trivia quiz game","quiz","arbitrary auto-authored trivia|crossword and word grids"),
     genre("arcade_casual","Puzzle & casual","Arcade / casual / hypercasual",/\b(arcade game|hypercasual|casual game|collecting game|endless runner|incremental|idle game)\b/i,"Create an original arcade collecting game","collect","endless progression|idle resource systems"),
-    genre("rhythm_music","Music & story","Rhythm / dance / audio-reactive",/\b(rhythm|dance game|music game|beat game|guitar game|note lanes)\b/i,"Create an original rhythm dance game",null,"beatmap lanes|sample-clock timing|input judgment|latency calibration"),
-    genre("visual_novel_narrative","Music & story","Visual novel / interactive fiction",/\b(visual novel|interactive fiction|dating sim|branching narrative|choice.based story)\b/i,"Create an original visual novel game",null,"branching dialogue|story state|character art and save history"),
-    genre("deckbuilder","Tabletop & cards","Deckbuilder / collectible cards",/\b(deckbuilder|deck.building|tcg|collectible card|trading card)\b/i,"Create an original deckbuilder game",null,"card effect stack|turn rules|deck and AI"),
-    genre("traditional_board","Tabletop & cards","Traditional board / tabletop",/\b(chess|checkers|backgammon|go board game|tabletop (?:board )?game|dice game)\b/i,"Create an original tabletop board game",null,"game-specific legal moves|turn order|opponent solver"),
-    genre("card_board_tabletop","Tabletop & cards","Card / board games",/\b(card game|board game|cards|poker|solitaire)\b/i,"Create an original card or board game",null,"card and board rule interpreter|turn state|opponent AI"),
-    genre("life_sim","Management & simulation","Life / social simulation",/\b(life sim|life simulation|pet sim|virtual pet|social simulator)\b/i,"Create an original life simulation game",null,"agent needs|relationships|persistent saves"),
+    genre("rhythm_music","Music & story","Rhythm / dance / audio-reactive",/\b(rhythm|dance game|music game|beat game|guitar game|note lanes)\b/i,"Create an original rhythm dance game","tabletop","audio-reactive beatmaps|DSP sample clock|audio latency calibration",null,"rhythm"),
+    genre("visual_novel_narrative","Music & story","Visual novel / interactive fiction",/\b(visual novel|interactive fiction|dating sim|branching narrative|choice.based story)\b/i,"Create an original visual novel game","tabletop","authored character art|expanded branching script|save history",null,"story"),
+    genre("deckbuilder","Tabletop & cards","Deckbuilder / collectible cards",/\b(deckbuilder|deck.building|tcg|collectible card|trading card)\b/i,"Create an original deckbuilder game","tabletop","large card pool|persistent deck progression|opponent variety",null,"deck"),
+    genre("traditional_board","Tabletop & cards","Traditional board / tabletop",/\b(chess|checkers|backgammon|go board game|tabletop (?:board )?game|dice game)\b/i,"Create an original tabletop board game","tabletop","game-specific rules for chess/checkers/etc|advanced opponent solver",null,"board"),
+    genre("card_board_tabletop","Tabletop & cards","Card / board games",/\b(card game|board game|cards|poker|solitaire)\b/i,"Create an original card or board game","tabletop","game-specific board rules|large card sets|additional opponents",null,"deck"),
+    genre("life_sim","Management & simulation","Life / social simulation",/\b(life sim|life simulation|pet sim|virtual pet|social simulator)\b/i,"Create an original life simulation game","tabletop","relationships|persistent saves|full agent needs and schedules",null,"life"),
     genre("farming_sim","Management & simulation","Farming / gardening simulation",/\b(farming sim(?:ulator|ulation)?|farming game|farm simulator|gardening game)\b/i,"Create an original farming simulator game","simulation","plant growth|seasons|inventory and harvest economy","ecosystem"),
-    genre("factory_automation","Management & simulation","Factory / automation",/\b(factory|automation game|conveyor|logistics game)\b/i,"Create an original factory automation game",null,"production graph|item routing|conveyors|power"),
+    genre("factory_automation","Management & simulation","Factory / automation",/\b(factory|automation game|conveyor|logistics game)\b/i,"Create an original factory automation game","tabletop","arbitrary conveyor routing|power and production graphs|large factories",null,"factory"),
     genre("city_tycoon_management","Management & simulation","City builder / tycoon / colony",/\b(city builder|tycoon|colony sim|management game|business simulation|shop simulator)\b/i,"Create an original tycoon management game","simulation","city construction|agent needs|utilities and logistics","shop"),
     genre("transport_sim","Management & simulation","Transport / traffic / logistics",/\b(traffic|transport simulation|train simulator|bus simulator|shipping simulator)\b/i,"Create an original traffic simulation game","simulation","vehicle networks|routes and timetables|full logistics","traffic"),
     genre("flight_space_sim","Management & simulation","Flight / orbital / space simulator",/\b(flight sim|flight game|orbital|rocket launch|space exploration sim|airplane simulator|space simulator)\b/i,"Create an original orbital simulation game","simulation","aircraft flight model|cockpit controls|6DOF and terrain","orbit"),
     genre("ecosystem_sim","Management & simulation","Ecosystem / biology simulation",/\b(ecosystem|wildlife simulation|food chain|population simulation)\b/i,"Create an original ecosystem simulation game","simulation",null,"ecosystem"),
     genre("engineering_digital_twin","Management & simulation","Digital twin / engineering / robotics",/\b(digital twin|industrial simulation|robotics simulation|gis simulation|fluid simulation|cfd simulation|cad simulation)\b/i,"Create an original engineering digital twin simulation",null,"validated numerical solver|sensor bridge|GIS and CAD integration"),
-    genre("social_deduction","Social & multiplayer","Social deduction",/\b(social deduction|deduction multiplayer)\b/i,"Create an original social deduction game",null,"hidden roles|voting|private information and multiplayer"),
-    genre("party_minigames","Social & multiplayer","Party / minigames",/\b(party game|minigames|party minigames)\b/i,"Create an original party minigames game",null,"round orchestration|local player management|multiple minigame rules"),
+    genre("social_deduction","Social & multiplayer","Social deduction",/\b(social deduction|deduction multiplayer)\b/i,"Create an original social deduction game","tabletop","real hidden-role multiplayer|private communication|network voting",null,"social"),
+    genre("party_minigames","Social & multiplayer","Party / minigames",/\b(party game|minigames|party minigames)\b/i,"Create an original party minigames game","tabletop","local multiplayer controls|larger minigame library|matchmaking",null,"party"),
     genre("mmo_social_party","Social & multiplayer","MMO / co-op / social worlds",/\b(mmorpg|mmo|metaverse|social world|online co.op|co.op multiplayer)\b/i,"Create an original MMO social world game",null,"authoritative network|persistent profiles|matchmaking|moderation"),
     genre("vr_ar_spatial","Spatial & emerging","VR / AR / XR spatial",/\b(vr (?:spatial )?game|ar (?:spatial )?game|xr (?:spatial )?game|virtual reality|augmented reality|mixed reality|hand tracking)\b/i,"Create an original VR spatial game",null,"OpenXR device input|stereo rendering|spatial anchors"),
     genre("educational_serious","Education","Education / serious / training",/\b(educational|stem game|training game|serious game|learning game)\b/i,"Create an original educational math game","quiz","subject-specific validated rubrics|teacher controls"),
@@ -118,7 +118,24 @@
     "simulation:ecosystem": ["ecosystem_sim", "Original ecosystem simulation game"],
     "simulation:shop": ["city_tycoon_management", "Original tycoon management game"],
     "simulation:traffic": ["transport_sim", "Original traffic simulation game"],
-    "simulation:orbit": ["flight_space_sim", "Original orbital simulation game"]
+    "simulation:orbit": ["flight_space_sim", "Original orbital simulation game"],
+    "tabletop:match3": ["match_three", "Original match-three puzzle game"],
+    "tabletop:deck": ["deckbuilder", "Original deckbuilder game"],
+    "tabletop:board": ["traditional_board", "Original tabletop board game"],
+    "tabletop:strategy": ["turn_based_tactics", "Original turn-based tactics game"],
+    "tabletop:auto": ["auto_battler", "Original auto battler game"],
+    "tabletop:tower": ["tower_defense", "Original tower defense game"],
+    "tabletop:build": ["construction", "Original construction game"],
+    "tabletop:factory": ["factory_automation", "Original factory automation game"],
+    "tabletop:life": ["life_sim", "Original life simulation game"],
+    "tabletop:story": ["visual_novel_narrative", "Original visual novel game"],
+    "tabletop:adventure": ["point_click", "Original point-and-click game"],
+    "tabletop:fighter": ["fighting_brawler", "Original fighting game"],
+    "tabletop:social": ["social_deduction", "Original social deduction game"],
+    "tabletop:party": ["party_minigames", "Original party minigames game"],
+    "tabletop:rhythm": ["rhythm_music", "Original visual rhythm game"],
+    "tabletop:moba": ["moba", "Original MOBA game"],
+    "tabletop:vehicle": ["vehicle_combat", "Original vehicle combat game"]
   });
   const part = (id, label, match, runtimes) => Object.freeze({ id, label, match, runtimes: Object.freeze(runtimes) });
   const CORE_PARTS = Object.freeze([
@@ -144,17 +161,30 @@
     part("vehicle_customization", "Vehicle customization", /\b(car customi[sz]\w*|vehicle customi[sz]\w*|car upgrades?|tuning)\b/i, []),
     part("tactical_play", "Tactical team combat", /\b(tactical combat|tactical play|team combat|cover system)\b/i, []),
     part("online_play", "Online multiplayer", /\b(multiplayer|online play|co[ -]op|online matches)\b/i, []),
-    part("branching_story", "Branching stories and choices", /\b(story choices|branching (?:story|stories|dialogue)|story missions|storytelling)\b/i, []),
+    part("branching_story", "Branching stories and choices", /\b(story choices|branching (?:story|stories|dialogue)|story missions|storytelling)\b/i, ["tabletop:story"]),
     part("character_growth", "Character progression and skill trees", /\b(level(?:ing|ling) up|skill trees?|character progression|character customi[sz]\w*)\b/i, []),
     part("crafting", "Crafting and building", /\b(craft\w*|base building|building blocks|voxel)\b/i, []),
     part("stealth_system", "Stealth and detection", /\b(stealth|sneak\w*|sound detection)\b/i, []),
     part("world_streaming", "Seamless persistent worlds", /\b(world streaming|seamless world|persistent world|free roam)\b/i, []),
     part("dynamic_weather", "Dynamic weather and day/night cycle", /\b(weather|day[ -]night|day\/night)\b/i, []),
-    part("rhythm_timing", "Rhythm timing and beat judgment", /\b(rhythm|beat judgment|note lanes)\b/i, []),
-    part("strategy_rules", "Resource and tactical strategy", /\b(strategy|resource management|unit orders|tech tree)\b/i, []),
-    part("card_rules", "Card effects and turn rules", /\b(cards?|deckbuild\w*|board games?|turn order)\b/i, [])
+    part("rhythm_timing", "Visual rhythm timing and cue judgment", /\b(rhythm|beat judgment|note lanes)\b/i, ["tabletop:rhythm"]),
+    part("strategy_rules", "Resource and tactical strategy", /\b(strategy|resource management|unit orders|tech tree)\b/i, ["tabletop:strategy"]),
+    part("card_rules", "Card effects and turn rules", /\b(cards?|deckbuild\w*|turn order)\b/i, ["tabletop:deck"]),
+    part("line_board", "Turn-based line making", /\b(line making|board game)\b/i, ["tabletop:board"]),
+    part("match_tiles", "Tile swapping and cascading matches", /\b(match.three|match.?3|tile matching)\b/i, ["tabletop:match3"]),
+    part("tower_waves", "Tower placement and wave defense", /\b(tower defense|wave defense)\b/i, ["tabletop:tower"]),
+    part("draft_teams", "Team drafting and synergy battles", /\b(auto.battler|team draft|synergy battle)\b/i, ["tabletop:auto"]),
+    part("block_placement", "2D block placement and support", /\b(block placement|construction game|bridge building)\b/i, ["tabletop:build"]),
+    part("factory_line", "Assembly line and production logic", /\b(factory|assembly line|production logic)\b/i, ["tabletop:factory"]),
+    part("life_needs", "Needs and household resources", /\b(life sim|household|manage needs)\b/i, ["tabletop:life"]),
+    part("inventory_puzzle", "Click exploration and inventory puzzles", /\b(point.and.click|inventory puzzle)\b/i, ["tabletop:adventure"]),
+    part("duel_turns", "Turn-based dueling and stamina", /\b(fighting|fighter|turn.based duel)\b/i, ["tabletop:fighter"]),
+    part("clue_votes", "Clue investigation and voting", /\b(social deduction|clue investigation)\b/i, ["tabletop:social"]),
+    part("party_rounds", "Mini-game round sequence", /\b(party game|minigames)\b/i, ["tabletop:party"]),
+    part("hero_lanes", "Hero lane battles and abilities", /\b(moba|lane battle|hero abilities)\b/i, ["tabletop:moba"]),
+    part("vehicle_duel", "Turn-based vehicle arena duels", /\b(vehicle combat|car combat|vehicle duel)\b/i, ["tabletop:vehicle"])
   ]);
-  function runtimeFor(g) { return g.kind === "simulation" ? "simulation:" + g.sim : g.kind; }
+  function runtimeFor(g) { return g.kind === "tabletop" ? "tabletop:" + g.activity : g.kind === "simulation" ? "simulation:" + g.sim : g.kind; }
   function allParts() {
     const related = {
       drifting:["racing_vehicle"], vehicle_customization:["racing_vehicle","open_world"], tactical_play:["fps_tps_shooter","battle_royale","extraction_shooter"],
@@ -201,7 +231,7 @@
     return result.sort((a,b) => b.rating - a.rating || Number(b.local) - Number(a.local) || a.label.localeCompare(b.label) || a.id.localeCompare(b.id));
   }
   function planGameParts(ratings, dims = 3) {
-    if (!Array.isArray(ratings) || ratings.length > 250 || ![3,4].includes(dims)) throw new Error("Use a bounded list of part ratings and 3D or 4D.");
+    if (!Array.isArray(ratings) || ratings.length > 250 || ![2,3,4].includes(dims)) throw new Error("Use a bounded list of part ratings and 2D, 3D or 4D.");
     const parts = new Map(allParts().map(p => [p.id,p])), seen = new Set(), selected = [], excluded = [];
     for (const entry of ratings) {
       if (!entry || typeof entry.id !== "string" || !parts.has(entry.id) || seen.has(entry.id) || !Number.isInteger(entry.rating) || entry.rating < -1 || entry.rating > 3) throw new Error("Invalid or duplicate game part rating.");
@@ -215,9 +245,10 @@
     selected.sort(order); excluded.sort(order);
     // Exclusions apply before choosing a runtime, including unavoidable core mechanics.
     const banned = new Set(excluded.flatMap(p => p.runtimes));
-    const scored = Object.keys(PART_RUNTIMES).filter(r => !banned.has(r)).map(r => ({r, score: selected.reduce((sum,p) => sum + (p.runtimes.includes(r) ? p.rating : 0), 0)}))
+    const scored = Object.keys(PART_RUNTIMES).filter(r => !banned.has(r) && (dims!==2 || r.startsWith("tabletop:"))).map(r => ({r, score: selected.reduce((sum,p) => sum + (p.runtimes.includes(r) ? p.rating : 0), 0)}))
       .filter(x => x.score > 0).sort((a,b) => b.score-a.score || a.r.localeCompare(b.r));
     const runtime = scored[0]?.r || null;
+    const previewDims = runtime && runtime.startsWith("tabletop:") ? 2 : dims;
     const item = p => ({id:p.id, label:p.label, rating:p.rating});
     const local = selected.filter(p => runtime && p.runtimes.includes(runtime)).map(item);
     const remaining = selected.filter(p => !runtime || !p.runtimes.includes(runtime)).map(item);
@@ -228,8 +259,8 @@
       "Implement and playtest each selected mechanic; do not copy specific existing games, assets, levels or distinctive content."
     ].filter(Boolean).join("\n");
     return { schema: "dreamco.gametitan.preference_plan.v1", dims, selected:selected.map(item), excluded:excluded.map(item), runtime,
-      preview: runtime ? { genre_id: PART_RUNTIMES[runtime][0], prompt: PART_RUNTIMES[runtime][1] + " in " + dims + "D" } : null,
-      local, remaining, brief, customRequired: remaining.length > 0 || excluded.some(p => !p.runtimes.length) };
+      preview: runtime ? { genre_id: PART_RUNTIMES[runtime][0], prompt: PART_RUNTIMES[runtime][1] + " in " + previewDims + "D", dims: previewDims } : null,
+      local, remaining, brief, customRequired: remaining.length > 0 || (runtime && previewDims !== dims) || excluded.some(p => !p.runtimes.length) };
   }
   const KINDS = [
     ["code", /\b(vibe.?cod\w*|coding|programming|program a robot|learn to code|robot maze)\b/],
@@ -298,31 +329,38 @@
     const genres = requested ? [requested] : genreMatches(text);
     const primary = genres[0] || null;
     const explicitKind = KINDS.find(function (row) { return row[1].test(text); });
-    const customRequired = Boolean(primary && primary.status === "custom_required");
+    const specificUnsupported = /\b(chess|checkers|poker|solitaire|sudoku|crossword|tetris)\b/.test(text);
+    const customRequired = Boolean(specificUnsupported || (primary && primary.status === "custom_required"));
     // Preserve explicit teaching and simulation requests; otherwise prefer the specific catalog entry.
     let kind = requested ? (requested.kind ? [requested.kind] : null) :
       reference || (explicitKind && ["code","detective","quiz"].includes(explicitKind[0]) && (!primary || ["code","detective","quiz"].includes(primary.kind)) ? explicitKind : primary && primary.kind ? [primary.kind] : explicitKind);
     const notes = [];
     if (typed.length) kind = ["quiz"];
     if (!before || (kind && /\b(make it|turn it into|change it to|now) an? \b/.test(text))) {
-      if (requested && requested.kind) { spec.kind = requested.kind; if (requested.sim) spec.sim = requested.sim; }
+      if (requested && requested.kind) { spec.kind = requested.kind; if (requested.sim) spec.sim = requested.sim; if(requested.activity)spec.activity=requested.activity; }
+      else if (primary && primary.activity && !reference) { spec.kind="tabletop";spec.activity=primary.activity; }
       else if (primary && primary.sim && !reference) { spec.kind = "simulation"; spec.sim = primary.sim; }
       else if (sim && (wantsSim || !kind)) { spec.kind = "simulation"; spec.sim = sim[0]; }
       else if (wantsSim && !kind) { spec.kind = "simulation"; spec.sim = "ecosystem"; note = "I have built-in simulations for wildlife, illness, orbits, throwing, shops, hustles and traffic. I started with wildlife. For a different subject, use \u201cHave a coding model build it\u201d."; }
       else if (kind) spec.kind = kind[0];
       else spec.kind = "collect";
       const odd = text.match(NOT_YET);
-      if (odd) note = "I don't have built-in rules for " + odd[0] + ", so this is a local prototype only. For additional mechanics, use \u201cHave a coding model build it\u201d.";
+      if (odd && (specificUnsupported || spec.kind !== "tabletop" || /\b(multiplayer|online|mmo)\b/.test(text))) note = "I don't have built-in rules for " + odd[0] + ", so this is a local prototype only. For additional mechanics, use \u201cHave a coding model build it\u201d.";
       if (reference) note = [note, "Original " + LABELS[reference[0]].toLowerCase() + " inspired by the genre, not a recreation of an existing game. " + (reference[0] === "city" ? "This is a bounded city mission prototype, not a streamed open world." : reference[0] === "shooter" ? "This is a local third-person arena prototype, not a full campaign or online FPS." : "This is a local racing prototype, not a full automotive simulation.")].filter(Boolean).join(" ");
       if (!kind && !wantsSim && !odd) note = "I don't recognize that game concept yet. This is a collecting prototype; use the coding model for other mechanics, or describe the genre and goals.";
-      did.push("Kind: " + LABELS[spec.kind] + (spec.sim ? " (" + root.DreamSims.LIST[spec.sim].label + ")" : ""));
+      did.push("Kind: " + LABELS[spec.kind] + (spec.kind === "tabletop" ? " (" + root.DreamWorld.BOARD_NAMES[spec.activity] + ")" : "") + (spec.sim && spec.kind === "simulation" ? " (" + root.DreamSims.LIST[spec.sim].label + ")" : ""));
     }
     if (primary) {
         if (primary.status === "custom_required") notes.push(primary.label + " requires custom implementation. Missing: " + primary.missing.join(", ") + ".");
         else if (primary.status === "local_prototype") notes.push(primary.label + " — local playable slice only. Remaining: " + primary.missing.join(", ") + ".");
         if (genres.length > 1) notes.push("Additional genre requests: " + genres.slice(1).map(function (g) { return g.label; }).join(", ") + ". Combined mechanics are not automatically implemented.");
       }
-    if (/\b(4d|four.?d|fourth dimension|4.?dimension\w*|hyper)\b/.test(text)) { spec.dims = 4; did.push("4D: on"); } else if (/\b(3d|no 4d|without 4d)\b/.test(text)) { spec.dims = 3; did.push("3D"); }
+    if (spec.kind !== "tabletop" && /\b(4d|four.?d|fourth dimension|4.?dimension\w*|hyper)\b/.test(text)) { spec.dims = 4; did.push("4D: on"); } else if (spec.kind !== "tabletop" && /\b(3d|no 4d|without 4d)\b/.test(text)) { spec.dims = 3; did.push("3D"); }
+    if (spec.kind === "tabletop") {
+      if (/\b(?:3d|4d|fourth dimension)\b/.test(text)) notes.push("The available rules preview is 2D; spatial 3D/4D for this genre needs a custom build.");
+      spec.dims=2;did.push("2D rules game: "+root.DreamWorld.BOARD_NAMES[spec.activity]);
+      if (spec.activity === "rhythm") { const bpm = text.match(/\b(\d+(?:\.\d+)?)\s*bpm\b/); if (bpm) { spec.bpm=Math.max(60,Math.min(180,Math.round(Number(bpm[1]))));did.push("Tempo: "+spec.bpm+" BPM"); } }
+    } else if (spec.dims === 2 || /\b2d\b/.test(text)) {if(spec.dims===2)spec.dims=3;notes.push("This spatial preview is not a true 2D engine.");}
     const theme = Object.keys(THEMES).find(function (name) { return THEMES[name][0].test(text); });
     if (theme && (!before || /\b(theme|world|make it|turn it|set in|in a|in the|in space|look)\b/.test(text))) { spec.theme = theme; spec.style = Object.assign({}, THEMES[theme][1]); did.push("Look: " + theme); }
     else if (!before) { spec.theme = spec.kind === "city" ? "city" : spec.sim === "orbit" ? "space" : "day"; spec.style = Object.assign({}, THEMES[spec.theme][1]); }
@@ -356,7 +394,7 @@
     if (before && !did.length && !customRequired) return { spec: before, did: [], note: "I didn't understand that change. Try a color, a number of enemies or things, harder, easier, bigger, 4D, a look or a title." };
     return { spec: spec, did: did, note: [note].concat(notes).filter(Boolean).join(" "), genres: genres.map(function (g) { return g.id; }), customRequired: customRequired };
   }
-  const LABELS = { puzzle: "Spatial switch puzzle", target: "Target sports game", city: "City mission game", collect: "Collecting game", race: "Racing game", shooter: "Shooter", survival: "Survival game", platform: "Jumping game", quiz: "Question game", code: "Coding game", detective: "Reverse-engineering game", simulation: "Simulation" };
+  const LABELS = { tabletop: "2D rules game", puzzle: "Spatial switch puzzle", target: "Target sports game", city: "City mission game", collect: "Collecting game", race: "Racing game", shooter: "Shooter", survival: "Survival game", platform: "Jumping game", quiz: "Question game", code: "Coding game", detective: "Reverse-engineering game", simulation: "Simulation" };
 
   // ---- Movies and ads --------------------------------------------------------
   const PLACES = [["space", /\b(space|star|planet|rocket|moon|galaxy)/], ["ocean", /\b(ocean|sea|boat|beach|water|river|island|ship)/], ["desert", /\b(desert|sand|heat|canyon)/], ["forest", /\b(forest|woods|tree|park|garden|farm|field|country)/], ["tunnel", /\b(tunnel|cave|subway|train|underground|basement)/], ["rooftop", /\b(roof|sky|night|balcony|apartment)/], ["stage", /\b(stage|show|concert|sing|dance|crowd|mic|club|perform|church|school|class)/], ["city", /\b(city|street|town|shop|store|car|office|work|home|house|block)/]];

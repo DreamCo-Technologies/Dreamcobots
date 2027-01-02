@@ -52,15 +52,15 @@
     heading(spec.title, (built.did || []).concat(built.test && built.test.how ? "Tested: " + built.test.how : "", built.note));
     const place = el("div");
     by("result").append(place);
-    shown = window.DreamPlay.attach(place, spec, { face: face && face.image, sound: function () { return render(songFor(spec)); } });
+    shown = window.DreamPlay.attach(place, spec, { face: face && face.image, sound: spec.kind === "tabletop" ? null : function () { return render(songFor(spec)); } });
     changeBox("make it harder, add 3 enemies, red sky, 4D", function (words) { const next = D.world(words, spec); if (next.customRequired) return say(next.note); if (!next.did.length) return say(next.note); const kept = W.make(Object.assign({}, next.spec, { recipe: undefined })); showWorld({ spec: Object.assign(kept.spec, spec.recipe ? { recipe: spec.recipe } : {}), did: next.did, test: kept.test, note: next.note || kept.note }, face); say("Changed."); });
     by("result").append(row(
-      button("Download the game", async function () { say("Packing your game\u2026"); save(file(spec.title) + ".html", await X.game(W.clean(spec), songFor(spec), face ? await dataUrl(face.entry.blob) : ""), "text/html"); say("Your game is one file. It plays anywhere, with no internet."); }, true),
+      button("Download the game", async function () { say("Packing your game\u2026"); save(file(spec.title) + ".html", await X.game(W.clean(spec), spec.kind === "tabletop" ? null : songFor(spec), face ? await dataUrl(face.entry.blob) : ""), "text/html"); say("Your game is one file. It plays anywhere, with no internet."); }, true),
       button("Save the design", function () { save(file(spec.title) + ".json", JSON.stringify(W.clean(spec), null, 2), "application/json"); }),
-      button("Download the 3D model", function () { const s = V.scene(shown.state(), 16 / 9); save(file(spec.title) + ".glb", X.glb(s.list), "model/gltf-binary"); say("That model opens in Blender, Unity, Unreal and Godot."); }),
+      spec.kind !== "tabletop" && button("Download the 3D model", function () { const s = V.scene(shown.state(), 16 / 9); save(file(spec.title) + ".glb", X.glb(s.list), "model/gltf-binary"); say("That model opens in Blender, Unity, Unreal and Godot."); }),
       button("Edit its code", async function () { await toBuilder(spec.title, await X.project(W.clean(spec))); })), el("p", "Use it in another maker", { className: "mk-label" }), row(
-      button("Make a trailer", function () { return trailer(spec.title, spec); }),
-      button("Make an ad for it", function () { hand("ad", "Play " + spec.title + ", " + D.LABELS[spec.kind].toLowerCase() + (spec.dims === 4 ? " in 4D" : " in 3D") + ", play it today"); }),
+      spec.kind !== "tabletop" && button("Make a trailer", function () { return trailer(spec.title, spec); }),
+      button("Make an ad for it", function () { hand("ad", "Play " + spec.title + ", " + D.LABELS[spec.kind].toLowerCase() + (" in " + spec.dims + "D") + ", play it today"); }),
       button("Put it in a lesson", function () { return toLesson({ title: spec.title, text: "Play this, then talk about what you noticed.", game: W.clean(spec) }); })));
     scroll();
   }
@@ -451,13 +451,13 @@
     const ratings = new Map();
     let current = [];
     const dimensions = el("select"); dimensions.setAttribute("aria-label","Preview dimensions");
-    dimensions.append(el("option","3D",{value:"3"}),el("option","4D",{value:"4"}));
+    dimensions.append(el("option","2D",{value:"2"}),el("option","3D",{value:"3"}),el("option","4D",{value:"4"}));
     const clearPlan = function () { result.replaceChildren(); status.textContent = "Review the ratings, then create your design."; };
     const suggest = function () {
       const words = input.value.trim() || by("idea").value.trim();
       input.value = words;
       current = D.gamePartSuggestions(words); ratings.clear();
-      dimensions.value = /\b(?:4d|fourth dimension)\b/i.test(words) ? "4" : "3";
+      dimensions.value = /\b(?:4d|fourth dimension)\b/i.test(words) ? "4" : /\b2d\b/i.test(words) ? "2" : "3";
       list.replaceChildren(); result.replaceChildren();
       for (const p of current) {
         const group = el("div", "", {className:"mk-row"});
@@ -485,13 +485,14 @@
       const brief = el("textarea","",{rows:6,readOnly:true,value:plan.brief}); brief.setAttribute("aria-label","Original game design brief");
       result.append(brief);
       if (plan.preview) {
-        result.append(el("p","Playable local preview includes: " + plan.local.map(p=>p.label).join("; ") + "."));
+        result.append(el("p","Playable "+plan.preview.dims+"D local preview includes: " + plan.local.map(p=>p.label).join("; ") + "."));
         result.append(button("Use local preview only",function () {
           setMode("vibe"); by("idea").value = plan.preview.prompt;
           say("Local preview selected. Press Make it to play. The full design is still available above; unimplemented mechanics are excluded from this preview.");
         }));
       } else result.append(el("p","No compatible local preview. The full design needs a custom build."));
       if (plan.remaining.length) result.append(el("p","Still needs custom implementation: " + plan.remaining.map(p=>p.label).join("; ")));
+      if (plan.preview && plan.preview.dims !== plan.dims) result.append(el("p","The available preview uses "+plan.preview.dims+"D; the requested "+plan.dims+"D design still needs custom development."));
       if (plan.customRequired) result.append(el("p","The full design is not a verified playable hybrid. Test the selected mechanics after a custom build."));
       const handoff = el("a","Open full design in coding builder",{className:"btn btn-outline",href:"app-builder.html#idea="+encodeURIComponent(plan.brief)});
       result.append(handoff);

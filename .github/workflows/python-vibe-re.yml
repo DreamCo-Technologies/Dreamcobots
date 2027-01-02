@@ -60,6 +60,36 @@ jobs:
           grep -q 'aria-label="Toggle driving or walking"' "$GAMETITAN_SMOKE_DIR/dom.html"
           grep -q 'aria-label="Shift forward in the fourth direction"' "$GAMETITAN_SMOKE_DIR/dom.html"
           grep -q 'Missions 0 / 3' "$GAMETITAN_SMOKE_DIR/dom.html"
+      - name: Play an exported 2D GameTitan story in an offline browser
+        run: |
+          export GAMETITAN_BOARD_SMOKE_DIR="$(mktemp -d)"
+          python - <<'PYTHON'
+          import os
+          from pathlib import Path
+          from divisions.gaming_studio.vibe_and_reverse_engine import VibeAndReverseEngine
+
+          folder = Path(os.environ["GAMETITAN_BOARD_SMOKE_DIR"])
+          engine = VibeAndReverseEngine(folder)
+          ir = engine.compile_vibe_prompt("Create an original 2D visual novel game", "board_smoke")
+          engine.build_all_targets(ir)
+          source = folder / "board_smoke" / "index.html"
+          script = """<script>
+          for (const name of ['Pack supplies', 'Help the stranded courier', 'Repair the beacon']) {
+            const button = [...document.querySelectorAll('button')].find(b => b.textContent === name);
+            if (!button) throw new Error('Missing action: ' + name);
+            button.click();
+          }
+          </script>"""
+          (source.parent / "smoke.html").write_text(
+              source.read_text(encoding="utf-8").replace("</body>", script + "</body>"),
+              encoding="utf-8",
+          )
+          PYTHON
+          browser="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          test -n "$browser"
+          timeout 45s "$browser" --headless --no-sandbox --disable-dev-shm-usage --disable-background-networking --disable-sync --no-first-run --virtual-time-budget=3000 --dump-dom "file://$GAMETITAN_BOARD_SMOKE_DIR/board_smoke/smoke.html" > "$GAMETITAN_BOARD_SMOKE_DIR/dom.html"
+          grep -q 'class="dw dw-board"' "$GAMETITAN_BOARD_SMOKE_DIR/dom.html"
+          grep -q 'WON: Beacon restored' "$GAMETITAN_BOARD_SMOKE_DIR/dom.html"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

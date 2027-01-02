@@ -2,19 +2,70 @@
 (function (root) {
   const KEYS = { ArrowLeft: "left", a: "left", ArrowRight: "right", d: "right", ArrowUp: "up", w: "up", ArrowDown: "down", s: "down", " ": "act", q: "kata", e: "ana", r: "rewind" };
   const HELP = {
+    tabletop: "Play an original 2D rules game using the labeled controls.",
     puzzle: "Activate the numbered switches in order, then reach the exit. Rewind to retry.", target: "Aim at the glowing sports targets and launch balls with Space or the Throw button.",
     city: "Explore the city, complete the mission pickups and reach the glowing depot. Space or Drive toggles walking and driving.", collect: "Collect everything, then step on the glowing exit.", race: "Finish every lap before the other cars.", shooter: "Clear out every enemy.", survival: "Stay alive until the clock runs out.",
     platform: "Jump from block to block to the green one.", quiz: "Walk onto the right answer.", code: "Write a program that gets the robot to the green circle.", detective: "Test the machine, work out its secret rule, then predict what it will do.", simulation: "Change the settings, press Run, and use the time slider to look back or ahead."
   };
   const STYLE = ".dw{color:var(--text,#eef3fb);font:16px/1.45 system-ui,sans-serif}.dw *{box-sizing:border-box}.dw-stage{position:relative;aspect-ratio:16/9;background:#0b1020;border-radius:14px;overflow:hidden;touch-action:none}.dw-stage canvas+canvas{background:none!important}.dw-stage.tall{aspect-ratio:4/5}.dw-stage canvas{position:absolute;inset:0;width:100%;height:100%}.dw-stage:fullscreen{border-radius:0;aspect-ratio:auto}.dw-top{position:absolute;left:10px;right:10px;top:8px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;font-weight:700;text-shadow:0 1px 4px #000;color:#fff}.dw-say{position:absolute;left:0;right:0;bottom:10px;text-align:center;pointer-events:none;font-weight:700;color:#fff;text-shadow:0 1px 5px #000;padding:0 12px}.dw-end{position:absolute;inset:0;display:grid;place-content:center;gap:12px;text-align:center;background:rgba(6,10,22,.72);color:#fff;padding:16px}.dw-end strong{font-size:1.5rem}.dw [hidden]{display:none!important}.dw button,.dw select,.dw input,.dw textarea{font:inherit;min-height:44px;border-radius:10px;border:1px solid var(--border,#3a4a6a);background:var(--card2,#1b2540);color:var(--text,#eef3fb);padding:8px 14px}.dw button.main{background:#2f6bff;border-color:#2f6bff;color:#fff;font-weight:700}.dw-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}.dw-pad{display:flex;justify-content:space-between;gap:12px;margin:10px 0;user-select:none;-webkit-user-select:none}.dw-pad>div{display:grid;gap:6px;grid-template-columns:repeat(3,52px)}.dw-pad>div+div{grid-template-columns:repeat(2,52px)}.dw-pad button{padding:0;min-height:52px;touch-action:none}.dw-pad button.on{background:#2f6bff}.dw textarea{width:100%;font-family:ui-monospace,monospace}.dw input[type=range]{width:100%;padding:0}.dw label{display:block;margin:8px 0}.dw-small{font-size:.86rem;opacity:.8}@media(prefers-reduced-motion:reduce){.dw *{transition:none!important}}";
 
+  const BOARD_STYLE = ".dw-board{padding:16px;border:1px solid #64748b;border-radius:14px;background:#0f172a;color:#f8fafc}.dw-board h3{margin:0 0 10px}.dw-board-stats{font-weight:700}.dw-board-grid{display:grid;gap:6px;margin:14px 0}.dw-board-cell{display:flex;min-height:48px;align-items:center;justify-content:center;text-align:center;padding:8px;border:1px solid #94a3b8;border-radius:8px;overflow-wrap:anywhere}.dw-board-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.dw-board button{min-height:44px;white-space:normal;border:1px solid #94a3b8;border-radius:8px;padding:8px 12px;background:#1e293b;color:#f8fafc;cursor:pointer}.dw-board button:focus-visible{outline:3px solid #facc15;outline-offset:2px}.dw-board button:disabled{opacity:.65;cursor:default}";
   function node(kind, text, more) { const el = document.createElement(kind); if (text) el.textContent = text; return Object.assign(el, more); }
+
+  /** The 2D player needs no WebGL or external assets. All action legality lives in DreamWorld. */
+  function attachBoard(holder,spec,options) {
+    const W=root.DreamWorld;
+    let state=W.create(spec),closed=false,running=false,raf=0,last=0,acc=0,lastControls="";
+    const box=node("section","",{className:"dw dw-board",tabIndex:0});
+    box.setAttribute("aria-label",spec.title+" 2D game");
+    const heading=node("h3"), description=node("p"), stats=node("p","",{className:"dw-board-stats"}), grid=node("div","",{className:"dw-board-grid"}), controls=node("div","",{className:"dw-board-actions"}), notice=node("p","",{className:"dw-small"});
+    notice.setAttribute("role","status");
+    const button=(label,action)=>{const n=node("button",label,{type:"button"});n.addEventListener("click",action);return n;};
+    const rhythm=state.spec.activity==="rhythm";
+    const restart=button("Restart",()=>{running=false;state=W.create(spec);lastControls="";render();});
+    const undo=button("Undo last action",()=>{if(W.rewind(state))render();});
+    const play=button("Start visual timing",()=>{if(state.status!=="playing")return;running=!running;last=0;acc=0;play.textContent=running?"Pause timing":"Resume timing";});
+    const toolbar=node("div","",{className:"dw-row"});toolbar.append(restart);if(rhythm)toolbar.append(play);else toolbar.append(undo);
+    function perform(id){if(state.status!=="playing"||(rhythm&&!running))return;if(W.boardAction(state,id))render();}
+    function render(){
+      if(closed)return;
+      const v=W.boardView(state);heading.textContent=v.title;description.textContent=v.text||"";
+      stats.textContent=v.stats;notice.textContent=state.status==="playing"?state.say:state.status.toUpperCase()+": "+state.say;
+      undo.disabled=!state.past.length;play.disabled=state.status!=="playing";
+      if(state.status!=="playing"){running=false;play.textContent="Start visual timing";}
+      const legal=new Set(v.actions.map(a=>a.id)),cellIds=new Set();
+      grid.style.gridTemplateColumns="repeat("+Math.max(1,v.columns)+",minmax(0,1fr))";grid.hidden=!v.cells.length;
+      const nodes=v.cells.map(c=>{
+        let n;
+        if(c.id){cellIds.add(c.id);n=button(c.label,()=>perform(c.id));n.disabled=!legal.has(c.id);n.setAttribute("aria-label",c.label+" "+(c.at+1));}
+        else n=node("span",c.label);
+        n.className="dw-board-cell";n.style.background=c.color;n.style.color=c.color==="#eab308"||c.color==="#ca8a04"?"#111827":"#fff";return n;
+      });
+      const keys=JSON.stringify(v.actions.filter(a=>!cellIds.has(a.id)))+state.status;
+      // Do not replace focusable lane buttons during a rhythm tick.
+      if(keys!==lastControls){controls.replaceChildren(...v.actions.filter(a=>!cellIds.has(a.id)).map(a=>button(a.label,()=>perform(a.id))));lastControls=keys;}
+      const boardKey=JSON.stringify(v.cells)+[...legal].join(",");
+      if(grid.dataset.key!==boardKey){grid.dataset.key=boardKey;grid.replaceChildren(...nodes);}
+      if(state.status!=="playing"&&options&&options.onEnd&&!state.reported){state.reported=true;options.onEnd(state);}
+    }
+    const key=e=>{if(rhythm&&/^[1-4]$/.test(e.key)&&!e.repeat){e.preventDefault();perform("lane:"+(Number(e.key)-1));}};
+    box.addEventListener("keydown",key);
+    function tick(now){
+      if(closed)return;
+      if(running&&state.status==="playing"){if(last)acc+=Math.min(.1,(now-last)/1000);let steps=0;while(acc>=W.STEP&&steps++<6){W.step(state,{},W.STEP);acc-=W.STEP;}render();}
+      last=now;raf=root.requestAnimationFrame(tick);
+    }
+    heading.textContent=state.spec.title;box.append(heading,description,stats,grid,controls,toolbar,notice);
+    holder.replaceChildren(box);render();if(rhythm)raf=root.requestAnimationFrame(tick);
+    return {state:()=>state,canvas:null,stop:()=>{closed=true;if(raf)root.cancelAnimationFrame(raf);box.removeEventListener("keydown",key);holder.replaceChildren();}};
+  }
 
   /** options: { quality, face, sound: async () => beat, onEnd } */
   function attach(holder, spec, options) {
     const set = Object.assign({ quality: "auto" }, options);
     const W = root.DreamWorld, V = root.DreamView;
-    if (!document.getElementById("dw-style")) document.head.append(node("style", STYLE, { id: "dw-style" }));
+    if (!document.getElementById("dw-style")) document.head.append(node("style", STYLE + BOARD_STYLE, { id: "dw-style" }));
+    if (spec.kind === "tabletop") return attachBoard(holder,spec,set);
     let state = W.create(spec);
     let view = null, going = false, closed = false, last = 0, left = 0, slow = 0, quick = 0, frames = 0, counted = 0, song = null, audio = null, quality = set.quality;
     let calm = 1;

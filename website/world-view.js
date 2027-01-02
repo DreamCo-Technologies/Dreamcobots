@@ -266,6 +266,12 @@
       list.push({ s: "box", at: [0, -9.6, p[2]], size: [300, 1, 300], c: style.floor });
       person(list, p, s.p.face, style.player, s.p.ground && Math.hypot(s.p.v[0], s.p.v[2]) ? s.t * 12 : 0.9);
       look = [p[0], p[1] + 1, p[2] - 3]; eye = [p[0], p[1] + 6.5, p[2] + 9.5];
+    } else if (spec.kind === "tabletop") {
+      const board=W.boardView(s),cols=Math.max(1,board.columns),rows=Math.max(1,Math.ceil(board.cells.length/cols));
+      list.push({s:"box",at:[0,-.25,0],size:[Math.max(5,cols*2),.5,Math.max(5,rows*2)],c:style.floor});
+      board.cells.forEach((cell,i)=>{const x=(i%cols-(cols-1)/2)*1.6,z=(Math.floor(i/cols)-(rows-1)/2)*1.6;list.push({s:"box",at:[x,.2,z],size:[1.4,.4,1.4],c:cell.color});labels.push({at:[x,.5,z],text:cell.label});});
+      labels.push({at:[0,1.1,0],text:board.title});
+      look=[0,0,0];eye=[0,Math.max(7,rows*2),Math.max(6,cols*2)];
     } else if (spec.kind === "detective") {
       list.push({ s: "box", at: [0, -0.3, 0], size: [40, 0.6, 40], c: style.floor, skin: 1 }, { s: "box", at: [0, 1.5, 0], size: [4.4, 3, 2.4], c: style.wall }, { s: "box", at: [0, 1.9, 1.22], size: [2.6, 1.1, 0.1], c: "#0b1220" }, { s: "tube", at: [-2.7, 1.2, 0], size: [0.9, 1.6, 0.9], c: style.item }, { s: "tube", at: [2.7, 1.2, 0], size: [0.9, 1.6, 0.9], c: style.goal });
       [-1.4, 0, 1.4].forEach(function (x, i) { list.push({ s: "ball", at: [x, 3.25, 0], size: [0.5, 0.5, 0.5], c: i < s.score ? style.goal : "#3a4358", glow: i < s.score ? 1.2 : 0 }); });
