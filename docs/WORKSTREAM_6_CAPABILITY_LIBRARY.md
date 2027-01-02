@@ -27,3 +27,16 @@ python -m pytest -q tests/test_capability_library.py
 ## Seed policy
 
 The seed helper adds only six researched profile drafts (Python, TypeScript, SQLite, FastAPI, PyTorch and Playwright). It does not call them tested or verified. The existing 531 seed candidates remain unverified until identity, version, official documentation, rights, security and sandbox evidence are separately reviewed.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/knowledge/capability_library.py](buddy/knowledge/capability_library.py)
+- [buddy/world/global_intelligence_hub.py](buddy/world/global_intelligence_hub.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_capability_library.py](tests/test_capability_library.py)
+- [tests/test_capability_library_tools.py](tests/test_capability_library_tools.py)
+- [tests/test_global_intelligence_hub.py](tests/test_global_intelligence_hub.py)

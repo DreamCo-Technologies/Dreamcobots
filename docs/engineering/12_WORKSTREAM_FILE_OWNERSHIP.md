@@ -16,7 +16,7 @@
 | F | Security, dependency hygiene, sandbox and certification | `security/**`, `scripts/security/**`, `scripts/sandbox/**`, `buddy/sandbox/**`, `config/security/**`, `schemas/security/**`, `sbom/**`, `SECURITY_AUDIT.md`, `REPOSITORY_SECURITY_REPORT.md`, `requirements*.txt`, `package.json`, `package-lock.json`, `pyproject.toml` |
 | G | GameTitan, ECS, quad-tree and GIS | `buddy/gaming/**`, `gaming/**`, `App_bots/GameTitan.json`, `game-builder.html`, `gaming.html`, `vibe-game-builder.html`, `schemas/gametitan/**`, `benchmarks/gametitan/**`, `tests/gaming/**` |
 | H | CAP-11 Media Studio and ConsentVault | `media_studio/**`, `buddy/media/**`, `schemas/media/**`, `benchmarks/media/**`, `tests/media/**`, `config/buddy-creator-release-gates.json`, `docs/engineering/BUDDY_CREATOR_RELEASE_GATES.md` |
-| I | Command Center, operational UI and Gmail intake | `command-center/**`, `website/command-center*`, `website/data/command-center/**`, `buddy/integrations/gmail_intake.py`, `tests/command_center/**`, `tests/gmail_intake/**` |
+| I | Command Center, operational UI and Gmail intake | `command-center/**`, `website/command-center*`, `website/data/command-center/**`, buddy/integrations/gmail_intake.py (planned — not in the repository yet), `tests/command_center/**`, `tests/gmail_intake/**` |
 | J | Fourteen specialist integrations and App_bots fleet profiles | `specialists/**`, `buddy/specialists/**`, `config/specialist-fleet/**`, `tests/specialists/**`, `App_bots/*.json` except `App_bots/GameTitan.json`, `App_bots/CommandCore.json`, and `App_bots/DreamPayments.json` |
 | K | DreamPayments, Money OS and Stripe test-mode billing | `DreamPayments/**`, `money_os/**`, `money/**`, `server/routes/billing/**`, `server/services/billing/**`, `schemas/billing/**`, `config/billing/**`, `tests/billing/**`, `App_bots/DreamPayments.json` |
 | L | Observability, performance, deployment and disaster recovery | `observability/**`, `scripts/backup/**`, `scripts/deployment/**`, `scripts/benchmarks/platform/**`, `benchmarks/platform/**`, `config/observability/**`, `tests/observability/**`, `DEPLOYMENT_GUIDE.md`, `DISASTER_RECOVERY.md`, `BENCHMARK_RESULTS.json`, `MASTER_PRODUCTION_READINESS_REPORT.md` |
@@ -43,3 +43,10 @@
 ## PR packaging rule
 
 The 16 PR scopes remain the release packaging plan. Each PR must have one clear primary owner, may include only explicitly approved integration files owned by E or A, must list exact paths, and must be tested on its exact head SHA. No merge or production deployment is performed by this workstream plan.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/gametitan-studio-page.test.mjs](tests/gametitan-studio-page.test.mjs)
+- [tests/test_commandcore_bootcamp_smoke.py](tests/test_commandcore_bootcamp_smoke.py)
+- [tests/test_commandcore_masterbot_orchestration.py](tests/test_commandcore_masterbot_orchestration.py)

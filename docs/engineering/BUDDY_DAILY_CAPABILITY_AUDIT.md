@@ -36,3 +36,15 @@ python scripts/buddy_daily_audit.py
 ```
 
 The script writes evidence under `evidence/daily/<UTC timestamp>/`.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_connector_capability_audit.py](tools/buddy_connector_capability_audit.py)
+- [tools/audit_buddy_bootcamp_coverage.py](tools/audit_buddy_bootcamp_coverage.py)
+- [tools/audit_buddy_independence.py](tools/audit_buddy_independence.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_connector_capability_audit.py](tests/test_buddy_connector_capability_audit.py)

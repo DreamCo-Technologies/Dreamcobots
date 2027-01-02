@@ -28,3 +28,15 @@ No manifest is marked production-ready by code generation. Production readiness 
 ## Verification scope clarification
 
 A runtime receipt with `status=VERIFIED` means only that the base class structural self-critique met its configured threshold. Its `verification_scope=STRUCTURAL_ONLY` field is included in the canonical receipt hash and persisted in the SQLite ledger. It is not evidence of domain correctness, real sandbox isolation, integration, live service health, independent review, or production readiness. Those stages require separate evidence and approval. Legacy local ledgers are migrated with an explicit `STRUCTURAL_ONLY` scope for existing records.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_buddy_division_curricula.py](tools/build_buddy_division_curricula.py)
+- [tools/train_buddy_division_model.py](tools/train_buddy_division_model.py)
+- [tools/validate_buddy_division_masterbot_learning_paths.py](tools/validate_buddy_division_masterbot_learning_paths.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_train_buddy_division_model_cli.py](tests/test_train_buddy_division_model_cli.py)

@@ -254,3 +254,14 @@ DreamCo is complete only when every canonical domain and MasterBot has:
 - A Buddy learning record tied to the actual course and evidence
 
 Until then, show the exact missing count and blocker. Never substitute a generated catalog, plan, dashboard, or green workflow for working software or real learning evidence.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/audit_freecodecamp_division_video_coverage.py](tools/audit_freecodecamp_division_video_coverage.py)
+- [tools/build_engineering_gap_closure_plan.py](tools/build_engineering_gap_closure_plan.py)
+- [tools/generate_dreamco_repository_master_map.py](tools/generate_dreamco_repository_master_map.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

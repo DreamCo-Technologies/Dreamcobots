@@ -52,3 +52,12 @@ A consumer that has not migrated must report its inventory scope explicitly (for
 ## Truth boundary
 
 Catalog presence proves identity and discoverability only. It does not prove that a model has trained, has valid weights, passed evaluation, is integrated, or is production-ready. Those statuses require independently verifiable evidence for each division.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_canonical_120_division_catalog.py](tools/build_canonical_120_division_catalog.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

@@ -77,3 +77,13 @@ Checked items ran against PostgreSQL 16 on 2026-12-31 with the least-privilege `
 - Exactly-once external provider execution/billing across process crashes; provider-level idempotency support must be evaluated separately.
 - Automatic provider failover.
 - Claiming production readiness before CI and deployment verification.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_conversation_learning_policy.py](tools/buddy_conversation_learning_policy.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_conversation_learning_policy.py](tests/test_buddy_conversation_learning_policy.py)

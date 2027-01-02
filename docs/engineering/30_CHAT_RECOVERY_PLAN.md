@@ -81,3 +81,17 @@
 - Secret findings remain manual-review-required. Runtime smoke, sandbox and production receipts remain outstanding.
 
 **Merge rule:** No PR is certified merge-ready from the observed evidence. Continue isolated repairs and exact-head verification. No main pushes, force-pushes, merges, deployments, production dispatches, secret changes, or branch-protection changes.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [server/buddy-local-chat-adapter.ts](server/buddy-local-chat-adapter.ts)
+- [tools/buddy_branch_recovery.py](tools/buddy_branch_recovery.py)
+- [tools/buddy_branch_recovery_executor.py](tools/buddy_branch_recovery_executor.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/buddy-local-chat-adapter.test.ts](tests/buddy-local-chat-adapter.test.ts)
+- [tests/test_buddy_branch_recovery.py](tests/test_buddy_branch_recovery.py)
+- [tests/test_buddy_branch_recovery_executor.py](tests/test_buddy_branch_recovery_executor.py)

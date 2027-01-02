@@ -37,3 +37,14 @@ The eventual Actions dashboard should show:
 - promotion status
 
 This becomes the single operational view for Buddy's continuous improvement program.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [website/buddy-command-center.html](website/buddy-command-center.html)
+- [website/buddy-command-center.js](website/buddy-command-center.js)
+- [shared/buddy-personality-contract.ts](shared/buddy-personality-contract.ts)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

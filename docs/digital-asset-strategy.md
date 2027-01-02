@@ -28,3 +28,13 @@ Registry metadata may describe credentials, but raw secrets never belong in the 
 ## Composition
 
 Future Buddy work should be able to compose verified assets into temporary task-specific plans, test them in a sandbox, score them, and preserve successful compositions as versioned workflows.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy_os/assets/digital_asset_registry.py](buddy_os/assets/digital_asset_registry.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_digital_asset_registry.py](tests/test_digital_asset_registry.py)

@@ -47,3 +47,8 @@ python tools/build_division_resource_readiness_map.py
 python -m unittest tests.test_division_resource_readiness
 python tools/build_division_resource_readiness_map.py --check
 ```
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_division_resource_router.py](tests/test_division_resource_router.py)

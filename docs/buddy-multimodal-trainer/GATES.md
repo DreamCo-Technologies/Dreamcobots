@@ -19,3 +19,10 @@ Every ingested asset gets a provenance record (`config/buddy_multimodal_provenan
 - **Movies and video**: default third_party_reference_only. Timestamps required. No frames, clips, or transcripts in sellable output without license.
 - **User uploads**: explicit consent record (bound to file hash, like `buddy/media/consent.py`), scope list ("train", "sell"), ownership attestation text, revocable; revoke removes the asset from future package builds.
 - Missing any required field means the asset is treated as unknown_do_not_publish.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/media-studio-consent-console.test.mjs](tests/media-studio-consent-console.test.mjs)
+- [tests/test_buddy_sovereignty_creator_consent.py](tests/test_buddy_sovereignty_creator_consent.py)
+- [tests/test_buddy_vision_consent.py](tests/test_buddy_vision_consent.py)

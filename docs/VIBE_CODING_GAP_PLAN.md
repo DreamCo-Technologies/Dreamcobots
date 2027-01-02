@@ -68,3 +68,7 @@ agent credits. Sources: the provider's own comparison and no-code builder pages 
 A new visitor, no setup, can: describe an app, watch it build, use it in preview,
 fix it by chatting, publish to a live URL, and reopen it later with data intact —
 each step evidenced live, with costs shown before any paid usage.
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

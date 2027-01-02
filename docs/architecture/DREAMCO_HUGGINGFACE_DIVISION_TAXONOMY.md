@@ -47,3 +47,15 @@ python3 tools/build_division_huggingface_taxonomy_map.py
 python3 -m unittest tests.test_division_huggingface_taxonomy_map
 python3 tools/build_division_huggingface_taxonomy_map.py --check
 ```
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_division_huggingface_taxonomy_map.py](tools/build_division_huggingface_taxonomy_map.py)
+- [tools/discover_huggingface_subject_taxonomy.py](tools/discover_huggingface_subject_taxonomy.py)
+- [tools/dreamco_division_mastery_orchestrator.py](tools/dreamco_division_mastery_orchestrator.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_dreamco_division_mastery_orchestrator.py](tests/test_dreamco_division_mastery_orchestrator.py)

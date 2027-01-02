@@ -393,3 +393,16 @@ The Actions page will display the manifest PRs and keep runtime verification vis
 
 
 The readiness scanner also compares the generated O*NET task index with the assignment file using the pair `(occupation_code, task_id)` versus `(source.occupation_code, source.record_id)`. It reports pending, unknown, duplicate, identity-invalid, rights-unapproved, and missing-execution-control assignments. The existing `tools/build_ai_college_task_routing.py` is intentionally fail-closed: it requires source-backed assignments and does not invent task statements or silently treat empty tiers as not applicable.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [shared/personal-buddy-training-contract.ts](shared/personal-buddy-training-contract.ts)
+- [server/buddy-model-policy.ts](server/buddy-model-policy.ts)
+- [server/buddy-model-preferences.ts](server/buddy-model-preferences.ts)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/buddy-model-policy.test.ts](tests/buddy-model-policy.test.ts)
+- [tests/buddy-model-preferences.test.ts](tests/buddy-model-preferences.test.ts)

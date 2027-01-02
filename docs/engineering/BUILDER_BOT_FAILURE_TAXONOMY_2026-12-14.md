@@ -77,3 +77,10 @@ Every finding must link to its source issue, affected bot/subsystem, exact workf
 ## Google and public discovery
 
 Public documentation and sanitized aggregate reports may be indexed by search engines. Private repository contents, secrets, personal data, raw internal logs, and private evidence must never be published. Report crawlability separately from actual Google indexing; indexing is not guaranteed.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/masterbot-registry.test.mjs](tests/masterbot-registry.test.mjs)
+- [tests/test_branch_conflict_team.py](tests/test_branch_conflict_team.py)
+- [tests/test_buddy_hourly_reconciliation.py](tests/test_buddy_hourly_reconciliation.py)

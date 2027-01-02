@@ -21,3 +21,14 @@ The system prioritizes safety, high human value, productivity gains, expensive f
 ## Never-stop behavior
 
 A difficult problem creates a checkpoint and recovery task. Buddy continues unrelated work and returns to the difficult case later. Permanent failure is not a valid workflow state; the system may remain `blocked`, `deferred`, or `unknown` until evidence changes.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_research_benchmark_bridge.py](tools/buddy_research_benchmark_bridge.py)
+- [tools/build_buddy_benchmark_guide_queue.py](tools/build_buddy_benchmark_guide_queue.py)
+- [tools/create_buddy_model_benchmark.py](tools/create_buddy_model_benchmark.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

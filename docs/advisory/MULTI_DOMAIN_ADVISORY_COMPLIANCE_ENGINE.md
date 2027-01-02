@@ -33,3 +33,15 @@ The authenticated advisory router exposes /api/buddy/advisory/documents/build an
 ## Verification
 
 Run pytest -q tests/test_multi_domain_advisory_engine.py tests/test_buddy_advisory_api_factories.py. Exact-head CI and security checks are required before release.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/advisory/multi_domain_advisory_engine.py](buddy/advisory/multi_domain_advisory_engine.py)
+- [shared/buddy-role-engine-contract.ts](shared/buddy-role-engine-contract.ts)
+- [tools/buddy_bootcamp_engine.py](tools/buddy_bootcamp_engine.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_multi_domain_advisory_engine.py](tests/test_multi_domain_advisory_engine.py)

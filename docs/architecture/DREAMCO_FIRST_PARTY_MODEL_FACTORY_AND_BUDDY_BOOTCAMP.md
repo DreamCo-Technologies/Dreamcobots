@@ -178,3 +178,17 @@ A customer purchase grants only the rights stated in the listing's license. Cust
 ## 10. Current truth
 
 This is a target architecture and rollout specification. It does not claim that DreamCo has already trained its own foundation models, that Buddy Teacher is already a top-performing teacher model, or that the marketplace is already selling production checkpoints. Those claims require actual artifacts, benchmark reports, rights manifests, deployed services, and verified customer flows.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [server/buddy-model-policy.ts](server/buddy-model-policy.ts)
+- [server/buddy-model-preferences.ts](server/buddy-model-preferences.ts)
+- [server/buddy-model-route-gate.ts](server/buddy-model-route-gate.ts)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/buddy-model-policy.test.ts](tests/buddy-model-policy.test.ts)
+- [tests/buddy-model-preferences.test.ts](tests/buddy-model-preferences.test.ts)
+- [tests/buddy-model-route-gate.test.ts](tests/buddy-model-route-gate.test.ts)

@@ -37,3 +37,14 @@ Latest readiness additions:
 - Latest readiness regression suite plus existing workbench suites: 17 passed. Earlier full verification and browser evidence predates these additions; see evidence timestamps.
 
 Do not delete the source chats yet. The accessible task inventory contains additional historical project conversations that have not been fully read and reconciled. Existing notes are requirements, not execution evidence.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [website/research-workbench.html](website/research-workbench.html)
+- [website/research-workbench.js](website/research-workbench.js)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/research-workbench.test.mjs](tests/research-workbench.test.mjs)

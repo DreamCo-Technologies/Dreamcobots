@@ -100,3 +100,14 @@ Buddy must not equate "generated" with "working." Every capability should progre
 `IDEA → GENERATED → EXECUTED → TESTED → VERIFIED → DEPLOYED → REAL-WORLD VALIDATED`
 
 Each stage should retain evidence, provenance, test results, benchmark results, dependencies, risks, rollback information, and approval state where applicable. Production readiness must be earned by evidence rather than inferred from the existence of source code.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [framework/buddy-platform/vibe-coding.ts](framework/buddy-platform/vibe-coding.ts)
+- [tools/validate_vibe_coding_taxonomy.py](tools/validate_vibe_coding_taxonomy.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/vibe-coding.test.ts](tests/vibe-coding.test.ts)

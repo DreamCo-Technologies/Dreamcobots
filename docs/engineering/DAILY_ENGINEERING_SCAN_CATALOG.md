@@ -80,3 +80,15 @@ Run locally:
     python3 -m unittest tests.test_run_everything_now_workflow_security tests.test_buddy_control_plane
 
 The authoritative result is the exact-head GitHub Actions run and its artifacts. Missing permissions, unavailable APIs or incomplete source coverage must be reported as partial or blocked, never green.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_engineering_scan_catalog.py](tools/build_engineering_scan_catalog.py)
+- [tools/daily_bot_study_scan.py](tools/daily_bot_study_scan.py)
+- [tools/dreamco_daily_scan.py](tools/dreamco_daily_scan.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_daily_bot_study_scan.py](tests/test_daily_bot_study_scan.py)

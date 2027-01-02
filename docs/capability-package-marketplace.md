@@ -29,3 +29,15 @@ DreamCo can eventually publish lawful, well-documented datasets and capability p
 ## Commercial layer
 
 Packages can support free/open and paid offerings. Pricing and licensing are explicit, and purchasing or billing remains user-authorized.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_capability_scheduler.py](tools/buddy_capability_scheduler.py)
+- [tools/buddy_connector_capability_audit.py](tools/buddy_connector_capability_audit.py)
+- [website/buddy-capability-evidence.html](website/buddy-capability-evidence.html)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_connector_capability_audit.py](tests/test_buddy_connector_capability_audit.py)

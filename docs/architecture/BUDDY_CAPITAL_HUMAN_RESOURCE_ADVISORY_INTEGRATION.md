@@ -107,3 +107,9 @@ The funding and credit lanes also include official securities-crowdfunding issue
 
 
 Healthcare and emergency need routing includes the SAMHSA helpline directory, HealthCare.gov and Wisconsin BadgerCare Plus. These sources provide official information and referral/application routes; Buddy does not diagnose, determine benefit eligibility, enroll the person or replace emergency services.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_advisory_document_builder.py](tests/test_advisory_document_builder.py)
+- [tests/test_funding_proposal_generator.py](tests/test_funding_proposal_generator.py)

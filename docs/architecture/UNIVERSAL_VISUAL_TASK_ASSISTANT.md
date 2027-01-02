@@ -107,3 +107,9 @@ A phase is complete only when its user journey works end to end against the auth
 - The authenticated Creator Studio router factory is not, by itself, proof that the production host mounts it with real trusted dependencies.
 
 These are audit findings at the inspected revision, not claims about uninspected external services or future changes.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_build_division_training_matrix.py](tests/test_build_division_training_matrix.py)
+- [tests/test_vision_training.py](tests/test_vision_training.py)

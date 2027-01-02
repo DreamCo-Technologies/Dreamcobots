@@ -26,3 +26,9 @@ Default backend is Chatterbox in `buddy/media/voice.py`. It is MIT-licensed and 
 - A commercial-license decision if the product is sold.
 
 Holdout clips stay out of the public repo. Publishing them would invalidate the test.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/voice-chat.test.ts](tests/voice-chat.test.ts)
+- [tests/voice-command-center.test.mjs](tests/voice-command-center.test.mjs)

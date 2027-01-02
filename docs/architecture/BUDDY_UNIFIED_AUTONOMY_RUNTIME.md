@@ -75,3 +75,9 @@ The focused GitHub Actions workflow runs these checks on pull requests and manua
 dispatch. A passing CI run proves the tested software contracts only. It does not
 prove native device integration, 24/7 deployment, external channel connectivity,
 or any of the 120 model training targets.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_proactive_scheduler.py](tests/test_buddy_proactive_scheduler.py)
+- [tests/test_universal_model_router.py](tests/test_universal_model_router.py)

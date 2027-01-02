@@ -97,3 +97,15 @@ uvicorn buddy_os.server.app:app --host 127.0.0.1 --port 8000
 ```
 
 Keep the dashboard bound to localhost unless it is placed behind your authenticated gateway. Configure the business-factory, publisher-approval, build-signing, and GitHub credentials in the server's secret manager; never place these values in source control.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/advisory/multi_domain_advisory_engine.py](buddy/advisory/multi_domain_advisory_engine.py)
+- [shared/buddy-role-engine-contract.ts](shared/buddy-role-engine-contract.ts)
+- [tools/buddy_bootcamp_engine.py](tools/buddy_bootcamp_engine.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_multi_domain_advisory_engine.py](tests/test_multi_domain_advisory_engine.py)

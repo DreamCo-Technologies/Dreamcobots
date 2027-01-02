@@ -87,3 +87,7 @@ The user-specified canonical MasterBot topology is vocabulary 32,000, hidden siz
 The machine-readable decision file `config/model-architecture-decision.json` records both alternatives. Until the owner explicitly resolves the target topology and parameter count, canonical 120-target optimizer execution is blocked. Recipe inspection and non-mutating preflight remain available. No topology is silently changed and no training claim is made.
 
 The formula counts above are derived architecture counts, not measured runtime tensor counts. The decision record currently sets runtime evidence to `NOT_MEASURED_NO_VERIFIED_MODEL_INSTANCE` with no checkpoint SHA or evidence reference. The existing scratch trainer measures `sum(parameter.numel() for parameter in model.parameters())` and validates it against the recipe target before optimizer steps; that runtime receipt still needs to be captured from an authorized, exact-revision training run after the architecture decision is resolved.
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

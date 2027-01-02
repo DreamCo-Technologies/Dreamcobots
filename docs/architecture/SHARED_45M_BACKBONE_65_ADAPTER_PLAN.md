@@ -70,3 +70,14 @@ No GPU is provisioned by this change. No training is automatically started. Paid
 ## Truth and promotion states
 
 The architecture, curriculum, and routing matrix are **proposals**, not evidence of trained models. A generated plan, successful CI run, synthetic fixture, or falling toy loss does not prove useful training. Keep model lifecycle states explicit: `PLANNED`, `DATA_BLOCKED`, `COMPUTE_BLOCKED`, `TRAINING`, `CHECKPOINTED`, `EVALUATED`, `INDEPENDENTLY_REVIEWED`, and `RELEASE_APPROVED`. Missing rights, hashes, holdout results, or approvals block promotion.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/bootcamp/division_source_plan.py](buddy/bootcamp/division_source_plan.py)
+- [tools/audit_division_plan_runtime.py](tools/audit_division_plan_runtime.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_bootcamp_division_source_plan.py](tests/test_bootcamp_division_source_plan.py)

@@ -30,3 +30,14 @@
 
 ## Completion rule
 Check an item only after the originating conversation's acceptance criteria are mapped to implementation and independently verified with tests/evidence. Shared implementation can be referenced, but this conversation must have its own verification record.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [server/buddy-local-chat-adapter.ts](server/buddy-local-chat-adapter.ts)
+- [tools/buddy_local_chat.py](tools/buddy_local_chat.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/buddy-local-chat-adapter.test.ts](tests/buddy-local-chat-adapter.test.ts)

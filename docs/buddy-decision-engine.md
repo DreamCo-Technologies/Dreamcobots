@@ -27,3 +27,15 @@ The decision engine is intentionally deterministic and dependency-free. Learned 
 This turns Buddy from a collection of independent routing heuristics into a common decision contract. Different divisions can add specialized evidence without inventing their own incompatible scoring rules.
 
 Future upgrades can add calibrated confidence, Pareto-front selection, counterfactual evaluation, agent reputation, causal evidence, and offline policy evaluation behind the same contract.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [shared/buddy-role-engine-contract.ts](shared/buddy-role-engine-contract.ts)
+- [tools/buddy_bootcamp_engine.py](tools/buddy_bootcamp_engine.py)
+- [tools/buddy_learning_income_engine.py](tools/buddy_learning_income_engine.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_learning_income_engine.py](tests/test_buddy_learning_income_engine.py)

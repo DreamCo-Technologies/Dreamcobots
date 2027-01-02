@@ -129,3 +129,7 @@ The signed manifest must additionally include model display name, immutable mode
 ## Domain specialist model fleet
 
 Every domain profile in `shared/division-production-contract.ts` has a distinct model ID, complete trainable weights, tokenizer artifact, rights-cleared data splits, training run, checkpoint, holdout, evaluation and release identity. A same-name or collaborator MasterBot mapping is a routing/collaboration relationship only. The canonical total is 65 MasterBot models plus 55 domain models, each at exactly 54,342,144 parameters. Runtime migration and evidence remain required before any model is trained or promoted.
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.
