@@ -26,3 +26,11 @@ test("the earlier makers still get their own requests", async () => {
 test("questions and work for other tools are left alone", async () => {
   for (const words of ["what is a good ad?", "write a report on our ads", "make a plan for a lesson", "build a multiplayer racing game in Unity", "who invented the light bulb?"]) assert.equal(await page(words), null, words);
 });
+
+test("Buddy routes new supported and custom-required categories to the honest genre picker", async () => {
+  for (const prompt of ["Build a rhythm dance game","Create a sports target game","Make a visual novel game","Build a tower defense game","Create a spatial puzzle game"]) {
+    const result = await answer(prompt);
+    assert.ok(result?.page.startsWith("dream-maker.html#make=game&idea="), prompt);
+    assert.match(result.text, /unsupported features/);
+  }
+});

@@ -34,7 +34,7 @@
       worker.postMessage({ id: 1, recipe: recipe });
     });
   }
-  const songFor = function (spec) { const genre = { city: "house", race: "house", shooter: "drill", survival: "trap", platform: "pop", collect: "afrobeats", quiz: "lofi", code: "lofi", detective: "lofi", simulation: "cinematic" }[spec.kind]; return spec.recipe || B.recipe({ seed: "game" + spec.seed, genre: genre, mood: spec.theme === "spooky" ? "tense" : undefined, seconds: 32 }); };
+  const songFor = function (spec) { const genre = { puzzle: "lofi", target: "pop", city: "house", race: "house", shooter: "drill", survival: "trap", platform: "pop", collect: "afrobeats", quiz: "lofi", code: "lofi", detective: "lofi", simulation: "cinematic" }[spec.kind]; return spec.recipe || B.recipe({ seed: "game" + spec.seed, genre: genre, mood: spec.theme === "spooky" ? "tense" : undefined, seconds: 32 }); };
   async function voiceOf(use) { const id = by("use-voice").value; if (!id) return null; const entry = await P.use(id, use); const sound = new AudioContext({ sampleRate: B.RATE }); try { const data = await sound.decodeAudioData(await entry.blob.arrayBuffer()); const one = new Float32Array(data.length); for (let c = 0; c < data.numberOfChannels; c += 1) { const side = data.getChannelData(c); for (let i = 0; i < one.length; i += 1) one[i] += side[i] / data.numberOfChannels; } return { entry: entry, samples: one }; } finally { sound.close(); } }
   async function pictureOf(use) { const id = by("use-picture").value; if (!id) return null; const entry = await P.use(id, use); return { entry: entry, image: await picture(entry.blob) }; }
   const wavOf = function (beat) { return new Blob([B.wav(beat.left, beat.right)], { type: "audio/wav" }); };
@@ -53,7 +53,7 @@
     const place = el("div");
     by("result").append(place);
     shown = window.DreamPlay.attach(place, spec, { face: face && face.image, sound: function () { return render(songFor(spec)); } });
-    changeBox("make it harder, add 3 enemies, red sky, 4D", function (words) { const next = D.world(words, spec); if (!next.did.length) return say(next.note); const kept = W.make(Object.assign({}, next.spec, { recipe: undefined })); showWorld({ spec: Object.assign(kept.spec, spec.recipe ? { recipe: spec.recipe } : {}), did: next.did, test: kept.test, note: next.note || kept.note }, face); say("Changed."); });
+    changeBox("make it harder, add 3 enemies, red sky, 4D", function (words) { const next = D.world(words, spec); if (next.customRequired) return say(next.note); if (!next.did.length) return say(next.note); const kept = W.make(Object.assign({}, next.spec, { recipe: undefined })); showWorld({ spec: Object.assign(kept.spec, spec.recipe ? { recipe: spec.recipe } : {}), did: next.did, test: kept.test, note: next.note || kept.note }, face); say("Changed."); });
     by("result").append(row(
       button("Download the game", async function () { say("Packing your game\u2026"); save(file(spec.title) + ".html", await X.game(W.clean(spec), songFor(spec), face ? await dataUrl(face.entry.blob) : ""), "text/html"); say("Your game is one file. It plays anywhere, with no internet."); }, true),
       button("Save the design", function () { save(file(spec.title) + ".json", JSON.stringify(W.clean(spec), null, 2), "application/json"); }),
@@ -388,7 +388,7 @@
     if (vibe && !words) throw new Error("Say what you want first.");
     const learned = f ? [f.telemetry ? "Original prototype from your prompt or a generic motion-informed starter; this is not a proven reconstruction of source physics." : "Built from what I learned, not copied"] : [];
     if (f && f.back && mode !== "vibe") {
-      if (f.back.type === "world") { const next = words ? D.world(words, f.back.value) : { spec: f.back.value, did: ["Recovered from the file"], note: "" }; const kept = W.make(next.spec); const face = await pictureOf("game"); return showWorld({ spec: kept.spec, did: next.did, test: kept.test, note: next.note || kept.note }, face); }
+      if (f.back.type === "world") { const next = words ? D.world(words, f.back.value) : { spec: f.back.value, did: ["Recovered from the file"], note: "" }; if (next.customRequired) throw new Error(next.note); const kept = W.make(next.spec); const face = await pictureOf("game"); return showWorld({ spec: kept.spec, did: next.did, test: kept.test, note: next.note || kept.note }, face); }
       if (f.back.type === "invention") { if (!words) return showInvention(f.back.value, ["Recovered from the file"]); const next = I.design(f.back.value.idea + ". " + words); next.name = f.back.value.name; return showInvention(next, ["Recovered, then changed: " + words]); }
       lesson = window.DreamLesson.clean(f.back.value); return showLesson();
     }
@@ -398,6 +398,7 @@
       if (type === "simulation" && !/simulat/i.test(text)) text += " simulation";
       const face = type === "game" ? await pictureOf("game") : null;
       const next = D.world(text);
+      if (next.customRequired) throw new Error(next.note + " Choose Have a coding model build it to implement the missing systems.");
       const kept = W.make(next.spec);
       showWorld({ spec: kept.spec, did: next.did.concat(learned), test: kept.test, note: [next.note, kept.note].filter(Boolean).join(" ") }, face);
       return say("Your local " + type + " prototype is ready to play.");
@@ -444,6 +445,29 @@
     Array.from(by("types").children).forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.type === type)); });
     by("use-people").hidden = ["simulation", "hustle", "invention"].indexOf(type) !== -1;
     by("file-says").textContent = "Open something to study: " + TYPES[type][2];
+    const oldGenre = by("genre-picker");
+    if (oldGenre) oldGenre.remove();
+    if (type === "game") {
+      const picker = el("div", "", { id: "genre-picker", className: "mk-card" });
+      const label = el("label", "Browse game categories", { className: "mk-label" });
+      const select = el("select");
+      select.setAttribute("aria-label", "Game category");
+      select.append(el("option", "Choose a category", { value: "" }));
+      const groups = new Map();
+      D.genreCatalog().forEach(function (g) {
+        if (!groups.has(g.family)) { const group = el("optgroup"); group.label = g.family; groups.set(g.family,group); select.append(group); }
+        groups.get(g.family).append(el("option", g.label + " — " + (g.status === "local_playable" ? "Playable" : g.status === "local_prototype" ? "Prototype" : "Custom build"), { value: g.id }));
+      });
+      const summary = el("p", "", { className: "mk-small" });
+      summary.setAttribute("role","status");
+      select.addEventListener("change", function () {
+        const g = D.genreById(select.value);
+        if (!g) { summary.textContent = ""; return; }
+        by("idea").value = g.example;
+        summary.textContent = g.status === "local_playable" ? "Built-in playable rules." : (g.status === "local_prototype" ? "Local prototype; remaining systems: " : "Use the coding model to implement: ") + g.missing.join(", ") + ".";
+      });
+      label.append(select); picker.append(label,summary); by("examples").before(picker);
+    }
     by("examples").replaceChildren.apply(by("examples"), TYPES[type][1].map(function (t) { return button(t, function () { by("idea").value = t; }); }));
     if (!keep) { found = null; by("learned").replaceChildren(); by("file").value = ""; }
     people();

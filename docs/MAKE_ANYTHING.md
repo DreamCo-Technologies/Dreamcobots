@@ -117,3 +117,39 @@ performance/production certification remain separate work.
 
 Focused verification: `make test-gametitan` (Python IR contracts, Python
 compiler and authorization tests, browser runtime/genre/router/export tests).
+
+### Universal category catalog
+
+The shared DreamWords catalog covers 53 recognized categories, including
+all 24 requested genre/simulation families. The maker groups them by family
+and lists missing systems before generation. The Python adapter reads the
+same catalog; no separate, drifting table of genre rules is maintained.
+
+- **Local playable (4):** the stated bounded game loop or simulation exists.
+- **Local prototype (26):** a playable slice exists, but the listed additional
+  mechanics must be implemented before claiming full genre support.
+- **Custom required (23):** no honest built-in runtime exists for that genre;
+  choose the custom coding route. No placeholder game is certified as that genre.
+
+The engine includes ordered switch puzzles with a gated exit and sports target
+challenges with stationary targets, scoring, 3D/4D controls and rewind.
+A catalog match is not evidence of a completed native engine, true 2D,
+XR device support, networked games, or hybrid genre mechanics.
+
+```python
+from pathlib import Path
+from divisions.gaming_studio.genre_matrix import UniversalGenreEngine
+
+engine = UniversalGenreEngine(Path("workspace/local-games"))
+for category in engine.list_supported_genres():
+    print(category["id"], category["status"], category["missing"])
+ir, artifacts = engine.build_genre_project(
+    "Create an original 4D puzzle with 4 switches",
+    explicit_genre="puzzle_logic",
+)
+```
+
+The test matrix compiles every catalog example, robot-playtests each locally
+mapped category, rejects unsupported explicit categories, verifies browser
+routing, and runs several exported headless projects. New categories should
+declare missing mechanics until they have executable behavior and tests.

@@ -73,3 +73,37 @@ test("single-file web export round-trips city missions without external assets",
   assert.ok(!html.includes("dreamco-song"));
   assert.ok(W.playtest(X.readBack(html).value).won);
 });
+
+test("canonical catalog covers all requested families and runs every locally mapped category", () => {
+  const catalog = D.genreCatalog();
+  const required = "action_adventure platformer fps_tps_shooter rpg_jrpg_arpg rts_grand_strategy moba fighting_brawler racing_vehicle sports_athletics survival_crafting sandbox_voxel horror_stealth puzzle_logic rhythm_music visual_novel_narrative card_board_tabletop roguelike_roguelite city_tycoon_management flight_space_sim mmo_social_party vr_ar_spatial educational_serious engineering_digital_twin tower_defense".split(" ");
+  assert.ok(required.every(id => catalog.some(g => g.id === id)));
+  assert.equal(new Set(catalog.map(g => g.id)).size, catalog.length);
+  assert.ok(catalog.length >= 53);
+  for (const g of catalog) {
+    assert.equal(D.genreMatches(g.example)[0]?.id, g.id, g.example);
+    const parsed = D.world(g.example, null, g.id);
+    assert.deepEqual(parsed.genres, [g.id]);
+    if (g.status === "custom_required") {
+      assert.equal(parsed.customRequired, true, g.id);
+      assert.ok(g.missing.length > 0 && parsed.note.includes("requires custom implementation"), g.id);
+    } else {
+      assert.equal(parsed.customRequired, false, g.id);
+      assert.equal(parsed.spec.kind, g.kind, g.id);
+      if (g.sim) assert.equal(parsed.spec.sim, g.sim, g.id);
+      assert.ok(W.make(parsed.spec).test.won, g.id);
+      if (g.status === "local_prototype") assert.ok(parsed.note.includes("local playable slice only"), g.id);
+    }
+  }
+  assert.throws(() => D.world("game", null, "not_a_genre"), /Unknown genre/);
+  assert.equal(D.world("Create a sports game with 3 targets").spec.foes, 3);
+  assert.equal(D.world("Create a puzzle with 4 switches").spec.items, 4);
+});
+
+test("custom category requests cannot be silently satisfied by an unrelated runtime", () => {
+  const before = D.world("Create a 3D racing game").spec;
+  const parsed = D.world("Make it a rhythm dance game", before);
+  assert.equal(parsed.customRequired, true);
+  assert.match(parsed.note, /requires custom implementation/);
+  assert.equal(D.world("Make a 4D prototype inspired by GTA", null, "puzzle_logic").spec.kind, "puzzle");
+});

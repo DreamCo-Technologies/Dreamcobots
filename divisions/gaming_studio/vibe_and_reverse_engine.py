@@ -44,19 +44,28 @@ let raw = '';
 for await (const chunk of process.stdin) raw += chunk;
 const request = JSON.parse(raw);
 const W = globalThis.DreamWorld, D = globalThis.DreamWords;
-if (request.op === 'telemetry') {
+if (request.op === 'genre_catalog') {
+  console.log(JSON.stringify({genres:D.genreCatalog()}));
+} else if (request.op === 'genre_detect') {
+  console.log(JSON.stringify({genres:D.genreMatches(request.prompt).map(g=>D.genreCatalog().find(row=>row.id===g.id))}));
+} else if (request.op === 'telemetry') {
   const report=D.telemetry(request.frames);
   console.log(JSON.stringify({...report,suggestedOriginalPrompt:D.telemetryPrompt(report)}));
 } else if (request.op === 'compile') {
-  const parsed = D.world(request.prompt);
+  const parsed = D.world(request.prompt, null, request.genre_id);
+  if (parsed.customRequired) {
+    console.log(JSON.stringify({blocked:parsed.note,genres:parsed.genres}));
+    process.exit(0);
+  }
   const built = W.make(parsed.spec);
   if (!built.test.won) throw new Error('Not playable');
   const s = W.create(built.spec);
   const entities = [{id:'player', kind:'player', position:s.p.at.slice(0,3), w:s.p.at[3]}];
-  for (const [group, kind] of [['items','objective'],['foes',s.spec.kind==='city'?'pedestrian':'npc'],['rivals','vehicle']]) {
+  for (const [group, kind] of [['items','objective'],['foes',s.spec.kind==='city'?'pedestrian':s.spec.kind==='target'?'target':'npc'],['rivals','vehicle']]) {
     (s[group]||[]).forEach((e,i)=>entities.push({id:group+'_'+i,kind,position:e.at.slice(0,3),w:e.at[3]}));
   }
-  console.log(JSON.stringify({world:built.spec, playtest:built.test, note:[parsed.note,built.note].filter(Boolean).join(' '), entities}));
+  const genreRecords = (parsed.genres||[]).map(id=>D.genreCatalog().find(g=>g.id===id));
+  console.log(JSON.stringify({world:built.spec, playtest:built.test, note:[parsed.note,built.note].filter(Boolean).join(' '), entities, genres:genreRecords}));
 } else if (request.op === 'export') {
   const spec = W.clean(request.world);
   if (!W.playtest(spec).won) throw new Error('World failed automated playtest');
@@ -186,12 +195,14 @@ class VibeAndReverseEngine:
         ir["ir_sha256"] = sha256(canonical_json(ir))
         return ir
 
-    def compile_vibe_prompt(self, prompt: str, project_id: str | None = None) -> dict[str, Any]:
+    def compile_vibe_prompt(self, prompt: str, project_id: str | None = None, *, genre_id: str | None = None) -> dict[str, Any]:
         if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 6000:
             raise ValueError("Use a nonempty prompt of at most 6000 characters.")
         clean = prompt.strip()
         pid = _project_id(project_id if project_id is not None else "vibe_" + sha256(clean.encode())[:12])
-        built = self._node({"op": "compile", "prompt": clean})
+        built = self._node({"op": "compile", "prompt": clean, "genre_id": genre_id})
+        if built.get("blocked"):
+            raise ValueError(built["blocked"])
         entities = [
             {**entry, "estimated_bytes": 128}
             for entry in built["entities"]
@@ -208,7 +219,12 @@ class VibeAndReverseEngine:
             "budget": {"max_entities": 128, "max_estimated_bytes": 32768},
             "playtest": built["playtest"],
             "note": built["note"],
-            "provenance": {"source_type": "original_prompt", "prompt_sha256": sha256(clean.encode())},
+            "genres": built["genres"],
+            "provenance": {
+                "source_type": "original_prompt",
+                "prompt_sha256": sha256(clean.encode()),
+                "genre_ids": [genre["id"] for genre in built["genres"]],
+            },
         })
 
     def reverse_engineer_from_telemetry(

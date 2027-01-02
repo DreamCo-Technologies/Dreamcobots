@@ -4,7 +4,7 @@
 (function (root) {
   const CELL = 2;
   const TAU = Math.PI * 2;
-  const KINDS = ["collect", "city", "race", "shooter", "survival", "platform", "quiz", "code", "detective", "simulation"];
+  const KINDS = ["collect", "city", "puzzle", "target", "race", "shooter", "survival", "platform", "quiz", "code", "detective", "simulation"];
   const SIZE = 0.55;
   const STEP = 1 / 60;
   const clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
@@ -120,8 +120,8 @@
     const goal = spots[spots.length - 1] || map.start;
     const rest = shuffle(spots.slice(0, -1), random);
     map.goal = goal;
-    map.items = ["collect", "city"].includes(spec.kind) ? rest.splice(0, spec.kind === "city" ? Math.max(1, spec.items) : spec.items) : [];
-    map.foes = rest.filter(function (c) { return reach.seen.get(id(c[0], c[1], c[2])) > 5; }).slice(0, spec.kind === "quiz" ? 0 : spec.foes);
+    map.items = ["collect", "city", "puzzle"].includes(spec.kind) ? rest.splice(0, spec.kind === "collect" ? spec.items : Math.max(1, Math.min(spec.kind === "puzzle" ? 12 : 30, spec.items))) : [];
+    map.foes = rest.filter(function (c) { return reach.seen.get(id(c[0], c[1], c[2])) > 5; }).slice(0, ["quiz", "puzzle"].includes(spec.kind) ? 0 : spec.kind === "target" ? Math.max(1, spec.foes) : spec.foes);
     map.reach = reach.seen.size;
     return map;
   }
@@ -181,7 +181,7 @@
       s.p.at = middle(map.start);
       s.items = map.items.map(function (c) { return { at: middle(c), got: false }; });
       s.foes = map.foes.map(function (c, i) { return foe(spec, middle(c), i); });
-      s.need = spec.kind === "shooter" ? s.foes.length : ["collect", "city"].includes(spec.kind) ? s.items.length : spec.kind === "quiz" ? spec.questions.length : 0;
+      s.need = ["shooter", "target"].includes(spec.kind) ? s.foes.length : ["collect", "city", "puzzle"].includes(spec.kind) ? s.items.length : spec.kind === "quiz" ? spec.questions.length : 0;
     }
     if (spec.kind === "city") { s.vehicle = false; s.actionHeld = false; }
     if (map.type === "track") {
@@ -313,7 +313,12 @@
     slide(s, p.at, vx, vz, dt);
     shift(s, input.w || 0, dt, function (w) { return solid(s, p.at[0], p.at[2], w); });
     const layer = Math.round(p.at[3]);
-    s.items.forEach(function (item) { if (!item.got && Math.round(item.at[3]) === layer && far(item.at, p.at) < 1.05) { item.got = true; s.score += 1; s.events.push("item"); } });
+    s.items.forEach(function (item, i) {
+      if (item.got || Math.round(item.at[3]) !== layer || far(item.at, p.at) >= 1.05) return;
+      if (s.spec.kind === "puzzle" && i !== s.score) return;
+      item.got = true; s.score += 1; s.events.push("item");
+      if (s.spec.kind === "puzzle") s.say = s.score === s.need ? "All switches activated. Find the exit." : "Next switch: " + (s.score + 1);
+    });
     if (s.spec.kind === "quiz") {
       const pad = s.pads.find(function (row) { return far(row.at, p.at) < 1.5; });
       if (!pad) s.armed = true;
@@ -323,8 +328,8 @@
       }
       return s;
     }
-    foes(s, dt);
-    if ((s.spec.kind === "shooter" || s.spec.kind === "survival") && input.fire && !s.cool) { s.cool = 0.28; s.shots.push({ at: [p.at[0], 0, p.at[2], layer], v: [Math.sin(p.face) * 20, Math.cos(p.face) * 20], life: 1.1 }); s.events.push("shot"); }
+    if (s.spec.kind !== "target") foes(s, dt);
+    if (["shooter", "survival", "target"].includes(s.spec.kind) && input.fire && !s.cool) { s.cool = 0.28; s.shots.push({ at: [p.at[0], 0, p.at[2], layer], v: [Math.sin(p.face) * 20, Math.cos(p.face) * 20], life: 1.1 }); s.events.push("shot"); }
     s.shots = s.shots.filter(function (shot) {
       shot.at[0] += shot.v[0] * dt; shot.at[2] += shot.v[1] * dt; shot.life -= dt;
       const row = s.map.walls[shot.at[3]][Math.floor(shot.at[2] / CELL)];
@@ -341,8 +346,8 @@
       if (s.next <= 0 && s.foes.length < 4 + s.spec.hard * 2) { s.next = 4.5 - s.spec.hard; const spots = shuffle(Array.from(paths(s.map, cellOf(p.at)).seen.entries()).filter(function (row) { return row[1] > 7; }), s.random); if (spots.length) s.foes.push(foe(s.spec, middle(spots[0][0].split(",").map(Number)), 0)); }
       if (s.t >= s.spec.seconds) end(s, "won", s.spec.win);
     }
-    if (s.spec.kind === "shooter" && s.score >= s.need) end(s, "won", s.spec.win);
-    if (["collect", "city"].includes(s.spec.kind) && s.score >= s.need) { const goal = middle(s.map.goal); if (layer === goal[3] && far(goal, p.at) < 1.2) end(s, "won", s.spec.win); }
+    if (["shooter", "target"].includes(s.spec.kind) && s.score >= s.need) end(s, "won", s.spec.win);
+    if (["collect", "city", "puzzle"].includes(s.spec.kind) && s.score >= s.need) { const goal = middle(s.map.goal); if (layer === goal[3] && far(goal, p.at) < 1.2) end(s, "won", s.spec.win); }
     return s;
   }
 
@@ -623,16 +628,16 @@
     const alive = s.foes.filter(function (f) { return f.hp > 0; });
     const layer = Math.round(p.at[3]);
     const near = alive.filter(function (f) { return Math.round(f.at[3]) === layer; }).sort(function (a, b) { return far(a.at, p.at) - far(b.at, p.at); });
-    if (!["collect", "city"].includes(s.spec.kind) && near.length && clearShot(s, near[0])) {
+    if (!["collect", "city", "puzzle"].includes(s.spec.kind) && near.length && clearShot(s, near[0])) {
       const f = near[0];
       const x = f.at[0] - p.at[0], z = f.at[2] - p.at[2];
-      const size = Math.hypot(x, z);
+      const size = Math.max(0.001, Math.hypot(x, z));
       const back = size < 4 && !solid(s, p.at[0] - x / size * 0.8, p.at[2] - z / size * 0.8, p.at[3]) && Math.floor(s.t * 3) % 2;
       return back ? { x: -x / size, z: -z / size } : { x: x / size * 0.05, z: z / size * 0.05, fire: true };
     }
     const danger = new Set();
     alive.forEach(function (f) { const c = cellOf(f.at); for (let x = -1; x <= 1; x += 1) for (let z = -1; z <= 1; z += 1) danger.add(id(c[0] + x, c[1] + z, c[2])); });
-    const goals = ["collect", "city"].includes(s.spec.kind) ? (s.items.some(function (i) { return !i.got; }) ? s.items.filter(function (i) { return !i.got; }).map(function (i) { return i.at; }) : [middle(s.map.goal)]) : (s.spec.kind === "survival" ? near : alive).map(function (f) { return f.at; });
+    const goals = ["collect", "city", "puzzle"].includes(s.spec.kind) ? (s.items.some(function (i) { return !i.got; }) ? (s.spec.kind === "puzzle" ? [s.items[s.score].at] : s.items.filter(function (i) { return !i.got; }).map(function (i) { return i.at; })) : [middle(s.map.goal)]) : (s.spec.kind === "survival" ? near : alive).map(function (f) { return f.at; });
     if (!goals.length) return {};
     const at = cellOf(p.at);
     for (const avoid of s.spec.kind === "collect" ? [danger, null] : [null]) {

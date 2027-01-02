@@ -2,6 +2,7 @@
 (function (root) {
   const KEYS = { ArrowLeft: "left", a: "left", ArrowRight: "right", d: "right", ArrowUp: "up", w: "up", ArrowDown: "down", s: "down", " ": "act", q: "kata", e: "ana", r: "rewind" };
   const HELP = {
+    puzzle: "Activate the numbered switches in order, then reach the exit. Rewind to retry.", target: "Aim at the glowing sports targets and launch balls with Space or the Throw button.",
     city: "Explore the city, complete the mission pickups and reach the glowing depot. Space or Drive toggles walking and driving.", collect: "Collect everything, then step on the glowing exit.", race: "Finish every lap before the other cars.", shooter: "Clear out every enemy.", survival: "Stay alive until the clock runs out.",
     platform: "Jump from block to block to the green one.", quiz: "Walk onto the right answer.", code: "Write a program that gets the robot to the green circle.", detective: "Test the machine, work out its secret rule, then predict what it will do.", simulation: "Change the settings, press Run, and use the time slider to look back or ahead."
   };
@@ -60,6 +61,7 @@
       const key = function (text, name, label, spot) { const b = node("button", text, { type: "button" }); b.setAttribute("aria-label", label); b.style.gridArea = spot; const on = function (e) { e.preventDefault(); held[name] = true; b.classList.add("on"); if (!going) start(); }; const off = function () { held[name] = false; b.classList.remove("on"); }; b.addEventListener("pointerdown", on); ["pointerup", "pointercancel", "pointerleave"].forEach(function (n) { b.addEventListener(n, off); }); b.addEventListener("keydown", function (e) { if (e.key === "Enter") on(e); }); b.addEventListener("keyup", off); return b; };
       one.append(key("\u25b2", "up", "Forward", "1/2"), key("\u25c0", "left", "Left", "2/1"), key("\u25bc", "down", "Back", "2/2"), key("\u25b6", "right", "Right", "2/3"));
       if (["shooter", "survival"].indexOf(spec.kind) !== -1) two.append(key("Fire", "act", "Fire", "2/2"));
+      if (spec.kind === "target") two.append(key("Throw", "act", "Throw at target", "2/2"));
       if (spec.kind === "city") two.append(key("Drive", "act", "Toggle driving or walking", "2/2"));
       if (spec.kind === "platform") two.append(key("Jump", "act", "Jump", "2/2"));
       if (state.spec.dims === 4) two.append(key("4D \u2212", "kata", "Shift back in the fourth direction", "1/1"), key("4D +", "ana", "Shift forward in the fourth direction", "1/2"));
@@ -196,7 +198,7 @@
       V.labels(pen, view, picture, { face: set.face, at: live && state.map.type !== "track" ? state.p.at : null });
       if (state.show) state.show();
       const s = state;
-      score.textContent = { city: "Missions " + s.score + " / " + s.need + " · " + (s.vehicle ? "Driving" : "Walking"), collect: s.score + " / " + s.need, race: "Lap " + Math.min(s.need, (s.score || 0) + 1) + " / " + s.need + "  \u00b7  Place " + s.place + (s.wait > 0 ? "  \u00b7  Get ready\u2026" : ""), shooter: s.score + " / " + s.need, survival: Math.max(0, Math.ceil(s.spec.seconds - s.t)) + " s", platform: s.score + " / " + s.need, quiz: s.question || "", code: "", detective: "Machine " + Math.min(3, (s.round || 0) + 1) + " of 3", simulation: root.DreamSims && s.spec.sim ? root.DreamSims.LIST[s.spec.sim].label : "" }[s.spec.kind];
+      score.textContent = { puzzle: "Switches " + s.score + " / " + s.need, target: "Targets " + s.score + " / " + s.need, city: "Missions " + s.score + " / " + s.need + " · " + (s.vehicle ? "Driving" : "Walking"), collect: s.score + " / " + s.need, race: "Lap " + Math.min(s.need, (s.score || 0) + 1) + " / " + s.need + "  \u00b7  Place " + s.place + (s.wait > 0 ? "  \u00b7  Get ready\u2026" : ""), shooter: s.score + " / " + s.need, survival: Math.max(0, Math.ceil(s.spec.seconds - s.t)) + " s", platform: s.score + " / " + s.need, quiz: s.question || "", code: "", detective: "Machine " + Math.min(3, (s.round || 0) + 1) + " of 3", simulation: root.DreamSims && s.spec.sim ? root.DreamSims.LIST[s.spec.sim].label : "" }[s.spec.kind];
       hearts.textContent = (live && ["quiz", "race"].indexOf(s.spec.kind) === -1 ? "\u2665".repeat(Math.max(0, s.hp)) : "") + (s.spec.dims === 4 && live ? "  4D layer " + (Math.round(s.p.at[3]) + 1) + " / " + s.spec.layers : "");
       if (s.say && end.hidden) say.textContent = s.say; else if (live) say.textContent = going ? "" : "Press Play";
       frames += 1;

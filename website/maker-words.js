@@ -22,8 +22,8 @@
   };
   const COLORS = { red: "#e63946", orange: "#f3722c", yellow: "#ffd23f", green: "#2dc653", blue: "#3a86ff", purple: "#8338ec", pink: "#ff70a6", white: "#f8f9fa", black: "#101014", gray: "#8d99ae", grey: "#8d99ae", brown: "#7f4f24", gold: "#ffbf00", teal: "#2a9d8f" };
   const PARTS = { sky: "sky", floor: "floor", ground: "floor", wall: "wall", walls: "wall", blocks: "wall", coin: "item", coins: "item", stars: "item", player: "player", hero: "player", car: "player", character: "player", exit: "goal", goal: "goal", enemies: "foe", enemy: "foe", monsters: "foe", rivals: "foe" };
-  const FOES = "enem(?:y|ies)|monsters?|ghosts?|zombies?|robots?|aliens?|dragons?|sharks?|spiders?|bad guys?|rivals?|cars?|racers?|opponents?|guards?|dinosaurs?|vampires?|drones?|npcs?|pedestrians?";
-  const ITEMS = "coins?|stars?|gems?|diamonds?|crystals?|keys?|treasures?|apples?|candies|pizzas?|hearts?|fish|prizes?|bones?|eggs?|flowers?|books?|missions?|deliveries|delivery";
+  const FOES = "enem(?:y|ies)|monsters?|ghosts?|zombies?|robots?|aliens?|dragons?|sharks?|spiders?|bad guys?|rivals?|cars?|racers?|opponents?|guards?|dinosaurs?|vampires?|drones?|npcs?|pedestrians?|targets?";
+  const ITEMS = "coins?|stars?|gems?|diamonds?|crystals?|keys?|treasures?|apples?|candies|pizzas?|hearts?|fish|prizes?|bones?|eggs?|flowers?|books?|missions?|deliveries|delivery|switches|switch";
 
   const SIMS = [["ecosystem", /\b(ecosystem|rabbits?|fox(es)?|predators?|prey|food chain|wildlife|animals? population)\b/], ["spread", /\b(virus|flu|disease|epidemic|pandemic|illness|germs?|infection|vaccin\w+)\b/], ["orbit", /\b(orbit|satellite|launch a rocket|rocket launch|gravity assist|space ?flight)\b/], ["cannon", /\b(cannon|projectile|catapult|trajectory|artillery|basketball shot|throw a ball)\b/], ["hustle", /\b(hustle|side job|gig|start(ing)? a business|business simulat\w+)\b/], ["shop", /\b(shop|store|lemonade|bakery|restaurant|economy|supply and demand|profit|money|business)\b/], ["traffic", /\b(traffic|intersection|stop ?lights?|road network)\b/]];
   // References describe a genre only; no titles, characters, assets or levels are imported.
@@ -33,6 +33,72 @@
     ["shooter", /\b(call of duty|cod|first[ -]person shooter|fps|tactical shooter)\b/i]
   ];
   function inspiration(words) { return INSPIRATION.find(function (row) { return row[1].test(words); }); }
+  // A single, extensible capability catalog for the browser and Python adapter.
+  // A missing subsystem is a requirement, never an implemented feature claim.
+  const genre = function (id, family, label, match, example, kind, missing, sim) {
+    return Object.freeze({ id: id, family: family, label: label, match: match, example: example,
+      kind: kind || null, status: !kind ? "custom_required" : missing ? "local_prototype" : "local_playable",
+      missing: Object.freeze(missing ? missing.split("|") : []), sim: sim || null });
+  };
+  const GENRES = Object.freeze([
+    // Specific subgenres precede broader parent families.
+    genre("metroidvania","Action","Metroidvania",/\bmetroidvania\b/i,"Create an original metroidvania game","platform","interconnected map|ability-gated backtracking|persistent inventory"),
+    genre("battle_royale","Action","Battle royale",/\bbattle royale\b/i,"Create an original battle royale game","survival","shrinking zone|large multiplayer matches|loot and elimination rules"),
+    genre("extraction_shooter","Action","Extraction shooter",/\bextraction shooter\b/i,"Create an original extraction shooter game","shooter","persistent inventory|extraction objectives|online matchmaking"),
+    genre("bullet_hell","Action","Bullet hell / shoot 'em up",/\b(bullet hell|bullet heaven|shoot ['’]?em up|shmup)\b/i,"Create an original bullet hell game","shooter","projectile patterns|scrolling stages|dodging scoring"),
+    genre("immersive_sim","Action","Immersive simulation",/\bimmersive sim\b/i,"Create an original immersive sim game","city","systemic interactions|branching quests|persistent inventory"),
+    genre("stealth","Action","Stealth",/\b(stealth|sneak|infiltration)\b/i,"Create an original stealth game","collect","line-of-sight|sound detection|stealth scoring"),
+    genre("fighting_brawler","Action","Fighting / brawler",/\b(fighting|fighter|beat ['’]?em up|brawler|martial arts|combo fighter)\b/i,"Create an original fighting game",null,"melee hitboxes|move frame data|combo rules|opponent AI"),
+    genre("fps_tps_shooter","Action","First / third-person shooter",/\b(call of duty|fps|tps|first[ -]person shooter|third[ -]person shooter|shooter|tactical shooter|space blaster)\b/i,"Create an original arena shooter game","shooter","first-person camera/aim|campaign|networked matches"),
+    genre("platformer","Action","Platformer / parkour",/\b(platformer|platform jumping|platform game|parkour|side.scroller|jumping game|obby)\b/i,"Create an original platformer game","platform","true 2D side-scrolling|moving platforms|advanced movement abilities"),
+    genre("open_world","Adventure","Open-world urban sandbox",/\b(grand theft auto|gta|open[ -]world city|open[ -]world urban|city sandbox|city missions?|urban adventure)\b/i,"Create an original open-world city game","city","streamed persistent world|vehicles with full physics|advanced mission system"),
+    genre("walking_simulator","Adventure","Walking simulator / exploration",/\b(walking simulator|walking sim|exploration game)\b/i,"Create an original walking simulator game","collect","environmental storytelling|persistent discovery"),
+    genre("point_click","Adventure","Point-and-click adventure",/\b(point.and.click|point and click)\b/i,"Create an original point-and-click game",null,"click navigation|inventory combinations|branching dialogue"),
+    genre("action_adventure","Adventure","Action-adventure / quests",/\b(action.adventure|adventure game|quest game|open.world)\b/i,"Create an original action-adventure game","collect","combat progression|quest state machine|inventory"),
+    genre("roguelike_roguelite","Role-playing","Roguelike / roguelite",/\b(roguelike|roguelite|procedural dungeon crawler|permadeath)\b/i,"Create an original roguelike game","collect","procedural rooms|permadeath loop|items and run progression"),
+    genre("rpg_jrpg_arpg","Role-playing","RPG / JRPG / ARPG / CRPG",/\b(rpg|jrpg|arpg|crpg|role.playing|roleplay game|dungeon crawler)\b/i,"Create an original RPG game","collect","experience and stats|skill trees|loot|dialogue and quests"),
+    genre("moba","Strategy","MOBA",/\b(moba|multiplayer online battle arena)\b/i,"Create an original MOBA game",null,"lanes and towers|hero abilities|team AI|server-authoritative multiplayer"),
+    genre("tower_defense","Strategy","Tower defense",/\b(tower defen[cs]e|turret defense)\b/i,"Create an original tower defense game",null,"placeable towers|wave pathing|target priority|upgrade tree"),
+    genre("auto_battler","Strategy","Auto battler",/\b(auto.battler|auto.chess)\b/i,"Create an original auto battler game",null,"unit drafting|synergy combat|round economy"),
+    genre("turn_based_tactics","Strategy","Turn-based tactics",/\b(turn.based tactics|tactical grid|tactical rpg)\b/i,"Create an original turn-based tactics game",null,"turn and action points|grid pathfinding|enemy strategy"),
+    genre("rts_grand_strategy","Strategy","RTS / turn-based / 4X strategy",/\b(rts|4x strategy|grand strategy|real.time strategy|turn.based strategy|strategy game)\b/i,"Create an original RTS strategy game",null,"resources|fog of war|unit orders|tech progression"),
+    genre("racing_vehicle","Sports & vehicles","Arcade / kart / circuit racing",/\b(need for speed|street rac(?:e|ing)|racing|race game|kart|drift|rally|motorsport)\b/i,"Create an original racing game","race","advanced suspension and tire simulation|vehicle customization|network races"),
+    genre("vehicle_combat","Sports & vehicles","Vehicle combat",/\b(vehicle combat|car combat|tank battle)\b/i,"Create an original vehicle combat game",null,"vehicle weapons and damage|drivable combat AI"),
+    genre("precision_sports","Sports & vehicles","Precision target sports",/\b(archery|darts|precision (?:target )?sports?|target sports?|target challenge|ball throwing)\b/i,"Create an original precision target sports game","target","real sport-specific equipment and regulations"),
+    genre("sports_athletics","Sports & vehicles","Team & individual sports",/\b(sports?|soccer|football|basketball|baseball|tennis|hockey|golf|bowling|cricket|rugby|volleyball|boxing|skating)\b/i,"Create an original sports game","target","sport-specific ball rules|team formations|referee|season and leagues"),
+    genre("horror_stealth","Survival & horror","Survival horror",/\b(horror|scary game|thriller|haunted game)\b/i,"Create an original horror game","survival","sound detection|resource scarcity|tension director"),
+    genre("survival_crafting","Survival & horror","Survival / crafting / base building",/\b(survival|survive|crafting|base building|hunger game|wilderness survival)\b/i,"Create an original survival game","survival","inventory and crafting recipes|shelters|weather and hunger"),
+    genre("sandbox_voxel","Creative & sandbox","Voxel / physics sandbox",/\b(voxel|sandbox building|creative sandbox|sandbox game|minecraft|terraform)\b/i,"Create an original voxel sandbox game",null,"editable voxel blocks|chunk streaming|crafting and save"),
+    genre("construction","Creative & sandbox","Construction / level editor",/\b(construction game|level editor|building design game)\b/i,"Create an original construction game",null,"interactive construction rules|object placement|structural validation"),
+    genre("match_three","Puzzle & casual","Match-three / tile puzzle",/\b(match[ -]?3|match.three|tile matching)\b/i,"Create an original match-three puzzle game",null,"tile swap and match resolution|cascades|board generation"),
+    genre("physics_puzzle","Puzzle & casual","Physics puzzle",/\b(physics puzzle|contraption|projectile puzzle)\b/i,"Create an original physics puzzle game","simulation","arbitrary constraints and physics puzzle editor","cannon"),
+    genre("puzzle_logic","Puzzle & casual","Spatial / logic / maze puzzle",/\b(puzzle|maze (?:puzzle|game)|riddle|escape room|logic game|switches)\b/i,"Create an original spatial puzzle game","puzzle",null),
+    genre("word_trivia","Puzzle & casual","Word / trivia / quiz",/\b(word game|trivia|quiz|crossword|spelling game|vocabulary game)\b/i,"Create an original trivia quiz game","quiz","arbitrary auto-authored trivia|crossword and word grids"),
+    genre("arcade_casual","Puzzle & casual","Arcade / casual / hypercasual",/\b(arcade game|hypercasual|casual game|collecting game|endless runner|incremental|idle game)\b/i,"Create an original arcade collecting game","collect","endless progression|idle resource systems"),
+    genre("rhythm_music","Music & story","Rhythm / dance / audio-reactive",/\b(rhythm|dance game|music game|beat game|guitar game|note lanes)\b/i,"Create an original rhythm dance game",null,"beatmap lanes|sample-clock timing|input judgment|latency calibration"),
+    genre("visual_novel_narrative","Music & story","Visual novel / interactive fiction",/\b(visual novel|interactive fiction|dating sim|branching narrative|choice.based story)\b/i,"Create an original visual novel game",null,"branching dialogue|story state|character art and save history"),
+    genre("deckbuilder","Tabletop & cards","Deckbuilder / collectible cards",/\b(deckbuilder|deck.building|tcg|collectible card|trading card)\b/i,"Create an original deckbuilder game",null,"card effect stack|turn rules|deck and AI"),
+    genre("traditional_board","Tabletop & cards","Traditional board / tabletop",/\b(chess|checkers|backgammon|go board game|tabletop (?:board )?game|dice game)\b/i,"Create an original tabletop board game",null,"game-specific legal moves|turn order|opponent solver"),
+    genre("card_board_tabletop","Tabletop & cards","Card / board games",/\b(card game|board game|cards|poker|solitaire)\b/i,"Create an original card or board game",null,"card and board rule interpreter|turn state|opponent AI"),
+    genre("life_sim","Management & simulation","Life / social simulation",/\b(life sim|life simulation|pet sim|virtual pet|social simulator)\b/i,"Create an original life simulation game",null,"agent needs|relationships|persistent saves"),
+    genre("farming_sim","Management & simulation","Farming / gardening simulation",/\b(farming sim(?:ulator|ulation)?|farming game|farm simulator|gardening game)\b/i,"Create an original farming simulator game","simulation","plant growth|seasons|inventory and harvest economy","ecosystem"),
+    genre("factory_automation","Management & simulation","Factory / automation",/\b(factory|automation game|conveyor|logistics game)\b/i,"Create an original factory automation game",null,"production graph|item routing|conveyors|power"),
+    genre("city_tycoon_management","Management & simulation","City builder / tycoon / colony",/\b(city builder|tycoon|colony sim|management game|business simulation|shop simulator)\b/i,"Create an original tycoon management game","simulation","city construction|agent needs|utilities and logistics","shop"),
+    genre("transport_sim","Management & simulation","Transport / traffic / logistics",/\b(traffic|transport simulation|train simulator|bus simulator|shipping simulator)\b/i,"Create an original traffic simulation game","simulation","vehicle networks|routes and timetables|full logistics","traffic"),
+    genre("flight_space_sim","Management & simulation","Flight / orbital / space simulator",/\b(flight sim|flight game|orbital|rocket launch|space exploration sim|airplane simulator|space simulator)\b/i,"Create an original orbital simulation game","simulation","aircraft flight model|cockpit controls|6DOF and terrain","orbit"),
+    genre("ecosystem_sim","Management & simulation","Ecosystem / biology simulation",/\b(ecosystem|wildlife simulation|food chain|population simulation)\b/i,"Create an original ecosystem simulation game","simulation",null,"ecosystem"),
+    genre("engineering_digital_twin","Management & simulation","Digital twin / engineering / robotics",/\b(digital twin|industrial simulation|robotics simulation|gis simulation|fluid simulation|cfd simulation|cad simulation)\b/i,"Create an original engineering digital twin simulation",null,"validated numerical solver|sensor bridge|GIS and CAD integration"),
+    genre("social_deduction","Social & multiplayer","Social deduction",/\b(social deduction|deduction multiplayer)\b/i,"Create an original social deduction game",null,"hidden roles|voting|private information and multiplayer"),
+    genre("party_minigames","Social & multiplayer","Party / minigames",/\b(party game|minigames|party minigames)\b/i,"Create an original party minigames game",null,"round orchestration|local player management|multiple minigame rules"),
+    genre("mmo_social_party","Social & multiplayer","MMO / co-op / social worlds",/\b(mmorpg|mmo|metaverse|social world|online co.op|co.op multiplayer)\b/i,"Create an original MMO social world game",null,"authoritative network|persistent profiles|matchmaking|moderation"),
+    genre("vr_ar_spatial","Spatial & emerging","VR / AR / XR spatial",/\b(vr (?:spatial )?game|ar (?:spatial )?game|xr (?:spatial )?game|virtual reality|augmented reality|mixed reality|hand tracking)\b/i,"Create an original VR spatial game",null,"OpenXR device input|stereo rendering|spatial anchors"),
+    genre("educational_serious","Education","Education / serious / training",/\b(educational|stem game|training game|serious game|learning game)\b/i,"Create an original educational math game","quiz","subject-specific validated rubrics|teacher controls"),
+    genre("coding_game","Education","Coding / programming game",/\b(coding game|programming game|vibe coding game|robot maze)\b/i,"Create an original coding game","code",null),
+    genre("reverse_engineering_game","Education","Reverse-engineering logic game",/\b(reverse.engineering game|mystery machine|detective game|code breaker)\b/i,"Create an original reverse-engineering game","detective",null)
+  ]);
+  function genreMatches(words) { const text = String(words); return GENRES.filter(function (g) { return g.match.test(text); }); }
+  function genreCatalog() { return GENRES.map(function (g) { const {match, ...record} = g; return record; }); }
+  function genreById(id) { return GENRES.find(function (g) { return g.id === id; }); }
   const KINDS = [
     ["code", /\b(vibe.?cod\w*|coding|programming|program a robot|learn to code|robot maze)\b/],
     ["detective", /\b(reverse.?engineer\w*|mystery machine|detective|crack the|secret rule|code ?breaker|hack(er|ing)?|escape room|puzzle)\b/],
@@ -85,7 +151,7 @@
   }
 
   /** Words, and the last world when changing one, into a world. */
-  function world(words, before) {
+  function world(words, before, explicitGenre) {
     const raw = String(words).slice(0, 6000), text = raw.toLowerCase(), did = [];
     if (!text.trim()) throw new Error("Say what you want first.");
     const spec = Object.assign({ cols: 15, rows: 11, items: 6, foes: 2, hard: 1, laps: 2, seconds: 40, dims: 3, title: "" }, before || { seed: cut(raw, 200) });
@@ -94,11 +160,22 @@
     const typed = questions(raw, spec.seed);
     const sim = SIMS.find(function (row) { return row[1].test(text); });
     const wantsSim = /\b(simulat\w+|sim|model of|experiment)\b/.test(text);
-    const reference = inspiration(text);
-    let kind = reference || KINDS.find(function (row) { return row[1].test(text); });
+    const reference = explicitGenre == null ? inspiration(text) : null;
+    const requested = explicitGenre == null ? null : genreById(explicitGenre);
+    if (explicitGenre != null && !requested) throw new Error("Unknown genre ID: " + explicitGenre);
+    const genres = requested ? [requested] : genreMatches(text);
+    const primary = genres[0] || null;
+    const explicitKind = KINDS.find(function (row) { return row[1].test(text); });
+    const customRequired = Boolean(primary && primary.status === "custom_required");
+    // Preserve explicit teaching and simulation requests; otherwise prefer the specific catalog entry.
+    let kind = requested ? (requested.kind ? [requested.kind] : null) :
+      reference || (explicitKind && ["code","detective","quiz"].includes(explicitKind[0]) && (!primary || ["code","detective","quiz"].includes(primary.kind)) ? explicitKind : primary && primary.kind ? [primary.kind] : explicitKind);
+    const notes = [];
     if (typed.length) kind = ["quiz"];
     if (!before || (kind && /\b(make it|turn it into|change it to|now) an? \b/.test(text))) {
-      if (sim && (wantsSim || !kind)) { spec.kind = "simulation"; spec.sim = sim[0]; }
+      if (requested && requested.kind) { spec.kind = requested.kind; if (requested.sim) spec.sim = requested.sim; }
+      else if (primary && primary.sim && !reference) { spec.kind = "simulation"; spec.sim = primary.sim; }
+      else if (sim && (wantsSim || !kind)) { spec.kind = "simulation"; spec.sim = sim[0]; }
       else if (wantsSim && !kind) { spec.kind = "simulation"; spec.sim = "ecosystem"; note = "I have built-in simulations for wildlife, illness, orbits, throwing, shops, hustles and traffic. I started with wildlife. For a different subject, use \u201cHave a coding model build it\u201d."; }
       else if (kind) spec.kind = kind[0];
       else spec.kind = "collect";
@@ -108,6 +185,11 @@
       if (!kind && !wantsSim && !odd) note = "I don't recognize that game concept yet. This is a collecting prototype; use the coding model for other mechanics, or describe the genre and goals.";
       did.push("Kind: " + LABELS[spec.kind] + (spec.sim ? " (" + root.DreamSims.LIST[spec.sim].label + ")" : ""));
     }
+    if (primary) {
+        if (primary.status === "custom_required") notes.push(primary.label + " requires custom implementation. Missing: " + primary.missing.join(", ") + ".");
+        else if (primary.status === "local_prototype") notes.push(primary.label + " — local playable slice only. Remaining: " + primary.missing.join(", ") + ".");
+        if (genres.length > 1) notes.push("Additional genre requests: " + genres.slice(1).map(function (g) { return g.label; }).join(", ") + ". Combined mechanics are not automatically implemented.");
+      }
     if (/\b(4d|four.?d|fourth dimension|4.?dimension\w*|hyper)\b/.test(text)) { spec.dims = 4; did.push("4D: on"); } else if (/\b(3d|no 4d|without 4d)\b/.test(text)) { spec.dims = 3; did.push("3D"); }
     const theme = Object.keys(THEMES).find(function (name) { return THEMES[name][0].test(text); });
     if (theme && (!before || /\b(theme|world|make it|turn it|set in|in a|in the|in space|look)\b/.test(text))) { spec.theme = theme; spec.style = Object.assign({}, THEMES[theme][1]); did.push("Look: " + theme); }
@@ -117,12 +199,12 @@
     const more = function (key, noun, most, label) { const n = count(text, noun); if (n === null) return; const add = new RegExp("\\b(add|more|extra)\\b").test(text) && before; spec[key] = Math.min(most, add ? (spec[key] || 0) + n : n); did.push(label + ": " + spec[key]); };
     const motionSpeed = text.match(/\b(?:movement|move|player) speed\s*(?:of|=|:)?\s*(\d+(?:\.\d+)?)\b/);
     if (motionSpeed) { spec.moveSpeed = Math.max(3, Math.min(10, Math.round(Number(motionSpeed[1])))); did.push("Movement speed: " + spec.moveSpeed); }
-    more("items", ITEMS, 30, spec.kind === "city" ? "Missions" : "Things to collect");
-    more("foes", FOES, 16, spec.kind === "race" ? "Other cars" : spec.kind === "city" ? "Pedestrians" : "Enemies");
+    more("items", ITEMS, 30, spec.kind === "city" ? "Missions" : spec.kind === "puzzle" ? "Switches" : "Things to collect");
+    more("foes", FOES, 16, spec.kind === "race" ? "Other cars" : spec.kind === "city" ? "Pedestrians" : spec.kind === "target" ? "Targets" : "Enemies");
     more("laps", "laps?", 9, "Laps");
     const time = text.match(new RegExp("\\b" + NUMBER + "[ -]?(seconds?|minutes?)\\b"));
     if (time) { spec.seconds = value(time[1]) * (/^min/.test(time[2]) ? 60 : 1); did.push("Time: " + Math.min(180, spec.seconds) + " seconds"); }
-    if (!before && ["shooter", "survival"].indexOf(spec.kind) !== -1 && count(text, FOES) === null) spec.foes = 5;
+    if (!before && ["shooter", "survival", "target"].indexOf(spec.kind) !== -1 && count(text, FOES) === null) spec.foes = 5;
     if (/\b(no|without|remove) (?:the |any |more )?(?:enemies|monsters)\b/.test(text)) { spec.foes = 0; did.push("Enemies: 0"); }
     if (/\bno maze\b/.test(text)) spec.maze = false; else if (/\b(maze|labyrinth|dungeon|castle)\b/.test(text)) { spec.maze = true; did.push("Maze: on"); }
     const names = Object.keys(PARTS).join("|"), shades = Object.keys(COLORS).join("|");
@@ -139,10 +221,10 @@
         if (!/\b(maths?|times|multipl\w*|add\w*|subtract\w*|divi\w*|plus|minus|sums?|numbers?)\b/.test(text)) note = "I only know how to write math questions myself. For any other subject, type your own, one on each line: Question? right answer | wrong answer | wrong answer";
       }
     }
-    if (before && !did.length) return { spec: before, did: [], note: "I didn't understand that change. Try a color, a number of enemies or things, harder, easier, bigger, 4D, a look or a title." };
-    return { spec: spec, did: did, note: note };
+    if (before && !did.length && !customRequired) return { spec: before, did: [], note: "I didn't understand that change. Try a color, a number of enemies or things, harder, easier, bigger, 4D, a look or a title." };
+    return { spec: spec, did: did, note: [note].concat(notes).filter(Boolean).join(" "), genres: genres.map(function (g) { return g.id; }), customRequired: customRequired };
   }
-  const LABELS = { city: "City mission game", collect: "Collecting game", race: "Racing game", shooter: "Shooter", survival: "Survival game", platform: "Jumping game", quiz: "Question game", code: "Coding game", detective: "Reverse-engineering game", simulation: "Simulation" };
+  const LABELS = { puzzle: "Spatial switch puzzle", target: "Target sports game", city: "City mission game", collect: "Collecting game", race: "Racing game", shooter: "Shooter", survival: "Survival game", platform: "Jumping game", quiz: "Question game", code: "Coding game", detective: "Reverse-engineering game", simulation: "Simulation" };
 
   // ---- Movies and ads --------------------------------------------------------
   const PLACES = [["space", /\b(space|star|planet|rocket|moon|galaxy)/], ["ocean", /\b(ocean|sea|boat|beach|water|river|island|ship)/], ["desert", /\b(desert|sand|heat|canyon)/], ["forest", /\b(forest|woods|tree|park|garden|farm|field|country)/], ["tunnel", /\b(tunnel|cave|subway|train|underground|basement)/], ["rooftop", /\b(roof|sky|night|balcony|apartment)/], ["stage", /\b(stage|show|concert|sing|dance|crowd|mic|club|perform|church|school|class)/], ["city", /\b(city|street|town|shop|store|car|office|work|home|house|block)/]];
@@ -299,5 +381,5 @@
     return made;
   }
 
-  root.DreamWords = { telemetryPrompt: telemetryPrompt, telemetry: telemetry, inspiration: inspiration, THEMES: THEMES, LABELS: LABELS, world: world, questions: questions, script: script, movie: movie, movieMood: movieMood, adBrief: adBrief, ad: ad, hustle: hustle, hustleSums: sumsOf, hustlePlan: hustlePlan, song: song, wants: wants };
+  root.DreamWords = { genreCatalog: genreCatalog, genreMatches: genreMatches, genreById: genreById, telemetryPrompt: telemetryPrompt, telemetry: telemetry, inspiration: inspiration, THEMES: THEMES, LABELS: LABELS, world: world, questions: questions, script: script, movie: movie, movieMood: movieMood, adBrief: adBrief, ad: ad, hustle: hustle, hustleSums: sumsOf, hustlePlan: hustlePlan, song: song, wants: wants };
 })(typeof globalThis !== "undefined" ? globalThis : this);
