@@ -59,3 +59,13 @@ The adapter is offline and read-only. It does not connect to data warehouses, ex
 
 ## Production gate
 **Production ready remains false.** Promotion requires authenticated host integration, persistent replay protection, key management, tenant isolation, data-rights review, audit evidence, exact-head CI, sandbox receipt, deployment telemetry and owner approval. A passing library test suite alone is insufficient.
+
+## Implementation references
+
+This bot profile belongs to the DreamData division. Division catalog: [App_bots/DreamData.json](App_bots/DreamData.json).
+Shared fleet runtime that routes and executes bot work: [buddy/fleet_runtime/executor.py](buddy/fleet_runtime/executor.py) and [buddy/fleet_runtime/router.py](buddy/fleet_runtime/router.py).
+Honest limit: this profile is not a separately implemented bot; individual capability evidence is still needed.
+
+## Test references
+
+No focused behaviour test exists yet for this bot profile. Existence of the referenced implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.
