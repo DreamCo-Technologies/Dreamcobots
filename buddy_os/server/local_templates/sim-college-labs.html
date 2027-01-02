@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DreamCo Sim College • Local Practice</title>
+<style>
+:root{color-scheme:dark;--panel:#172136;--accent:#8fbdff}body{font-family:system-ui;margin:auto;max-width:850px;padding:20px;background:#0b111e;color:#f3f6ff}section{background:var(--panel);border-radius:12px;padding:18px;margin:18px 0}button,input,select{font:inherit;padding:10px;border:1px solid #50638a;border-radius:7px;background:#101a2b;color:inherit;margin:4px}button{cursor:pointer;color:var(--accent)}button:disabled{opacity:.5}input{max-width:95%}label{display:block}pre{white-space:pre-wrap;overflow-wrap:anywhere}p{line-height:1.5}h2{font-size:1.2rem}.notice{color:#f9ce87}#status{min-height:1.5em;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<h1>Sim College • Local Practice</h1>
+<p class="notice">Local educational simulation only. No real-money earnings, real qualifications, robot commands, or model-training certification. Occupational data is reference material, not executable lessons.</p>
+<section>
+<label for="token">Local access token (never stored)</label><input id="token" type="password" autocomplete="off">
+<label for="query">Occupation title or code</label><input id="query" value="automotive">
+<button id="find">Search</button>
+<label for="role">Practice role</label><select id="role"><option>human_player</option><option>ai_model</option><option>robotics_controller</option><option>software_agent</option></select>
+<div id="results"></div>
+</section>
+<section><h2>Virtual practice</h2><div id="practice">Search and choose an occupation.</div><button id="receipt" disabled>Show evidence receipt</button><pre id="evidence"></pre></section>
+<section><h2>Original creator props</h2><p>Low-poly visual assets, not functioning machines or enterable buildings. Pack distribution requires owner review.</p><button id="generate">Generate local pack</button><button id="browse">Load catalog</button><button id="zip">Download verified ZIP</button><div id="assets"></div><h3>Asset authoring coverage</h3><button id="occupationGaps">Occupation coverage</button><label for="equipmentSearch">Search equipment, software or occupation</label><input id="equipmentSearch" placeholder="e.g. torque wrench"><button id="toolGaps">All tool/software coverage</button><button id="physicalGaps">Physical equipment coverage</button><button id="softwareGaps">Software coverage</button><div id="coverage"></div></section>
+<section><h2>World laws &amp; civic scenarios</h2><p>Game consequences only. Source-linked examples are not legal advice; no full real-world law coverage is claimed.</p><label for="jurisdiction">Jurisdiction code (e.g. WI, IL, US-FED)</label><input id="jurisdiction" value="DREAMCO-FICTIONAL"><button id="loadLaws">Load scenarios</button><button id="lawCoverage">Show jurisdiction coverage</button><div id="lawScenarios"></div><pre id="lawResult"></pre></section>
+<section><h2>Customize NPC personality</h2><p>Original fictional characters; traits influence simulated choices and relationships, not real-person profiling.</p><label for="npcId">NPC identifier</label><input id="npcId" value="student-1"><label for="npcName">Character name</label><input id="npcName" value="Campus student"><div id="npcSliders"></div><button id="createNpc">Create NPC</button><button id="updateNpc">Update traits</button><button id="tickNpc">Advance NPC</button><button id="listNpc">View NPCs</button><label for="npcPeer">Other NPC identifier</label><input id="npcPeer" placeholder="student-2"><label for="npcSocialAction">Social interaction</label><select id="npcSocialAction"><option>greet</option><option>chat</option><option>help</option><option>disagree</option><option>apologize</option><option>encourage</option></select><button id="interactNpc">Interact with other NPC</button><pre id="npcResult"></pre></section>
+<div id="status" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+const el=id=>document.getElementById(id),base="/api/v1/gametitan/college-world";
+let current=null,busy=false;
+function button(parent,label,fn){const b=document.createElement("button");b.textContent=label;b.addEventListener("click",()=>run(fn));parent.append(b);return b;}
+async function run(fn){if(busy)return;busy=true;el("status").textContent="Working…";try{await fn();el("status").textContent="Ready";}catch(e){el("status").textContent=e.message;}finally{busy=false;}}
+async function req(path,method="GET",body,download=false){
+ const headers={"X-GameTitan-Token":el("token").value};if(body!==undefined)headers["Content-Type"]="application/json";
+ const r=await fetch(base+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),cache:"no-store"});
+ if(!r.ok){let d;try{d=await r.json()}catch{d={detail:"HTTP "+r.status}}throw new Error(typeof d.detail==="string"?d.detail:"Request rejected");}
+ return download?r.blob():r.json();
+}
+function draw(s){current=s.session_id;const p=el("practice");p.replaceChildren();
+ const text=document.createElement("p");text.textContent=s.occupation_title+" • "+s.role+" | virtual wallet: $"+(s.simulated_wallet_cents/100).toFixed(2)+" | energy "+s.energy+" | hunger "+s.hunger;p.append(text);
+ const act=(name,choice)=>req("/sessions/"+current+"/act","POST",{action:name,choice}).then(draw);
+ if(s.orientation){const q=document.createElement("p");q.textContent=s.orientation.question;p.append(q);s.orientation.options.forEach(c=>button(p,c,()=>act("orientation",c)));}
+ else if(s.lab_id){button(p,"Start practical lab",()=>act("start_lab",null));if(s.practice){const a=s.practice;const t=document.createElement("p");t.textContent=a.title+" • Step "+a.step+"/"+a.total+" • "+a.hint;p.append(t);if(!a.score.finished){a.tools.forEach(c=>button(p,"Tool: "+c,()=>act("pick",c)));a.choices.forEach(c=>button(p,c,()=>act("act",c)));button(p,"Hint",()=>act("hint",null));}if(a.score.clean){button(p,"Simulated work shift",()=>act("virtual_work",null));}}}
+ else {p.append("No authored practical lab yet. This occupation remains an authoring gap.");}
+ button(p,"Rest",()=>act("rest",null));button(p,"Eat",()=>act("eat",null));button(p,"Close session",async()=>{await req("/sessions/"+current,"DELETE");current=null;p.textContent="Session closed.";el("receipt").disabled=true;});
+ el("receipt").disabled=false;
+}
+el("find").onclick=()=>run(async()=>{const rows=await req("/occupations?q="+encodeURIComponent(el("query").value));const result=el("results");result.replaceChildren();rows.forEach(row=>button(result,row.code+" · "+row.title+" ("+(row.lab_ids.length?"authored lab":"reference only")+")",async()=>{if(current){await req("/sessions/"+current,"DELETE");current=null;}draw(await req("/sessions","POST",{occupation_code:row.code,role:el("role").value}));}));if(!rows.length)result.textContent="No matches.";});
+el("receipt").onclick=()=>run(async()=>{el("evidence").textContent=JSON.stringify(await req("/sessions/"+current+"/receipt"),null,2)});
+async function save(path,name){const blob=await req(path,"GET",undefined,true),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function renderAssets(m){const a=el("assets");a.replaceChildren();const summary=document.createElement("p");summary.textContent=m.total_assets+" original props";a.append(summary);m.assets.forEach(item=>{const row=document.createElement("details"),title=document.createElement("summary");title.textContent=item.category+" / "+item.asset_id+" • "+item.triangle_count+" triangles";row.append(title);Object.keys(item.files).sort().forEach(f=>button(row,f.toUpperCase(),()=>save("/assets/"+encodeURIComponent(item.asset_id)+"/"+f,item.asset_id+"."+f)));a.append(row);});}
+async function showCoverage(kind,offset=0){const data=await req("/assets/coverage?kind="+kind+"&offset="+offset+"&limit=25&q="+encodeURIComponent(el("equipmentSearch").value)),p=el("coverage");p.replaceChildren();const summary=document.createElement("p");summary.textContent=data.total+" reference records • "+data.with_linked_visual_props+" with linked visual props • "+data.complete_working_assets+" verified complete working assets";p.append(summary);data.items.forEach(item=>{const line=document.createElement("p");line.textContent=item.title+" · "+item.status.replaceAll("_"," ")+(item.linked_prop_ids.length?" · "+item.linked_prop_ids.join(", "):"");p.append(line);});if(offset>0)button(p,"Previous",()=>showCoverage(kind,Math.max(0,offset-25)));if(data.next_offset!==null)button(p,"Next",()=>showCoverage(kind,data.next_offset));}
+el("occupationGaps").onclick=()=>run(()=>showCoverage("occupation"));
+el("toolGaps").onclick=()=>run(()=>showCoverage("tool"));
+el("physicalGaps").onclick=()=>run(()=>showCoverage("equipment"));
+el("softwareGaps").onclick=()=>run(()=>showCoverage("software"));
+el("generate").onclick=()=>run(async()=>renderAssets(await req("/assets/generate-pack","POST")));
+el("browse").onclick=()=>run(async()=>renderAssets(await req("/assets/catalog")));
+el("zip").onclick=()=>run(()=>save("/assets/download","dreamco-creator-props.zip"));
+el("loadLaws").onclick=()=>run(async()=>{const jurisdiction=el("jurisdiction").value.trim().toUpperCase(),data=await req("/world-laws/catalog?jurisdiction="+encodeURIComponent(jurisdiction)),p=el("lawScenarios");p.replaceChildren();el("lawResult").textContent="";data.scenarios.forEach(s=>{const row=document.createElement("details"),title=document.createElement("summary");title.textContent=s.title+" · "+s.coverage.replaceAll("_"," ");row.append(title);const situation=document.createElement("p");situation.textContent=s.situation;row.append(situation);s.references.forEach(r=>{const link=document.createElement("a");link.href=r.source_url;link.target="_blank";link.rel="noopener noreferrer";link.textContent=r.citation+" (source checked "+r.source_checked_date+")";row.append(link);});s.choices.forEach(c=>button(row,c,async()=>{const result=await req("/world-laws/evaluate","POST",{jurisdiction,scenario_id:s.id,choice:c});el("lawResult").textContent=JSON.stringify(result,null,2);}));p.append(row);});});
+const traitNames=["openness","conscientiousness","sociability","cooperativeness","resilience","ambition","curiosity","patience"];
+traitNames.forEach(name=>{const label=document.createElement("label"),input=document.createElement("input"),value=document.createElement("span");label.textContent=name+" ";input.type="range";input.min="0";input.max="100";input.value="50";input.id="npc-"+name;value.textContent=input.value;input.addEventListener("input",()=>{value.textContent=input.value;});label.append(input,value);el("npcSliders").append(label);});
+const readTraits=()=>Object.fromEntries(traitNames.map(n=>[n,Number(el("npc-"+n).value)])),npcPath=()=>"/npc/"+encodeURIComponent(el("npcId").value.trim());
+function showNpc(data){el("npcResult").textContent=JSON.stringify(data,null,2);}
+el("createNpc").onclick=()=>run(async()=>showNpc(await req("/npc","POST",{npc_id:el("npcId").value.trim(),name:el("npcName").value.trim(),traits:readTraits()})));
+el("updateNpc").onclick=()=>run(async()=>showNpc(await req(npcPath()+"/traits","PATCH",{traits:readTraits()})));
+el("tickNpc").onclick=()=>run(async()=>showNpc(await req(npcPath()+"/tick","POST",{context:el("npcPeer").value.trim()?{peer_id:el("npcPeer").value.trim()}:{}})));
+el("listNpc").onclick=()=>run(async()=>showNpc(await req("/npc")));
+el("interactNpc").onclick=()=>run(async()=>showNpc(await req(npcPath()+"/interact","POST",{target_id:el("npcPeer").value.trim(),action:el("npcSocialAction").value})));
+el("lawCoverage").onclick=()=>run(async()=>{const data=await req("/world-laws/coverage"),p=el("lawScenarios");p.replaceChildren();const code=el("jurisdiction").value.trim().toUpperCase(),entry=data.jurisdictions.find(j=>j.code===code);if(!entry)throw new Error("Unknown jurisdiction");el("lawResult").textContent=JSON.stringify(entry,null,2);});
+</script>
+</body>
+</html>

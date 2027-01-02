@@ -81,8 +81,9 @@
     ".dockerignore": 1,
     ".env": 1,
     ".example": 5,
+    ".gd": 1,
     ".go": 2,
-    ".html": 670,
+    ".html": 671,
     ".ini": 1,
     ".js": 222,
     ".json": 1786,
@@ -90,14 +91,14 @@
     ".jsonl": 22,
     ".lock": 1,
     ".log": 13,
-    ".md": 2192,
+    ".md": 2193,
     ".mjs": 137,
     ".mod": 1,
     ".nix": 1,
     ".npz": 2,
     ".png": 7,
     ".ps1": 1,
-    ".py": 2576,
+    ".py": 2588,
     ".rs": 2,
     ".selfplay": 1,
     ".sh": 11,
@@ -121,16 +122,16 @@
     "bot_source": 1207,
     "client_source": 114,
     "configuration": 895,
-    "documentation": 1059,
+    "documentation": 1060,
     "generator_or_tool": 570,
     "platform_module": 33,
     "policy": 29,
-    "project_file": 2537,
+    "project_file": 2547,
     "provider_adapter": 17,
     "reference_asset": 153,
     "server_source": 58,
     "shared_contract": 46,
-    "test": 1293,
+    "test": 1297,
     "web_asset": 261,
     "web_page": 330,
     "workflow": 357
@@ -1877,7 +1878,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 1456,
+      "bytes": 3114,
       "kind": "workflow",
       "path": ".github/workflows/gametitan-studio-core.yml",
       "suite_id": "github"
@@ -16067,6 +16068,18 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 12021,
+      "kind": "project_file",
+      "path": "buddy_os/server/local_templates/sim-college-labs.html",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 13193,
+      "kind": "project_file",
+      "path": "buddy_os/server/sim_college_api.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 860,
       "kind": "project_file",
       "path": "buddy_os/skills/skill_registry_contract.yaml",
@@ -19271,13 +19284,13 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 166360,
+      "bytes": 166764,
       "kind": "configuration",
       "path": "config/divisions/commandcore.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 214490,
+      "bytes": 214894,
       "kind": "configuration",
       "path": "config/divisions/dreamadmin.json",
       "suite_id": "bot-fleet"
@@ -19301,13 +19314,13 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 130040,
+      "bytes": 130097,
       "kind": "configuration",
       "path": "config/divisions/dreamarts.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 251082,
+      "bytes": 251253,
       "kind": "configuration",
       "path": "config/divisions/dreamautomation.json",
       "suite_id": "task-automation"
@@ -19319,7 +19332,7 @@
       "suite_id": "distribution"
     },
     {
-      "bytes": 1104545,
+      "bytes": 1104716,
       "kind": "configuration",
       "path": "config/divisions/dreamcodelab.json",
       "suite_id": "code-lab"
@@ -19331,7 +19344,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 119137,
+      "bytes": 119194,
       "kind": "configuration",
       "path": "config/divisions/dreamcontent.json",
       "suite_id": "bot-fleet"
@@ -19361,13 +19374,13 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 243098,
+      "bytes": 243502,
       "kind": "configuration",
       "path": "config/divisions/dreamdecision.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 178193,
+      "bytes": 178284,
       "kind": "configuration",
       "path": "config/divisions/dreameducation.json",
       "suite_id": "games-education"
@@ -19391,13 +19404,13 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 151251,
+      "bytes": 151422,
       "kind": "configuration",
       "path": "config/divisions/dreamflow.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 175182,
+      "bytes": 175273,
       "kind": "configuration",
       "path": "config/divisions/dreamfood.json",
       "suite_id": "bot-fleet"
@@ -19409,7 +19422,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 177297,
+      "bytes": 177388,
       "kind": "configuration",
       "path": "config/divisions/dreamhealth.json",
       "suite_id": "bot-fleet"
@@ -19451,7 +19464,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 279620,
+      "bytes": 279791,
       "kind": "configuration",
       "path": "config/divisions/dreamops.json",
       "suite_id": "bot-fleet"
@@ -19463,13 +19476,13 @@
       "suite_id": "payments"
     },
     {
-      "bytes": 241047,
+      "bytes": 241138,
       "kind": "configuration",
       "path": "config/divisions/dreampersonalcare.json",
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 211531,
+      "bytes": 211622,
       "kind": "configuration",
       "path": "config/divisions/dreamplanetary.json",
       "suite_id": "bot-fleet"
@@ -19481,7 +19494,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 209480,
+      "bytes": 209571,
       "kind": "configuration",
       "path": "config/divisions/dreamproservices.json",
       "suite_id": "bot-fleet"
@@ -19535,7 +19548,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 46058,
+      "bytes": 46115,
       "kind": "configuration",
       "path": "config/divisions/gametitan.json",
       "suite_id": "games-education"
@@ -23579,9 +23592,33 @@
       "suite_id": "bot-fleet"
     },
     {
+      "bytes": 37514,
+      "kind": "project_file",
+      "path": "divisions/gaming_studio/asset_foundry.py",
+      "suite_id": "creative-media"
+    },
+    {
+      "bytes": 16483,
+      "kind": "project_file",
+      "path": "divisions/gaming_studio/npc_personality.py",
+      "suite_id": "creative-media"
+    },
+    {
       "bytes": 1494,
       "kind": "project_file",
       "path": "divisions/gaming_studio/unified_game_ir.py",
+      "suite_id": "creative-media"
+    },
+    {
+      "bytes": 18989,
+      "kind": "project_file",
+      "path": "divisions/gaming_studio/world_college_sim.py",
+      "suite_id": "creative-media"
+    },
+    {
+      "bytes": 16633,
+      "kind": "project_file",
+      "path": "divisions/gaming_studio/world_law_sim.py",
       "suite_id": "creative-media"
     },
     {
@@ -26601,6 +26638,12 @@
       "kind": "documentation",
       "path": "docs/GAIN_PRODUCTION_PIPELINE_PLAN.md",
       "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 9358,
+      "kind": "documentation",
+      "path": "docs/GAMETITAN_SIM_COLLEGE_VOCATIONAL_BRIDGE.md",
+      "suite_id": "games-education"
     },
     {
       "bytes": 2459,
@@ -33035,6 +33078,12 @@
       "suite_id": "leads"
     },
     {
+      "bytes": 338,
+      "kind": "project_file",
+      "path": "scripts/generate_massive_asset_library.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 586,
       "kind": "project_file",
       "path": "scripts/generate_original_assessments.py",
@@ -33081,6 +33130,12 @@
       "kind": "project_file",
       "path": "scripts/github_api_retry.py",
       "suite_id": "github"
+    },
+    {
+      "bytes": 26441,
+      "kind": "project_file",
+      "path": "scripts/import_onet_ooh_catalog.py",
+      "suite_id": "repository-contracts"
     },
     {
       "bytes": 276,
@@ -33320,6 +33375,18 @@
       "bytes": 880,
       "kind": "project_file",
       "path": "scripts/verify_end_to_end.sh",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 7320,
+      "kind": "project_file",
+      "path": "scripts/verify_sim_college_browser.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1562,
+      "kind": "project_file",
+      "path": "scripts/verify_sim_college_godot.gd",
       "suite_id": "repository-contracts"
     },
     {
@@ -40697,6 +40764,12 @@
       "suite_id": "task-automation"
     },
     {
+      "bytes": 5827,
+      "kind": "test",
+      "path": "tests/test_asset_foundry.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 601,
       "kind": "test",
       "path": "tests/test_asset_graph.py",
@@ -44981,6 +45054,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 8466,
+      "kind": "test",
+      "path": "tests/test_npc_personality.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 4379,
       "kind": "test",
       "path": "tests/test_observed_capability_runtime.py",
@@ -45959,6 +46038,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 12867,
+      "kind": "test",
+      "path": "tests/test_sim_college_vocational_bridge.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 604,
       "kind": "test",
       "path": "tests/test_site_nav.py",
@@ -46508,6 +46593,12 @@
       "bytes": 5391,
       "kind": "test",
       "path": "tests/test_world_hub_router.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 1964,
+      "kind": "test",
+      "path": "tests/test_world_law_sim.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -57259,7 +57350,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "f27e0039bf70671445c59268",
+  "scan_id": "2700f214507dab6a93d7cb6d",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -57918,13 +58009,13 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 14,
-    "files_scanned": 8959,
+    "files_scanned": 8974,
     "literal_api_routes": 312,
     "locally_testable_suites": 26,
     "platform_modules": 33,
     "provider_adapters": 17,
     "shared_route_contracts": 23,
-    "test_files": 1293,
+    "test_files": 1297,
     "test_suites": 28,
     "web_pages": 330,
     "workflows": 357

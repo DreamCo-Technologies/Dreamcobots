@@ -16465,6 +16465,18 @@
     {
       "area": "buddy_os",
       "kind": "runtime",
+      "path": "buddy_os/server/local_templates/sim-college-labs.html",
+      "protected": false
+    },
+    {
+      "area": "buddy_os",
+      "kind": "runtime",
+      "path": "buddy_os/server/sim_college_api.py",
+      "protected": false
+    },
+    {
+      "area": "buddy_os",
+      "kind": "runtime",
       "path": "buddy_os/skills/skill_registry_contract.yaml",
       "protected": false
     },
@@ -24913,7 +24925,31 @@
     {
       "area": "divisions",
       "kind": "supporting",
+      "path": "divisions/gaming_studio/asset_foundry.py",
+      "protected": false
+    },
+    {
+      "area": "divisions",
+      "kind": "supporting",
+      "path": "divisions/gaming_studio/npc_personality.py",
+      "protected": false
+    },
+    {
+      "area": "divisions",
+      "kind": "supporting",
       "path": "divisions/gaming_studio/unified_game_ir.py",
+      "protected": false
+    },
+    {
+      "area": "divisions",
+      "kind": "supporting",
+      "path": "divisions/gaming_studio/world_college_sim.py",
+      "protected": false
+    },
+    {
+      "area": "divisions",
+      "kind": "supporting",
+      "path": "divisions/gaming_studio/world_law_sim.py",
       "protected": false
     },
     {
@@ -27074,6 +27110,12 @@
       "area": "docs",
       "kind": "documentation",
       "path": "docs/GAIN_PRODUCTION_PIPELINE_PLAN.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/GAMETITAN_SIM_COLLEGE_VOCATIONAL_BRIDGE.md",
       "protected": false
     },
     {
@@ -35005,6 +35047,12 @@
     {
       "area": "scripts",
       "kind": "supporting",
+      "path": "scripts/generate_massive_asset_library.py",
+      "protected": false
+    },
+    {
+      "area": "scripts",
+      "kind": "supporting",
       "path": "scripts/generate_original_assessments.py",
       "protected": false
     },
@@ -35048,6 +35096,12 @@
       "area": "scripts",
       "kind": "supporting",
       "path": "scripts/github_api_retry.py",
+      "protected": false
+    },
+    {
+      "area": "scripts",
+      "kind": "supporting",
+      "path": "scripts/import_onet_ooh_catalog.py",
       "protected": false
     },
     {
@@ -35288,6 +35342,18 @@
       "area": "scripts",
       "kind": "supporting",
       "path": "scripts/verify_end_to_end.sh",
+      "protected": false
+    },
+    {
+      "area": "scripts",
+      "kind": "supporting",
+      "path": "scripts/verify_sim_college_browser.py",
+      "protected": false
+    },
+    {
+      "area": "scripts",
+      "kind": "supporting",
+      "path": "scripts/verify_sim_college_godot.gd",
       "protected": false
     },
     {
@@ -42649,6 +42715,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_asset_foundry.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_asset_graph.py",
       "protected": false
     },
@@ -46933,6 +47005,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_npc_personality.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_observed_capability_runtime.py",
       "protected": false
     },
@@ -47911,6 +47989,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_sim_college_vocational_bridge.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_site_nav.py",
       "protected": false
     },
@@ -48458,6 +48542,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_world_hub_router.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_world_law_sim.py",
       "protected": false
     },
     {
@@ -58186,7 +58276,7 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 9586,
+    "files": 9601,
     "pages": 330,
     "protected_paths": 4
   }

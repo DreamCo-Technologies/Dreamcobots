@@ -4,7 +4,7 @@ Built by `tools/build_end_to_end_plan.py` from `config/end-to-end-plan-source.js
 
 ## The short version
 
-The repository has 2,266 Markdown files. Grouped into 14 product areas, 0 are real end to end, 11 are partly built, 2 are only written plans, and 1 contradicts itself.
+The repository has 2,267 Markdown files. Grouped into 14 product areas, 0 are real end to end, 11 are partly built, 2 are only written plans, and 1 contradicts itself.
 
 Nothing is ready for a paying stranger yet. The fastest honest route to money is three services a person checks before delivery. Each one uses parts that already work and costs nothing to run.
 
@@ -18,7 +18,7 @@ Nothing is ready for a paying stranger yet. The fastest honest route to money is
 | Revenue engines and Money OS | 43 | SPEC-ONLY | Plans, accounting rules and staged drafts. Nothing sells, delivers or records real revenue yet, by design. | `money_os`, `buddy/hustler_rnd/collaboration.py`, `docs/BUDDY_FIRST_REVENUE_AND_COLLABORATION.md` |
 | Real estate and industry playbooks | 74 | PARTIAL | Calculators and playbooks for 21 industries are built and tested on draft pull request #21169, not merged. Answering industry questions in chat is a parked branch with 11 known calculator bugs. | `buddy/hustles/real_estate_flipper.py` |
 | Bots, divisions and MasterBots | 1141 | PARTIAL | 1,122 bot pages compile and run offline through shared engines, and the division smoke tests pass. Most bots produce template output, not finished customer work. | `buddy/fleet_runtime/executor.py`, `tests/test_fleet_divisions.py`, `config/masterbot-65-registry.json` |
-| Buddy bootcamp and DreamCo Institute | 159 | PARTIAL | 120 study paths and seven stages exist. The 330 division lessons are outlines from one pattern, so nobody can learn a full subject yet. | `website/dreamco-institute.html`, `website/buddy-bootcamp.html`, `data/dreamco_training/division_curricula`, `buddy/bootcamp` |
+| Buddy bootcamp and DreamCo Institute | 160 | PARTIAL | 120 study paths and seven stages exist. The 330 division lessons are outlines from one pattern, so nobody can learn a full subject yet. | `website/dreamco-institute.html`, `website/buddy-bootcamp.html`, `data/dreamco_training/division_curricula`, `buddy/bootcamp` |
 | The 120 models and training | 50 | SPEC-ONLY | None of the 120 models is trained. The approved-data list is empty, so training is blocked by design. The weekly GitHub job trains a tiny proof model. The 65-lane job writes plans only, and the self-play job is skipped every day because it needs a self-hosted runner. | `data/training/source_registry.json`, `.github/workflows/foundry_fast_train.yml`, `.github/workflows/buddy-github-cpu-training-proof.yml` |
 | Voice, image and cloning | 4 | PARTIAL | Consent, permissions, labels and audio checks work and are tested. The voice and picture models are designs that have never been trained, so nothing can clone a voice yet. | `docs/VOICE_AND_IMAGE_STATUS.md`, `media_studio`, `tests/test_hollywood_consent_vault.py` |
 | Music, beats, videos and content | 23 | PARTIAL | Studio pages exist. Taste-based beats, music videos and playlists are being built on the unmerged branch claude/buddy-media-studio. | `website/music-studio.html`, `website/content-desk.html`, `website/hollywood-studio.html` |

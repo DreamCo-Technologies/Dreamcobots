@@ -21,8 +21,9 @@
     ".dockerignore": 1,
     ".env": 1,
     ".example": 5,
+    ".gd": 1,
     ".go": 2,
-    ".html": 670,
+    ".html": 671,
     ".ini": 1,
     ".js": 248,
     ".json": 2282,
@@ -30,14 +31,14 @@
     ".jsonl": 22,
     ".lock": 1,
     ".log": 13,
-    ".md": 2267,
+    ".md": 2268,
     ".mjs": 137,
     ".mod": 1,
     ".nix": 1,
     ".npz": 2,
     ".png": 7,
     ".ps1": 1,
-    ".py": 2576,
+    ".py": 2588,
     ".rs": 2,
     ".selfplay": 1,
     ".sh": 11,
@@ -164,7 +165,7 @@
     "buddy_cache_crypto.py": 1,
     "buddy_cache_embeddings.py": 1,
     "buddy_cache_fastapi.py": 1,
-    "buddy_os": 157,
+    "buddy_os": 159,
     "buddy_semantic_cache.py": 1,
     "build-paths.html": 1,
     "build.html": 1,
@@ -215,10 +216,10 @@
     "distill-benchmarks.html": 1,
     "distill-course.html": 1,
     "division-status.html": 1,
-    "divisions": 21,
+    "divisions": 25,
     "divisions.html": 1,
     "docker": 1,
-    "docs": 766,
+    "docs": 767,
     "documentation-library.html": 1,
     "downloads.html": 1,
     "dream-maker.html": 1,
@@ -473,7 +474,7 @@
     "scoring-criteria.html": 1,
     "scoring-criteria.md": 1,
     "script": 1,
-    "scripts": 90,
+    "scripts": 94,
     "search.html": 1,
     "secret-options.html": 1,
     "security.html": 1,
@@ -518,7 +519,7 @@
     "technology-radar.html": 1,
     "terms.html": 1,
     "test-center.html": 1,
-    "tests": 1243,
+    "tests": 1247,
     "this-chat.html": 1,
     "three-categories.html": 1,
     "three-hints.html": 1,
@@ -1512,7 +1513,7 @@
       {
         "canonical_owner": "Buddy runtime maintainers",
         "change_rule": "preserve paths and consumers; change the canonical source and regenerate derived artifacts",
-        "file_count": 157,
+        "file_count": 159,
         "kind": "runtime",
         "path": "buddy_os",
         "preservation": "preserve_in_place",
@@ -1971,7 +1972,7 @@
       {
         "canonical_owner": "repository maintainers",
         "change_rule": "preserve paths and consumers; change the canonical source and regenerate derived artifacts",
-        "file_count": 21,
+        "file_count": 25,
         "kind": "supporting",
         "path": "divisions",
         "preservation": "preserve_in_place",
@@ -1998,7 +1999,7 @@
       {
         "canonical_owner": "documentation maintainers",
         "change_rule": "preserve paths and consumers; change the canonical source and regenerate derived artifacts",
-        "file_count": 766,
+        "file_count": 767,
         "kind": "documentation",
         "path": "docs",
         "preservation": "preserve_in_place",
@@ -4293,7 +4294,7 @@
       {
         "canonical_owner": "repository maintainers",
         "change_rule": "preserve paths and consumers; change the canonical source and regenerate derived artifacts",
-        "file_count": 90,
+        "file_count": 94,
         "kind": "supporting",
         "path": "scripts",
         "preservation": "preserve_in_place",
@@ -4698,7 +4699,7 @@
       {
         "canonical_owner": "quality maintainers",
         "change_rule": "preserve paths and consumers; change the canonical source and regenerate derived artifacts",
-        "file_count": 1243,
+        "file_count": 1247,
         "kind": "verification",
         "path": "tests",
         "preservation": "preserve_in_place",
@@ -5002,7 +5003,7 @@
         "responsibility": "supporting repository area; inspect local documentation and consumers before changing"
       }
     ],
-    "classified_file_count": 9556,
+    "classified_file_count": 9571,
     "coverage": "all_scanned_files",
     "destructive_reorganization_allowed": false
   },
@@ -5017,6 +5018,6 @@
   "summary": {
     "secret_named_files": 1,
     "top_level_areas": 494,
-    "tracked_and_untracked_files_scanned": 9556
+    "tracked_and_untracked_files_scanned": 9571
   }
 }
