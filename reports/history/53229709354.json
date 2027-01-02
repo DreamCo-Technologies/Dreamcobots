@@ -1,0 +1,215 @@
+{
+  "schema": "dreamco.repository_health_audit.v1",
+  "generated_at": "2027-01-02T01:30:31.868622+00:00",
+  "repository": "DreamCo-Technologies/Dreamcobots",
+  "commit_sha": "8d01c789f901c47c0ca53d3aa42e75987ae0395b",
+  "workflow_run_id": "53229709354",
+  "mode": "read_only_static_inventory",
+  "counts": {
+    "tracked_files": 9586,
+    "json_files": 2311,
+    "python_files": 2576,
+    "html_files": 670,
+    "workflow_files": 357
+  },
+  "pull_requests": {
+    "available": true,
+    "coverage": "complete",
+    "count": 3,
+    "draft_count": 3,
+    "ready_count": 0,
+    "items": [
+      {
+        "number": 21219,
+        "title": "fix(ci): report blocked healer configuration and align dependency PR titles",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/21219",
+        "updated_at": "2027-01-01T20:26:33Z",
+        "head_sha": "b868fd4f9e5deb8e45c5007b20d94b413bc4abf0",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 21220,
+        "title": "fix: reduce reconciliation API requests without losing history",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/21220",
+        "updated_at": "2027-01-01T20:48:22Z",
+        "head_sha": "199b69b791251b158d6f3ccaf7017182531ed2b6",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 21221,
+        "title": "GameTitan: universal game genres, original 3D/4D prototypes and authorized reverse engineering",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/21221",
+        "updated_at": "2027-01-02T01:24:29Z",
+        "head_sha": "e6eaa4d3e042068ddf4b33315141e909c559d41f",
+        "mergeable": null,
+        "mergeable_state": null
+      }
+    ],
+    "pages_fetched": 1,
+    "truncated": false,
+    "reason": null
+  },
+  "goal_registry": {
+    "available": true,
+    "schema": "dreamco.goal_registry.v1",
+    "updated_at": null,
+    "goals": [
+      {
+        "id": "repo-production-readiness",
+        "title": "Make the full repository production-ready",
+        "status": "planned",
+        "owner": "DreamCo maintainers",
+        "target_date": null,
+        "priority": "critical",
+        "success_criteria": [
+          "All tracked source/config files parse",
+          "Required CI checks pass on main",
+          "Generated artifacts are reproducible and current",
+          "Runtime integrations have smoke-test evidence",
+          "Security and dependency findings are triaged"
+        ],
+        "milestones": [
+          {
+            "id": "inventory",
+            "title": "Whole-repository inventory",
+            "status": "in_progress"
+          },
+          {
+            "id": "connections",
+            "title": "Verify cross-component connections",
+            "status": "planned"
+          },
+          {
+            "id": "generators",
+            "title": "Regenerate and validate generated artifacts",
+            "status": "planned"
+          },
+          {
+            "id": "ci",
+            "title": "Resolve required CI failures",
+            "status": "planned"
+          },
+          {
+            "id": "runtime",
+            "title": "Verify runtime and deployment paths",
+            "status": "planned"
+          }
+        ]
+      },
+      {
+        "id": "buddy-learning-loop",
+        "title": "Build a governed Buddy learning and Bootcamp pipeline",
+        "status": "planned",
+        "owner": "DreamCo maintainers",
+        "target_date": null,
+        "priority": "high",
+        "success_criteria": [
+          "Sources are ingested, not merely catalogued",
+          "Licenses, provenance, privacy, and tenant boundaries are enforced",
+          "Courses and reusable learning assets are generated",
+          "Training jobs produce checkpoints and reproducible receipts",
+          "Holdout, regression, and transfer evaluations pass"
+        ],
+        "milestones": [
+          {
+            "id": "source-rights",
+            "title": "Approved source and rights registry",
+            "status": "planned"
+          },
+          {
+            "id": "ingestion",
+            "title": "Content ingestion and course generation",
+            "status": "planned"
+          },
+          {
+            "id": "worker",
+            "title": "Bounded training worker and checkpoint pipeline",
+            "status": "planned"
+          },
+          {
+            "id": "evaluation",
+            "title": "Baseline, holdout, and regression evaluation",
+            "status": "planned"
+          }
+        ]
+      },
+      {
+        "id": "model-routing-quality",
+        "title": "Measure Buddy model routing quality",
+        "status": "planned",
+        "owner": "DreamCo maintainers",
+        "target_date": null,
+        "priority": "high",
+        "success_criteria": [
+          "Provider adapters are implemented and contract-tested",
+          "Task-level quality, reliability, latency, and cost are measured",
+          "Routing decisions are benchmark-backed",
+          "Fallback and failure paths are tested"
+        ],
+        "milestones": [
+          {
+            "id": "adapters",
+            "title": "Provider adapter verification",
+            "status": "planned"
+          },
+          {
+            "id": "benchmarks",
+            "title": "Reproducible task benchmark suite",
+            "status": "planned"
+          },
+          {
+            "id": "routing",
+            "title": "Evidence-based routing and fallback",
+            "status": "planned"
+          }
+        ]
+      },
+      {
+        "id": "pages-observability",
+        "title": "Publish trustworthy project status on GitHub Pages",
+        "status": "in_progress",
+        "owner": "DreamCo maintainers",
+        "target_date": null,
+        "priority": "high",
+        "success_criteria": [
+          "Latest audit report is published to a dedicated results branch",
+          "Pages dashboard displays audit timestamp, revision, findings, goals, and PR inventory",
+          "Unknown or stale data is labelled honestly"
+        ],
+        "milestones": [
+          {
+            "id": "audit",
+            "title": "Five-minute static repository audit",
+            "status": "in_progress"
+          },
+          {
+            "id": "results-branch",
+            "title": "Publish machine-readable results to GitHub",
+            "status": "planned"
+          },
+          {
+            "id": "dashboard",
+            "title": "Pages goals and build-status dashboard",
+            "status": "planned"
+          }
+        ]
+      }
+    ]
+  },
+  "finding_counts": {
+    "critical": 0,
+    "warning": 0
+  },
+  "findings": [],
+  "limitations": [
+    "Static checks do not prove runtime integrations work.",
+    "This five-minute job does not run the entire expensive test suite by default.",
+    "PR inventory does not prove each PR is safe to merge; required checks and review remain separate gates.",
+    "No files are modified and no pull requests are merged automatically."
+  ]
+}
