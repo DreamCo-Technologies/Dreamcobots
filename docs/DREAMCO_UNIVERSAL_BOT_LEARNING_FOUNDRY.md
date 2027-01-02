@@ -48,3 +48,9 @@ The default run writes an inventory index. `--materialize` writes a separate JSO
 4. Tests, unseen transfer tasks, independent benchmark review and regression checks before capability promotion.
 5. No live financial, legal, employment, security, outreach or destructive action without the relevant specialist policy and human approval.
 6. No claim of trained weights, performance, mastery or production readiness from a manifest or CI job alone.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [buddy/fleet_runtime/semantic_router.py](../buddy/fleet_runtime/semantic_router.py); focused test: [tests/test_buddy_semantic_router.py](../tests/test_buddy_semantic_router.py).

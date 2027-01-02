@@ -20,3 +20,9 @@ The guides explicitly avoid turning occupational aggregates into individual hiri
 python -m pytest -q tests/test_buddy_onet_31_subject_guides.py
 python tools/validate_buddy_onet_31_subject_guides.py
 ```
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [tools/validate_buddy_onet_31_subject_guides.py](../tools/validate_buddy_onet_31_subject_guides.py); focused test: [tests/test_buddy_onet_31_subject_guides.py](../tests/test_buddy_onet_31_subject_guides.py).

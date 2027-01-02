@@ -103,3 +103,12 @@ Next implementation work should integrate the new registry with these existing c
 ## Evidence status
 
 This change adds a governed curriculum and research backlog only. It does **not** implement the listed neural architectures, train weights, benchmark model quality, enable runtime routing, or certify production readiness. Each item starts as `research_candidate` or `specification_pending` and must advance through the evidence states in the JSON contract.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [buddy_os/intelligence/geometric_reasoning.py](../../buddy_os/intelligence/geometric_reasoning.py); focused test: [tests/test_geometric_reasoning.py](../../tests/test_geometric_reasoning.py).
+- Component: [buddy_os/intelligence/reasoning_evaluation.py](../../buddy_os/intelligence/reasoning_evaluation.py); focused test: [tests/test_reasoning_evaluation.py](../../tests/test_reasoning_evaluation.py).
+- Component: [buddy_os/intelligence/reasoning_fabric.py](../../buddy_os/intelligence/reasoning_fabric.py); focused test: [tests/test_reasoning_fabric.py](../../tests/test_reasoning_fabric.py).
+- Component: [buddy_os/intelligence/reasoning_pipeline.py](../../buddy_os/intelligence/reasoning_pipeline.py); focused test: [tests/test_reasoning_pipeline.py](../../tests/test_reasoning_pipeline.py).

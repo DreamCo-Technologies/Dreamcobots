@@ -113,3 +113,9 @@ The canonical communication twin settings now accept independent profiles keyed 
 
 ## Release evidence rule
 A successful unit or contract workflow proves only the contracts it executes. Promotion requires every required check to complete on the exact PR head, successful migration and database/RLS tests, owner-authorized staging Gmail and Pub/Sub receipts, and a verified supervised worker deployment. Results from an earlier SHA do not certify a later branch head.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [buddy/comms/gmail_sync.py](../buddy/comms/gmail_sync.py); focused test: [tests/test_gmail_sync.py](../tests/test_gmail_sync.py).

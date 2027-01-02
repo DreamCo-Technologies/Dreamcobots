@@ -114,3 +114,10 @@ The [four-language arena](FOUR_LANGUAGE_ARENA.md) already measures Python, C, Ru
 - The owner owns DreamCo-written lessons and study material; outside sources keep their own rights and attribution (C-060). A user's own data stays private and needs separate consent for each use (C-061).
 - Reverse engineering only on owned or authorized targets, and distillation only with its own authorized run (C-062). Shortcuts listed in C-006 are never allowed.
 - Publish a weekly coverage report that shows the gaps (C-008).
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [website/data/division-jobs.json](../website/data/division-jobs.json); focused test: [tests/division-jobs.test.mjs](../tests/division-jobs.test.mjs).
+- Component: [website/skill-sim.js](../website/skill-sim.js); focused test: [tests/skill-sim.test.mjs](../tests/skill-sim.test.mjs).

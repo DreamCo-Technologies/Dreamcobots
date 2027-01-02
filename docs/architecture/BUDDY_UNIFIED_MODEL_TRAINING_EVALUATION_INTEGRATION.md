@@ -393,3 +393,12 @@ The Actions page will display the manifest PRs and keep runtime verification vis
 
 
 The readiness scanner also compares the generated O*NET task index with the assignment file using the pair `(occupation_code, task_id)` versus `(source.occupation_code, source.record_id)`. It reports pending, unknown, duplicate, identity-invalid, rights-unapproved, and missing-execution-control assignments. The existing `tools/build_ai_college_task_routing.py` is intentionally fail-closed: it requires source-backed assignments and does not invent task statements or silently treat empty tiers as not applicable.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [buddy/bootcamp/training_methods_hub.py](../../buddy/bootcamp/training_methods_hub.py); focused test: [tests/test_buddy_training_methods_hub.py](../../tests/test_buddy_training_methods_hub.py).
+- Component: [buddy/learning/model_foundry.py](../../buddy/learning/model_foundry.py); focused test: [tests/test_model_foundry.py](../../tests/test_model_foundry.py).
+- Component: [buddy/learning/model_foundry.py](../../buddy/learning/model_foundry.py); focused test: [tests/test_model_foundry_training_smoke.py](../../tests/test_model_foundry_training_smoke.py).
+- Component: [buddy/models/native_provider_runtime.py](../../buddy/models/native_provider_runtime.py); focused test: [tests/test_buddy_native_provider_runtime.py](../../tests/test_buddy_native_provider_runtime.py).

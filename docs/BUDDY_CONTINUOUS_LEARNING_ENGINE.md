@@ -66,3 +66,11 @@ Not implemented or verified by this change:
 - Training data and private holdouts are physically/logically separated.
 - All 120 targets retain independent identity, artifact lineage, and training authorization.
 - CI, runtime, evaluation, and human-review receipts exist before any production-readiness claim.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [buddy/bootcamp/daily_learning_cycle.py](../buddy/bootcamp/daily_learning_cycle.py); focused test: [tests/test_buddy_daily_learning_cycle.py](../tests/test_buddy_daily_learning_cycle.py).
+- Component: [buddy/bootcamp/daily_package_builder.py](../buddy/bootcamp/daily_package_builder.py); focused test: [tests/test_buddy_daily_package_builder.py](../tests/test_buddy_daily_package_builder.py).
+- Component: [buddy/learning/continuous_ingestion.py](../buddy/learning/continuous_ingestion.py); focused test: [tests/test_buddy_continuous_ingestion.py](../tests/test_buddy_continuous_ingestion.py).

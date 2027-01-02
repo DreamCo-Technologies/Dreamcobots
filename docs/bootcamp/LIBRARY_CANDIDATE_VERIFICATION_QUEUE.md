@@ -20,3 +20,9 @@ python tools/build_library_candidate_verification_queue.py
 ```
 
 The generated queue is an artifact and is not committed as a 531-row snapshot. It keeps candidate records unverified, download blocked, execution prohibited, and training unauthorized until item-level evidence and human review exist. The ecosystem list is extensible and does not claim worldwide completeness.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [tools/build_library_candidate_verification_queue.py](../../tools/build_library_candidate_verification_queue.py); focused test: [tests/test_library_candidate_verification_queue.py](../../tests/test_library_candidate_verification_queue.py).

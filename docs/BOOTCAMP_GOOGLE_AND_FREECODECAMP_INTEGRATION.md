@@ -54,3 +54,12 @@ The preflight:
 A future full-source release requires the CAP-001–CAP-300 source and an approved canonical crosswalk for Google; verified complete upstream video inventory and per-item permissions/approved guides for the selected freeCodeCamp scope; current attribution/notices; independent assessment and holdout evidence; and a separately authorized model-training run if model weights are part of the release.
 
 A preflight pass is not legal clearance, certification, mastery, model training or production readiness.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [buddy/learning/course_track_registry.py](../buddy/learning/course_track_registry.py); focused test: [tests/test_buddy_course_track_registry.py](../tests/test_buddy_course_track_registry.py).
+- Component: [buddy/learning/course_track_registry.py](../buddy/learning/course_track_registry.py); focused test: [tests/test_course_track_registry.py](../tests/test_course_track_registry.py).
+- Component: [tools/build_freecodecamp_division_queues.py](../tools/build_freecodecamp_division_queues.py); focused test: [tests/test_freecodecamp_division_queues.py](../tests/test_freecodecamp_division_queues.py).
+- Component: [tools/build_freecodecamp_study_guides.py](../tools/build_freecodecamp_study_guides.py); focused test: [tests/test_freecodecamp_study_guides.py](../tests/test_freecodecamp_study_guides.py).

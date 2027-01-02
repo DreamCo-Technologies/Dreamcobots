@@ -21,3 +21,9 @@ The default output is redirected to `config/generated/freecodecamp-provisional-d
 - Missing, null, or duplicate observed rows still fail validation.
 
 When an official, complete catalog is later verified, the normal strict command can regenerate the canonical queue.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [tools/build_freecodecamp_division_queues.py](../tools/build_freecodecamp_division_queues.py); focused test: [tests/test_freecodecamp_division_queues.py](../tests/test_freecodecamp_division_queues.py).

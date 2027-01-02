@@ -23,3 +23,9 @@ All courses and units remain drafts. The pack does not contain verified professi
 python -m pytest -q tests/test_buddy_division_specialist_courses.py
 python tools/validate_buddy_division_specialist_courses.py
 ```
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [tools/validate_buddy_division_specialist_courses.py](../tools/validate_buddy_division_specialist_courses.py); focused test: [tests/test_buddy_division_specialist_courses.py](../tests/test_buddy_division_specialist_courses.py).

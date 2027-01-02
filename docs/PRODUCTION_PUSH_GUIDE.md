@@ -64,3 +64,9 @@ If `git push` is rejected, do not force-push. Inspect branch protection and auth
 - Cost/resource evidence where applicable
 
 A missing external credential or hardware-dependent environment must be reported as unverified rather than replaced with a simulated green result.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [tools/production_readiness_gate.py](../tools/production_readiness_gate.py); focused test: [tests/test_production_readiness_gate.py](../tests/test_production_readiness_gate.py).

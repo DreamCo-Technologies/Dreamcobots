@@ -67,3 +67,12 @@ python -m unittest tests.test_ai_college_graduation_evidence -v
 Reverse engineering is limited to owned or explicitly authorized targets. Third-party sources remain subject to item-level license, attribution, privacy and training-rights review. Distillation requires a separately authorized run ticket and verified teacher-output rights. Failure traces are eligible for preference training only after the repair is verified and privacy/training rights are approved.
 
 SHA-256 digests provide integrity checks, not cryptographic signatures. No course manifest, catalog record or generated file starts training or certifies a model checkpoint.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [buddy/learning/ai_college_course_router.py](../buddy/learning/ai_college_course_router.py); focused test: [tests/test_ai_college_course_router.py](../tests/test_ai_college_course_router.py).
+- Component: [buddy/learning/course_track_registry.py](../buddy/learning/course_track_registry.py); focused test: [tests/test_buddy_course_track_registry.py](../tests/test_buddy_course_track_registry.py).
+- Component: [buddy/learning/course_track_registry.py](../buddy/learning/course_track_registry.py); focused test: [tests/test_course_track_registry.py](../tests/test_course_track_registry.py).
+- Component: [tools/build_ai_college_task_routing.py](../tools/build_ai_college_task_routing.py); focused test: [tests/test_build_ai_college_task_routing.py](../tests/test_build_ai_college_task_routing.py).

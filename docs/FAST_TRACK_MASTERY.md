@@ -42,3 +42,9 @@ Only after explicit owner approval, pass the opt-in flag:
 Without that flag, all records are marked pending owner attestation and are excluded from training. The workflow-dispatch input defaults to false. The manifest records source hashes and explicitly states that no cryptographic signature is present.
 
 A PASS on this dataset is only a synthetic division-routing baseline. It does not demonstrate knowledge of all division subject matter, Bootcamp completion, neural-weight training, or production readiness.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [tools/generate_synthetic_router_data.py](../tools/generate_synthetic_router_data.py); focused test: [tests/test_synthetic_router_data.py](../tests/test_synthetic_router_data.py).

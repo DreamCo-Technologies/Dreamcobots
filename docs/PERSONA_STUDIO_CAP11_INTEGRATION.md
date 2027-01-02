@@ -74,3 +74,10 @@ The repository CI must pass on the exact PR head. Before production activation o
 7. Production key management, encrypted backups, retention/deletion behavior, observability, and incident response.
 
 The profile preference flow is implemented in the application code. The full custom media and production Duplex experience is not yet production-ready and must remain disabled until these gates are evidenced.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [buddy/persona/custom_persona_studio.py](../buddy/persona/custom_persona_studio.py); focused test: [tests/test_custom_persona_studio.py](../tests/test_custom_persona_studio.py).
+- Component: [buddy_os/persona/duplex.py](../buddy_os/persona/duplex.py); focused test: [tests/test_buddy_duplex_persona.py](../tests/test_buddy_duplex_persona.py).

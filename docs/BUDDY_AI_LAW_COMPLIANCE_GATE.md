@@ -50,3 +50,9 @@ Status: implemented on an isolated PR branch; CI verification pending. Legal bas
 - Texas H.B. 149: https://capitol.texas.gov/tlodocs/89R/billtext/html/HB00149F.htm
 - EU AI Act timeline: https://ai-act-service-desk.ec.europa.eu/en/ai-act/timeline/timeline-implementation-eu-ai-act
 - European Commission Article 50 FAQ: https://digital-strategy.ec.europa.eu/en/faqs/transparency-obligations-under-article-50-ai-act
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [buddy/compliance/ai_law_compliance_engine.py](../buddy/compliance/ai_law_compliance_engine.py); focused test: [tests/test_ai_law_compliance_engine.py](../tests/test_ai_law_compliance_engine.py).

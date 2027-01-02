@@ -52,3 +52,9 @@ The specialist PR #9 implementation includes:
 **Production boundary:** Dreamcobots has not mounted or invoked the specialist router. The capability remains `implemented_unverified`; `runtime_verified=false`. Host authentication, managed HMAC key configuration, approval policy, exact deployed source SHA and a sandbox execution receipt are still absent. The adapter does not train models, update weights/checkpoints, access external datasets, export private rows, or write production records. Dataset rights approval and model training/evaluation remain separate workflows.
 
 The observation-level validator in `buddy/world/data_quality.py` remains a separate component. It validates source observations; it does not replace the specialist's dataset-level profiling and statistical methods.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [buddy/world/data_quality.py](../buddy/world/data_quality.py); focused test: [tests/test_buddy_world_data_quality.py](../tests/test_buddy_world_data_quality.py).

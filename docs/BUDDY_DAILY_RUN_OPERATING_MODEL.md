@@ -166,3 +166,12 @@ The machine-readable queue records stable daily task IDs, model/repository ident
 The full-weight training task is separately blocked until every required authorization is present. It requires exact 54,342,144 trainable parameters, optimizer steps greater than zero, measured weight-tensor delta, checkpoint hash and reload, dataset/split manifests, and independent holdout/regression evaluation. A generated recipe, daily package, task request, LoRA-only update, or successful test does not count as a full-weight update.
 
 **Execution truth boundary:** this cycle builder prepares work; it does not execute tasks, start training, grade runtime attempts, update weights, or award mastery. Until the signed isolated FleetExecutor and protected training worker are connected, the queue must report zero attempts, zero grades, zero passes, and zero mastery awards. The existing hourly continuous-learning workflow remains a CI/evidence checkpoint; it is not proof of an always-running model-training worker.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [buddy/bootcamp/daily_learning_cycle.py](../buddy/bootcamp/daily_learning_cycle.py); focused test: [tests/test_buddy_daily_learning_cycle.py](../tests/test_buddy_daily_learning_cycle.py).
+- Component: [buddy/bootcamp/daily_package_builder.py](../buddy/bootcamp/daily_package_builder.py); focused test: [tests/test_buddy_daily_package_builder.py](../tests/test_buddy_daily_package_builder.py).
+- Component: [buddy/bootcamp/portfolio_repair_intake.py](../buddy/bootcamp/portfolio_repair_intake.py); focused test: [tests/test_buddy_portfolio_repair_intake.py](../tests/test_buddy_portfolio_repair_intake.py).
+- Component: [tools/render_buddy_training_readiness.py](../tools/render_buddy_training_readiness.py); focused test: [tests/test_render_buddy_training_readiness.py](../tests/test_render_buddy_training_readiness.py).

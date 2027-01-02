@@ -34,3 +34,10 @@ Choose any local clone and repeat the command with another path to search differ
 The receipt's SHA-256 binds the sorted compact JSON envelope (without the digest field). It is not a signature or independent proof. Worktree status reports observed staged or missing tracked-file changes, otherwise unknown; committed-tree results never imply an uncommitted checkout is clean. Review the local report before sharing it: relative names may be private. No source snippets or raw diagnostics are exported. Use a trusted Git/Python installation and do not modify the clone concurrently. Exit 1 indicates a static failure, 2 indicates no complete receipt; exit 0 does not imply all components ran or production readiness.
 
 For real runtime checks, inspect the project's code and licenses first, obtain explicit permission and use a separately configured offline sandbox with no credentials, network, or repository write access. The existing constrained capability executor accepts compiler-generated candidates and is not a blanket arbitrary-project runner. This audit never authorizes repair, release, benchmark claims or training. Third-party source and reports require separate rights/consent before training or publishing.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [tools/community_repository_audit.py](../tools/community_repository_audit.py); focused test: [tests/test_community_repository_audit.py](../tests/test_community_repository_audit.py).
+- Component: [tools/run_capability_sandbox.py](../tools/run_capability_sandbox.py); focused test: [tests/test_run_capability_sandbox.py](../tests/test_run_capability_sandbox.py).

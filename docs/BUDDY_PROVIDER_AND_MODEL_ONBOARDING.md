@@ -40,3 +40,10 @@ Buddy should prepare a catalog/adapter change and its tests. It must not accept 
 - Test connectivity without exposing credentials; report configured, reachable, exact-model-verified and benchmark-verified as separate states.
 - Explain errors in plain language and offer a safe next step.
 - Make local models first-class and prefer them when quality, latency, privacy and hardware permit.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [website/connections.html](../website/connections.html); focused test: [tests/model-onboarding-ux.test.mjs](../tests/model-onboarding-ux.test.mjs).
+- Component: [website/models.html](../website/models.html); focused test: [tests/model-onboarding-ux.test.mjs](../tests/model-onboarding-ux.test.mjs).

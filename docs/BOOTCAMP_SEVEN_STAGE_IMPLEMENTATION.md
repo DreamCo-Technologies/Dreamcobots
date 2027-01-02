@@ -25,3 +25,10 @@ A source catalog is not permission. Every source item needs item-level rights ev
 ```sh
 python -m unittest discover -s tests -p 'test_bootcamp_completion_stages.py' -v
 ```
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [buddy/learning/model_foundry.py](../buddy/learning/model_foundry.py); focused test: [tests/test_model_foundry.py](../tests/test_model_foundry.py).
+- Component: [buddy/learning/model_foundry.py](../buddy/learning/model_foundry.py); focused test: [tests/test_model_foundry_training_smoke.py](../tests/test_model_foundry_training_smoke.py).

@@ -14,15 +14,14 @@ A checker reads your file within a minute and tells you in plain words if anythi
 
 | Folder | What it is | Copy this example |
 |---|---|---|
-| `lessons/` | A short lesson in your own words, with practice and a quiz | `lessons/_example.json` |
+| `lessons/` | A short lesson in your own words, with practice and a quiz | [lesson example](lessons/_example.json) |
 | `rated-examples/` | Questions with answers you rate 1 to 5 and say why | `rated-examples/_example.jsonl` |
-| `jobs/` | A learn-by-doing job: a goal, steps and how to check it's done | `jobs/_example.json` |
+| `jobs/` | A learn-by-doing job: a goal, steps and how to check it's done | [job example](jobs/_example.json) |
 | `eval-sets/` | Test questions with the right answer or how to judge one | `eval-sets/_example.jsonl` |
 | `arena/` | Code that solves a language-arena challenge | `arena/_example-submission/` |
 
 Every file needs a `division_id`: run `python3 tools/check_contributions.py --divisions` to see the list.
-Files that start with `_` are examples. Give your file its own name, such as
-`lessons/pricing-lawn-care.json`. Keep it under 512 KB.
+Files that start with `_` are examples. Give your file its own unique name under the lessons directory. For example, a new file named pricing-lawn-care.json would be a contributor-created lesson, not an existing repository file. Keep it under 512 KB.
 
 ## Add one in your browser (no install)
 
@@ -58,3 +57,7 @@ installed. Run `python3 tools/check_contributions.py` to check your files before
    in the file's history.
 
 Stuck? Comment on your pull request, or open an issue with the **Help train Buddy** form.
+
+## Repository traceability
+
+The contribution schema and safety checker are implemented in [the contribution checker](../tools/check_contributions.py), with focused [checker tests](../tests/test_check_contributions.py). A successful schema check is not training approval.

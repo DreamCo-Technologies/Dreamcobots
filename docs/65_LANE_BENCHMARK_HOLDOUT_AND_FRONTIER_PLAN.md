@@ -39,3 +39,9 @@ Three distinct run IDs alone are not comparable repeats: reference repetitions m
 The independent holdout record must document distinct training, validation and final test dataset hashes, a split-manifest hash, nonzero sample counts for each split, zero cross-split duplicates, and an explicit assertion that the test split was not used for tuning. These are completeness checks on submitted metadata, not cryptographic or content verification. Missing information blocks readiness; verified benchmark counts remain zero.
 
 Methodology references: [Google ML Crash Course: dataset splits](https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets); [Google Benchmark: repetitions and comparison](https://google.github.io/benchmark/user_guide.html); [Google DeepMind gBench: third-party dataset rights](https://github.com/google-deepmind/gbench/blob/main/docs/THIRD_PARTY_DATASETS.md). No external dataset is downloaded or redistributed by the planner.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [tools/build_65_lane_benchmark_plan.py](../tools/build_65_lane_benchmark_plan.py); focused test: [tests/test_65_lane_benchmark_plan.py](../tests/test_65_lane_benchmark_plan.py).

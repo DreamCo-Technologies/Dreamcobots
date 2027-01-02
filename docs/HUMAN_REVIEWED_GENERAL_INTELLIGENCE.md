@@ -82,3 +82,10 @@ The existing Pages deployment checks the generated evidence manifest. This branc
 ## Remaining environment-dependent work
 
 Live provider adapters, licensed benchmark datasets, private novel holdouts, independent graders, modality-capable runtimes and reviewed human evidence are required to demonstrate actual capability. The initial ledger contains none of these results. No benchmark improvement, model promotion or AGI claim is implied by implementing and testing this framework.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [tools/buddy_local_bridge.py](../tools/buddy_local_bridge.py); focused test: [tests/test_buddy_local_bridge.py](../tests/test_buddy_local_bridge.py).
+- Component: [tools/verify_frontier_evidence.py](../tools/verify_frontier_evidence.py); focused test: [tests/test_verify_frontier_evidence.py](../tests/test_verify_frontier_evidence.py).

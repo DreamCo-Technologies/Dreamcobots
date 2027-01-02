@@ -289,3 +289,10 @@ A passing exam permits supervised, bounded, reversible engineering tasks only. I
 - Student-facing index: `buddy/learning/README.md`.
 
 The candidate implementation is under PR #19523. Until exact-head CI, practical runtime integration, and independent review pass, mark the academy as implementation-in-review—not active mastery, trained model weights, or production readiness.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [buddy/learning/engineering_action_trace.py](../../buddy/learning/engineering_action_trace.py); focused test: [tests/test_engineering_action_trace.py](../../tests/test_engineering_action_trace.py).
+- Component: [buddy/learning/engineering_competency.py](../../buddy/learning/engineering_competency.py); focused test: [tests/test_engineering_competency.py](../../tests/test_engineering_competency.py).

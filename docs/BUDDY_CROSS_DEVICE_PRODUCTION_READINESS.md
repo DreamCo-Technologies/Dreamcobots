@@ -135,3 +135,10 @@ A capability reaches `PRODUCTION_READY` only after its required tests pass on th
 7. Run integration and release certification on a frozen candidate SHA; present blockers and evidence before any production release.
 
 **Current execution note:** This document records the contract and initial evidence boundaries. It does not assert that these implementation tasks, device tests, or release gates have been completed.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [website/buddy.html](../website/buddy.html); focused test: [tests/buddy-pwa-production-contract.test.mjs](../tests/buddy-pwa-production-contract.test.mjs).
+- Component: [website/service-worker.js](../website/service-worker.js); focused test: [tests/buddy-pwa-production-contract.test.mjs](../tests/buddy-pwa-production-contract.test.mjs).

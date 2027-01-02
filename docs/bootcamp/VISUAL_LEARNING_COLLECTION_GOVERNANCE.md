@@ -50,3 +50,9 @@ approved human review, passing tests, and display permission for every asset.
 These checks prevent a draft record from promoting itself by changing only its
 status field. Model-training permission remains separate and all collection
 assets remain training-ineligible.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [tools/validate_visual_learning_collection.py](../../tools/validate_visual_learning_collection.py); focused test: [tests/test_visual_learning_collection.py](../../tests/test_visual_learning_collection.py).

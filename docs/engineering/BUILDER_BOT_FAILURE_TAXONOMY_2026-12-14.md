@@ -77,3 +77,10 @@ Every finding must link to its source issue, affected bot/subsystem, exact workf
 ## Google and public discovery
 
 Public documentation and sanitized aggregate reports may be indexed by search engines. Private repository contents, secrets, personal data, raw internal logs, and private evidence must never be published. Report crawlability separately from actual Google indexing; indexing is not guaranteed.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [tools/branch_conflict_team.py](../../tools/branch_conflict_team.py); focused test: [tests/test_branch_conflict_team.py](../../tests/test_branch_conflict_team.py).
+- Component: [tools/buddy_hourly_reconciliation.py](../../tools/buddy_hourly_reconciliation.py); focused test: [tests/test_buddy_hourly_reconciliation.py](../../tests/test_buddy_hourly_reconciliation.py).

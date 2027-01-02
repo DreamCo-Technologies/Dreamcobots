@@ -42,3 +42,9 @@ python tools/buddy_failure_priority_queue.py --queue benchmark-training-queue.js
 \`\`\`
 
 Optional failure and dependency files may be supplied when their producers emit the documented schemas. Until then, prioritization uses benchmark-gap evidence only.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [tools/buddy_failure_priority_queue.py](../tools/buddy_failure_priority_queue.py); focused test: [tests/test_buddy_failure_priority_queue.py](../tests/test_buddy_failure_priority_queue.py).

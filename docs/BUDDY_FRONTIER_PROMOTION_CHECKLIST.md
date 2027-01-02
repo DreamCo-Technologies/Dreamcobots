@@ -42,11 +42,13 @@ A floor is promoted only when **every** box below is checked with a committed ar
 - [ ] Before/after + holdout + regression artifacts
 - [ ] Student adapter artifacts exist (`trained_weights_exist` only if real)
 
-## Path D allowlist sync (`config/buddy/approved-models-allowlist.json`)
+## Path D allowlist sync
+
+The maintained allowlist is [config/buddy/model-allowlist.json](../config/buddy/model-allowlist.json). The previous checklist named config/buddy/approved-models-allowlist.json, which is not present on main. The maintained policy distinguishes live benchmark evidence from sandbox adapter evidence; listing alone does not authorize a paid provider call, prove readiness, or establish model quality.
 - Keep `production_ready: false` until F2+ for the claimed scope **and** owner approval.
 - `live_benchmark_ok: true` only per entry with a signed live benchmark artifact.
 - Add a Buddy-native/student entry only after F4-style evidence for that adapter.
-- Current (2026-09-21): 3 stub seeds, all `live_benchmark_ok: false`. Correct; no change.
+- Historical 2026-09-21 snapshot: 3 stub seeds, all `live_benchmark_ok: false`. This is not a current inventory count.
 
 ## GitHub Pages disclosure
 - Pages may show only aggregated status sourced from committed evidence (`config/buddy-pages-data-pipeline.json`: `validate_no_false_pass_claims`, `publish_only_after_gate`).

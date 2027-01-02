@@ -58,3 +58,10 @@ tests.test_buddy_local_bridge` from repository root.
 Passing synthetic tests establishes runtime control behavior only. Universal
 app/device compatibility, physical pairing, provider inference, trained weights
 and improved model benchmarks remain unverified until separately demonstrated.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [buddy/capabilities/runtime.py](../buddy/capabilities/runtime.py); focused test: [tests/test_buddy_learning_runtime_bridge.py](../tests/test_buddy_learning_runtime_bridge.py).
+- Component: [buddy/capabilities/runtime.py](../buddy/capabilities/runtime.py); focused test: [tests/test_observed_capability_runtime.py](../tests/test_observed_capability_runtime.py).

@@ -155,3 +155,11 @@ Course completion, compute execution, model mastery and production release are f
 - Existing Foundry signed manifests, run tickets, training-result evidence and independent release gates.
 
 This integration must extend those systems rather than creating a parallel orchestrator, duplicate provider catalog, or second authorization mechanism.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [buddy/bootcamp/resource_categories.py](../buddy/bootcamp/resource_categories.py); focused test: [tests/test_buddy_bootcamp_resource_categories.py](../tests/test_buddy_bootcamp_resource_categories.py).
+- Component: [buddy/bootcamp/training_methods_hub.py](../buddy/bootcamp/training_methods_hub.py); focused test: [tests/test_buddy_training_methods_hub.py](../tests/test_buddy_training_methods_hub.py).
+- Component: [buddy/bootcamp/training_taxonomy.py](../buddy/bootcamp/training_taxonomy.py); focused test: [tests/test_buddy_training_taxonomy.py](../tests/test_buddy_training_taxonomy.py).

@@ -45,3 +45,9 @@ Generate the plan:
     python -m unittest tests.test_dreamco_institute_resource_plan -v
 
 Extraction outputs must be independently authored DreamCo artifacts. Preserve only the permitted abstract structure and provenance; do not copy protected expression, course text, source code or dataset records into DreamCo curriculum or synthetic training data.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [tools/build_dreamco_institute_resource_plan.py](../tools/build_dreamco_institute_resource_plan.py); focused test: [tests/test_dreamco_institute_resource_plan.py](../tests/test_dreamco_institute_resource_plan.py).

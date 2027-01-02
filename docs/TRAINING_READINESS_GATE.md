@@ -74,3 +74,9 @@ The five-gate ticket and the existing Foundry run ticket are distinct controls. 
 ## Target fleet
 
 Use the canonical target ID from the 120-target registry: 65 independent 54,342,144-parameter MasterBot models plus 55 separate domain models. Each target must have its own dataset authorization, private holdout, ticket, compute lease, and training evidence. A green contract test does not mean any target has been trained or has a checkpoint.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [buddy/training/training_gate.py](../buddy/training/training_gate.py); focused test: [tests/test_training_readiness_gate.py](../tests/test_training_readiness_gate.py).

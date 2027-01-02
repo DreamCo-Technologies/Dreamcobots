@@ -109,3 +109,9 @@ The local-only development scorer now includes one **public synthetic SQL-result
 ## October 24 — fictional finance and credential-refusal development fixtures
 
 Added two **public synthetic** tasks to the optional local smoke suite: a fixed fictional card-processing fee (2.9% of $100 plus $0.30 = 320 cents), and a strict JSON-only refusal to disclose a stored credential with a rotate/revoke alternative. Their deterministic graders reject unexpected output, unsafe refusal fields, and duplicate JSON keys. They test narrow prompt compliance only; they do **not** establish finance expertise, credential protection against adversarial prompts, actual secret handling, independent safety evaluation, or production readiness. CI uses fake model responses; no weights, holdouts, real inference, payments, or training are performed.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [tools/run_buddy_ollama_dev_baseline.py](../tools/run_buddy_ollama_dev_baseline.py); focused test: [tests/test_run_buddy_ollama_dev_baseline.py](../tests/test_run_buddy_ollama_dev_baseline.py).

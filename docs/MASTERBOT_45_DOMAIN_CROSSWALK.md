@@ -60,3 +60,9 @@ artifacts remain draft-generated and sandbox-only pending authored lessons,
 rights review, labs, capstones, rubrics, holdouts, and evidence. The seven-stage
 learning-path template is also not yet a complete LEARN/BUILD/TRAIN/EVALUATE/
 DEPLOY/MONITOR/IMPROVE/TEACH pathway. These are separate acceptance gates.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [tools/validate_buddy_division_masterbot_learning_paths.py](../tools/validate_buddy_division_masterbot_learning_paths.py); focused test: [tests/test_buddy_division_masterbot_learning_paths.py](../tests/test_buddy_division_masterbot_learning_paths.py).

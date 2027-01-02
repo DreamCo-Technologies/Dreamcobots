@@ -21,3 +21,10 @@ Reviewed exceptions belong in config/implementation-quality-allowlist.json. Ever
 Test fixtures and test-only placeholders are retained as informational findings rather than production blockers. The full-repository scan is an inventory, not a claim that every existing finding is newly introduced or already remediated. The changed-file gate prevents new high-confidence placeholder regressions while the backlog is triaged.
 
 Static scanning is not proof of correctness or runtime readiness. It must be paired with focused tests, integration tests, sandbox execution, security review and independent evaluation.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [tools/implementation_quality_gate.py](../tools/implementation_quality_gate.py); focused test: [tests/test_implementation_quality_gate.py](../tests/test_implementation_quality_gate.py).
+- Component: [tools/implementation_quality_gate.py](../tools/implementation_quality_gate.py); focused test: [tests/test_implementation_quality_gate_html_placeholders.py](../tests/test_implementation_quality_gate_html_placeholders.py).

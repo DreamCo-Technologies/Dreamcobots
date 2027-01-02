@@ -68,3 +68,9 @@ agent credits. Sources: the provider's own comparison and no-code builder pages 
 A new visitor, no setup, can: describe an app, watch it build, use it in preview,
 fix it by chatting, publish to a live URL, and reopen it later with data intact —
 each step evidenced live, with costs shown before any paid usage.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [website/app-builder-core.js](../website/app-builder-core.js); focused test: [tests/buddy-app-builder.test.mjs](../tests/buddy-app-builder.test.mjs).

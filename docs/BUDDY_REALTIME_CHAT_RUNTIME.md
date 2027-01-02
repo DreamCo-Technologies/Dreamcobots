@@ -159,3 +159,10 @@ Dream Brain memory is not equivalent to a short chat transcript. Build context f
 ## Source attribution
 
 This design adapts general engineering concepts from Stephen Sanwo's tutorial, *The AI Chatbot Handbook – How to Build an AI Chatbot with Redis, Python, and GPT*. The repository implementation intentionally modernizes the client libraries, queue semantics, authentication, memory model, and deployment assumptions.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [server/routes.ts](../server/routes.ts); focused test: [tests/conversation-owner-isolation.test.mjs](../tests/conversation-owner-isolation.test.mjs).
+- Component: [server/storage.ts](../server/storage.ts); focused test: [tests/conversation-turn-idempotency.test.mjs](../tests/conversation-turn-idempotency.test.mjs).

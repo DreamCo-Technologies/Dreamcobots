@@ -82,3 +82,9 @@ packaging run locally. No external provider is a runtime dependency.
 - Wikipedia attribution/share-alike duties stay attached to derived artifacts.
 - Every staged file is hash-verified and tied to a source/revision manifest.
 - Redistribution requires separate license permission.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [buddy/bootcamp/source_registry.py](../buddy/bootcamp/source_registry.py); focused test: [tests/test_bootcamp_source_registry.py](../tests/test_bootcamp_source_registry.py).

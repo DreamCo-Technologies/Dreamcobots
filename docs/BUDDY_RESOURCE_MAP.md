@@ -117,3 +117,9 @@ The roster lives in agent profiles on the shared Grok box, not in this repo. Lan
 - **Discussions:** enabled, 0 threads. No Projects (v2), no Codespaces, 0 self-hosted runners.
 - **HTTP 403 for this token:** App installations, Packages, Copilot billing and org secrets.
 - **GitHub Models:** retired upstream on 2026-07-30, so no router connector was added.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [website/data/buddy-resource-connection-catalog.json](../website/data/buddy-resource-connection-catalog.json); focused test: [tests/resource-connection-center.test.mjs](../tests/resource-connection-center.test.mjs).

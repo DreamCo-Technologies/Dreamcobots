@@ -86,3 +86,10 @@ curriculum resource without enrolling a model into an unreviewed lesson.
 Tokenizer training, token processing, weight training and independent evaluation
 remain separately blocked until rights-cleared model-owned data, exact artifacts,
 an authorized runtime and independent holdout evidence are available.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [buddy/learning/programming_language_registry.py](../buddy/learning/programming_language_registry.py); focused test: [tests/test_buddy_global_programming_language_bootcamp.py](../tests/test_buddy_global_programming_language_bootcamp.py).
+- Component: [tools/build_buddy_global_language_bootcamp.py](../tools/build_buddy_global_language_bootcamp.py); focused test: [tests/test_buddy_global_programming_language_bootcamp.py](../tests/test_buddy_global_programming_language_bootcamp.py).

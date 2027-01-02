@@ -47,3 +47,9 @@ python tools/build_division_resource_readiness_map.py
 python -m unittest tests.test_division_resource_readiness
 python tools/build_division_resource_readiness_map.py --check
 ```
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [buddy/resources/division_resource_router.py](../../buddy/resources/division_resource_router.py); focused test: [tests/test_division_resource_router.py](../../tests/test_division_resource_router.py).

@@ -27,3 +27,9 @@ No package download, code execution, evaluation, or model training is authorized
 python -m pytest -q tests/test_buddy_library_mastery_work_queue.py
 python tools/validate_buddy_library_mastery_work_queue.py
 ```
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [tools/validate_buddy_library_mastery_work_queue.py](../tools/validate_buddy_library_mastery_work_queue.py); focused test: [tests/test_buddy_library_mastery_work_queue.py](../tests/test_buddy_library_mastery_work_queue.py).

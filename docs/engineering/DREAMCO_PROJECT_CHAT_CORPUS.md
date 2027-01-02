@@ -381,3 +381,12 @@ The clean-base FreeCodeCamp PR #18216 now extends `tools/build_daily_lesson_plan
 4. Complete code/dependency/security review of the ZIP contents; preserve the version deltas without applying whole archives.
 5. Enumerate full historical DreamCo conversation transcripts and message locators beyond the 15-entry registry; total conversation count remains UNKNOWN.
 6. Map each extracted user-authored requirement to current code, test, issue, PR, commit, benchmark, Pages page, and explicit lifecycle status.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [buddy/datasets/database_router.py](../../buddy/datasets/database_router.py); focused test: [tests/test_buddy_database_router.py](../../tests/test_buddy_database_router.py).
+- Component: [buddy/datasets/hub.py](../../buddy/datasets/hub.py); focused test: [tests/test_bootcamp_dataset_hub_bridge.py](../../tests/test_bootcamp_dataset_hub_bridge.py).
+- Component: [buddy/datasets/hub.py](../../buddy/datasets/hub.py); focused test: [tests/test_buddy_dataset_hub_connections.py](../../tests/test_buddy_dataset_hub_connections.py).
+- Component: [buddy/datasets/hub.py](../../buddy/datasets/hub.py); focused test: [tests/test_buddy_dataset_hub_runtime.py](../../tests/test_buddy_dataset_hub_runtime.py).

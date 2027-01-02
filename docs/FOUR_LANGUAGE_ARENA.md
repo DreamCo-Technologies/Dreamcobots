@@ -33,7 +33,7 @@ its own environment identity.
 C++, Rust, Go, JavaScript, Swift and Blood each build the same small neural language model in
 their own language, from the same starting weights, and must reach the same test loss. The judge
 then measures speed, memory, start-up, build time, program size and code length, and writes
-`results/buddy_routing.json` for Buddy. [`arena/blood_lab`](../arena/blood_lab/README.md) tests
+a local routing file for Buddy at arena/first_model_race/results/buddy_routing.json (generated and ignored by Git). A committed dated example is the [2027-01-01 Linux routing receipt](../arena/first_model_race/results-2027-01-01-linux/buddy_routing.json). [`arena/blood_lab`](../arena/blood_lab/README.md) tests
 what the Blood language says it can do.
 
 ## Verified snapshot: 2026-12-15

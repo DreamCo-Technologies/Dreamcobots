@@ -232,3 +232,12 @@ The Engineering Intelligence Academy is part of Software and Platform Engineerin
 - **Qualification:** passing permits only supervised, bounded engineering tasks. Human approvals for code-change review, merges, production deployments, paid compute, credentials, and model training remain separate.
 
 See [Engineering Intelligence Academy and Qualification Contract](../../docs/bootcamp/GITHUB_FOUNDATIONS_AND_REPOSITORY_QUALITY.md#buddy-engineering-intelligence-academy) and [Buddy Learning](../learning/README.md). The implementation and its tests are being reviewed in PR #19523. Until exact-head CI and review pass, the academy is an implementation candidate, not a production-active feature.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [buddy/learning/engineering_action_trace.py](../learning/engineering_action_trace.py); focused test: [tests/test_engineering_action_trace.py](../../tests/test_engineering_action_trace.py).
+- Component: [buddy/learning/engineering_competency.py](../learning/engineering_competency.py); focused test: [tests/test_engineering_competency.py](../../tests/test_engineering_competency.py).
+- Component: [tools/build_canonical_120_division_catalog.py](../../tools/build_canonical_120_division_catalog.py); focused test: [tests/test_canonical_120_division_catalog.py](../../tests/test_canonical_120_division_catalog.py).
+- Component: [tools/build_daily_lesson_plan.py](../../tools/build_daily_lesson_plan.py); focused test: [tests/test_daily_lesson_plan.py](../../tests/test_daily_lesson_plan.py).

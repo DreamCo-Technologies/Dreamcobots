@@ -75,3 +75,9 @@ The focused GitHub Actions workflow runs these checks on pull requests and manua
 dispatch. A passing CI run proves the tested software contracts only. It does not
 prove native device integration, 24/7 deployment, external channel connectivity,
 or any of the 120 model training targets.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [buddy/runtime/proactive_scheduler.py](../../buddy/runtime/proactive_scheduler.py); focused test: [tests/test_buddy_proactive_scheduler.py](../../tests/test_buddy_proactive_scheduler.py).

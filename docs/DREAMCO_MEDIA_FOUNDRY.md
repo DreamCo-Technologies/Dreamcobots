@@ -51,3 +51,9 @@ The candidate registry at `config/buddy-media-model-registry.example.json` is in
 ## Isolated execution contract
 
 The worker-side `execution_contract.py` defines a provider-neutral boundary for future GPU executors. It validates worker capabilities, bounded resource requests, the plan file's location and SHA-256, job-state transitions, and returned artifact paths, MIME types, sizes, and hashes. Symlinks and path traversal are rejected. This module does not provision GPUs or execute workloads. Concrete providers must run in isolated workers and call the canonical rights, consent, and checkpoint-license gates before generation.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [buddy/media/sellability_gate.py](../buddy/media/sellability_gate.py); focused test: [tests/test_sellability_gate.py](../tests/test_sellability_gate.py).

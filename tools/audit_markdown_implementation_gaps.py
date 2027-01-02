@@ -69,21 +69,26 @@ def tracked_markdown(root: Path = ROOT) -> list[Path]:
     )
 
 
-def _candidate_tokens(text: str) -> set[str]:
-    candidates = set(re.findall(r"`([^`]+)`", text))
-    candidates.update(re.findall(r"\]\(([^)]+)\)", text))
+def _reference_tokens(text: str) -> set[tuple[str, bool]]:
+    """Retain link-vs-inline context and explicit relative prefixes."""
+    candidates = {(value, False) for value in re.findall(r"`([^`]+)`", text)}
+    candidates.update((value, True) for value in re.findall(r"\]\(([^)]+)\)", text))
     tokens = set()
-    for value in candidates:
+    for value, is_link in candidates:
         parts = value.strip().split()
         if not parts:
             continue
         token = parts[0].lstrip("([")
         token = token.rstrip(".,;:()[]")
-        token = token.removeprefix("./")
         if token.startswith(("https://", "http://", "mailto:", "#")):
             continue
-        tokens.add(token)
+        tokens.add((token, is_link))
     return tokens
+
+
+def _candidate_tokens(text: str) -> set[str]:
+    # Public inventory helpers retain the historical normalized spelling.
+    return {token.removeprefix("./") for token, _ in _reference_tokens(text)}
 
 
 def candidate_path_templates(text: str) -> set[str]:
@@ -162,34 +167,105 @@ def inventory_count_claims(text: str, policy: dict[str, Any]) -> list[dict[str, 
     return claims
 
 
+def _resolve_concrete_reference(
+    root: Path,
+    document: str,
+    token: str,
+    is_link: bool,
+    tracked_paths: set[str] | None,
+) -> tuple[str | None, str]:
+    """Resolve root, document-local and unique package-local references safely.
+
+    Explicit ./ and ../ are document-relative. Markdown links first use
+    their document directory; a repository-relative spelling remains a
+    reference for compatibility. Bare inline code retains root priority;
+    only a unique existing ancestor-relative file is accepted as a package
+    reference when the root form is absent. No outside or untracked file is
+    accepted as repository evidence.
+    """
+    root = root.resolve()
+    if document.startswith("/") or posixpath.normpath(document).startswith("../"):
+        return None, token
+    directory = posixpath.dirname(document)
+
+    def normalize(candidate: str) -> str:
+        return posixpath.normpath(candidate)
+
+    def inside(candidate: str) -> bool:
+        if candidate in (".", "..") or candidate.startswith(("../", "/")):
+            return False
+        try:
+            return (root / candidate).resolve().is_relative_to(root)
+        except (OSError, RuntimeError):
+            return False
+
+    def existing(candidate: str) -> bool:
+        if not inside(candidate):
+            return False
+        target = root / candidate
+        if tracked_paths is not None and (
+            candidate not in tracked_paths
+            or target.resolve().relative_to(root).as_posix() not in tracked_paths
+        ):
+            return False
+        return target.is_file()
+
+    if token.startswith(("./", "../")):
+        target = normalize(posixpath.join(directory, token))
+        return (
+            (target, target)
+            if existing(target)
+            else (None, target if inside(target) else token)
+        )
+    if token.startswith("/"):
+        target = normalize(token.lstrip("/"))
+        return (target, target) if existing(target) else (None, target)
+
+    repository_path = normalize(token)
+    document_path = normalize(posixpath.join(directory, token))
+    if is_link and existing(document_path):
+        return document_path, document_path
+    if existing(repository_path):
+        return repository_path, repository_path
+    if not is_link:
+        ancestors = []
+        folder = directory
+        while folder and folder != ".":
+            candidate = normalize(posixpath.join(folder, token))
+            if existing(candidate):
+                ancestors.append(candidate)
+            folder = posixpath.dirname(folder)
+        if len(set(ancestors)) == 1:
+            return ancestors[0], ancestors[0]
+    return None, repository_path
+
+
 def analyze_document(
-    relative: str, text: str, policy: dict[str, Any], root: Path = ROOT
+    relative: str,
+    text: str,
+    policy: dict[str, Any],
+    root: Path = ROOT,
+    tracked_paths: set[str] | None = None,
 ) -> dict[str, Any]:
     path_templates = sorted(candidate_path_templates(text))
     external_paths = sorted(candidate_external_paths(text))
-    # Paths prefixed with ../ are relative to the Markdown file, while the
-    # existing unprefixed code references use the repository root. Never count
-    # a path that escapes the repository as implementation or test evidence.
+    concrete = candidate_paths(text)
     root = root.resolve()
     existing_paths: set[str] = set()
     missing_paths: set[str] = set()
-    for reference in candidate_paths(text):
-        path = reference
-        if reference.startswith("../"):
-            path = posixpath.normpath(
-                posixpath.join(posixpath.dirname(relative), reference)
-            )
-        target = root / path
-        try:
-            inside_root = target.resolve().is_relative_to(root)
-        except (OSError, RuntimeError):
-            inside_root = False
-        if path == ".." or path.startswith("../") or not inside_root:
-            missing_paths.add(reference)
-        elif target.is_file():
-            existing_paths.add(path)
+    for token, is_link in _reference_tokens(text):
+        normalized = token.removeprefix("./")
+        if normalized in path_templates or normalized in external_paths:
+            continue
+        if normalized.lstrip("/") not in concrete:
+            continue
+        resolved, unresolved = _resolve_concrete_reference(
+            root, relative, token, is_link, tracked_paths
+        )
+        if resolved is None:
+            missing_paths.add(unresolved)
         else:
-            missing_paths.add(path)
+            existing_paths.add(resolved)
     existing = sorted(existing_paths)
     missing = sorted(missing_paths)
     buckets: dict[str, list[str]] = {key: [] for key in policy["path_roots"]}
@@ -259,6 +335,10 @@ def build(root: Path = ROOT) -> dict[str, Any]:
             encoding="utf-8"
         )
     )
+    tracked = subprocess.run(
+        ["git", "ls-files", "-z"], cwd=root, check=True, capture_output=True, text=True
+    )
+    tracked_paths = set(tracked.stdout.split("\0"))
     documents = []
     for path in tracked_markdown(root):
         relative = path.relative_to(root).as_posix()
@@ -268,6 +348,7 @@ def build(root: Path = ROOT) -> dict[str, Any]:
                 path.read_text(encoding="utf-8", errors="replace"),
                 policy,
                 root,
+                tracked_paths,
             )
         )
     counts = Counter(row["gap_status"] for row in documents)

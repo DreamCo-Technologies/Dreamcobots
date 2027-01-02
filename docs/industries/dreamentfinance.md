@@ -13,3 +13,5 @@ Federal grants: [Grants.gov](https://www.grants.gov/), [SAM.gov Assistance Listi
 Allowed signals: over_budget, missing_release, payable_overdue. Prohibited signals: talent_medical. Approval gates: talent_payment, distribution_deal.
 
 Workspace: `website/industry-dreamentfinance.html`.
+
+Repository traceability: [shared offline engine](../../buddy/industries/engine.py) and [industry parity and offline guardrail tests](../../tests/test_industry_parity.py). The test suite checks pack structure, sample-input arithmetic, signal policy and human-review gates on synthetic records for each canonical industry. A reference to this test is not evidence that it passed, that a live source is connected, or that the industry has a production-ready service or trained model.

@@ -30,3 +30,9 @@ python tools/train_buddy_division_model.py \
 ```
 
 The example is documentation only; this PR does not run it. The current authorized dataset manifest is empty, so no dataset is currently eligible. A profile, queue entry, or successful test is not a trained model or a mastery/certification result.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [tools/train_buddy_division_model.py](../../tools/train_buddy_division_model.py); focused test: [tests/test_train_buddy_division_model_cli.py](../../tests/test_train_buddy_division_model_cli.py).

@@ -82,3 +82,10 @@ Use an owner-approved schema, base URL, role-scoped test credentials, and provid
 - [Playwright: isolated browser contexts](https://playwright.dev/docs/browser-contexts)
 - [OWASP MASTG: Android testing techniques](https://mas.owasp.org/MASTG/)
 - [Unity Profiler: device and editor performance evidence](https://docs.unity.com/en-us/engine/6000.6/manual/analysis/profiler)
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [website/reverse-reader.js](../website/reverse-reader.js); focused test: [tests/reverse-engineer.test.mjs](../tests/reverse-engineer.test.mjs).
+- Component: [website/reverse-studio.js](../website/reverse-studio.js); focused test: [tests/reverse-engineer.test.mjs](../tests/reverse-engineer.test.mjs).

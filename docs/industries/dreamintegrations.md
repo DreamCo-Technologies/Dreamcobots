@@ -13,3 +13,5 @@ Federal grants: [Grants.gov](https://www.grants.gov/), [SAM.gov Assistance Listi
 Allowed signals: unmapped_field, secret_in_log, write_without_gate. Prohibited signals: api_key_value. Approval gates: live_connector, secret_store.
 
 Workspace: `website/industry-dreamintegrations.html`.
+
+Repository traceability: [shared offline engine](../../buddy/industries/engine.py) and [industry parity and offline guardrail tests](../../tests/test_industry_parity.py). The test suite checks pack structure, sample-input arithmetic, signal policy and human-review gates on synthetic records for each canonical industry. A reference to this test is not evidence that it passed, that a live source is connected, or that the industry has a production-ready service or trained model.

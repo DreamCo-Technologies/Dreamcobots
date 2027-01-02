@@ -57,3 +57,9 @@ Run:
 
     python -m tools.buddy_complaint_intake --input open-issues.json --repository DreamCo-Technologies/Dreamcobots --out reports/buddy-complaint-operations.json --bootcamp-out reports/buddy-complaint-learning-queue.json
     python -m unittest tests.test_buddy_complaint_intake
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [tools/buddy_safe_repair.py](../tools/buddy_safe_repair.py); focused test: [tests/test_buddy_safe_repair.py](../tests/test_buddy_safe_repair.py).
