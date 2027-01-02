@@ -254,3 +254,15 @@ For each competency, preserve the curriculum and skill identifiers, source and l
 
 The machine-readable companion is `config/buddy-operating-systems-computer-intelligence-curriculum.json`. Its validation tests are part of the Repository Test Matrix.
 
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_adaptive_curriculum.py](tools/buddy_adaptive_curriculum.py)
+- [tools/buddy_capability_scheduler.py](tools/buddy_capability_scheduler.py)
+- [tools/buddy_connector_capability_audit.py](tools/buddy_connector_capability_audit.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_adaptive_curriculum.py](tests/test_buddy_adaptive_curriculum.py)
+- [tests/test_buddy_connector_capability_audit.py](tests/test_buddy_connector_capability_audit.py)

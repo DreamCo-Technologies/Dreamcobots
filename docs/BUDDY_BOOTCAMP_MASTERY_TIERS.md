@@ -50,3 +50,14 @@ A public standard GitHub runner may be free, but no workflow may assume all stor
 ## Tier 2 implementation status
 
 Tier 2 is a planning target, not an implemented or measured DreamCo training run yet. This PR does not contain a pinned, rights-cleared pretrained base checkpoint or a verified LoRA/QLoRA architecture adapter. The separate 25M experiment trains from random initialization; it is not LoRA. Do not report the 45–120 minute target as achieved until a real adapter run records its base-model revision, license, dataset authorization, hardware, elapsed time, checkpoints and independent holdout result.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/audit_buddy_bootcamp_coverage.py](tools/audit_buddy_bootcamp_coverage.py)
+- [tools/buddy_bootcamp_engine.py](tools/buddy_bootcamp_engine.py)
+- [tools/buddy_source_bootcamp_planner.py](tools/buddy_source_bootcamp_planner.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

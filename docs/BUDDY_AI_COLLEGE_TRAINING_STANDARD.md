@@ -121,7 +121,7 @@ The manifest builder `tools/build_dreamco_bootcamp_tokenizer_manifest.py`:
 
 The tokenizer smoke workflow trains a tokenizer on the ten current training examples and verifies that no model weights were trained. This is a pipeline-validation milestone, not a production tokenizer or a trained Buddy model. The remaining first-party division datasets stay pending human review, owner assignment and dataset-card approval. FreeCodeCamp videos and other third-party sources are outside this authorization.
 
-To run the owner-authorized tokenizer job manually, select the manifest path `data/buddy-authorized-corpora/dreamco-bootcamp-core-v1-manifest.json` and explicitly confirm the tokenizer run. The workflow generates the manifest from the approved source before training. Do not use the synthetic CI manifest as a substitute for first-party training evidence.
+To run the owner-authorized tokenizer job manually, select the manifest path data/buddy-authorized-corpora/dreamco-bootcamp-core-v1-manifest.json (planned — not in the repository yet) and explicitly confirm the tokenizer run. The workflow generates the manifest from the approved source before training. Do not use the synthetic CI manifest as a substitute for first-party training evidence.
 
 
 ## Sensory, animal-sound and language learning plans
@@ -131,3 +131,7 @@ Buddy's curriculum now distinguishes learning plans from deployed sensor capabil
 ## 120-model training pathway
 
 Buddy AI College serves both the 55 domain-specialist models and the 65 MasterBot models. Every domain profile is trained as its own model, even when its curriculum and routing relationship maps to a same-named or collaborator MasterBot. Each of the 120 models targets exactly 54,342,144 measured trainable parameters and owns its own tokenizer, rights-cleared data/splits, run ticket, optimizer/checkpoint lineage, private holdout and evaluation. The 512/12/8/1376/32000 architecture migration must pass tensor-count and tokenizer round-trip tests before any canonical training run. A lesson, course, synthetic dataset or architecture blueprint is not training evidence.
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

@@ -101,3 +101,8 @@ with unit tests. GitHub-wide event ingestion, durable cross-run incident storage
 bounded repair execution, and live monitoring remain integration gates until
 connected to the repository's Issues/Actions/Agents control plane and verified
 by CI. This document does not assert that those integrations are deployed.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_failure_learning.py](tests/test_buddy_failure_learning.py)

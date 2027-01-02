@@ -245,3 +245,12 @@ Generated source code should be reviewable through PRs, CI and regression testin
 DreamCo should not claim a capability is production-ready merely because an AI generated a prototype. The platform must demonstrate capability through repeatable benchmarks, tests, security review, performance testing and real user evidence.
 
 The long-term goal is a platform where a person can describe something they want to learn or build and Buddy progressively turns that intent into a course, project, simulation, game or working software—while continuously evaluating safety, security, reliability and alignment.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/generate_dreamco_repository_master_map.py](tools/generate_dreamco_repository_master_map.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

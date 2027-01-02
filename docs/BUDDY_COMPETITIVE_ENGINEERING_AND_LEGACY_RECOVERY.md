@@ -35,3 +35,17 @@ Track WORKS (scope explicit), DOES NOT WORK, READY FOR TESTING, VERIFIED, PRODUC
 
 ## Required engineering ledger fields
 Work ID, division, bot ID, source ref/path/blob, competitor and dated source, capability/user job, existing implementation, gap, dependency, offline mode, risk/approval, assigned engineer, PR/head/base, test commands/results, evidence links, verification scope, next step. Use existing owner dashboard and registries, keep proprietary training material and credentials private.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_branch_recovery.py](tools/buddy_branch_recovery.py)
+- [tools/buddy_branch_recovery_executor.py](tools/buddy_branch_recovery_executor.py)
+- [tools/buddy_branch_recovery_ledger.py](tools/buddy_branch_recovery_ledger.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_branch_recovery.py](tests/test_buddy_branch_recovery.py)
+- [tests/test_buddy_branch_recovery_executor.py](tests/test_buddy_branch_recovery_executor.py)
+- [tests/test_buddy_branch_recovery_ledger.py](tests/test_buddy_branch_recovery_ledger.py)

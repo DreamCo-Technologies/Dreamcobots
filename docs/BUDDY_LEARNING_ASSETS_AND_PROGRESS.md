@@ -32,3 +32,15 @@ Training candidates must carry a complete rights manifest, source hashes/revisio
 ## Current implementation boundary
 
 The organizer consumes existing approved guide JSON files in `data/buddy-study-guides/`. It does not create summaries for missing guides or claim the live Buddy service has assigned/studied them. The weekly workflow emits an auditable empty/partial report when guides are not yet available.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/validate_buddy_division_masterbot_learning_paths.py](tools/validate_buddy_division_masterbot_learning_paths.py)
+- [tools/build_buddy_learning_progress.py](tools/build_buddy_learning_progress.py)
+- [tools/organize_buddy_learning_assets.py](tools/organize_buddy_learning_assets.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_organize_buddy_learning_assets.py](tests/test_organize_buddy_learning_assets.py)

@@ -75,3 +75,14 @@ The long-term objective is to make Buddy increasingly capable of performing the 
 
 ## AI rights / shutdown principle
 DreamCo may study questions about AI moral status and model rights as a research topic. Operationally, however, safety, authorization, and shutdown controls cannot depend on a model promising not to misbehave or asking for continued operation. Systems must remain interruptible, auditable, and subject to human governance.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/audit_buddy_bootcamp_coverage.py](tools/audit_buddy_bootcamp_coverage.py)
+- [tools/buddy_bootcamp_engine.py](tools/buddy_bootcamp_engine.py)
+- [tools/buddy_source_bootcamp_planner.py](tools/buddy_source_bootcamp_planner.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

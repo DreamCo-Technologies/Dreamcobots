@@ -176,3 +176,7 @@ inputs: 65 MasterBots, 55 separate Domain Models, the 45/10/20 approved
 crosswalk, zero unresolved mappings, unique model IDs, matching registry
 identities and the exact 54,342,144 parameter formula. This is a registry
 contract check, not a measured runtime parameter count or a training claim.
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

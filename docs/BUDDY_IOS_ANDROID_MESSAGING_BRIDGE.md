@@ -40,3 +40,16 @@ node --import tsx --test tests/mobile-messaging-bridge.test.ts
 npm run check
 npm run test:governed
 ```
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_local_bridge.py](tools/buddy_local_bridge.py)
+- [tools/buddy_research_benchmark_bridge.py](tools/buddy_research_benchmark_bridge.py)
+- [server/mobile-messaging-bridge.ts](server/mobile-messaging-bridge.ts)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/mobile-messaging-bridge.test.ts](tests/mobile-messaging-bridge.test.ts)
+- [tests/test_buddy_local_bridge.py](tests/test_buddy_local_bridge.py)

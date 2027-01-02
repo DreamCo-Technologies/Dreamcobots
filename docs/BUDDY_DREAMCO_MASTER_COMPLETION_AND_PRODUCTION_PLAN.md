@@ -120,3 +120,15 @@ This audit has not yet established that all historical conversations are searcha
 ## Release gate
 
 No repository-wide production-ready declaration is permitted until all 20 workstreams meet their acceptance criteria and the complete coordinated sandbox/integration/live verification record is attached to the final release PR.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_buddy_university_daily_plan.py](tools/build_buddy_university_daily_plan.py)
+- [website/data/buddy-production-group.js](website/data/buddy-production-group.js)
+- [tools/build_dreamco_institute_resource_plan.py](tools/build_dreamco_institute_resource_plan.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_production_group.py](tests/test_buddy_production_group.py)

@@ -16,3 +16,14 @@ A pinned run of `buddy-frontier-core-2026-q4` (`config/frontier-evidence-suite.j
 
 ## f0_pass
 True only when all required fields are present, artifacts exist, and repetitions meet the suite minimum (3). Otherwise the packet stays a logged stub with f0_pass=false.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_buddy_pages_mastery_evidence.py](tools/build_buddy_pages_mastery_evidence.py)
+- [tools/evaluate_buddy_benchmark_packet.py](tools/evaluate_buddy_benchmark_packet.py)
+- [tools/run_buddy_study_evidence_session.py](tools/run_buddy_study_evidence_session.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

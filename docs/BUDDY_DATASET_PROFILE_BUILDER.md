@@ -32,3 +32,16 @@ The Python profile planner validates profiles and emits a training manifest. The
 ## Rights approval is not self-declared
 
 The browser profile builder records a user's declared source category and any supplied license/permission references, but it always leaves new sources in `pending_review`. A trusted review service must verify training permission before changing a source to `approved`. Approved open-license, public-domain, and licensed sources require a license ID and URL, a rights-evidence record, and an explicit training-permission attestation. Owned sources require an owner attestation/approval; user-authorized sources require an owner approval reference. Content marked available also requires a content hash, immutable content reference, and non-empty provenance. Unknown or restricted rights can be recorded for triage but never enter the learning plan.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/learning/dataset_profile_builder.py](buddy/learning/dataset_profile_builder.py)
+- [website/dataset-profile-builder.html](website/dataset-profile-builder.html)
+- [tools/buddy_discover_hf_dataset.py](tools/buddy_discover_hf_dataset.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_dataset_profile_builder.py](tests/test_buddy_dataset_profile_builder.py)
+- [tests/test_buddy_dataset_profile_builder_ui.py](tests/test_buddy_dataset_profile_builder_ui.py)

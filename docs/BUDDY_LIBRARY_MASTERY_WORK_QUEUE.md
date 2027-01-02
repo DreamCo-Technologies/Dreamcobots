@@ -27,3 +27,16 @@ No package download, code execution, evaluation, or model training is authorized
 python -m pytest -q tests/test_buddy_library_mastery_work_queue.py
 python tools/validate_buddy_library_mastery_work_queue.py
 ```
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/validate_buddy_library_mastery_work_queue.py](tools/validate_buddy_library_mastery_work_queue.py)
+- [tools/buddy_failure_priority_queue.py](tools/buddy_failure_priority_queue.py)
+- [tools/buddy_library_knowledge.py](tools/buddy_library_knowledge.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_failure_priority_queue.py](tests/test_buddy_failure_priority_queue.py)
+- [tests/test_buddy_library_knowledge_router.py](tests/test_buddy_library_knowledge_router.py)

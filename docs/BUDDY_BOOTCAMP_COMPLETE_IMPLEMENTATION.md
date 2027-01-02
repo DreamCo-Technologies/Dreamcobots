@@ -152,3 +152,14 @@ The generated documentation catalog scans tracked Markdown files only. The repos
 - A proposed business opportunity is not revenue.
 - A candidate hypothesis is not a medical cure or patentability opinion.
 - No production-ready state is emitted without exact evidence for the relevant lifecycle stage.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/audit_buddy_bootcamp_coverage.py](tools/audit_buddy_bootcamp_coverage.py)
+- [tools/buddy_bootcamp_engine.py](tools/buddy_bootcamp_engine.py)
+- [tools/buddy_source_bootcamp_planner.py](tools/buddy_source_bootcamp_planner.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

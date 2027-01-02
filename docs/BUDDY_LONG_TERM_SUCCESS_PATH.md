@@ -52,3 +52,16 @@ Build Buddy into a progressively more independent open-source AI engineering sys
 ## Success condition
 
 The long-term goal is not for Buddy to depend on one assistant forever. The goal is a system that can increasingly investigate, plan, implement, test, diagnose, improve, document, and maintain itself while escalating high-impact decisions to its owner.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [server/buddy-success-policy.ts](server/buddy-success-policy.ts)
+- [shared/buddy-success-contract.ts](shared/buddy-success-contract.ts)
+- [tools/generate_buddy_success_program.ts](tools/generate_buddy_success_program.ts)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/buddy-success-policy.test.ts](tests/buddy-success-policy.test.ts)
+- [tests/generate_buddy_success_program.test.ts](tests/generate_buddy_success_program.test.ts)

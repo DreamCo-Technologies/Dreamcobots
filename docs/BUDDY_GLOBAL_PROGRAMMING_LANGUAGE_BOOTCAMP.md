@@ -86,3 +86,14 @@ curriculum resource without enrolling a model into an unreviewed lesson.
 Tokenizer training, token processing, weight training and independent evaluation
 remain separately blocked until rights-cleared model-owned data, exact artifacts,
 an authorized runtime and independent holdout evidence are available.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_buddy_global_language_bootcamp.py](tools/build_buddy_global_language_bootcamp.py)
+- [tools/audit_buddy_bootcamp_coverage.py](tools/audit_buddy_bootcamp_coverage.py)
+- [tools/buddy_bootcamp_engine.py](tools/buddy_bootcamp_engine.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

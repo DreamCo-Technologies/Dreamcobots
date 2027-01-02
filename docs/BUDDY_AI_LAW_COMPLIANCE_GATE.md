@@ -50,3 +50,15 @@ Status: implemented on an isolated PR branch; CI verification pending. Legal bas
 - Texas H.B. 149: https://capitol.texas.gov/tlodocs/89R/billtext/html/HB00149F.htm
 - EU AI Act timeline: https://ai-act-service-desk.ec.europa.eu/en/ai-act/timeline/timeline-implementation-eu-ai-act
 - European Commission Article 50 FAQ: https://digital-strategy.ec.europa.eu/en/faqs/transparency-obligations-under-article-50-ai-act
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [server/buddy-model-route-gate.ts](server/buddy-model-route-gate.ts)
+- [tools/check_buddy_distill_gate.py](tools/check_buddy_distill_gate.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/buddy-model-route-gate.test.ts](tests/buddy-model-route-gate.test.ts)
+- [tests/test_check_buddy_distill_gate.py](tests/test_check_buddy_distill_gate.py)

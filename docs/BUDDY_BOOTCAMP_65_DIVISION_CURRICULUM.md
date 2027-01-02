@@ -24,3 +24,14 @@ Each division receives its own model name/version and weights, checkpoint, token
 ## Evidence boundary
 
 The generated artifact is a curriculum and discovery plan, not proof of training. The 55-domain/65-MasterBot identity crosswalk is owner-approved: 45 primary links, 10 collaborator links, 20 shared-platform MasterBots, and zero unresolved mappings. The 10 collaborator-linked domains remain separate training targets; the 20 shared-platform MasterBots remain distinct. Mapping approval does not authorize training, privileged routing, mastery, or production promotion. This curriculum does not download Hugging Face datasets/models, authorize licensing, run GPU jobs, certify models or deploy endpoints. Each target remains `SPECIFIED_NOT_TRAINED` until its own authorized training runner produces immutable weights/checkpoints/tokenizer hashes and independent benchmark evidence passes.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/validate_buddy_division_masterbot_learning_paths.py](tools/validate_buddy_division_masterbot_learning_paths.py)
+- [tools/build_buddy_bootcamp_curriculum.py](tools/build_buddy_bootcamp_curriculum.py)
+- [tools/audit_bootcamp_division_masterbot_coverage.py](tools/audit_bootcamp_division_masterbot_coverage.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

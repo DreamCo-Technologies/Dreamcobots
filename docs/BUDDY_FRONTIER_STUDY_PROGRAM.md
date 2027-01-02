@@ -27,3 +27,14 @@ For each domain record task completion, accuracy, reasoning quality, tool succes
 Use daily CI for static discovery, gap reports, regression tests and training proposals; use hourly **bounded** study queue refreshes only if cost and GitHub Actions quotas permit. Study queue: failure -> skill taxonomy -> official documentation/licensed datasets -> practice exercises -> heldout benchmark -> gap report -> supervised repair/training -> independent retest. Favor official Python/MDN/GitHub docs for coding, authorized source methodology and citation checks for research, and tool contract/sandbox guides for tool use. Store exact source URL, license, version, retrieval timestamp and evidence. Respect robots, license and terms.
 
 Do not train on holdout solutions. Do not run endless model calls or launch GPU jobs without budgets and explicit approvals. A schedule is not guaranteed 24/7 uptime. Human approval remains mandatory for spending, training on new data, credential access, code merges, deployments and external mutations.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/validate_buddy_benchmark_program_guides.py](tools/validate_buddy_benchmark_program_guides.py)
+- [tools/validate_buddy_continuous_study_policy.py](tools/validate_buddy_continuous_study_policy.py)
+- [tools/buddy_research_benchmark_bridge.py](tools/buddy_research_benchmark_bridge.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

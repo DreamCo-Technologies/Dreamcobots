@@ -53,3 +53,15 @@ datasets, selects CUDA, or allocates hosted compute.
 A GitHub Pages static site cannot execute backend certification or read private
 artifacts on its own. Publishing current reports requires an explicit integration
 with the existing Pages publisher. Never label missing evidence as success.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_capability_scheduler.py](tools/buddy_capability_scheduler.py)
+- [tools/buddy_connector_capability_audit.py](tools/buddy_connector_capability_audit.py)
+- [website/buddy-capability-evidence.html](website/buddy-capability-evidence.html)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_connector_capability_audit.py](tests/test_buddy_connector_capability_audit.py)

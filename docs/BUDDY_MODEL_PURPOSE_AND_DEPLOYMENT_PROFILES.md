@@ -126,3 +126,17 @@ Each model record should include:
 Add a practical module titled **Choosing the Right Model: Personal, Commercial, Dual-Use and Research**. It must teach licenses versus law versus provider terms; personal data and consent; commercial redistribution and hosting; open weights versus open source; dataset and teacher-model rights; sector-specific obligations; deployment risk; and how to read model cards and licenses. Include scenarios, a decision exercise, answer key, and automated policy tests.
 
 **No legal certification, commercial clearance, external spend, customer-data transfer, model sale, or production deployment is authorized by this specification.**
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [server/buddy-model-policy.ts](server/buddy-model-policy.ts)
+- [server/buddy-model-preferences.ts](server/buddy-model-preferences.ts)
+- [server/buddy-model-route-gate.ts](server/buddy-model-route-gate.ts)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/buddy-model-policy.test.ts](tests/buddy-model-policy.test.ts)
+- [tests/buddy-model-preferences.test.ts](tests/buddy-model-preferences.test.ts)
+- [tests/buddy-model-route-gate.test.ts](tests/buddy-model-route-gate.test.ts)

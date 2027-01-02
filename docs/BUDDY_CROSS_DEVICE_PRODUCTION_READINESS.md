@@ -135,3 +135,10 @@ A capability reaches `PRODUCTION_READY` only after its required tests pass on th
 7. Run integration and release certification on a frozen candidate SHA; present blockers and evidence before any production release.
 
 **Current execution note:** This document records the contract and initial evidence boundaries. It does not assert that these implementation tasks, device tests, or release gates have been completed.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/buddy-app-builder.test.mjs](tests/buddy-app-builder.test.mjs)
+- [tests/buddy-arena-gateway.test.ts](tests/buddy-arena-gateway.test.ts)
+- [tests/buddy-bootcamp-resource-picker.test.mjs](tests/buddy-bootcamp-resource-picker.test.mjs)

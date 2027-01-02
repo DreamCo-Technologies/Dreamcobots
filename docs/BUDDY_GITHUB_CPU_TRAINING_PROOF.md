@@ -56,3 +56,14 @@ A purchase grants only the rights explicitly listed. Dataset ownership does not 
 - Canonical 120-model training: blocked pending per-division rights-cleared datasets, signed tickets, protected worker availability, and real full-weight runs.
 - Bootcamp curriculum: broad curriculum and queues exist; lesson authoring, sandbox practice, independent holdout and regression evidence must be measured per capability and division.
 - Dataset marketplace: product architecture exists; production listings, payments, seller onboarding, access delivery, payouts and takedown must be verified before launch.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/run_buddy_github_training_proof.py](tools/run_buddy_github_training_proof.py)
+- [buddy/easy_github/buddy_easy_github.py](buddy/easy_github/buddy_easy_github.py)
+- [buddy/easy_github/buddy_easy_github_test.py](buddy/easy_github/buddy_easy_github_test.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

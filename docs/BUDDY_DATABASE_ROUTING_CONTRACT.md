@@ -60,3 +60,14 @@ Every source record must document its provider, environment, owner, purpose, sch
 A source cannot claim `PRODUCTION` lifecycle state unless backup/restore, replication, connection pooling, encryption at rest and in transit, observability, disaster recovery, and residency are all marked `VERIFIED`, each with evidence. This is a metadata gate, not a live health probe. The current four registry entries remain non-routable and `DOCUMENTED_NOT_CONNECTED`; no live connection was attempted.
 
 The routing engine remains policy-only. It does not execute writes, transactions, retries, migrations, or failover. The next integration step is to attach approved health and contract-test evidence for one synthetic source before connecting any real service.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [shared/buddy-personality-contract.ts](shared/buddy-personality-contract.ts)
+- [shared/buddy-role-engine-contract.ts](shared/buddy-role-engine-contract.ts)
+- [shared/buddy-success-contract.ts](shared/buddy-success-contract.ts)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

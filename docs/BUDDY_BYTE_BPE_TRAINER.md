@@ -16,3 +16,13 @@ For any other corpus, prepare a manifest that points only to local files under d
 The explicit flag is an additional confirmation, not a substitute for rights evidence. Unknown rights, missing permission, sensitive data, holdout data, path traversal, and hash mismatch fail closed.
 
 The trainer records corpus provenance and can encode/decode UTF-8 text without loss. It does not train neural model weights, download datasets, or prove downstream language-model quality. Benchmark fertility, compression, multilingual coverage, and downstream effects separately before adopting a tokenizer.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/learning/byte_bpe_trainer.py](buddy/learning/byte_bpe_trainer.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_byte_bpe_trainer.py](tests/test_buddy_byte_bpe_trainer.py)

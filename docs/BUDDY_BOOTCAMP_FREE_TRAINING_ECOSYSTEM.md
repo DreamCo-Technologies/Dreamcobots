@@ -184,3 +184,15 @@ Buddy may recommend training, prepare manifests and run authorized local tests. 
 - Colab FAQ: https://research.google.com/colaboratory/faq.html
 - LM Evaluation Harness: https://github.com/EleutherAI/lm-evaluation-harness
 - LeRobot: https://github.com/huggingface/lerobot
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/generate_buddy_open_model_lab.py](tools/generate_buddy_open_model_lab.py)
+- [website/data/buddy-open-model-coding-lab.js](website/data/buddy-open-model-coding-lab.js)
+- [server/buddy-model-policy.ts](server/buddy-model-policy.ts)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/buddy-model-policy.test.ts](tests/buddy-model-policy.test.ts)

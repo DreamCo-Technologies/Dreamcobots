@@ -71,3 +71,14 @@ Unknown rights are **BLOCKED** from training. A dataset card or public URL is no
 A lesson is complete only after an original artifact, deterministic test output, source citations, reviewer approval and a recorded rubric result. A catalog entry or generated plan is not proof that Buddy has learned the material.
 
 **Current status:** CURRICULUM_DEFINED_REFERENCE_ONLY. No production database was connected, no dataset was downloaded, no model weights were trained, and Buddy has not completed this track.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_study_dataset.py](tools/buddy_study_dataset.py)
+- [tools/buddy_discover_hf_dataset.py](tools/buddy_discover_hf_dataset.py)
+- [tools/buddy_reverse_engineering.py](tools/buddy_reverse_engineering.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

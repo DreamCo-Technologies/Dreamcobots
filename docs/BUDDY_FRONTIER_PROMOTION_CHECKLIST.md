@@ -42,7 +42,7 @@ A floor is promoted only when **every** box below is checked with a committed ar
 - [ ] Before/after + holdout + regression artifacts
 - [ ] Student adapter artifacts exist (`trained_weights_exist` only if real)
 
-## Path D allowlist sync (`config/buddy/approved-models-allowlist.json`)
+## Path D allowlist sync (config/buddy/approved-models-allowlist.json (planned — not in the repository yet))
 - Keep `production_ready: false` until F2+ for the claimed scope **and** owner approval.
 - `live_benchmark_ok: true` only per entry with a signed live benchmark artifact.
 - Add a Buddy-native/student entry only after F4-style evidence for that adapter.
