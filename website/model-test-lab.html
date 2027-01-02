@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model Test Lab — run and test any model</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+.mtl-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.mtl-out{white-space:pre-wrap;word-break:break-word;max-height:420px;overflow:auto}
+.mtl label{display:block;margin:8px 0}.mtl input,.mtl select,.mtl textarea{width:100%;box-sizing:border-box}
+</style>
+</head>
+<body>
+<div id="nav-placeholder"></div><script src="nav.js"></script>
+<main class="container mtl">
+<h1>Model Test Lab</h1>
+<p>Run and test <strong>any model</strong> — frontier models like GPT, Claude, Gemini and Grok, free models, or a model on your own computer. Test it with your own prompts, scored test suites, head-to-head comparisons, or inside a simulated world.</p>
+<p><strong>Honest limit:</strong> frontier models run through <em>your</em> account and credits (OpenRouter or your own API key). This page cannot give free frontier access, and your key is stored only in this browser and sent only to the endpoint you choose.</p>
+
+<section class="card">
+<h2>1. Connect a model</h2>
+<label>Where the model lives
+<select id="mtl-kind">
+<option value="openrouter">OpenRouter — frontier + free models, your account</option>
+<option value="ollama">Ollama — model on your own computer</option>
+<option value="other">Your own endpoint — any OpenAI-compatible API</option>
+</select></label>
+<label>Model id <input id="mtl-model" placeholder="e.g. anthropic/claude-sonnet-4, openai/gpt-5, google/gemini-2.5-pro, x-ai/grok-4, openrouter/free"></label>
+<label id="mtl-address-row" hidden>Endpoint address <input id="mtl-address" placeholder="http://localhost:11434 for Ollama, or https://your-api.example/v1"></label>
+<label id="mtl-key-row">API key (stays in this browser) <input id="mtl-key" type="password" autocomplete="off" placeholder="Paste your key"></label>
+<p id="mtl-status">No model tested yet.</p>
+</section>
+
+<div class="mtl-grid">
+<section class="card">
+<h2>2. Ask it anything</h2>
+<label>Your prompt <textarea id="mtl-prompt" rows="4" placeholder="Ask, instruct, or challenge the model any way you want"></textarea></label>
+<button id="mtl-ask" class="btn btn-primary" type="button">Run model</button>
+<pre id="mtl-ask-out" class="mtl-out"></pre>
+</section>
+
+<section class="card">
+<h2>3. Scored test suites</h2>
+<label>Suite <select id="mtl-suite"></select></label>
+<label>Or your own test: prompt <input id="mtl-custom-prompt" placeholder="Your test prompt"></label>
+<label>Answer must include <input id="mtl-custom-must" placeholder="word or phrase"></label>
+<button id="mtl-run-suite" class="btn btn-primary" type="button">Run tests</button>
+<pre id="mtl-suite-out" class="mtl-out"></pre>
+</section>
+
+<section class="card">
+<h2>4. Head to head</h2>
+<label>Second model id (same connection) <input id="mtl-model-b" placeholder="e.g. openrouter/free"></label>
+<label>Same prompt for both <textarea id="mtl-compare-prompt" rows="3"></textarea></label>
+<button id="mtl-compare" class="btn btn-primary" type="button">Compare</button>
+<pre id="mtl-compare-out" class="mtl-out"></pre>
+</section>
+
+<section class="card">
+<h2>5. Simulated world</h2>
+<label>World <select id="mtl-world"></select></label>
+<label id="mtl-world-custom-row" hidden>Describe your world <textarea id="mtl-world-custom" rows="3" placeholder="You are... The rules are..."></textarea></label>
+<label>Event this turn <input id="mtl-event" placeholder="e.g. A customer asks for a discount"></label>
+<button id="mtl-world-step" class="btn btn-primary" type="button">Run one turn</button>
+<button id="mtl-world-reset" class="btn" type="button">Reset world</button>
+<pre id="mtl-world-out" class="mtl-out"></pre>
+</section>
+</div>
+
+<section class="card">
+<h2>Your results</h2>
+<button id="mtl-export" class="btn" type="button">Download results (JSON)</button>
+<p>Every run above is recorded here in this browser only, so you can compare models fairly over time.</p>
+</section>
+</main>
+<script src="model-test-core.js"></script>
+<script>
+(function(){
+"use strict";
+var L=window.DreamModelLab, $=function(id){return document.getElementById(id)};
+var results=JSON.parse(localStorage.getItem("dreamco-model-lab-results")||"[]");
+function record(row){results.push(Object.assign({at:new Date().toISOString()},row));results=results.slice(-200);localStorage.setItem("dreamco-model-lab-results",JSON.stringify(results));}
+function link(modelOverride){
+  return {kind:$("mtl-kind").value,address:$("mtl-address").value.trim(),
+    model:(modelOverride||$("mtl-model").value).trim(),key:$("mtl-key").value.trim()};
+}
+function saveLink(){var l=link();localStorage.setItem("dreamco-model-lab-link",JSON.stringify({kind:l.kind,address:l.address,model:l.model}));}
+async function ask(messages,modelOverride){
+  var req=L.buildRequest(link(modelOverride),messages);
+  var res=await fetch(req.url,{method:"POST",headers:req.headers,body:JSON.stringify(req.body)});
+  var data=await res.json().catch(function(){return{}});
+  if(!res.ok)throw new Error("Model endpoint said "+res.status+": "+JSON.stringify(data).slice(0,300));
+  var text=L.parseResponse(link().kind,data);
+  if(!text)throw new Error("The model returned no text.");
+  return text;
+}
+function busy(btn,out,fn){btn.disabled=true;out.textContent="Running…";
+  fn().catch(function(e){out.textContent="Could not run: "+e.message;}).finally(function(){btn.disabled=false;});}
+$("mtl-kind").addEventListener("change",function(){
+  var k=$("mtl-kind").value;
+  $("mtl-address-row").hidden=k==="openrouter";
+  $("mtl-key-row").hidden=k==="ollama";
+  if(k==="ollama"&&!$("mtl-address").value)$("mtl-address").value="http://localhost:11434";
+});
+try{var saved=JSON.parse(localStorage.getItem("dreamco-model-lab-link")||"null");
+  if(saved){$("mtl-kind").value=saved.kind||"openrouter";$("mtl-model").value=saved.model||"";$("mtl-address").value=saved.address||"";$("mtl-kind").dispatchEvent(new Event("change"));}}catch(e){}
+L.SUITES.forEach(function(s){var o=document.createElement("option");o.value=s.id;o.textContent=s.name+" ("+s.cases.length+" tests)";$("mtl-suite").appendChild(o);});
+L.WORLDS.forEach(function(w){var o=document.createElement("option");o.value=w.id;o.textContent=w.name;$("mtl-world").appendChild(o);});
+$("mtl-world").addEventListener("change",function(){$("mtl-world-custom-row").hidden=$("mtl-world").value!=="custom";resetWorld();});
+$("mtl-ask").addEventListener("click",function(){saveLink();busy(this,$("mtl-ask-out"),async function(){
+  var reply=await ask([{role:"user",content:$("mtl-prompt").value}]);
+  $("mtl-ask-out").textContent=reply;$("mtl-status").textContent="Model ran: "+link().model;
+  record({mode:"ask",model:link().model,prompt:$("mtl-prompt").value,reply:reply});});});
+$("mtl-run-suite").addEventListener("click",function(){saveLink();busy(this,$("mtl-suite-out"),async function(){
+  var suite=L.SUITES.find(function(s){return s.id===$("mtl-suite").value});
+  var cases=suite.cases.slice();
+  if($("mtl-custom-prompt").value.trim())cases.push({prompt:$("mtl-custom-prompt").value.trim(),mustInclude:[$("mtl-custom-must").value.trim()].filter(Boolean)});
+  var lines=[],passed=0;
+  for(var i=0;i<cases.length;i++){
+    var reply=await ask([{role:"user",content:cases[i].prompt}]);
+    var score=L.scoreCase(cases[i],reply);if(score.pass)passed++;
+    lines.push((score.pass?"PASS":"FAIL")+" — "+cases[i].prompt+"\n  → "+reply.slice(0,200)+(score.missing.length?"\n  missing: "+score.missing.join(", "):""));
+    record({mode:"suite",suite:suite.id,model:link().model,prompt:cases[i].prompt,pass:score.pass,reply:reply});
+  }
+  $("mtl-suite-out").textContent=passed+"/"+cases.length+" passed for "+link().model+"\n\n"+lines.join("\n\n");});});
+$("mtl-compare").addEventListener("click",function(){saveLink();busy(this,$("mtl-compare-out"),async function(){
+  var prompt=$("mtl-compare-prompt").value;
+  var a=await ask([{role:"user",content:prompt}]);
+  var b=await ask([{role:"user",content:prompt}],$("mtl-model-b").value.trim());
+  $("mtl-compare-out").textContent=link().model+":\n"+a+"\n\n"+$("mtl-model-b").value.trim()+":\n"+b;
+  record({mode:"compare",model:link().model,modelB:$("mtl-model-b").value.trim(),prompt:prompt,replyA:a,replyB:b});});});
+var worldState={},worldHistory="";
+function currentWorld(){var w=L.WORLDS.find(function(x){return x.id===$("mtl-world").value});
+  if(w.id==="custom")return{id:"custom",name:"Your own world",setup:$("mtl-world-custom").value.trim(),state:{}};
+  return w;}
+function resetWorld(){var w=currentWorld();worldState=Object.assign({},w.state);worldHistory="";
+  $("mtl-world-out").textContent=w.name+" ready. State: "+JSON.stringify(worldState);}
+resetWorld();
+$("mtl-world-reset").addEventListener("click",resetWorld);
+$("mtl-world-step").addEventListener("click",function(){saveLink();busy(this,$("mtl-world-out"),async function(){
+  var w=currentWorld(),event=$("mtl-event").value.trim()||"A normal day passes. What do you do?";
+  var reply=await ask(L.worldPrompt(w,worldState,event,worldHistory));
+  worldState=L.parseWorldState(reply,worldState);
+  worldHistory=(worldHistory+" Event: "+event+" → "+reply.slice(0,160)).slice(-1200);
+  $("mtl-world-out").textContent=reply+"\n\nState now: "+JSON.stringify(worldState);
+  record({mode:"world",world:w.id,model:link().model,event:event,reply:reply,state:worldState});});});
+$("mtl-export").addEventListener("click",function(){
+  var blob=new Blob([JSON.stringify(results,null,2)],{type:"application/json"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="model-test-lab-results.json";a.click();});
+})();
+</script>
+</body>
+</html>
