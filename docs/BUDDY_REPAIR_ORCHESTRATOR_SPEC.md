@@ -152,3 +152,9 @@ The Actions page should expose the current incident stage, not merely a spinner.
 ## Success definition
 
 The orchestrator is successful when the system can take a real failure from detection through verified resolution with traceable evidence, while preserving user control and avoiding false-green status.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [tools/buddy_repair_orchestrator.py](../tools/buddy_repair_orchestrator.py); focused test: [tests/test_buddy_repair_orchestrator.py](../tests/test_buddy_repair_orchestrator.py).

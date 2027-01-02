@@ -42,3 +42,9 @@ The manual recovery executor accepts one explicitly named source branch per run.
 - Recovery runs only in a disposable worktree. The original remote branch is fetched and read but never rebased, force-pushed, deleted, or merged.
 - A recovery artifact records the exact source SHA, main branch name and SHA, merge base, conflict paths, validation results, and whether any mutation occurred.
 - A recovery PR is created only through an explicit workflow dispatch and remains a draft for human review.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [tools/buddy_branch_recovery.py](../tools/buddy_branch_recovery.py); focused test: [tests/test_buddy_branch_recovery.py](../tests/test_buddy_branch_recovery.py).

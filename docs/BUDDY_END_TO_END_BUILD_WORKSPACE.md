@@ -40,3 +40,9 @@ The current Vibe API is a starter-scaffold-and-export service, not full hosted b
 - Use the least expensive suitable model and tools by default; explain when a paid model or deployment cost needs approval.
 - Preserve a rollback point before risky edits or deployments.
 - Never claim a preview, test, deploy or repair succeeded without its corresponding receipt.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [buddy_os/builders/vibe_engine.py](../buddy_os/builders/vibe_engine.py); focused test: [tests/test_vibe_engine.py](../tests/test_vibe_engine.py).

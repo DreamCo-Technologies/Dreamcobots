@@ -26,3 +26,9 @@ Every profile is `guide_template_ready_live_connection_unverified`. A setup URL 
 python -m pytest -q tests/test_buddy_connection_setup_guides.py
 python tools/validate_buddy_connection_setup_guides.py
 ```
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [tools/validate_buddy_connection_setup_guides.py](../tools/validate_buddy_connection_setup_guides.py); focused test: [tests/test_buddy_connection_setup_guides.py](../tests/test_buddy_connection_setup_guides.py).

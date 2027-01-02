@@ -37,3 +37,9 @@ Latest readiness additions:
 - Latest readiness regression suite plus existing workbench suites: 17 passed. Earlier full verification and browser evidence predates these additions; see evidence timestamps.
 
 Do not delete the source chats yet. The accessible task inventory contains additional historical project conversations that have not been fully read and reconciled. Existing notes are requirements, not execution evidence.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [tools/buddy_local_bridge.py](../../tools/buddy_local_bridge.py); focused test: [tests/test_buddy_local_bridge.py](../../tests/test_buddy_local_bridge.py).

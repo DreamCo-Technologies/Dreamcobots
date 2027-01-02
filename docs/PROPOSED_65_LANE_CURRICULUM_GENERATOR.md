@@ -24,3 +24,9 @@ SHA-256 values are integrity digests, not cryptographic signatures. The generato
 ## CI
 
 The workflow uses a GitHub-hosted CPU runner, validates the catalog and all manifests, and uploads a 30-day artifact. It does not provision paid GPU workers or start weight training.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [tools/build_all_65_courses.py](../tools/build_all_65_courses.py); focused test: [tests/test_build_all_65_courses.py](../tests/test_build_all_65_courses.py).

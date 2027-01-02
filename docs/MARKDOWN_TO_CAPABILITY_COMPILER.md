@@ -70,3 +70,9 @@ python tools/markdown_capability_compiler.py --write --output-dir build/capabili
 ## Current boundary
 
 This increment supplies the structured parser, canonical registry validation, candidate bundle writer and focused tests. It does not claim that the isolated executor, 65 lane-specific runners, independent benchmark adapters, or release attestations are complete.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [tools/markdown_capability_compiler.py](../tools/markdown_capability_compiler.py); focused test: [tests/test_markdown_capability_compiler.py](../tests/test_markdown_capability_compiler.py).

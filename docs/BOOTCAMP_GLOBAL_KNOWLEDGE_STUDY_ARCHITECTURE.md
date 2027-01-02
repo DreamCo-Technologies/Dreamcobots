@@ -71,3 +71,11 @@ A lane is complete only when its required sources and units are accounted for, r
 - PR #18917: global programming-language and execution-intelligence Bootcamp track
 
 The next implementation slices should add tested source adapters, a canonical catalog API, complete-unit processors, rights-aware lesson generation, 65-lane coverage reporting, and the assessment/benchmark bridge. Each slice must include dependency manifests, tests, provenance, and failure reporting.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [buddy/learning/course_track_registry.py](../buddy/learning/course_track_registry.py); focused test: [tests/test_buddy_course_track_registry.py](../tests/test_buddy_course_track_registry.py).
+- Component: [buddy/learning/course_track_registry.py](../buddy/learning/course_track_registry.py); focused test: [tests/test_course_track_registry.py](../tests/test_course_track_registry.py).
+- Component: [buddy/learning/study_resource_scheduler.py](../buddy/learning/study_resource_scheduler.py); focused test: [tests/test_study_resource_scheduler.py](../tests/test_study_resource_scheduler.py).

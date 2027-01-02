@@ -40,3 +40,9 @@ Run `python3 tools/audit_markdown_implementation_gaps.py --write` to refresh. Ru
 ## Truth boundary
 
 This audit finds references and likely gaps; it does not understand every semantic claim and does not prove that linked code satisfies the requirement. Human review and executable evidence remain mandatory.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [tools/audit_markdown_implementation_gaps.py](../tools/audit_markdown_implementation_gaps.py); focused test: [tests/test_markdown_implementation_gaps.py](../tests/test_markdown_implementation_gaps.py).

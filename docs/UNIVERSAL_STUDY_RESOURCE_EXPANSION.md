@@ -113,3 +113,11 @@ Do not bulk-copy Tolkien novels, appendices, maps, artwork, audio, journal artic
 ## Current status
 
 This PR adds catalog seed data and a design/acceptance specification only. It does not claim that resources have been fetched, read, downloaded, transcribed, approved, connected, or used for training. No model weights are changed.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [buddy/datasets/discovery_fleet.py](../buddy/datasets/discovery_fleet.py); focused test: [tests/test_buddy_dataset_discovery_fleet.py](../tests/test_buddy_dataset_discovery_fleet.py).
+- Component: [buddy/datasets/license_policy.py](../buddy/datasets/license_policy.py); focused test: [tests/test_buddy_dataset_license_policy.py](../tests/test_buddy_dataset_license_policy.py).
+- Component: [buddy/learning/study_resource_scheduler.py](../buddy/learning/study_resource_scheduler.py); focused test: [tests/test_study_resource_scheduler.py](../tests/test_study_resource_scheduler.py).

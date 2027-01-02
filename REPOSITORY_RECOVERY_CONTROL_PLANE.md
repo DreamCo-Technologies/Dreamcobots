@@ -79,3 +79,12 @@ The system is not complete until:
 - repair candidates pass exact-SHA tests and review;
 - post-merge verification is attached to the resulting main SHA;
 - remaining external/owner blockers are explicit rather than hidden.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [tools/branch_audit.py](tools/branch_audit.py); focused test: [tests/test_branch_audit.py](tests/test_branch_audit.py).
+- Component: [tools/buddy_branch_recovery.py](tools/buddy_branch_recovery.py); focused test: [tests/test_buddy_branch_recovery.py](tests/test_buddy_branch_recovery.py).
+- Component: [tools/buddy_failure_learning.py](tools/buddy_failure_learning.py); focused test: [tests/test_buddy_failure_learning.py](tests/test_buddy_failure_learning.py).
+- Component: [tools/github_recovery_inventory.py](tools/github_recovery_inventory.py); focused test: [tests/test_github_recovery_inventory.py](tests/test_github_recovery_inventory.py).

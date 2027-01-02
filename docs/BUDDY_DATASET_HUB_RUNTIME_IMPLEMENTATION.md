@@ -109,3 +109,9 @@ Model downloads additionally require --allow-model-download and DREAMCO_ALLOW_MO
 - Verified 65-MasterBot to 45-division crosswalk; do not invent this mapping.
 
 Daily public metadata discovery is scheduled, but it is not exhaustive. Dataset-file downloads and ingestion, paid compute, external applications, production weight updates, merges and deployments remain explicit approval-gated. No discovery listing or route is itself training approval or proof of learning.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [buddy/datasets/hub.py](../buddy/datasets/hub.py); focused test: [tests/test_buddy_dataset_hub_runtime.py](../tests/test_buddy_dataset_hub_runtime.py).

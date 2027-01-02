@@ -40,3 +40,9 @@ The expected SHA-256 pins the exact 65-division resource map reviewed for the op
 - No database roles, credentials, or application-role memberships are created.
 - The tool does not create tables, apply application migrations, or certify production readiness.
 - A successful result means the requested schemas were created or already existed with expected owners; runtime access and isolation tests remain separate gates.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [buddy/datasets/provision_division_schemas.py](../buddy/datasets/provision_division_schemas.py); focused test: [tests/test_buddy_division_schema_provisioning.py](../tests/test_buddy_division_schema_provisioning.py).

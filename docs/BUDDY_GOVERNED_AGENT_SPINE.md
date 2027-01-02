@@ -56,3 +56,9 @@ Tests cover policy denial, network-enabled manifest rejection, missing approval,
 ## Non-claims
 
 This module does not establish that a specific provider adapter is mounted, that the sandbox is correctly configured on every host, that the Command Center consumes the new receipt table, or that any capability is production-ready. Those are separate integration and live-verification gates. The 120-model registry remains independent full-weight training targets; LoRA adapters over a shared base do not qualify as independent models.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [buddy/orchestrator/master_frontier_engine.py](../buddy/orchestrator/master_frontier_engine.py); focused test: [tests/test_master_frontier_engine.py](../tests/test_master_frontier_engine.py).

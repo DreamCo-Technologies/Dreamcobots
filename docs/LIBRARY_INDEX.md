@@ -12,8 +12,8 @@ All 2266 Markdown documents in this repository, sorted into 12 categories. Each 
 | Category | Documents | Volumes |
 |---|---|---|
 | [Agent instructions and handoffs](#agents-and-instructions) | 37 | `docs/library/agents-and-instructions/volume-01.md` |
-| [Buddy, models and training](#buddy-models-and-training) | 182 | `docs/library/buddy-models-and-training/volume-01.md`, `docs/library/buddy-models-and-training/volume-02.md`, `docs/library/buddy-models-and-training/volume-03.md`, `docs/library/buddy-models-and-training/volume-04.md`, `docs/library/buddy-models-and-training/volume-05.md`, `docs/library/buddy-models-and-training/volume-06.md`, `docs/library/buddy-models-and-training/volume-07.md`, `docs/library/buddy-models-and-training/volume-08.md`, `docs/library/buddy-models-and-training/volume-09.md`, `docs/library/buddy-models-and-training/volume-10.md` |
-| [Courses, bootcamps and study packs](#courses-and-learning) | 220 | `docs/library/courses-and-learning/volume-01.md`, `docs/library/courses-and-learning/volume-02.md`, `docs/library/courses-and-learning/volume-03.md`, `docs/library/courses-and-learning/volume-04.md` |
+| [Buddy, models and training](#buddy-models-and-training) | 181 | `docs/library/buddy-models-and-training/volume-01.md`, `docs/library/buddy-models-and-training/volume-02.md`, `docs/library/buddy-models-and-training/volume-03.md`, `docs/library/buddy-models-and-training/volume-04.md`, `docs/library/buddy-models-and-training/volume-05.md`, `docs/library/buddy-models-and-training/volume-06.md`, `docs/library/buddy-models-and-training/volume-07.md`, `docs/library/buddy-models-and-training/volume-08.md`, `docs/library/buddy-models-and-training/volume-09.md`, `docs/library/buddy-models-and-training/volume-10.md` |
+| [Courses, bootcamps and study packs](#courses-and-learning) | 221 | `docs/library/courses-and-learning/volume-01.md`, `docs/library/courses-and-learning/volume-02.md`, `docs/library/courses-and-learning/volume-03.md`, `docs/library/courses-and-learning/volume-04.md` |
 | [Bot fleet](#bot-fleet) | 1185 | `docs/library/bot-fleet/volume-01.md`, `docs/library/bot-fleet/volume-02.md`, `docs/library/bot-fleet/volume-03.md`, `docs/library/bot-fleet/volume-04.md`, `docs/library/bot-fleet/volume-05.md`, `docs/library/bot-fleet/volume-06.md`, `docs/library/bot-fleet/volume-07.md` |
 | [Divisions, industries and revenue](#divisions-and-business) | 106 | `docs/library/divisions-and-business/volume-01.md` |
 | [Engines and creative studio](#engines-and-creative) | 115 | `docs/library/engines-and-creative/volume-01.md`, `docs/library/engines-and-creative/volume-02.md` |
@@ -203,7 +203,6 @@ How Buddy works, the models it uses and trains, tokenizers, training methods and
 - [Local Buddy Model Blueprint](LOCAL_BUDDY_MODEL_BLUEPRINT.md) — This blueprint defines a practical local-first path for a small DreamCo language model.
 - [DreamCo Local Model Weights and Hardware-Aware Distribution](LOCAL_MODEL_WEIGHT_DISTRIBUTION.md) — Let customers run authorized Buddy models on sufficiently capable computers while keeping proprietary weights private and commercially controlled.
 - [DreamCo Master Plan](MASTER_PLAN.md) — This is the canonical human-readable plan for DreamCo.
-- [Master Teacher evidence gate](MASTER_TEACHER_EVIDENCE_GATE.md) — This bounded change introduces tools/masterteacherevidencegate.py and unit tests.
 - [Model benchmark scorecard](MODEL_BENCHMARK_SCORECARD.md) — The existing Benchmark Tracker workflow validates and exports the deterministic model metric scorecard.
 - [Model Forge: GRPO and inference acceleration](MODEL_FORGE_GRPO_AND_INFERENCE.md) — This document records the configuration contract for the Coding Agent Specialist and CUDA inference profile.
 - [DreamCo Model Lab for Users](MODEL_LAB_FOR_USERS.md) — DreamCo exposes the same research machinery to users with their own eligible AI models.
@@ -286,13 +285,13 @@ Buddy Bootcamp, courses, study guides, study packs, curricula and learning libra
 - [Buddy Bootcamp: multi-provider training workspace](BOOTCAMP_MULTI_PROVIDER_TRAINING_WORKSPACE.md) — Status: architecture and implementation contract.
 - [DreamCo Bootcamp: seven-stage implementation](BOOTCAMP_SEVEN_STAGE_IMPLEMENTATION.md) — This implementation adds the missing runtime contracts around the existing source catalog, policy gate, canonical 65-MasterBot registry, existing ONET materials, division curricula, and model foundry.
 - [Bootcamp source catalog and policy gates (stages 00–01)](BOOTCAMP_SOURCE_CATALOG_AND_POLICY_GATES.md) — This first implementation establishes an append-only metadata ledger and a fail-closed source policy gate.
-- [User-selectable Bootcamp training sources](BOOTCAMP_USER_SELECTABLE_SOURCES.md)
+- [User-selectable Bootcamp training sources](BOOTCAMP_USER_SELECTABLE_SOURCES.md) — Existing components and directly related test files are linked for review.
 - [Buddy 1,000-Source Learning + Bootcamp System](BUDDY_1000_SOURCE_BOOTCAMP.md) — Turn an authorized 1,000-source knowledge network into a continuous capability-acquisition system for Buddy and the DreamCo bot fleet.
 - [25M CPU LLM course reference catalog](BUDDY_25M_CPU_LLM_RESOURCE_CATALOG.md) — This catalog supplies the reference inventory used by the 25M CPU LLM course tests and future study workflows.
 - [Buddy 25M-Class CPU-First LLM Engineering — Study Guide](BUDDY_25M_CPU_LLM_STUDY_GUIDE.md) — Canonical track: buddy-25m-cpu-llm-from-scratch Status: 18-module curriculum defined; no Buddy model weights are claimed trained.
 - [55 division specialist course drafts](BUDDY_55_DIVISION_SPECIALIST_COURSES.md) — This curriculum pack turns the canonical DIVISIONDOMAINPROFILES into 55 original specialist course drafts.
 - [DreamCo Buddy AI College: curriculum and authoring standard](BUDDY_AI_COLLEGE_TRAINING_STANDARD.md) — ChatGPT is the teacher, curriculum designer, explainer, question setter and reviewer during authorized learning sessions.
-- [Buddy AI Law & Compliant Monetization Gate](BUDDY_AI_LAW_COMPLIANCE_GATE.md)
+- [Buddy AI Law & Compliant Monetization Gate](BUDDY_AI_LAW_COMPLIANCE_GATE.md) — Existing components and directly related test files are linked for review.
 - [Buddy Bootcamp + Trust Framework](BUDDY_BOOTCAMP_AND_TRUST_FRAMEWORK.md) — 1.
 - [DreamCo Buddy Bootcamp — Complete Implementation and Evidence Map](BUDDY_BOOTCAMP_COMPLETE_IMPLEMENTATION.md) — This document maps the proprietary education directive to the repository's canonical implementations, open integration pull requests, and evidence still required.
 - [Buddy Bootcamp: Free Learning and Research Resource Map](BUDDY_BOOTCAMP_FREE_RESOURCE_MAP.md) — Status: initial curated resource map; not a claim that all resources have been ingested, rights-cleared, or turned into lessons.
@@ -337,6 +336,7 @@ Buddy Bootcamp, courses, study guides, study packs, curricula and learning libra
 - [FreeCodeCamp YouTube learning library](FREECODECAMP_YOUTUBE_LEARNING_LIBRARY.md) — DreamCo's FreeCodeCamp learning library uses the verified official channel freeCodeCamp.org with channel ID UC8butISFwT-Wl7EV0hUK0BQ.
 - [Grok → Buddy Teacher Curriculum (v0)](GROK_TEACHES_BUDDY_SYLLABUS_v0.md) — Owner lane: Grok-Buddy-Teacher-Curriculum Tied to: Buddy Bootcamp levels + vs500 / F0–F4 floors Sources (repo truth): config/buddy-bootcamp-program.json, buddy/bootcamp/buddybootcamp.yaml,...
 - [Running the offline Bootcamp IP audit](IP_AUDIT_AND_GIT_HOOKS.md) — This repository already owns the canonical asset-level rights engine (tools/licenseprovenancegate.py) and clean-room guide gate (stages/02cleanroomsynth/cleanroom.py).
+- [Master Teacher evidence gate](MASTER_TEACHER_EVIDENCE_GATE.md) — This bounded change introduces tools/masterteacherevidencegate.py and unit tests.
 - [DreamCo original course generation and Buddy mastery](ORIGINAL_COURSE_GENERATION_AND_MASTERY.md) — The generator validates the canonical three-pillar taxonomy and emits 34 structured course drafts: - 14 software engineering categories - 12 occupational-domain categories - 8 AI-modality categories
 - [DreamCo finish plan](PROJECT_FINISH_PLAN.md) — This is the one place to see what is done, what is next, and who does it.
 - [Proposed 65-lane curriculum generator](PROPOSED_65_LANE_CURRICULUM_GENERATOR.md) — Generates 65 deterministic manifests: 45 proposed domain divisions and 20 shared MasterBots.

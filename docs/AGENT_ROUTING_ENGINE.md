@@ -23,3 +23,9 @@ Every completed route should record the task type, selected agents, tools, durat
 ## Safety
 
 The routing layer chooses and plans work; it does not silently grant permissions, expose secrets, deploy production, or bypass repository review gates. High-impact operations remain explicitly gated.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [framework/agent_routing_engine.py](../framework/agent_routing_engine.py); focused test: [tests/test_agent_routing_engine.py](../tests/test_agent_routing_engine.py).

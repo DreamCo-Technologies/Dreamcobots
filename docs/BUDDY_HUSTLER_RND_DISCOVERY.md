@@ -56,3 +56,9 @@ python -m unittest discover -s tests -p 'test_buddy_hustler_*.py' -v
 ```
 
 No source polling, provider calls, storefront writes, outreach, purchases, trades, filings, lab actions or training jobs are started by importing the package or running its unit tests. The CLI consumes a user-supplied local JSON batch and stages records in the canonical Watchtower SQLite evidence ledger. The existing Watchtower scheduler hook remains the only intended scheduling integration point; it is not yet wired to invoke these specialist agents.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [buddy/hustler_rnd/collectors.py](../buddy/hustler_rnd/collectors.py); focused test: [tests/test_buddy_hustler_collectors.py](../tests/test_buddy_hustler_collectors.py).

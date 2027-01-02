@@ -152,3 +152,12 @@ The generated documentation catalog scans tracked Markdown files only. The repos
 - A proposed business opportunity is not revenue.
 - A candidate hypothesis is not a medical cure or patentability opinion.
 - No production-ready state is emitted without exact evidence for the relevant lifecycle stage.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [buddy/datasets/image_distillation.py](../buddy/datasets/image_distillation.py); focused test: [tests/test_buddy_image_distillation.py](../tests/test_buddy_image_distillation.py).
+- Component: [buddy/training/vision_training.py](../buddy/training/vision_training.py); focused test: [tests/test_vision_training.py](../tests/test_vision_training.py).
+- Component: [buddy_os/builders/vibe_engine.py](../buddy_os/builders/vibe_engine.py); focused test: [tests/test_vibe_engine.py](../tests/test_vibe_engine.py).
+- Component: [tools/build_documentation_catalog.py](../tools/build_documentation_catalog.py); focused test: [tests/test_documentation_catalog.py](../tests/test_documentation_catalog.py).

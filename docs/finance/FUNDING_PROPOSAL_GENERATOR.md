@@ -20,3 +20,9 @@ Evidence references are caller-supplied and explicitly marked not independently 
 ## Output boundary
 
 A completed draft is marked draft_ready_for_human_review. No external submission is performed. Professional review is required before use, and all factual claims must be checked against the referenced evidence.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [buddy/finance/proposal_generator.py](../../buddy/finance/proposal_generator.py); focused test: [tests/test_funding_proposal_generator.py](../../tests/test_funding_proposal_generator.py).

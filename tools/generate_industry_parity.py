@@ -141,7 +141,13 @@ def docs_for(spec: dict, funding: dict) -> str:
         f"Allowed signals: {', '.join(spec['allowed_signals'])}. "
         f"Prohibited signals: {', '.join(spec['prohibited_signals'])}. "
         f"Approval gates: {', '.join(spec['approval_gates'])}.\n\n"
-        f"Workspace: `website/industry-{spec['id']}.html`.\n"
+        f"Workspace: `website/industry-{spec['id']}.html`.\n\n"
+        "Repository traceability: [shared offline engine](../../buddy/industries/engine.py) "
+        "and [industry parity and offline guardrail tests](../../tests/test_industry_parity.py). "
+        "The test suite checks pack structure, sample-input arithmetic, signal policy and "
+        "human-review gates on synthetic records for each canonical industry. A reference "
+        "to this test is not evidence that it passed, that a live source is connected, "
+        "or that the industry has a production-ready service or trained model.\n"
     )
 
 

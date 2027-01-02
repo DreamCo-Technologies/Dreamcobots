@@ -26,3 +26,9 @@ The workflow-run trigger accepts failed `pull_request` or `pull_request_target` 
 ## Next stage
 
 A separate, explicitly approved repair workflow may consume the exact-head report and propose a focused patch. Any PR-controlled tests must run in a separate, genuinely isolated environment with no publishing token, no mounted runner credentials, and no network access. Publishing must be a distinct least-privilege job that never executes the untrusted test artifact. This triage workflow deliberately does not implement that boundary by itself.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [tools/buddy_pr_triage.py](../tools/buddy_pr_triage.py); focused test: [tests/test_buddy_pr_triage.py](../tests/test_buddy_pr_triage.py).

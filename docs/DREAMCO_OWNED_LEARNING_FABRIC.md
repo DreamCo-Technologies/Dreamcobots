@@ -159,3 +159,10 @@ Expose one user journey for learn, build, execute, evaluate, and improve, with t
 ## Current implementation boundary
 
 This branch establishes the catalog manifest, 1,223-path metadata inventory seed, execution packet contract, and a live integration hook in Buddy's shared `FleetExecutor`. The runtime hook has targeted unit tests committed, but those tests have not yet been executed in the repository environment. It does not claim that every asset has been rights-reviewed, every provider account is connected, external course content has been fetched, arbitrary labs have been executed, or model weights have been trained. Those remain separately verified milestones.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [buddy/frontier/learning_orchestrator.py](../buddy/frontier/learning_orchestrator.py); focused test: [tests/test_frontier_learning_orchestrator.py](../tests/test_frontier_learning_orchestrator.py).
+- Component: [buddy/learning/study_resource_scheduler.py](../buddy/learning/study_resource_scheduler.py); focused test: [tests/test_study_resource_scheduler.py](../tests/test_study_resource_scheduler.py).

@@ -63,3 +63,9 @@ Until then `require_resolved_architecture()` refuses to run the optimizer, and t
 - APR-020: 120 models at 45,038,208 (vocab 512, hidden 384, 19 layers, FFN 1,536). Superseded; see [the old page](CANONICAL_120_MODEL_FLEET_45038208.md).
 - APR-021: 54,342,144 for the 65 MasterBots only, with domain models on a separate tokenizer. Superseded.
 - APR-022: 54,342,144 for all 120 models with one tokenizer size. Current.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [buddy/models/architecture_contract.py](../../buddy/models/architecture_contract.py); focused test: [tests/test_masterbot_architecture_contract.py](../../tests/test_masterbot_architecture_contract.py).

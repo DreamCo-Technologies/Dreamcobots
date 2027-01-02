@@ -36,3 +36,9 @@ The workflow itself must still complete a successful exact-head CI run and an in
 
 
 Before the pytest gate, the healer runs Ruff format, Ruff autofix/check, and Black `--check` on changed Python files. Formatter or lint failures stop the repair instead of being hidden. The trusted test image is built from the current `main` checkout and its dependency manifests; PR source is mounted read-only only at test time. The workflow checks out `main` explicitly, never the untrusted event SHA. Failed check-suite events for `main` itself are ignored to avoid a self-trigger loop.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [buddy/learning/repair_distiller.py](../buddy/learning/repair_distiller.py); focused test: [tests/test_repair_distiller.py](../tests/test_repair_distiller.py).

@@ -23,3 +23,9 @@ The gate is deliberately conservative: it returns **eligible_for_manual_review**
 - Convert failures into minimized, privacy-safe regression fixtures and deduplicated Bootcamp lessons without revealing holdout answers.
 - Confirm the budget and obtain explicit owner authorization before any paid evaluation or weight training.
 - Schedule the hourly workflow only after verifying runners, permissions, costs, and existing workflow collisions.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [tools/master_teacher_evidence_gate.py](../tools/master_teacher_evidence_gate.py); focused test: [tests/test_master_teacher_evidence_gate.py](../tests/test_master_teacher_evidence_gate.py).

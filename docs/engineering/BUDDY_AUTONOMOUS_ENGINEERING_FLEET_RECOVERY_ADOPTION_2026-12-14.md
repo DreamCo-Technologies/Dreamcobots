@@ -164,3 +164,10 @@ Do not promise zero runner minutes or zero duplicate runs: GitHub event delivery
 ## Production promotion rule
 
 This document is an adoption contract, not a claim that the autonomous engine is implemented or production-ready. Promote each phase only when its code, tests, exact-head CI, security review and operational evidence pass. Keep the current keyless Stage 06 behavior and human-reviewed PR promotion as the active safe baseline until a replacement passes the same gates.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [tools/buddy_safe_repair.py](../../tools/buddy_safe_repair.py); focused test: [tests/test_buddy_safe_repair.py](../../tests/test_buddy_safe_repair.py).
+- Component: [tools/pr_recovery_engine.py](../../tools/pr_recovery_engine.py); focused test: [tests/test_pr_recovery_engine.py](../../tests/test_pr_recovery_engine.py).

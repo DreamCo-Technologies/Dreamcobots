@@ -159,3 +159,12 @@ python -m pytest -q buddy/learning/daily_distillation_measurements_test.py
 ~~~
 
 A successful script or workflow definition is not a production-readiness certificate. Use the exact final commit SHA, completed checks, and independent runtime receipts.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [buddy/bootcamp/daily_package_builder.py](../../buddy/bootcamp/daily_package_builder.py); focused test: [tests/test_buddy_daily_package_builder.py](../../tests/test_buddy_daily_package_builder.py).
+- Component: [buddy/bootcamp/portfolio_repair_intake.py](../../buddy/bootcamp/portfolio_repair_intake.py); focused test: [tests/test_buddy_portfolio_repair_intake.py](../../tests/test_buddy_portfolio_repair_intake.py).
+- Component: [tools/buddy_hourly_reconciliation.py](../../tools/buddy_hourly_reconciliation.py); focused test: [tests/test_buddy_hourly_reconciliation.py](../../tests/test_buddy_hourly_reconciliation.py).
+- Component: [tools/buddy_safe_repair.py](../../tools/buddy_safe_repair.py); focused test: [tests/test_buddy_safe_repair.py](../../tests/test_buddy_safe_repair.py).

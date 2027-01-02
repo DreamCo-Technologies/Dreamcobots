@@ -147,6 +147,85 @@ class MarkdownImplementationGapTests(unittest.TestCase):
             self.assertEqual(row["referenced_paths"], [])
             self.assertEqual(row["missing_paths"], ["../server/outside.py"])
 
+    def test_document_relative_markdown_links_prefer_document_directory(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for path in ("docs/pkg/lib/engine.py", "lib/engine.py"):
+                file = root / path
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.write_text("pass")
+            row = analyze_document(
+                "docs/pkg/README.md", "[engine](lib/engine.py)", POLICY, root
+            )
+            self.assertEqual(row["referenced_paths"], ["docs/pkg/lib/engine.py"])
+            self.assertEqual(row["missing_paths"], [])
+            self.assertFalse(row["execution_verified"])
+
+    def test_root_inline_reference_and_unique_package_relative_reference(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for path in ("buddy/runtime.py", "pkg/data/input.json"):
+                file = root / path
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.write_text("fixture")
+            row = analyze_document(
+                "pkg/notes/README.md",
+                "See `buddy/runtime.py` and `data/input.json`.",
+                POLICY,
+                root,
+            )
+            self.assertEqual(
+                row["referenced_paths"], ["buddy/runtime.py", "pkg/data/input.json"]
+            )
+            self.assertEqual(row["missing_paths"], [])
+
+    def test_ambiguous_package_relative_inline_reference_remains_unresolved(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for path in ("pkg/data/input.json", "pkg/notes/data/input.json"):
+                file = root / path
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.write_text("fixture")
+            row = analyze_document(
+                "pkg/notes/README.md", "`data/input.json`", POLICY, root
+            )
+            self.assertEqual(row["referenced_paths"], [])
+            self.assertEqual(row["missing_paths"], ["data/input.json"])
+
+    def test_explicit_dot_relative_does_not_fall_back_to_repository_root(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "buddy").mkdir()
+            (root / "buddy/runtime.py").write_text("pass")
+            row = analyze_document(
+                "docs/README.md", "[engine](./buddy/runtime.py)", POLICY, root
+            )
+            self.assertEqual(row["referenced_paths"], [])
+            self.assertEqual(row["missing_paths"], ["docs/buddy/runtime.py"])
+
+    def test_package_fallback_never_counts_untracked_or_outside_paths(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "repo"
+            (root / "pkg/data").mkdir(parents=True)
+            (root / "pkg/data/untracked.json").write_text("{}")
+            outside = root.parent / "outside.json"
+            outside.write_text("{}")
+            (root / "pkg/data/outside.json").symlink_to(outside)
+            (root / "pkg/data/linked.json").symlink_to(root / "pkg/data/untracked.json")
+            row = analyze_document(
+                "pkg/README.md",
+                "`data/untracked.json` and `data/outside.json` and `data/linked.json`",
+                POLICY,
+                root,
+                {"pkg/data/outside.json", "pkg/data/linked.json"},
+            )
+            self.assertEqual(row["referenced_paths"], [])
+            self.assertEqual(
+                row["missing_paths"],
+                ["data/linked.json", "data/outside.json", "data/untracked.json"],
+            )
+            self.assertFalse(row["execution_verified"])
+
     def test_flags_inventory_counts_for_review(self):
         row = analyze_document(
             "README.md", "We have 1,051 bots across 45 divisions.", POLICY, ROOT

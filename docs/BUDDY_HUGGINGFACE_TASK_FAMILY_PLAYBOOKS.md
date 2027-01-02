@@ -16,3 +16,9 @@ python tools/validate_buddy_huggingface_task_family_playbooks.py
 ```
 
 All playbooks remain `original_task_guide_draft_not_executed` and `mastery_status: not_assessed`. Model/data licenses, privacy, consent, holdout integrity, and human review remain mandatory.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [tools/validate_buddy_huggingface_task_family_playbooks.py](../tools/validate_buddy_huggingface_task_family_playbooks.py); focused test: [tests/test_buddy_huggingface_task_family_playbooks.py](../tests/test_buddy_huggingface_task_family_playbooks.py).

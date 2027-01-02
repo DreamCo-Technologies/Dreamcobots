@@ -50,3 +50,9 @@ The application must derive the MasterBot identity from authenticated server-sid
   evidence are separate integrations; this migration does not certify them.
 - Back up and restore the catalog before production use, and test RLS with the
   actual non-owner application role before marking a division connected.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [buddy/datasets/postgres_catalog.py](../../buddy/datasets/postgres_catalog.py); focused test: [tests/test_buddy_postgres_catalog.py](../../tests/test_buddy_postgres_catalog.py).

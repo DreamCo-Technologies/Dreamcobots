@@ -12,7 +12,7 @@ DreamCo is operated as one governed system rather than a collection of unrelated
 - `config/trusted-code-delivery-program.json` — code trust and release-quality policy.
 - `config/run-everything-now.json` — broad owner-triggered verification and repair program, including the daily scan mode.
 - `config/engineering-scan-catalog.json` — machine-readable scan definitions, source paths, execution targets and external integration boundaries.
-- `tools/build_engineering_scan_catalog.py` and `tools/run_daily_engineering_scans.py` — catalog validation and read-only daily GitHub inventory.
+- [Catalog validation](../tools/build_engineering_scan_catalog.py), [daily-mode runner](../tools/run_everything_now.py), and [read-only fleet reconciliation](../tools/buddy_hourly_reconciliation.py) are the maintained entrypoints. The earlier proposed tools/run_daily_engineering_scans.py is absent from main.
 
 ## Canonical + legacy merge model
 

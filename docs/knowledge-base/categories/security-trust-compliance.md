@@ -9,8 +9,8 @@ Security, privacy, consent, governance controls, licensing, legal obligations, a
 
 - [`DreamPayments/SECURITY.md`](../../../DreamPayments/SECURITY.md) — `policy`; lifecycle intent: `govern`; 890 bytes
 - [`SECURITY.md`](../../../SECURITY.md) — `policy`; lifecycle intent: `govern`; 1423 bytes
-- [`docs/BUDDY_AI_LAW_COMPLIANCE_GATE.md`](../../BUDDY_AI_LAW_COMPLIANCE_GATE.md) — `policy`; lifecycle intent: `govern`; 5080 bytes
-- [`docs/BUDDY_FULL_DUPLEX_PERSONA_AND_MEDIA_CONSENT.md`](../../BUDDY_FULL_DUPLEX_PERSONA_AND_MEDIA_CONSENT.md) — `reference-document`; lifecycle intent: `govern`; 5452 bytes
+- [`docs/BUDDY_AI_LAW_COMPLIANCE_GATE.md`](../../BUDDY_AI_LAW_COMPLIANCE_GATE.md) — `policy`; lifecycle intent: `govern`; 5559 bytes
+- [`docs/BUDDY_FULL_DUPLEX_PERSONA_AND_MEDIA_CONSENT.md`](../../BUDDY_FULL_DUPLEX_PERSONA_AND_MEDIA_CONSENT.md) — `reference-document`; lifecycle intent: `govern`; 5887 bytes
 - [`docs/FRONTIER_CLAIM_TRUST_GATES.md`](../../FRONTIER_CLAIM_TRUST_GATES.md) — `reference-document`; lifecycle intent: `govern`; 1418 bytes
 - [`docs/advisory/MULTI_DOMAIN_ADVISORY_COMPLIANCE_ENGINE.md`](../../advisory/MULTI_DOMAIN_ADVISORY_COMPLIANCE_ENGINE.md) — `policy`; lifecycle intent: `govern`; 2893 bytes
 - [`docs/security/FULL_SYSTEM_CERTIFICATION_EVIDENCE_GATES.md`](../../security/FULL_SYSTEM_CERTIFICATION_EVIDENCE_GATES.md) — `report-or-audit`; lifecycle intent: `govern`; 1215 bytes

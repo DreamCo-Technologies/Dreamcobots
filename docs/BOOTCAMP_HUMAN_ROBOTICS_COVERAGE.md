@@ -46,3 +46,9 @@ All new capabilities should enter through the existing task-learning/professiona
 - DreamCodeLab: simulation adapters, control software, CI and reproducible benchmarks.
 
 The existing 55-domain / 65-MasterBot ownership crosswalk remains authoritative. These owners are proposed track responsibilities, not new divisions or automatic reassignment of existing bots.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [tools/build_bootcamp_coverage_scorecard.py](../tools/build_bootcamp_coverage_scorecard.py); focused test: [tests/test_bootcamp_coverage_scorecard.py](../tests/test_bootcamp_coverage_scorecard.py).

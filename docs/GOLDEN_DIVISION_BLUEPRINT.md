@@ -118,3 +118,9 @@ verified. Receipts include exact revision and source digests; review a clean
 checkout (the report marks tracked worktree changes). Actual task-specific
 benchmarks, training receipts, permissions, deployment evidence and independent
 validation still gate production.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [buddy/runtime/revolutionary_division.py](../buddy/runtime/revolutionary_division.py); focused test: [tests/test_revolutionary_division_runtime.py](../tests/test_revolutionary_division_runtime.py).

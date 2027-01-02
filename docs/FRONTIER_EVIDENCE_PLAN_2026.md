@@ -52,3 +52,9 @@ Exit evidence: one claimable independent-learning record; any broader frontier c
 - Never report a single "AGI percentage."
 - Never treat a provider catalog, mocked result, or passing harness test as model performance.
 - Never place credentials, raw user data, hidden answers, or copyrighted/private training data in an evidence bundle.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [tools/verify_frontier_evidence.py](../tools/verify_frontier_evidence.py); focused test: [tests/test_verify_frontier_evidence.py](../tests/test_verify_frontier_evidence.py).

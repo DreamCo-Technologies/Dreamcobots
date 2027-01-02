@@ -89,3 +89,9 @@ For every button, an operator must be able to answer:
 7. How does the result connect to Issues, Actions and Agents?
 
 If the answer cannot be demonstrated by code and current evidence, the control must be labeled **planned**, **unavailable**, or **read-only** rather than presented as operational.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [website/actions.html](../website/actions.html); focused test: [tests/actions-page.test.mjs](../tests/actions-page.test.mjs).

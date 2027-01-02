@@ -96,3 +96,10 @@ the ephemeral runner, verifies the 65/55 split and all pending rights/training
 states, and uploads the resulting artifacts for review. The artifacts are
 ephemeral CI evidence with bounded retention; they are not committed mutable
 training data or live model weights.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [tools/build_canonical_120_division_catalog.py](../tools/build_canonical_120_division_catalog.py); focused test: [tests/test_canonical_120_division_catalog.py](../tests/test_canonical_120_division_catalog.py).
+- Component: [tools/build_dreamco_bootcamp_120_candidates.py](../tools/build_dreamco_bootcamp_120_candidates.py); focused test: [tests/test_dreamco_bootcamp_120_candidates.py](../tests/test_dreamco_bootcamp_120_candidates.py).

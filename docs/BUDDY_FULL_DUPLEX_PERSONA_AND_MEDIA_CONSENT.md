@@ -59,3 +59,9 @@ Tests cover trait validation, AI disclosure, anti-sycophancy normalization, boun
 ## Markdown and agent-instruction conventions
 
 Repository documentation uses CommonMark-compatible Markdown and GitHub Flavored Markdown where GitHub-specific tables, task lists, or autolinks are useful. Follow [DreamCo Markdown and Agent Instruction Standards](engineering/MARKDOWN_AND_AGENT_INSTRUCTION_STANDARDS.md) for scalable folder organization, agent instruction boundaries, and documentation validation. Agent instructions use a dedicated SKILL.md with YAML frontmatter and progressive-disclosure references; do not turn ordinary architecture documentation into hidden executable policy. Documentation references are claims to verify, not operational evidence. The repository's Markdown-to-implementation gap policy remains authoritative.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [buddy_os/persona/duplex.py](../buddy_os/persona/duplex.py); focused test: [tests/test_buddy_duplex_persona.py](../tests/test_buddy_duplex_persona.py).

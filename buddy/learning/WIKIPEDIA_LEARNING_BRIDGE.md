@@ -26,3 +26,9 @@ for review; this bridge does not launch training or certify legal eligibility.
 Wikipedia text is generally CC BY-SA 4.0 and may also be available under GFDL;
 verify the actual page and applicable obligations before redistribution or use
 in a training corpus. Images and other media require their own license checks.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [website/data/wikipedia-learning-target-map.json](../../website/data/wikipedia-learning-target-map.json); focused test: [tests/wikipedia-learning-page.test.mjs](../../tests/wikipedia-learning-page.test.mjs).

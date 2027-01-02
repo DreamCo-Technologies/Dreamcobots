@@ -40,3 +40,9 @@ Evidence gate: `tools/production_readiness_gate.py`
 Production readiness workflow: `.github/workflows/production-readiness.yml`
 
 Master plan: `docs/PRODUCTION_READINESS_MASTER_PLAN.md`
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [tools/production_readiness_gate.py](../tools/production_readiness_gate.py); focused test: [tests/test_production_readiness_gate.py](../tests/test_production_readiness_gate.py).

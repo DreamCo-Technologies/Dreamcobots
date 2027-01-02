@@ -76,3 +76,10 @@ The training-factory planner now reads `config/buddy-university-curriculum.json`
 ChatGPT/GPT-6 is the teacher and Buddy is the student. The course blueprint contains an instructional sequence and required assessments, but is not itself an authored lesson, source guide, study attempt, training example or proof of mastery. The university map separately connects all 55 canonical domain divisions to 45 knowledge domains, source families, freeCodeCamp items, Hugging Face subjects and O*NET tasks.
 
 The weekly first-party training-data workflow validates that these university course references are present in the 65-lane plan. It still does not authorize third-party data, ingest private user data, or start training. All 65 model identities remain `SPECIFIED_NOT_TRAINED` until a rights-approved run produces checkpoint and independent evaluation evidence.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [tools/build_dreamco_bootcamp_120_candidates.py](../tools/build_dreamco_bootcamp_120_candidates.py); focused test: [tests/test_dreamco_bootcamp_120_candidates.py](../tests/test_dreamco_bootcamp_120_candidates.py).
+- Component: [tools/build_dreamco_training_factory.py](../tools/build_dreamco_training_factory.py); focused test: [tests/test_dreamco_training_factory.py](../tests/test_dreamco_training_factory.py).

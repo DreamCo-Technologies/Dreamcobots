@@ -16,3 +16,9 @@ The repository contains additional benchmark suites, configs, workflows, and scr
 python -m pytest -q tests/test_buddy_benchmark_program_guides.py
 python tools/validate_buddy_benchmark_program_guides.py
 ```
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [tools/validate_buddy_benchmark_program_guides.py](../tools/validate_buddy_benchmark_program_guides.py); focused test: [tests/test_buddy_benchmark_program_guides.py](../tests/test_buddy_benchmark_program_guides.py).

@@ -107,3 +107,9 @@ A phase is complete only when its user journey works end to end against the auth
 - The authenticated Creator Studio router factory is not, by itself, proof that the production host mounts it with real trusted dependencies.
 
 These are audit findings at the inspected revision, not claims about uninspected external services or future changes.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [buddy/training/vision_training.py](../../buddy/training/vision_training.py); focused test: [tests/test_vision_training.py](../../tests/test_vision_training.py).

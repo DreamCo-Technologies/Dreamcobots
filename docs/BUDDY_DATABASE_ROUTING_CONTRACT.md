@@ -60,3 +60,10 @@ Every source record must document its provider, environment, owner, purpose, sch
 A source cannot claim `PRODUCTION` lifecycle state unless backup/restore, replication, connection pooling, encryption at rest and in transit, observability, disaster recovery, and residency are all marked `VERIFIED`, each with evidence. This is a metadata gate, not a live health probe. The current four registry entries remain non-routable and `DOCUMENTED_NOT_CONNECTED`; no live connection was attempted.
 
 The routing engine remains policy-only. It does not execute writes, transactions, retries, migrations, or failover. The next integration step is to attach approved health and contract-test evidence for one synthetic source before connecting any real service.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [buddy/datasets/database_router.py](../buddy/datasets/database_router.py); focused test: [tests/test_buddy_database_router.py](../tests/test_buddy_database_router.py).
+- Component: [buddy/datasets/database_sources.py](../buddy/datasets/database_sources.py); focused test: [tests/test_buddy_database_sources.py](../tests/test_buddy_database_sources.py).

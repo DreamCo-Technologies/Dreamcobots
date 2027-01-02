@@ -81,3 +81,12 @@ Release requests may select either the legacy single `dataset_id` or a non-empty
 For multi-dataset releases, the model candidate's `dataset_provenance.dataset_ids` must match the sorted selected IDs. Its `dataset_provenance.dataset_sha256` is the SHA-256 of canonical JSON for the sorted list of `{dataset_id, sha256}` entries, serialized with sorted keys and compact separators. The independent Ed25519 attestation must bind that aggregate training hash and a distinct holdout dataset hash. A missing or invalid Ed25519 attestation is a hard release blocker, not merely a failed informational check.
 
 Legacy single-dataset requests retain their existing raw dataset SHA-256 contract. A missing, duplicate, unapproved, or changed dataset blocks release.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [tools/build_model_release_candidate.py](../tools/build_model_release_candidate.py); focused test: [tests/test_model_release_candidate.py](../tests/test_model_release_candidate.py).
+- Component: [tools/license_provenance_gate.py](../tools/license_provenance_gate.py); focused test: [tests/test_license_provenance_gate.py](../tests/test_license_provenance_gate.py).
+- Component: [tools/validate_capability_release.py](../tools/validate_capability_release.py); focused test: [tests/test_validate_capability_release.py](../tests/test_validate_capability_release.py).
+- Component: [tools/verify_release_scanner.py](../tools/verify_release_scanner.py); focused test: [tests/test_verify_release_scanner.py](../tests/test_verify_release_scanner.py).

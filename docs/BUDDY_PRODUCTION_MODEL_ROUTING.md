@@ -85,3 +85,9 @@ Verify that the table exists and RLS is enabled and forced before releasing the 
 ## GitHub Pages boundary
 
 GitHub Pages is static hosting. It can test the Buddy UI, 100 interface presets, theme persistence, filters, and local planning preview. It cannot host the authenticated API, Ollama loopback endpoint, private provider credentials, or persistent workers. The Pages client therefore labels its response as a local routing preview and does not claim an AI model answered. For real local chat, serve Buddy from the authenticated backend origin with the Ollama runtime configured.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [server/buddy-local-chat-adapter.ts](../server/buddy-local-chat-adapter.ts); focused test: [tests/buddy-local-chat-adapter.test.ts](../tests/buddy-local-chat-adapter.test.ts).

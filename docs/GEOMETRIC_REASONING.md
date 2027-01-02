@@ -57,3 +57,9 @@ Every geometric model should be tested against invariants: translation/rotation 
 ## Open-source strategy
 
 Use mature open-source components instead of reimplementing every low-level accelerator. Candidate integrations include Open3D for 3D data processing, PyTorch3D for differentiable 3D learning/rendering, GTSAM for geometric estimation, and e3nn for E(3)-equivariant neural networks. Their licenses and dependency compatibility must be reviewed before integration.
+
+## Repository traceability
+
+Existing components and directly related test files are linked for review. These links establish reference coverage only; they do not assert that the tests passed or that the entire documented capability is implemented or production-ready.
+
+- Component: [buddy_os/intelligence/geometric_reasoning.py](../buddy_os/intelligence/geometric_reasoning.py); focused test: [tests/test_geometric_reasoning.py](../tests/test_geometric_reasoning.py).
