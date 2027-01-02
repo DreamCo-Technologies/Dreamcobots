@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All game categories — playable starters</title><link rel="stylesheet" href="styles.css">
+<style>#gc{width:100%;max-width:640px;height:auto;background:#141922;border-radius:10px}.gc-pad{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.gc-pad button{min-width:56px;min-height:48px}</style></head>
+<body><div id="nav-placeholder"></div><script src="nav.js"></script>
+<main class="container">
+<h1>All game categories</h1>
+<p>Every category gets the Open City treatment: a <strong>playable starter</strong> with its own goal, collectibles, and hazards. Pick one and play with WASD / arrows or touch buttons.</p>
+<div id="cats"></div>
+<p id="hud" role="status"></p>
+<canvas id="gc" width="640" height="448"></canvas>
+<div class="gc-pad">
+<button data-k="left" class="btn" type="button">◀</button><button data-k="up" class="btn" type="button">▲</button>
+<button data-k="down" class="btn" type="button">▼</button><button data-k="right" class="btn" type="button">▶</button>
+<button id="restart" class="btn" type="button">Restart</button></div>
+<p><a href="open-city.html">Open City (open world)</a> · <a href="game-builder.html">Game builder</a> · <a href="real-city-builder.html">Real City Builder</a></p>
+</main>
+<script src="game-categories-core.js"></script>
+<script>
+(function(){"use strict";
+var G=window.DreamGameCategories,$=function(id){return document.getElementById(id)};
+var state=null;
+G.CATEGORIES.forEach(function(cat){
+  var b=document.createElement("button");b.type="button";b.className="btn btn-outline";b.textContent=cat.name;
+  b.style.margin="3px";
+  b.addEventListener("click",function(){
+    if(cat.page){location.href=cat.page;return;}
+    state=G.newGame(cat.id,Date.now()%100000);draw();
+  });
+  $("cats").appendChild(b);
+});
+function draw(){
+  if(!state)return;
+  var c=$("gc"),ctx=c.getContext("2d"),s=c.width/state.w;
+  ctx.fillStyle="#1b2436";ctx.fillRect(0,0,c.width,c.height);
+  ctx.strokeStyle="#2c3850";
+  for(var x=0;x<=state.w;x++){ctx.beginPath();ctx.moveTo(x*s,0);ctx.lineTo(x*s,c.height);ctx.stroke();}
+  for(var y=0;y<=state.h;y++){ctx.beginPath();ctx.moveTo(0,y*s);ctx.lineTo(c.width,y*s);ctx.stroke();}
+  state.items.forEach(function(i){if(!i.taken){ctx.fillStyle="#ffd13f";ctx.beginPath();ctx.arc((i.x+0.5)*s,(i.y+0.5)*s,9,0,7);ctx.fill();}});
+  state.hazards.forEach(function(h){ctx.fillStyle="#ef6461";ctx.fillRect(h.x*s+5,h.y*s+5,s-10,s-10);});
+  ctx.fillStyle="#37e08b";ctx.beginPath();ctx.arc((state.player.x+0.5)*s,(state.player.y+0.5)*s,11,0,7);ctx.fill();
+  $("hud").textContent=state.category.name+" — "+state.category.goal+". Collect "+state.category.collect+
+    "s (gold), avoid "+state.category.hazard+"s (red). Score "+state.score+" · Lives "+state.lives+
+    (state.over?" · "+state.over:"");
+}
+function move(k){if(!state)return;var input={};input[k]=true;G.step(state,input);draw();}
+document.addEventListener("keydown",function(e){
+  var map={ArrowLeft:"left",KeyA:"left",ArrowRight:"right",KeyD:"right",ArrowUp:"up",KeyW:"up",ArrowDown:"down",KeyS:"down"};
+  if(map[e.code]){e.preventDefault();move(map[e.code]);}
+});
+document.querySelectorAll("[data-k]").forEach(function(b){b.addEventListener("click",function(){move(b.dataset.k);});});
+$("restart").addEventListener("click",function(){if(state){state=G.newGame(state.category.id,Date.now()%100000);draw();}});
+state=G.newGame("racing",42);draw();
+})();
+</script></body></html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Real City Builder — build from real places</title><link rel="stylesheet" href="styles.css">
+<style>#rc{width:100%;max-width:680px;height:auto;background:#141922;border-radius:10px}.rc label{display:block;margin:8px 0}.rc input{width:100%;box-sizing:border-box}</style></head>
+<body><div id="nav-placeholder"></div><script src="nav.js"></script>
+<main class="container rc">
+<h1>Real City Builder</h1>
+<p>Pick <strong>any city, state, or country</strong> and build from <strong>real data</strong>: actual roads and buildings from OpenStreetMap become your playable, buildable city grid.</p>
+<label>Place <input id="place" placeholder="e.g. Chicago, Illinois · Paris, France · Tokyo, Japan · your hometown"></label>
+<button id="build" class="btn btn-primary" type="button">Fetch real data &amp; build</button>
+<button id="download" class="btn" type="button">Download city grid (JSON)</button>
+<p id="status" role="status">Try a place to start. Move the green marker with WASD / arrows on the roads.</p>
+<canvas id="rc" width="680" height="680"></canvas>
+<p>Data © OpenStreetMap contributors, ODbL. Coverage varies by place; empty areas mean OpenStreetMap has little mapped there, not that nothing exists.</p>
+<p><a href="open-city.html">Open City game</a> · <a href="industry-builder.html">Industry Builder</a> · <a href="game-categories.html">All game categories</a></p>
+</main>
+<script src="real-city-core.js"></script>
+<script>
+(function(){"use strict";
+var R=window.DreamRealCity,$=function(id){return document.getElementById(id)};
+var result=null,player={x:32,y:32},placeName="";
+function draw(){
+  var c=$("rc"),ctx=c.getContext("2d"),s=c.width/(result?result.size:64);
+  ctx.fillStyle="#1d2b1d";ctx.fillRect(0,0,c.width,c.height);
+  if(result)result.grid.forEach(function(row,y){row.forEach(function(v,x){
+    if(v===1){ctx.fillStyle="#454c5c";ctx.fillRect(x*s,y*s,s,s);}
+    if(v===2){ctx.fillStyle="#7a6a8a";ctx.fillRect(x*s+1,y*s+1,s-2,s-2);}
+  });});
+  ctx.fillStyle="#37e08b";ctx.beginPath();ctx.arc(player.x*s,player.y*s,7,0,7);ctx.fill();
+  ctx.fillStyle="#fff";ctx.font="bold 12px sans-serif";ctx.fillText("YOU",player.x*s-11,player.y*s-11);
+}
+draw();
+$("build").addEventListener("click",async function(){
+  var q=$("place").value.trim();if(!q){$("status").textContent="Type a city, state, or country first.";return;}
+  $("status").textContent="Finding "+q+"…";
+  try{
+    var places=await(await fetch(R.geocodeUrl(q))).json();
+    if(!places.length)throw new Error("Place not found. Try adding state or country.");
+    var p=places[0];placeName=p.display_name;
+    $("status").textContent="Found "+placeName+". Fetching real roads and buildings…";
+    var data=await(await fetch(R.overpassUrl(parseFloat(p.lat),parseFloat(p.lon),700))).json();
+    result=R.toGrid(data.elements,parseFloat(p.lat),parseFloat(p.lon),64,1400);
+    player=R.spawnOnRoad(result);draw();
+    $("status").textContent=placeName+" — real data built: "+result.roads+" roads, "+result.buildings+
+      " buildings ("+result.roadCells+" road cells, "+result.buildingCells+" building cells)."+
+      (result.names.length?" Named places include: "+result.names.slice(0,8).join(", ")+".":"");
+  }catch(e){$("status").textContent="Could not build: "+e.message;}
+});
+document.addEventListener("keydown",function(e){
+  if(!result)return;var dx=0,dy=0;
+  if(e.code==="ArrowLeft"||e.code==="KeyA")dx=-1;if(e.code==="ArrowRight"||e.code==="KeyD")dx=1;
+  if(e.code==="ArrowUp"||e.code==="KeyW")dy=-1;if(e.code==="ArrowDown"||e.code==="KeyS")dy=1;
+  if(!dx&&!dy)return;e.preventDefault();
+  var nx=Math.floor(player.x)+dx,ny=Math.floor(player.y)+dy;
+  if(result.grid[ny]&&result.grid[ny][nx]===1){player.x=nx+0.5;player.y=ny+0.5;draw();}
+});
+$("download").addEventListener("click",function(){
+  if(!result){$("status").textContent="Build a city first.";return;}
+  var blob=new Blob([JSON.stringify({place:placeName,attribution:result.attribution,grid:result.grid},null,1)],{type:"application/json"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="real-city-grid.json";a.click();
+});
+})();
+</script></body></html>
