@@ -32,8 +32,29 @@ STUB = """<!DOCTYPE html>
 """
 
 LIBRARY_INDEX = """<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta http-equiv="refresh" content="0; url=../website/documentation-library.html"><title>Documentation library</title></head>
-<body><p>The rendered Markdown library is published by the Pages deploy workflow. Until that deploy runs, this path opens the <a href="../website/documentation-library.html">Documentation Library</a>.</p></body></html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Buddy AI documentation | DreamCo Technologies · Irean Jordan</title>
+<meta name="description" content="Explore DreamCo Technologies and Irean Jordan’s Buddy AI engineering, local-first automation, model learning objectives, and repository verification guides.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://dreamco-technologies.github.io/Dreamcobots/library/">
+</head><body><main>
+<h1>DreamCo Technologies and Buddy AI documentation</h1>
+<p>Explore the AI operating system project founded by <a href="../website/irean-jordan.html">Irean Jordan</a>. These links describe the project's architecture and requirements, not certification of a deployed service.</p>
+<h2>Engineering and developer tools</h2>
+<ul>
+<li><a href="https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/START_HERE.md">Getting started with Buddy AI</a></li>
+<li><a href="https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/BUDDY_ENGINEERING_INDEX.md">Buddy engineering, agent orchestration and repository testing</a></li>
+<li><a href="https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/KNOWLEDGE_DISCOVERY_STANDARD.md">Markdown discovery and machine-readable documentation</a></li>
+<li><a href="https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/PRODUCTION_READY_DEFINITION_AND_CONTRIBUTOR_CONTRACT.md">Evidence-based software production readiness</a></li>
+<li><a href="../website/documentation-library.html">Complete searchable Markdown directory</a></li>
+</ul>
+<h2>AI learning and creative tools</h2>
+<ul><li><a href="../website/professional-bootcamp.html">Buddy AI Bootcamp curriculum</a></li>
+<li><a href="../website/hollywood-studio.html">Film production and media studio catalog</a></li>
+<li><a href="../website/music-studio.html">Music production and rights-management catalog</a></li></ul>
+<p>The full rendered library is published by the existing Pages deployment workflow. This branch-root directory provides direct source links until that release is available.</p>
+<p><a href="../">DreamCo home</a> · <a href="https://github.com/DreamCo-Technologies/Dreamcobots">Dreamcobots repository</a></p>
+</main></body></html>
 """
 
 LIBRARY_SITEMAP = f"""<?xml version="1.0" encoding="UTF-8"?>

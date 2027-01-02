@@ -1,4 +1,6 @@
-# DreamCo and Buddy
+# DreamCo Technologies and Buddy AI | Irean Jordan
+
+**Founder:** [Irean Jordan](https://dreamco-technologies.github.io/Dreamcobots/irean-jordan.html) · [Official project website](https://dreamco-technologies.github.io/Dreamcobots/) · [Public technical documentation](https://dreamco-technologies.github.io/Dreamcobots/library/)
 
 **Buddy is an open AI helper that learns from the people who use it.** DreamCo is the workshop
 around it: bots for dozens of industries, a school that trains models and people, and a

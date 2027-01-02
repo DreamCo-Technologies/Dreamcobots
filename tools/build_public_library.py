@@ -9,12 +9,14 @@ that link to it.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import posixpath
 import re
+import shutil
 import subprocess
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from html import escape
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
@@ -24,6 +26,8 @@ from markdown_it import MarkdownIt
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools.build_buddy_public_site import SECRET_VALUE_PATTERNS
+from tools.build_markdown_requirement_sidecars import SENSITIVE_CONTENT, SENSITIVE_PATH
+from tools.check_public_privacy import volume_sources
 
 BASE = "https://dreamco-technologies.github.io/Dreamcobots"
 SOURCE = "https://github.com/DreamCo-Technologies/Dreamcobots/blob/main"
@@ -41,6 +45,7 @@ EXCLUDED = (".agents/", ".github/")
 # Internal indexes that summarize working notes. Readers use the filtered
 # subject pages and library/index.json instead.
 NEVER_PUBLISH = frozenset({"docs/LIBRARY_INDEX.md"})
+WORKING_NOTES = {"agents.md", "claude.md", "buddy_next_chat_handoff.md"}
 # The only raw HTML kept: the contents anchors that build_md_library.py writes.
 VOLUME_ANCHOR = re.compile(r'^<a id="(src-[a-z0-9-]{1,120})"></a>$', re.MULTILINE)
 ANCHOR_MARK = "DREAMCOVOLUMEANCHOR"
@@ -69,11 +74,11 @@ def is_volume(path: str) -> bool:
 
 
 def front_matter(text: str) -> dict[str, str]:
-    head = re.match(r"\A---\r?\n(.*?)\r?\n---", text, re.DOTALL)
+    head = re.match(r"\A\ufeff?---\r?\n(.*?)\r?\n---(?:\r?\n|$)", text, re.DOTALL)
     if not head:
         return {}
     return {
-        k: v.strip().strip('"')
+        k.casefold(): v.strip().strip('"')
         for k, v in re.findall(r"^(\w+):\s*(.+)$", head[1], re.MULTILINE)
     }
 
@@ -116,6 +121,50 @@ def strip_front_matter(text: str) -> str:
     return re.sub(r"\A---\r?\n.*?\r?\n---\r?\n", "", text, count=1, flags=re.DOTALL)
 
 
+def public_index_eligible(path: str, text: str) -> bool:
+    """Never amplify explicitly private, credential-like, or agent working material."""
+    meta = front_matter(text)
+
+    def value(key: str) -> str:
+        return meta.get(key, "").split(" #", 1)[0].strip().strip("\"'").lower()
+
+    # noindex on a source is an explicit opt-out; generated noindex volumes are
+    # checked separately and already have noindex on their rendered pages.
+    private = (
+        value("public") == "false"
+        or value("proprietary") == "true"
+        or value("private") == "true"
+        or "noindex" in re.split(r"[\s,]+", value("robots"))
+    )
+    return not (
+        Path(path).name.casefold() in WORKING_NOTES
+        or path.startswith(EXCLUDED)
+        or path in NEVER_PUBLISH
+        or SENSITIVE_PATH.search(path)
+        or SENSITIVE_CONTENT.search(text)
+        or private
+    )
+
+
+def disambiguate_titles(
+    titles: dict[str, str], category_titles: set[str]
+) -> dict[str, str]:
+    """Give distinct source documents distinct search-result titles."""
+    counts = Counter(title.casefold() for title in titles.values())
+    categories = {title.casefold() for title in category_titles}
+    result = {}
+    used = set(categories)
+    for path, title in sorted(titles.items()):
+        candidate = title
+        if counts[title.casefold()] > 1 or title.casefold() in categories:
+            candidate = f"{title} ({path.removesuffix('.md')})"
+        if candidate.casefold() in used:
+            candidate += f" [{hashlib.sha256(path.encode()).hexdigest()[:12]}]"
+        used.add(candidate.casefold())
+        result[path] = candidate
+    return result
+
+
 def title_of(path: str, text: str) -> str:
     match = re.search(r"^#\s+(.+)$", text, re.MULTILINE)
     name = plain(match[1]) if match else ""
@@ -133,10 +182,22 @@ def summary_of(title: str, text: str) -> str:
     return f"{title}: documentation from the DreamCo and Buddy project."
 
 
-def rewrite(href: str, path: str, pages: set[str], targets: set[str]) -> str:
+def rewrite(
+    href: str,
+    path: str,
+    pages: set[str],
+    targets: set[str],
+    held: set[str] | None = None,
+) -> str:
     """Point a repository link at its web page, or at the source file when it has no page."""
     parts = urlsplit(href)
     if parts.scheme or parts.netloc or not parts.path:
+        if (
+            held
+            and href.startswith(SOURCE + "/")
+            and unquote(urlsplit(href.removeprefix(SOURCE + "/")).path) in held
+        ):
+            return "#withheld-document"
         return href
     raw = unquote(parts.path)
     target = posixpath.normpath(
@@ -144,6 +205,12 @@ def rewrite(href: str, path: str, pages: set[str], targets: set[str]) -> str:
         if raw.startswith("/")
         else posixpath.join(posixpath.dirname(path), raw)
     )
+    if (
+        target in (held or set())
+        or target.startswith(EXCLUDED)
+        or SENSITIVE_PATH.search(target)
+    ):
+        return "#withheld-document"
     anchor = f"#{parts.fragment}" if parts.fragment else ""
     if target in pages:
         targets.add(target)
@@ -159,7 +226,9 @@ def rewrite(href: str, path: str, pages: set[str], targets: set[str]) -> str:
     return f"{SOURCE}/{quote(target)}{anchor}"
 
 
-def render(path: str, text: str, pages: set[str]) -> tuple[str, set[str]]:
+def render(
+    path: str, text: str, pages: set[str], held: set[str] | None = None
+) -> tuple[str, set[str]]:
     # Raw HTML is shown as text, so a document cannot add a script to the public site.
     engine = MarkdownIt("commonmark", {"html": False}).enable(
         ["table", "strikethrough"]
@@ -179,7 +248,7 @@ def render(path: str, text: str, pages: set[str]) -> tuple[str, set[str]]:
             for name in ("href", "src"):
                 value = child.attrGet(name)
                 if value:
-                    link = rewrite(str(value), path, pages, targets)
+                    link = rewrite(str(value), path, pages, targets, held)
                     if name == "src":
                         link = link.replace(
                             f"{SOURCE}/", f"{SOURCE.replace('/blob/', '/raw/')}/"
@@ -199,6 +268,7 @@ ORGANIZATION = {
     "name": "DreamCo Technologies",
     "url": f"{BASE}/",
     "sameAs": ["https://github.com/DreamCo-Technologies"],
+    "founder": {"@type": "Person", "name": "Irean Jordan"},
 }
 
 
@@ -210,15 +280,18 @@ def shell(
     kind: str = "TechArticle",
     robots: str = "index,follow",
     extra_data: list[dict] | None = None,
+    *,
+    canonical: str | None = None,
 ) -> str:
+    canonical_url = f"{BASE}/{quote(canonical or url)}"
     record = {
         "@context": "https://schema.org",
         "@type": kind,
         "name": title,
         "headline": title[:110],
         "description": summary,
-        "url": f"{BASE}/{url}",
-        "publisher": {"@type": "Organization", "name": "DreamCo Technologies"},
+        "url": canonical_url,
+        "publisher": ORGANIZATION,
     }
     if kind == "LearningResource":
         record["provider"] = ORGANIZATION
@@ -237,10 +310,13 @@ def shell(
 <title>{escape(title)} | DreamCo Library</title>
 <meta name="description" content="{escape(summary)}">
 <meta name="robots" content="{robots}">
-<link rel="canonical" href="{BASE}/{escape(url)}">
+<link rel="canonical" href="{escape(canonical_url)}">
+<meta property="og:title" content="{escape(title)} | DreamCo Library">
+<meta property="og:description" content="{escape(summary)}">
+<meta property="og:url" content="{escape(canonical_url)}">
 <link rel="stylesheet" href="{BASE}/library/library.css">
 <script type="application/ld+json">{data}</script></head>
-<body><header><nav aria-label="Site"><a href="{BASE}/buddy.html">Ask Buddy</a> · <a href="{BASE}/library/index.html">Library</a> · <a href="{BASE}/library/collections/index.html">Subjects</a> · <a href="{BASE}/dreamco-institute.html">Institute</a></nav></header>
+<body><header><nav aria-label="Site"><a href="{BASE}/buddy.html">Ask Buddy</a> · <a href="{BASE}/library/">Library</a> · <a href="{BASE}/library/collections/index.html">Subjects</a> · <a href="{BASE}/dreamco-institute.html">Institute</a></nav></header>
 <main>{body}</main></body></html>
 """
 
@@ -317,13 +393,121 @@ def site_pages(site: Path) -> list[str]:
     return found
 
 
-def build(site: Path) -> dict[str, int]:
+def select_public() -> tuple[dict[str, str], set[str]]:
+    """One selection for the HTML mirror, volume copies, and Jekyll staging."""
     held_docs, held_volumes = exclusions()
-    names = [
-        name
-        for name in tracked_markdown()
-        if name not in held_docs and name not in held_volumes
-    ]
+    held = held_docs | held_volumes | set(NEVER_PUBLISH)
+    selected = {}
+    names = tracked_markdown()
+    for name in names:
+        if name in held:
+            continue
+        path = ROOT / name
+        if path.is_symlink() or path.resolve() != path.absolute():
+            held.add(name)
+            continue
+        # A known explicit hold is skipped, but a new secret in a candidate
+        # still stops the entire build, rather than being silently ignored.
+        text = path.read_text(encoding="utf-8")
+        for label, pattern in SECRET_VALUE_PATTERNS.items():
+            if pattern.search(text):
+                raise SystemExit(
+                    f"Refusing to publish {name}: it looks like it holds a {label}"
+                )
+        if not public_index_eligible(name, text):
+            held.add(name)
+            continue
+        selected[name] = text
+    # A volume embeds full source text. A newly withheld or unknown source
+    # must keep the entire volume off the site, not just out of the sitemap.
+    for name in sorted(selected):
+        if not is_volume(name):
+            continue
+        sources = volume_sources(selected[name])
+        if not sources or any(
+            source not in selected or is_volume(source) for source in sources
+        ):
+            held.add(name)
+            del selected[name]
+    docs = ROOT / "docs"
+    for path in docs.rglob("*"):
+        if path.is_file() and path.suffix.lower() in {".mdx", ".markdown"}:
+            relative = path.relative_to(ROOT).as_posix()
+            if path.is_symlink() or path.resolve() != path.absolute():
+                held.add(relative)
+                continue
+            text = path.read_text(encoding="utf-8")
+            for label, pattern in SECRET_VALUE_PATTERNS.items():
+                if pattern.search(text):
+                    raise SystemExit(
+                        f"Refusing to publish {relative}: it looks like it holds a {label}"
+                    )
+            if not public_index_eligible(relative, text):
+                held.add(relative)
+    if not selected:
+        raise SystemExit("No eligible public library documents")
+    return selected, held
+
+
+def stage_docs(destination: Path) -> set[str]:
+    """Build from an isolated docs copy, without deleting repository originals."""
+    if destination.exists() or destination.is_symlink():
+        raise SystemExit("Jekyll staging destination must be new")
+    _, held = select_public()
+    docs = ROOT / "docs"
+    if destination.resolve().is_relative_to(docs.resolve()):
+        raise SystemExit("Jekyll staging must be outside the source docs tree")
+
+    def ignore(directory: str, names: list[str]) -> set[str]:
+        ignored = set()
+        for name in names:
+            path = Path(directory) / name
+            relative = path.relative_to(ROOT).as_posix()
+            if path.is_symlink() or relative in held or relative == "docs/library":
+                ignored.add(name)
+            elif (
+                path.is_file()
+                and path.suffix.lower() in {".md", ".mdx", ".markdown"}
+                and not public_index_eligible(
+                    relative, path.read_text(encoding="utf-8")
+                )
+            ):
+                ignored.add(name)
+                held.add(relative)
+        return ignored
+
+    shutil.copytree(docs, destination, ignore=ignore)
+    return held
+
+
+def verify_held_artifact(site: Path, held: set[str] | None = None) -> None:
+    """Retain final artifact checks for Jekyll and all library representations."""
+    if held is None:
+        _, held = select_public()
+    for path in held:
+        candidates = [site / page_for(path)]
+        if is_volume(path):
+            candidates.append(
+                site / "library/volumes" / path.removeprefix(VOLUME_PREFIX)
+            )
+        if path.startswith("docs/"):
+            relative = Path(path.removeprefix("docs/"))
+            candidates.extend(
+                (
+                    site / relative,
+                    site / relative.with_suffix(".html"),
+                    site / relative.with_suffix("") / "index.html",
+                )
+            )
+        if any(target.exists() or target.is_symlink() for target in candidates):
+            raise SystemExit(f"Held-back document was published: {path}")
+
+
+def build(site: Path) -> dict[str, int]:
+    raw_texts, held = select_public()
+    # Existing stale restricted pages must never be left behind by a rebuild.
+    verify_held_artifact(site, held)
+    names = sorted(raw_texts)
     pages = set(names)
     volumes = {name for name in names if is_volume(name)}
     catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
@@ -336,20 +520,26 @@ def build(site: Path) -> dict[str, int]:
     subject_of = {row["path"]: row["category"] for row in library["documents"]}
     records = {row["path"]: row for row in catalog["documents"]}
     categories = {row["key"]: row for row in catalog["categories"]}
-    texts, meta = {}, {}
-    for name in names:
-        text = (ROOT / name).read_text(encoding="utf-8", errors="replace")
-        for label, pattern in SECRET_VALUE_PATTERNS.items():
-            if pattern.search(text):
-                raise SystemExit(
-                    f"Refusing to publish {name}: it looks like it holds a {label}"
-                )
-        meta[name] = front_matter(text)
-        texts[name] = strip_front_matter(text)
-    titles = {
-        name: meta[name].get("title") or title_of(name, text)
-        for name, text in texts.items()
-    }
+    meta = {name: front_matter(text) for name, text in raw_texts.items()}
+    texts = {name: strip_front_matter(text) for name, text in raw_texts.items()}
+    titles = disambiguate_titles(
+        {
+            name: meta[name].get("title") or title_of(name, text)
+            for name, text in texts.items()
+        },
+        {row["name"] for row in categories.values()}
+        | {row["title"] for row in library["categories"]}
+        | {"DreamCo Library", "DreamCo Library by subject"},
+    )
+    by_digest: dict[str, list[str]] = defaultdict(list)
+    for name, text in raw_texts.items():
+        if name not in volumes:
+            by_digest[hashlib.sha256(text.encode()).hexdigest()].append(name)
+    canonical_by_path = {}
+    for same in by_digest.values():
+        if len(same) > 1:
+            canonical = min(same, key=lambda name: ("/_sources/" in name, name))
+            canonical_by_path.update({name: canonical for name in same})
     tags = {name: set(records.get(name, {}).get("tags", [])) for name in names}
     groups: dict[str, list[str]] = defaultdict(list)
     for name in names:
@@ -357,7 +547,7 @@ def build(site: Path) -> dict[str, int]:
             continue
         for tag in tags[name]:
             groups[tag].append(name)
-    rendered = {name: render(name, text, pages) for name, text in texts.items()}
+    rendered = {name: render(name, text, pages, held) for name, text in texts.items()}
     inbound: dict[str, list[str]] = defaultdict(list)
     for name in names:
         if name in volumes:
@@ -448,10 +638,15 @@ def build(site: Path) -> dict[str, int]:
                 meta[name].get("summary") or summary_of(titles[name], texts[name]),
                 body,
                 "LearningResource" if learning else "TechArticle",
+                canonical=page_for(canonical_by_path.get(name, name)),
             ),
         )
 
-    urls = [page_for(name) for name in names if name not in volumes]
+    urls = [
+        page_for(name)
+        for name in names
+        if name not in volumes and canonical_by_path.get(name, name) == name
+    ]
     for key, rows in sorted(members.items()):
         category, url = categories[key], f"library/category-{key}.html"
         listing = links(
@@ -483,9 +678,7 @@ def build(site: Path) -> dict[str, int]:
         for row in library["categories"]
     )
     documents = len(names) - len(volumes)
-    summary = (
-        f"Browse {documents} DreamCo and Buddy documents by subject or by category."
-    )
+    summary = f"Browse {documents} DreamCo Technologies and Buddy AI documents by subject or by category."
     website = {
         "@type": "WebSite",
         "name": "DreamCo Technologies",
@@ -499,11 +692,14 @@ def build(site: Path) -> dict[str, int]:
             "library/index.html",
             "DreamCo Library",
             summary,
-            f"<h1>DreamCo Library</h1><p>{summary}</p>"
+            f"<h1>DreamCo Technologies and Buddy AI documentation</h1><p>{summary}</p>"
+            f'<p>Founded by <a href="{BASE}/irean-jordan.html">Irean Jordan</a>. These documents describe the project; they are not production certification.</p>'
+            f"<p>{len(held)} documents or volumes are withheld or excluded from this public mirror; the repository originals remain in place.</p>"
             + (f"<h2>By subject</h2><ul>{subjects}</ul>" if subjects else "")
             + f"<h2>By category</h2><ul>{cards}</ul>",
             "CollectionPage",
             extra_data=[ORGANIZATION, website],
+            canonical="library/",
         ),
     )
     write(site, "library/library.css", CSS)
@@ -519,15 +715,26 @@ def build(site: Path) -> dict[str, int]:
                     for k, v in library.items()
                     if k not in ("documents", "categories")
                 },
+                "documents_total": documents,
                 "categories": [
                     {
                         **row,
                         "volumes": [v for v in row.get("volumes", []) if v in volumes],
+                        "documents": sum(
+                            r["category"] == row["id"] and r["path"] in pages
+                            for r in library["documents"]
+                        ),
                     }
                     for row in library["categories"]
                 ],
                 "documents": [
-                    {**row, "page": f"{BASE}/{page_for(row['path'])}"}
+                    {
+                        **row,
+                        "page": f"{BASE}/{quote(page_for(row['path']))}",
+                        "volume": (
+                            row.get("volume") if row.get("volume") in volumes else None
+                        ),
+                    }
                     for row in library["documents"]
                     if row["path"] in pages
                 ],
@@ -538,10 +745,14 @@ def build(site: Path) -> dict[str, int]:
         + "\n",
     )
     extra_pages = site_pages(site)
-    urls = ["library/index.html", *extra_pages, *sorted(urls)]
+    urls = ["library/", *extra_pages, *sorted(urls)]
     if len(urls) != len(set(urls)):
         raise SystemExit("The library sitemap has duplicate addresses")
-    missing = [url for url in urls if not (site / url).is_file()]
+    missing = [
+        url
+        for url in urls
+        if not (site / (url + "index.html" if url.endswith("/") else url)).is_file()
+    ]
     if missing:
         raise SystemExit(f"The library sitemap lists missing pages: {missing[:5]}")
     write(site, "library-sitemap.xml", sitemap(urls))
@@ -550,7 +761,11 @@ def build(site: Path) -> dict[str, int]:
         "categories": len(members),
         "subjects": len(library["categories"]),
         "volumes": len(volumes),
-        "held_back": len(held_docs) + len(held_volumes),
+        "held_back": len(held),
+        "withheld": len(held & set(tracked_markdown())),
+        "duplicate_aliases": sum(
+            name != target for name, target in canonical_by_path.items()
+        ),
         "website_pages": len(extra_pages),
     }
 
@@ -629,7 +844,7 @@ def add_to_llms(site: Path, library: dict, volumes: set[str]) -> None:
     lines = [
         "",
         "## Documentation library",
-        f"- Library home: {BASE}/library/index.html",
+        f"- Library home: {BASE}/library/",
         f"- Library by subject: {BASE}/library/collections/index.html",
     ]
     for subject in library["categories"]:
@@ -648,10 +863,26 @@ def add_to_llms(site: Path, library: dict, volumes: set[str]) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--site", type=Path, required=True, help="Assembled public site folder"
+    action = parser.add_mutually_exclusive_group(required=True)
+    action.add_argument("--site", type=Path, help="Assembled public site folder")
+    action.add_argument(
+        "--stage-docs", type=Path, help="Create a filtered Jekyll source copy"
     )
-    result = build(parser.parse_args().site)
+    action.add_argument(
+        "--verify-privacy",
+        type=Path,
+        help="Check the final artifact for held-back paths",
+    )
+    args = parser.parse_args()
+    if args.stage_docs:
+        held = stage_docs(args.stage_docs)
+        print(json.dumps({"held_back": len(held)}))
+        return 0
+    if args.verify_privacy:
+        verify_held_artifact(args.verify_privacy)
+        print("Held-back artifact paths absent")
+        return 0
+    result = build(args.site)
     print(json.dumps(result))
     return 0
 

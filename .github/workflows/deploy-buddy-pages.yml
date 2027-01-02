@@ -19,6 +19,10 @@ on:
       - "**/*.mdx"
       - "tools/build_markdown_requirement_sidecars.py"
       - "tools/build_public_library.py"
+      - "tools/sync_pages_discovery.py"
+      - "tests/test_public_library.py"
+      - "index.html"
+      - "library/**"
       - "tools/build_md_library.py"
       - "tools/check_public_privacy.py"
       - "config/public-library-exclusions.json"
@@ -67,6 +71,11 @@ on:
       - "config/production-readiness-contract.json"
       - "governance/production-readiness-area-evidence.json"
       - "tools/build_buddy_public_site.py"
+      - "tools/build_public_library.py"
+      - "tools/sync_pages_discovery.py"
+      - "tests/test_public_library.py"
+      - "index.html"
+      - "library/**"
       - "tools/build_markdown_requirement_sidecars.py"
       - "tests/markdown-requirement-sidecars-page.test.mjs"
       - "tools/audit_markdown_implementation_gaps.py"
@@ -367,15 +376,15 @@ jobs:
           python3 tools/check_pages_discovery.py
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
-      - name: Build the library and keep held-back documents out of docs/
+      - name: Build the library and stage only eligible Jekyll documentation
         run: |
           python3 tools/build_md_library.py
           python3 tools/check_public_privacy.py --check
-          python3 tools/withhold_public_docs.py
+          python3 tools/build_public_library.py --stage-docs build/pages-docs
       - name: Build rendered documentation
         uses: actions/jekyll-build-pages@v1
         with:
-          source: ./docs
+          source: ./build/pages-docs
           destination: ./_site
       - name: Combine documentation and Buddy website
         run: |
@@ -383,11 +392,7 @@ jobs:
           cp -a _site/. public_site/
           rsync -a website/ public_site/
           python3 tools/build_public_library.py --site public_site
-          for held in $(python3 -c "import sys; sys.path.insert(0, 'tools'); import withhold_public_docs as w; print(' '.join(p.removeprefix('docs/').removesuffix('.md') for p in w.held_in_docs()))"); do
-            if find public_site -path "public_site/${held}.*" -o -path "public_site/${held}/index.html" | grep -q .; then
-              echo "::error::held-back document was published: ${held}"; exit 1
-            fi
-          done
+          python3 tools/build_public_library.py --verify-privacy public_site
           python3 -m unittest tests.test_public_library tests.test_public_library_site tests.test_site_nav tests.test_dreamco_institute_programs
           touch public_site/.nojekyll
           test -s public_site/library/index.html

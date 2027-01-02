@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import re
 import sys
 import unittest
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -16,6 +18,25 @@ import sync_pages_discovery as sync
 class PagesDiscoveryTests(unittest.TestCase):
     def test_sync_check_matches_committed_discovery_files(self):
         self.assertEqual(sync.main(["--check"]), 0)
+
+    def test_sync_generator_keeps_library_fallback_crawlable(self):
+        fallback = ROOT / "library/index.html"
+        planned = sync.planned_files()[fallback]
+        self.assertEqual(planned, fallback.read_text(encoding="utf-8"))
+        self.assertNotIn('http-equiv="refresh"', planned)
+        self.assertIn('name="robots" content="index,follow"', planned)
+        self.assertIn(f'rel="canonical" href="{sync.BASE}/library/"', planned)
+        self.assertIn("Irean Jordan", planned)
+        for href in re.findall(r'href="([^"#]+)"', planned):
+            parsed = urlsplit(href)
+            if not parsed.scheme:
+                target = (fallback.parent / parsed.path).resolve()
+                if target.is_dir():
+                    target /= "index.html"
+                self.assertTrue(target.is_file(), href)
+        # The branch-root sitemap must not advertise generated-only article pages.
+        self.assertIn(f"<loc>{sync.BASE}/library/</loc>", sync.LIBRARY_SITEMAP)
+        self.assertNotIn("/library/docs/", sync.LIBRARY_SITEMAP)
 
     def test_live_layout_sitemap_canonicals_and_buttons(self):
         result = discovery.check()
