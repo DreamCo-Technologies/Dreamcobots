@@ -7,7 +7,7 @@ generator: "tools/build_md_library.py"
 
 # DreamCo Markdown Library Index
 
-All 2266 Markdown documents in this repository, sorted into 12 categories. Each entry links to the original file. Each category also has volumes that hold the full text of its documents in a few large files, for reading, search and model training. Machine-readable version: [library/index.json](library/index.json).
+All 2267 Markdown documents in this repository, sorted into 12 categories. Each entry links to the original file. Each category also has volumes that hold the full text of its documents in a few large files, for reading, search and model training. Machine-readable version: [library/index.json](library/index.json).
 
 | Category | Documents | Volumes |
 |---|---|---|
@@ -16,7 +16,7 @@ All 2266 Markdown documents in this repository, sorted into 12 categories. Each 
 | [Courses, bootcamps and study packs](#courses-and-learning) | 220 | `docs/library/courses-and-learning/volume-01.md`, `docs/library/courses-and-learning/volume-02.md`, `docs/library/courses-and-learning/volume-03.md`, `docs/library/courses-and-learning/volume-04.md` |
 | [Bot fleet](#bot-fleet) | 1185 | `docs/library/bot-fleet/volume-01.md`, `docs/library/bot-fleet/volume-02.md`, `docs/library/bot-fleet/volume-03.md`, `docs/library/bot-fleet/volume-04.md`, `docs/library/bot-fleet/volume-05.md`, `docs/library/bot-fleet/volume-06.md`, `docs/library/bot-fleet/volume-07.md` |
 | [Divisions, industries and revenue](#divisions-and-business) | 106 | `docs/library/divisions-and-business/volume-01.md` |
-| [Engines and creative studio](#engines-and-creative) | 115 | `docs/library/engines-and-creative/volume-01.md`, `docs/library/engines-and-creative/volume-02.md` |
+| [Engines and creative studio](#engines-and-creative) | 116 | `docs/library/engines-and-creative/volume-01.md`, `docs/library/engines-and-creative/volume-02.md` |
 | [Language arena](#language-arena) | 8 | `docs/library/language-arena/volume-01.md` |
 | [Architecture and contracts](#architecture-and-contracts) | 96 | `docs/library/architecture-and-contracts/volume-01.md`, `docs/library/architecture-and-contracts/volume-02.md` |
 | [Operations, repository and runbooks](#operations-and-runbooks) | 166 | `docs/library/operations-and-runbooks/volume-01.md`, `docs/library/operations-and-runbooks/volume-02.md`, `docs/library/operations-and-runbooks/volume-03.md` |
@@ -1827,6 +1827,7 @@ Game, music, video, voice and image engines, vibe coding, reverse engineering an
 - [DreamCo Media Studio — Stage 3 integration](DREAMCO_MEDIA_STUDIO_STAGE3.md) — - stages/08mediastudio/engines/musiccomposer.py: a PyTorch mel-space velocity and F0-pitch prediction network.
 - [DreamCo reverse engineering and test playbook](DREAMCO_REVERSE_ENGINEERING_PLAYBOOK.md) — This is DreamCo's own method.
 - [DreamCo Engineering Conventions](ENGINEERING_CONVENTIONS.md) — - Files: kebab-case where practical for new platform files; preserve established conventions inside existing domains.
+- [GameTitan local graphics workshop](GAMETITAN_GRAPHICS_WORKSHOP.md) — The existing game builder at website/game-builder.html#game-graphics is the game-graphics entry point; the GameTitan scene editor and vibe-game builder link to it.
 - [Buddy Hollywood & Music Studio](HOLLYWOOD_AND_MUSIC_STUDIO_SETUP.md) — From the repository root with Python 3.12, use a virtual environment.
 - [Buddy Image Distillation](IMAGE_DISTILLATION.md) — Image distillation is a governed data and model-learning workflow.
 - [Make anything: how the makers work together](MAKE_ANYTHING.md) — People choose what to make, then how: vibe code it (say it in words), reverse engineer it (study a file first), or do both.
