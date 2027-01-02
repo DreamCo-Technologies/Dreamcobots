@@ -98,7 +98,7 @@
     ".npz": 2,
     ".png": 7,
     ".ps1": 1,
-    ".py": 2588,
+    ".py": 2589,
     ".rs": 2,
     ".selfplay": 1,
     ".sh": 11,
@@ -131,7 +131,7 @@
     "reference_asset": 153,
     "server_source": 58,
     "shared_contract": 46,
-    "test": 1297,
+    "test": 1298,
     "web_asset": 261,
     "web_page": 330,
     "workflow": 357
@@ -1878,7 +1878,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 3114,
+      "bytes": 3248,
       "kind": "workflow",
       "path": ".github/workflows/gametitan-studio-core.yml",
       "suite_id": "github"
@@ -19320,7 +19320,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 251253,
+      "bytes": 251300,
       "kind": "configuration",
       "path": "config/divisions/dreamautomation.json",
       "suite_id": "task-automation"
@@ -19332,7 +19332,7 @@
       "suite_id": "distribution"
     },
     {
-      "bytes": 1104716,
+      "bytes": 1104763,
       "kind": "configuration",
       "path": "config/divisions/dreamcodelab.json",
       "suite_id": "code-lab"
@@ -19404,7 +19404,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 151422,
+      "bytes": 151469,
       "kind": "configuration",
       "path": "config/divisions/dreamflow.json",
       "suite_id": "bot-fleet"
@@ -19464,7 +19464,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 279791,
+      "bytes": 279838,
       "kind": "configuration",
       "path": "config/divisions/dreamops.json",
       "suite_id": "bot-fleet"
@@ -26640,7 +26640,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 9358,
+      "bytes": 9457,
       "kind": "documentation",
       "path": "docs/GAMETITAN_SIM_COLLEGE_VOCATIONAL_BRIDGE.md",
       "suite_id": "games-education"
@@ -27372,7 +27372,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 958907,
+      "bytes": 959433,
       "kind": "documentation",
       "path": "docs/library/index.json",
       "suite_id": "repository-contracts"
@@ -27384,7 +27384,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 285407,
+      "bytes": 285593,
       "kind": "documentation",
       "path": "docs/LIBRARY_INDEX.md",
       "suite_id": "repository-contracts"
@@ -32310,7 +32310,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 344,
+      "bytes": 463,
       "kind": "project_file",
       "path": "requirements-tools.txt",
       "suite_id": "repository-contracts"
@@ -44496,6 +44496,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 2694,
+      "kind": "test",
+      "path": "tests/test_import_onet_ooh_catalog.py",
+      "suite_id": "repository-contracts"
+    },
+    {
       "bytes": 3490,
       "kind": "test",
       "path": "tests/test_import_onet_task_statements.py",
@@ -45690,7 +45696,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 3424,
+      "bytes": 3467,
       "kind": "test",
       "path": "tests/test_repository_dependencies.py",
       "suite_id": "repository-contracts"
@@ -46038,7 +46044,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 12867,
+      "bytes": 12916,
       "kind": "test",
       "path": "tests/test_sim_college_vocational_bridge.py",
       "suite_id": "repository-contracts"
@@ -57350,7 +57356,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "605e88b8ff31b37eeaafe63e",
+  "scan_id": "819d5c2d31337d9ec4a61cd2",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -58009,13 +58015,13 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 14,
-    "files_scanned": 8974,
+    "files_scanned": 8975,
     "literal_api_routes": 312,
     "locally_testable_suites": 26,
     "platform_modules": 33,
     "provider_adapters": 17,
     "shared_route_contracts": 23,
-    "test_files": 1297,
+    "test_files": 1298,
     "test_suites": 28,
     "web_pages": 330,
     "workflows": 357

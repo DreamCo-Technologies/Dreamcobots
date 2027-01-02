@@ -127,9 +127,10 @@ Implementation: `divisions/gaming_studio/npc_personality.py`; tests:
 
 For reproducible local runtime checks with the full pinned data, use the explicit
 browser verification script (requires the separately installed Playwright and
-Chromium) and Godot probe (requires Godot 4). These are not silently skipped:
+Chromium; the Python package is pinned in `requirements-tools.txt`) and Godot probe (requires Godot 4). These are not silently skipped:
 
 ```sh
+python -m pip install playwright==1.62.0
 python -m scripts.verify_sim_college_browser --catalog /tmp/sim-college-catalog.json
 cp scripts/verify_sim_college_godot.gd /tmp/dreamco-creator-props/check_assets.gd
 godot4 --headless --editor --path /tmp/dreamco-creator-props --import

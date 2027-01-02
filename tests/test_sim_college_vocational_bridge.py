@@ -335,6 +335,7 @@ def test_existing_gametitan_ci_lane_runs_all_new_focused_contracts():
     workflow = (ROOT / ".github/workflows/gametitan-studio-core.yml").read_text()
     required = (
         "tests/test_asset_foundry.py",
+        "tests/test_import_onet_ooh_catalog.py",
         "tests/test_npc_personality.py",
         "tests/test_sim_college_vocational_bridge.py",
         "tests/test_world_law_sim.py",

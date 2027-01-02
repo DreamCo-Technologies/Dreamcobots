@@ -7,3 +7,5 @@ cryptography>=50.0.0,<51
 # Repository YAML conversion / workflow cross-checks and full schema validation.
 PyYAML>=6.0.2,<7
 jsonschema>=4.23,<5
+# Optional local Sim College end-to-end browser verification; browser runtime installed separately.
+playwright==1.62.0
