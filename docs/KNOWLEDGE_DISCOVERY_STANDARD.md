@@ -75,3 +75,7 @@ The Pages build generates a separate public-safe metadata-only projection at `we
 - Exclude generated evidence dumps, huge audits, secrets and raw datasets from broad bundles unless a focused owner-reviewed bundle is justified.
 - Keep known-conflicting architecture documents separate until claim-level reconciliation is complete.
 - Regenerate bundles and catalogs when a source changes; do not hand-edit generated outputs.
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

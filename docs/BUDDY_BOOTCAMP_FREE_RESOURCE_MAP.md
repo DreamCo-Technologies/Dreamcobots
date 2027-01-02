@@ -144,3 +144,15 @@ Buddy's current 12-course Hugging Face Learn inventory is tracked in `config/bud
 ## FreeCodeCamp full video queue and interactive curriculum inventory
 
 The shared course scheduler exposes every video ID in the checked-in freeCodeCamp metadata catalog to all 55 canonical divisions and 65 MasterBot lanes. The legacy snapshot currently contains 1,740 records and is explicitly **partial** (`inventory.complete=false`); the count is dynamic and must be refreshed from the official uploads playlist. A scheduled metadata-only workflow now verifies playlist-count/unique-ID equality and opens a review PR; it never pushes directly to main. The interactive curriculum's 37 superblocks, 38 chapters, 217 modules, 779 unique blocks and 14,038 challenges are a dated inventory snapshot and require an upstream refresh before any full-coverage claim. Lesson content, tests and transcripts remain rights-gated and must be individually verified.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_buddy_bootcamp_resource_catalog.py](tools/build_buddy_bootcamp_resource_catalog.py)
+- [website/buddy-bootcamp-resource-picker.js](website/buddy-bootcamp-resource-picker.js)
+- [tools/audit_buddy_bootcamp_coverage.py](tools/audit_buddy_bootcamp_coverage.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/buddy-bootcamp-resource-picker.test.mjs](tests/buddy-bootcamp-resource-picker.test.mjs)

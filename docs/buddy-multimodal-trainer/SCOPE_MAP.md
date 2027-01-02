@@ -20,3 +20,15 @@ Repo: DreamCo-Technologies/Dreamcobots at tree `2ccd678e5a242e085285cae1f7cf6818
 - **Video**: quality gate config requires license + hash; enforcement not confirmed in code. Partial.
 - **User uploads**: not a media type in the fabric; consent.py covers only voice/image cloning, not upload ownership attestation for training or resale. Missing.
 - **Cross-cutting**: nothing maps a lesson's provenance through to LP-/RP-/DP- package sellability. This is the core gap.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_source_bootcamp_planner.py](tools/buddy_source_bootcamp_planner.py)
+- [tools/buddy_source_learning_engine.py](tools/buddy_source_learning_engine.py)
+- [tools/buddy_source_selector.py](tools/buddy_source_selector.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_source_learning_engine.py](tests/test_buddy_source_learning_engine.py)

@@ -34,3 +34,16 @@ With the pinned scanner installed and trusted owner verification keys supplied b
 python -m tools.review_gitleaks_findings --repository-root . --reviews config/security/gitleaks-reviewed-findings.json --output artifacts/release
 
 Inspect both original scan statuses, finding_count, approved_count, unresolved_count, and pass in the gate output. Exact signed proven findings may be accepted by this supply-chain gate but remain recorded findings. A zero or reviewed result from one scan mode cannot substitute for the other. Production rollout, account key enrollment, actual credential rotation, and full release certification remain separate approvals and checks.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/master_teacher_evidence_gate.py](tools/master_teacher_evidence_gate.py)
+- [tools/build_division_owner_review_queue.py](tools/build_division_owner_review_queue.py)
+- [tools/review_gitleaks_findings.py](tools/review_gitleaks_findings.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_master_teacher_evidence_gate.py](tests/test_master_teacher_evidence_gate.py)
+- [tests/test_review_gitleaks_findings.py](tests/test_review_gitleaks_findings.py)

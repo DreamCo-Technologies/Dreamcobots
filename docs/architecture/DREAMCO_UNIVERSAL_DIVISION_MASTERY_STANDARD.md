@@ -65,3 +65,15 @@ Every lane produces both a human learning path (lessons, guided examples, projec
 7. Publish certificates only after all required gates and human review pass.
 
 **Truth status:** This standard defines the contract. It does not claim that 195 models are trained, 65 lanes are mastered, or any division is production-certified.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/dreamco_division_mastery_orchestrator.py](tools/dreamco_division_mastery_orchestrator.py)
+- [tools/build_dreamco_universal_bot_learning_manifests.py](tools/build_dreamco_universal_bot_learning_manifests.py)
+- [tools/validate_dreamco_mastery_registry.py](tools/validate_dreamco_mastery_registry.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_dreamco_division_mastery_orchestrator.py](tests/test_dreamco_division_mastery_orchestrator.py)

@@ -47,8 +47,21 @@ Historical conversations must be exported by the owner and added under `governan
 
 ## Outputs
 
-- `artifacts/dreamco-reconciliation/production-readiness-master-list.json`
+- artifacts/dreamco-reconciliation/production-readiness-master-list.json (planned — not in the repository yet)
 - `artifacts/dreamco-reconciliation/production-readiness-master-list.md`
-- `artifacts/dreamco-reconciliation/resource-routing-inventory.json`
+- artifacts/dreamco-reconciliation/resource-routing-inventory.json (planned — not in the repository yet)
 
 The daily report is an inventory and decision queue, not an assertion that the system is production-ready.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/dreamco_production_readiness.py](tools/dreamco_production_readiness.py)
+- [tools/dreamco_global_reconciliation.py](tools/dreamco_global_reconciliation.py)
+- [tools/generate_dreamco_repository_master_map.py](tools/generate_dreamco_repository_master_map.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_dreamco_global_reconciliation.py](tests/test_dreamco_global_reconciliation.py)
+- [tests/test_dreamco_production_readiness.py](tests/test_dreamco_production_readiness.py)

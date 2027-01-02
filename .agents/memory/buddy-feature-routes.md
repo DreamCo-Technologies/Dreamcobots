@@ -35,3 +35,14 @@ description: All 16 Buddy API routes, their status, and key dependencies
 - "Vibe Code" is the 5th chat mode (cyan, with stack quick-select buttons)
 
 **Why:** Routes must be in routes.ts because Vite's catch-all intercepts anything registered outside registerRoutes().
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_feature_reconstruction.py](tools/buddy_feature_reconstruction.py)
+- [tools/build_buddy_dataset_routes.py](tools/build_buddy_dataset_routes.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_feature_reconstruction.py](tests/test_buddy_feature_reconstruction.py)

@@ -49,7 +49,7 @@ The restored plan files `reports/DATA_PACKAGE_PRODUCT_PLAN.md` and `reports/data
   - The plan text's `validation` is implemented as `validation_evidence_ids`, with `sandbox`, `benchmark`, `holdout`, and `regression` lists. That is the key name in the plan JSON.
   - `perspectives_used` must use values from `buddy/learning/multi_perspective_policy.json`.
   - The gate checks `asset.json` against `provenance.json` (ids, ownership class, integrity hash, source versions, rights claims). A contradiction caps the outcome at `reference_only`. A missing or incomplete record only blocks sale.
-- `buddy/learning/sellable_package_schema.json` (plan 5.3) was **not** created. It would duplicate `schemas/data_package.manifest.schema.json`, which is the schema CI should use.
+- buddy/learning/sellable_package_schema.json (planned — not in the repository yet) (plan 5.3) was **not** created. It would duplicate `schemas/data_package.manifest.schema.json`, which is the schema CI should use.
 
 ## 3. Test results
 
@@ -96,9 +96,9 @@ Source asset (read-only): `<workspace>/edu-career-pathways/study_plans/11.0701_c
 | commercial_package_potential | 35 |
 | maintenance/updateability | 75 |
 
-One-line reasons for each score are in `as_is/candidate.json`.
+One-line reasons for each score are in `data/dreamco_knowledge/assets/_candidates/edu_cs_11.0701/as_is/candidate.json`.
 
-**Gate as-is** (`as_is/license_gate.json`): **`reference_only`**.
+**Gate as-is** (`data/dreamco_knowledge/assets/_candidates/edu_cs_11.0701/as_is/license_gate.json`): **`reference_only`**.
 - Failed rights checks:
   - `provenance_schema_conformance`: no `provenance.json`.
   - `ownership_class_valid`: missing on the asset and both sources.
@@ -107,7 +107,7 @@ One-line reasons for each score are in `as_is/candidate.json`.
 - Passed: `sources_pinned` and `no_blocked_flags_or_categories`.
 - Warnings: the footer lacks the trademark notice and a "DreamCo has modified" statement, and doesn't state the crosswalk's CC BY 4.0 license.
 
-**Gate on the corrected example** (`corrected/`, output also in `templates/license_gate.json`): **`approved_for_private_use`**.
+**Gate on the corrected example** (`corrected/`, output also in `data/dreamco_knowledge/assets/_candidates/edu_cs_11.0701/templates/license_gate.json`): **`approved_for_private_use`**.
 - All rights checks pass.
 - The committed outputs (`as_is/`, `corrected/`, `templates/`) were regenerated on 2026-10-03 with `--evaluated-at 2026-10-03T00:00:00-05:00`, from the repo root, with relative paths. The outcomes are unchanged.
 - The regeneration ran without `--asset-root` because the source study plan lives only in the Edu-Career-Pathways checkout, which was not read for this run. As a result:
@@ -121,7 +121,7 @@ One-line reasons for each score are in `as_is/candidate.json`.
 
 ## 5. O*NET ingest
 
-- `config/generated/universal-work-ai-catalog.json` is **not on origin/main**.
+- config/generated/universal-work-ai-catalog.json (planned — not in the repository yet) is **not on origin/main**.
 - `python3 tools/build_universal_work_ai_catalog.py` ran in the worktree: **ok**, about 15 s, 1,016 occupations, 18,796 tasks, 26,683,062 bytes.
   - The content matches the earlier `<workspace>/onet-ingest` copy; only the source URL differs.
   - The source zip `db_30_3_excel.zip` has sha256 `78703906…f6aa`, which matches the earlier provenance record.
@@ -139,7 +139,7 @@ One-line reasons for each score are in `as_is/candidate.json`.
 
 ## 6. Remaining gaps
 
-1. **`buddy/learning/multi_view_synthesizer.py` has not been started** (plan section 8 item 3). No `_mvp_demo` sandbox asset exists.
+1. **buddy/learning/multi_view_synthesizer.py (planned — not in the repository yet) has not been started** (plan section 8 item 3). No `_mvp_demo` sandbox asset exists.
 2. **The O*NET catalog is not committed**, and no commit/gitignore policy has been chosen. The 30.3 vs 31.0 mismatch is still open in the tool.
 3. DP-ONET-OCC-SYN 0.0.1 has no assets, samples, scorecard, quality run, or benchmark run, so its status stays `pending`.
 4. The CS sample has no machine layer, DreamCo analysis, or validation evidence. Its footer is missing the trademark notice, a "DreamCo has modified" statement, and the crosswalk license statement; fixing these is Edu-Career-Pathways' call, in `build.py`.

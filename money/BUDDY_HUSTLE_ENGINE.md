@@ -109,3 +109,15 @@ The score is a prioritization aid, not a promise of income.
 `user_goal -> profile -> opportunity discovery -> evidence gathering -> risk/terms check -> economics estimate -> personalized plan -> sandbox/draft -> user approval -> bounded execution -> measurement -> optimization`
 
 Buddy should continually learn which legitimate workflows create measurable value for different user profiles and turn successful workflows into reusable capability packages.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [shared/buddy-role-engine-contract.ts](shared/buddy-role-engine-contract.ts)
+- [tools/buddy_bootcamp_engine.py](tools/buddy_bootcamp_engine.py)
+- [tools/buddy_learning_income_engine.py](tools/buddy_learning_income_engine.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_learning_income_engine.py](tests/test_buddy_learning_income_engine.py)

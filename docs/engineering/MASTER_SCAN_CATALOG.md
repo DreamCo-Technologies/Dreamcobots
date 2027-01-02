@@ -15,8 +15,8 @@ This file is an index, not a second scanner registry. The canonical machine-read
 
 Generated outputs are owned by their generator and must not be hand-edited:
 
-- `config/generated/engineering-scan-catalog-latest.json`
-- `config/generated/daily-engineering-scan-latest.json`
+- config/generated/engineering-scan-catalog-latest.json (planned — not in the repository yet)
+- config/generated/daily-engineering-scan-latest.json (planned — not in the repository yet)
 - `reports/ENGINEERING_SCAN_CATALOG.md`
 - `reports/DAILY_ENGINEERING_SCAN.md`
 
@@ -67,3 +67,10 @@ The existing authorized Pages control is `website/buddy-control.html`. Its comma
 - A catalog row, scheduled workflow, or generated artifact is not proof of training, benchmark success, live verification, or production readiness.
 
 Current run evidence and regressions are tracked in `DAILY_SCAN_HISTORY.md`, `SCAN_REGRESSION_TRACKER.md`, and `config/engineering-recovery-findings.json`.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_control_plane.py](tests/test_buddy_control_plane.py)
+- [tests/test_run_everything_now.py](tests/test_run_everything_now.py)
+- [tests/test_run_everything_now_workflow_security.py](tests/test_run_everything_now_workflow_security.py)

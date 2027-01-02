@@ -26,3 +26,15 @@ The evidence records a SHA-256 of the resource map, database identity, namespace
 ## Safety boundary
 
 This probe does not create schemas or tables, execute migrations, grant privileges, or write application data. Namespace provisioning and migrations remain a separately reviewed change. A successful probe is not a production certification; it proves only connectivity and schema inventory at the recorded time.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/dreamco_division_mastery_orchestrator.py](tools/dreamco_division_mastery_orchestrator.py)
+- [buddy/datasets/postgres_probe.py](buddy/datasets/postgres_probe.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_postgres_probe.py](tests/test_buddy_postgres_probe.py)
+- [tests/test_dreamco_division_mastery_orchestrator.py](tests/test_dreamco_division_mastery_orchestrator.py)

@@ -38,3 +38,12 @@ This registry distinguishes repository-controlled capability cores from official
 - keep professional language for business, legal, medical, financial, emergency, and government contexts
 - inspect open-source code before execution and preserve license obligations
 - limit one scheduled task to 24 hours and make long-running work cancellable
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/generate_buddy_platform_expansion.py](tools/generate_buddy_platform_expansion.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

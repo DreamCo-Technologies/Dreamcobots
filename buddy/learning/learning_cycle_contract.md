@@ -37,3 +37,14 @@ A promotion requires more than a successful boolean or the presence of a source 
 - regression and safety result references.
 
 A repository inventory, catalog row, workflow definition, passing controller unit test, or generated success-shaped JSON record is not an executed benchmark. Inventory-only events remain diagnostic learning candidates and must never be promoted. Model-weight or adapter claims additionally require a separate authorized training manifest and checkpoint hash; this evidence runner does not train weights.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [shared/buddy-personality-contract.ts](shared/buddy-personality-contract.ts)
+- [shared/buddy-role-engine-contract.ts](shared/buddy-role-engine-contract.ts)
+- [shared/buddy-success-contract.ts](shared/buddy-success-contract.ts)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

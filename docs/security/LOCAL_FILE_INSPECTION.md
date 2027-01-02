@@ -77,3 +77,17 @@ entry point is not proof of real endpoint access, AV accuracy, background
 protection, managed-device policy compliance, an EDR integration or production
 certification. Those require separate authorization, agent packaging, operating
 system-specific connectors and independent evaluation.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/security/local_file_inspection.py](buddy/security/local_file_inspection.py)
+- [server/buddy-local-chat-adapter.ts](server/buddy-local-chat-adapter.ts)
+- [tools/buddy_local_bridge.py](tools/buddy_local_bridge.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/buddy-local-chat-adapter.test.ts](tests/buddy-local-chat-adapter.test.ts)
+- [tests/test_buddy_local_bridge.py](tests/test_buddy_local_bridge.py)
+- [tests/test_buddy_security_local_file_inspection.py](tests/test_buddy_security_local_file_inspection.py)

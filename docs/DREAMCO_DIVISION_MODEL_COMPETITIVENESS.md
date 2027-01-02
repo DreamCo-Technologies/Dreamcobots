@@ -48,3 +48,16 @@ Data rights are mandatory. User-controlled sources require explicit purpose-spec
 ## Current status
 
 This PR adds the policy and a deterministic fleet-profile builder. It does not train 65 models, provision GPUs, create provider credentials, or prove model competitiveness. The first execution target is to generate all 65 model profiles, then reconcile the authoritative 45-domain map, select base models with license checks, and establish domain-specific baselines.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/dreamco_division_mastery_orchestrator.py](tools/dreamco_division_mastery_orchestrator.py)
+- [buddy/models/division_model_registry.py](buddy/models/division_model_registry.py)
+- [tools/build_division_45m_model_blueprints.py](tools/build_division_45m_model_blueprints.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_division_model_registry.py](tests/test_division_model_registry.py)
+- [tests/test_dreamco_division_mastery_orchestrator.py](tests/test_dreamco_division_mastery_orchestrator.py)

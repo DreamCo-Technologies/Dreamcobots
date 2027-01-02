@@ -161,3 +161,7 @@ The current source rights manifest and user-data manifest are empty. Therefore t
 
 The tokenizer stage now has a 12-lesson Buddy course: [Buddy Tokenizer Engineering and Training Course](../../../docs/BUDDY_TOKENIZER_TRAINING_STUDY_GUIDE.md), with its syllabus at `config/buddy-tokenizer-training-curriculum.json`. Make the lessons available as shared foundations to all 55 divisions and 65 MasterBot lanes where relevant, while keeping the accountable owner as Grok-HF-Tokenizers under its existing DreamAIInfra crosswalk. Do not auto-assign every lane or change canonical ownership; division-specific adoption must use reviewed ownership mappings. Keep the course references link-only unless the exact source grants additional rights. The curriculum's mastery gate requires exercises, reproducibility, independent held-out evaluation and model/tokenizer compatibility checks.
 
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_organize_buddy_learning_assets.py](tests/test_organize_buddy_learning_assets.py)

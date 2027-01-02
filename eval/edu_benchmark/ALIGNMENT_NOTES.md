@@ -29,7 +29,7 @@ edu-mastery-scorecards is a **separate teammate repo** (Grok-Edu-Mastery-Scoreca
 Their tests: `python3 -B -m unittest -v tests.test_cert_gate` → 9 run, 8 ok, 1 skipped (jsonschema not installed). This matches their tests/RESULTS.txt.
 
 ## 3. Conflicts (recorded, NOT resolved)
-1. **Name collision.** Their F0–F4 are course-card floors, not the Buddy frontier tiers `frontier/F0.packet.json` is waiting on. F0 numeric floors **stay null**. Their values are recorded as non-binding refs.
+1. **Name collision.** Their F0–F4 are course-card floors, not the Buddy frontier tiers `eval/edu_benchmark/frontier/F0.packet.json` is waiting on. F0 numeric floors **stay null**. Their values are recorded as non-binding refs.
 2. **Floors are lower.** F1 0.70 and F2–F4 0.80 sit below SET7 0.90 (policy:52-54). They are not adopted into any packet.
 3. **Their gate accepts weakening** (I probed a /tmp copy). A card that lowers F2 min_score to 0.1 passes with score 0.15. A certificate at F0 with a 0-score diagnostic passes, which is a vanity cert under SET7:80. Duplicate `bench_id`s collapse and the last one wins (cert_gate.py:49), which hides a failing rep.
 4. **Reps.** Their gate has 1 result per bench. Ours needs ≥3 comparable reps (same fixture/grader/subject) (policy:55).

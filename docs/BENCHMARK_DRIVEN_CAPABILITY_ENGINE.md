@@ -95,3 +95,14 @@ Use separate holdouts, transfer tasks, regression suites, and real-world task ev
 ## Frontier comparison
 
 When comparing Buddy with external models, publish the task definition, model/version, tools, prompts or evaluation conditions where appropriate, dataset version, scoring method, and limitations. The objective is measurable capability improvement, not marketing claims.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/dreamco_benchmark_v2_engine.py](tools/dreamco_benchmark_v2_engine.py)
+- [tools/build_universal_capability_benchmark.py](tools/build_universal_capability_benchmark.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_dreamco_benchmark_v2_engine.py](tests/test_dreamco_benchmark_v2_engine.py)

@@ -30,3 +30,15 @@ Truth: drafts only; no frontier claim; no production_ready flip.
 
 Pinned suite run; cost/latency/external-assist logged; artifacts under `evidence/frontier/`.
 Peer beat/match = F1+, not F0.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/create_buddy_engineering_exam.py](tools/create_buddy_engineering_exam.py)
+- [tools/create_buddy_library_guide_draft.py](tools/create_buddy_library_guide_draft.py)
+- [tools/create_buddy_model_benchmark.py](tools/create_buddy_model_benchmark.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_create_buddy_engineering_exam.py](tests/test_create_buddy_engineering_exam.py)

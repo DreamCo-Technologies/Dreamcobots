@@ -58,3 +58,10 @@ Public benchmark material and private holdouts must be separated. Holdout answer
 - A generated lesson or challenge specification is not a trained model or an awarded mastery credential.
 - A passing offline test is not proof of production readiness, legal compliance, or an air-gapped security certification.
 - PR regression drafts and Upgrade #101 proposals require human review and are never auto-merged.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_dreamco_benchmark_v2_engine.py](tests/test_dreamco_benchmark_v2_engine.py)
+- [tests/test_dreamco_patch_ast_guard.py](tests/test_dreamco_patch_ast_guard.py)
+- [tests/test_leaderboard_math.py](tests/test_leaderboard_math.py)

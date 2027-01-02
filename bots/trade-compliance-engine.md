@@ -51,3 +51,13 @@ implement or configure adapters, pass sandbox checks, add authentication, and ve
 
 ---
 *Generated/updated by tools/ensure_bots_production_ready.py — profile completeness only; runtime production requires evidence.*
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/compliance/ai_law_compliance_engine.py](buddy/compliance/ai_law_compliance_engine.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_ai_law_compliance_engine.py](tests/test_ai_law_compliance_engine.py)

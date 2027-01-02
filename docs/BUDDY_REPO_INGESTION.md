@@ -18,3 +18,15 @@ The allowlist indexes first-party config, docs, stages, tools, tests, website, w
 - The indexer requires an approval ticket and an external Ed25519 signing key; never commit the private key.
 - Buddy must quote/cite only retrieved excerpts and must say when the index is missing or stale.
 - This PR adds the ingestion and query implementation. The actual index build, signature verification, artifact publication, and Buddy runtime integration must execute on the trusted repository worker before claiming ingestion is complete.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_local_repository.py](tools/buddy_local_repository.py)
+- [tools/buddy_repo_learning.py](tools/buddy_repo_learning.py)
+- [tools/buddy_source_bootcamp_planner.py](tools/buddy_source_bootcamp_planner.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_repo_learning.py](tests/test_buddy_repo_learning.py)

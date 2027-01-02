@@ -35,3 +35,8 @@ It verifies that the owners cannot see, append to, or delete one another's conve
 ## Production release gates
 
 CI integration evidence is necessary but not a production certification. Before deployment, verify the real application connection role has no superuser or `BYPASSRLS` privilege, apply migrations through the existing migration runner, verify OAuth and cookie configuration, and run a two-account smoke test against the deployed database. Do not mark Buddy production-ready until those checks are recorded against the deployed commit.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_conversation_learning_policy.py](tools/buddy_conversation_learning_policy.py)

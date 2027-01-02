@@ -30,3 +30,13 @@ Buddy speaks **everyday English**. GitHub still uses the technical words underne
 - "Did the robot check pass?"
 - "Show me the easy map of this project."
 - "Fix the noise tickets, keep the real ones."
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/easy_github/buddy_easy_github.py](buddy/easy_github/buddy_easy_github.py)
+- [buddy/easy_github/buddy_easy_github_test.py](buddy/easy_github/buddy_easy_github_test.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

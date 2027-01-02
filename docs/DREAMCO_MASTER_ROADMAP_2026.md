@@ -11,7 +11,7 @@ DreamCoBots is intended to become a production-grade bot ecosystem with a common
 ## Architecture Principles
 
 1. Every production bot follows the canonical DreamCo bot contract.
-2. Every bot integrates `framework/global_ai_sources_flow.py` and cannot bypass governance stages.
+2. Every bot integrates framework/global_ai_sources_flow.py (planned — not in the repository yet) and cannot bypass governance stages.
 3. CI validates framework compliance before merge.
 4. Learning and evolution happen behind sandbox and evaluation gates.
 5. Secrets never live in source code.
@@ -207,3 +207,12 @@ AI agents and autonomous workflows should not silently deploy untested changes, 
 ## Revenue Guardrails
 
 Revenue numbers in planning documents are targets or historical/market estimates, not guarantees. Financial, legal, grant, real-estate, crypto, and regulated workflows must use appropriate human review, disclosures, permissions, and compliance controls.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/generate_dreamco_repository_master_map.py](tools/generate_dreamco_repository_master_map.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

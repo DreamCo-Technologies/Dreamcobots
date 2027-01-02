@@ -46,3 +46,13 @@ A DreamCo-authored adapter or fine-tune does not automatically make the underlyi
 Maintain THIRD_PARTY_NOTICES.md with exact component, version/revision, copyright holder, license, attribution, source URL, modifications, and distribution obligations. Do not create a blanket root license purporting to relicense third-party components.
 
 Block commercial release if item-level rights evidence, training permission, commercial permission, attribution, privacy/PII review, provenance integrity, base-model terms, model lineage, independent evaluation, release approval, or withdrawal review is missing. Required outputs: signed rights report, third-party notices, dataset manifest, model card, checkpoint SHA-256, license inventory, evaluation report, SBOM, and rollback/withdrawal procedure.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/datasets/clean_room_rights.py](buddy/datasets/clean_room_rights.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_clean_room_rights.py](tests/test_clean_room_rights.py)

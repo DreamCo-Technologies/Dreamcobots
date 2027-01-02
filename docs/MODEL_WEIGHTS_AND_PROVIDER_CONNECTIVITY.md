@@ -70,3 +70,12 @@ Catalog presence is discovery evidence only; it is never a production-readiness 
 - [AWS Labs serving Amazon Ergo on an 8-GPU B200 node](https://awslabs.github.io/accelerated-compute-tutorials/ai-infra/model-recipes/ergo/p6-b200/)
 - [Hugging Face Hub model download documentation](https://huggingface.co/docs/hub/models-downloading)
 - [NVIDIA DGX GB200 platform](https://www.nvidia.com/en-us/data-center/dgx-gb200/)
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [shared/model-provider-sources.ts](shared/model-provider-sources.ts)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

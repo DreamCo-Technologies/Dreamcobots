@@ -137,3 +137,15 @@ Mirror under Empire HQ board when ready; do not push until SET owner asks.
 2. "Original synthesis" detection — need similarity / human-review bar before sellable_ok.
 3. Whether paid Buddy Bootcamp access that *mentions* OCW concepts counts as commercial derivative (MIT: use-based; internal OK; selling courses *based on OCW materials* is called out as prohibited — keep Bootcamp lessons DreamCo-authored).
 4. Coordination with Data-Package-Merchant + LP-factory sellable gate for one shared export checklist.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/media/model_license_gate.py](buddy/media/model_license_gate.py)
+- [tools/license_provenance_gate.py](tools/license_provenance_gate.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_license_provenance_gate.py](tests/test_license_provenance_gate.py)
+- [tests/test_media_model_license_gate.py](tests/test_media_model_license_gate.py)

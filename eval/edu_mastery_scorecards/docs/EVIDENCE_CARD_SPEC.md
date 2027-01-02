@@ -1,6 +1,6 @@
 # Course Mastery Evidence Card: spec v1.0
 
-One card per (course, learner). Schema: `schema/course_evidence_card.schema.json`. Gate: `gate/cert_gate.py`.
+One card per (course, learner). Schema: `eval/edu_mastery_scorecards/schema/course_evidence_card.schema.json`. Gate: `eval/edu_mastery_scorecards/gate/cert_gate.py`.
 
 ## Rule
 **No completion certificate without benches.** A card may carry `certificate` or `status: certified` only when every
@@ -28,3 +28,12 @@ required bench for the claimed floor, and every lower floor, has a `bench_result
 ## Usage
 `python3 gate/cert_gate.py card.json` exits 0 on PASS, 1 on FAIL with reasons. Tests: `python3 -m unittest -v tests.test_cert_gate`.
 All files in `examples/` are EXAMPLE data with placeholder hashes, not real learner results.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_buddy_pages_mastery_evidence.py](tools/build_buddy_pages_mastery_evidence.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

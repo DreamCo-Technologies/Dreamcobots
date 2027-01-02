@@ -34,3 +34,10 @@ Open `website/model-foundry.html` from the published Bootcamp site. It builds a 
 - QLoRA GPU hardware compatibility validation on a provisioned worker.
 - A live end-to-end training run and independent benchmark result.
 - Buddy live-chat retrieval integration for the signed repository index; dashboard polls GitHub Actions and links to downloadable run artifacts.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_dreamco_model_foundry.py](tests/test_dreamco_model_foundry.py)
+- [tests/test_dreamco_model_foundry_workflow.py](tests/test_dreamco_model_foundry_workflow.py)
+- [tests/test_model_foundry.py](tests/test_model_foundry.py)

@@ -55,3 +55,10 @@ A free model trained on free hardware can become clear and useful. Matching Elev
 ## How to judge it
 
 Use 20 sentences the model has never seen, and only voices with written permission. Record word errors, speaker similarity, seconds of work per second of audio, and scores from at least five listeners who don't know which clip is which.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_image_distillation.py](tests/test_buddy_image_distillation.py)
+- [tests/test_image_training_corpus.py](tests/test_image_training_corpus.py)
+- [tests/vision-image-route.test.mjs](tests/vision-image-route.test.mjs)

@@ -1,6 +1,6 @@
 # Native starter model scoreboard
 
-2027-01-01 17:12 UTC. Machine: Linux-7.0.0-1018-aws-x86_64-with-glibc2.39, 4 cores. Data: generated, rights-free practice text (`curriculum/synthetic.py`). Energy: not measured: this machine exposes no power counter (RAPL); CPU seconds are given instead.
+2027-01-01 17:12 UTC. Machine: Linux-7.0.0-1018-aws-x86_64-with-glibc2.39, 4 cores. Data: generated, rights-free practice text (`starter_models/curriculum/synthetic.py`). Energy: not measured: this machine exposes no power counter (RAPL); CPU seconds are given instead.
 
 ## Same answer and learning
 

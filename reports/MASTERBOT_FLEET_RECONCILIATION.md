@@ -51,3 +51,14 @@ The AI-college assignment registry has 65 lanes and 260 task-tier buckets. Curre
 ## Production boundary
 
 Identity and crosswalk structure are reconciled. Operational readiness remains blocked until rights-approved curriculum tasks, required bot-role assignment evidence, full-weight training, independent evaluation, runtime isolation, and release gates have actual evidence. No trained or production-ready claims are made.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/reconcile_masterbot_fleet.py](tools/reconcile_masterbot_fleet.py)
+- [tools/build_fleet_shared_improvement_adoption_map.py](tools/build_fleet_shared_improvement_adoption_map.py)
+- [tools/check_shared_fleet_improvement_inheritance.py](tools/check_shared_fleet_improvement_inheritance.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

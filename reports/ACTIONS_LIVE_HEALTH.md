@@ -30,35 +30,46 @@ Workflows with failures in the last 30 days: **9**
 - `observability.yml`
 
 ## Active GitHub workflows with no local file
-- `.github/workflows/all-bot-sandbox-campaign.yml`
-- `.github/workflows/auto-merge-intake.yml`
-- `.github/workflows/benchmark-mastery-distillation.yml`
+- .github/workflows/all-bot-sandbox-campaign.yml (planned — not in the repository yet)
+- .github/workflows/auto-merge-intake.yml (planned — not in the repository yet)
+- .github/workflows/benchmark-mastery-distillation.yml (planned — not in the repository yet)
 - `.github/workflows/buddy-bootcamp-resource-categories.yml`
 - `.github/workflows/buddy-custom-training-rewards.yml`
-- `.github/workflows/buddy-daily-capability-gap-lab.yml`
-- `.github/workflows/buddy-evidence-acquisition-tests.yml`
-- `.github/workflows/buddy-failure-learning.yml`
+- .github/workflows/buddy-daily-capability-gap-lab.yml (planned — not in the repository yet)
+- .github/workflows/buddy-evidence-acquisition-tests.yml (planned — not in the repository yet)
+- .github/workflows/buddy-failure-learning.yml (planned — not in the repository yet)
 - `.github/workflows/buddy-inhouse-capability-certification.yml`
-- `.github/workflows/buddy-learning-runtime-integration.yml`
-- `.github/workflows/buddy-navigation-bootcamp.yml`
-- `.github/workflows/buddy-preventive-site-audit.yml`
-- `.github/workflows/buddy-production-evidence-preflight.yml`
+- .github/workflows/buddy-learning-runtime-integration.yml (planned — not in the repository yet)
+- .github/workflows/buddy-navigation-bootcamp.yml (planned — not in the repository yet)
+- .github/workflows/buddy-preventive-site-audit.yml (planned — not in the repository yet)
+- .github/workflows/buddy-production-evidence-preflight.yml (planned — not in the repository yet)
 - `.github/workflows/buddy-provider-learning-libraries.yml`
-- `.github/workflows/buddy-recovery-systems.yml`
-- `.github/workflows/buddy-safe-repair.yml`
-- `.github/workflows/buddy-self-build.yml`
+- .github/workflows/buddy-recovery-systems.yml (planned — not in the repository yet)
+- .github/workflows/buddy-safe-repair.yml (planned — not in the repository yet)
+- .github/workflows/buddy-self-build.yml (planned — not in the repository yet)
 - `.github/workflows/buddy-task-store-tests.yml`
 - `.github/workflows/buddy-teacher-coverage-audit.yml`
 - `.github/workflows/buddy-training-methods-hub.yml`
 - `.github/workflows/buddy-training-taxonomy.yml`
-- `.github/workflows/ci-automation.yml`
-- `.github/workflows/ci.yml`
+- .github/workflows/ci-automation.yml (planned — not in the repository yet)
+- `media_studio/.github/workflows/ci.yml`
 - `.github/workflows/codex-scan-only.yml`
-- `.github/workflows/compatibility-repair-apply.yml`
-- `.github/workflows/consolidated-evidence.yml`
-- `.github/workflows/dependency-security-repair.yml`
-- `.github/workflows/dreamco-build.yml`
-- `.github/workflows/dreamco-five-minute-status-monitor.yml`
+- .github/workflows/compatibility-repair-apply.yml (planned — not in the repository yet)
+- .github/workflows/consolidated-evidence.yml (planned — not in the repository yet)
+- .github/workflows/dependency-security-repair.yml (planned — not in the repository yet)
+- .github/workflows/dreamco-build.yml (planned — not in the repository yet)
+- .github/workflows/dreamco-five-minute-status-monitor.yml (planned — not in the repository yet)
 
 ## Evidence boundary
 Live run state proves observed GitHub execution status only. It does not prove application correctness, benchmark mastery, or production readiness.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/audit_actions_health.py](tools/audit_actions_health.py)
+- [tools/audit_actions_live.py](tools/audit_actions_live.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_benchmark_runner_main_postcss_vite_audit_actions_health_optional.py](tests/test_buddy_benchmark_runner_main_postcss_vite_audit_actions_health_optional.py)

@@ -58,3 +58,7 @@ No events means `unknown` for that model/category. Invalid signatures or incompl
 ## Current implementation boundary
 
 The consumer, contract, CI invocation, and focused tests are implemented in this change. Runtime producer integration, protected-secret provisioning, durable production evidence storage, and independent 120-model training/evaluation remain separate deployment gates. Until those are verified with real receipts, the report must not be represented as proof of live study, coding, image distillation, or model-weight training.
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

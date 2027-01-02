@@ -35,3 +35,8 @@ python3 -m pytest -q tests/test_industry_parity.py
 ## Truth
 
 A passing score means the repository contains the named artifacts. It does not mean a model is trained, an API is live, or an industry is production-ready.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_industries_engine_funding_specs.py](tests/test_industries_engine_funding_specs.py)

@@ -125,3 +125,7 @@ The proposed 384-hidden / 19-layer / 8-head / 1,536-intermediate / 512-vocabular
 The binding target is 65 independent MasterBot models plus 55 independent domain-specialist models: **120 separate models, each with exactly 54,342,144 measured trainable parameters**. A domain-to-MasterBot mapping never merges model identity or training lineage. Each model requires its own tokenizer, rights-cleared dataset and split lineage, training run, optimizer state, full-weight checkpoint, independent evaluation, model card and release identity.
 
 The proposed 384-hidden / 19-layer / 8-head / 1,536-intermediate / 512-vocabulary blueprint is the exact-count target. Runtime factories, tokenizer round-trip coverage, training guards and checkpoint validators must be migrated and verified before training. The former 45,000,000-parameter target is superseded by APR-020. See `docs/architecture/CANONICAL_120_MODEL_FLEET_54342144.md`.
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

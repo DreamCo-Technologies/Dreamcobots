@@ -34,3 +34,8 @@ O*NET-SOC codes, titles, element IDs, element names and the IM values that are k
 `source_refs` (file, member sha256, keys).
 
 USDOL/ETA has not approved, endorsed, or tested these modifications.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_build_dp_onet_occ_syn_sample.py](tests/test_build_dp_onet_occ_syn_sample.py)

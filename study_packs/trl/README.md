@@ -4,9 +4,9 @@
 
 This folder has templates for three training stages with Hugging Face TRL (target version 1.14.0):
 
-- `recipes/sft.yaml` for supervised fine-tuning (`SFTConfig` and `SFTTrainer`)
-- `recipes/dpo.yaml` for preference tuning from the SFT checkpoint (`DPOConfig` and `DPOTrainer`)
-- `recipes/grpo.yaml` for reward-based RL from the SFT checkpoint (`GRPOConfig` and `GRPOTrainer`)
+- recipes/sft.yaml (planned — not in the repository yet) for supervised fine-tuning (`SFTConfig` and `SFTTrainer`)
+- recipes/dpo.yaml (planned — not in the repository yet) for preference tuning from the SFT checkpoint (`DPOConfig` and `DPOTrainer`)
+- `study_packs/trl/recipes/grpo.yaml` for reward-based RL from the SFT checkpoint (`GRPOConfig` and `GRPOTrainer`)
 
 All three use LoRA through PEFT.
 

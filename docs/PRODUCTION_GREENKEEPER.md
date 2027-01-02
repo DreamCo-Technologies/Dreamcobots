@@ -29,3 +29,13 @@ DreamCo's Actions and pull-request review systems use a persistent evidence-firs
 ## Green means
 
 A subsystem is green only when its applicable checks pass. Repository-wide green is a measured state, not a label that the automation can invent.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/dreamco_production_readiness.py](tools/dreamco_production_readiness.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_dreamco_production_readiness.py](tests/test_dreamco_production_readiness.py)

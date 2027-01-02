@@ -30,3 +30,14 @@ The benchmark dashboard should track capability independence ratio, teacher depe
 ## Public transparency
 
 GitHub Pages may expose safe benchmark metadata, scores, trends, statuses and evidence references. It must never expose secrets, credentials, private user data or sensitive raw logs.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_research_benchmark_bridge.py](tools/buddy_research_benchmark_bridge.py)
+- [tools/build_buddy_211_government_service_benchmarks.py](tools/build_buddy_211_government_service_benchmarks.py)
+- [tools/build_buddy_benchmark_guide_queue.py](tools/build_buddy_benchmark_guide_queue.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

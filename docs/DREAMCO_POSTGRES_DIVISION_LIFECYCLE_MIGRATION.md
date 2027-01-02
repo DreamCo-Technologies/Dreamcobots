@@ -48,3 +48,14 @@ The queue adapter does not launch a GPU or train by itself. A trusted worker mus
 Object keys are derived from canonical MasterBot IDs and content hashes. Upload requires `DREAMCO_ALLOW_OBJECT_STORE_WRITES=1` plus an approval reference; an existing content-addressed key is accepted only when its metadata hash and byte count match. Reads require an authorization reference and matching division prefix. The adapter is covered by mocked tests only; no bucket or credentials have been configured or accessed by CI.
 
 The governed ingestion worker can now accept injected `object_store` and `postgres_catalog` adapters. When both are supplied, it first writes the content-addressed dataset object to the division's encrypted/versioned bucket prefix, then persists the versioned manifest and object key in that division's PostgreSQL schema. A retry after a partial failure reuses the same local content hash and safely retries the object/catalog writes; metadata changes create a new dataset version. PostgreSQL catalog persistence without durable object storage is rejected.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/dreamco_division_mastery_orchestrator.py](tools/dreamco_division_mastery_orchestrator.py)
+- [buddy/datasets/migrate_division_lifecycle.py](buddy/datasets/migrate_division_lifecycle.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_dreamco_division_mastery_orchestrator.py](tests/test_dreamco_division_mastery_orchestrator.py)

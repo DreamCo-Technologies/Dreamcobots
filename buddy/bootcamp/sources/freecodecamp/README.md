@@ -76,3 +76,13 @@ python tools/build_freecodecamp_study_guides.py --out-dir artifacts/freecodecamp
 ```
 
 Every video in the canonical catalog gets a queue row. A detailed guide requires an authorized transcript file, matching source URL and SHA-256, verified rights evidence, and separate study, derivative-summary and weekly-evaluation permissions. The guide schema requires detailed original notes, timestamps, concepts, terminology, code patterns, worked examples, exercises, projects, mistakes, debugging, prerequisites, division applications, quizzes/answer key, references and review. Metadata is never passed off as a summary. No automatic caption scraping or transcript downloads are enabled.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/learning/freecodecamp_source.py](buddy/learning/freecodecamp_source.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_freecodecamp_source_routes.py](tests/test_freecodecamp_source_routes.py)

@@ -63,3 +63,12 @@ node --import tsx --test tests/local-test-entitlement.test.ts
 - Production never honors `DREAMCO_ENABLE_LOCAL_TEST_ACCOUNT`.
 - Real Stripe still requires valid `STRIPE_SECRET_KEY` and `STRIPE_PUBLISHABLE_KEY`.
 - GitHub Pages remains a static public surface; private Buddy backend actions run only through the local app or a separately approved backend deployment.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/run_buddy_laptop_app.mjs](tools/run_buddy_laptop_app.mjs)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

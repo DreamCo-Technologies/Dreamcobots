@@ -21,3 +21,17 @@ Only data DreamCo owns, generated, or is permitted/licensed to train on should b
 
 ## Claims
 A checkpoint existing on disk proves only that weights were produced. It does not prove intelligence, benchmark mastery, AGI, or frontier-model parity.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [server/buddy-model-policy.ts](server/buddy-model-policy.ts)
+- [server/buddy-model-preferences.ts](server/buddy-model-preferences.ts)
+- [server/buddy-model-route-gate.ts](server/buddy-model-route-gate.ts)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/buddy-model-policy.test.ts](tests/buddy-model-policy.test.ts)
+- [tests/buddy-model-preferences.test.ts](tests/buddy-model-preferences.test.ts)
+- [tests/buddy-model-route-gate.test.ts](tests/buddy-model-route-gate.test.ts)

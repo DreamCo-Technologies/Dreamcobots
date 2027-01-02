@@ -53,3 +53,12 @@ before customer exposure.
 
 No media generation, voice quality, or production-readiness claim follows from
 a successful storyboard plan.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/server/creator_studio_api.py](buddy/server/creator_studio_api.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

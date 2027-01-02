@@ -69,3 +69,10 @@ PR #19480's companion JSON records all 1,127 branch refs (including each head SH
 ## Exact-head CI snapshot for governed-agent PR
 
 At `2026-12-15T04:30:52.003Z`, PR #19478 head was `fe84ac21d047ecaa2b11eba8c0e03b0502cc18be` (base `ef7c00255abc531d626d8ebe3fb0cb7e37b63f6e`). Its 24 associated workflow runs were: 8 queued, 15 pending, 1 cancelled, 0 completed successes, and 0 completed failures. No exact-head green result is available yet.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/buddy-realtime-chat-runtime.test.ts](tests/buddy-realtime-chat-runtime.test.ts)
+- [tests/fleet-runtime.test.ts](tests/fleet-runtime.test.ts)
+- [tests/oauth-login-policy.test.mjs](tests/oauth-login-policy.test.mjs)

@@ -13,3 +13,7 @@ Federal grants: [Grants.gov](https://www.grants.gov/), [SAM.gov Assistance Listi
 Allowed signals: mixed_books, missing_owner, unreconciled_transfer. Prohibited signals: personal_tax_id. Approval gates: intercompany_transfer.
 
 Workspace: `website/industry-dreamempire.html`.
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

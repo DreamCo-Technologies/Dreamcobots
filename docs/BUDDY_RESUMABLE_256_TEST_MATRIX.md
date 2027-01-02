@@ -48,3 +48,8 @@ The matrix summary job converts failed test receipts and time-budgeted pending w
 The scheduled `benchmark-lessons-daily.yml` workflow retrieves only the pre-sanitized `buddy-resumable-test-failure-lessons` artifact from the latest completed manual matrix run; it does not download raw shard logs. It republishes the JSON evidence record plus Mermaid learning-flow digest as a 30-day artifact. If no run or sanitized artifact exists, the report explicitly leaves missing evidence unknown.
 
 A candidate is not a verified lesson and is never automatically admitted to training. Promotion requires reproduction of the original failure, an isolated repair, targeted and full regression passes, an independent holdout, safety checks, and human review. This integration does not train any of the 65 model weights or claim Bootcamp mastery.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_failure_learning.py](tests/test_buddy_failure_learning.py)

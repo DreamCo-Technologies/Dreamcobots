@@ -32,3 +32,7 @@ DreamCo is a large helper-bot project. There is a long official list of speciali
 - This Easy GitHub layer
 
 Details: [reports/GROK_CHAT_SESSION_SNAPSHOT.md](reports/GROK_CHAT_SESSION_SNAPSHOT.md)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

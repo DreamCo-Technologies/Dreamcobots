@@ -159,3 +159,16 @@ python -m pytest -q buddy/learning/daily_distillation_measurements_test.py
 ~~~
 
 A successful script or workflow definition is not a production-readiness certificate. Use the exact final commit SHA, completed checks, and independent runtime receipts.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/dreamco_portfolio_scan.py](tools/dreamco_portfolio_scan.py)
+- [tools/dreamco_portfolio_source_scan.py](tools/dreamco_portfolio_source_scan.py)
+- [tools/dreamco_daily_scan.py](tools/dreamco_daily_scan.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_dreamco_portfolio_scan.py](tests/test_dreamco_portfolio_scan.py)
+- [tests/test_dreamco_portfolio_source_scan.py](tests/test_dreamco_portfolio_source_scan.py)

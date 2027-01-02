@@ -121,3 +121,15 @@ A tester may report **passed this test**, but Buddy should not label the capabil
 13. Revenue/financial sandbox workflows
 14. Creative generation providers
 15. Authorized security scenarios
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_opportunity_catalog.py](tools/buddy_opportunity_catalog.py)
+- [tools/build_buddy_bootcamp_resource_catalog.py](tools/build_buddy_bootcamp_resource_catalog.py)
+- [tools/build_buddy_library_seed_catalog.py](tools/build_buddy_library_seed_catalog.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_opportunity_catalog.py](tests/test_buddy_opportunity_catalog.py)

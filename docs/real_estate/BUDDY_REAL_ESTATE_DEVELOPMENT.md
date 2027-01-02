@@ -194,3 +194,15 @@ DreamPayments may support authorized rent, deposits, invoices, application fees 
 - Legal, tax, appraisal, engineering, environmental, lending, and title conclusions that require licensed professionals must be labeled for professional verification.
 - Buddy must not fabricate comps, rent rolls, permits, zoning status, environmental results, title status, lender terms, or appraisal values.
 - Binding offers, leases, contracts, loan applications, purchases, sales, and public submissions require authorized human approval.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_system_integrator.py](tools/buddy_system_integrator.py)
+- [tools/generate_buddy_category_system_registry.py](tools/generate_buddy_category_system_registry.py)
+- [tools/generate_buddy_workforce_system.ts](tools/generate_buddy_workforce_system.ts)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_system_integrator.py](tests/test_buddy_system_integrator.py)

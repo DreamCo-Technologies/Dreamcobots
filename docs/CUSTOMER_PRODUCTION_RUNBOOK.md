@@ -71,3 +71,13 @@ Do not call the platform customer-ready until:
 4. Stripe live checkout, portal, and webhook events pass a live smoke test.
 5. `/api/ready` returns HTTP 200 on the production backend.
 6. At least one real customer workflow has been tested end to end: sign in, choose plan, pay, open Buddy, run a permitted action, and view tracking evidence.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/dreamco_production_readiness.py](tools/dreamco_production_readiness.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_dreamco_production_readiness.py](tests/test_dreamco_production_readiness.py)

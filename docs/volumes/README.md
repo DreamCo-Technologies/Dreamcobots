@@ -72,3 +72,8 @@ Use the repository's existing conservative statuses: `IMPLEMENTED_VERIFIED`, `PA
 - Root README: `README.md`, blob `b49cd21e70ec8de5975030824130423c79edff4c`.
 
 The seven volumes are curated navigation and synthesis layers over the source corpus, not destructive concatenations. Original files, paths, Git blobs, and historical wording remain intact. A source path being listed does not mean its full contents have been audited or its claims verified. Each claim retains its source path and must be checked against current code, tests, runtime receipts, and exact tested SHA before being promoted to implementation truth.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_markdown_gap_audit_workflow_safety.py](tests/test_markdown_gap_audit_workflow_safety.py)

@@ -38,3 +38,13 @@ Before server persistence, add authenticated owner scoping, encryption at rest a
 - Invalid rate/pitch/expressiveness values fail closed.
 - No voice-cloning authorization is implied by selecting a preset or regional voice style.
 - Local Pages storage is clearly disclosed as browser-only.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_custom_rewards.py](tools/buddy_custom_rewards.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_custom_rewards.py](tests/test_buddy_custom_rewards.py)

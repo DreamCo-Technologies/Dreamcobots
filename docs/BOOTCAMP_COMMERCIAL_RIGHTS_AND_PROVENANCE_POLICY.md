@@ -169,3 +169,14 @@ Tests must cover permissive approvals, required attribution, ShareAlike isolatio
 Reuse the existing canonical DreamCo ingestion, policy-gate, dataset registry, model registry, experiment ledger, and release-verification systems. Do not create duplicate policy engines or provenance registries. First map this standard onto existing code and identify gaps; then implement the smallest shared enforcement changes with regression tests.
 
 **No training run, paid compute, external API spend, customer-data transfer, model promotion, or production deployment is authorized by this policy document.**
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_dreamco_bootcamp_120_candidates.py](tools/build_dreamco_bootcamp_120_candidates.py)
+- [tools/build_dreamco_bootcamp_seed_data.py](tools/build_dreamco_bootcamp_seed_data.py)
+- [tools/build_dreamco_bootcamp_tokenizer_manifest.py](tools/build_dreamco_bootcamp_tokenizer_manifest.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

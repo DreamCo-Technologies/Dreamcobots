@@ -232,3 +232,14 @@ The Engineering Intelligence Academy is part of Software and Platform Engineerin
 - **Qualification:** passing permits only supervised, bounded engineering tasks. Human approvals for code-change review, merges, production deployments, paid compute, credentials, and model training remain separate.
 
 See [Engineering Intelligence Academy and Qualification Contract](../../docs/bootcamp/GITHUB_FOUNDATIONS_AND_REPOSITORY_QUALITY.md#buddy-engineering-intelligence-academy) and [Buddy Learning](../learning/README.md). The implementation and its tests are being reviewed in PR #19523. Until exact-head CI and review pass, the academy is an implementation candidate, not a production-active feature.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/audit_buddy_bootcamp_coverage.py](tools/audit_buddy_bootcamp_coverage.py)
+- [tools/buddy_bootcamp_engine.py](tools/buddy_bootcamp_engine.py)
+- [tools/buddy_source_bootcamp_planner.py](tools/buddy_source_bootcamp_planner.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

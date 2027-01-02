@@ -28,3 +28,14 @@ A passed sandbox run is only a candidate. Promotion is held until independent ev
 ## Limits
 
 No sandbox framework can promise perfect security. Host configuration, supply-chain security, runtime escapes, and operator access remain material risks. Treat untrusted code and data as untrusted, use minimal permissions, and keep production credentials outside experiments.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/sandbox/buddy_sandbox.py](buddy/sandbox/buddy_sandbox.py)
+- [framework/buddy-platform/experiment-sandbox.ts](framework/buddy-platform/experiment-sandbox.ts)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/experiment-sandbox.test.ts](tests/experiment-sandbox.test.ts)

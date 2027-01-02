@@ -33,3 +33,14 @@ Realism, playability, visual quality, audio, AI behavior, mechanics, UX, accessi
 ## Mastery
 
 A capability is promoted only after source tasks, original variants, transfer tests, recovery tests, and regression tests succeed.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_buddy_pages_mastery_evidence.py](tools/build_buddy_pages_mastery_evidence.py)
+- [tools/generate_buddy_local_media_catalog.py](tools/generate_buddy_local_media_catalog.py)
+- [tools/generate_buddy_media_quality_lab.py](tools/generate_buddy_media_quality_lab.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

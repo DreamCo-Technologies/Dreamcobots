@@ -1,6 +1,6 @@
 # Native starter model scoreboard
 
-2027-01-01 17:11 UTC. Machine: macOS-15.8.3-arm64-arm-64bit-Mach-O, 3 cores. Data: generated, rights-free practice text (`curriculum/synthetic.py`). Energy: not measured: this machine exposes no power counter (RAPL); CPU seconds are given instead.
+2027-01-01 17:11 UTC. Machine: macOS-15.8.3-arm64-arm-64bit-Mach-O, 3 cores. Data: generated, rights-free practice text (`starter_models/curriculum/synthetic.py`). Energy: not measured: this machine exposes no power counter (RAPL); CPU seconds are given instead.
 
 ## Same answer and learning
 

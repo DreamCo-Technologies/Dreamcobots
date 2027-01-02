@@ -28,3 +28,7 @@ Pages that load `nav.js` show these findings on the page itself (`page-truth.js`
 - **research-workbench.html** — stub: api `/api/local/workbench/` server-only
 - **search.html** — partial: api `/api/local/browser/search` server-only
 - **sign-in.html** — partial: api `/api/` server-only; api `/api/auth/` server-only; api `/api/auth/providers` server-only
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

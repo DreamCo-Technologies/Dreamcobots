@@ -147,3 +147,12 @@ protection: a new lesson may never silently cost an old one.
 5. Regression guard: an accepted and a rejected `continual` update behave as stated.
 6. Benchmarks: speed, peak memory, CPU time, program size, and the `full` 54,342,144
    parameter count, memory need and one training step time.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [shared/customer-model-tenant-contract.ts](shared/customer-model-tenant-contract.ts)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

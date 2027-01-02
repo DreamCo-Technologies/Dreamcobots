@@ -51,3 +51,15 @@ Use only material DreamCo is permitted to collect, store, transform, or redistri
 
 ## Commercial vision
 Buddy Bootcamp can become the demonstration environment for DACL: customers can select capabilities, run training, observe benchmark deltas, and purchase compliant training-data/task packages generated from DreamCo-owned or properly licensed material.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_buddy_bootcamp_curriculum.py](tools/build_buddy_bootcamp_curriculum.py)
+- [tools/audit_buddy_bootcamp_coverage.py](tools/audit_buddy_bootcamp_coverage.py)
+- [tools/buddy_adaptive_curriculum.py](tools/buddy_adaptive_curriculum.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_adaptive_curriculum.py](tests/test_buddy_adaptive_curriculum.py)

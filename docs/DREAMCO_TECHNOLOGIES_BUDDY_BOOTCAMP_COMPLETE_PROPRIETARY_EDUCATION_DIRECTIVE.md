@@ -97,7 +97,7 @@ Distinguish original DreamCo architectures, third-party base dependencies, adapt
 
 ## 10. Local model distribution
 
-Required modules include `buddy/models/model_registry.py`, `model_downloader.py`, `model_installer.py`, `hardware_detector.py`, `model_integrity.py`, `scripts/build_model_distribution_manifest.py`, and `scripts/benchmark_model_hardware.py`.
+Required modules include buddy/models/model_registry.py (planned — not in the repository yet), `model_downloader.py`, `model_installer.py`, `hardware_detector.py`, `model_integrity.py`, scripts/build_model_distribution_manifest.py (planned — not in the repository yet), and scripts/benchmark_model_hardware.py (planned — not in the repository yet).
 
 Support Apple Silicon/macOS, Windows, Linux, CPU, NVIDIA, AMD, MLX, llama.cpp, and Ollama only where actually supported. Inspect CPU, RAM, VRAM, disk, OS, accelerator, runtime, and quantization compatibility. Show measured speed and actual artifact size only when evidence exists. Support resumable downloads, signed manifests, SHA-256 checks, atomic install, rollback, and offline packages. Never publish private weights or signing credentials in Git.
 
@@ -151,3 +151,10 @@ Every component follows:
 For each approved feature, finish implementation, tests, documentation, evidence, and PR work before moving to unrelated ideas.
 
 **Final objective:** DreamCo controls its original curriculum, educational software, assessments, training pipeline, independently developed models, and authorized commercial model distribution. Buddy learns, builds, tests, evaluates, teaches, and improves through measurable internal infrastructure. A status label is never a substitute for evidence.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_image_distillation.py](tests/test_buddy_image_distillation.py)
+- [tests/test_build_division_training_matrix.py](tests/test_build_division_training_matrix.py)
+- [tests/test_vision_training.py](tests/test_vision_training.py)

@@ -13,8 +13,8 @@
 | `config/buddy/control-plane.json` | Registered jobs, risk tiers, declared inputs, owner approval | Canonical dispatch allowlist |
 | `.github/workflows/buddy-command-router.yml` | Actor authorization, job/input validation and allowlisted workflow dispatch | Dispatch enforcement |
 | `website/buddy-control.html` / `website/buddy-control.js` | Browser control surface; no GitHub token in client storage | Authorized UI |
-| `config/generated/engineering-scan-catalog-latest.json` | Generated catalog validation output | Generated evidence; never hand-edit |
-| `config/generated/daily-engineering-scan-latest.json` | Generated daily scan output | Generated evidence; never hand-edit |
+| config/generated/engineering-scan-catalog-latest.json (planned — not in the repository yet) | Generated catalog validation output | Generated evidence; never hand-edit |
+| config/generated/daily-engineering-scan-latest.json (planned — not in the repository yet) | Generated daily scan output | Generated evidence; never hand-edit |
 | `docs/engineering/DAILY_ENGINEERING_SCAN_CATALOG.md` | Existing catalog/run-mode explanation | Human-readable operations guide |
 | `docs/engineering/FAILURE_REGISTRY.md` | Historical engineering failures and status vocabulary | Historical failure ledger |
 | `docs/engineering/PR_RECONCILIATION_LEDGER.md` | Historical PR inventory and reconciliation notes | PR preservation ledger |
@@ -38,3 +38,10 @@
 5. Historical reports, chat plans and generated snapshots.
 
 Generated evidence must carry the exact source commit and workflow run. Missing evidence remains missing; never infer success from a planned job or registry entry.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_control_plane.py](tests/test_buddy_control_plane.py)
+- [tests/test_run_everything_now.py](tests/test_run_everything_now.py)
+- [tests/test_run_everything_now_workflow_security.py](tests/test_run_everything_now_workflow_security.py)

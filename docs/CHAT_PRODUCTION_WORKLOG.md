@@ -40,3 +40,8 @@ Evidence gate: `tools/production_readiness_gate.py`
 Production readiness workflow: `.github/workflows/production-readiness.yml`
 
 Master plan: `docs/PRODUCTION_READINESS_MASTER_PLAN.md`
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_production_readiness_gate.py](tests/test_production_readiness_gate.py)

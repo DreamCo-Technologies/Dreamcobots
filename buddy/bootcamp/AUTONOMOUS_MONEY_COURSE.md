@@ -44,3 +44,13 @@ External outreach, spending, contract acceptance/signature, account changes,
 and publishing require a separate explicit human approval for the exact action.
 Legal topics are review prompts; verify current primary sources and applicable
 jurisdictions before operational use.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/bootcamp/autonomous_money_course.py](buddy/bootcamp/autonomous_money_course.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_autonomous_money_course.py](tests/test_autonomous_money_course.py)

@@ -36,7 +36,7 @@ Discovery results are unverified leads, not earnings. No external submission, ou
 
 ## Paid work and income-role taxonomy
 
-`config/earning_roles.catalog.json` is a structured taxonomy of 95 role archetypes across employment, gigs, AI/data work, implementation services, creator monetization, digital products, ecommerce, grants, and asset businesses. These are not live vacancies or income guarantees. Buddy must discover a current employer/program/supplier source before describing an opening as available. The catalog distinguishes application support, supervised service delivery, user-approved publishing, and research-only activity. Capital, property, fleet, wholesale, and other high-risk roles remain research-only until legal, insurance, licensing, and unit-economics checks pass.
+`money_os/config/earning_roles.catalog.json` is a structured taxonomy of 95 role archetypes across employment, gigs, AI/data work, implementation services, creator monetization, digital products, ecommerce, grants, and asset businesses. These are not live vacancies or income guarantees. Buddy must discover a current employer/program/supplier source before describing an opening as available. The catalog distinguishes application support, supervised service delivery, user-approved publishing, and research-only activity. Capital, property, fleet, wholesale, and other high-risk roles remain research-only until legal, insurance, licensing, and unit-economics checks pass.
 
 ## Free-resource and travel modules
 

@@ -74,3 +74,9 @@ The repository CI must pass on the exact PR head. Before production activation o
 7. Production key management, encrypted backups, retention/deletion behavior, observability, and incident response.
 
 The profile preference flow is implemented in the application code. The full custom media and production Duplex experience is not yet production-ready and must remain disabled until these gates are evidenced.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_duplex_persona.py](tests/test_buddy_duplex_persona.py)
+- [tests/test_custom_persona_studio.py](tests/test_custom_persona_studio.py)

@@ -69,3 +69,16 @@ When the user says "I approve all, keep going" in this project context, continue
 
 ## Important limitation
 Only information actually available to the assistant is recorded here. Unavailable skipped transcript messages, private data, credentials, secrets, or hidden system/tool content are not fabricated or copied. This record is intended to preserve all actionable project information that is actually available, while avoiding invented history.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [server/buddy-local-chat-adapter.ts](server/buddy-local-chat-adapter.ts)
+- [tools/buddy_conversation_learning_policy.py](tools/buddy_conversation_learning_policy.py)
+- [tools/buddy_local_chat.py](tools/buddy_local_chat.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/buddy-local-chat-adapter.test.ts](tests/buddy-local-chat-adapter.test.ts)
+- [tests/test_buddy_conversation_learning_policy.py](tests/test_buddy_conversation_learning_policy.py)

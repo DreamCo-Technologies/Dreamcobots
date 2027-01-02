@@ -360,7 +360,7 @@ Create or maintain:
 
 and machine-readable:
 
-`command-center/data/master-build-status.json`
+command-center/data/master-build-status.json (planned — not in the repository yet)
 
 For every major:
 
@@ -861,11 +861,11 @@ Unify these systems.
 
 Potential relevant files already discussed historically:
 
-`tools/auto_recovery.py`
+tools/auto_recovery.py (planned — not in the repository yet)
 
-`tools/check_bot_framework.py`
+tools/check_bot_framework.py (planned — not in the repository yet)
 
-`tools/generate_bot_skeleton.py`
+tools/generate_bot_skeleton.py (planned — not in the repository yet)
 
 `dreamco_platform/observability/`
 
@@ -1554,11 +1554,11 @@ Do not recreate missing historical divisions without checking existing architect
 
 Potential historical files include:
 
-`global_learning_system/learning_loop.py`
+global_learning_system/learning_loop.py (planned — not in the repository yet)
 
 and:
 
-`framework/global_ai_sources_flow.py`
+framework/global_ai_sources_flow.py (planned — not in the repository yet)
 
 Verify actual files before changing them.
 
@@ -2121,19 +2121,19 @@ Create a module architecture that makes adding new connectors straightforward.
 
 Example:
 
-`integrations/base.py`
+`runtime/compiled_bots/base.py`
 
-`integrations/registry.py`
+integrations/registry.py (planned — not in the repository yet)
 
 `integrations/providers/...`
 
-`integrations/health.py`
+integrations/health.py (planned — not in the repository yet)
 
-`integrations/auth.py`
+integrations/auth.py (planned — not in the repository yet)
 
-`integrations/errors.py`
+integrations/errors.py (planned — not in the repository yet)
 
-`integrations/policies.py`
+integrations/policies.py (planned — not in the repository yet)
 
 Each connector should follow a common contract.
 
@@ -5072,7 +5072,7 @@ Use dynamic factories only where they reduce duplicate code while preserving uni
 
 Potential historical file:
 
-`framework/base_bot.py`
+framework/base_bot.py (planned — not in the repository yet)
 
 Verify current implementation.
 
@@ -7372,3 +7372,14 @@ MAKE BUDDY LEARN FROM REAL EVIDENCE.
 MAKE EVERY CLAIM TRACEABLE.
 
 AND KEEP PUSHING VERIFIED IMPROVEMENTS THROUGH REVIEWABLE PULL REQUESTS.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/generate_dreamco_repository_master_map.py](tools/generate_dreamco_repository_master_map.py)
+- [tools/generate_master_directive_status.py](tools/generate_master_directive_status.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_generate_master_directive_status.py](tests/test_generate_master_directive_status.py)

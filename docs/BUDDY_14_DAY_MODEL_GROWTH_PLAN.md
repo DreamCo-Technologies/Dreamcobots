@@ -80,3 +80,8 @@ The 14-day milestone passes only when the repository can reproduce the small-mod
 **Next gates:** implement Day 2 tokenizer/data contracts without ingesting external content; then build the trainable tiny causal model skeleton while keeping all weight-update commands disabled until separately authorized.
 
 **December 4 scope assessment:** the repository-engineering milestone remains achievable if it is scoped to a reproducible small decoder baseline, executable Bootcamp evidence capture, deterministic registry/lineage/routing contracts, and benchmark-gap reporting. A trained 25M model, SFT/LoRA run, or production weight update is not currently a committed deliverable because data/model rights and separate training authorization are absent. If those gates remain closed, report the model-training portion as blocked rather than treating a forward-only baseline as trained.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_tiny_gpt_baseline.py](tests/test_tiny_gpt_baseline.py)

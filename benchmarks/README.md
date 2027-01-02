@@ -30,3 +30,14 @@ The runner uses only the Python standard library and does not require an externa
 
 ## Important distinction
 A source being listed or downloaded does not mean Buddy mastered it. Mastery requires benchmark evidence. Production-proven requires successful authorized use in a real workflow with measurable results.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_buddy_211_government_service_benchmarks.py](tools/build_buddy_211_government_service_benchmarks.py)
+- [tools/check_buddy_model_benchmarks.mjs](tools/check_buddy_model_benchmarks.mjs)
+- [tools/generate_buddy_model_benchmarks.ts](tools/generate_buddy_model_benchmarks.ts)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

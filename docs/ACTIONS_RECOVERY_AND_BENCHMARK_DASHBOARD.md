@@ -88,3 +88,15 @@ A green dashboard requires actual successful GitHub evidence. Planned, skipped, 
 - Limit parallel work to the repository's configured runner budget.
 - Stop repeated retries after a configurable threshold.
 - Store artifacts and fingerprints so the same failure can be diagnosed without rerunning everything.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/actions_recovery_dashboard.py](tools/actions_recovery_dashboard.py)
+- [tools/audit_actions_health.py](tools/audit_actions_health.py)
+- [tools/audit_actions_live.py](tools/audit_actions_live.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_benchmark_runner_main_postcss_vite_audit_actions_health_optional.py](tests/test_buddy_benchmark_runner_main_postcss_vite_audit_actions_health_optional.py)

@@ -62,3 +62,8 @@ Source pages and read dates are in `reports/DATA_PACKAGE_LICENSE_QA_REVIEW.md`.
 - Only the downloadable O*NET® 31.0 Database files are used. O*NET® Web Services data (unmodified presentation only,
   non-transferable) and the Career Exploration Tools (CC BY-ND 4.0 / Tools Developer License) are not sources.
 - O*NET-SOC 2019 codes are based on the 2018 SOC (BLS, public domain; BLS asks to be cited).
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_license_provenance_gate.py](tests/test_license_provenance_gate.py)

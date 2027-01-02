@@ -25,3 +25,15 @@ Every generated game can receive scores for playability, correctness, performanc
 ## Safety
 
 Sandbox generated code by default, keep credentials unavailable, require approval for production deployment, and isolate failures so a broken game experiment cannot corrupt Buddy or the benchmark registry.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [shared/buddy-role-engine-contract.ts](shared/buddy-role-engine-contract.ts)
+- [tools/buddy_bootcamp_engine.py](tools/buddy_bootcamp_engine.py)
+- [tools/buddy_learning_income_engine.py](tools/buddy_learning_income_engine.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_learning_income_engine.py](tests/test_buddy_learning_income_engine.py)

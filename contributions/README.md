@@ -14,15 +14,15 @@ A checker reads your file within a minute and tells you in plain words if anythi
 
 | Folder | What it is | Copy this example |
 |---|---|---|
-| `lessons/` | A short lesson in your own words, with practice and a quiz | `lessons/_example.json` |
+| `lessons/` | A short lesson in your own words, with practice and a quiz | `contributions/lessons/_example.json` |
 | `rated-examples/` | Questions with answers you rate 1 to 5 and say why | `rated-examples/_example.jsonl` |
-| `jobs/` | A learn-by-doing job: a goal, steps and how to check it's done | `jobs/_example.json` |
+| `jobs/` | A learn-by-doing job: a goal, steps and how to check it's done | `contributions/jobs/_example.json` |
 | `eval-sets/` | Test questions with the right answer or how to judge one | `eval-sets/_example.jsonl` |
 | `arena/` | Code that solves a language-arena challenge | `arena/_example-submission/` |
 
 Every file needs a `division_id`: run `python3 tools/check_contributions.py --divisions` to see the list.
 Files that start with `_` are examples. Give your file its own name, such as
-`lessons/pricing-lawn-care.json`. Keep it under 512 KB.
+lessons/pricing-lawn-care.json (planned — not in the repository yet). Keep it under 512 KB.
 
 ## Add one in your browser (no install)
 
@@ -58,3 +58,14 @@ installed. Run `python3 tools/check_contributions.py` to check your files before
    in the file's history.
 
 Stuck? Comment on your pull request, or open an issue with the **Help train Buddy** form.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_train_local.py](tools/buddy_train_local.py)
+- [tools/train_buddy_division_model.py](tools/train_buddy_division_model.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_train_buddy_division_model_cli.py](tests/test_train_buddy_division_model_cli.py)

@@ -63,3 +63,10 @@ The system employs a modern web stack:
 - **PostgreSQL (Neon-backed)**: The primary database solution, offering scalable and managed data storage.
 - **Drizzle ORM**: Used for interacting with the PostgreSQL database.
 - **Various Third-Party APIs**: Over 200 APIs are integrated across all divisions, especially within DreamSalesPro (e.g., CRM, Lead Databases, Email, SMS, Payments).
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/routes-buddy-complaints.test.mjs](tests/routes-buddy-complaints.test.mjs)
+- [tests/routes-communication-twin-contract.test.mjs](tests/routes-communication-twin-contract.test.mjs)
+- [tests/routes-demand-model-api.test.mjs](tests/routes-demand-model-api.test.mjs)

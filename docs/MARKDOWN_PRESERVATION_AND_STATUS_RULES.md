@@ -46,3 +46,12 @@ The Markdown catalog records path, blob SHA, byte size, and a conservative initi
 ## Out of scope for this pass
 
 This catalog does not claim that all 2,004 documents have been read, that every requirement has been mapped to code, or that all runtime integrations are ready. It creates a complete path-level inventory at the recorded commit and a safe basis for the subsequent content/evidence audit.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/audit_markdown_implementation_gaps.py](tools/audit_markdown_implementation_gaps.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

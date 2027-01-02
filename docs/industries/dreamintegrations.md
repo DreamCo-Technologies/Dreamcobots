@@ -13,3 +13,7 @@ Federal grants: [Grants.gov](https://www.grants.gov/), [SAM.gov Assistance Listi
 Allowed signals: unmapped_field, secret_in_log, write_without_gate. Prohibited signals: api_key_value. Approval gates: live_connector, secret_store.
 
 Workspace: `website/industry-dreamintegrations.html`.
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

@@ -29,3 +29,14 @@ After it passes, inspect the complete diff, especially `package-lock.json` and g
 ## Remaining certification boundary
 
 A successful static build or offline sandbox test is not proof that authenticated external providers, payment flows, production secrets, or live model adapters are operational. Those require their own configured credentials, provider sandboxes, owner approvals, and independent runtime evidence.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/repository_health_audit.py](tools/repository_health_audit.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_repository_health_audit.py](tests/test_repository_health_audit.py)
+- [tests/test_repository_health_audit_pagination.py](tests/test_repository_health_audit_pagination.py)

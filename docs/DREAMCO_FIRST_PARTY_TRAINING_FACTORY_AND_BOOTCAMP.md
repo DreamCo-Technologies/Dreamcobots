@@ -76,3 +76,7 @@ The training-factory planner now reads `config/buddy-university-curriculum.json`
 ChatGPT/GPT-6 is the teacher and Buddy is the student. The course blueprint contains an instructional sequence and required assessments, but is not itself an authored lesson, source guide, study attempt, training example or proof of mastery. The university map separately connects all 55 canonical domain divisions to 45 knowledge domains, source families, freeCodeCamp items, Hugging Face subjects and O*NET tasks.
 
 The weekly first-party training-data workflow validates that these university course references are present in the 65-lane plan. It still does not authorize third-party data, ingest private user data, or start training. All 65 model identities remain `SPECIFIED_NOT_TRAINED` until a rights-approved run produces checkpoint and independent evaluation evidence.
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

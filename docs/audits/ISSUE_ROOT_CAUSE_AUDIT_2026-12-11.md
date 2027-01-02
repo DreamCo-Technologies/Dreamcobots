@@ -86,3 +86,14 @@ The initial GitHub issue searches returned the newest 100 open issues and newest
 - GitHub Actions have not yet run against this branch at the time this report was authored.
 - This PR is a verified root-cause correction plus triage handoff, not a claim that the repository or every open issue is production-ready.
 - Keep the production certification, training-rights, benchmark-evidence, human-approval, and safety gates fail-closed.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/github_issue_snapshot.py](tools/github_issue_snapshot.py)
+- [tools/greenkeeper_root_cause.py](tools/greenkeeper_root_cause.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_github_issue_snapshot.py](tests/test_github_issue_snapshot.py)

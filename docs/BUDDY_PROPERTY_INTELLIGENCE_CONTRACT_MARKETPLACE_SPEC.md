@@ -165,3 +165,10 @@ A capability is production-ready only when all are true:
 - `server/routes.ts` imports existing real-estate calculations and contains existing lead-engine functionality; inspect and reuse those routes only after reviewing authorization and data ownership.
 
 These findings are inventory evidence, not proof that the new end-to-end workflow is implemented.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/routes-buddy-complaints.test.mjs](tests/routes-buddy-complaints.test.mjs)
+- [tests/routes-communication-twin-contract.test.mjs](tests/routes-communication-twin-contract.test.mjs)
+- [tests/routes-demand-model-api.test.mjs](tests/routes-demand-model-api.test.mjs)

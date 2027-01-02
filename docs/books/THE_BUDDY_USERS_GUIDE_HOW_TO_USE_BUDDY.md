@@ -275,3 +275,15 @@ A first success should be small, real, and understandable.
 Buddy should make technology and learning easier to approach. You remain in control of your goals, data, accounts, and approvals. Ask questions, inspect the work, practice the skills, and expect evidence.
 
 The best way to use Buddy is as a partner in learning and building—not as a substitute for understanding what you are creating.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_buddy_benchmark_guide_queue.py](tools/build_buddy_benchmark_guide_queue.py)
+- [tools/create_buddy_library_guide_draft.py](tools/create_buddy_library_guide_draft.py)
+- [website/buddy-setup-guide.html](website/buddy-setup-guide.html)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/buddy-setup-guide.test.mjs](tests/buddy-setup-guide.test.mjs)

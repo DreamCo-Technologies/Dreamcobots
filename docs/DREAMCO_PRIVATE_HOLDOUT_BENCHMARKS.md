@@ -22,3 +22,14 @@ The first evaluator reports deterministic exact-match, token-F1, latency p95, th
 - The PII pattern scan is heuristic and does not replace expert privacy review.
 - A mocked/unit test is contract evidence, not proof that a real model was evaluated.
 - Passing this domain evaluator is only one benchmark input to the separate release gate; it cannot promote or deploy a model.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_65_lane_benchmark_plan.py](tools/build_65_lane_benchmark_plan.py)
+- [buddy/datasets/private_holdout_jobs.py](buddy/datasets/private_holdout_jobs.py)
+- [buddy/datasets/private_holdout_runner.py](buddy/datasets/private_holdout_runner.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

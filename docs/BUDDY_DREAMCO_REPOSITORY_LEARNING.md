@@ -16,3 +16,17 @@ The workflow runs on GitHub-hosted CPU only and does not provision external GPU 
 The first checkpoint is an experimental repository-language baseline, not a replacement for Buddy's general foundation model. The held-out benchmark measures next-character prediction on DreamCo repository text only; it does not certify reasoning, code correctness, safety or production readiness. The checkpoint is never automatically promoted.
 
 The SQLite index is a retrieval substrate. Live Buddy application integration must connect its answer/retrieval service to the \`search\` command; this workflow does not silently grant production Buddy runtime access to repository files.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_conversation_learning_policy.py](tools/buddy_conversation_learning_policy.py)
+- [tools/buddy_failure_learning.py](tools/buddy_failure_learning.py)
+- [tools/buddy_learning_economics.py](tools/buddy_learning_economics.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_conversation_learning_policy.py](tests/test_buddy_conversation_learning_policy.py)
+- [tests/test_buddy_failure_learning.py](tests/test_buddy_failure_learning.py)
+- [tests/test_buddy_learning_economics.py](tests/test_buddy_learning_economics.py)

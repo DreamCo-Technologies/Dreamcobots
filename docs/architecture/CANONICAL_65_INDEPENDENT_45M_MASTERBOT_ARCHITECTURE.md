@@ -59,3 +59,13 @@ All conflicting plans, contributor instructions, registries, JSON/YAML contracts
 ## 7. Approval provenance
 
 The project owner explicitly selected this architecture in the 2026-12-07 conversation: “Set the canonical model architecture to 65 independent, fully trainable 45-million-parameter MasterBot models. Update conflicting plans and implementation contracts accordingly.” This is a recorded conversational approval, not a cryptographic signature.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/learning/model_architecture_preflight.py](buddy/learning/model_architecture_preflight.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_model_architecture_preflight.py](tests/test_buddy_model_architecture_preflight.py)

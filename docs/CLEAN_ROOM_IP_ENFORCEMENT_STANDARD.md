@@ -75,3 +75,8 @@ Never mark a model or dataset as DreamCo-owned merely because it was downloaded,
 `buddy/datasets/clean_room_rights.py` evaluates the six permissions and required evidence for each source and fails closed on missing fields, unsupported license classes, verbatim third-party training representation, privacy/consent gaps or missing human approval. It is a preflight, not legal certification, dataset approval, training authorization or release approval.
 
 The existing dataset package sale gate remains a separate control. The five-prerequisite training gate remains mandatory. No model may be marked trained, evaluated, certified, sellable or production-ready from a registry entry, curriculum, recipe, generated example or successful static check alone.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_clean_room_rights.py](tests/test_clean_room_rights.py)

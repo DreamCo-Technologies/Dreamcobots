@@ -153,3 +153,15 @@ Prefer:
 ## Registry rule
 
 A capability can be added to Bootcamp only when it has a measurable benchmark, safe sandbox strategy, training/holdout separation and a clear definition of mastery.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_capability_scheduler.py](tools/buddy_capability_scheduler.py)
+- [tools/buddy_connector_capability_audit.py](tools/buddy_connector_capability_audit.py)
+- [tools/buddy_research_benchmark_bridge.py](tools/buddy_research_benchmark_bridge.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_connector_capability_audit.py](tests/test_buddy_connector_capability_audit.py)

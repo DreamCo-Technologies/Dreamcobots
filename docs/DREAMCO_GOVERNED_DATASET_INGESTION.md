@@ -23,3 +23,8 @@ Only permissive licenses recognized by `buddy/datasets/license_policy.py` are el
 - Repeating the same dataset ID and file hash is idempotent; changed bytes create a new version.
 - No model weights are updated and no compute is consumed.
 - Remote download adapters, cloud object storage, durable worker queues, dead-letter handling, and end-to-end cloud execution remain separate deployment phases.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_dataset_license_policy.py](tests/test_buddy_dataset_license_policy.py)

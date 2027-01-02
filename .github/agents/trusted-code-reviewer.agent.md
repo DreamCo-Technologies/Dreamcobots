@@ -50,3 +50,14 @@ Use `config/trusted-code-delivery-program.json`. Never call software bug-free. A
 - `npm run test:governed`
 - `npm run test:repository`
 - `npm run buddy:fleet:e2e`
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/review/code_reviewer.py](buddy/review/code_reviewer.py)
+- [tools/audit_trusted_code_delivery.py](tools/audit_trusted_code_delivery.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_code_reviewer.py](tests/test_buddy_code_reviewer.py)

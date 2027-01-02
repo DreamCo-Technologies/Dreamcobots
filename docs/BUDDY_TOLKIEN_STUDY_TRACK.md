@@ -95,3 +95,14 @@ Buddy may mark a unit mastered only after completing its original assignment, pa
 The existing eight foundational Tolkien curriculum areas and twelve advanced units are registered in `config/buddy-course-track-registry.json` and exposed through `buddy.learning.course_track_registry`. The study path is available as a shared elective to all 55 canonical domains and 65 MasterBot lanes; it is not a mandatory specialization for unrelated work. The 55-domain and 65-lane distinction is preserved, and unresolved specialist ownership remains review-required.
 
 The scheduler creates queued lesson plans only. It does not mark Buddy as having studied a unit. Completion still requires an original artifact, citations, item-level rights review, rubric result, independent unseen assessment and reviewer evidence. The exact additional Tolkien course slot remains pending a specific course URL; no unrelated course has been substituted.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_study_dataset.py](tools/buddy_study_dataset.py)
+- [tools/build_buddy_benchmark_guide_queue.py](tools/build_buddy_benchmark_guide_queue.py)
+- [tools/build_buddy_source_study_queue.py](tools/build_buddy_source_study_queue.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

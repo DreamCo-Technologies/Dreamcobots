@@ -61,3 +61,16 @@ text. It does not contact anyone.
 not fetch public records, MLS data or court records. Each real provider adapter
 must be separately implemented for an authorized API/feed, have documented
 terms and credentials managed outside the repository, and pass contract tests.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/hustles/daily_real_estate_digest.py](buddy/hustles/daily_real_estate_digest.py)
+- [buddy/hustles/real_estate_flipper.py](buddy/hustles/real_estate_flipper.py)
+- [server/real-estate-buyer-storage.ts](server/real-estate-buyer-storage.ts)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_daily_real_estate_digest.py](tests/test_daily_real_estate_digest.py)
+- [tests/test_real_estate_flipper.py](tests/test_real_estate_flipper.py)

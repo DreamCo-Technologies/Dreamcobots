@@ -34,3 +34,16 @@ Only after independent provenance, clean-room, privacy, and owner review may a s
 This phase has two manual operations: (1) solve an approved non-holdout prompt batch with both teachers, and (2) generate bounded task candidates plus four-language reference solutions from spec-only catalog entries, with Grok-generated adversarial assertions kept out of provider prompts and raw artifacts. Both operations sandbox-verify candidate code and can create bounded compiler-fix and preference-review candidates. It does not mark catalog challenges implemented, verify their full scale targets, run LoRA/full-weight training, or promote models.
 
 The canonical challenge catalog currently contains 10 challenge definitions; only 2 are fully implemented for four-language execution. The other 8 remain specification-only, even where bounded Python reference kernels exist. Do not count a Python reference kernel as a verified C/Rust/Swift implementation. The task-generation operation generates public examples and reference implementations, obtains adversarial tests without exposing them to the solving teachers, and passes all four language implementations through the same sandbox. A human must review provenance and clean-room evidence before a separate change can update challenge status.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [server/buddy-arena-gateway.ts](server/buddy-arena-gateway.ts)
+- [tools/audit_buddy_teacher_coverage.py](tools/audit_buddy_teacher_coverage.py)
+- [tools/build_buddy_global_language_bootcamp.py](tools/build_buddy_global_language_bootcamp.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/buddy-arena-gateway.test.ts](tests/buddy-arena-gateway.test.ts)
+- [tests/test_audit_buddy_teacher_coverage.py](tests/test_audit_buddy_teacher_coverage.py)

@@ -14,7 +14,7 @@ GitHub Actions schedules are best-effort and may be delayed, disabled, or skippe
 
 ## Batch-to-loop integration decision
 
-Do not add a second `buddy_checkpoint_trainer.yml` or a parallel `scripts/run_65_division_learning_batch.py` scheduler on top of the existing planner and division-mastery workflows. The proposed helper paths `scripts/select_division_batch.py`, `scripts/continuous_learning_loop.py`, and `contracts/training_queue_65.json` are not present in the inspected repository snapshot; the canonical owners are the existing 65-division registry, `tools/dreamco_division_mastery_orchestrator.py`, `tools/buddy_masterbot_training_lane.py`, and the existing scheduled workflows.
+Do not add a second `buddy_checkpoint_trainer.yml` or a parallel scripts/run_65_division_learning_batch.py (planned — not in the repository yet) scheduler on top of the existing planner and division-mastery workflows. The proposed helper paths scripts/select_division_batch.py (planned — not in the repository yet), scripts/continuous_learning_loop.py (planned — not in the repository yet), and contracts/training_queue_65.json (planned — not in the repository yet) are not present in the inspected repository snapshot; the canonical owners are the existing 65-division registry, `tools/dreamco_division_mastery_orchestrator.py`, `tools/buddy_masterbot_training_lane.py`, and the existing scheduled workflows.
 
 The proposed bridge's JSON-written-as-`.safetensors` checkpoint, sample-count-derived pass rate, and digest-length-derived retention score are not valid training or evaluation evidence and must never be introduced. The current lane builder deliberately emits `PLAN_ONLY_NOT_EXECUTED` evidence. Keep it that way until an authorized real trainer, independent benchmark adapter, sealed holdout, retention/regression evaluator, and checkpoint verifier are connected. A batch can prepare work and record blockers; it cannot advance mastery or the production rotation cursor on a plan-only result.
 
@@ -53,3 +53,9 @@ To claim actual continuous model training, each lane still needs a connected tra
 ## Evidence
 
 Each lane records its MasterBot ID, run ID/attempt, timestamp, lifecycle, source references, next actions and non-mastery status. Full-fleet aggregation records which divisions reported and which were missing. Do not call a division trained, mastered or healthy merely because its scheduled job produced a plan or checkpoint-like artifact.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_masterbot_training_lane.py](tests/test_buddy_masterbot_training_lane.py)
+- [tests/test_dreamco_division_mastery_orchestrator.py](tests/test_dreamco_division_mastery_orchestrator.py)

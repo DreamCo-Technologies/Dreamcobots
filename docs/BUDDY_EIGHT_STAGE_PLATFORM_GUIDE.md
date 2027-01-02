@@ -167,3 +167,8 @@ compiler refuses to run until all 120 exact IDs have their own current PASSED da
 receipts; a global receipt cannot stand in for a model-specific dataset. Model registration
 and provider runtime use the same exact-target rule. The status endpoint reports completed
 and expected target counts, so one successful model cannot make the whole fleet appear green.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_training_gate.py](tests/test_buddy_training_gate.py)

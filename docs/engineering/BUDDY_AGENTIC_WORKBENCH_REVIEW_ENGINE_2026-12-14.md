@@ -41,3 +41,15 @@ The SQLite hash chain is tamper-evident for ordinary append operations but is no
 ## Production readiness boundary
 
 The new modules require repository CI, security review, sandbox validation, and integration evidence. No production-ready claim is made by this PR. No deployment is triggered.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [shared/buddy-role-engine-contract.ts](shared/buddy-role-engine-contract.ts)
+- [tools/buddy_bootcamp_engine.py](tools/buddy_bootcamp_engine.py)
+- [tools/buddy_learning_income_engine.py](tools/buddy_learning_income_engine.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_learning_income_engine.py](tests/test_buddy_learning_income_engine.py)

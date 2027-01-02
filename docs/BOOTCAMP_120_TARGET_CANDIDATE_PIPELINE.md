@@ -96,3 +96,15 @@ the ephemeral runner, verifies the 65/55 split and all pending rights/training
 states, and uploads the resulting artifacts for review. The artifacts are
 ephemeral CI evidence with bounded retention; they are not committed mutable
 training data or live model weights.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/learning/first_bootcamp_pass.py](buddy/learning/first_bootcamp_pass.py)
+- [buddy/learning/bootcamp_candidate_hydrator.py](buddy/learning/bootcamp_candidate_hydrator.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_bootcamp_candidate_hydrator.py](tests/test_bootcamp_candidate_hydrator.py)
+- [tests/test_first_bootcamp_pass.py](tests/test_first_bootcamp_pass.py)

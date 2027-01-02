@@ -58,3 +58,13 @@ Every synthesized asset should answer:
 - Can improvement be measured?
 - Is the asset legally permitted for its intended use?
 - Is the wording sufficiently original?
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_knowledge_synthesis.py](tools/buddy_knowledge_synthesis.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_knowledge_synthesis.py](tests/test_buddy_knowledge_synthesis.py)

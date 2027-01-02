@@ -45,3 +45,15 @@ Generate the plan:
     python -m unittest tests.test_dreamco_institute_resource_plan -v
 
 Extraction outputs must be independently authored DreamCo artifacts. Preserve only the permitted abstract structure and provenance; do not copy protected expression, course text, source code or dataset records into DreamCo curriculum or synthetic training data.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_dreamco_institute_resource_plan.py](tools/build_dreamco_institute_resource_plan.py)
+- [buddy/datasets/clean_room_rights.py](buddy/datasets/clean_room_rights.py)
+- [tools/build_dreamco_institute_catalog.py](tools/build_dreamco_institute_catalog.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_clean_room_rights.py](tests/test_clean_room_rights.py)

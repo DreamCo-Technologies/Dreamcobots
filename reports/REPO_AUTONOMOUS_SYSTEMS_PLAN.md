@@ -27,3 +27,8 @@ Rules: evidence-first, no deletes, never auto-flip `production_ready`, fold into
 5. `self-working-system.yml`: add a `reports/FLEET_STATUS.md` step (PR states, CI, pack counts) so status exists without agents.
 
 Note: `reports/ACTIONS_CONSOLIDATION_PLAN.md` is not present in this checkout; fold these into the durable buckets once it is restored.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_build_hf_capability_packs.py](tests/test_build_hf_capability_packs.py)

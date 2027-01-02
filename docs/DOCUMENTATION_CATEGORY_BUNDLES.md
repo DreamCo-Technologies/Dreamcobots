@@ -203,3 +203,6 @@ The following pairs have identical Git blob SHA values in the source snapshot. T
 5. Never infer implementation from documentation. Use the repository's status catalog and evidence validators.
 6. Refresh the category index and searchable library whenever tracked Markdown paths change.
 
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

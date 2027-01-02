@@ -32,7 +32,7 @@ Full reasons are in `candidate.json`.
 ## 1. `evidence_root` as used in v4
 
 - **Value:** `study_packs/career_pathways/data/dreamco_knowledge/evidence` in all 1,044 `asset.json` files (27 authored and 1,017 generated). It is also written into each regression record and into `score_holdout.py` records.
-- **Semantics:** a repo-relative directory, not relative to the asset dir. IDs resolve to `<repo>/<evidence_root>/<kind>/<asset_id>/<run>.json`. This matches `README.md`, `docs/DATA_DICTIONARY.md` and `tests/test_build.py`.
+- **Semantics:** a repo-relative directory, not relative to the asset dir. IDs resolve to `<repo>/<evidence_root>/<kind>/<asset_id>/<run>.json`. This matches `README.md`, `docs/DATA_DICTIONARY.md` and `study_packs/career_pathways/tests/test_build.py`.
 - **Record paths:** `results_path` inside records stays pack-relative (`data/dreamco_knowledge/evidence/...`). This is consistent, because the pack root is `<repo>/study_packs/career_pathways`.
 
 ## 2–3. Merchant changes (untracked; diff against `<workspace>/edu-v3-scratch/*.before.*`)
@@ -78,7 +78,7 @@ Full reasons are in `candidate.json`.
   - A non-JSON file fails.
   - A symlink escaping the repo root fails.
 
-PR suite (`tests/test_build.py`) in a scratch copy with sha256-verified raw files: **2112 passed** (venv-ecp, with jsonschema).
+PR suite (`study_packs/career_pathways/tests/test_build.py`) in a scratch copy with sha256-verified raw files: **2112 passed** (venv-ecp, with jsonschema).
 
 ## 5. v4 fix verification
 
@@ -96,7 +96,7 @@ PR suite (`tests/test_build.py`) in a scratch copy with sha256-verified raw file
 - The CS outline lists the 3 top elements it does not cover, with a reason for each.
 
 **3. Data dictionary and full timestamps: PASS.**
-- `docs/DATA_DICTIONARY.md` and `docs/data_dictionary.json` document every key of `plan.json` (both tiers), `practice_tasks.json`, `asset.json`, the regression record and the holdout kit.
+- `docs/DATA_DICTIONARY.md` and `study_packs/career_pathways/docs/data_dictionary.json` document every key of `plan.json` (both tiers), `practice_tasks.json`, `asset.json`, the regression record and the holdout kit.
 - `created_at` is ISO 8601 with offset in all 1,044 `plan.json` and `asset.json` files and in `practice_tasks.json`.
 - Provenance source `retrieved_at` values are still dates; this is documented as "download time not recorded".
 
@@ -127,7 +127,7 @@ PR suite (`tests/test_build.py`) in a scratch copy with sha256-verified raw file
 **"Sealed" is by instruction only. Anyone with repo access can reconstruct the key:**
 - `_key.json` is committed in plain text next to the items.
 - `make_holdout_kit.py` (with seed 20261002) regenerates it.
-- All 12 prompts appear verbatim in `data/practice_tasks.json` and the study plans. The 6 non-weakened answers are token-identical to the published reference outlines, so comparing an item against the published plan unblinds it. The kit README tells the grader not to open those files, but nothing technical prevents it.
+- All 12 prompts appear verbatim in data/practice_tasks.json (planned — not in the repository yet) and the study plans. The 6 non-weakened answers are token-identical to the published reference outlines, so comparing an item against the published plan unblinds it. The kit README tells the grader not to open those files, but nothing technical prevents it.
 - `score_holdout.py` (even as a dry run) prints per-asset scores for any filled sheet. That makes it usable as an oracle for which items are weakened. It should not be run, or its output seen, by the grader before grading.
 - A surface-form cue in the candidate answers also distinguishes some weakened answers from reference ones without the key. Specifics are withheld here so the grader stays blind. The builder should normalize answer shape across all 12 items before grading starts.
 
@@ -144,7 +144,7 @@ PR suite (`tests/test_build.py`) in a scratch copy with sha256-verified raw file
 ## Still needed from them
 
 1. **build.py:** call the gate with `--repo-root <repo root>` (`ROOT.parents[1]`). Without it, their own regeneration with the merchant gate fails `synthesis_asset_record` ("does not resolve"); I reproduced this in a scratch rebuild.
-2. **Tests:** drop the `asset.pop("evidence_root")` workaround in `tests/test_build.py` now that the schema accepts the field.
+2. **Tests:** drop the `asset.pop("evidence_root")` workaround in `study_packs/career_pathways/tests/test_build.py` now that the schema accepts the field.
 3. **Gates, then regression:** regenerate the gate files with the new gate, then rerun regression as `-04` so the gate digests match. Consider making the baseline v3 (`687b3c1`) instead of `8cc1ce1`, and keeping old evidence files rather than deleting them.
 4. **ownership_class:** in `practice_tasks.json`, replace "mixed_per_item" with a policy class.
 5. **Holdout kit fixes before Irean grades:** normalize answer shape across items, and add a kit-level discrimination requirement to `passed`. Also either move `_key.json` and the weakening table out of the repo the grader uses, or commit only its sha256 (the kit already records `key_sha256` at scoring time). Finally, tell the grader not to run `score_holdout.py`.
@@ -154,8 +154,8 @@ PR suite (`tests/test_build.py`) in a scratch copy with sha256-verified raw file
 
 - `candidate.json`, `triage_score.json`: authored CS asset, scorer output 73.9.
 - `license_gate.json`: run from `study_packs/career_pathways/` with `--asset-root . --repo-root ../..`, so all paths are relative.
-- `verification/gate_all_1044_summary.json`: patterns across all 1,044 plans.
-- `verification/license_gate_generated_sample_14.4802.json`: one generated-tier plan.
-- `verification/license_gate_cs_without_repo_root.json`: shows the failure mode without `--repo-root`.
-- `verification/leakage_report_v4.json`: 0 non-title O*NET 5-gram hits in the 27 authored plans.
+- verification/gate_all_1044_summary.json (planned — not in the repository yet): patterns across all 1,044 plans.
+- verification/license_gate_generated_sample_14.4802.json (planned — not in the repository yet): one generated-tier plan.
+- verification/license_gate_cs_without_repo_root.json (planned — not in the repository yet): shows the failure mode without `--repo-root`.
+- verification/leakage_report_v4.json (planned — not in the repository yet): 0 non-title O*NET 5-gram hits in the 27 authored plans.
 - `verification/scripts/`: the scripts behind these checks.

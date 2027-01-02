@@ -90,3 +90,14 @@ A candidate is only eligible for human review when numeric baseline and candidat
 ## Current implementation boundary
 
 The new engine connects all 65 registry entries to logical lanes, goal routing, dependency metadata, shared regression execution, the existing lane planner, benchmark execution, and evidence artifacts. It does **not** yet implement every domain capability, execute every historical requirement, prove every runtime route, run domain-specific held-out benchmarks for all 65 divisions, or train/merge model weights. Those remain explicit gaps in each lane's traceability record. No division should be described as mastered until its own capability-level evidence is complete.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/dreamco_division_mastery_orchestrator.py](tools/dreamco_division_mastery_orchestrator.py)
+- [tools/validate_dreamco_mastery_registry.py](tools/validate_dreamco_mastery_registry.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_dreamco_division_mastery_orchestrator.py](tests/test_dreamco_division_mastery_orchestrator.py)

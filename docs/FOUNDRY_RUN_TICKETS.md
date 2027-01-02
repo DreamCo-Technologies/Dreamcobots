@@ -37,3 +37,16 @@ The protected weight-training workflow:
 7. uploads the checkpoint and ticket evidence without automatic promotion.
 
 For the scratch 54M recipe, the ticket model ID must equal the recipe `run_name`, the division ID must equal recipe `division_id`, the backbone ID must be `dreamco-scratch-llama`, and the backbone revision must equal the exact source commit SHA. For a pretrained backbone, the ticket backbone ID and revision must match the recipe's pinned base-model ID and revision.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/learning/model_foundry.py](buddy/learning/model_foundry.py)
+- [website/model-foundry.html](website/model-foundry.html)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_dreamco_model_foundry.py](tests/test_dreamco_model_foundry.py)
+- [tests/test_dreamco_model_foundry_workflow.py](tests/test_dreamco_model_foundry_workflow.py)
+- [tests/test_model_foundry.py](tests/test_model_foundry.py)

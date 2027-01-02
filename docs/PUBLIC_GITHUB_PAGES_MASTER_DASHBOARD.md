@@ -127,3 +127,13 @@ The goal is not to hide complexity. The goal is to make the complexity navigable
 **Everything tracked → classified → evidenced → summarized → linked to source → visible on Pages.**
 
 That makes the public site a living window into the open-source evolution of DreamCo while preserving the safety boundary around private credentials and privileged actions.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/preview_github_pages_local.mjs](tools/preview_github_pages_local.mjs)
+- [tools/generate_dreamco_repository_master_map.py](tools/generate_dreamco_repository_master_map.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

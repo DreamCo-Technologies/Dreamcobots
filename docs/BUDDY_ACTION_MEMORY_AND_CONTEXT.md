@@ -62,3 +62,13 @@ PROMOTION IF VALIDATED
 ## Forgetting / retirement
 
 Stale operational context, expired permissions and obsolete strategies should be retired according to policy. Audit history is retained according to governance requirements.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_learning_memory.py](tools/buddy_learning_memory.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_learning_memory.py](tests/test_buddy_learning_memory.py)

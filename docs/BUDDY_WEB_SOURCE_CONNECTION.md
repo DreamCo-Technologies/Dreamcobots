@@ -25,3 +25,15 @@ High-change technical sources should be refreshed more frequently than stable ed
 ## GitHub connection
 
 GitHub is both a learning source and a system-of-record integration. Repository changes should be analyzed as evidence and routed through the same sandbox/evaluation/promotion pipeline before becoming durable Buddy improvements.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_source_bootcamp_planner.py](tools/buddy_source_bootcamp_planner.py)
+- [tools/buddy_source_learning_engine.py](tools/buddy_source_learning_engine.py)
+- [tools/buddy_source_selector.py](tools/buddy_source_selector.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_source_learning_engine.py](tests/test_buddy_source_learning_engine.py)

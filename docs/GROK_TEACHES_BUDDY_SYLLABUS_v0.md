@@ -104,3 +104,10 @@ Each packet must include training_unit fields from curriculum-v1:
 | Vs500 Bench | Fixture lists per floor for teacher remediations |
 | F0 Scorecard | Evidence packet shape for teacher exits |
 | Distill Lead | F4 native reproduction acceptance tests |
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/buddy-bootcamp-resource-picker.test.mjs](tests/buddy-bootcamp-resource-picker.test.mjs)
+- [tests/test_bootcamp_lesson_planner.py](tests/test_bootcamp_lesson_planner.py)
+- [tests/test_buddy_bootcamp_bootstrap.py](tests/test_buddy_bootcamp_bootstrap.py)

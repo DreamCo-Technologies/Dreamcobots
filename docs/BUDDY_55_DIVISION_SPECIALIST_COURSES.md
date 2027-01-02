@@ -23,3 +23,14 @@ All courses and units remain drafts. The pack does not contain verified professi
 python -m pytest -q tests/test_buddy_division_specialist_courses.py
 python tools/validate_buddy_division_specialist_courses.py
 ```
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/validate_buddy_division_specialist_courses.py](tools/validate_buddy_division_specialist_courses.py)
+- [tools/audit_division_specialist_course_readiness.py](tools/audit_division_specialist_course_readiness.py)
+- [tools/build_buddy_division_curricula.py](tools/build_buddy_division_curricula.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

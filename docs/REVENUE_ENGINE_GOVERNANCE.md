@@ -31,3 +31,15 @@ Keep projected, backtested, paper-realized, and live-realized results separate. 
 
 ## Integration boundary
 This PR provides a deterministic day-trading risk gate, SQLite paper ledger, tests, and the eight-vertical ticket schema. It does not yet connect the Buddy runtime, 19-repository fleet, 120 training targets, live market-data vendor, scheduler, division-evaluator, sandbox-executor, portal-gateway, or Command Center. Those are distinct integration workstreams and are not claimed complete by this package.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [shared/buddy-role-engine-contract.ts](shared/buddy-role-engine-contract.ts)
+- [tools/dreamco_benchmark_v2_engine.py](tools/dreamco_benchmark_v2_engine.py)
+- [tools/test_pr_recovery_engine_contract.py](tools/test_pr_recovery_engine_contract.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_dreamco_benchmark_v2_engine.py](tests/test_dreamco_benchmark_v2_engine.py)

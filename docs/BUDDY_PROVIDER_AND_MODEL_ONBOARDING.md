@@ -40,3 +40,10 @@ Buddy should prepare a catalog/adapter change and its tests. It must not accept 
 - Test connectivity without exposing credentials; report configured, reachable, exact-model-verified and benchmark-verified as separate states.
 - Explain errors in plain language and offer a safe next step.
 - Make local models first-class and prefer them when quality, latency, privacy and hardware permit.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/connection-secret-intake-page.test.mjs](tests/connection-secret-intake-page.test.mjs)
+- [tests/model-source-connection-policy.test.ts](tests/model-source-connection-policy.test.ts)
+- [tests/models-demand-page.test.mjs](tests/models-demand-page.test.mjs)

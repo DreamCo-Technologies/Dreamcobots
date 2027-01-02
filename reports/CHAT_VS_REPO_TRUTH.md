@@ -25,3 +25,7 @@ Scanned September 23, 2026 against DreamCo-Technologies/Dreamcobots and ireanjor
 4. Mark each original bot plan planned, coded, or retired. Do not delete the plan.
 5. Commit the missing 200 beginner skill records.
 6. Hugging Face: model card, small eval, published scores. Rank is earned.
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

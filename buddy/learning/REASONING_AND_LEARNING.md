@@ -57,3 +57,14 @@ Each pack lists technique IDs, strategy IDs, price hints, and inclusions. Produc
 ## Truth boundary
 
 Catalogued ≠ production-proven. Tests verify structure, uniqueness, selector, and search — not that every bot runtime executes every technique live.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/learning/reasoning_and_learning_registry.py](buddy/learning/reasoning_and_learning_registry.py)
+- [buddy/learning/reasoning_and_learning_registry_test.py](buddy/learning/reasoning_and_learning_registry_test.py)
+- [tools/generate_buddy_learning_strategies.py](tools/generate_buddy_learning_strategies.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

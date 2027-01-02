@@ -42,3 +42,10 @@ python tools/buddy_failure_priority_queue.py --queue benchmark-training-queue.js
 \`\`\`
 
 Optional failure and dependency files may be supplied when their producers emit the documented schemas. Until then, prioritization uses benchmark-gap evidence only.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_failure_priority_queue.py](tools/buddy_failure_priority_queue.py)
+- [website/buddy-learning-evidence.html](website/buddy-learning-evidence.html)
+- [website/buddy-learning-evidence.js](website/buddy-learning-evidence.js)

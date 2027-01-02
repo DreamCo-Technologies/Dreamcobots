@@ -31,3 +31,10 @@ No Buddy bench is HF-wired yet. Three harnesses exist (`buddy/bench/scorecard.py
 `buddy/learning/bootcamp.py`). F0 families are specified in
 `buddy/frontier/evaluation_matrix.md` but have no runner. Course mastery floors have no
 in-repo harness. No F-tier claim may cite this pack until `evidence/` holds real runs.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/buddy-bootcamp-resource-picker.test.mjs](tests/buddy-bootcamp-resource-picker.test.mjs)
+- [tests/professional-bootcamp-page.test.mjs](tests/professional-bootcamp-page.test.mjs)
+- [tests/test_bootcamp_candidate_hydrator.py](tests/test_bootcamp_candidate_hydrator.py)

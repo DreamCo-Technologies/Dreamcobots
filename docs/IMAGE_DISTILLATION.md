@@ -85,3 +85,9 @@ This is not yet an implemented detector, segmentation model, OCR system, video m
 The image corpus builder verifies an Ed25519 signature over the canonical dataset manifest. The public-key SHA-256 fingerprint must be provisioned outside the repository in `BUDDY_TRAINING_DATASET_PUBLIC_KEY_SHA256`; a manifest's self-reported `signature_status: VERIFIED` or a non-empty receipt string is not proof. The verifier reports the signed payload digest and pinned key fingerprint.
 
 Each asset row in the signed dataset manifest must also bind the SHA-256 digest of its asset-manifest file. This prevents an unsigned change to per-image privacy, training permission, commercial-use permission, or license metadata from being accepted after the dataset manifest was signed. Asset manifests must include an allowlisted license and rights-evidence reference. The corpus index remains `training_authorized: false`; the canonical five-prerequisite training gate is still required before any training run.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_build_division_training_matrix.py](tests/test_build_division_training_matrix.py)
+- [tests/test_vision_training.py](tests/test_vision_training.py)

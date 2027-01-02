@@ -32,3 +32,13 @@ These are command-level operating modes for a local DreamCo checkout. They shoul
 - Production writes require authorization and audit evidence.
 - Every action emits an execution/audit record.
 - Local work is never silently discarded to make Git clean.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/run_buddy_laptop_app.mjs](tools/run_buddy_laptop_app.mjs)
+- [website/buddy-operating-system.html](website/buddy-operating-system.html)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

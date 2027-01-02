@@ -61,3 +61,15 @@ Security testing is authorization-first. The platform may orchestrate approved s
 ## Commercial and creative safeguards
 
 Business and franchise outputs are planning artifacts and should not promise profitability. Commercial, music and film workflows must preserve rights/provenance metadata and require appropriate review before publication.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [shared/buddy-role-engine-contract.ts](shared/buddy-role-engine-contract.ts)
+- [tools/buddy_bootcamp_engine.py](tools/buddy_bootcamp_engine.py)
+- [tools/buddy_learning_income_engine.py](tools/buddy_learning_income_engine.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_learning_income_engine.py](tests/test_buddy_learning_income_engine.py)

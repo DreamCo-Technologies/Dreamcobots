@@ -83,7 +83,7 @@ The proposed sample `SpecialistFleetManager`, `CommercialOperationsEngine`, `Pro
 
 The proposed `verify_7_pillars.py` must be changed from file-existence readiness to evidence-based reporting. It should:
 - distinguish `MISSING`, `PRESENT_UNVERIFIED`, `BLOCKED`, `FAILED`, `PASSED`, and `NOT_APPLICABLE`;
-- validate required files against canonical paths discovered in the repository, rather than requiring guessed paths such as `client/mesh_control_center.html` or `buddy/server/app_wiring.py` when those paths do not exist in the inspected mainline;
+- validate required files against canonical paths discovered in the repository, rather than requiring guessed paths such as client/mesh_control_center.html (planned — not in the repository yet) or buddy/server/app_wiring.py (planned — not in the repository yet) when those paths do not exist in the inspected mainline;
 - inspect migration/schema versions and read-only database integrity only when the canonical database exists; never create an empty production DB during an audit;
 - check the expected repository and exact `GITHUB_SHA`, and reject placeholder values;
 - validate evidence schema, provenance, signature, expiry, scope and referenced artifact existence;
@@ -92,7 +92,7 @@ The proposed `verify_7_pillars.py` must be changed from file-existence readiness
 
 ## Current repository path reality
 
-The following proposed paths were not present at the inspected `main` snapshot and must not be treated as existing integration points: `buddy/server/app_wiring.py`, `buddy/persona/duplex_persona_engine.py`, `client/mesh_control_center.html`, `buddy/server/command_center_api.py`, `buddy/governance/production_readiness.py`, `media_studio/server/app.py`, `buddy/training/local_checkpoint_trainer.py`, `scripts/select_division_batch.py`, `buddy/orchestrator/master_frontier_engine.py`, `buddy_os/master_ecosystem_hub.py`, `config/specialist_repos_catalog.json`, `buddy/routing/command_core_division_bridge.py`, `buddy/foundry/custom_model_foundry.py`, `buddy/server/production_gateway.py`, and `scripts/verify_7_pillars.py`.
+The following proposed paths were not present at the inspected `main` snapshot and must not be treated as existing integration points: buddy/server/app_wiring.py (planned — not in the repository yet), buddy/persona/duplex_persona_engine.py (planned — not in the repository yet), client/mesh_control_center.html (planned — not in the repository yet), buddy/server/command_center_api.py (planned — not in the repository yet), buddy/governance/production_readiness.py (planned — not in the repository yet), `media_studio/server/app.py`, buddy/training/local_checkpoint_trainer.py (planned — not in the repository yet), scripts/select_division_batch.py (planned — not in the repository yet), `buddy/orchestrator/master_frontier_engine.py`, buddy_os/master_ecosystem_hub.py (planned — not in the repository yet), config/specialist_repos_catalog.json (planned — not in the repository yet), buddy/routing/command_core_division_bridge.py (planned — not in the repository yet), buddy/foundry/custom_model_foundry.py (planned — not in the repository yet), buddy/server/production_gateway.py (planned — not in the repository yet), and scripts/verify_7_pillars.py (planned — not in the repository yet).
 
 Some related capabilities already exist under different paths or in separate repositories. Before creating a file, locate and inspect the canonical implementation and its tests. The existing `buddy/persona/custom_persona_studio.py` and `buddy/media/nl_script_writer.py` are present in the inspected mainline; their presence does not prove end-to-end activation.
 
@@ -189,3 +189,10 @@ Some related capabilities already exist under different paths or in separate rep
 - `BLOCKED`: a required dependency, permission, evidence item or gate is missing or failed.
 
 **Current conclusion:** all eight PR workstreams are planned. None is certified production-ready by this plan. The next implementation work is PR-1 and PR-2 dependency repair on fresh current-main branches, followed by the remaining pillars in the order above.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_custom_persona_studio.py](tests/test_custom_persona_studio.py)
+- [tests/test_master_frontier_engine.py](tests/test_master_frontier_engine.py)
+- [tests/test_nl_script_writer.py](tests/test_nl_script_writer.py)

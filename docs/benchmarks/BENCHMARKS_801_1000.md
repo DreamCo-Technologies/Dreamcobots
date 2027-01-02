@@ -205,3 +205,13 @@ These are benchmark/source targets, not claims that every source is already inte
 
 ## Mastery rule
 Studied is not mastered. A benchmark becomes mastered only after repeated independent passes against versioned tasks, with recorded evidence, cost, failures, remediation and regression results.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_creative_mastery_benchmarks.py](tools/build_creative_mastery_benchmarks.py)
+- [tools/build_universal_app_computer_use_benchmarks.py](tools/build_universal_app_computer_use_benchmarks.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

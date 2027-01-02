@@ -256,3 +256,10 @@ Verified against the official [Hugging Face Learn index](https://huggingface.co/
 The map adds 18 original DreamCo ecosystem modules spanning Hub governance, cards and provenance, dataset engineering, Spaces, Transformers, tokenizers, Accelerate, PEFT, TRL, Diffusers, timm, embeddings/retrieval, kernels/quantization, evaluation, inference/deployment, Gradio/Trackio, agents/environments and robotics/games/3D. The existing 37 task-family taxonomy remains a separate layer.
 
 The Deep RL course is marked low-maintenance because its own introduction notes that some challenge and leaderboard features are no longer operational. A course's presence in Learn does not guarantee every external notebook, service or challenge still works. All courses are queued for original exercises and evidence; links or reading do not count as mastery or grant transcript/model-training rights.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_course_track_registry.py](tests/test_buddy_course_track_registry.py)
+- [tests/test_course_track_registry.py](tests/test_course_track_registry.py)
+- [tests/test_organize_buddy_learning_assets.py](tests/test_organize_buddy_learning_assets.py)

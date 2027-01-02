@@ -113,3 +113,10 @@ Do not bulk-copy Tolkien novels, appendices, maps, artwork, audio, journal artic
 ## Current status
 
 This PR adds catalog seed data and a design/acceptance specification only. It does not claim that resources have been fetched, read, downloaded, transcribed, approved, connected, or used for training. No model weights are changed.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_dataset_discovery_fleet.py](tests/test_buddy_dataset_discovery_fleet.py)
+- [tests/test_buddy_dataset_license_policy.py](tests/test_buddy_dataset_license_policy.py)
+- [tests/test_study_resource_scheduler.py](tests/test_study_resource_scheduler.py)

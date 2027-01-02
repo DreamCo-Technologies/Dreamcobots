@@ -13,3 +13,7 @@ Federal grants: [Grants.gov](https://www.grants.gov/), [SAM.gov Assistance Listi
 Allowed signals: ungranted_tool, missing_receipt, loop_detected. Prohibited signals: credential_dump. Approval gates: new_tool_grant, external_write.
 
 Workspace: `website/industry-dreamagents.html`.
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

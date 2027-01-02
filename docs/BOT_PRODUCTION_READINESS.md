@@ -58,3 +58,16 @@ Or: **Actions → Bot Production Readiness → Run workflow** (`apply` or `check
 ## Evidence boundary
 
 This profile/curriculum toolkit does not prove that a bot is trained, that real datasets or model weights exist, that continuous training has run, or that a runtime is live. Those claims require the separate artifacts, exact-SHA run evidence and independent evaluations in the canonical production-readiness contract.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_production_readiness_evidence_manifest.py](tools/build_production_readiness_evidence_manifest.py)
+- [tools/dreamco_production_readiness.py](tools/dreamco_production_readiness.py)
+- [tools/production_readiness_gate.py](tools/production_readiness_gate.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_dreamco_production_readiness.py](tests/test_dreamco_production_readiness.py)
+- [tests/test_production_readiness_gate.py](tests/test_production_readiness_gate.py)

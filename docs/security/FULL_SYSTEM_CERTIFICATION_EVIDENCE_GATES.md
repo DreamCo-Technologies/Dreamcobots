@@ -12,3 +12,15 @@ The PR workflow now runs full-system certification when these gate definitions, 
 ## What this does not prove
 
 A passing certification workflow is commit- and environment-specific. It does not mean every integration is connected or every user workflow is production-safe. Live credentials, production deployment, recovery, observability, user acceptance and external provider probes still require actual evidence.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_full_system_certification.py](tools/build_full_system_certification.py)
+- [tools/master_teacher_evidence_gate.py](tools/master_teacher_evidence_gate.py)
+- [tools/certify_full_system.py](tools/certify_full_system.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_master_teacher_evidence_gate.py](tests/test_master_teacher_evidence_gate.py)

@@ -4,7 +4,7 @@
 
 Add one HTTPS YouTube URL per line to `videos/youtube_urls.txt`. Blank lines and lines beginning with `#` are ignored. Supported forms are watch, youtu.be, shorts, live and embed URLs. Duplicate video IDs are removed.
 
-The workflow validates the URLs and writes `evidence/youtube/manual_queue.json`. It does not download captions or media.
+The workflow validates the URLs and writes evidence/youtube/manual_queue.json (planned — not in the repository yet). It does not download captions or media.
 
 ## Channel and playlist feed configuration
 
@@ -45,3 +45,12 @@ Run:
 python -m py_compile scripts/watch_youtube_urls.py scripts/poll_youtube_rss.py
 python -m unittest tests.test_youtube_watchers -v
 ```
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/run_buddy_dataset_discovery.py](tools/run_buddy_dataset_discovery.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

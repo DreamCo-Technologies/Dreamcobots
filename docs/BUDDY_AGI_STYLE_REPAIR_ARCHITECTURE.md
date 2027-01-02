@@ -202,3 +202,17 @@ The goal is a system that can explain:
 > **What is wrong → what I believe is causing it → what evidence supports that belief → what I tried → why I chose that action → what changed → what passed → what failed → what I learned → what I recommend next.**
 
 That is the standard for Buddy's AGI-style repair system.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_repair_orchestrator.py](tools/buddy_repair_orchestrator.py)
+- [tools/buddy_safe_repair.py](tools/buddy_safe_repair.py)
+- [tools/study_buddy_repair_history.py](tools/study_buddy_repair_history.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_repair_orchestrator.py](tests/test_buddy_repair_orchestrator.py)
+- [tests/test_buddy_safe_repair.py](tests/test_buddy_safe_repair.py)
+- [tests/test_buddy_safe_repair_workflow_safety.py](tests/test_buddy_safe_repair_workflow_safety.py)

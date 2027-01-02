@@ -56,3 +56,15 @@ The route builder consumes the repository's existing dataset catalog and emits d
 ## Library and framework knowledge route
 
 The unknown-problem router now checks Buddy's approved internal library guides for library/framework/SDK/package/dependency/module/API questions before external discovery. If no approved guide exists, it returns matching seed candidates as unverified and can use the existing explicit external-discovery gate to query allowlisted package-registry metadata. It does not call an external model, download package source, or execute code. The host-mediated `BuddyLearningBridge.library_knowledge()` exposes the same route directly, while `library_learning_queue()` returns the internal lessons for a canonical division or MasterBot lane.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/route_buddy_unknown_problem.py](tools/route_buddy_unknown_problem.py)
+- [buddy/learning/buddy_knowledge_router.py](buddy/learning/buddy_knowledge_router.py)
+- [shared/personal-buddy-training-contract.ts](shared/personal-buddy-training-contract.ts)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_knowledge_router.py](tests/test_buddy_knowledge_router.py)

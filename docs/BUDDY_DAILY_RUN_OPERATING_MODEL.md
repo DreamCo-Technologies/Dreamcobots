@@ -166,3 +166,17 @@ The machine-readable queue records stable daily task IDs, model/repository ident
 The full-weight training task is separately blocked until every required authorization is present. It requires exact 54,342,144 trainable parameters, optimizer steps greater than zero, measured weight-tensor delta, checkpoint hash and reload, dataset/split manifests, and independent holdout/regression evaluation. A generated recipe, daily package, task request, LoRA-only update, or successful test does not count as a full-weight update.
 
 **Execution truth boundary:** this cycle builder prepares work; it does not execute tasks, start training, grade runtime attempts, update weights, or award mastery. Until the signed isolated FleetExecutor and protected training worker are connected, the queue must report zero attempts, zero grades, zero passes, and zero mastery awards. The existing hourly continuous-learning workflow remains a CI/evidence checkpoint; it is not proof of an always-running model-training worker.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [server/buddy-model-policy.ts](server/buddy-model-policy.ts)
+- [server/buddy-model-preferences.ts](server/buddy-model-preferences.ts)
+- [server/buddy-model-route-gate.ts](server/buddy-model-route-gate.ts)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/buddy-model-policy.test.ts](tests/buddy-model-policy.test.ts)
+- [tests/buddy-model-preferences.test.ts](tests/buddy-model-preferences.test.ts)
+- [tests/buddy-model-route-gate.test.ts](tests/buddy-model-route-gate.test.ts)

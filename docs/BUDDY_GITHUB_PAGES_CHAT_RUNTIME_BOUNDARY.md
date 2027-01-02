@@ -71,3 +71,15 @@ On the authenticated backend origin, open `models.html?backend=1` to load and sa
 5. Build the universal dispatcher and integrate additional providers with explicit approval and cost evidence.
 6. Add durable usage/cost receipts, reconnect/replay, deletion, concurrency, and load tests.
 7. Keep GitHub Pages as a static UI preview unless a same-origin authenticated backend deployment serves the chat API. Do not weaken same-origin/CSRF checks to make cross-origin chat appear to work.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/easy_github/buddy_easy_github.py](buddy/easy_github/buddy_easy_github.py)
+- [buddy/easy_github/buddy_easy_github_test.py](buddy/easy_github/buddy_easy_github_test.py)
+- [server/buddy-local-chat-adapter.ts](server/buddy-local-chat-adapter.ts)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/buddy-local-chat-adapter.test.ts](tests/buddy-local-chat-adapter.test.ts)

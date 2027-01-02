@@ -124,7 +124,7 @@ Severity: **S0** blocks testing anything · **S1** blocks a subsystem ·
 | F3 | Code Trust Gate fails: "Verify changed executable code has test evidence" | S0 | #20020-3, run 50360845687 | #20020; partial: #20125 |
 | F4 | Docs catalog stale: 29 failures + 1 error in `tests.test_markdown_knowledge_base` | S1 | #20020-4, run 50360845683 | #20020; regen #19644/#19645 |
 | F5 | Python Vibe Coding / Reverse Engineering CI: Ruff import order, formatting, ClassVar, executable-markdown issues | S1 | #20020-5, run 50360845605 | #20020 |
-| F6 | Complaint intake workflow not green: missing `.github/workflows/buddy-complaint-repair.yml` etc. | S1 | #20020-6, run 50526660264 | #20020 |
+| F6 | Complaint intake workflow not green: missing .github/workflows/buddy-complaint-repair.yml (planned — not in the repository yet) etc. | S1 | #20020-6, run 50526660264 | #20020 |
 | F7 | 323 workflows; `workflow_run`/issue-comment fan-out floods Actions queue | S1 | #20020-7 | #20020; partial: #19643 |
 
 ### 3.2 Placeholders, stubs, plans-not-code
@@ -348,3 +348,8 @@ starting any fix PR.
   named them; the rest are marked *(confirm from repo)*.
 - If reality disagrees with this plan, reality wins: update this file in the
   same PR that proves it wrong, with the receipt linked.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/buddy-desk-claim-review.test.mjs](tests/buddy-desk-claim-review.test.mjs)

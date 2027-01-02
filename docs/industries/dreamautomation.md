@@ -13,3 +13,7 @@ Federal grants: [Grants.gov](https://www.grants.gov/), [SAM.gov Assistance Listi
 Allowed signals: repeat_failure, missing_kill_switch, manual_override. Prohibited signals: worker_discipline_file. Approval gates: production_enable, credential_use.
 
 Workspace: `website/industry-dreamautomation.html`.
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

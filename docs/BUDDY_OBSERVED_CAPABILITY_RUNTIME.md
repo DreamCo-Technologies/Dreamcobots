@@ -58,3 +58,10 @@ tests.test_buddy_local_bridge` from repository root.
 Passing synthetic tests establishes runtime control behavior only. Universal
 app/device compatibility, physical pairing, provider inference, trained weights
 and improved model benchmarks remain unverified until separately demonstrated.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/buddy-realtime-chat-runtime.test.ts](tests/buddy-realtime-chat-runtime.test.ts)
+- [tests/fleet-runtime.test.ts](tests/fleet-runtime.test.ts)
+- [tests/open-model-lab-policy.test.ts](tests/open-model-lab-policy.test.ts)

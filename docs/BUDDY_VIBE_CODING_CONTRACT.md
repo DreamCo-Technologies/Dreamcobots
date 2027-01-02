@@ -29,3 +29,14 @@ Voice and image inputs are supported at the interface level. Publication workflo
 ## 500-model collaboration
 
 The model council can provide specialized proposals and reviews for architecture, coding, education, game design, security, testing, performance, media, NPC behavior and AI trust. Model recommendations are evidence-ranked and benchmarked rather than automatically trusted.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/validate_buddy_universal_opportunity_contract.py](tools/validate_buddy_universal_opportunity_contract.py)
+- [shared/buddy-personality-contract.ts](shared/buddy-personality-contract.ts)
+- [shared/buddy-role-engine-contract.ts](shared/buddy-role-engine-contract.ts)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

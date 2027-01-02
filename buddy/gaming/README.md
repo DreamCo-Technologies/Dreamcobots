@@ -21,3 +21,9 @@ GameTitan is DreamCo's games and simulations division. This package provides sha
 ## Evidence boundaries
 
 Unit tests verify deterministic contracts. The scheduled/manual live GIS job checks public Overpass availability and a real response at that time; it cannot guarantee provider uptime. Model training, independent holdouts, Stripe configuration, and payment processing remain governed by their own evidence. A registry row or green unit test is not a trained model or a live payment.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/gametitan-studio-page.test.mjs](tests/gametitan-studio-page.test.mjs)
+- [tests/test_gametitan_studio_core.py](tests/test_gametitan_studio_core.py)

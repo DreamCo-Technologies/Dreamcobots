@@ -142,3 +142,8 @@ Production-ready requires the appropriate live environment and recovery evidence
 ## 8. Explicit non-claims
 
 This plan does not claim all 20 conversations are implemented, all repositories are present, all 120 targets have trained weights, all 65 divisions are certified, all 500-model benchmarks have run, providers are live, production secrets are configured, or the system is production-ready. Each requires current, independently inspectable evidence.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_create_buddy_engineering_exam.py](tests/test_create_buddy_engineering_exam.py)

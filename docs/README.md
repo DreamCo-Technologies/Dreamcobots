@@ -142,3 +142,7 @@ The automated status catalog's `plan`, `needs_work`, `tested`, and `needs_testin
 ## Completion definition
 
 Documentation organization is ready for owner review when the inventory reconciles to the target branch; all original paths and unique requirements are preserved; navigation resolves; duplicate/conflict decisions are recorded; generated catalogs pass their owning validators; and each implementation assertion has source/test/evidence provenance. Until then, report the remaining audit scope rather than a blanket “documentation complete” claim.
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

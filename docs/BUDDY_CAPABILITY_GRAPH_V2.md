@@ -38,3 +38,15 @@ Customer curricula should live in separate namespaces. Customer data must not si
 ## Model independence
 
 The graph stores capability evidence independently from the model that generated it. A model provider can therefore be replaced without losing the curriculum, tests, source mappings, mastery records, or customer training plans.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_capability_scheduler.py](tools/buddy_capability_scheduler.py)
+- [tools/buddy_connector_capability_audit.py](tools/buddy_connector_capability_audit.py)
+- [tools/build_buddy_learning_os_connection_graph.py](tools/build_buddy_learning_os_connection_graph.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_connector_capability_audit.py](tests/test_buddy_connector_capability_audit.py)

@@ -13,3 +13,7 @@ Federal grants: [Grants.gov](https://www.grants.gov/), [SAM.gov Assistance Listi
 Allowed signals: late_pod, fuel_spike, maintenance_due. Prohibited signals: driver_medical. Approval gates: dispatch, rate_confirm.
 
 Workspace: `website/industry-dreamtransport.html`.
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

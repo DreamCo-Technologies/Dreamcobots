@@ -88,10 +88,10 @@ Unique totals: **23 model ids, 8 dataset ids.** `tools/build_hf_capability_packs
   `model_info(repo_id, revision=sha)`, and in transformers `from_pretrained(repo_id, revision=sha)`.
 - [observed, drill 2] `openai/whisper-tiny`:
   - one branch `main` → `169d4a4341b33bc18d8881c4b69c2e104e1cc0af`, **no tags**, 62 commits.
-  - `config.json` downloaded at that SHA landed in `snapshots/169d4a43…/config.json`.
+  - `config.json` downloaded at that SHA landed in `config/generated/file-prospectus/config.json`.
   - its blob file name `417aa9de…` equals the git blob SHA-1 of the bytes, which is an integrity check for non-LFS files.
   - `refs/main` in the cache contains the pinned SHA.
-- Dreamcobots action: copy `latest_sha` from `evidence/drill_05_inventory_audit.json` into `sources.json` `revision`
+- Dreamcobots action: copy `latest_sha` from `study_packs/hub/evidence/drill_05_inventory_audit.json` into `sources.json` `revision`
   **after** license review, and set `pin_status: "pinned"`.
 
 ## 4. Gated models
@@ -176,3 +176,9 @@ whoami()   # raises when anonymous: observed LocalTokenNotFoundError in 2.0.0
 5. Five gated models need an account to accept terms before any config/tokenizer fetch.
 6. Read the full license text for the entries whose metadata license is `other` or missing.
 7. Pin `latest_sha` values from drill 5 into `sources.json` only after items 4–6.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_build_hf_capability_packs.py](tests/test_build_hf_capability_packs.py)
+- [tests/test_build_hf_download_packages.py](tests/test_build_hf_download_packages.py)

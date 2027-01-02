@@ -67,3 +67,8 @@ python3 -m venv .venv-hf-datasets
 `tools/build_hf_capability_packs.py` only writes `study_packs/<id>/` for ids listed in
 `config/huggingface-capability-packs.json` plus `study_packs/index.json`. This pack is
 intentionally **not** listed there, so the builder never overwrites this folder.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_build_hf_capability_packs.py](tests/test_build_hf_capability_packs.py)

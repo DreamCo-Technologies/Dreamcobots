@@ -66,3 +66,10 @@ Not implemented or verified by this change:
 - Training data and private holdouts are physically/logically separated.
 - All 120 targets retain independent identity, artifact lineage, and training authorization.
 - CI, runtime, evaluation, and human-review receipts exist before any production-readiness claim.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_continuous_ingestion.py](tests/test_buddy_continuous_ingestion.py)
+- [tests/test_buddy_daily_learning_cycle.py](tests/test_buddy_daily_learning_cycle.py)
+- [tests/test_buddy_daily_package_builder.py](tests/test_buddy_daily_package_builder.py)

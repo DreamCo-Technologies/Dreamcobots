@@ -134,3 +134,12 @@ The Actions page should answer, at any moment:
 - What should happen next?
 
 No goal is considered complete merely because an Action exists. It is complete only when the defined outcome is verified.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [website/actions-master-tracker.js](website/actions-master-tracker.js)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

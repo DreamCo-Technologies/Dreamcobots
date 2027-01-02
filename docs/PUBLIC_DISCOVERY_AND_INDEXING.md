@@ -99,3 +99,16 @@ The repository's GitHub Pages workflow builds the site, but the deploy job is in
 ## Ongoing maintenance
 
 When public project pages change, update the sitemap and project index, keep internal links current, rerun automated checks, and preserve evidence of publication. Never claim that DreamCo is indexed, ranked, or visible for a search query until an actual search or webmaster report supports that claim.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [shared/dreamco-search.ts](shared/dreamco-search.ts)
+- [tools/generate_dreamco_search_index.ts](tools/generate_dreamco_search_index.ts)
+- [website/data/dreamco-search-index.js](website/data/dreamco-search-index.js)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/dreamco-search-nav-service-worker-maker.test.mjs](tests/dreamco-search-nav-service-worker-maker.test.mjs)
+- [tests/dreamco-search.test.ts](tests/dreamco-search.test.ts)

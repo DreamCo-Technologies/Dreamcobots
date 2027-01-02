@@ -432,3 +432,15 @@ The 200 entries below describe development goals. A private export covers only t
 199. **Cross-Division Buddy Orchestration** — Coordinate legal, marketing, distribution and analytics reviews. _Planned_
 
 200. **Bedroom-Creator-to-Theatrical-Studio Seamless Scale Portability** — Carry project assets and ownership records into larger productions. _Private export · manifest and proofs_
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/generate_buddy_multimodal_studio.py](tools/generate_buddy_multimodal_studio.py)
+- [website/buddy-interface-studio.html](website/buddy-interface-studio.html)
+- [website/buddy-interface-studio.js](website/buddy-interface-studio.js)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/buddy-interface-studio.test.mjs](tests/buddy-interface-studio.test.mjs)

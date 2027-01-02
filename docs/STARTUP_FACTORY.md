@@ -48,3 +48,12 @@ Regulated financial, legal, or tax decisions and application submissions require
 `IDEA → GENERATED → EXECUTED → TESTED → VERIFIED → DEPLOYED → REAL-WORLD VALIDATED`
 
 Source code alone is never sufficient evidence that a business or product is production-ready. The dashboard should make this visible to users.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/validate_startup_factory.py](tools/validate_startup_factory.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

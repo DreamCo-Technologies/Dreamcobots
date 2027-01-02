@@ -83,3 +83,16 @@ DreamCo is on the path to parity when each advertised capability has:
 - user-visible progress and audit history.
 
 "Everything they can do" is a product direction, not a claim of instant parity. Build the capability matrix, prove each integration independently, and publish honest completion states.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_capability_scheduler.py](tools/buddy_capability_scheduler.py)
+- [tools/buddy_connector_capability_audit.py](tools/buddy_connector_capability_audit.py)
+- [tools/buddy_conversation_learning_policy.py](tools/buddy_conversation_learning_policy.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_connector_capability_audit.py](tests/test_buddy_connector_capability_audit.py)
+- [tests/test_buddy_conversation_learning_policy.py](tests/test_buddy_conversation_learning_policy.py)

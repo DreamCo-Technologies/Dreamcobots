@@ -40,3 +40,8 @@ The current Vibe API is a starter-scaffold-and-export service, not full hosted b
 - Use the least expensive suitable model and tools by default; explain when a paid model or deployment cost needs approval.
 - Preserve a rollback point before risky edits or deployments.
 - Never claim a preview, test, deploy or repair succeeded without its corresponding receipt.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_vibe_engine.py](tests/test_vibe_engine.py)

@@ -57,3 +57,9 @@ Run:
 
     python -m tools.buddy_complaint_intake --input open-issues.json --repository DreamCo-Technologies/Dreamcobots --out reports/buddy-complaint-operations.json --bootcamp-out reports/buddy-complaint-learning-queue.json
     python -m unittest tests.test_buddy_complaint_intake
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_safe_repair.py](tests/test_buddy_safe_repair.py)
+- [tests/test_buddy_safe_repair_workflow_safety.py](tests/test_buddy_safe_repair_workflow_safety.py)

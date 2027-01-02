@@ -89,3 +89,10 @@ For every button, an operator must be able to answer:
 7. How does the result connect to Issues, Actions and Agents?
 
 If the answer cannot be demonstrated by code and current evidence, the control must be labeled **planned**, **unavailable**, or **read-only** rather than presented as operational.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/actions-page.test.mjs](tests/actions-page.test.mjs)
+- [tests/buddy-local-compute-actions-worker.test.mjs](tests/buddy-local-compute-actions-worker.test.mjs)
+- [tests/deploy_actions_runs_live_monitor.test.mjs](tests/deploy_actions_runs_live_monitor.test.mjs)

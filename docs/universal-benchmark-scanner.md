@@ -25,3 +25,14 @@ Failures are preserved as evidence. Buddy classifies the failure, selects a reco
 ## Repository safety
 
 Only DreamCo-owned or explicitly authorized repositories may be analyzed or changed. Read-only analysis is the default. Credentials, access controls, destructive operations, and unsupported completion claims are prohibited.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_code_asset_scanner.py](tools/buddy_code_asset_scanner.py)
+- [tools/buddy_research_benchmark_bridge.py](tools/buddy_research_benchmark_bridge.py)
+- [tools/build_buddy_benchmark_guide_queue.py](tools/build_buddy_benchmark_guide_queue.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

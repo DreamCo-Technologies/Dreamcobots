@@ -28,3 +28,17 @@ Copy checkpoint files into a controlled evidence package under the evidence root
 - The tool never changes serving traffic, promotes a model, or modifies weights.
 
 Object storage and provider health are hard gates. A local filesystem path, documented provider, or mocked test does not count as production infrastructure evidence.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/models/division_release_gate.py](buddy/models/division_release_gate.py)
+- [buddy/certification/production_release_gate.py](buddy/certification/production_release_gate.py)
+- [buddy/media/model_license_gate.py](buddy/media/model_license_gate.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_division_release_gate.py](tests/test_buddy_division_release_gate.py)
+- [tests/test_buddy_production_release_gate.py](tests/test_buddy_production_release_gate.py)
+- [tests/test_media_model_license_gate.py](tests/test_media_model_license_gate.py)

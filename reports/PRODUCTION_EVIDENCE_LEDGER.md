@@ -84,3 +84,16 @@
 - `Dream3D` — routing or exclusion bucket; not counted as a business division.
 - `GrokTeammates` — routing or exclusion bucket; not counted as a business division.
 - `MasterbotProfilesExcluded` — routing or exclusion bucket; not counted as a business division.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/generate_production_evidence_ledger.py](tools/generate_production_evidence_ledger.py)
+- [buddy/telemetry/evidence_ledger.py](buddy/telemetry/evidence_ledger.py)
+- [tools/build_production_readiness_evidence_manifest.py](tools/build_production_readiness_evidence_manifest.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_evidence_ledger.py](tests/test_evidence_ledger.py)
+- [tests/test_production_evidence_ledger.py](tests/test_production_evidence_ledger.py)

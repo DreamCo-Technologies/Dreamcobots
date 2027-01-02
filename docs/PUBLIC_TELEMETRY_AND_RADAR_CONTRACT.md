@@ -38,3 +38,13 @@ The initial data-factory feed is `NOT_REPORTED` until reviewed aggregate counter
 ## Publication boundary
 
 The workflow runs tests, creates feed JSON and uploads the files as a bounded-retention artifact. It does not publish to Pages, write to the default branch, or merge a PR. A reviewed PR is required before making generated JSON part of a public static feed. This keeps the existing Command Center as the operational status surface and avoids treating a static public page as a live control plane.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/export_public_radar.py](tools/export_public_radar.py)
+- [shared/action-risk-radar-contract.ts](shared/action-risk-radar-contract.ts)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

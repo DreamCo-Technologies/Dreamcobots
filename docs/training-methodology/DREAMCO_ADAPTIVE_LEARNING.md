@@ -45,3 +45,14 @@ Each customer program should produce a baseline, prioritized capability map, tra
 
 ## Claims policy
 Do not sell benchmark activity as intelligence. Sell the measurable process and outcomes: repeatable evaluation, targeted improvement, transfer testing, regression resistance, and resource efficiency. Avoid unsupported AGI, autonomy, or frontier-model claims.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_dreamco_universal_bot_learning_manifests.py](tools/build_dreamco_universal_bot_learning_manifests.py)
+- [buddy/teaching/adaptive_learning.py](buddy/teaching/adaptive_learning.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_adaptive_learning.py](tests/test_adaptive_learning.py)

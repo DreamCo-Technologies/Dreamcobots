@@ -82,3 +82,14 @@ packaging run locally. No external provider is a runtime dependency.
 - Wikipedia attribution/share-alike duties stay attached to derived artifacts.
 - Every staged file is hash-verified and tied to a source/revision manifest.
 - Redistribution requires separate license permission.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/accounts/training_sources.py](buddy/accounts/training_sources.py)
+- [tools/discover_open_source_bootcamp_sources.py](tools/discover_open_source_bootcamp_sources.py)
+- [website/training-doc-sources.html](website/training-doc-sources.html)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

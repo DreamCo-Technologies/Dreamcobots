@@ -2226,3 +2226,14 @@ Generated navigation for the exact repository tree inspected at `0fd272d6ee9d08b
 ## Preservation guarantee
 
 All source files remain at their original paths. Consolidated reading bundles are additional convenience copies; they never replace canonical source files. When a bundle and a source disagree, the source file at the cited commit is authoritative. Historical and conflicting material remains discoverable and is not silently reconciled.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/generate_buddy_benchmark_index.py](tools/generate_buddy_benchmark_index.py)
+- [tools/generate_buddy_category_system_registry.py](tools/generate_buddy_category_system_registry.py)
+- [tools/validate_buddy_category_system_registry.py](tools/validate_buddy_category_system_registry.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

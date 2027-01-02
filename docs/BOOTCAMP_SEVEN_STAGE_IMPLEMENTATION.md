@@ -25,3 +25,10 @@ A source catalog is not permission. Every source item needs item-level rights ev
 ```sh
 python -m unittest discover -s tests -p 'test_bootcamp_completion_stages.py' -v
 ```
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_dreamco_model_foundry.py](tests/test_dreamco_model_foundry.py)
+- [tests/test_dreamco_model_foundry_workflow.py](tests/test_dreamco_model_foundry_workflow.py)
+- [tests/test_model_foundry.py](tests/test_model_foundry.py)

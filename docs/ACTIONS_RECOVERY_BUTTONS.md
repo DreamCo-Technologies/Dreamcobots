@@ -21,3 +21,12 @@ Old GitHub failures are immutable history. A green current state means a newer v
 `SCAN PRs → identify blocked/stale/duplicate candidates → explain evidence → propose action → user approval → repair/rebase/update → required checks → merge decision`
 
 The scanner must never close, merge, delete, or rewrite a PR solely from an automated recommendation.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/actions_recovery_dashboard.py](tools/actions_recovery_dashboard.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

@@ -114,3 +114,14 @@ No direct push to `main`, production deployment, credential creation, paid compu
 - Inspect logs from every failed job; do not repeat a run without changing code or identifying a transient failure.
 - Never lower test expectations, alter baselines, or mark readiness as tested merely to make CI green.
 - Merge only after current checks pass and conflicts are resolved; use auto-merge only if repository rules and checks explicitly allow it.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_dreamco_institute_resource_plan.py](tools/build_dreamco_institute_resource_plan.py)
+- [tools/dreamco_investigation_plan.py](tools/dreamco_investigation_plan.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/dreamco-investigation-planner.test.mjs](tests/dreamco-investigation-planner.test.mjs)

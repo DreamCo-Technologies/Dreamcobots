@@ -33,3 +33,14 @@ The Pages checklist supports filtering, local checkbox updates, notes, and expor
 - Separate planned, catalogued, implemented, tested, deployed, and production-verified states.
 - For code or feature claims, record exact source paths and relevant CI run links.
 - Rebuild the inventory whenever Markdown files are added, renamed, or removed.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/refresh_markdown_requirements_audit.py](tools/refresh_markdown_requirements_audit.py)
+- [tools/validate_markdown_requirements_audit.py](tools/validate_markdown_requirements_audit.py)
+- [tools/audit_markdown_implementation_gaps.py](tools/audit_markdown_implementation_gaps.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

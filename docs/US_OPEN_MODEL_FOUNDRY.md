@@ -67,3 +67,17 @@ Pattern: **Grok teacher** for hard reasoning, **open student + RAG** for private
 6. Optional: publish **open weights** of *their* adapter if license allows.
 
 That is the US DeepSeek-shaped **product**. The DeepSeek-shaped **pretrain** is a multi-million-dollar cluster decision, not a checkbox.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/learning/model_foundry.py](buddy/learning/model_foundry.py)
+- [website/model-foundry.html](website/model-foundry.html)
+- [server/open-model-lab-policy.ts](server/open-model-lab-policy.ts)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/open-model-lab-policy.test.ts](tests/open-model-lab-policy.test.ts)
+- [tests/test_dreamco_model_foundry.py](tests/test_dreamco_model_foundry.py)
+- [tests/test_dreamco_model_foundry_workflow.py](tests/test_dreamco_model_foundry_workflow.py)

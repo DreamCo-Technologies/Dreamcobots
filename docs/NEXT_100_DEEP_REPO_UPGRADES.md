@@ -124,3 +124,15 @@ These upgrades intentionally avoid duplicating the first owner-level 100. They f
 
 ## Deep-repo principle
 The second wave is about turning DreamCo from many powerful parallel systems into one coherent, observable, migratable, testable platform. New features should not create another isolated subsystem unless they plug into the canonical contracts, runtime, project model, permissions, audit path, and benchmark system.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_local_repository.py](tools/buddy_local_repository.py)
+- [tools/buddy_repo_learning.py](tools/buddy_repo_learning.py)
+- [tools/generate_dreamco_repository_master_map.py](tools/generate_dreamco_repository_master_map.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_repo_learning.py](tests/test_buddy_repo_learning.py)

@@ -181,3 +181,8 @@ Use a local ephemeral Redis service only in the integration job that explicitly 
 ## Production-readiness rule
 
 A handbook, seed prompt, dependency declaration or passing unit test is not proof of a working chatbot runtime. Mark each capability as documented, implemented, repository-tested, sandbox-tested, integration-tested, live-verified or production-ready only when the corresponding evidence exists.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/oauth-login-policy.test.mjs](tests/oauth-login-policy.test.mjs)

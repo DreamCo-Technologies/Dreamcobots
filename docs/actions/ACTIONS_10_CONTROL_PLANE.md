@@ -49,3 +49,16 @@ The ten actions are facades over the full capability graph, including capability
 ## Reliability target
 
 A capability is considered connected only when discovery, routing, execution/test handling, result serialization, telemetry, verification, and regression coverage are all present. Catalog presence alone is not connection proof.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_control_plane.py](tools/buddy_control_plane.py)
+- [framework/dynamic_fleet/action_control_plane.py](framework/dynamic_fleet/action_control_plane.py)
+- [website/buddy-control.html](website/buddy-control.html)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_control_plane.py](tests/test_buddy_control_plane.py)
+- [tests/test_dynamic_fleet_action_control_plane.py](tests/test_dynamic_fleet_action_control_plane.py)

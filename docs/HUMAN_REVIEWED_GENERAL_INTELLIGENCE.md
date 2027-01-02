@@ -82,3 +82,10 @@ The existing Pages deployment checks the generated evidence manifest. This branc
 ## Remaining environment-dependent work
 
 Live provider adapters, licensed benchmark datasets, private novel holdouts, independent graders, modality-capable runtimes and reviewed human evidence are required to demonstrate actual capability. The initial ledger contains none of these results. No benchmark improvement, model promotion or AGI claim is implied by implementing and testing this framework.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/buddy-model-policy.test.ts](tests/buddy-model-policy.test.ts)
+- [tests/fleet-runtime.test.ts](tests/fleet-runtime.test.ts)
+- [tests/model-benchmark-policy.test.ts](tests/model-benchmark-policy.test.ts)

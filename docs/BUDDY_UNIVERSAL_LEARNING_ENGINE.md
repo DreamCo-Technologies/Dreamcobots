@@ -182,3 +182,16 @@ with measurable gains in quality, reliability, efficiency and user outcomes.
 ## Conversation-learning governance integration
 
 Conversation data follows the dedicated consent and privacy contract in `config/buddy-conversation-learning-governance.json`. Personal memory is single-user scoped. Product aggregates and cross-user lessons require explicit opt-ins, de-identification, a minimum cohort of 20, and exclusion of direct identifiers; shared lessons receive additional review. Foundation-model training has its own opt-in and rights/evidence gates. The candidate evaluator in `tools/buddy_conversation_learning_policy.py` is a deny-by-default policy check, not a transcript ingestion service or proof of runtime deployment.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_learning_income_engine.py](tools/buddy_learning_income_engine.py)
+- [tools/buddy_source_learning_engine.py](tools/buddy_source_learning_engine.py)
+- [shared/buddy-role-engine-contract.ts](shared/buddy-role-engine-contract.ts)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_learning_income_engine.py](tests/test_buddy_learning_income_engine.py)
+- [tests/test_buddy_source_learning_engine.py](tests/test_buddy_source_learning_engine.py)

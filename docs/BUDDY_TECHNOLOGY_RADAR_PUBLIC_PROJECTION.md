@@ -40,3 +40,9 @@ The scheduled/manual `--refresh` mode remains responsible for discovering public
 ## Verification boundary
 
 A passing size check confirms the static payload fits the configured budget. It does not prove the Pages site is deployed or live. The complete canonical archive remains available in the repository; the public website exposes only the bounded view. Changing the limit requires re-running the deployment-cost check and radar tests.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_technology_radar.py](tests/test_buddy_technology_radar.py)
+- [tests/test_buddy_technology_radar_workflow_safety.py](tests/test_buddy_technology_radar_workflow_safety.py)

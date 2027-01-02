@@ -46,3 +46,15 @@ Do not invoke this script as an unconditional pre-training step in a five-minute
 ## Graduation and benchmark gate
 
 Use the Institute Competitive Model Laboratory's release-candidate manifest, exact checkpoint/tokenizer hashes, rights-reviewed baseline registry, and development/private-holdout fixture contract. The current benchmark runner requires both development and private-holdout fixtures and blocks when the baseline registry is empty. Do not replace those checks with a simple step count, a substring keyword score, or a claimed finite loss value. A genuine training evidence record should bind the exact checkpoint hash, tokenizer hash, dataset manifest hash, run ID, optimizer/training configuration, completed steps, and finite loss history. The independent evaluator must verify those bindings before a public claim is permitted.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_complaint_intake.py](tools/buddy_complaint_intake.py)
+- [tools/buddy_resource_preflight.py](tools/buddy_resource_preflight.py)
+- [tools/build_buddy_bootcamp_resource_catalog.py](tools/build_buddy_bootcamp_resource_catalog.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_complaint_intake.py](tests/test_buddy_complaint_intake.py)

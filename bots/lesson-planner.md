@@ -51,3 +51,14 @@ implement or configure adapters, pass sandbox checks, add authentication, and ve
 
 ---
 *Generated/updated by tools/ensure_bots_production_ready.py — profile completeness only; runtime production requires evidence.*
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/bootcamp_lesson_planner.py](tools/bootcamp_lesson_planner.py)
+- [tools/build_daily_lesson_plan.py](tools/build_daily_lesson_plan.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_bootcamp_lesson_planner.py](tests/test_bootcamp_lesson_planner.py)

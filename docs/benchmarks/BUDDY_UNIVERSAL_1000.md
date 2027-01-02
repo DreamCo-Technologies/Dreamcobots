@@ -68,3 +68,14 @@ benchmarks/sources/ | benchmarks/packages/ | benchmarks/tasks/ | benchmarks/sand
 
 ## Definition of done
 The dashboard should answer what Buddy knows, what it practiced, what it mastered, what failed, why it failed, what it learned, what it cost, what it automated, how much human time it saved, and what capabilities are production-proven.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_research_benchmark_bridge.py](tools/buddy_research_benchmark_bridge.py)
+- [tools/build_buddy_benchmark_guide_queue.py](tools/build_buddy_benchmark_guide_queue.py)
+- [tools/create_buddy_model_benchmark.py](tools/create_buddy_model_benchmark.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

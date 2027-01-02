@@ -166,3 +166,16 @@ All large integrations should be performed through feature branches and pull req
 8. Add telemetry, regression detection, and mastery reports.
 9. Optimize GitHub Actions throughput within service limits.
 10. Verify the full system end-to-end before promoting changes to `main`.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [website/buddy-operating-system.html](website/buddy-operating-system.html)
+- [tools/buddy_masterbot_training_lane.py](tools/buddy_masterbot_training_lane.py)
+- [tools/buddy_system_integrator.py](tools/buddy_system_integrator.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_masterbot_training_lane.py](tests/test_buddy_masterbot_training_lane.py)
+- [tests/test_buddy_system_integrator.py](tests/test_buddy_system_integrator.py)

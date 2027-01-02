@@ -381,3 +381,9 @@ The clean-base FreeCodeCamp PR #18216 now extends `tools/build_daily_lesson_plan
 4. Complete code/dependency/security review of the ZIP contents; preserve the version deltas without applying whole archives.
 5. Enumerate full historical DreamCo conversation transcripts and message locators beyond the 15-entry registry; total conversation count remains UNKNOWN.
 6. Map each extracted user-authored requirement to current code, test, issue, PR, commit, benchmark, Pages page, and explicit lifecycle status.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_database_router.py](tests/test_buddy_database_router.py)
+- [tests/test_buddy_postgres_catalog.py](tests/test_buddy_postgres_catalog.py)

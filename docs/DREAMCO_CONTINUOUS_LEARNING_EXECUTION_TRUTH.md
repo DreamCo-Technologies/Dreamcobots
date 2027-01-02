@@ -37,3 +37,14 @@ Actual model training remains a separate approved execution path. It requires al
 7. Human review before any release or production promotion.
 
 The dedicated division training workflow is manual-dispatch and expects an appropriately configured self-hosted GPU runner. Until the required runner, secrets, persistent data services and approval records are actually available and exercised, the five-minute and six-hour workflows remain planning/readiness cycles—not continuous weight training. GitHub schedules are best-effort and do not guarantee 24/7 compute.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/learning/continuous_learning_controller.py](buddy/learning/continuous_learning_controller.py)
+- [buddy/learning/continuous_learning_controller_test.py](buddy/learning/continuous_learning_controller_test.py)
+- [tools/build_dreamco_universal_bot_learning_manifests.py](tools/build_dreamco_universal_bot_learning_manifests.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

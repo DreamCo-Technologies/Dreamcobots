@@ -25,3 +25,12 @@ Crosswalk Files by the U.S. Department of Labor, Employment and Training Adminis
 - Do not add terms or technical measures that restrict a recipient's CC BY 4.0 rights in the O*NET®-derived values.
 
 Package 0.0.2 ships a 44-occupation sample. Per-field license split: `license.onet_derived_fields` in each row of `sample/occupations.jsonl` are O*NET® content (CC BY 4.0); `license.dreamco_fields` are DreamCo-derived.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_dreamco_bootcamp_seed_data.py](tools/build_dreamco_bootcamp_seed_data.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

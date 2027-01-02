@@ -48,3 +48,13 @@ established. The existing trusted-local harness above executes only reviewed com
 under a verified network-denial guard by default. Do not use this trusted harness to run
 unknown cloned projects, workflow commands or skill instructions. No network fetch,
 installation, publication or training is performed by the static component lab.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/scan_repository_benchmark_artifacts.py](tools/scan_repository_benchmark_artifacts.py)
+- [tools/buddy_local_repository.py](tools/buddy_local_repository.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

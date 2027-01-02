@@ -8,13 +8,13 @@ Define the revenue architecture for DreamCo's Money Operating System while separ
 
 | Stream | Repository area | Operating model |
 |---|---|---|
-| Affiliate marketing | `money/affiliate_engine.js` | Tracked referral links and conversion attribution |
-| Lead generation | `money/lead_seller.js` | Capture, qualification, buyer matching, sale attribution |
-| Services/automation | `workflows/fiverr.json` | Proposal, fulfillment and follow-up automation |
-| Real estate tooling | `workflows/real_estate.json` | Market research, deal analysis and lead workflows |
-| Grants assistance | `workflows/grants.json` | Opportunity discovery, eligibility research and drafting support |
-| Crypto analytics/trading | `workflows/crypto.json` | Research, simulation and risk-controlled execution where permitted |
-| Legal-claims assistance | `workflows/legal_money.json` | Intake, organization and research support with appropriate professional review |
+| Affiliate marketing | money/affiliate_engine.js (planned — not in the repository yet) | Tracked referral links and conversion attribution |
+| Lead generation | money/lead_seller.js (planned — not in the repository yet) | Capture, qualification, buyer matching, sale attribution |
+| Services/automation | workflows/fiverr.json (planned — not in the repository yet) | Proposal, fulfillment and follow-up automation |
+| Real estate tooling | workflows/real_estate.json (planned — not in the repository yet) | Market research, deal analysis and lead workflows |
+| Grants assistance | workflows/grants.json (planned — not in the repository yet) | Opportunity discovery, eligibility research and drafting support |
+| Crypto analytics/trading | workflows/crypto.json (planned — not in the repository yet) | Research, simulation and risk-controlled execution where permitted |
+| Legal-claims assistance | workflows/legal_money.json (planned — not in the repository yet) | Intake, organization and research support with appropriate professional review |
 
 ## Recommended Commercial Priority
 

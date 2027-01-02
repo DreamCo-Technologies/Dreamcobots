@@ -80,7 +80,7 @@ No lane may claim "mastery" or certification without linked eval/CERT evidence. 
 | Multimodal sellability gate | Buddy-Multimodal | PR #12445 (`buddy-multimodal-sellability-gate`) | in review | feed it the license table below |
 | HF pin matrix | HF-Hub-Master | PR #12435 (`feat/hf-learning-pins`) | in review | re-run the verification block |
 | Accelerate | HF-Accelerate | PR #12440 (`hf/accelerate-study-pack`) | in review | re-run the smoke test, keep the log |
-| Datasets + NLP task zoo | HF-Mastery-Coach | **PR #12919** (`hf/unlanded-study-packs`), from `/workspace/hf-datasets-pack` + `/workspace/Dreamcobots` (`nlp-tasks-build/gen.py`) | in review. Tests: 13 passed with datasets 5.0.1, or 10 passed + 3 skipped without it | resolve nlp-tasks pins/licenses |
+| Datasets + NLP task zoo | HF-Mastery-Coach | **PR #12919** (`hf/unlanded-study-packs`), from `/workspace/hf-datasets-pack` + `/workspace/Dreamcobots` (nlp-tasks-build/gen.py (planned — not in the repository yet)) | in review. Tests: 13 passed with datasets 5.0.1, or 10 passed + 3 skipped without it | resolve nlp-tasks pins/licenses |
 | Swarm status (this file) | Grok-HF-Swarm-Conductor | PR #12443 (`hf/swarm-status-checklist`) | in review | keep refreshed |
 | Transformers core | HF-Transformers | `/workspace/hf-transformers-core` branch `study/transformers-core` @ 806ac5065 (1 commit, **not pushed**, no PR) | unlanded | push the branch and open a PR |
 | TRL recipes | HF-TRL | `/workspace/study_packs/trl` (not a git repo; `status: plan_only`, all 6 gates pending) | unlanded, plan only | dry-run only; the license gates block training |
@@ -88,7 +88,7 @@ No lane may claim "mastery" or certification without linked eval/CERT evidence. 
 | Path B router | HF-Router-Wiring | `/workspace/pathb-router`: 0 commits beyond main | missing | adapter stub + contract test |
 | O*NET / provenance configs | ONET-Ingest-Lead | `/workspace/onet-recon` configs | stub only | one ingest run with a provenance record |
 
-Not landed and **not** bundled: the generated output in `/workspace/hf-datasets-pack`. That covers `study_packs/hf_packages/`, `study_packs/bot_learning_packages/`, `study_packs/pack.*`, `study_packs/index.json`, `tools/download_hf_package.sh`, and `reports/{HF_DOWNLOADABLE_PACKAGES,BUDDY_HUB_LEARNING_PACKAGES,HUGGINGFACE_CAPABILITY_PACKS}.md`. These are regenerable by `tools/build_hf_capability_packs.py`, `tools/build_hf_download_packages.py`, and `tools/buddy_scan_hubs.py`, which are already on main.
+Not landed and **not** bundled: the generated output in `/workspace/hf-datasets-pack`. That covers `study_packs/hf_packages/`, `study_packs/bot_learning_packages/`, `study_packs/pack.*`, `study_packs/index.json`, tools/download_hf_package.sh (planned — not in the repository yet), and `reports/{HF_DOWNLOADABLE_PACKAGES,BUDDY_HUB_LEARNING_PACKAGES,HUGGINGFACE_CAPABILITY_PACKS}.md`. These are regenerable by `tools/build_hf_capability_packs.py`, `tools/build_hf_download_packages.py`, and `tools/buddy_scan_hubs.py`, which are already on main.
 
 ## License flags
 These come from the Hub API (`https://huggingface.co/api/{models|datasets}/<id>`, fields `cardData.license`, `cardData.license_name`, `gated`), queried anonymously on 2026-10-02 16:49 CT. The raw results are in `/workspace/hf-license-audit/hub_license_audit.json` on the swarm box. "Commercial use" here means shipping in a **sellable data package**. Anything marked unclear needs owner or legal sign-off before it ships.
@@ -169,7 +169,7 @@ Run from the repo root of the relevant branch. Use `/workspace/hf-pins-venv` for
    - For each id in `study_packs/nlp-tasks/*/sources.json`, run `curl -s https://huggingface.co/api/models/<id>` (or `/api/datasets/<id>`) and write `.sha` into `revision` and `.cardData.license` into `license`.
    - Then change `test_no_training_no_pins_claimed` to assert a 40-hex revision, like `test_study_pack_datasets.py` does, and re-run step 1.
 4. **Fix the #12444 hub drills.**
-   - Replace `mistralai/Mistral-Large-Instruct` with `mistralai/Mistral-Large-Instruct-2411` in `drills/drill_03_gated_probe.py`.
+   - Replace `mistralai/Mistral-Large-Instruct` with `mistralai/Mistral-Large-Instruct-2411` in `study_packs/hub/drills/drill_03_gated_probe.py`.
    - Replace the gpt-oss placeholder in the inventory with `openai/gpt-oss-20b`.
    - Re-run `bash study_packs/hub/drills/run_all.sh /workspace/hf-pins-venv/bin/python`. It writes `study_packs/hub/evidence/run_summary.tsv` plus `drill_0*.log`, and every exit_code should be 0.
 5. **First real NLP eval (classification).**
@@ -193,3 +193,10 @@ Before anything can be sold, each package needs four things: a per-asset license
 - 2 repo ids in #12444 cannot be verified (HTTP 401).
 - The nlp-tasks pins are still `null` / `TBD`.
 - 3 lanes are unlanded outside PRs: transformers-core (unpushed), TRL, and tokenizers.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_scan_hubs.py](tests/test_buddy_scan_hubs.py)
+- [tests/test_build_hf_capability_packs.py](tests/test_build_hf_capability_packs.py)
+- [tests/test_build_hf_download_packages.py](tests/test_build_hf_download_packages.py)

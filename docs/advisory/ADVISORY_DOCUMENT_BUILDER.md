@@ -24,3 +24,13 @@ NDAs, MSAs and SOWs carry a non-lawyer drafting disclosure and require licensed 
 render_docx_bytes() creates a minimal Office Open XML document package without an optional third-party dependency. The DOCX renderer converts Markdown lines into readable paragraphs and headings; Markdown tables are rendered as text rather than native Word tables. The Markdown artifact remains the canonical editable draft.
 
 No document is signed, filed, sent, accepted or externally published by this module.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/advisory/document_builder.py](buddy/advisory/document_builder.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_advisory_document_builder.py](tests/test_advisory_document_builder.py)

@@ -49,3 +49,16 @@ A local model can be optimized for speed, cost, and educational value without cl
 
 Before training the local model tokenizer, complete the [Buddy Tokenizer Engineering and Training Course](BUDDY_TOKENIZER_TRAINING_STUDY_GUIDE.md). Compare BPE and Unigram (including byte-level coverage where relevant), record normalization and pre-tokenization, verify special-token atomicity, and evaluate on a source-isolated holdout. Bind the tokenizer revision and special-token map hash to the exact model/checkpoint. Do not use evaluation or holdout material for tokenizer training.
 
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [server/buddy-local-chat-adapter.ts](server/buddy-local-chat-adapter.ts)
+- [server/buddy-model-policy.ts](server/buddy-model-policy.ts)
+- [server/buddy-model-preferences.ts](server/buddy-model-preferences.ts)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/buddy-local-chat-adapter.test.ts](tests/buddy-local-chat-adapter.test.ts)
+- [tests/buddy-model-policy.test.ts](tests/buddy-model-policy.test.ts)
+- [tests/buddy-model-preferences.test.ts](tests/buddy-model-preferences.test.ts)

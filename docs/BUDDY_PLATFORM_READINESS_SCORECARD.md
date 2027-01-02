@@ -130,3 +130,14 @@ Inventory numbers, bot counts, generated plans, or passing static checks must ne
 8. certify the first end-to-end project lifecycle;
 9. expand native DreamCo platform capabilities;
 10. repeat until all gates are green.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/generate_buddy_platform_expansion.py](tools/generate_buddy_platform_expansion.py)
+- [tools/render_buddy_training_readiness.py](tools/render_buddy_training_readiness.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_render_buddy_training_readiness.py](tests/test_render_buddy_training_readiness.py)

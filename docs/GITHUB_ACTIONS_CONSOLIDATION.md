@@ -4,7 +4,7 @@
 
 ## Purpose
 
-The repository contains a large workflow fleet. Before merging or removing workflows, DreamCo must identify their triggers, path scopes, job names, runner requirements, permissions, concurrency controls, timeouts and third-party action references. `tools/workflow_inventory.py` performs a read-only structural inventory and publishes `artifacts/workflow-inventory.json` from the existing implementation-quality workflow.
+The repository contains a large workflow fleet. Before merging or removing workflows, DreamCo must identify their triggers, path scopes, job names, runner requirements, permissions, concurrency controls, timeouts and third-party action references. `tools/workflow_inventory.py` performs a read-only structural inventory and publishes artifacts/workflow-inventory.json (planned — not in the repository yet) from the existing implementation-quality workflow.
 
 The report is not a redundancy detector and does not prove that a workflow is safe to disable. Required branch-protection checks, scheduled learning/training jobs, release workflows, security boundaries and automation side effects must be mapped before consolidation.
 
@@ -43,3 +43,8 @@ These path filters do not disable the workflows or weaken their checks. The inve
 6. Disable or archive a workflow only after its coverage is demonstrably replaced.
 
 No automatic workflow disabling, branch-protection mutation or deployment is performed by the inventory tool.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_workflow_inventory.py](tests/test_workflow_inventory.py)

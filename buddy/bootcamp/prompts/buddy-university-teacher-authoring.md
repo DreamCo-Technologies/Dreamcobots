@@ -95,3 +95,15 @@ Return one complete JSON guide conforming to config/buddy-source-study-guide.sch
 - exact blocked items, if any.
 
 Default review status is needs_review. Never mark a guide approved, a source mastered or a training run complete on your own.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/audit_buddy_teacher_coverage.py](tools/audit_buddy_teacher_coverage.py)
+- [tools/build_buddy_university_curriculum.py](tools/build_buddy_university_curriculum.py)
+- [tools/build_buddy_university_daily_plan.py](tools/build_buddy_university_daily_plan.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_audit_buddy_teacher_coverage.py](tests/test_audit_buddy_teacher_coverage.py)

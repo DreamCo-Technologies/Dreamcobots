@@ -8,10 +8,10 @@ The Data Science Agent provides governed dataset analysis, reproducible descript
 
 ## Canonical implementation
 - Specialist repository: [DreamCo-Technologies/dreamco-data-science](https://github.com/DreamCo-Technologies/dreamco-data-science)
-- Main-branch implementation: `src/dreamco_data_science/profile.py`, `src/dreamco_data_science/analytics.py`.
-- Signed Buddy adapter under review: [PR #9](https://github.com/DreamCo-Technologies/dreamco-data-science/pull/9), `src/dreamco_data_science/adapter.py`.
+- Main-branch implementation: src/dreamco_data_science/profile.py (planned — not in the repository yet), src/dreamco_data_science/analytics.py (planned — not in the repository yet).
+- Signed Buddy adapter under review: [PR #9](https://github.com/DreamCo-Technologies/dreamco-data-science/pull/9), src/dreamco_data_science/adapter.py (planned — not in the repository yet).
 - Capability manifest: `.dreamco/capability.json`.
-- Task/result contracts: `contracts/specialist-task.v1.schema.json`, `contracts/specialist-result.v1.schema.json`.
+- Task/result contracts: contracts/specialist-task.v1.schema.json (planned — not in the repository yet), contracts/specialist-result.v1.schema.json (planned — not in the repository yet).
 - Central registry: `config/specialist-repository-registry.json`, capability ID `dreamco.data_science`.
 
 ## Main-branch offline capabilities
@@ -59,3 +59,13 @@ The adapter is offline and read-only. It does not connect to data warehouses, ex
 
 ## Production gate
 **Production ready remains false.** Promotion requires authenticated host integration, persistent replay protection, key management, tenant isolation, data-rights review, audit evidence, exact-head CI, sandbox receipt, deployment telemetry and owner approval. A passing library test suite alone is insufficient.
+
+## Implementation references
+
+This bot profile belongs to the DreamData division. Division catalog: [App_bots/DreamData.json](App_bots/DreamData.json).
+Shared fleet runtime that routes and executes bot work: [buddy/fleet_runtime/executor.py](buddy/fleet_runtime/executor.py) and [buddy/fleet_runtime/router.py](buddy/fleet_runtime/router.py).
+Honest limit: this profile is not a separately implemented bot; individual capability evidence is still needed.
+
+## Test references
+
+No focused behaviour test exists yet for this bot profile. Existence of the referenced implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

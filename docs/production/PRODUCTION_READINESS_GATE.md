@@ -56,3 +56,16 @@ Production promotion requires all applicable gates to pass. Missing evidence is 
 ## Important distinction
 
 The repository can be **test-ready** before it is production-ready. External credentials, live provider adapters, domain configuration, billing configuration, DNS, managed databases, and cloud permissions may require deployment-environment verification that cannot be proven solely from source code.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/production_readiness_gate.py](tools/production_readiness_gate.py)
+- [buddy/certification/production_release_gate.py](buddy/certification/production_release_gate.py)
+- [tools/build_production_readiness_evidence_manifest.py](tools/build_production_readiness_evidence_manifest.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_production_release_gate.py](tests/test_buddy_production_release_gate.py)
+- [tests/test_production_readiness_gate.py](tests/test_production_readiness_gate.py)

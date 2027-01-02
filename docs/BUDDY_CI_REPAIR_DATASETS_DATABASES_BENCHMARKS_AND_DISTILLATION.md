@@ -51,3 +51,16 @@ A failure should produce a sanitized signature, exact workflow/job/step, commit,
 - Model training requires rights-cleared data, available compute, reproducible manifests, isolated holdouts, cost limits and explicit approval. No production model weights are changed automatically.
 - A full production platform still needs durable shared storage, backups, secrets management, connector scopes, job orchestration, training workers, artifact registry, benchmark service and operator review.
 
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/audit_buddy_teacher_coverage.py](tools/audit_buddy_teacher_coverage.py)
+- [tools/buddy_repair_orchestrator.py](tools/buddy_repair_orchestrator.py)
+- [tools/buddy_safe_repair.py](tools/buddy_safe_repair.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_audit_buddy_teacher_coverage.py](tests/test_audit_buddy_teacher_coverage.py)
+- [tests/test_buddy_repair_orchestrator.py](tests/test_buddy_repair_orchestrator.py)
+- [tests/test_buddy_safe_repair.py](tests/test_buddy_safe_repair.py)

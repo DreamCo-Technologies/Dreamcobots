@@ -29,7 +29,7 @@ and [macOS on Apple silicon](results-2027-01-01-ci-macos/SCOREBOARD.md).
 | C++ | High performance: kernels on every core (no GPU kernels yet) | Repository-tested |
 | Rust | Safe concurrency: `#![forbid(unsafe_code)]`, scoped threads | Repository-tested |
 | Go | Distributed and backend: goroutines, plus `serve` (an offline HTTP model service) | Repository-tested |
-| JavaScript | Browser and web AI: one core file runs in Node and in a web page ([browser.html](javascript/browser.html)) | Repository-tested |
+| JavaScript | Browser and web AI: one core file runs in Node and in a web page ([browser.html](starter_models/javascript/browser.html)) | Repository-tested |
 | Swift | Apple devices: Accelerate kernels on a Mac, plain loops elsewhere | Repository-tested in CI (macOS and Linux, run 53171145739) |
 | Blood | Experimental language and compiler benchmarking | Repository-tested on the `conf` size only (see limits below) |
 
@@ -73,10 +73,10 @@ the owner's data approval (below) and many hours of compute.
 ## Training data and the rights check
 
 - The evidence above uses **generated, rights-free practice text**
-  ([curriculum/synthetic.py](curriculum/synthetic.py)): arithmetic, tiny programs, if-then
+  ([curriculum/synthetic.py](starter_models/curriculum/synthetic.py)): arithmetic, tiny programs, if-then
   reasoning, word forms and multi-step word problems, each with its own held-out set.
 - The bootcamp and all 121 courses in `config/bot-training-courses.json` come in through
-  [curriculum/courses.py](curriculum/courses.py). It uses the same rights check as every other
+  [curriculum/courses.py](starter_models/curriculum/courses.py). It uses the same rights check as every other
   training path (`tools/starter_model/rights.py`). Today it refuses and writes nothing,
   because `dreamco-first-party-2026-12-31` in `data/training/source_registry.json` is
   `PENDING_OWNER_APPROVAL`. Only the owner may change that.
@@ -138,3 +138,9 @@ Go `cd go && go build -o starter .` · JavaScript `node javascript/starter.mjs` 
 | `curriculum/` | Rights-free practice text, and the rights-checked bridge to the bootcamp and courses |
 | `results-2027-01-01-*/` | The runs quoted above (local Linux, CI Linux, CI macOS) |
 | `../tests/test_native_starter_models.py` | Repository tests (APR-022 size, gradient check, guard rule, cross-language match) |
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_clean_room_rights.py](tests/test_clean_room_rights.py)
+- [tests/test_starter_model_rights.py](tests/test_starter_model_rights.py)

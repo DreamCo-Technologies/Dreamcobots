@@ -39,7 +39,7 @@ This plan incorporates the owner-approved modernization roadmap into the existin
 1. Map existing plugin/bot registration mechanisms.
 2. Identify duplicate discovery systems.
 3. Establish one canonical registration contract where safe.
-4. Build `tools/create_bot.py` only after checking existing generators.
+4. Build tools/create_bot.py (planned — not in the repository yet) only after checking existing generators.
 5. Generate fixture bots and verify generated artifacts.
 
 ### Track D — Quality and CI
@@ -101,3 +101,16 @@ If repository reality shows that a requested PR would mix unrelated changes or c
 - remaining owner actions.
 
 No item is marked complete merely because the code or configuration was created.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_dreamco_institute_resource_plan.py](tools/build_dreamco_institute_resource_plan.py)
+- [tools/dreamco_benchmark_v2_engine.py](tools/dreamco_benchmark_v2_engine.py)
+- [tools/dreamco_investigation_plan.py](tools/dreamco_investigation_plan.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/dreamco-investigation-planner.test.mjs](tests/dreamco-investigation-planner.test.mjs)
+- [tests/test_dreamco_benchmark_v2_engine.py](tests/test_dreamco_benchmark_v2_engine.py)

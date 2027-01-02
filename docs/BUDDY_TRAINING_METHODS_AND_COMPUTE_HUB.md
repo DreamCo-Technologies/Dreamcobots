@@ -22,3 +22,14 @@ A source-based method is eligible for review only when content rights and owner 
 
 Use the canonical [Buddy Tokenizer Engineering and Training Course](BUDDY_TOKENIZER_TRAINING_STUDY_GUIDE.md) and machine-readable syllabus at `config/buddy-tokenizer-training-curriculum.json`. It covers BPE, WordPiece, Unigram, byte-level coverage, Hugging Face Tokenizers, SentencePiece, special tokens, chat templates, model compatibility, evaluation and release operations. A tokenizer artifact is separate from model weights. Reading or a successful plan is not proof of training.
 
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [shared/personal-buddy-training-contract.ts](shared/personal-buddy-training-contract.ts)
+- [tools/buddy_donated_compute_receipts.py](tools/buddy_donated_compute_receipts.py)
+- [tools/buddy_local_compute_preflight.py](tools/buddy_local_compute_preflight.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_local_compute_preflight.py](tests/test_buddy_local_compute_preflight.py)

@@ -41,3 +41,15 @@ The system must not invent live prices, deals, lawsuits, grants, jobs, leads, ea
 P0: B2B RFP/RFQ, local-service leads, contractor bid assistant, business acquisition scout, utility/telecom audit, energy rebate finder.
 P1: equipment/parts arbitrage, auto opportunity engine, commercial vacancy intelligence, SaaS savings audit, digital product marketplace.
 P2: API monetization, enterprise plans, data products, creator sponsorships, micro-SaaS extraction.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/audit_revenue_scout_curriculum.py](tools/audit_revenue_scout_curriculum.py)
+- [tools/audit_repository_connections.py](tools/audit_repository_connections.py)
+- [tools/audit_repository_storage.py](tools/audit_repository_storage.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_audit_repository_storage.py](tests/test_audit_repository_storage.py)

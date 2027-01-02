@@ -36,3 +36,10 @@ A single starting point for repository documentation, direct source links and co
 
 ## Preservation and truth
 Original Markdown files remain unchanged by this consolidation. Bundles are convenience copies with source paths and blob SHAs. Source code, configuration, tests, runtime receipts and exact commit evidence remain authoritative.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/dream-search-page.test.mjs](tests/dream-search-page.test.mjs)
+- [tests/dreamco-search-nav-service-worker-maker.test.mjs](tests/dreamco-search-nav-service-worker-maker.test.mjs)
+- [tests/dreamco-search.test.ts](tests/dreamco-search.test.ts)

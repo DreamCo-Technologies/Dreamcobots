@@ -31,3 +31,15 @@
 ## Non-claims
 
 No provider account is connected by catalog registration. No identity or rights review is performed by a unit-test fixture. No creator revenue, payment settlement, production KMS, live render, production API mount, or model training is claimed without the corresponding independent receipt.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/generate_buddy_multimodal_studio.py](tools/generate_buddy_multimodal_studio.py)
+- [website/buddy-interface-studio.html](website/buddy-interface-studio.html)
+- [website/buddy-interface-studio.js](website/buddy-interface-studio.js)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/buddy-interface-studio.test.mjs](tests/buddy-interface-studio.test.mjs)

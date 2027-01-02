@@ -52,3 +52,16 @@ The existing `POST /api/buddy/analyze-image` route is now guarded by same-origin
 `buddy.vision.consent.CanonicalConsentReceiptVerifier` is a fail-closed adapter for the host's canonical capture-consent authority. The host must inject a lookup that verifies the canonical receipt signature and checks the live revocation source; this adapter then binds receipt ID, tenant, owner, purpose, modalities, active state, revocation state and expiry to the exact `VisualSession`. A session cannot outlive its grant. This is deliberately separate from creator likeness/commercial licensing in `media_studio`: permission to analyze a camera or screen is not inferred from permission to use a person's likeness.
 
 The adapter is not a production integration until a real host lookup is wired and tested against the authoritative consent store. A stub or client-supplied claims object is not evidence of consent.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [server/buddy-local-chat-adapter.ts](server/buddy-local-chat-adapter.ts)
+- [tools/buddy_local_bridge.py](tools/buddy_local_bridge.py)
+- [tools/buddy_local_chat.py](tools/buddy_local_chat.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/buddy-local-chat-adapter.test.ts](tests/buddy-local-chat-adapter.test.ts)
+- [tests/test_buddy_local_bridge.py](tests/test_buddy_local_bridge.py)

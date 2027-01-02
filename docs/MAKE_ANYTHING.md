@@ -61,3 +61,8 @@ python -m reverse_engineer ./old --compare ./new --i-am-allowed user_owned
 ## Checks
 
 `node --test tests/dream-maker.test.mjs` and `python -m pytest -q tests/test_reverse_engineer_deep.py`
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/dream-maker.test.mjs](tests/dream-maker.test.mjs)

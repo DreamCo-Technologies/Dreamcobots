@@ -63,3 +63,16 @@ Until then `require_resolved_architecture()` refuses to run the optimizer, and t
 - APR-020: 120 models at 45,038,208 (vocab 512, hidden 384, 19 layers, FFN 1,536). Superseded; see [the old page](CANONICAL_120_MODEL_FLEET_45038208.md).
 - APR-021: 54,342,144 for the 65 MasterBots only, with domain models on a separate tokenizer. Superseded.
 - APR-022: 54,342,144 for all 120 models with one tokenizer size. Current.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/learning/model_architecture_preflight.py](buddy/learning/model_architecture_preflight.py)
+- [buddy/models/unified_model_fleet.py](buddy/models/unified_model_fleet.py)
+- [tools/build_division_model_fleet.py](tools/build_division_model_fleet.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_model_architecture_preflight.py](tests/test_buddy_model_architecture_preflight.py)
+- [tests/test_unified_model_fleet.py](tests/test_unified_model_fleet.py)

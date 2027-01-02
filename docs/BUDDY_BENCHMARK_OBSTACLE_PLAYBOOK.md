@@ -141,3 +141,14 @@ At that point it should report the remaining uncertainty instead of endlessly ch
 The strongest learner is not the one that consumes the most data. It is the one that can determine:
 
 **what it needs to learn, why it failed, which evidence matters, what experiment will discriminate between explanations, how to practice, whether improvement generalizes, and when it is safe to remember the lesson.**
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_research_benchmark_bridge.py](tools/buddy_research_benchmark_bridge.py)
+- [tools/build_buddy_benchmark_guide_queue.py](tools/build_buddy_benchmark_guide_queue.py)
+- [tools/build_buddy_revenue_playbook_queue.py](tools/build_buddy_revenue_playbook_queue.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

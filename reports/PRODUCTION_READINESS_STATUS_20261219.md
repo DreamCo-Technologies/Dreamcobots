@@ -36,4 +36,10 @@ DreamCo’s own gates forbid calling the platform production-ready from document
 2. Set non-secret repo variable `DREAMCO_PRODUCTION_API_BASE_URL`.  
 3. `npm run production:readiness` and `npm run production:certification` on current SHA.  
 4. Attach successful Actions check IDs into area evidence.  
-5. Optionally apply placement batch 1 App_bots moves with fleet regen.  
+5. Optionally apply placement batch 1 App_bots moves with fleet regen.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/factory-desks.test.mjs](tests/factory-desks.test.mjs)
+- [tests/test_factory_desks.py](tests/test_factory_desks.py)

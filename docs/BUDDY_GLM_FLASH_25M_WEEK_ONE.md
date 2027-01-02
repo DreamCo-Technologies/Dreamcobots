@@ -19,3 +19,13 @@ A 25M+ parameter model cannot reproduce GLM-5.3-Flash's broad capabilities by co
 - No pretrained weights, model downloads, external inference, cloud compute, or API costs are initiated by this repository code.
 - Keep training data and checkpoints outside Git unless explicitly approved and scrubbed; model weights can be large and sensitive.
 - A one-week checkpoint is an engineering goal, not a guaranteed outcome or frontier-quality model.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/verify_buddy_parameter_learning.py](tools/verify_buddy_parameter_learning.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_verify_buddy_parameter_learning.py](tests/test_verify_buddy_parameter_learning.py)

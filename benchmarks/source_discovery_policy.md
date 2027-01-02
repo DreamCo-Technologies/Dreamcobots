@@ -65,3 +65,17 @@ The answer becomes a new discovery task, not an unverified permanent belief.
 ## Guardrails
 
 Buddy must not bypass authentication, paywalls, robots/access controls, licensing restrictions or repository permissions. External repository changes require authorization. Consequential decisions remain subject to human approval.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [framework/buddy_navigation_policy.py](framework/buddy_navigation_policy.py)
+- [server/buddy-kill-switch-policy.ts](server/buddy-kill-switch-policy.ts)
+- [server/buddy-model-policy.ts](server/buddy-model-policy.ts)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/buddy-kill-switch-policy.test.mjs](tests/buddy-kill-switch-policy.test.mjs)
+- [tests/buddy-model-policy.test.ts](tests/buddy-model-policy.test.ts)
+- [tests/test_buddy_navigation_policy.py](tests/test_buddy_navigation_policy.py)

@@ -27,3 +27,14 @@ Run:
 ```bash
 python -m unittest tests.test_dreamco_institute_registrar -v
 ```
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_dreamco_institute_catalog.py](tools/build_dreamco_institute_catalog.py)
+- [tools/build_dreamco_institute_programs.py](tools/build_dreamco_institute_programs.py)
+- [tools/build_dreamco_institute_resource_plan.py](tools/build_dreamco_institute_resource_plan.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

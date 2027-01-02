@@ -118,3 +118,15 @@ verified. Receipts include exact revision and source digests; review a clean
 checkout (the report marks tracked worktree changes). Actual task-specific
 benchmarks, training receipts, permissions, deployment evidence and independent
 validation still gate production.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/runtime/golden_division.py](buddy/runtime/golden_division.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_golden_division_blueprint.py](tests/test_golden_division_blueprint.py)
+- [tests/test_golden_division_plan_runtime.py](tests/test_golden_division_plan_runtime.py)
+- [tests/test_golden_division_runtime.py](tests/test_golden_division_runtime.py)

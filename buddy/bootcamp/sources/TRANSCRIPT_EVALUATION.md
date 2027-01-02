@@ -23,3 +23,14 @@ The weekly workflow can build a due-work report from the manifest and ledger. It
 ## Current integration state
 
 The freeCodeCamp catalog is metadata-only. The canonical manifest now exists at `config/authorized-transcripts/manifest.json`, but it intentionally contains zero approved transcript assets. The real Buddy transcript-evaluation adapter is also not registered. Therefore weekly status remains **BLOCKED** with zero evaluations until the owner supplies rights evidence for specific transcript files and a real Buddy evaluator is connected. The empty manifest is not a successful evaluation result.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_weekly_transcript_evaluation.py](tools/build_weekly_transcript_evaluation.py)
+- [tools/validate_buddy_evaluation_receipt.py](tools/validate_buddy_evaluation_receipt.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_validate_buddy_evaluation_receipt.py](tests/test_validate_buddy_evaluation_receipt.py)

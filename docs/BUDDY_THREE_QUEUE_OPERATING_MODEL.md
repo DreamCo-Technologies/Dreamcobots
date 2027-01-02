@@ -227,3 +227,17 @@ Advanced mode exposes Issues, Actions and Agents separately with logs, traces, d
 ## Definition of done
 
 A failure can enter through any of the three sections and receive the same quality of treatment: detection, classification, deduplication, reproduction, safe repair, testing, Council review when required, deployment, verification, monitoring, and evidence-backed closure.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [server/buddy-model-policy.ts](server/buddy-model-policy.ts)
+- [server/buddy-model-preferences.ts](server/buddy-model-preferences.ts)
+- [server/buddy-model-route-gate.ts](server/buddy-model-route-gate.ts)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/buddy-model-policy.test.ts](tests/buddy-model-policy.test.ts)
+- [tests/buddy-model-preferences.test.ts](tests/buddy-model-preferences.test.ts)
+- [tests/buddy-model-route-gate.test.ts](tests/buddy-model-route-gate.test.ts)

@@ -114,3 +114,7 @@ This is functional parity where practical, not a claim that a laptop recreates G
 10. Release bundle: `python3 tools/buddy_local_repository.py package VERSION_NAME`.
 
 The goal is that the user's intent stays simple even when the repository is sophisticated.
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

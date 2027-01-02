@@ -247,3 +247,14 @@ A Bootcamp capability is production-ready when a beginner can:
 8. retest on unseen tasks;
 9. verify that improvement generalizes;
 10. export/share the resulting capability record where supported.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/sandbox/buddy_sandbox.py](buddy/sandbox/buddy_sandbox.py)
+- [tools/audit_buddy_bootcamp_coverage.py](tools/audit_buddy_bootcamp_coverage.py)
+- [tools/buddy_bootcamp_engine.py](tools/buddy_bootcamp_engine.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

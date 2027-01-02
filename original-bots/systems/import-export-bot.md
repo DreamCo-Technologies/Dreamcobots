@@ -24,3 +24,14 @@ Identifies new markets, manages international partnerships, navigates trade agre
 
 ## Revenue Model
 Trade margin, logistics service fees, travel package commissions, consulting retainers, international partnership royalties.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [shared/commerce-import-export-contract.ts](shared/commerce-import-export-contract.ts)
+- [tools/dreamco_global_reconciliation.py](tools/dreamco_global_reconciliation.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_dreamco_global_reconciliation.py](tests/test_dreamco_global_reconciliation.py)

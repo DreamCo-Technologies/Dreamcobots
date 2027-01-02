@@ -91,3 +91,10 @@ The adaptive spaced-repetition implementation is documented in `docs/learning/BU
 6. Add leaderboard updates only after comparable head-to-head or same-suite measurements exist.
 
 **Status:** This document and the free CI workflow define a free-first operating path. They do not certify the full 10-pillar system, prove that 500 models have been executed, or imply that Buddy's model weights have been trained.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_benchmark_runner_mastery_truth.py](tests/test_benchmark_runner_mastery_truth.py)
+- [tests/test_buddy_benchmark_runner_main_postcss_vite_audit_actions_health_optional.py](tests/test_buddy_benchmark_runner_main_postcss_vite_audit_actions_health_optional.py)
+- [tests/test_foundry_benchmark_runner.py](tests/test_foundry_benchmark_runner.py)

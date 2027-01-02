@@ -24,3 +24,14 @@ This register identifies claims that must not be accepted without direct evidenc
 - Record unsupported, stale, contradictory, or overbroad claims as findings.
 - Preserve user-visible truthful labels: `SPECIFIED_NOT_TRAINED`, `PLANNED_PATHS_NOT_CREATED`, `BLOCKED_EXTERNAL`, and `UNVERIFIED` where applicable.
 - Do not downgrade a real blocker to make dashboards look healthy.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/audit_bootcamp_track_readiness.py](tools/audit_bootcamp_track_readiness.py)
+- [tools/audit_division_specialist_course_readiness.py](tools/audit_division_specialist_course_readiness.py)
+- [tools/audit_huggingface_module_review_readiness.py](tools/audit_huggingface_module_review_readiness.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

@@ -51,3 +51,15 @@ The unified surface is not an unrestricted superuser. It is a governed operating
 ## End state
 
 The Actions page becomes the place where a user can ask Buddy to understand, plan, build, test, debug, train, benchmark, connect, deploy, monitor, recover and learn across the DreamCo system without needing to manually know which bot, division, tool, document or repository contains the required capability.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [website/buddy-operating-system.html](website/buddy-operating-system.html)
+- [tools/buddy_system_integrator.py](tools/buddy_system_integrator.py)
+- [tools/generate_buddy_category_system_registry.py](tools/generate_buddy_category_system_registry.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_system_integrator.py](tests/test_buddy_system_integrator.py)

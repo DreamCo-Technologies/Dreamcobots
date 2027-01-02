@@ -21,3 +21,16 @@ This package is a host-mediated learning proposal layer. It does not passively o
 - The bridge wraps the existing task runner but does not create a background worker or 24/7 execution service.
 - No model weights, adapters, or checkpoints are trained or updated.
 - Production deployment still needs authenticated API integration, encryption/key management, backup and deletion propagation, retention policy, rate limits, and a security review.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [website/buddy-learning-evidence.html](website/buddy-learning-evidence.html)
+- [website/buddy-learning-evidence.js](website/buddy-learning-evidence.js)
+- [tools/buddy_conversation_learning_policy.py](tools/buddy_conversation_learning_policy.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_conversation_learning_policy.py](tests/test_buddy_conversation_learning_policy.py)
+- [tests/test_buddy_learning_evidence.py](tests/test_buddy_learning_evidence.py)

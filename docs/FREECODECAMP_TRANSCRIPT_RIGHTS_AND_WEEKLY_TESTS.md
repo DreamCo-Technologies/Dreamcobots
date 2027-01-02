@@ -31,3 +31,14 @@ The weekly workflow audits that every transcript with verified weekly-evaluation
 The weekly workflow uploads transcript-intake-queue.json, weekly-buddy-test-audit.json, and summary.json.
 
 The queue is a rights-request and intake plan, not a transcript downloader.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/easy_github/beginner_buddy_test.py](buddy/easy_github/beginner_buddy_test.py)
+- [buddy/easy_github/buddy_easy_github_test.py](buddy/easy_github/buddy_easy_github_test.py)
+- [tools/audit_buddy_bootcamp_coverage.py](tools/audit_buddy_bootcamp_coverage.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

@@ -70,3 +70,14 @@ Every profile now has a health-checkable sandbox runtime instance. Each profile 
 | DreamTrade | 12 | 5 |
 | DreamTransport | 19 | 0 |
 | GameTitan | 4 | 5 |
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_buddy_fleet_execution_map.py](tools/build_buddy_fleet_execution_map.py)
+- [tools/generate_buddy_fleet_quality_program.ts](tools/generate_buddy_fleet_quality_program.ts)
+- [website/data/buddy-fleet-quality-program.js](website/data/buddy-fleet-quality-program.js)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

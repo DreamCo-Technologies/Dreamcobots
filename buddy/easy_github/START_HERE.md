@@ -42,3 +42,14 @@ Experienced people do five things well. Buddy wraps each one:
 - A **list of bots** is not the same as every bot being live.
 - A **green check** means that one test passed, not that the whole company is finished.
 - **Never paste secret keys** into chat.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/easy_github/buddy_easy_github.py](buddy/easy_github/buddy_easy_github.py)
+- [buddy/easy_github/buddy_easy_github_test.py](buddy/easy_github/buddy_easy_github_test.py)
+- [tools/run_buddy_github_training_proof.py](tools/run_buddy_github_training_proof.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

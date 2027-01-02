@@ -33,7 +33,7 @@ Audited 2026-12-03 at approximately 01:54 Central.
 | Root `LICENSE` | Present |
 | Root `NOTICE` | Present |
 | Latest main commits | Include merges #19043, #19040, #19039, #19038, #19036 and other Bootcamp/quality work |
-| Master status paths requested previously | `docs/MASTER_BUILD_STATUS.md` and `command-center/data/master-build-status.json` were not found on main at audit time |
+| Master status paths requested previously | `docs/MASTER_BUILD_STATUS.md` and command-center/data/master-build-status.json (planned — not in the repository yet) were not found on main at audit time |
 
 The repository has substantial existing infrastructure: 65-division training and benchmark workflows, Bootcamp workflows, tokenizer training, model-foundry workflows, production-readiness checks, Pages generation, and a large workflow inventory. Presence of a workflow or registry does not prove its job has executed successfully.
 
@@ -196,3 +196,12 @@ The connected GitHub organization listing returned 19 repositories at audit time
 The 14 previously named assistant-specialist repositories (`dreamco-buddy-core`, `dreamco-onet-classifier`, `dreamco-curriculum-forge`, `dreamco-fcc-delta-sync`, `dreamco-reverse-architect`, `dreamco-data-foundry`, `dreamco-model-foundry`, `dreamco-division-evaluator`, `dreamco-edge-runner`, `dreamco-repo-sentinel`, `dreamco-ci-autofixer`, `dreamco-pr-auditor`, `dreamco-sandbox-executor`, and `dreamco-portal-gateway`) were not found under those exact names in the organization repository listing or exact-name repository searches at audit time. Do not claim these 14 repositories are deployed or operational. Determine whether their responsibilities should be implemented within the actual repositories above, or whether separate repositories need to be created through an explicitly reviewed organization plan.
 
 The organization listing confirms 19 repositories are visible to the connected GitHub account; it does not establish that every repo has been deeply audited, is active, or is production-ready.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/generate_dreamco_repository_master_map.py](tools/generate_dreamco_repository_master_map.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

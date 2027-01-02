@@ -76,3 +76,16 @@ Examples:
 - improved accessibility for open-source developers
 
 A benchmark win that causes serious regression elsewhere does not count as a complete advancement.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/learning/dreamco_summary_source.py](buddy/learning/dreamco_summary_source.py)
+- [tools/dreamco_portfolio_source_scan.py](tools/dreamco_portfolio_source_scan.py)
+- [buddy/knowledge/open_source_harvester.py](buddy/knowledge/open_source_harvester.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_dreamco_portfolio_source_scan.py](tests/test_dreamco_portfolio_source_scan.py)
+- [tests/test_dreamco_summary_source.py](tests/test_dreamco_summary_source.py)

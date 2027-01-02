@@ -51,3 +51,13 @@ Implement specialist adapters, pass repeatable sandbox tests, scope authenticati
 
 ---
 *Generated/updated by tools/ensure_bots_production_ready.py — profile completeness only; runtime production requires evidence.*
+
+## Implementation references
+
+This bot profile belongs to the Dream3D division. Division catalog: [App_bots/Dream3D.json](App_bots/Dream3D.json).
+Shared fleet runtime that routes and executes bot work: [buddy/fleet_runtime/executor.py](buddy/fleet_runtime/executor.py) and [buddy/fleet_runtime/router.py](buddy/fleet_runtime/router.py).
+Honest limit: this profile is not a separately implemented bot; individual capability evidence is still needed.
+
+## Test references
+
+No focused behaviour test exists yet for this bot profile. Existence of the referenced implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

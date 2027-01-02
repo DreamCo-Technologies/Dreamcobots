@@ -30,7 +30,7 @@ The 112 GrokTeammates profiles are a cross-functional execution pool, not a 46th
 
 ## Full catalog execution map
 
-`config/generated/buddy-fleet-execution-map.json` is generated from the complete `config/bots/bot-manifests.generated.json` catalog, not just the App_bots directory. Every manifest profile receives:
+config/generated/buddy-fleet-execution-map.json (planned — not in the repository yet) is generated from the complete `config/bots/bot-manifests.generated.json` catalog, not just the App_bots directory. Every manifest profile receives:
 
 - one canonical division owner, with GrokTeammates shared-workforce identity preserved where applicable;
 - one primary domain MasterBot route and shared access to platform MasterBots 46–65;
@@ -68,3 +68,16 @@ Buddy is the orchestrator, not a blanket permission grant. Each bot's learning l
 The generated manifest currently contains 1,232 profiles. The revenue-readiness builder now enumerates the full manifest rather than the older 1,051-profile App_bots-only source. Profiles missing business or sandbox curriculum remain blocked in readiness until those curricula and runtime evidence exist; they are not silently treated as passed.
 
 The charters and execution map are planning and routing artifacts. They do not prove runtime availability, connected credentials, passing benchmarks, legal eligibility, customer demand, production readiness, model training or realized revenue. Proposed division routes remain planning-only pending owner review. Live monetization remains gated by `config/live-revenue-gate.json` and explicit owner authorization.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_buddy_fleet_execution_map.py](tools/build_buddy_fleet_execution_map.py)
+- [server/buddy-model-policy.ts](server/buddy-model-policy.ts)
+- [server/buddy-model-preferences.ts](server/buddy-model-preferences.ts)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/buddy-model-policy.test.ts](tests/buddy-model-policy.test.ts)
+- [tests/buddy-model-preferences.test.ts](tests/buddy-model-preferences.test.ts)

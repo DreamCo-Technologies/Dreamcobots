@@ -82,3 +82,10 @@ Use an owner-approved schema, base URL, role-scoped test credentials, and provid
 - [Playwright: isolated browser contexts](https://playwright.dev/docs/browser-contexts)
 - [OWASP MASTG: Android testing techniques](https://mas.owasp.org/MASTG/)
 - [Unity Profiler: device and editor performance evidence](https://docs.unity.com/en-us/engine/6000.6/manual/analysis/profiler)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/reverse-engineer.test.mjs](tests/reverse-engineer.test.mjs)
+- [tests/test_reverse_engineer.py](tests/test_reverse_engineer.py)
+- [tests/test_reverse_engineer_api_parser.py](tests/test_reverse_engineer_api_parser.py)

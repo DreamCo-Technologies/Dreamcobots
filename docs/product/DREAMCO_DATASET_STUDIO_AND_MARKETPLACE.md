@@ -119,3 +119,14 @@ DreamCo may sell datasets it owns or is explicitly authorized to distribute. Cre
 ## Success measures
 
 Track catalog records with complete provenance, rights-review coverage, percentage of datasets with reproducible quality reports, ingestion-to-approval time, buyer task success, dataset defects/takedowns, unauthorized-access incidents, and training runs with complete dataset lineage. Do not optimize for dataset volume at the expense of rights or quality.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/score_data_package_dataset.py](tools/score_data_package_dataset.py)
+- [tools/build_dreamco_bootcamp_seed_data.py](tools/build_dreamco_bootcamp_seed_data.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_score_data_package_dataset.py](tests/test_score_data_package_dataset.py)

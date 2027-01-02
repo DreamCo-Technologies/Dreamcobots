@@ -117,3 +117,7 @@ The roster lives in agent profiles on the shared Grok box, not in this repo. Lan
 - **Discussions:** enabled, 0 threads. No Projects (v2), no Codespaces, 0 self-hosted runners.
 - **HTTP 403 for this token:** App installations, Packages, Copilot billing and org secrets.
 - **GitHub Models:** retired upstream on 2026-07-30, so no router connector was added.
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

@@ -442,3 +442,8 @@ Graduation = repeat pass + holdout + no regression + fresh evidence (curriculum-
 - files on the shared box (/workspace, /home/box/roadmap)
 - Attribution of some box folders to bots is inferred from folder names and topic. Those rows say 'attribution inferred'.
 - `website/nav.js` gets one line in this PR (a More-menu entry at the end of the list) to avoid conflicting with #12439, which rewrites the top of the list. `website/sitemap.xml` is **not** changed, because #12439 rewrites the whole file to the `/website/` base. Add `website/fleet-status.html` to the sitemap after #12439 merges.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_build_fleet_status.py](tests/test_build_fleet_status.py)

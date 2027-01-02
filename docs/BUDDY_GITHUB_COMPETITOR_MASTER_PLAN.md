@@ -208,3 +208,14 @@ Before adding dozens of new features, make the certification loop trustworthy:
 6. then implement parity category-by-category.
 
 This prevents DreamCo from confusing feature inventory with working capability.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/easy_github/buddy_easy_github.py](buddy/easy_github/buddy_easy_github.py)
+- [buddy/easy_github/buddy_easy_github_test.py](buddy/easy_github/buddy_easy_github_test.py)
+- [tools/build_buddy_university_daily_plan.py](tools/build_buddy_university_daily_plan.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

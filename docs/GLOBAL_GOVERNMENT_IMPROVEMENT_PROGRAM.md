@@ -54,3 +54,15 @@ Terms such as "cheap", "no money down", eligibility or available inventory requi
 ## Gap closure
 
 Every generated benchmark artifact is ingested by the Parallel Benchmark Gap Registry. Each case gets accountable parallel roles and cannot close without baseline evidence, acceptance criteria, tests, security/privacy review where applicable, before/after scores and runtime evidence.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_global_government_benchmarks.py](tools/build_global_government_benchmarks.py)
+- [tools/dreamco_global_reconciliation.py](tools/dreamco_global_reconciliation.py)
+- [tools/build_government_department_improvement_backlog.py](tools/build_government_department_improvement_backlog.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_dreamco_global_reconciliation.py](tests/test_dreamco_global_reconciliation.py)

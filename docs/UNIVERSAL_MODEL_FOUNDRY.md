@@ -61,3 +61,17 @@ Every real run must bind together source commit, recipe hash, dataset manifest h
 6. Add cross-repository deployment through versioned signed artifact manifests; never mark a specialist repository healthy until it verifies the artifact and runs its own smoke tests.
 
 Do not advertise frontier competitiveness, commercial sellability, universal format support, or completed training without reproducible evidence for the exact model revision.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_universal_capability_benchmark.py](tools/build_universal_capability_benchmark.py)
+- [buddy/learning/model_foundry.py](buddy/learning/model_foundry.py)
+- [website/model-foundry.html](website/model-foundry.html)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_dreamco_model_foundry.py](tests/test_dreamco_model_foundry.py)
+- [tests/test_dreamco_model_foundry_workflow.py](tests/test_dreamco_model_foundry_workflow.py)
+- [tests/test_model_foundry.py](tests/test_model_foundry.py)

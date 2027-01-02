@@ -27,3 +27,16 @@ Tree-sitter adapters use the optional tree-sitter-language-pack dependency; inst
 
 ## Tests
 Run: python -m pip install 'pytest>=8,<10' && python -m pytest tests/test_reverse_engineer.py -q
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_reverse_engineering.py](tools/buddy_reverse_engineering.py)
+- [buddy/datasets/clean_room_rights.py](buddy/datasets/clean_room_rights.py)
+- [tools/dreamco_benchmark_v2_engine.py](tools/dreamco_benchmark_v2_engine.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_clean_room_rights.py](tests/test_clean_room_rights.py)
+- [tests/test_dreamco_benchmark_v2_engine.py](tests/test_dreamco_benchmark_v2_engine.py)

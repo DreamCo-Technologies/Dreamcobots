@@ -34,3 +34,15 @@ The API derives ownership from the verified OAuth session, requires same-origin 
 ## Validation boundary
 
 The UI, API, schema, and migration are committed. Browser interaction tests, PostgreSQL owner-isolation integration tests, migration execution, and exact-head CI must pass before the feature can be considered verified. No live MLS, county, auction, or third-party buyer feed is connected by this workspace.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [server/real-estate-buyer-storage.ts](server/real-estate-buyer-storage.ts)
+- [website/buddy-workspace.html](website/buddy-workspace.html)
+- [website/buddy-workspace.js](website/buddy-workspace.js)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/buddy-workspace.test.mjs](tests/buddy-workspace.test.mjs)

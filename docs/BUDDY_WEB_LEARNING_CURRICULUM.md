@@ -55,3 +55,17 @@ Open Buddy's learning lab and choose that aggregate summary file. The picker
 does not upload, persist, dispatch, or start training. The Command Center
 shows public synthetic module metadata only; no private source or candidate
 receipt is included.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_adaptive_curriculum.py](tools/buddy_adaptive_curriculum.py)
+- [tools/buddy_conversation_learning_policy.py](tools/buddy_conversation_learning_policy.py)
+- [tools/buddy_failure_learning.py](tools/buddy_failure_learning.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_adaptive_curriculum.py](tests/test_buddy_adaptive_curriculum.py)
+- [tests/test_buddy_conversation_learning_policy.py](tests/test_buddy_conversation_learning_policy.py)
+- [tests/test_buddy_failure_learning.py](tests/test_buddy_failure_learning.py)

@@ -359,3 +359,10 @@ This sequence is a dependency plan, not a request for automatic merges. The owne
 The Full System Certification workflow passed its core checks on this exact executor-replacement commit. Its generated report status is `core_certified_external_connection_gaps`: core operational certification true, fully-operational-and-connected claim disallowed. The artifact records 30/30 verification checks passed, 8/8 speed checks, 4/4 accuracy checks, 0 blockers in the internal reference inventory, 64 sandbox overlays, and 3 declared external connections with **0 runtime-verified**. This is an exact-commit workflow artifact, not proof that all integrations are live. It explicitly forbids claiming the whole repository is fully connected without current runtime evidence.
 
 Separately, the 65-lane readiness plan on #19064 produced 65/65 blocked lanes, 10 mapped benchmark lanes, 0 verified adapters, 0 verified frontier models/runs, and 0 holdout attestations. The two results are not contradictory: the system-wide catalog/benchmark certification is distinct from the specific 65 independent 54M model mastery evidence gate.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_division_model_registry.py](tests/test_division_model_registry.py)
+- [tests/test_domain_model_training_jobs.py](tests/test_domain_model_training_jobs.py)
+- [tests/test_generate_65_division_recipes.py](tests/test_generate_65_division_recipes.py)

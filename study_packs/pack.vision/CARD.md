@@ -24,6 +24,6 @@ and a verified license in sources.json before any eval or train job.
 
 - `sources.json` — HF ids + revisions + licenses
 - `evals.json` — tasks and pass floors
-- `recipes/sft.yaml` — stub, not run in default CI
-- `recipes/dpo.yaml` — stub, only after SFT eval
+- recipes/sft.yaml (planned — not in the repository yet) — stub, not run in default CI
+- recipes/dpo.yaml (planned — not in the repository yet) — stub, only after SFT eval
 - `evidence/` — before/after scores

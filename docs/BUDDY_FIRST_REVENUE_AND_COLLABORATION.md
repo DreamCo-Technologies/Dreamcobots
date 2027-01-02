@@ -35,3 +35,9 @@ The canonical Watchtower feed should keep opportunities discovered, evidence-com
 ## Boundaries
 
 No spam, deception, fake reviews, pyramid schemes, guaranteed-return claims, unauthorized scraping, unapproved purchases, live trades, customer outreach, legal filings, medical claims, unsafe lab actions or unapproved publishing. Provider quotas, commercial rights, privacy, security, jurisdiction and human approvals are mandatory gates.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_hustler_collaboration.py](tests/test_buddy_hustler_collaboration.py)
+- [tests/test_capability_collaboration_matrix.py](tests/test_capability_collaboration_matrix.py)

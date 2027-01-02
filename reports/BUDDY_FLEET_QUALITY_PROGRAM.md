@@ -32,3 +32,14 @@ This report separates repository contract evidence from live end-to-end and comp
 ## Continuous Improvement Boundary
 
 Buddy may prepare evidence, issues, review branches, and draft pull requests. It may not self-merge, silently change models, spend money, or perform production actions without the configured approval gate.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/generate_buddy_fleet_quality_program.ts](tools/generate_buddy_fleet_quality_program.ts)
+- [website/data/buddy-fleet-quality-program.js](website/data/buddy-fleet-quality-program.js)
+- [tools/build_buddy_fleet_execution_map.py](tools/build_buddy_fleet_execution_map.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

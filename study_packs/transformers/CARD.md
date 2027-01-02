@@ -21,7 +21,7 @@ contract). No file named `HUGGINGFACE_MASTERY_TRACK` exists in the repo; the pla
 | `sources.json` | Pinned model (repo, SHA, license) and rejected candidates |
 | `evals.json` | Drill ids, checks, pass floor (1.0) |
 | `drills/README.md` | Concept notes per module |
-| `drills/run_drills.py` | Runnable drills with asserts; writes a run log to `evidence/` |
+| `study_packs/transformers/drills/run_drills.py` | Runnable drills with asserts; writes a run log to `evidence/` |
 | `evidence/` | Real run logs (failures kept, not deleted) |
 | `recipes/` | Empty on purpose; training is out of scope |
 

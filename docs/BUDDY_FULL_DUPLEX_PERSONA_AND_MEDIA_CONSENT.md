@@ -59,3 +59,14 @@ Tests cover trait validation, AI disclosure, anti-sycophancy normalization, boun
 ## Markdown and agent-instruction conventions
 
 Repository documentation uses CommonMark-compatible Markdown and GitHub Flavored Markdown where GitHub-specific tables, task lists, or autolinks are useful. Follow [DreamCo Markdown and Agent Instruction Standards](engineering/MARKDOWN_AND_AGENT_INSTRUCTION_STANDARDS.md) for scalable folder organization, agent instruction boundaries, and documentation validation. Agent instructions use a dedicated SKILL.md with YAML frontmatter and progressive-disclosure references; do not turn ordinary architecture documentation into hidden executable policy. Documentation references are claims to verify, not operational evidence. The repository's Markdown-to-implementation gap policy remains authoritative.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/generate_buddy_local_media_catalog.py](tools/generate_buddy_local_media_catalog.py)
+- [tools/generate_buddy_media_quality_lab.py](tools/generate_buddy_media_quality_lab.py)
+- [website/data/buddy-local-media-engines.js](website/data/buddy-local-media-engines.js)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

@@ -71,3 +71,13 @@ Every route returns a common structured result containing:
 ## Reliability invariant
 
 No superbot may bypass the existing verification, governance, observability, and authorization layers. The ten Actions are stable facades; internal routing may evolve without changing the Actions-page contract.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [shared/action-risk-radar-contract.ts](shared/action-risk-radar-contract.ts)
+- [tools/validate_actions_page_contract.py](tools/validate_actions_page_contract.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

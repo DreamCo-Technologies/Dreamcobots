@@ -54,3 +54,17 @@ Hardware and buyer preflight:
     python scripts/dreamco_model_foundry.py --catalog-only
 
 A generated catalog or kit is a product specification, not evidence that a model was trained, benchmarked, certified, deployed or legally cleared.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/learning/model_foundry.py](buddy/learning/model_foundry.py)
+- [website/model-foundry.html](website/model-foundry.html)
+- [tools/build_dreamco_institute_catalog.py](tools/build_dreamco_institute_catalog.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_dreamco_model_foundry.py](tests/test_dreamco_model_foundry.py)
+- [tests/test_dreamco_model_foundry_workflow.py](tests/test_dreamco_model_foundry_workflow.py)
+- [tests/test_model_foundry.py](tests/test_model_foundry.py)

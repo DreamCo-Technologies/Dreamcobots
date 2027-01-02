@@ -105,3 +105,8 @@ npm run check
 ```
 
 The tests exercise the policy engine only. They do not prove provider connectivity, account ownership, production delivery, call handling, or legal compliance.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/communication-behavior.test.ts](tests/communication-behavior.test.ts)

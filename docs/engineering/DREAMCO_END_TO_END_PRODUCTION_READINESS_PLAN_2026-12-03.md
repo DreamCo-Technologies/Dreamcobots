@@ -194,3 +194,16 @@ Use only evidence-backed states:
 5. Deliver foundation PRs first; then proceed through runtime, Bootcamp/data/models, divisions/federation, product surfaces, commercial workflows, and certification.
 
 **This plan is a work contract and sequencing map, not a completion claim. Every implementation status must be updated with verifiable evidence.**
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/dreamco_production_readiness.py](tools/dreamco_production_readiness.py)
+- [tools/build_dreamco_institute_resource_plan.py](tools/build_dreamco_institute_resource_plan.py)
+- [tools/dreamco_investigation_plan.py](tools/dreamco_investigation_plan.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/dreamco-investigation-planner.test.mjs](tests/dreamco-investigation-planner.test.mjs)
+- [tests/test_dreamco_production_readiness.py](tests/test_dreamco_production_readiness.py)

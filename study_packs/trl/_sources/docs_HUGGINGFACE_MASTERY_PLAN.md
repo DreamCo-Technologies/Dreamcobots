@@ -42,7 +42,7 @@ Learn the **product**, not 1M cards.
 - `revision=` pins, model cards, `license` metadata, gated repos, `safetensors` vs pickle
 - Hub API search with filters: `license`, `pipeline_tag`, `library`, `likes`, last-modified
 
-Deliverable: `config/generated/hf-hub-literacy-checklist.json` (manual, checked in CI as schema only).
+Deliverable: config/generated/hf-hub-literacy-checklist.json (planned — not in the repository yet) (manual, checked in CI as schema only).
 
 ### Phase 2 — weeks 3–6: capability shortlists
 For each pack below, pick **3 datasets + 2 models + 1 eval suite**. Not 300.
