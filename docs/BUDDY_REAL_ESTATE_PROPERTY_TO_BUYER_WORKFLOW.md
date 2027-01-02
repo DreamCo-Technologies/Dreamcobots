@@ -38,3 +38,15 @@ Run:
 ```bash
 python3 -m unittest tests.test_property_to_buyer_workflow
 ```
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [server/real-estate-buyer-storage.ts](server/real-estate-buyer-storage.ts)
+- [buddy/hustles/property_to_buyer_workflow.py](buddy/hustles/property_to_buyer_workflow.py)
+- [tools/build_buddy_pages_mastery_evidence.py](tools/build_buddy_pages_mastery_evidence.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_property_to_buyer_workflow.py](tests/test_property_to_buyer_workflow.py)

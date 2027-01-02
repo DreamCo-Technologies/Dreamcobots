@@ -21,3 +21,15 @@ python -m pytest -q tests/test_buddy_revenue_lane_playbook_framework.py
 ```
 
 Revenue forecasts and simulated experiments are not revenue. Financial results must be reconciled to verified payment-provider events. Live payment, spending, outreach, and contract actions remain controlled by existing approval gates.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_buddy_revenue_playbook_queue.py](tools/build_buddy_revenue_playbook_queue.py)
+- [tools/buddy_masterbot_training_lane.py](tools/buddy_masterbot_training_lane.py)
+- [website/grok-buddy-playbook.html](website/grok-buddy-playbook.html)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_masterbot_training_lane.py](tests/test_buddy_masterbot_training_lane.py)

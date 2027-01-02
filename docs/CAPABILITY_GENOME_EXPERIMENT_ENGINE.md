@@ -71,3 +71,13 @@ Registry counts are dynamic. There is no fixed architectural ceiling on labs, mo
 ## Reasoning boundary
 
 Trace inversion and reasoning analysis use authorized observable execution evidence, outcomes, tool traces, and evaluation artifacts. Do not attempt to reconstruct or publish private hidden chain-of-thought.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/dreamco_benchmark_v2_engine.py](tools/dreamco_benchmark_v2_engine.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_dreamco_benchmark_v2_engine.py](tests/test_dreamco_benchmark_v2_engine.py)

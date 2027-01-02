@@ -43,3 +43,12 @@ The dashboard can monitor runs from any device with a browser. Actual jobs execu
 - Add a documented Epic Data API client after pinning its current Swagger contract and rate limits.
 - Add game-specific adapters only with official or user-authorized data sources.
 - Run exact-branch CI and the unit test command above; then validate on actual Xbox One X hardware.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [website/game-companion.html](website/game-companion.html)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

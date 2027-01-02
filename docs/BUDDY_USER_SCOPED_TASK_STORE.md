@@ -21,3 +21,14 @@ This module is a persistence primitive for long-running Buddy tasks. It is not y
 - A production deployment still needs authenticated host integration, durable encrypted storage, backup/retention policy, deletion handling, rate limits, and security review.
 - SQLite on one host is a local persistence layer, not a multi-region or horizontally shared database.
 - The task store records workflow state; it does not run the task or prove the result.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/evaluate_buddy_task.py](tools/evaluate_buddy_task.py)
+- [tools/validate_buddy_huggingface_task_family_playbooks.py](tools/validate_buddy_huggingface_task_family_playbooks.py)
+- [tools/validate_buddy_task_taxonomy_registry.py](tools/validate_buddy_task_taxonomy_registry.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

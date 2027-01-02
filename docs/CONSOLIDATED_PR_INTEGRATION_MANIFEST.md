@@ -65,3 +65,8 @@ These should be evaluated as normal dependency maintenance, not mixed into the a
 
 ## Current limitation
 This manifest prevents loss of intent and identifies the merge order, but it does **not** falsely claim that every PR's source code has already been imported. The next commits must import the actual unique files from the listed PR heads and resolve conflicts against current `main`.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/actions-page.test.mjs](tests/actions-page.test.mjs)

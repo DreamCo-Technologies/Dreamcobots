@@ -6333,3 +6333,7 @@ This companion inventory creates one independent Buddy subsystem for every categ
 ## Implementation gate
 
 Every item must receive its own owner, interface, source mapping, tests, benchmark or checklist, regression evidence, and dashboard status before it can advance beyond `catalogued`. Shared profiles are reusable defaults; they do not merge category identity or verification.
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

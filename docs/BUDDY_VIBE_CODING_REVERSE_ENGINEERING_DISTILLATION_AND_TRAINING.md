@@ -110,3 +110,14 @@ Resource recommendations must be sourced and dated. Distinguish estimates from q
 ## Additional implementation status
 
 These product, hardware, CAD, and startup capabilities are specified as contracts and acceptance gates. CAD kernels, EDA tools, simulation packages, hardware lab integrations, sourcing databases, funding-resource connectors, business formation workflows, and real prototype facilities still need separate adapters and execution evidence.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_reverse_engineering.py](tools/buddy_reverse_engineering.py)
+- [tools/validate_buddy_engineering_capabilities.py](tools/validate_buddy_engineering_capabilities.py)
+- [website/data/buddy-open-model-coding-lab.js](website/data/buddy-open-model-coding-lab.js)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

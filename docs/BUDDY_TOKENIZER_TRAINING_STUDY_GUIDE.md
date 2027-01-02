@@ -77,3 +77,15 @@ Do not select a tokenizer solely because it has the largest vocabulary or lowest
 ## Mastery standard
 
 Buddy completes this track only after all 12 lesson assessments pass, tokenizer artifacts are reproducible, special-token and model-compatibility tests pass, and an independent held-out scorecard meets the configured floors. Reading, summarizing, cataloging or passing a curriculum-schema test alone does not count as mastery.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [shared/personal-buddy-training-contract.ts](shared/personal-buddy-training-contract.ts)
+- [tools/buddy_masterbot_training_lane.py](tools/buddy_masterbot_training_lane.py)
+- [tools/buddy_reverse_engineering.py](tools/buddy_reverse_engineering.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_masterbot_training_lane.py](tests/test_buddy_masterbot_training_lane.py)

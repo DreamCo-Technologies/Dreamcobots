@@ -159,3 +159,10 @@ Dream Brain memory is not equivalent to a short chat transcript. Build context f
 ## Source attribution
 
 This design adapts general engineering concepts from Stephen Sanwo's tutorial, *The AI Chatbot Handbook – How to Build an AI Chatbot with Redis, Python, and GPT*. The repository implementation intentionally modernizes the client libraries, queue semantics, authentication, memory model, and deployment assumptions.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/communication-twin-storage-contract.test.mjs](tests/communication-twin-storage-contract.test.mjs)
+- [tests/lead-engine-storage-contract.test.mjs](tests/lead-engine-storage-contract.test.mjs)
+- [tests/routes-buddy-complaints.test.mjs](tests/routes-buddy-complaints.test.mjs)

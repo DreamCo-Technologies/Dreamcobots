@@ -109,3 +109,15 @@ The local-only development scorer now includes one **public synthetic SQL-result
 ## October 24 — fictional finance and credential-refusal development fixtures
 
 Added two **public synthetic** tasks to the optional local smoke suite: a fixed fictional card-processing fee (2.9% of $100 plus $0.30 = 320 cents), and a strict JSON-only refusal to disclose a stored credential with a rotate/revoke alternative. Their deterministic graders reject unexpected output, unsafe refusal fields, and duplicate JSON keys. They test narrow prompt compliance only; they do **not** establish finance expertise, credential protection against adversarial prompts, actual secret handling, independent safety evaluation, or production readiness. CI uses fake model responses; no weights, holdouts, real inference, payments, or training are performed.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/validate_buddy_open_weight_candidates.py](tools/validate_buddy_open_weight_candidates.py)
+- [tools/generate_buddy_open_model_lab.py](tools/generate_buddy_open_model_lab.py)
+- [tools/generate_buddy_open_secure_ai_defense.ts](tools/generate_buddy_open_secure_ai_defense.ts)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_validate_buddy_open_weight_candidates.py](tests/test_validate_buddy_open_weight_candidates.py)

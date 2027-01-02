@@ -52,3 +52,15 @@ Each control needs purpose, scope, retention, and on/off settings. Cross-user sh
 ## Operational truth
 
 Policy files and passing unit tests do not prove production chat ingestion, tenant-isolated storage, consent UI, deletion propagation, privacy review, or model training is deployed. Those require implementation, end-to-end tests, security review, and production evidence. Current status: POLICY_DEFINED_RUNTIME_INTEGRATION_REQUIRED.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_learning_memory.py](tools/buddy_learning_memory.py)
+- [shared/buddy-personality-contract.ts](shared/buddy-personality-contract.ts)
+- [shared/personal-buddy-training-contract.ts](shared/personal-buddy-training-contract.ts)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_learning_memory.py](tests/test_buddy_learning_memory.py)

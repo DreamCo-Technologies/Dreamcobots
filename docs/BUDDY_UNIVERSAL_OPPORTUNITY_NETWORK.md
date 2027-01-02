@@ -27,3 +27,14 @@ Google Custom Search remains an optional, sunset-sensitive discovery provider. G
 
 ## Evidence
 Source code and deterministic tests establish implementation. Production verification additionally requires actual authorized source integrations, deployment, monitoring and failure/recovery tests.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/validate_buddy_universal_opportunity_contract.py](tools/validate_buddy_universal_opportunity_contract.py)
+- [tools/buddy_opportunity_catalog.py](tools/buddy_opportunity_catalog.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_opportunity_catalog.py](tests/test_buddy_opportunity_catalog.py)

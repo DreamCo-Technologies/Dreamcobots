@@ -39,3 +39,14 @@ See [the finish plan](PROJECT_FINISH_PLAN.md) for what is done and what comes ne
 - A push went out in the same command as the secret scan, before the result was read. The hits were false alarms, but step 7 exists because of it.
 - A local test run missed a group that GitHub runs. Step 6 now says to run the same groups.
 - The website build passed while the live site used a different publishing route, so most listed addresses did not exist. Check the live route, not only the build.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_local_repository.py](tools/buddy_local_repository.py)
+- [tools/build_buddy_revenue_playbook_queue.py](tools/build_buddy_revenue_playbook_queue.py)
+- [website/grok-buddy-playbook.html](website/grok-buddy-playbook.html)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

@@ -35,3 +35,14 @@ The policy config controls the point amount and gates. The Python ledger helper 
 ## Validation boundary
 
 The bridge validates structure and policy gates; it cannot prove a caller-supplied benchmark result is authentic. A production account service must pass verified receipts from its trusted benchmark runner, enforce user identity, and expose no client route that can directly submit arbitrary “verified” flags. No model weights, third-party source code, or live provider are modified by these bridges.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_research_benchmark_bridge.py](tools/buddy_research_benchmark_bridge.py)
+- [tools/record_buddy_benchmark_learning.py](tools/record_buddy_benchmark_learning.py)
+- [shared/personal-buddy-training-contract.ts](shared/personal-buddy-training-contract.ts)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

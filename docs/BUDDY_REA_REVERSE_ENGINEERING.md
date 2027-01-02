@@ -9,3 +9,10 @@ DreamCo uses its own method and code instead:
 - The code bots use: `reverse_engineer/`
 
 This page stays so older links still work.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/reverse-engineer.test.mjs](tests/reverse-engineer.test.mjs)
+- [tests/test_reverse_engineer.py](tests/test_reverse_engineer.py)
+- [tests/test_reverse_engineer_api_parser.py](tests/test_reverse_engineer_api_parser.py)

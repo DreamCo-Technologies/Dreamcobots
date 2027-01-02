@@ -39,3 +39,17 @@ That last question is a core conflict-of-interest test.
 ## Scope
 
 This policy supports bank-agnostic merchant tooling. It does not itself make Buddy a bank, lender, money transmitter, card network, or regulated financial institution. Live financial-product enrollment and movement of funds must use appropriately authorized providers and comply with applicable law and contractual requirements.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [framework/buddy_navigation_policy.py](framework/buddy_navigation_policy.py)
+- [server/buddy-kill-switch-policy.ts](server/buddy-kill-switch-policy.ts)
+- [server/buddy-model-policy.ts](server/buddy-model-policy.ts)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/buddy-kill-switch-policy.test.mjs](tests/buddy-kill-switch-policy.test.mjs)
+- [tests/buddy-model-policy.test.ts](tests/buddy-model-policy.test.ts)
+- [tests/test_buddy_navigation_policy.py](tests/test_buddy_navigation_policy.py)

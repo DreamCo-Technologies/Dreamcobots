@@ -68,3 +68,15 @@ Buddy may propose or create new DreamCo components when a genuine gap is found. 
 ## Product-owner quality bar
 
 Treat the system as a long-lived product rather than a bot-count contest. Prefer coherent architecture, evidence, usability, revenue potential, security, recoverability, and compatibility over inflated counts. It is acceptable to invent aggressively; it is not acceptable to label untested ideas as production-ready.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_library_knowledge.py](tools/buddy_library_knowledge.py)
+- [tools/build_buddy_library_seed_catalog.py](tools/build_buddy_library_seed_catalog.py)
+- [tools/create_buddy_library_guide_draft.py](tools/create_buddy_library_guide_draft.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_library_knowledge_router.py](tests/test_buddy_library_knowledge_router.py)

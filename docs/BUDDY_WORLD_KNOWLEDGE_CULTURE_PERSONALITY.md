@@ -41,3 +41,16 @@ The Personality & Culture Studio page is a static client-side preview. It does n
 - Personality values are range-validated and professional safety overrides remain active.
 - Pages navigation links to the Studio and labels local-only behavior.
 - No claim of exhaustive knowledge, completed training, live synchronization, or verified cultural fluency without evidence.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/learning/buddy_knowledge_router.py](buddy/learning/buddy_knowledge_router.py)
+- [shared/buddy-personality-contract.ts](shared/buddy-personality-contract.ts)
+- [tools/buddy_knowledge_synthesis.py](tools/buddy_knowledge_synthesis.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_knowledge_router.py](tests/test_buddy_knowledge_router.py)
+- [tests/test_buddy_knowledge_synthesis.py](tests/test_buddy_knowledge_synthesis.py)

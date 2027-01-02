@@ -74,3 +74,14 @@ Each adapter gets measured for:
 - maintenance status
 
 No device receives a "mastered" status until repeatable tests demonstrate the required capability.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/validate_buddy_universal_opportunity_contract.py](tools/validate_buddy_universal_opportunity_contract.py)
+- [framework/equipment_compatibility.py](framework/equipment_compatibility.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_equipment_compatibility.py](tests/test_equipment_compatibility.py)

@@ -244,3 +244,8 @@ The synthetic `security_prompt_injection_boundary` suite and `security` task lab
 Run `python3 tools/validate_buddy_evaluation_receipt.py --receipt /path/to/private-receipt-metadata.json` locally on **metadata only**, never on a file containing holdout prompts, answers, personal data, or secrets. The strict schema requires an exact model revision, distinct checkpoint/dataset/holdout SHA-256 identifiers, opaque evaluator and rights-review receipt references, and bounded self-reported sample, safety and latency metrics. Missing receipt IDs are explicitly reported. Synthetic tests reject duplicate JSON keys, unauthorized flags, invalid hashes, malformed counts, extra raw-example fields, and unbounded inputs.
 
 **Crucially:** a well-formed metadata receipt is *not* independent holdout evidence. The validator cannot authenticate the evaluator, attest dataset rights, inspect holdout isolation, prove model inference, establish quality or authorize training/promotion. Every report fails closed on those claims. Keep signed independent evaluator artifacts and raw holdouts in an approved private store, verify them separately, and do not commit holdout contents or model weights to the public repository.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_score_buddy_dev_fixtures.py](tests/test_score_buddy_dev_fixtures.py)

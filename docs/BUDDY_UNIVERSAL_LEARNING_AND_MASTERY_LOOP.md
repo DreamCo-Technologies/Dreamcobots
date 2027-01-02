@@ -41,3 +41,17 @@ Users can inspect, correct, export, and delete personal memory; revoke source ac
 ## Current engineering status
 
 The governance policy now describes the full learning coverage and required pipeline. The policy tests validate those requirements. This is not proof that all connectors, persistent stores, ingestion workers, review queues, training clusters, or model-weight updates are deployed. Those components need implementation and runtime evidence before Buddy can be described as learning continuously in production.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_conversation_learning_policy.py](tools/buddy_conversation_learning_policy.py)
+- [tools/buddy_failure_learning.py](tools/buddy_failure_learning.py)
+- [tools/buddy_learning_economics.py](tools/buddy_learning_economics.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_conversation_learning_policy.py](tests/test_buddy_conversation_learning_policy.py)
+- [tests/test_buddy_failure_learning.py](tests/test_buddy_failure_learning.py)
+- [tests/test_buddy_learning_economics.py](tests/test_buddy_learning_economics.py)

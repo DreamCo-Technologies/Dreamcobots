@@ -38,3 +38,14 @@ An unknown or missing license blocks the copy flow. A license identifier is not 
 ## Trust boundary
 
 These reports reveal selected classes of problems; they cannot prove that a model, chatbot, repository, dependency, or dataset is safe. Static pattern checks have false positives and false negatives. They do not replace malware scanning, dependency vulnerability review, privacy review, license analysis, task-specific tests, or isolated execution. A green result is not a trust certification or production authorization. Model and bot behavior must be tested through an approved adapter on synthetic or consented fixtures, then compared with task-specific benchmarks and regressions.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_resource_preflight.py](tools/buddy_resource_preflight.py)
+- [buddy/easy_github/buddy_easy_github.py](buddy/easy_github/buddy_easy_github.py)
+- [buddy/easy_github/buddy_easy_github_test.py](buddy/easy_github/buddy_easy_github_test.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

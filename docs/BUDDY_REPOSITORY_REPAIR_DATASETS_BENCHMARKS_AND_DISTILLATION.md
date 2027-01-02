@@ -82,3 +82,17 @@ Actions must not silently change security policy, permissions, billing, migratio
 Implemented in this repository branch: Dataset Hub local catalog and candidate routing, metadata discovery adapters, conservative license triage, training-job request validation, model benchmark scaffolding, failure fingerprint/classification, MasterBot routing and verified-lesson candidate gates.
 
 Not yet proven by these definitions: production-grade shared object storage, exhaustive internet dataset discovery, every external connector, continuous GPU training, production model-weight updates, general-purpose autonomous code repair beyond the explicitly allowlisted generated-artifact rebuilds, or mastered specialist models. GitHub Actions run results and actual training artifacts must establish those facts.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_local_repository.py](tools/buddy_local_repository.py)
+- [tools/buddy_repair_orchestrator.py](tools/buddy_repair_orchestrator.py)
+- [tools/buddy_safe_repair.py](tools/buddy_safe_repair.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_repair_orchestrator.py](tests/test_buddy_repair_orchestrator.py)
+- [tests/test_buddy_safe_repair.py](tests/test_buddy_safe_repair.py)
+- [tests/test_buddy_safe_repair_workflow_safety.py](tests/test_buddy_safe_repair_workflow_safety.py)

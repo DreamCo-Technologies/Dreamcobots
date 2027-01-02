@@ -28,3 +28,17 @@ Training eligibility remains false unless a supported license candidate also has
 ## Verification
 
 Tests cover signed permit expiry and tampering, query and domain scope, the Google endpoint and result filtering, unknown/copy-left/attribution license handling, explicit rights and consent gates, atomic metadata persistence, and named persona/avatar/speech behavior.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/learning/buddy_knowledge_router.py](buddy/learning/buddy_knowledge_router.py)
+- [tools/buddy_knowledge_synthesis.py](tools/buddy_knowledge_synthesis.py)
+- [tools/buddy_library_knowledge.py](tools/buddy_library_knowledge.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_knowledge_router.py](tests/test_buddy_knowledge_router.py)
+- [tests/test_buddy_knowledge_synthesis.py](tests/test_buddy_knowledge_synthesis.py)
+- [tests/test_buddy_library_knowledge_router.py](tests/test_buddy_library_knowledge_router.py)

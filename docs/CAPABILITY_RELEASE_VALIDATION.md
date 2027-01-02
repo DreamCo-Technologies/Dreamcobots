@@ -81,3 +81,15 @@ Release requests may select either the legacy single `dataset_id` or a non-empty
 For multi-dataset releases, the model candidate's `dataset_provenance.dataset_ids` must match the sorted selected IDs. Its `dataset_provenance.dataset_sha256` is the SHA-256 of canonical JSON for the sorted list of `{dataset_id, sha256}` entries, serialized with sorted keys and compact separators. The independent Ed25519 attestation must bind that aggregate training hash and a distinct holdout dataset hash. A missing or invalid Ed25519 attestation is a hard release blocker, not merely a failed informational check.
 
 Legacy single-dataset requests retain their existing raw dataset SHA-256 contract. A missing, duplicate, unapproved, or changed dataset blocks release.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/validate_capability_release.py](tools/validate_capability_release.py)
+- [tools/verify_capability_release_attestation.py](tools/verify_capability_release_attestation.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_validate_capability_release.py](tests/test_validate_capability_release.py)
+- [tests/test_verify_capability_release_attestation.py](tests/test_verify_capability_release_attestation.py)

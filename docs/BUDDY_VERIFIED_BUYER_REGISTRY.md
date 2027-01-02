@@ -59,3 +59,15 @@ The cash-capacity flag is explicitly an operator-reviewed assertion plus a proof
 ### Deployment boundary
 
 The migration is committed but is not evidence that it has been applied to the production database. The API and migration require exact-head CI, deployment migration execution, authenticated integration tests, and a live owner-isolation verification before being marked production-verified.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/generate_buddy_category_system_registry.py](tools/generate_buddy_category_system_registry.py)
+- [tools/promote_buddy_verified_incident.py](tools/promote_buddy_verified_incident.py)
+- [tools/validate_buddy_adapter_registry.py](tools/validate_buddy_adapter_registry.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_promote_buddy_verified_incident.py](tests/test_promote_buddy_verified_incident.py)

@@ -93,3 +93,17 @@ Values above are examples only. The dashboard must use measured repository evide
 A strategy is considered **learning-positive** only when it improves one or more target metrics without unacceptable regression in safety, reliability, cost or user impact.
 
 The goal is not maximum autonomy. The goal is **increasingly capable, measurable, explainable and safe problem solving**.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_repair_orchestrator.py](tools/buddy_repair_orchestrator.py)
+- [tools/buddy_safe_repair.py](tools/buddy_safe_repair.py)
+- [tools/study_buddy_repair_history.py](tools/study_buddy_repair_history.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_repair_orchestrator.py](tests/test_buddy_repair_orchestrator.py)
+- [tests/test_buddy_safe_repair.py](tests/test_buddy_safe_repair.py)
+- [tests/test_buddy_safe_repair_workflow_safety.py](tests/test_buddy_safe_repair_workflow_safety.py)

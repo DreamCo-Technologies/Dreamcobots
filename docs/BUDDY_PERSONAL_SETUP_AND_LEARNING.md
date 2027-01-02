@@ -50,3 +50,10 @@ Next: confirm the intended primary folder; deduplicate those trees by content; i
 4. Connect each promised bot capability to a real artifact-producing handler and verify original behavior, failure handling and human review.
 5. Implement actual model/dataset training adapters and run independent held-out evaluations. The small character model is not Buddy's general chat model or AGI.
 6. Verify live deployments and rollback for the intended pilot. Passing repository checks and publishing the static site do not certify the entire product.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/buddy-setup-guide.test.mjs](tests/buddy-setup-guide.test.mjs)
+- [tests/test_buddy_learning_evidence.py](tests/test_buddy_learning_evidence.py)
+- [tests/test_prove_buddy_learning.py](tests/test_prove_buddy_learning.py)

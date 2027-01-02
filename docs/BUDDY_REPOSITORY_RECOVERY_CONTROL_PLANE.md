@@ -79,3 +79,7 @@ repair code, directly dispatches, approves or merges work.
 ### Parallel coding-agent handoffs
 
 The [coding-agent coordination protocol](engineering/CODING_AGENT_COORDINATION.md) is the local owner-reviewed companion to the existing recovery evidence feed. Its validator checks assignment records and candidate handoffs from GitHub comments without network calls or remote effects. It does not add unverified assignment status or private comment contents to the public Actions snapshot. Exact PR checks/reviews remain authoritative; a proposed handoff is not merge permission.
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

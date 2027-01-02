@@ -18,3 +18,16 @@ The index retains O*NET release 31.0, official download URL, CC BY 4.0 attributi
 ## Deliberate limits
 
 All imported tasks remain unmapped with mapping_status pending_domain_and_tier_review, execution_tier null, and training_eligible false. The artifact is a source snapshot for domain-owner review, not an approved 65-lane task map or a training dataset. A separate owner-reviewed mapping PR is required before any of the 260 AI/robot/swarm/human tiers can be populated. Model training, production routing, and graduation remain disabled.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/import_onet_task_statements.py](tools/import_onet_task_statements.py)
+- [tools/validate_onet_task_import.py](tools/validate_onet_task_import.py)
+- [tools/evaluate_buddy_task.py](tools/evaluate_buddy_task.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_import_onet_task_statements.py](tests/test_import_onet_task_statements.py)
+- [tests/test_validate_onet_task_import.py](tests/test_validate_onet_task_import.py)
