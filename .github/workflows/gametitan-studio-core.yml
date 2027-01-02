@@ -5,6 +5,11 @@ on:
     paths:
       - "buddy/gaming/**"
       - "website/gametitan-studio.*"
+      - "website/game-builder.*"
+      - "website/game-rules.js"
+      - "website/game-graphics*.js"
+      - "website/vibe-game-builder.html"
+      - "tests/game-graphics.test.mjs"
       - "tests/test_gametitan_studio_core.py"
       - "tests/gametitan-studio-page.test.mjs"
       - ".github/workflows/gametitan-studio-core.yml"
@@ -13,6 +18,11 @@ on:
     paths:
       - "buddy/gaming/**"
       - "website/gametitan-studio.*"
+      - "website/game-builder.*"
+      - "website/game-rules.js"
+      - "website/game-graphics*.js"
+      - "website/vibe-game-builder.html"
+      - "tests/game-graphics.test.mjs"
       - "tests/test_gametitan_studio_core.py"
       - "tests/gametitan-studio-page.test.mjs"
       - ".github/workflows/gametitan-studio-core.yml"
@@ -46,4 +56,4 @@ jobs:
       - name: Validate browser editor JavaScript
         run: node --check website/gametitan-studio.js
       - name: Run offline browser contract tests
-        run: node --test tests/gametitan-studio-page.test.mjs
+        run: node --test tests/gametitan-studio-page.test.mjs tests/game-graphics.test.mjs

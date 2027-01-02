@@ -27079,6 +27079,12 @@
     {
       "area": "docs",
       "kind": "documentation",
+      "path": "docs/GAMETITAN_GRAPHICS_WORKSHOP.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
       "path": "docs/GEOMETRIC_REASONING.md",
       "protected": false
     },
@@ -41767,6 +41773,18 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/game-graphics.browser.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/game-graphics.test.mjs",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/gametitan-studio-page.test.mjs",
       "protected": false
     },
@@ -55411,6 +55429,18 @@
     {
       "area": "website",
       "kind": "public_ui",
+      "path": "website/game-graphics-ui.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
+      "path": "website/game-graphics.js",
+      "protected": false
+    },
+    {
+      "area": "website",
+      "kind": "public_ui",
       "path": "website/game-pad.js",
       "protected": false
     },
@@ -58186,7 +58216,7 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 9586,
+    "files": 9591,
     "pages": 330,
     "protected_paths": 4
   }

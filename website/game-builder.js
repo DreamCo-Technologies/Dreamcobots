@@ -14,17 +14,29 @@
     const size = canvas.width / level.cols;
     context.clearRect(0, 0, canvas.width, canvas.height);
     const colors = look();
+    const graphics = colors.graphics;
+    const artist = globalThis.DreamGameGraphics;
     context.fillStyle = colors.empty;
     for (let y = 0; y < level.rows; y += 1) {
       for (let x = 0; x < level.cols; x += 1) {
-        context.fillStyle = colors[level.cells[y][x]] || colors.empty;
-        context.fillRect(x * size, y * size, size - 1, size - 1);
+        const cell = level.cells[y][x];
+        if (graphics && artist && ["empty", "wall", "coin", "goal", "hazard"].includes(cell)) {
+          artist.draw(context, cell === "wall" ? "wall" : "floor", x * size, y * size, size, colors, graphics);
+          if (["coin", "goal", "hazard"].includes(cell)) artist.draw(context, cell, x * size, y * size, size, colors, graphics);
+        } else {
+          context.fillStyle = colors[cell] || colors.empty;
+          context.fillRect(x * size, y * size, size - 1, size - 1);
+        }
       }
     }
-    context.fillStyle = colors.player;
-    context.beginPath();
-    context.arc((level.player.x + 0.5) * size, (level.player.y + 0.5) * size, size * 0.3, 0, Math.PI * 2);
-    context.fill();
+    if (graphics && artist) {
+      artist.draw(context, "player", level.player.x * size, level.player.y * size, size, colors, graphics);
+    } else {
+      context.fillStyle = colors.player;
+      context.beginPath();
+      context.arc((level.player.x + 0.5) * size, (level.player.y + 0.5) * size, size * 0.3, 0, Math.PI * 2);
+      context.fill();
+    }
     draw3d();
   }
 
@@ -70,6 +82,7 @@
   function look() { return DreamGame.styleOf(level); }
 
   function readLook() {
+    const graphics = look().graphics;
     level.style = {
       sky: document.getElementById("sky").value,
       floor: document.getElementById("floor").value,
@@ -83,6 +96,7 @@
       light: Number(document.getElementById("light").value),
       win: document.getElementById("win-line").value
     };
+    if (graphics) level.style.graphics = graphics;
   }
 
   function showLook() {
@@ -220,4 +234,16 @@
   showLook();
   draw();
   setStatus(opened);
+  if (globalThis.DreamGameGraphicsUI) {
+    DreamGameGraphicsUI.attach(function (pack) {
+      backToDesign();
+      const style = look();
+      const palette = DreamGameGraphics.validatePalette(pack.palette);
+      const graphics = DreamGameGraphics.validate(pack.graphics);
+      level.style = Object.assign(style, palette, { graphics: graphics });
+      showLook();
+      draw();
+      setStatus("Original graphics applied: sprites and tiles in 2D, colors in the 3D view.");
+    });
+  }
 })();

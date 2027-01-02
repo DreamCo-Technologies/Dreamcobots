@@ -6,6 +6,7 @@ on:
       - 'website/**'
       - 'tools/verify_pages_browser.mjs'
       - 'tests/pages-browser-smoke.test.mjs'
+      - 'tests/game-graphics.browser.test.mjs'
       - '.github/workflows/pages-browser-test.yml'
 permissions:
   contents: read
@@ -29,6 +30,8 @@ jobs:
       - run: npx --no-install playwright install --with-deps chromium
       - name: Build the public requirement index that the audit page reads
         run: python3 tools/build_markdown_requirement_sidecars.py --public-only --write
+      - name: Test game graphics study, creation, render and export
+        run: node --test tests/game-graphics.browser.test.mjs
       - name: Test all source pages at desktop and mobile sizes
         run: node tools/verify_pages_browser.mjs --site website --source website --report reports/pages-browser-smoke.json
       - name: Retain page-by-page test evidence (including failures)
