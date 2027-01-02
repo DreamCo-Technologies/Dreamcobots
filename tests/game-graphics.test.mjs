@@ -99,10 +99,14 @@ test("graphics recipe survives saves, moves, resizing and sanitizes untrusted me
 test("existing GameTitan and vibe-builder routes reach the actual graphics controls",()=>{
   const read=p=>readFileSync(new URL("../website/"+p,import.meta.url),"utf8");
   const page=read("game-builder.html"),ui=read("game-graphics-ui.js"),builder=read("game-builder.js");
-  for(const id of ["graphics-prompt","graphics-rights","graphics-source","graphics-study","graphics-build","graphics-apply","graphics-preview","graphics-svg","graphics-png","graphics-json"])assert.match(page,new RegExp('id="'+id+'"'));
+  for(const id of ["graphics-prompt","graphics-rights","graphics-source","graphics-study","graphics-build","graphics-apply","graphics-preview","graphics-svg","graphics-png","graphics-json","game-png-4k"])assert.match(page,new RegExp('id="'+id+'"'));
   assert.match(page,/src="game-graphics\.js"/);
   assert.match(page,/src="game-graphics-ui\.js"/);
-  assert.match(builder,/artist\.draw\(context/);
+  assert.match(builder,/artist\.draw\(target/);
+  assert.match(builder,/drawBoard\(context, canvas\.width, canvas\.height, false\)/);
+  assert.match(builder,/drawBoard\(target, output\.width, output\.height, true\)/);
+  assert.match(builder,/output\.width = 3840;/);
+  assert.match(builder,/output\.height = 2160;/);
   assert.match(builder,/DreamGameGraphicsUI\.attach/);
   for(const source of ["gametitan-studio.html","vibe-game-builder.html"])assert.match(read(source),/game-builder\.html#game-graphics/);
   assert.doesNotMatch(ui,/\bfetch\s*\(|XMLHttpRequest|WebSocket|localStorage|sendBeacon/);
