@@ -2,7 +2,8 @@
 
 System architecture, technical decisions, policies, engineering standards, and repository-wide governance.
 
-**Documents:** 85  
+**Documents:** 85
+
 **Classification:** deterministic path/title heuristic; review the catalog before treating this assignment as authoritative.
 
 ## Documents

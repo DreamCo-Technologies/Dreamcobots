@@ -2,7 +2,8 @@
 
 Data sources, schemas, analytics, metrics, telemetry, pipelines, and data quality.
 
-**Documents:** 37  
+**Documents:** 37
+
 **Classification:** deterministic path/title heuristic; review the catalog before treating this assignment as authoritative.
 
 ## Documents

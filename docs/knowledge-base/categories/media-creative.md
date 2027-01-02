@@ -2,7 +2,8 @@
 
 Audio, video, image, creator tools, media pipelines, and creative production.
 
-**Documents:** 20  
+**Documents:** 20
+
 **Classification:** deterministic path/title heuristic; review the catalog before treating this assignment as authoritative.
 
 ## Documents

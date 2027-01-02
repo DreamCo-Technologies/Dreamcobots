@@ -2,7 +2,8 @@
 
 Product requirements, interfaces, accessibility, websites, user journeys, and client experience.
 
-**Documents:** 43  
+**Documents:** 43
+
 **Classification:** deterministic path/title heuristic; review the catalog before treating this assignment as authoritative.
 
 ## Documents
