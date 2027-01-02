@@ -22,7 +22,7 @@ That runner must have a working rootless Docker daemon. The sandbox image is bui
 
 The workflow expects:
 
-- `data/clean_room/authorization_manifest.json` containing a policy-owner-approved manifest with a `verified_trajectories` dataset.
+- data/clean_room/authorization_manifest.json (planned — not in the repository yet) containing a policy-owner-approved manifest with a `verified_trajectories` dataset.
 - Repository secrets `DREAMCO_SOURCE_MANIFEST_SIGNATURE_B64` and `DREAMCO_POLICY_PUBLIC_KEY_PEM`.
 - An existing local checkpoint directory with safetensors weights outside the GitHub checkout workspace (default: `/opt/dreamco/checkpoints/buddy-division-45m-v1/dpo`), plus the cached/local tokenizer. The checkout action cleans untracked workspace files, so do not store the only checkpoint copy under the repository checkout.
 - Every eligible task to have a stable `task_id`, a prompt, an owner-authored `test_suite` that imports `solution` and contains real pytest tests, and optional rubric keywords.

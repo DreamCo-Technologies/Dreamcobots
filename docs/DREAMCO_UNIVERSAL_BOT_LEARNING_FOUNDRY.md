@@ -48,3 +48,8 @@ The default run writes an inventory index. `--materialize` writes a separate JSO
 4. Tests, unseen transfer tasks, independent benchmark review and regression checks before capability promotion.
 5. No live financial, legal, employment, security, outreach or destructive action without the relevant specialist policy and human approval.
 6. No claim of trained weights, performance, mastery or production readiness from a manifest or CI job alone.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_semantic_router.py](tests/test_buddy_semantic_router.py)

@@ -12,3 +12,13 @@ The OpenAI-compatible provider adapter now applies a data-classification ceiling
 - Endpoints are fixed in code; caller-supplied base URLs are not accepted.
 
 This contract does not verify provider terms, configure credentials, or prove live connectivity. A separate owner-reviewed provider terms record and live smoke test are required before a provider can be considered connected. Native Anthropic, Gemini, Bedrock, Hugging Face, and local runtime adapters remain separate implementations.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_dreamco_bootcamp_seed_data.py](tools/build_dreamco_bootcamp_seed_data.py)
+- [shared/model-provider-sources.ts](shared/model-provider-sources.ts)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

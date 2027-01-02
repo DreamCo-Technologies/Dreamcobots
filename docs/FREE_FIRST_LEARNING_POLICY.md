@@ -67,3 +67,16 @@ Use only data, code, models, weights, and outputs whose licenses and terms permi
 ## Scaling principle
 
 Free-first does not impose a fixed model, bot, module, or capability count. The registry grows according to available resources and verified evidence.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_dreamco_universal_bot_learning_manifests.py](tools/build_dreamco_universal_bot_learning_manifests.py)
+- [buddy/bootcamp/learning_policy.py](buddy/bootcamp/learning_policy.py)
+- [tools/buddy_conversation_learning_policy.py](tools/buddy_conversation_learning_policy.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_bootcamp_learning_policy.py](tests/test_bootcamp_learning_policy.py)
+- [tests/test_buddy_conversation_learning_policy.py](tests/test_buddy_conversation_learning_policy.py)

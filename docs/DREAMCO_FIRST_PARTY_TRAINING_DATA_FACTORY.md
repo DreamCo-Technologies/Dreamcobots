@@ -60,3 +60,14 @@ The current first-run training-job contract supports supervised fine-tuning (SFT
 - The source registry describes governed discovery targets; it does not imply all connectors, subscriptions, credentials, or downloads are active.
 - The existing local DatasetHub is not proof of production PostgreSQL/S3/queue availability.
 - No external data has been downloaded, no provider output has been assumed trainable, and no paid compute has been started.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_dreamco_training_factory.py](tools/build_dreamco_training_factory.py)
+- [tools/build_dreamco_bootcamp_seed_data.py](tools/build_dreamco_bootcamp_seed_data.py)
+- [tools/build_dreamco_training_catalog.py](tools/build_dreamco_training_catalog.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

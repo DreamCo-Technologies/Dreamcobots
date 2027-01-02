@@ -59,3 +59,13 @@ DreamCo may claim rights in original lesson prose, challenge framing, rubrics, t
 ## Safety and escalation
 
 Lessons involving finance, legal matters, health, cybersecurity, physical work, credentials, payments, or other consequential domains must include domain-specific limits, a human approval boundary, and a safe escalation path. A benchmark pass is evidence about the tested task only; it is not professional certification, legal compliance, or permission to perform a regulated activity.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_dreamco_universal_bot_learning_manifests.py](tools/build_dreamco_universal_bot_learning_manifests.py)
+- [tools/build_universal_capability_benchmark.py](tools/build_universal_capability_benchmark.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

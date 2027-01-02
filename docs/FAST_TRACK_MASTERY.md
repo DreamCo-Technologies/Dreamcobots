@@ -42,3 +42,15 @@ Only after explicit owner approval, pass the opt-in flag:
 Without that flag, all records are marked pending owner attestation and are excluded from training. The workflow-dispatch input defaults to false. The manifest records source hashes and explicitly states that no cryptographic signature is present.
 
 A PASS on this dataset is only a synthetic division-routing baseline. It does not demonstrate knowledge of all division subject matter, Bootcamp completion, neural-weight training, or production readiness.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/dreamco_division_mastery_orchestrator.py](tools/dreamco_division_mastery_orchestrator.py)
+- [tools/generate_dreamco_search_index.ts](tools/generate_dreamco_search_index.ts)
+- [tools/validate_dreamco_mastery_registry.py](tools/validate_dreamco_mastery_registry.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_dreamco_division_mastery_orchestrator.py](tests/test_dreamco_division_mastery_orchestrator.py)

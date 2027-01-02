@@ -36,3 +36,14 @@ The result is only `TRAINED_PENDING_BENCHMARK_AND_REVIEW`. It is not a productio
 ## Current infrastructure boundary
 
 This first execution workflow expects the local DatasetHub path and model cache to be available on the self-hosted runner. The object-storage upload adapter and per-division PostgreSQL catalog are separate components; their live connection and durable queue integration are not yet configured by this workflow. No self-hosted runner, secrets, or real training job are assumed to exist.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_dreamco_training_catalog.py](tools/build_dreamco_training_catalog.py)
+- [tools/build_dreamco_training_examples.py](tools/build_dreamco_training_examples.py)
+- [tools/build_dreamco_training_factory.py](tools/build_dreamco_training_factory.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

@@ -6,7 +6,7 @@ Mandatory architecture for production bots.
 
 Canonical implementation:
 
-`framework/global_ai_sources_flow.py`
+framework/global_ai_sources_flow.py (planned — not in the repository yet)
 
 ## Pipeline
 

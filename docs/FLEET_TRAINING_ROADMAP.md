@@ -177,3 +177,7 @@ Medicine (including X-rays and other medical imaging), law, government, finance,
 - **Google Colab:** the same two commands. Free sessions stop after a few hours, so save the `artifacts/starter_model/` folder to Google Drive and copy it back the next day to resume.
 
 Models listed: 121.
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

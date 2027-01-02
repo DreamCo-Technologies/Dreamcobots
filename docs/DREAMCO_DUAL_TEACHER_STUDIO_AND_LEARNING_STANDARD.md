@@ -69,3 +69,16 @@ Measure learning gains with pre/post assessments, delayed retention checks, task
 ## Production gate
 
 Production readiness requires authenticated consent, revocation tests, real media backend verification, sandbox isolation, data privacy controls, accessibility checks, independent learning evaluation, security review, operational monitoring, backup/restore, and a documented incident/takedown process. A passing unit test or workflow badge alone is insufficient.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/teaching/dual_teacher_studio.py](buddy/teaching/dual_teacher_studio.py)
+- [buddy/teaching/dual_teacher_api.py](buddy/teaching/dual_teacher_api.py)
+- [buddy/teaching/dual_teacher_runtime.py](buddy/teaching/dual_teacher_runtime.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_dual_teacher_api.py](tests/test_dual_teacher_api.py)
+- [tests/test_dual_teacher_studio.py](tests/test_dual_teacher_studio.py)

@@ -73,3 +73,8 @@ A strong DreamCo PR tells the reviewer:
 ## Contribution philosophy
 
 DreamCo should become **easier to improve as it gets larger**. If a contribution makes the next contribution harder, add documentation, tests, interfaces, or consolidation work before declaring the job finished.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_benchmark_runner_main_postcss_vite_audit_actions_health_optional.py](tests/test_buddy_benchmark_runner_main_postcss_vite_audit_actions_health_optional.py)

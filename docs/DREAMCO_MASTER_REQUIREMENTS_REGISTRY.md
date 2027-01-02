@@ -122,3 +122,13 @@ All 14 independent checklist files were fetched successfully from the tracking b
 The CHAT-15 checklist adds 20 independently verifiable workstreams covering universal routing, benchmarking, customization, device/offline execution, learning and actual training, Hugging Face discovery, frontend/backend management, multi-agent orchestration, repository engineering, PR safety, Cloudflare deployment isolation, builder bots, command centers, cost controls, security, roadmap, and definition of done. See [CHAT-15 checklist](conversation-checklists/CHAT-15-buddy-os-universal-model-routing-customization-repository-engineering.md).
 
 The candidate PRs named in CHAT-15 are review candidates only. Their current state and safety must be freshly checked before action.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/generate_dreamco_repository_master_map.py](tools/generate_dreamco_repository_master_map.py)
+- [tools/validate_dreamco_mastery_registry.py](tools/validate_dreamco_mastery_registry.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

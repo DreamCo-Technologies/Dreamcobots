@@ -69,3 +69,15 @@ python stages/06_repo_repair/__main__.py --report reports/pytest-report.json
 Local execution requires an explicit `--apply --allow-local-apply` on a clean `main` checkout. The post-merge `Buddy CI Safe Generated-Artifact Repair` workflow records the Stage 06 plan and continues to use the existing deterministic generated-artifact repair lane. Its repair branch still requires a human to open/review the PR because repository policy blocks automatic PR creation by `GITHUB_TOKEN`.
 
 The canonical dependency file for this pipeline is `requirements-reverse-engineer.txt`; this repository does not use a root `requirements.txt`.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_safe_repair.py](tools/buddy_safe_repair.py)
+- [tools/run_safe_self_repair.py](tools/run_safe_self_repair.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_safe_repair.py](tests/test_buddy_safe_repair.py)
+- [tests/test_buddy_safe_repair_workflow_safety.py](tests/test_buddy_safe_repair_workflow_safety.py)

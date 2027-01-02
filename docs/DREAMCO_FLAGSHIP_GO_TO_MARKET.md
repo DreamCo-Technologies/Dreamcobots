@@ -238,3 +238,14 @@ Do not scale advertising aggressively until the product can demonstrate:
 10. analytics can distinguish real customers from demos/simulations.
 
 The goal is to make DreamCo **easy to understand, easy to try, easy to buy, easy to keep, and hard to outgrow**—without sacrificing truthfulness or user control.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_dreamco_bootcamp_120_candidates.py](tools/build_dreamco_bootcamp_120_candidates.py)
+- [tools/build_dreamco_bootcamp_seed_data.py](tools/build_dreamco_bootcamp_seed_data.py)
+- [tools/build_dreamco_bootcamp_tokenizer_manifest.py](tools/build_dreamco_bootcamp_tokenizer_manifest.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

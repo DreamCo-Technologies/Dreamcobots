@@ -53,3 +53,10 @@ Each P0 product appears in: `website/nav.js` visible bar (first 9 links), `READM
 - #9576 (OS observability tiles) edits `website/os.html` and `website/actions.html`. Both are already in nav, so nothing is orphaned and there is no file overlap with this PR.
 
 Still missing: a packages index page (Packages currently points at `hf-bootcamp.html`) and one gates page (Gates currently points at `autonomy.html`; `truth-board.html` and the #9575 frontier gate are separate).
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/actions-page.test.mjs](tests/actions-page.test.mjs)
+- [tests/buddy-local-compute-actions-worker.test.mjs](tests/buddy-local-compute-actions-worker.test.mjs)
+- [tests/deploy_actions_runs_live_monitor.test.mjs](tests/deploy_actions_runs_live_monitor.test.mjs)

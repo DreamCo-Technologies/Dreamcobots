@@ -210,3 +210,8 @@ The sequence parser implementation adds bounded FASTA and strict four-line FASTQ
 **Division ownership is intentionally still blocked.** The requested curriculum IDs are DreamHealth 48, DreamScience 47, and DreamBiotech 23. The current canonical MasterBot registry instead lists DreamHealth 25, DreamScience 30, and DreamLegal 23; DreamBiotech is not a canonical MasterBot entry. The proposed curriculum also lists DreamBiotech at a different lane number. No biomedical lesson, dataset, model, or evidence receipt may be routed to those divisions until the canonical domain/MasterBot registries and owner approvals are reconciled. Do not silently rename DreamLegal, reassign IDs, or treat a proposed lane as approved.
 
 This work does not establish real clinical validation, wet-lab integration, a live sequencing instrument, external provider connectivity, or model-weight training. Those remain separate evidence-gated acceptance items.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_biomed_study_engine.py](tests/test_biomed_study_engine.py)

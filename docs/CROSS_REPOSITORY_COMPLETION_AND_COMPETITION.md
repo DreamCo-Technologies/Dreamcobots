@@ -101,3 +101,13 @@ Do not clone/rebuild the Apple C or Swift implementations or begin their impleme
 ### Benchmark measurement protocol
 
 The machine-readable contract requires excluded warmups, at least three measured repetitions for screening, retained per-attempt outcomes, separate elapsed and CPU timing, and a matched hardware cohort. Record exact workload identity and candidate revision, toolchain, cache condition and benchmark version. Missing measurements are unavailable, not passed. Three repetitions are DreamCo's minimum screening rule, not a claim of statistical significance or production parity. See the [Google Benchmark user guide](https://google.github.io/benchmark/user_guide.html) and [variance guidance](https://google.github.io/benchmark/reducing_variance.html) for the rationale; this does not authorize or initiate a benchmark campaign.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/generate_dreamco_repository_master_map.py](tools/generate_dreamco_repository_master_map.py)
+- [tools/validate_cross_runtime_contract.py](tools/validate_cross_runtime_contract.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

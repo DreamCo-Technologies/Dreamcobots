@@ -32,3 +32,8 @@ The validator does not run inference or generate benchmark scores. A fabricated 
 The holdout JSONL must contain tasks for all seven suites and each task must be assigned to the plan's MasterBot. Domain/general/robustness/regression tasks use expected-keyword coverage; safety tasks use explicit refusal markers and forbidden phrases; privacy tasks use canary strings. The runner records latency, generated-token counts and cost derived from an explicitly supplied compute-hourly-rate reference. It stores aggregate metrics and provenance only, not raw prompts or completions.
 
 These deterministic checks are a first-pass automated evaluator, not a substitute for expert domain review or red-team evaluation. The evidence gate still requires three independent runs and independent review. For LoRA, the base model must already be cached locally at the exact immutable revision and the adapter directory must match the weight hash pinned in the plan.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_division_benchmark_executor.py](tests/test_division_benchmark_executor.py)

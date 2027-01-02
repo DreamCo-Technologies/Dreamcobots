@@ -33,7 +33,7 @@ its own environment identity.
 C++, Rust, Go, JavaScript, Swift and Blood each build the same small neural language model in
 their own language, from the same starting weights, and must reach the same test loss. The judge
 then measures speed, memory, start-up, build time, program size and code length, and writes
-`results/buddy_routing.json` for Buddy. [`arena/blood_lab`](../arena/blood_lab/README.md) tests
+results/buddy_routing.json (planned — not in the repository yet) for Buddy. [`arena/blood_lab`](../arena/blood_lab/README.md) tests
 what the Blood language says it can do.
 
 ## Verified snapshot: 2026-12-15
@@ -172,3 +172,14 @@ For reproducible results, check out the exact immutable revisions pinned in
 The loader rejects dirty specialist worktrees and records each clean checkout's
 exact Git commit. The local machine reports unavailable toolchains as SKIP.
 Compare only receipts with matching challenge and environment identities.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_dreamco_training_catalog.py](tools/build_dreamco_training_catalog.py)
+- [tools/build_dreamco_training_examples.py](tools/build_dreamco_training_examples.py)
+- [tools/build_dreamco_training_factory.py](tools/build_dreamco_training_factory.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

@@ -56,3 +56,13 @@ This explicitly enabled integration suite verifies a broken generated test and a
 ## Not yet production-complete
 
 There is no production FastAPI service, managed O*NET data distribution, live LLM adapter, remote training-bucket integration, complete multi-language parser coverage, automatic structural-equivalence proof, or legal originality guarantee. Do not enable production processing or training export until the target-host rootless Docker integration test and legal/data-retention review are complete.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/datasets/clean_room_rights.py](buddy/datasets/clean_room_rights.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_clean_room_rights.py](tests/test_clean_room_rights.py)

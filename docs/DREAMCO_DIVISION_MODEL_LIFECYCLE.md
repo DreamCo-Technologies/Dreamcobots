@@ -47,3 +47,16 @@ Reverse engineering is contract-first and sandbox-only: inspect authorized publi
 ## Current truth
 
 All 65 model identities remain planned until real division-specific training and release evidence exists. No division is production-ready merely because its registry, recipe, tokenizer, trainer, or architecture tests pass.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/dreamco_division_mastery_orchestrator.py](tools/dreamco_division_mastery_orchestrator.py)
+- [buddy/datasets/migrate_division_lifecycle.py](buddy/datasets/migrate_division_lifecycle.py)
+- [buddy/models/division_model_registry.py](buddy/models/division_model_registry.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_division_model_registry.py](tests/test_division_model_registry.py)
+- [tests/test_dreamco_division_mastery_orchestrator.py](tests/test_dreamco_division_mastery_orchestrator.py)

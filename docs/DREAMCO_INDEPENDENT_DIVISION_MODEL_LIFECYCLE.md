@@ -66,3 +66,16 @@ A stage may advance only when its own evidence exists and is bound to the exact 
 ## Current truth
 
 The repository currently has 65 planned model identities. The native architecture factory in this change is an implementation milestone, not a trained release. No division is production-ready merely because the architecture or registry passes tests. Training, datasets, private holdouts, compute approvals, benchmarks, serving endpoints, and release approvals must be evidenced independently for all 65 divisions.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/dreamco_division_mastery_orchestrator.py](tools/dreamco_division_mastery_orchestrator.py)
+- [buddy/datasets/migrate_division_lifecycle.py](buddy/datasets/migrate_division_lifecycle.py)
+- [buddy/models/division_model_registry.py](buddy/models/division_model_registry.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_division_model_registry.py](tests/test_division_model_registry.py)
+- [tests/test_dreamco_division_mastery_orchestrator.py](tests/test_dreamco_division_mastery_orchestrator.py)

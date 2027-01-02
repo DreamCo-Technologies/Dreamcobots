@@ -23,3 +23,12 @@ python3 tools/build_buddy_public_site.py --check
 The static prototype can use a provider's free plan only while that use complies with the provider's current terms. Vercel Hobby is limited to personal, non-commercial use. GitHub Pages is not intended to operate an online business, ecommerce site, or commercial SaaS. Before DreamCo sells access, use a plan or host whose terms permit the intended commercial activity.
 
 Dynamic Buddy capabilities should run locally first. Any external database, API, rendering engine, model, messaging service, payment service, or scheduled worker must show its expected cost and require the owner's explicit approval before activation.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/check_deployment_cost_policy.py](tools/check_deployment_cost_policy.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

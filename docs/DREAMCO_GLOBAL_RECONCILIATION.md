@@ -35,3 +35,8 @@ ChatGPT does not expose all private project chats to a repository workflow. Only
 
 ## Safety
 Read-only inventory by default. No force pushes, destructive cleanup, secret handling, production writes, merges, or deployments in this workflow. Repair suggestions and candidate patches must be reviewable. High-impact actions require explicit human approval and repository protections.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_dreamco_global_reconciliation.py](tests/test_dreamco_global_reconciliation.py)

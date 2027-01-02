@@ -67,3 +67,15 @@ Generate and continuously verify:
 - Pages coverage evidence
 
 The audit should identify missing links between files, runtime modules, tests, workflows, pages, APIs, and capabilities. It should never delete or overwrite canonical data merely to simplify the map.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_dreamco_institute_resource_plan.py](tools/build_dreamco_institute_resource_plan.py)
+- [tools/dreamco_investigation_plan.py](tools/dreamco_investigation_plan.py)
+- [tools/generate_dreamco_repository_master_map.py](tools/generate_dreamco_repository_master_map.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/dreamco-investigation-planner.test.mjs](tests/dreamco-investigation-planner.test.mjs)

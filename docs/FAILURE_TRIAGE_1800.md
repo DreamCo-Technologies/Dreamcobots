@@ -303,3 +303,7 @@ or Claude applies CPU-audit patch; (3) #21191 author fixes certify/CodeQL/triage
 from job logs; (4) after #21191 merges, merge main into #21187/#21188 + settle once;
 (5) owner Cloudflare + gitleaks actions in parallel — those two checks cannot go green
 from code alone.
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

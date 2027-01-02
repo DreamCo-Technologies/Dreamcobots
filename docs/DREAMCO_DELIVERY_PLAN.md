@@ -74,3 +74,8 @@ ChatGPT plugins, CodeRabbit connections and Grok access in another application d
 - Provider configurations and sandbox authorization for integrations whose code exists only as an adapter or plan.
 - Held-out benchmark results, licensed training data and sufficient compute before model competition claims.
 - Full capability-by-capability old-bot output testing and live deployment receipts.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_chat_implementation_audit.py](tests/test_chat_implementation_audit.py)

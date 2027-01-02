@@ -27,3 +27,14 @@ The 10 promoted supplemental domains have policy-proposed collaborator links. Th
 ## Approval requirements
 
 A separate signed owner decision must identify the proposed role or MasterBot/domain relationship, approver, approval ID, timestamp, and supporting evidence. Name similarity or capability overlap is not approval. Training, privileged routing, and model promotion remain blocked where required ownership, dataset rights, model licensing, compute approval, or independent evaluation evidence is missing.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_division_owner_review_queue.py](tools/build_division_owner_review_queue.py)
+- [tools/dreamco_division_mastery_orchestrator.py](tools/dreamco_division_mastery_orchestrator.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_dreamco_division_mastery_orchestrator.py](tests/test_dreamco_division_mastery_orchestrator.py)

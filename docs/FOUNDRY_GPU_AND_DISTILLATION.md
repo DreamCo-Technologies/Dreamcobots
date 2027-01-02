@@ -34,3 +34,16 @@ A real run requires an approved signed dataset and teacher-output rights; pinned
 ## Optional QLoRA dependencies
 
 The standard Foundry requirements intentionally do not force-install bitsandbytes on CPU-only development machines. The manual Foundry GPU workflow installs stages/05_model_foundry/requirements-qlora.txt only for the open_weight_qlora_sft recipe. See stages/05_model_foundry/recipes/open_weight_qlora_sft.yaml and examples/qlora-runtime-config.example.json for the runtime configuration.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/audit_dreamco_control_plane.py](tools/audit_dreamco_control_plane.py)
+- [framework/dynamic_fleet/action_control_plane.py](framework/dynamic_fleet/action_control_plane.py)
+- [tools/buddy_control_plane.py](tools/buddy_control_plane.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_control_plane.py](tests/test_buddy_control_plane.py)
+- [tests/test_dynamic_fleet_action_control_plane.py](tests/test_dynamic_fleet_action_control_plane.py)

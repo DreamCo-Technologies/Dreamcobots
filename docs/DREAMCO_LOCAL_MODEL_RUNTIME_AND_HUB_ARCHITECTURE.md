@@ -73,3 +73,16 @@ A shared runtime, scheduler, codebase, hardware pool, artifact store or evaluato
 ## 6. Product truth
 
 The repository currently has a local Ollama read/inference adapter, model/provider registries, training and distillation primitives, a Hugging Face/Ollama curriculum, a 65-MasterBot registry and a separate 55-domain registry. The missing product is the cohesive, integrated and verified end-to-end experience: model hub UX/API, artifact distribution, trust/signature enforcement, runtime parity, user/org controls, live health and release operations. Do not advertise feature parity until these gates are passed.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/learning/model_architecture_preflight.py](buddy/learning/model_architecture_preflight.py)
+- [server/open-model-lab-policy.ts](server/open-model-lab-policy.ts)
+- [tools/generate_buddy_open_model_lab.py](tools/generate_buddy_open_model_lab.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/open-model-lab-policy.test.ts](tests/open-model-lab-policy.test.ts)
+- [tests/test_buddy_model_architecture_preflight.py](tests/test_buddy_model_architecture_preflight.py)

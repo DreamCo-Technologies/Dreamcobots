@@ -78,3 +78,13 @@ if result["requires_human_rights_review"]:
 The n-gram Jaccard score is a triage heuristic, not proof of originality,
 non-infringement, or legal clearance. Keep the original source text in a
 restricted review workspace; do not commit it or place it in public artifacts.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/ingest_freecodecamp_github_curriculum.py](tools/ingest_freecodecamp_github_curriculum.py)
+- [tools/bootcamp/freecodecamp_github_ingest.py](tools/bootcamp/freecodecamp_github_ingest.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

@@ -213,3 +213,15 @@ The official O*NET 31.0 task-statement JSON export contains 18,838 task rows acr
 ### FreeCodeCamp-style lesson completion contract
 
 Every source-aligned guide must preserve the learning sequence used by the current FreeCodeCamp curriculum: **theory** becomes the original explanation and worked examples; **workshops** become guided exercises; **labs** become independently testable projects; **review pages** become concept reviews and debugging playbooks; **quizzes** become knowledge checks with answer keys; and **certification projects** become capstones with at least three acceptance tests and a named evidence artifact. A video metadata row alone cannot satisfy any completion stage.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/audit_buddy_bootcamp_coverage.py](tools/audit_buddy_bootcamp_coverage.py)
+- [tools/buddy_bootcamp_engine.py](tools/buddy_bootcamp_engine.py)
+- [tools/buddy_conversation_learning_policy.py](tools/buddy_conversation_learning_policy.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_conversation_learning_policy.py](tests/test_buddy_conversation_learning_policy.py)

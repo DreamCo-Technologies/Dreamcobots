@@ -54,3 +54,13 @@ A model may advance only with real evidence: a rights-cleared signed dataset man
 - Holdout prompts, references and generated answers must not be copied into public CI artifacts or aggregate reports.
 - Holdout evaluation does not start training and does not automatically promote or deploy a model.
 - Production certification still requires the separate deployment, live observability, backup/restore, rollback, security, cost and owner-approval evidence required by the production gate.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_full_system_certification.py](tools/build_full_system_certification.py)
+- [tools/certify_full_system.py](tools/certify_full_system.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

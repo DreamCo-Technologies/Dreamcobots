@@ -42,3 +42,13 @@ These are conservative internal simulation defaults, not a guarantee against los
 6. Keep all live broker execution disabled until separate legal, provider, security, human-approval, rollback, and operational certification.
 
 A passing unit test or paper simulation is not proof of strategy profitability, a live broker connection, a funded prop program, or production readiness.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/trading/risk_guardian.py](buddy/trading/risk_guardian.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_trading_risk_guardian.py](tests/test_trading_risk_guardian.py)
