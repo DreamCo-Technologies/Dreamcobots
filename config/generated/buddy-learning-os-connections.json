@@ -14647,6 +14647,16 @@
     },
     {
       "from": "buddy:learning-os",
+      "to": "repo:5e4ae085c171e886",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
+      "to": "repo:ddea615dfb8551b5",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
       "to": "repo:39454e9559ffc99e",
       "type": "routes_to"
     },
@@ -58055,6 +58065,34 @@
         "interfaces"
       ],
       "evidence": [
+        "website/game-graphics-ui.js"
+      ],
+      "id": "repo:5e4ae085c171e886",
+      "kind": "repository_component",
+      "name": "game-graphics-ui.js",
+      "readiness": "source_verified",
+      "source_path": "website/game-graphics-ui.js",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "interfaces"
+      ],
+      "evidence": [
+        "website/game-graphics.js"
+      ],
+      "id": "repo:ddea615dfb8551b5",
+      "kind": "repository_component",
+      "name": "game-graphics.js",
+      "readiness": "source_verified",
+      "source_path": "website/game-graphics.js",
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "interfaces"
+      ],
+      "evidence": [
         "website/game-pad.js"
       ],
       "id": "repo:39454e9559ffc99e",
@@ -63454,13 +63492,13 @@
         "learning",
         "benchmarks"
       ],
-      "competitor_or_baseline_count": 2431,
+      "competitor_or_baseline_count": 2432,
       "evidence": [],
       "id": "referenced-source-index",
       "kind": "referenced_source_index",
       "name": "Repository study and benchmark source index",
       "readiness": "terms_and_authorization_required",
-      "reference_count": 11558,
+      "reference_count": 11559,
       "resolution": "Rebuild the graph to resolve each individual tracked URL from repository source before use.",
       "source_path": "tools/build_buddy_learning_os_connection_graph.py",
       "status": "partial"
@@ -63472,7 +63510,7 @@
     "category_counts": {
       "agents": 39,
       "benchmarks": 306,
-      "interfaces": 1001,
+      "interfaces": 1003,
       "learning": 284,
       "memory": 281,
       "models": 355,
@@ -63482,20 +63520,20 @@
       "tools": 730,
       "wrappers_adapters": 111
     },
-    "competitor_or_baseline_reference_count": 2431,
-    "edge_count": 3312,
-    "external_reference_count": 11558,
-    "node_count": 3313,
+    "competitor_or_baseline_reference_count": 2432,
+    "edge_count": 3314,
+    "external_reference_count": 11559,
+    "node_count": 3315,
     "readiness_counts": {
       "adapter_ready": 10,
       "credentials_required": 3,
       "owner_export_required": 1,
       "repository_verified": 1,
-      "source_verified": 3297,
+      "source_verified": 3299,
       "terms_and_authorization_required": 1
     },
     "status_counts": {
-      "connected": 3298,
+      "connected": 3300,
       "partial": 15
     },
     "unlinked_node_count": 0

@@ -4,19 +4,19 @@
 
 | Measure | Result |
 |---|---:|
-| Tracked source Markdown documents | 2,246 |
+| Tracked source Markdown documents | 2,247 |
 | Primary categories | 18 |
 | Exact duplicate-content groups | 2 |
-| Documents in classification review | 212 (9.4%) |
-| Documents with evidence status `not_assessed` | 2,246 (100%) |
-| Source snapshot | `7ca6486d681d9312f2e2a29d09e37d2f995cb64c` |
+| Documents in classification review | 213 (9.5%) |
+| Documents with evidence status `not_assessed` | 2,247 (100%) |
+| Source snapshot | `b3eaac17009270ae5cc4a60984104efd6807dafa` |
 
 ## Category distribution
 
 | Domain | Documents | Share |
 |---|---:|---:|
-| Agents & Specialist Fleet | 1,174 | 52.3% |
-| Needs Classification Review | 212 | 9.4% |
+| Agents & Specialist Fleet | 1,174 | 52.2% |
+| Needs Classification Review | 213 | 9.5% |
 | Training, Curriculum & Learning | 194 | 8.6% |
 | Reference & Knowledge Library | 172 | 7.7% |
 | Architecture & Governance | 85 | 3.8% |
@@ -38,7 +38,7 @@ Percentages are rounded to one decimal place and may not sum to exactly 100%.
 
 ## Data-quality interpretation
 
-1. **High class imbalance:** the largest category contains 1,174 of 2,246 documents (52.3%). This is a review signal, not proof that the distribution is wrong.
+1. **High class imbalance:** the largest category contains 1,174 of 2,247 documents (52.2%). This is a review signal, not proof that the distribution is wrong.
 2. **Artifact type is separate from subject domain:** a bot profile or agent instruction describes document form/ownership, not necessarily subject matter. Data science, analytics, model evaluation, trading, or education content should remain discoverable by subject-domain tags even when its artifact type is a profile.
 3. **Data-science coverage requires content review:** the Data Engineering & Analytics category currently contains 37 documents (1.6%). This is a path/title-derived first pass; dataset cards, feature engineering, metrics, experiment design, statistical methods, telemetry, and analytics material may be classified elsewhere.
 4. **Evidence is intentionally unassessed:** 100% of records remain `not_assessed`. A document's presence, title, or profile text does not prove that a capability, dataset, model, test, or deployment exists.

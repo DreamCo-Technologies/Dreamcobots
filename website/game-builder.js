@@ -10,21 +10,44 @@
   let level = DreamGame.preset("collect");
   document.getElementById("title").value = level.title;
 
-  function draw() {
-    const size = canvas.width / level.cols;
-    context.clearRect(0, 0, canvas.width, canvas.height);
+  function drawBoard(target, width, height, fit) {
+    const size = fit ? Math.min(width / level.cols, height / level.rows) : width / level.cols;
+    target.clearRect(0, 0, width, height);
     const colors = look();
-    context.fillStyle = colors.empty;
+    const graphics = colors.graphics;
+    const artist = globalThis.DreamGameGraphics;
+    target.save();
+    if (fit) {
+      target.fillStyle = colors.sky;
+      target.fillRect(0, 0, width, height);
+      target.translate((width - size * level.cols) / 2, (height - size * level.rows) / 2);
+    }
+    target.fillStyle = colors.empty;
     for (let y = 0; y < level.rows; y += 1) {
       for (let x = 0; x < level.cols; x += 1) {
-        context.fillStyle = colors[level.cells[y][x]] || colors.empty;
-        context.fillRect(x * size, y * size, size - 1, size - 1);
+        const cell = level.cells[y][x];
+        if (graphics && artist && ["empty", "wall", "coin", "goal", "hazard"].includes(cell)) {
+          artist.draw(target, cell === "wall" ? "wall" : "floor", x * size, y * size, size, colors, graphics);
+          if (["coin", "goal", "hazard"].includes(cell)) artist.draw(target, cell, x * size, y * size, size, colors, graphics);
+        } else {
+          target.fillStyle = colors[cell] || colors.empty;
+          target.fillRect(x * size, y * size, size - 1, size - 1);
+        }
       }
     }
-    context.fillStyle = colors.player;
-    context.beginPath();
-    context.arc((level.player.x + 0.5) * size, (level.player.y + 0.5) * size, size * 0.3, 0, Math.PI * 2);
-    context.fill();
+    if (graphics && artist) {
+      artist.draw(target, "player", level.player.x * size, level.player.y * size, size, colors, graphics);
+    } else {
+      target.fillStyle = colors.player;
+      target.beginPath();
+      target.arc((level.player.x + 0.5) * size, (level.player.y + 0.5) * size, size * 0.3, 0, Math.PI * 2);
+      target.fill();
+    }
+    target.restore();
+  }
+
+  function draw() {
+    drawBoard(context, canvas.width, canvas.height, false);
     draw3d();
   }
 
@@ -70,6 +93,7 @@
   function look() { return DreamGame.styleOf(level); }
 
   function readLook() {
+    const graphics = look().graphics;
     level.style = {
       sky: document.getElementById("sky").value,
       floor: document.getElementById("floor").value,
@@ -83,6 +107,7 @@
       light: Number(document.getElementById("light").value),
       win: document.getElementById("win-line").value
     };
+    if (graphics) level.style.graphics = graphics;
   }
 
   function showLook() {
@@ -167,6 +192,32 @@
     link.click();
     URL.revokeObjectURL(link.href);
   });
+  // Draw from the game geometry, not a resized screenshot. Preserve the live editor canvas.
+  document.getElementById("game-png-4k").addEventListener("click", function () {
+    const button = this;
+    button.disabled = true;
+    const output = document.createElement("canvas");
+    output.width = 3840;
+    output.height = 2160;
+    const finish = function () { output.width = output.height = 0; button.disabled = false; };
+    try {
+      const target = output.getContext("2d", { alpha: false });
+      if (!target) throw new Error("4K image rendering is not available on this device.");
+      drawBoard(target, output.width, output.height, true);
+      output.toBlob(function (blob) {
+        try {
+          if (!blob || blob.type !== "image/png") throw new Error("4K PNG export did not complete.");
+          const link = document.createElement("a");
+          link.download = "gametitan-scene-3840x2160.png";
+          link.href = URL.createObjectURL(blob);
+          link.click();
+          setTimeout(function () { URL.revokeObjectURL(link.href); }, 1000);
+          setStatus("Exported the current 2D game scene at 3840 × 2160.");
+        } catch (error) { setStatus(error.message); }
+        finally { finish(); }
+      }, "image/png");
+    } catch (error) { setStatus(error.message); finish(); }
+  });
   document.getElementById("load").addEventListener("change", function (event) {
     const file = event.target.files && event.target.files[0];
     if (!file) return;
@@ -220,4 +271,16 @@
   showLook();
   draw();
   setStatus(opened);
+  if (globalThis.DreamGameGraphicsUI) {
+    DreamGameGraphicsUI.attach(function (pack) {
+      backToDesign();
+      const style = look();
+      const palette = DreamGameGraphics.validatePalette(pack.palette);
+      const graphics = DreamGameGraphics.validate(pack.graphics);
+      level.style = Object.assign(style, palette, { graphics: graphics });
+      showLook();
+      draw();
+      setStatus("Original graphics applied: sprites and tiles in 2D, colors in the 3D view.");
+    });
+  }
 })();

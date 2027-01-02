@@ -84,14 +84,14 @@
     ".go": 2,
     ".html": 670,
     ".ini": 1,
-    ".js": 222,
+    ".js": 224,
     ".json": 1786,
     ".jsonc": 1,
     ".jsonl": 22,
     ".lock": 1,
     ".log": 13,
-    ".md": 2192,
-    ".mjs": 137,
+    ".md": 2193,
+    ".mjs": 139,
     ".mod": 1,
     ".nix": 1,
     ".npz": 2,
@@ -121,7 +121,7 @@
     "bot_source": 1207,
     "client_source": 114,
     "configuration": 895,
-    "documentation": 1059,
+    "documentation": 1060,
     "generator_or_tool": 570,
     "platform_module": 33,
     "policy": 29,
@@ -130,8 +130,8 @@
     "reference_asset": 153,
     "server_source": 58,
     "shared_contract": 46,
-    "test": 1293,
-    "web_asset": 261,
+    "test": 1295,
+    "web_asset": 263,
     "web_page": 330,
     "workflow": 357
   },
@@ -1877,7 +1877,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 1456,
+      "bytes": 1847,
       "kind": "workflow",
       "path": ".github/workflows/gametitan-studio-core.yml",
       "suite_id": "github"
@@ -2189,7 +2189,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 1442,
+      "bytes": 1619,
       "kind": "workflow",
       "path": ".github/workflows/pages-browser-test.yml",
       "suite_id": "github"
@@ -19301,7 +19301,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 130040,
+      "bytes": 130195,
       "kind": "configuration",
       "path": "config/divisions/dreamarts.json",
       "suite_id": "bot-fleet"
@@ -19331,7 +19331,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 119137,
+      "bytes": 119292,
       "kind": "configuration",
       "path": "config/divisions/dreamcontent.json",
       "suite_id": "bot-fleet"
@@ -19439,7 +19439,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 49459,
+      "bytes": 49504,
       "kind": "configuration",
       "path": "config/divisions/dreammarket.json",
       "suite_id": "bot-fleet"
@@ -19499,7 +19499,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 174347,
+      "bytes": 174392,
       "kind": "configuration",
       "path": "config/divisions/dreamretail.json",
       "suite_id": "bot-fleet"
@@ -19535,7 +19535,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 46058,
+      "bytes": 46213,
       "kind": "configuration",
       "path": "config/divisions/gametitan.json",
       "suite_id": "games-education"
@@ -21503,7 +21503,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1279799,
+      "bytes": 1281825,
       "kind": "configuration",
       "path": "config/markdown-requirements-audit.json",
       "suite_id": "repository-contracts"
@@ -26603,6 +26603,12 @@
       "suite_id": "repository-contracts"
     },
     {
+      "bytes": 3335,
+      "kind": "documentation",
+      "path": "docs/GAMETITAN_GRAPHICS_WORKSHOP.md",
+      "suite_id": "games-education"
+    },
+    {
       "bytes": 2459,
       "kind": "documentation",
       "path": "docs/GEOMETRIC_REASONING.md",
@@ -27149,7 +27155,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 1123235,
+      "bytes": 1123725,
       "kind": "documentation",
       "path": "docs/knowledge-base/catalog.json",
       "suite_id": "repository-contracts"
@@ -27215,7 +27221,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 33371,
+      "bytes": 33519,
       "kind": "documentation",
       "path": "docs/knowledge-base/categories/other-review.md",
       "suite_id": "repository-contracts"
@@ -27329,7 +27335,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 958907,
+      "bytes": 959460,
       "kind": "documentation",
       "path": "docs/library/index.json",
       "suite_id": "repository-contracts"
@@ -27341,7 +27347,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 285407,
+      "bytes": 285645,
       "kind": "documentation",
       "path": "docs/LIBRARY_INDEX.md",
       "suite_id": "repository-contracts"
@@ -39815,6 +39821,18 @@
       "suite_id": "bot-fleet"
     },
     {
+      "bytes": 8944,
+      "kind": "test",
+      "path": "tests/game-graphics.browser.test.mjs",
+      "suite_id": "games-education"
+    },
+    {
+      "bytes": 7175,
+      "kind": "test",
+      "path": "tests/game-graphics.test.mjs",
+      "suite_id": "games-education"
+    },
+    {
       "bytes": 1210,
       "kind": "test",
       "path": "tests/gametitan-studio-page.test.mjs",
@@ -51431,13 +51449,13 @@
       "suite_id": "public-site"
     },
     {
-      "bytes": 3608,
+      "bytes": 6381,
       "kind": "web_page",
       "path": "website/game-builder.html",
       "suite_id": "games-education"
     },
     {
-      "bytes": 9275,
+      "bytes": 12192,
       "kind": "web_asset",
       "path": "website/game-builder.js",
       "suite_id": "games-education"
@@ -51449,19 +51467,31 @@
       "suite_id": "games-education"
     },
     {
+      "bytes": 4803,
+      "kind": "web_asset",
+      "path": "website/game-graphics-ui.js",
+      "suite_id": "games-education"
+    },
+    {
+      "bytes": 11613,
+      "kind": "web_asset",
+      "path": "website/game-graphics.js",
+      "suite_id": "games-education"
+    },
+    {
       "bytes": 2367,
       "kind": "web_asset",
       "path": "website/game-pad.js",
       "suite_id": "games-education"
     },
     {
-      "bytes": 9228,
+      "bytes": 9599,
       "kind": "web_asset",
       "path": "website/game-rules.js",
       "suite_id": "games-education"
     },
     {
-      "bytes": 4690,
+      "bytes": 4785,
       "kind": "web_page",
       "path": "website/gametitan-studio.html",
       "suite_id": "creative-media"
@@ -53651,7 +53681,7 @@
       "suite_id": "public-site"
     },
     {
-      "bytes": 3390,
+      "bytes": 3534,
       "kind": "web_page",
       "path": "website/vibe-game-builder.html",
       "suite_id": "games-education"
@@ -57259,7 +57289,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "f27e0039bf70671445c59268",
+  "scan_id": "d618a38c6218c1296180fb3b",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -57918,13 +57948,13 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 14,
-    "files_scanned": 8959,
+    "files_scanned": 8964,
     "literal_api_routes": 312,
     "locally_testable_suites": 26,
     "platform_modules": 33,
     "provider_adapters": 17,
     "shared_route_contracts": 23,
-    "test_files": 1293,
+    "test_files": 1295,
     "test_suites": 28,
     "web_pages": 330,
     "workflows": 357

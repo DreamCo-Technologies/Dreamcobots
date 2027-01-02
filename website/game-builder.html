@@ -42,7 +42,8 @@
       <button class="btn btn-outline" type="button" data-tool="erase">Erase</button>
       <button class="btn btn-primary" id="play" type="button">Play</button>
       <button class="btn btn-outline" id="stop" type="button">Edit</button>
-      <button class="btn btn-outline" id="save" type="button">Download</button>
+      <button class="btn btn-outline" id="save" type="button">Download game</button>
+      <button class="btn btn-outline" id="game-png-4k" type="button">Download 4K scene PNG</button>
       <label class="btn btn-outline">Load <input id="load" type="file" accept="application/json" hidden></label>
     </p>
     <canvas id="board" width="640" height="400"></canvas>
@@ -52,9 +53,35 @@
     <p><a href="dream-maker.html">Make racing, shooting, jumping and 4D games</a></p>
     <p><a href="vibe-game-builder.html">Make a game from words</a></p>
     <p><a href="world-map.html">Build a 3D world map</a></p>
+    <section id="game-graphics" aria-labelledby="graphics-title">
+      <h2 id="graphics-title">GameTitan graphics workshop</h2>
+      <p>Vibe code original game sprites, tiles, backgrounds and palettes. Describe a supported look: space, forest, ocean, desert or arcade, with pixel, rounded or angular sprites. Override colors with phrases such as “wall red” or “sky #204060”. Work stays on this device.</p>
+      <label for="graphics-prompt">Visual direction</label>
+      <textarea id="graphics-prompt" rows="2" maxlength="1000" style="width:100%;box-sizing:border-box">A pixel forest game</textarea>
+      <details>
+        <summary>Study an authorized game texture or sprite sheet</summary>
+        <p>PNG and JPEG only, up to 16 MiB and 4096 × 4096 pixels. The original image is not copied into generated assets. Color counts and edge density use a bounded sample; tile grid requires your actual tile size.</p>
+        <label><input type="checkbox" id="graphics-rights"> I own this image or have permission to study it.</label>
+        <label for="graphics-source">Game image</label><input type="file" id="graphics-source" accept="image/png,image/jpeg">
+        <label for="graphics-tile">Known square tile size (pixels)</label><input id="graphics-tile" type="number" min="8" max="512" value="32">
+        <button class="btn btn-outline" type="button" id="graphics-study">Analyze image locally</button>
+        <pre id="graphics-analysis" aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
+        <label><input id="graphics-palette" type="checkbox" disabled> Blend the studied colors into the original theme</label>
+      </details>
+      <p><button class="btn btn-primary" type="button" id="graphics-build">Generate graphics</button>
+      <button class="btn btn-outline" type="button" id="graphics-apply" disabled>Apply to this game</button>
+      <button class="btn btn-outline" type="button" id="graphics-svg" disabled>Download SVG atlas</button>
+      <button class="btn btn-outline" type="button" id="graphics-png" disabled>Download PNG atlas</button>
+      <button class="btn btn-outline" type="button" id="graphics-json" disabled>Download atlas manifest</button></p>
+      <canvas id="graphics-preview" width="448" height="64" aria-label="Preview of generated game sprites and textures"></canvas>
+      <p id="graphics-status" role="status"></p>
+      <p><small>Original procedural 2D assets and 3D palette changes, not a trained graphics model, recovered source art, or a full shader/material engine.</small></p>
+    </section>
   </main>
   <script src="game-rules.js"></script>
   <script src="game-pad.js"></script>
+  <script src="game-graphics.js"></script>
+  <script src="game-graphics-ui.js"></script>
   <script src="game-builder.js"></script>
 </body>
 </html>

@@ -178,6 +178,12 @@
     const light = Number(incoming.light);
     if (height >= 0.4 && height <= 2.4) base.wallHeight = height;
     if (light >= 0.4 && light <= 1) base.light = light;
+    // Optional, inert graphics recipe. Old game saves keep the original renderer.
+    const graphics = incoming.graphics;
+    if (graphics && ["pixel", "rounded", "angular"].includes(graphics.sprite) &&
+        ["grid", "stone", "waves", "stars", "grass"].includes(graphics.texture)) {
+      base.graphics = { sprite: graphics.sprite, texture: graphics.texture };
+    }
     return base;
   }
 

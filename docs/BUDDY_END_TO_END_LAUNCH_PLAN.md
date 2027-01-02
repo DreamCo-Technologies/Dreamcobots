@@ -4,7 +4,7 @@ Built by `tools/build_end_to_end_plan.py` from `config/end-to-end-plan-source.js
 
 ## The short version
 
-The repository has 2,266 Markdown files. Grouped into 14 product areas, 0 are real end to end, 11 are partly built, 2 are only written plans, and 1 contradicts itself.
+The repository has 2,267 Markdown files. Grouped into 14 product areas, 0 are real end to end, 11 are partly built, 2 are only written plans, and 1 contradicts itself.
 
 Nothing is ready for a paying stranger yet. The fastest honest route to money is three services a person checks before delivery. Each one uses parts that already work and costs nothing to run.
 
@@ -22,7 +22,7 @@ Nothing is ready for a paying stranger yet. The fastest honest route to money is
 | The 120 models and training | 50 | SPEC-ONLY | None of the 120 models is trained. The approved-data list is empty, so training is blocked by design. The weekly GitHub job trains a tiny proof model. The 65-lane job writes plans only, and the self-play job is skipped every day because it needs a self-hosted runner. | `data/training/source_registry.json`, `.github/workflows/foundry_fast_train.yml`, `.github/workflows/buddy-github-cpu-training-proof.yml` |
 | Voice, image and cloning | 4 | PARTIAL | Consent, permissions, labels and audio checks work and are tested. The voice and picture models are designs that have never been trained, so nothing can clone a voice yet. | `docs/VOICE_AND_IMAGE_STATUS.md`, `media_studio`, `tests/test_hollywood_consent_vault.py` |
 | Music, beats, videos and content | 23 | PARTIAL | Studio pages exist. Taste-based beats, music videos and playlists are being built on the unmerged branch claude/buddy-media-studio. | `website/music-studio.html`, `website/content-desk.html`, `website/hollywood-studio.html` |
-| Vibe coding, app and game builder, 4D | 21 | PARTIAL | The word-to-game maker, phone game builder and 4D simulation work and pass tests on the unmerged branch claude/buddy-own-tools. A model-backed app builder is being built on claude/buddy-app-builder. | `website/vibe-maker.js`, `website/game-builder.js`, `website/space-4d.js`, `tests/buddy-game-and-4d.test.mjs` |
+| Vibe coding, app and game builder, 4D | 22 | PARTIAL | The word-to-game maker, phone game builder and 4D simulation work and pass tests on the unmerged branch claude/buddy-own-tools. A model-backed app builder is being built on claude/buddy-app-builder. | `website/vibe-maker.js`, `website/game-builder.js`, `website/space-4d.js`, `tests/buddy-game-and-4d.test.mjs` |
 | Reverse engineering | 4 | PARTIAL | DreamCo's own reader and study method work and pass tests on the unmerged branch claude/buddy-own-tools. It cannot decompile programs or watch running ones. | `reverse_engineer/native.py`, `website/reverse-engineer.html`, `tests/reverse-engineer.test.mjs`, `tests/test_reverse_engineer_native.py` |
 | GitHub Actions and checks | 36 | CONTRADICTORY | 335 workflows, and 231 can start on one pull request. That burns the hourly API limit and fails checks that found nothing. Several checks stay red on purpose because they truthfully report untrained models. | `.github/workflows`, `CLAUDE.md` |
 | Competitors and research | 52 | PARTIAL | A ten-competitor table exists. Most cells still say Not checked. | `docs/COMPETITOR_COMPARISON.md` |
