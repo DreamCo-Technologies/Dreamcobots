@@ -86,7 +86,7 @@ Documents whose path and title do not provide enough signal for a confident prim
 - [`docs/DREAMCO_DUAL_TEACHER_STUDIO_AND_LEARNING_STANDARD.md`](../../DREAMCO_DUAL_TEACHER_STUDIO_AND_LEARNING_STANDARD.md) — `reference-document`; lifecycle intent: `reference`; 5327 bytes
 - [`docs/DREAMCO_MASTER_REQUIREMENTS_REGISTRY.md`](../../DREAMCO_MASTER_REQUIREMENTS_REGISTRY.md) — `reference-document`; lifecycle intent: `reference`; 7766 bytes
 - [`docs/DREAMPAYMENTS_WORLD_CLASS_PLAN.md`](../../DREAMPAYMENTS_WORLD_CLASS_PLAN.md) — `reference-document`; lifecycle intent: `reference`; 4458 bytes
-- [`docs/GAMETITAN_GRAPHICS_WORKSHOP.md`](../../GAMETITAN_GRAPHICS_WORKSHOP.md) — `reference-document`; lifecycle intent: `reference`; 3073 bytes
+- [`docs/GAMETITAN_GRAPHICS_WORKSHOP.md`](../../GAMETITAN_GRAPHICS_WORKSHOP.md) — `reference-document`; lifecycle intent: `reference`; 3335 bytes
 - [`docs/GOVERNED_ENTERPRISE_DIVISION_LAYER.md`](../../GOVERNED_ENTERPRISE_DIVISION_LAYER.md) — `reference-document`; lifecycle intent: `reference`; 7809 bytes
 - [`docs/HOLLYWOOD_AND_MUSIC_STUDIO_SETUP.md`](../../HOLLYWOOD_AND_MUSIC_STUDIO_SETUP.md) — `reference-document`; lifecycle intent: `reference`; 15274 bytes
 - [`docs/HUMAN_REVIEWED_GENERAL_INTELLIGENCE.md`](../../HUMAN_REVIEWED_GENERAL_INTELLIGENCE.md) — `reference-document`; lifecycle intent: `reference`; 9703 bytes
