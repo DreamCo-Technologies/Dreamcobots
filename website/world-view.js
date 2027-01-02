@@ -220,10 +220,14 @@
       const wideM = s.map.cols * C, deep = s.map.rows * C;
       list.push({ s: "box", at: [wideM / 2, -0.25, deep / 2], size: [wideM, 0.5, deep], c: style.floor, skin: 1 });
       list.push({ s: "box", at: [wideM / 2, -1, deep / 2], size: [wideM + 160, 0.4, deep + 160], c: style.low });
-      s.map.walls.forEach(function (layer, w) { if (near(w) < 1.6) layer.forEach(function (row, z) { row.forEach(function (wall, x) { if (wall) { const edge = !x || !z || x === s.map.cols - 1 || z === s.map.rows - 1; if (edge && Math.round(p[3]) !== w) return; ghost(w, { s: "box", at: [(x + 0.5) * C, 0.8, (z + 0.5) * C], size: [C, 1.6, C], c: style.wall, skin: 2 }); } }); }); });
-      s.items.forEach(function (item) { if (!item.got) jewel(item.at, 0.75); });
+      s.map.walls.forEach(function (layer, w) { if (near(w) < 1.6) layer.forEach(function (row, z) { row.forEach(function (wall, x) { if (wall) { const edge = !x || !z || x === s.map.cols - 1 || z === s.map.rows - 1; if (edge && Math.round(p[3]) !== w) return; const h = spec.kind === "city" && !edge ? 3 + ((x * 7 + z * 3 + w) % 5) : 1.6; ghost(w, { s: "box", at: [(x + 0.5) * C, h / 2, (z + 0.5) * C], size: [C, h, C], c: style.wall, skin: 2 }); } }); }); });
+      s.items.forEach(function (item, i) {
+        if (item.got) return;
+        jewel(item.at, 0.75);
+        if (spec.kind === "puzzle" && near(item.at[3]) <= 0.5) labels.push({at:[item.at[0],1.6,item.at[2]],text:"Switch " + (i + 1)});
+      });
       for (let i = 0; i < 34; i += 1) { const a = random() * TAU, d = 1.12 + random() * 0.8, big = 1 + random() * 1.8, pick = random(); scenery(spec.theme, wideM / 2 + Math.cos(a) * (wideM / 2 + 3) * d, -0.8, deep / 2 + Math.sin(a) * (deep / 2 + 3) * d, big, pick).forEach(function (item) { if (item.at[2] < deep + 2) list.push(item); }); }
-      if (["collect", "code"].indexOf(spec.kind) !== -1) { const g = W.middle(s.map.goal); const ready = spec.kind === "code" || s.score >= s.need; ghost(g[3], { s: "tube", at: [g[0], 0.06, g[2]], size: [1.7, 0.14, 1.7], c: style.goal, glow: ready ? 1.1 : 0.15 }); if (ready) ghost(g[3], { s: "cone", at: [g[0], 1.6 + Math.sin(spin) * 0.15, g[2]], size: [0.7, 0.9, 0.7], c: style.goal, glow: 0.9, tilt: Math.PI }); }
+      if (["collect", "city", "puzzle", "code"].indexOf(spec.kind) !== -1) { const g = W.middle(s.map.goal); const ready = spec.kind === "code" || s.score >= s.need; ghost(g[3], { s: "tube", at: [g[0], 0.06, g[2]], size: [1.7, 0.14, 1.7], c: style.goal, glow: ready ? 1.1 : 0.15 }); if (ready) ghost(g[3], { s: "cone", at: [g[0], 1.6 + Math.sin(spin) * 0.15, g[2]], size: [0.7, 0.9, 0.7], c: style.goal, glow: 0.9, tilt: Math.PI }); }
       if (s.pads) s.pads.forEach(function (pad, i) { list.push({ s: "tube", at: [pad.at[0], 0.08, pad.at[2]], size: [2.4, 0.18, 2.4], c: pad.tried ? "#7a3340" : LAYERS[i % 4], glow: pad.tried ? 0 : 0.35 }); labels.push({ at: [pad.at[0], 1.7, pad.at[2]], text: pad.text }); });
       if (spec.kind === "code") {
         const steps = s.walk ? s.walk.steps : [{ cell: s.map.start, head: 0 }];
@@ -237,8 +241,9 @@
         list.push({ s: "box", at: [here[0], 0.6, here[2]], size: [0.9, 0.8, 0.9], c: style.player, yaw: face }, { s: "box", at: [here[0], 1.25, here[2]], size: [0.7, 0.5, 0.7], c: "#e8eef8", yaw: face }, { s: "box", at: [here[0] + Math.sin(face) * 0.36, 1.27, here[2] + Math.cos(face) * 0.36], size: [0.5, 0.18, 0.08], c: style.goal, glow: 1, yaw: face });
         look = [wideM / 2, 0, deep / 2]; eye = [wideM / 2, Math.max(wideM / Math.max(0.7, wide), deep) * 1.05, deep / 2 + deep * 0.75];
       } else {
-        if (!(s.hurt > 0 && Math.floor(s.t * 12) % 2)) person(list, p, s.p.face, style.player, Math.hypot(s.p.v[0], s.p.v[2]) ? s.t * 11 : 0);
-        s.foes.forEach(function (f) { if (f.hp <= 0) return; ghost(f.at[3], { s: "cone", at: [f.at[0], 0.75, f.at[2]], size: [1.15, 1.5, 1.15], c: style.foe, yaw: f.face }); if (near(f.at[3]) <= 0.5) [-1, 1].forEach(function (e) { list.push({ s: "ball", at: [f.at[0] + Math.sin(f.face) * 0.3 + Math.cos(f.face) * e * 0.15, 0.85, f.at[2] + Math.cos(f.face) * 0.3 - Math.sin(f.face) * e * 0.15], size: [0.17, 0.2, 0.17], c: "#ffffff", glow: 0.9 }); }); });
+        if (spec.kind === "city" && s.vehicle) car(list, p, s.p.face, style.player);
+        else if (!(s.hurt > 0 && Math.floor(s.t * 12) % 2)) person(list, p, s.p.face, style.player, Math.hypot(s.p.v[0], s.p.v[2]) ? s.t * 11 : 0);
+        s.foes.forEach(function (f) { if (f.hp <= 0) return; if (spec.kind === "target") { ghost(f.at[3], {s:"tube",at:[f.at[0],0.65,f.at[2]],size:[1.2,1.3,1.2],c:style.goal,glow:0.5}); return; } if (spec.kind === "city") { if (near(f.at[3]) <= 0.5) person(list, f.at, f.face, style.foe, s.t * 6); return; } ghost(f.at[3], { s: "cone", at: [f.at[0], 0.75, f.at[2]], size: [1.15, 1.5, 1.15], c: style.foe, yaw: f.face }); if (near(f.at[3]) <= 0.5) [-1, 1].forEach(function (e) { list.push({ s: "ball", at: [f.at[0] + Math.sin(f.face) * 0.3 + Math.cos(f.face) * e * 0.15, 0.85, f.at[2] + Math.cos(f.face) * 0.3 - Math.sin(f.face) * e * 0.15], size: [0.17, 0.2, 0.17], c: "#ffffff", glow: 0.9 }); }); });
         s.shots.forEach(function (shot) { list.push({ s: "ball", at: [shot.at[0], 0.9, shot.at[2]], size: [0.32, 0.32, 0.32], c: style.item, glow: 1.4 }); });
         look = [p[0], 0.8, p[2] - 1.5]; eye = [p[0], 12.5, p[2] + 10.5];
         if (spec.kind === "quiz") { look = [wideM / 2, 0, deep * 0.42]; eye = [wideM / 2, 15 * Math.max(1, 1.1 / wide), deep + 7 * Math.max(1, 1.1 / wide)]; }
@@ -261,6 +266,12 @@
       list.push({ s: "box", at: [0, -9.6, p[2]], size: [300, 1, 300], c: style.floor });
       person(list, p, s.p.face, style.player, s.p.ground && Math.hypot(s.p.v[0], s.p.v[2]) ? s.t * 12 : 0.9);
       look = [p[0], p[1] + 1, p[2] - 3]; eye = [p[0], p[1] + 6.5, p[2] + 9.5];
+    } else if (spec.kind === "tabletop") {
+      const board=W.boardView(s),cols=Math.max(1,board.columns),rows=Math.max(1,Math.ceil(board.cells.length/cols));
+      list.push({s:"box",at:[0,-.25,0],size:[Math.max(5,cols*2),.5,Math.max(5,rows*2)],c:style.floor});
+      board.cells.forEach((cell,i)=>{const x=(i%cols-(cols-1)/2)*1.6,z=(Math.floor(i/cols)-(rows-1)/2)*1.6;list.push({s:"box",at:[x,.2,z],size:[1.4,.4,1.4],c:cell.color});labels.push({at:[x,.5,z],text:cell.label});});
+      labels.push({at:[0,1.1,0],text:board.title});
+      look=[0,0,0];eye=[0,Math.max(7,rows*2),Math.max(6,cols*2)];
     } else if (spec.kind === "detective") {
       list.push({ s: "box", at: [0, -0.3, 0], size: [40, 0.6, 40], c: style.floor, skin: 1 }, { s: "box", at: [0, 1.5, 0], size: [4.4, 3, 2.4], c: style.wall }, { s: "box", at: [0, 1.9, 1.22], size: [2.6, 1.1, 0.1], c: "#0b1220" }, { s: "tube", at: [-2.7, 1.2, 0], size: [0.9, 1.6, 0.9], c: style.item }, { s: "tube", at: [2.7, 1.2, 0], size: [0.9, 1.6, 0.9], c: style.goal });
       [-1.4, 0, 1.4].forEach(function (x, i) { list.push({ s: "ball", at: [x, 3.25, 0], size: [0.5, 0.5, 0.5], c: i < s.score ? style.goal : "#3a4358", glow: i < s.score ? 1.2 : 0 }); });

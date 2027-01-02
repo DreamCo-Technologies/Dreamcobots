@@ -34,7 +34,7 @@
       worker.postMessage({ id: 1, recipe: recipe });
     });
   }
-  const songFor = function (spec) { const genre = { race: "house", shooter: "drill", survival: "trap", platform: "pop", collect: "afrobeats", quiz: "lofi", code: "lofi", detective: "lofi", simulation: "cinematic" }[spec.kind]; return spec.recipe || B.recipe({ seed: "game" + spec.seed, genre: genre, mood: spec.theme === "spooky" ? "tense" : undefined, seconds: 32 }); };
+  const songFor = function (spec) { const genre = { puzzle: "lofi", target: "pop", city: "house", race: "house", shooter: "drill", survival: "trap", platform: "pop", collect: "afrobeats", quiz: "lofi", code: "lofi", detective: "lofi", simulation: "cinematic" }[spec.kind]; return spec.recipe || B.recipe({ seed: "game" + spec.seed, genre: genre, mood: spec.theme === "spooky" ? "tense" : undefined, seconds: 32 }); };
   async function voiceOf(use) { const id = by("use-voice").value; if (!id) return null; const entry = await P.use(id, use); const sound = new AudioContext({ sampleRate: B.RATE }); try { const data = await sound.decodeAudioData(await entry.blob.arrayBuffer()); const one = new Float32Array(data.length); for (let c = 0; c < data.numberOfChannels; c += 1) { const side = data.getChannelData(c); for (let i = 0; i < one.length; i += 1) one[i] += side[i] / data.numberOfChannels; } return { entry: entry, samples: one }; } finally { sound.close(); } }
   async function pictureOf(use) { const id = by("use-picture").value; if (!id) return null; const entry = await P.use(id, use); return { entry: entry, image: await picture(entry.blob) }; }
   const wavOf = function (beat) { return new Blob([B.wav(beat.left, beat.right)], { type: "audio/wav" }); };
@@ -52,15 +52,15 @@
     heading(spec.title, (built.did || []).concat(built.test && built.test.how ? "Tested: " + built.test.how : "", built.note));
     const place = el("div");
     by("result").append(place);
-    shown = window.DreamPlay.attach(place, spec, { face: face && face.image, sound: function () { return render(songFor(spec)); } });
-    changeBox("make it harder, add 3 enemies, red sky, 4D", function (words) { const next = D.world(words, spec); if (!next.did.length) return say(next.note); const kept = W.make(Object.assign({}, next.spec, { recipe: undefined })); showWorld({ spec: Object.assign(kept.spec, spec.recipe ? { recipe: spec.recipe } : {}), did: next.did, test: kept.test, note: next.note || kept.note }, face); say("Changed."); });
+    shown = window.DreamPlay.attach(place, spec, { face: face && face.image, sound: spec.kind === "tabletop" ? null : function () { return render(songFor(spec)); } });
+    changeBox("make it harder, add 3 enemies, red sky, 4D", function (words) { const next = D.world(words, spec); if (next.customRequired) return say(next.note); if (!next.did.length) return say(next.note); const kept = W.make(Object.assign({}, next.spec, { recipe: undefined })); showWorld({ spec: Object.assign(kept.spec, spec.recipe ? { recipe: spec.recipe } : {}), did: next.did, test: kept.test, note: next.note || kept.note }, face); say("Changed."); });
     by("result").append(row(
-      button("Download the game", async function () { say("Packing your game\u2026"); save(file(spec.title) + ".html", await X.game(W.clean(spec), songFor(spec), face ? await dataUrl(face.entry.blob) : ""), "text/html"); say("Your game is one file. It plays anywhere, with no internet."); }, true),
+      button("Download the game", async function () { say("Packing your game\u2026"); save(file(spec.title) + ".html", await X.game(W.clean(spec), spec.kind === "tabletop" ? null : songFor(spec), face ? await dataUrl(face.entry.blob) : ""), "text/html"); say("Your game is one file. It plays anywhere, with no internet."); }, true),
       button("Save the design", function () { save(file(spec.title) + ".json", JSON.stringify(W.clean(spec), null, 2), "application/json"); }),
-      button("Download the 3D model", function () { const s = V.scene(shown.state(), 16 / 9); save(file(spec.title) + ".glb", X.glb(s.list), "model/gltf-binary"); say("That model opens in Blender, Unity, Unreal and Godot."); }),
+      spec.kind !== "tabletop" && button("Download the 3D model", function () { const s = V.scene(shown.state(), 16 / 9); save(file(spec.title) + ".glb", X.glb(s.list), "model/gltf-binary"); say("That model opens in Blender, Unity, Unreal and Godot."); }),
       button("Edit its code", async function () { await toBuilder(spec.title, await X.project(W.clean(spec))); })), el("p", "Use it in another maker", { className: "mk-label" }), row(
-      button("Make a trailer", function () { return trailer(spec.title, spec); }),
-      button("Make an ad for it", function () { hand("ad", "Play " + spec.title + ", " + D.LABELS[spec.kind].toLowerCase() + (spec.dims === 4 ? " in 4D" : " in 3D") + ", play it today"); }),
+      spec.kind !== "tabletop" && button("Make a trailer", function () { return trailer(spec.title, spec); }),
+      button("Make an ad for it", function () { hand("ad", "Play " + spec.title + ", " + D.LABELS[spec.kind].toLowerCase() + (" in " + spec.dims + "D") + ", play it today"); }),
       button("Put it in a lesson", function () { return toLesson({ title: spec.title, text: "Play this, then talk about what you noticed.", game: W.clean(spec) }); })));
     scroll();
   }
@@ -348,6 +348,15 @@
     if (type === "song" && /^(audio|video)\//.test(blob.type)) { const sound = new AudioContext(); try { const data = await sound.decodeAudioData(await blob.arrayBuffer()); const one = Float32Array.from(data.getChannelData(0)); const s = L.sound(one, data.sampleRate); return { facts: ["Speed: about " + s.bpm + " beats a minute", "Key: probably " + s.key + (s.sure < 70 ? " (not very sure)" : ""), "Energy: " + Math.round(s.energy * 100) + " out of 100", "Length: " + s.seconds + " seconds", "The tune, words and sounds are not copied."], recipe: L.recipeFrom(s, name + s.seconds) }; } catch (error) { throw new Error(error.message || "This browser can't open that sound."); } finally { sound.close(); } }
     if ((type === "movie" || type === "ad") && /^video\//.test(blob.type)) { const s = L.pictures(await videoFrames(blob)); return { facts: [s.scenes + " scenes in " + s.seconds + " seconds, about " + s.each + " seconds each", "Brightness: " + s.light + " out of 100", "Closest DreamCo look: " + s.look, "Its pictures, people and words are not copied."], film: s }; }
     if (type === "hustle") { const s = L.sales(await blob.text()); return { facts: [s.sales + " sales read", "Usual price: $" + s.price, s.cost === null ? "No cost column found" : "Usual cost: $" + s.cost, s.week === null ? "No dates found, so customers a week is unknown" : "About " + s.week + " sold a week"], sales: s }; }
+    if ((type === "game" || type === "simulation") && /\.json$/i.test(name)) {
+      if (blob.size > 2000000) throw new Error("Telemetry or game design exceeds the local size limit.");
+      let raw; try { raw = JSON.parse(await blob.text()); } catch (_) { raw = null; }
+      if (raw && raw.schema === "dreamco.gametitan.telemetry.v1") {
+        if (right === "public") throw new Error("Telemetry files require ownership, explicit permission, or a license that allows analysis.");
+        const motion = D.telemetry(raw.frames);
+        return { facts: ["Authorized input attested by the user; rights have not been independently verified.", motion.frameCount + " frames and " + motion.motionSamples + " repeated motion samples", "Maximum observed horizontal speed: " + motion.maxObservedHorizontalSpeed, "Mean observed vertical acceleration: " + motion.meanObservedVerticalAcceleration, motion.limitation], words: D.telemetryPrompt(motion), telemetry: motion };
+      }
+    }
     if (/\.(json|html?)$/i.test(name)) try { const back = X.readBack(await blob.text()); const v = back.value; return { facts: back.type === "world" ? ["A DreamCo " + D.LABELS[v.kind].toLowerCase() + " called " + v.title, (v.dims === 4 ? "4D with " + v.layers + " layers" : "3D") + ", " + v.theme + " look", "All its settings were recovered."] : back.type === "invention" ? ["A DreamCo invention with " + v.parts.length + " parts", "All its settings were recovered."] : ["A DreamCo lesson with " + v.steps.length + " parts"], back: back }; } catch (error) { if (error.message !== "not a DreamCo file" && !(error instanceof SyntaxError)) throw error; }
     if (type === "invention") { const s = L.solid(new Uint8Array(await blob.arrayBuffer()), name); const facts = ["Size: " + s.size.join(" \u00d7 ") + " (in the file's own units)", s.triangles.toLocaleString() + " triangles"]; if (s.volume) facts.push("Solid volume: " + s.volume + " cubic units"); if (s.parts.length) facts.push("Named parts: " + s.parts.slice(0, 12).join(", ")); return { facts: facts, solid: s }; }
     if (type === "lesson") { const text = (await blob.text()).slice(0, 100000); const steps = text.split(/\n(?=#{1,4}\s)|\n{3,}/).map(function (p) { const m = p.trim().match(/^#{1,4}\s+(.+)\n?([\s\S]*)$/); return m ? { title: m[1].trim(), text: m[2].trim() } : { title: "", text: p.trim() }; }).filter(function (p) { return p.text || p.title; }).slice(0, 40); if (!steps.length) throw new Error("There are no words in that file."); return { facts: [steps.length + " parts found", "Check that you may teach from these notes."], steps: steps }; }
@@ -377,9 +386,9 @@
     const vibe = mode !== "reverse", words = vibe ? by("idea").value.trim() : "", f = mode === "vibe" ? null : found;
     if (mode !== "vibe" && !f) throw new Error("Open something to study first.");
     if (vibe && !words) throw new Error("Say what you want first.");
-    const learned = f ? ["Built from what I learned, not copied"] : [];
+    const learned = f ? [f.telemetry ? "Original prototype from your prompt or a generic motion-informed starter; this is not a proven reconstruction of source physics." : "Built from what I learned, not copied"] : [];
     if (f && f.back && mode !== "vibe") {
-      if (f.back.type === "world") { const next = words ? D.world(words, f.back.value) : { spec: f.back.value, did: ["Recovered from the file"], note: "" }; const kept = W.make(next.spec); const face = await pictureOf("game"); return showWorld({ spec: kept.spec, did: next.did, test: kept.test, note: next.note || kept.note }, face); }
+      if (f.back.type === "world") { const next = words ? D.world(words, f.back.value) : { spec: f.back.value, did: ["Recovered from the file"], note: "" }; if (next.customRequired) throw new Error(next.note); const kept = W.make(next.spec); const face = await pictureOf("game"); return showWorld({ spec: kept.spec, did: next.did, test: kept.test, note: next.note || kept.note }, face); }
       if (f.back.type === "invention") { if (!words) return showInvention(f.back.value, ["Recovered from the file"]); const next = I.design(f.back.value.idea + ". " + words); next.name = f.back.value.name; return showInvention(next, ["Recovered, then changed: " + words]); }
       lesson = window.DreamLesson.clean(f.back.value); return showLesson();
     }
@@ -389,9 +398,10 @@
       if (type === "simulation" && !/simulat/i.test(text)) text += " simulation";
       const face = type === "game" ? await pictureOf("game") : null;
       const next = D.world(text);
+      if (next.customRequired) throw new Error(next.note + " Choose Have a coding model build it to implement the missing systems.");
       const kept = W.make(next.spec);
       showWorld({ spec: kept.spec, did: next.did.concat(learned), test: kept.test, note: [next.note, kept.note].filter(Boolean).join(" ") }, face);
-      return say("Your " + type + " is ready.");
+      return say("Your local " + type + " prototype is ready to play.");
     }
     if (type === "song") { const voice = await voiceOf("song"); const next = f && f.recipe ? (words ? D.song(words, f.recipe) : { recipe: f.recipe, did: [] }) : D.song(words); return showSong(next.recipe, next.did.concat(learned), voice); }
     if (type === "movie") { if (f && !words) throw new Error("I know the pace and look now. Choose \u201cDo both\u201d and say what your movie is about."); const text = D.script(words); return showMovie(text, words.length < 50 ? words.replace(/[.!?]+$/, "") : "My movie", learned.concat(f && f.film ? "Look: " + f.film.look : ""), f && f.film ? { look: f.film.look } : {}); }
@@ -430,11 +440,98 @@
   });
 
   // ---- Choices ---------------------------------------------------------------------------------
+  function gamePartsPanel() {
+    const panel = el("details", "", { id:"game-parts-picker", className:"mk-card" });
+    panel.append(el("summary", "Build with the game parts you like"));
+    panel.append(el("p", "Name games or describe the mechanics you love or dislike. Buddy suggests general gameplay options; you confirm your preferences. Nothing is recorded in a tracking profile.", {className:"mk-small"}));
+    const label = el("label", "Favorite games and gameplay", {className:"mk-label", htmlFor:"game-part-ideas"});
+    const input = el("textarea", "", {id:"game-part-ideas", rows:3, maxLength:6000, placeholder:"I like racing, city missions and character progression, but dislike online multiplayer."});
+    const list = el("div"), result = el("div", "", {className:"mk-card"});
+    const status = el("p", "", {className:"mk-small"}); status.setAttribute("role","status");
+    const ratings = new Map();
+    let current = [];
+    const dimensions = el("select"); dimensions.setAttribute("aria-label","Preview dimensions");
+    dimensions.append(el("option","2D",{value:"2"}),el("option","3D",{value:"3"}),el("option","4D",{value:"4"}));
+    const clearPlan = function () { result.replaceChildren(); status.textContent = "Review the ratings, then create your design."; };
+    const suggest = function () {
+      const words = input.value.trim() || by("idea").value.trim();
+      input.value = words;
+      current = D.gamePartSuggestions(words); ratings.clear();
+      dimensions.value = /\b(?:4d|fourth dimension)\b/i.test(words) ? "4" : /\b2d\b/i.test(words) ? "2" : "3";
+      list.replaceChildren(); result.replaceChildren();
+      for (const p of current) {
+        const group = el("div", "", {className:"mk-row"});
+        const field = el("label", p.label + " — " + (p.local ? "Local mechanic" : "Custom implementation"), {className:"mk-label"});
+        const choose = el("select"); choose.setAttribute("aria-label", "Rate " + p.label);
+        for (const [value,text] of [[-1,"Avoid"],[0,"Not selected"],[1,"Nice to have"],[2,"Like"],[3,"Favorite"]]) choose.append(el("option",text,{value:String(value)}));
+        choose.value = String(p.rating);
+        ratings.set(p.id,p.rating);
+        choose.addEventListener("change",function () { ratings.set(p.id,Number(choose.value)); clearPlan(); });
+        field.append(choose); group.append(field,el("span",p.reason,{className:"mk-small"})); list.append(group);
+      }
+      status.textContent = "Suggestions are not confirmed likes. Set preferred parts to Like or Favorite, then review.";
+    };
+    const analyze = button("Suggest gameplay parts",suggest);
+    analyze.id = "game-parts-analyze";
+    input.addEventListener("input",function () { current=[]; ratings.clear(); list.replaceChildren(); result.replaceChildren(); status.textContent="Update suggestions to use your new description."; });
+    dimensions.addEventListener("change",clearPlan);
+    const confirm = button("Confirm ratings and make a design",function () {
+      if (!current.length) throw new Error("Suggest gameplay parts first.");
+      const plan = D.planGameParts(Array.from(ratings,([id,rating])=>({id,rating})),Number(dimensions.value));
+      result.replaceChildren();
+      const line = el("p","Selected: " + plan.selected.map(p=>p.label).join("; "));
+      result.append(line);
+      if (plan.excluded.length) result.append(el("p","Avoid: " + plan.excluded.map(p=>p.label).join("; ")));
+      const brief = el("textarea","",{rows:6,readOnly:true,value:plan.brief}); brief.setAttribute("aria-label","Original game design brief");
+      result.append(brief);
+      if (plan.preview) {
+        result.append(el("p","Playable "+plan.preview.dims+"D local preview includes: " + plan.local.map(p=>p.label).join("; ") + "."));
+        result.append(button("Use local preview only",function () {
+          setMode("vibe"); by("idea").value = plan.preview.prompt;
+          say("Local preview selected. Press Make it to play. The full design is still available above; unimplemented mechanics are excluded from this preview.");
+        }));
+      } else result.append(el("p","No compatible local preview. The full design needs a custom build."));
+      if (plan.remaining.length) result.append(el("p","Still needs custom implementation: " + plan.remaining.map(p=>p.label).join("; ")));
+      if (plan.preview && plan.preview.dims !== plan.dims) result.append(el("p","The available preview uses "+plan.preview.dims+"D; the requested "+plan.dims+"D design still needs custom development."));
+      if (plan.customRequired) result.append(el("p","The full design is not a verified playable hybrid. Test the selected mechanics after a custom build."));
+      const handoff = el("a","Open full design in coding builder",{className:"btn btn-outline",href:"app-builder.html#idea="+encodeURIComponent(plan.brief)});
+      result.append(handoff);
+      status.textContent = "Preference design ready. Nothing has been sent to a coding model.";
+    },true);
+    panel.append(label,input,row(analyze,dimensions),list,confirm,status,result);
+    return panel;
+  }
+
   function choose(next, keep) {
     type = next;
     Array.from(by("types").children).forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.type === type)); });
     by("use-people").hidden = ["simulation", "hustle", "invention"].indexOf(type) !== -1;
     by("file-says").textContent = "Open something to study: " + TYPES[type][2];
+    const oldGenre = by("genre-picker");
+    if (oldGenre) oldGenre.remove();
+    const oldParts = by("game-parts-picker");
+    if (oldParts) oldParts.remove();
+    if (type === "game") {
+      const picker = el("div", "", { id: "genre-picker", className: "mk-card" });
+      const label = el("label", "Browse game categories", { className: "mk-label" });
+      const select = el("select");
+      select.setAttribute("aria-label", "Game category");
+      select.append(el("option", "Choose a category", { value: "" }));
+      const groups = new Map();
+      D.genreCatalog().forEach(function (g) {
+        if (!groups.has(g.family)) { const group = el("optgroup"); group.label = g.family; groups.set(g.family,group); select.append(group); }
+        groups.get(g.family).append(el("option", g.label + " — " + (g.status === "local_playable" ? "Playable" : g.status === "local_prototype" ? "Prototype" : "Custom build"), { value: g.id }));
+      });
+      const summary = el("p", "", { className: "mk-small" });
+      summary.setAttribute("role","status");
+      select.addEventListener("change", function () {
+        const g = D.genreById(select.value);
+        if (!g) { summary.textContent = ""; return; }
+        by("idea").value = g.example;
+        summary.textContent = g.status === "local_playable" ? "Built-in playable rules." : (g.status === "local_prototype" ? "Local prototype; remaining systems: " : "Use the coding model to implement: ") + g.missing.join(", ") + ".";
+      });
+      label.append(select); picker.append(label,summary); by("examples").before(picker,gamePartsPanel());
+    }
     by("examples").replaceChildren.apply(by("examples"), TYPES[type][1].map(function (t) { return button(t, function () { by("idea").value = t; }); }));
     if (!keep) { found = null; by("learned").replaceChildren(); by("file").value = ""; }
     people();
@@ -451,5 +548,5 @@
   choose("game"); setMode("vibe");
   by("idea").value = TYPES.game[1][0];
   // Buddy and other pages can open this page with an idea already typed: #make=ad&idea=...
-  try { const asked = new URLSearchParams(location.hash.slice(1)); if (TYPES[asked.get("make")]) choose(asked.get("make")); if (["reverse", "both"].indexOf(asked.get("how")) !== -1) setMode(asked.get("how")); if (asked.get("idea")) by("idea").value = asked.get("idea").slice(0, 6000); } catch (error) { say("That link is broken. Say what you want below."); }
+  try { const asked = new URLSearchParams(location.hash.slice(1)); if (TYPES[asked.get("make")]) choose(asked.get("make")); if (["reverse", "both"].indexOf(asked.get("how")) !== -1) setMode(asked.get("how")); if (asked.get("idea")) by("idea").value = asked.get("idea").slice(0, 6000); if (type === "game" && mode !== "reverse" && asked.get("parts") === "1") { by("game-parts-picker").open = true; by("game-part-ideas").value = by("idea").value; by("game-parts-analyze").click(); } } catch (error) { say("That link is broken. Say what you want below."); }
 })();

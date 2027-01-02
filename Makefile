@@ -57,7 +57,7 @@ install-hooks:
 .PHONY: build test lint re test-re-inspect
 build: compile
 
-test: test-all test-re-inspect
+test: test-all test-re-inspect test-gametitan
 
 test-re-inspect:
 	$(PYTHON) -m pytest -q tests/test_re_inspect.py
@@ -68,3 +68,11 @@ lint:
 
 re:
 	$(PYTHON) scripts/re_inspect.py --root reverse_engineer --output build/re
+
+.PHONY: test-gametitan
+test-gametitan:
+	$(PYTHON) -m py_compile divisions/gaming_studio/vibe_and_reverse_engine.py divisions/gaming_studio/genre_matrix.py
+	$(PYTHON) -m pytest -q tests/test_gaming_ir_validation.py
+	$(PYTHON) -m unittest discover -s tests -p test_vibe_and_reverse_engine.py -v
+	$(PYTHON) -m unittest discover -s tests -p test_genre_matrix.py -v
+	node --test tests/gametitan-genre.test.mjs tests/dream-maker.test.mjs tests/world-view-and-play.test.mjs tests/buddy-maker-routing.test.mjs

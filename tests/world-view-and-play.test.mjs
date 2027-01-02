@@ -42,3 +42,71 @@ test("things in another 4D layer are faint, and things in yours are solid", () =
 test("the player explains every kind of game", () => {
   assert.deepEqual(Object.keys(Play.HELP).sort(), [...W.KINDS].sort());
 });
+
+test("switch puzzle labels reflect the actual activation order and exit rule", () => {
+  for (const dims of [3, 4]) {
+    const s = W.create(spec({ kind: "puzzle", dims, items: 3 }));
+    assert.equal(s.foes.length, 0);
+    assert.ok(s.items.length >= 2);
+    s.p.at = s.items[1].at.slice();
+    const labels = V.scene(s, 1.6).labels;
+    assert.ok(labels.some(label => label.text === "Switch 2"));
+    W.step(s, {}, W.STEP);
+    assert.equal(s.score, 0);
+    s.p.at = s.items[0].at.slice();
+    W.step(s, {}, W.STEP);
+    assert.equal(s.score, 1);
+    assert.match(s.say, /Next switch: 2/);
+    assert.match(Play.HELP.puzzle, /numbered switches in order/);
+    assert.ok(W.playtest(W.make(spec({kind:"puzzle", dims})).spec).won);
+  }
+});
+
+test("sports targets have a distinct rendering and never attack the player", () => {
+  for (const dims of [3, 4]) {
+    const s = W.create(spec({kind:"target", dims}));
+    assert.ok(s.foes.length);
+    const t = s.foes[0];
+    s.p.at = t.at.slice();
+    const hp = s.hp, start = t.at.slice();
+    for (let i = 0; i < 60; i++) W.step(s, {}, W.STEP);
+    assert.equal(s.hp, hp);
+    assert.deepEqual(t.at, start);
+    assert.ok(V.scene(s, 1.6).list.some(item => item.s === "tube" && item.size.join() === "1.2,1.3,1.2"));
+    assert.match(Play.HELP.target, /Space or the Throw button/);
+    W.step(s, {fire:true}, W.STEP);
+    assert.ok(s.events.includes("shot"));
+    assert.ok(W.playtest(W.make(spec({kind:"target", dims})).spec).won);
+  }
+});
+
+test("2D rules game ships a real no-WebGL UI with action buttons, undo and restart", () => {
+  class Element {
+    constructor(tag){this.tag=tag;this.children=[];this.handlers={};this.style={};this.dataset={};}
+    append(...nodes){this.children.push(...nodes);}
+    replaceChildren(...nodes){this.children=nodes;}
+    setAttribute(k,v){this[k]=v;}
+    addEventListener(k,v){this.handlers[k]=v;}
+    removeEventListener(k){delete this.handlers[k];}
+    click(){return this.handlers.click?.();}
+  }
+  const old=globalThis.document;
+  const head=new Element("head"),holder=new Element("holder");
+  globalThis.document={createElement:tag=>new Element(tag),head,getElementById:()=>null};
+  const find=(n,text)=>n.textContent===text?n:n.children.map(c=>find(c,text)).find(Boolean);
+  try {
+    const ui=Play.attach(holder,{kind:"tabletop",activity:"story",title:"Beacon",seed:"ui"});
+    assert.equal(ui.canvas,null);
+    find(holder,"Pack supplies").click();
+    assert.equal(ui.state().board.chapter,"crossing");
+    find(holder,"Undo last action").click();
+    assert.equal(ui.state().board.chapter,"arrival");
+    find(holder,"Pack supplies").click();
+    find(holder,"Help the stranded courier").click();
+    find(holder,"Repair the beacon").click();
+    assert.equal(ui.state().status,"won");
+    find(holder,"Restart").click();
+    assert.equal(ui.state().status,"playing");
+    ui.stop();assert.equal(holder.children.length,0);
+  }finally{globalThis.document=old;}
+});
