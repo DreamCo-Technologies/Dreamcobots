@@ -14,10 +14,10 @@ Model architecture, model providers, AI research, model strategy, and technical 
 - [`docs/BUDDY_25M_CPU_LLM_RESOURCE_CATALOG.md`](../../BUDDY_25M_CPU_LLM_RESOURCE_CATALOG.md) — `research-note`; lifecycle intent: `build`; 854 bytes
 - [`docs/BUDDY_25M_CPU_LLM_STUDY_GUIDE.md`](../../BUDDY_25M_CPU_LLM_STUDY_GUIDE.md) — `curriculum`; lifecycle intent: `build`; 5786 bytes
 - [`docs/BUDDY_CONTINUOUS_LEARNING_OPERATING_MODEL.md`](../../BUDDY_CONTINUOUS_LEARNING_OPERATING_MODEL.md) — `reference-document`; lifecycle intent: `build`; 5546 bytes
-- [`docs/BUDDY_DAILY_RUN_OPERATING_MODEL.md`](../../BUDDY_DAILY_RUN_OPERATING_MODEL.md) — `reference-document`; lifecycle intent: `build`; 15920 bytes
+- [`docs/BUDDY_DAILY_RUN_OPERATING_MODEL.md`](../../BUDDY_DAILY_RUN_OPERATING_MODEL.md) — `reference-document`; lifecycle intent: `build`; 17024 bytes
 - [`docs/BUDDY_GOVERNED_EXPERIMENT_SANDBOX.md`](../../BUDDY_GOVERNED_EXPERIMENT_SANDBOX.md) — `reference-document`; lifecycle intent: `build`; 2019 bytes
 - [`docs/BUDDY_HUGGINGFACE_18_ECOSYSTEM_MODULE_GUIDES.md`](../../BUDDY_HUGGINGFACE_18_ECOSYSTEM_MODULE_GUIDES.md) — `guide`; lifecycle intent: `build`; 1145 bytes
-- [`docs/BUDDY_HUGGINGFACE_TASK_FAMILY_PLAYBOOKS.md`](../../BUDDY_HUGGINGFACE_TASK_FAMILY_PLAYBOOKS.md) — `reference-document`; lifecycle intent: `build`; 1175 bytes
+- [`docs/BUDDY_HUGGINGFACE_TASK_FAMILY_PLAYBOOKS.md`](../../BUDDY_HUGGINGFACE_TASK_FAMILY_PLAYBOOKS.md) — `reference-document`; lifecycle intent: `build`; 1710 bytes
 - [`docs/BUDDY_MODEL_REGISTRY_AND_USER_DEFINED_SIZES.md`](../../BUDDY_MODEL_REGISTRY_AND_USER_DEFINED_SIZES.md) — `reference-document`; lifecycle intent: `build`; 3043 bytes
 - [`docs/BUDDY_ONET_FULL_CONTENT_MODEL_AND_TASK_PLAYBOOKS.md`](../../BUDDY_ONET_FULL_CONTENT_MODEL_AND_TASK_PLAYBOOKS.md) — `reference-document`; lifecycle intent: `build`; 5488 bytes
 - [`docs/BUDDY_REAL_ESTATE_EARNINGS_MODEL.md`](../../BUDDY_REAL_ESTATE_EARNINGS_MODEL.md) — `reference-document`; lifecycle intent: `build`; 2257 bytes
@@ -30,7 +30,7 @@ Model architecture, model providers, AI research, model strategy, and technical 
 - [`docs/DREAMCO_INDEPENDENT_DIVISION_MODEL_LIFECYCLE.md`](../../DREAMCO_INDEPENDENT_DIVISION_MODEL_LIFECYCLE.md) — `reference-document`; lifecycle intent: `build`; 6459 bytes
 - [`docs/DREAMCO_INSTITUTE_ACADEMIC_MODEL.md`](../../DREAMCO_INSTITUTE_ACADEMIC_MODEL.md) — `reference-document`; lifecycle intent: `build`; 2244 bytes
 - [`docs/DREAMCO_INSTITUTE_MODEL_FOUNDRY.md`](../../DREAMCO_INSTITUTE_MODEL_FOUNDRY.md) — `reference-document`; lifecycle intent: `build`; 4492 bytes
-- [`docs/DREAMCO_UNIVERSAL_BOT_LEARNING_FOUNDRY.md`](../../DREAMCO_UNIVERSAL_BOT_LEARNING_FOUNDRY.md) — `reference-document`; lifecycle intent: `build`; 4989 bytes
+- [`docs/DREAMCO_UNIVERSAL_BOT_LEARNING_FOUNDRY.md`](../../DREAMCO_UNIVERSAL_BOT_LEARNING_FOUNDRY.md) — `reference-document`; lifecycle intent: `build`; 5450 bytes
 - [`docs/DREAMTRADE_PAPER_TRADING_SANDBOX.md`](../../DREAMTRADE_PAPER_TRADING_SANDBOX.md) — `research-note`; lifecycle intent: `build`; 4669 bytes
 - [`docs/FOUNDRY_GPU_AND_DISTILLATION.md`](../../FOUNDRY_GPU_AND_DISTILLATION.md) — `reference-document`; lifecycle intent: `build`; 3882 bytes
 - [`docs/FOUNDRY_RUN_TICKETS.md`](../../FOUNDRY_RUN_TICKETS.md) — `reference-document`; lifecycle intent: `build`; 3439 bytes
@@ -51,7 +51,7 @@ Model architecture, model providers, AI research, model strategy, and technical 
 - [`docs/adr/0001-superbot-operating-model.md`](../../adr/0001-superbot-operating-model.md) — `reference-document`; lifecycle intent: `build`; 2010 bytes
 - [`docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`](../../architecture/CANONICAL_120_MODEL_FLEET_45038208.md) — `reference-document`; lifecycle intent: `build`; 8204 bytes
 - [`docs/architecture/CUSTOMER_MODEL_TENANT_BOUNDARY.md`](../../architecture/CUSTOMER_MODEL_TENANT_BOUNDARY.md) — `reference-document`; lifecycle intent: `build`; 2546 bytes
-- [`docs/architecture/DREAMCO_HUGGINGFACE_DIVISION_TAXONOMY.md`](../../architecture/DREAMCO_HUGGINGFACE_DIVISION_TAXONOMY.md) — `reference-document`; lifecycle intent: `build`; 2661 bytes
+- [`docs/architecture/DREAMCO_HUGGINGFACE_DIVISION_TAXONOMY.md`](../../architecture/DREAMCO_HUGGINGFACE_DIVISION_TAXONOMY.md) — `reference-document`; lifecycle intent: `build`; 3172 bytes
 - [`docs/architecture/PROPRIETARY_DIVISION_MODEL_PROGRAM.md`](../../architecture/PROPRIETARY_DIVISION_MODEL_PROGRAM.md) — `reference-document`; lifecycle intent: `build`; 20634 bytes
 - [`docs/institute/COMPETITIVE_MODEL_LAB.md`](../../institute/COMPETITIVE_MODEL_LAB.md) — `reference-document`; lifecycle intent: `build`; 8144 bytes
 - [`docs/volumes/03-TRAINING-MODEL-FOUNDRY.md`](../../volumes/03-TRAINING-MODEL-FOUNDRY.md) — `guide`; lifecycle intent: `learn`; 10823 bytes

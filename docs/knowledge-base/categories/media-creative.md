@@ -9,9 +9,9 @@ Audio, video, image, creator tools, media pipelines, and creative production.
 
 - [`capabilities/media_cloning/README.md`](../../../capabilities/media_cloning/README.md) — `readme`; lifecycle intent: `build`; 1444 bytes
 - [`docs/AI_ADVANCEMENT_MUSIC_VIDEO.md`](../../AI_ADVANCEMENT_MUSIC_VIDEO.md) — `reference-document`; lifecycle intent: `build`; 3158 bytes
-- [`docs/DREAMCO_MEDIA_FOUNDRY.md`](../../DREAMCO_MEDIA_FOUNDRY.md) — `reference-document`; lifecycle intent: `build`; 5631 bytes
+- [`docs/DREAMCO_MEDIA_FOUNDRY.md`](../../DREAMCO_MEDIA_FOUNDRY.md) — `reference-document`; lifecycle intent: `build`; 6068 bytes
 - [`docs/DREAMCO_MEDIA_STUDIO_STAGE3.md`](../../DREAMCO_MEDIA_STUDIO_STAGE3.md) — `reference-document`; lifecycle intent: `build`; 2758 bytes
-- [`docs/IMAGE_DISTILLATION.md`](../../IMAGE_DISTILLATION.md) — `reference-document`; lifecycle intent: `build`; 6271 bytes
+- [`docs/IMAGE_DISTILLATION.md`](../../IMAGE_DISTILLATION.md) — `reference-document`; lifecycle intent: `build`; 6710 bytes
 - [`docs/MEDIA_FOUNDRY.md`](../../MEDIA_FOUNDRY.md) — `reference-document`; lifecycle intent: `build`; 2778 bytes
 - [`docs/MEDIA_GAME_CAPABILITY_ROADMAP.md`](../../MEDIA_GAME_CAPABILITY_ROADMAP.md) — `plan-or-roadmap`; lifecycle intent: `build`; 2566 bytes
 - [`docs/VOICE_CLONING_PLAN.md`](../../VOICE_CLONING_PLAN.md) — `plan-or-roadmap`; lifecycle intent: `build`; 1644 bytes
