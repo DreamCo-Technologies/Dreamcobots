@@ -304,3 +304,9 @@ Run buttons enabled: **1160**. Bots that cannot be run, and why:
 - **blocked_destructive** (5) — delete / purge / wipe: never triggerable from Buddy: `grok-lane-branch-plan-steward`, `grok-lane-fleet-gap-closer`, `grok-lane-superbot-migration-lead`, `lib-prisma`, `memory-vault`
 - **spec_only** (0) — no shared engine fits (specification without runnable capabilities):
 
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_audit_65_divisions_readiness.py](tests/test_audit_65_divisions_readiness.py)
+- [tests/test_bootcamp_division_source_plan.py](tests/test_bootcamp_division_source_plan.py)
+- [tests/test_buddy_division_schema_provisioning.py](tests/test_buddy_division_schema_provisioning.py)

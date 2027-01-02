@@ -30,3 +30,12 @@ Until the adapters exist and pass integration tests, Buddy must not advertise `m
 The proposed event name is `dreamco-media-render`. The payload should contain a unique `job_id`, `scene_id`, `mode`, prompt/script references, identity references, music settings, resource limits, and evidence references. Do not place raw media, biometric embeddings, secrets, or unrestricted local file paths in the dispatch payload.
 
 Expected outputs are `receipt.json`, a verified MP4, and a verified WAV only after a real render succeeds. A planning-only or failed job must report `planned_not_rendered` or `failed`; it must never produce a success receipt.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/integration/cross_repo_dispatcher.py](buddy/integration/cross_repo_dispatcher.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

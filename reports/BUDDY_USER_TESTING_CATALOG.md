@@ -110,3 +110,15 @@ Use sandbox/test accounts for destructive, financial, credential, security, prod
 ## Completion rule
 
 A capability becomes **USER_VERIFIED** only after the required human acceptance test passes and evidence is recorded. A capability becomes **LIVE_VERIFIED** only after its external provider flow passes with evidence. A capability becomes **PRODUCTION_VERIFIED** only after deployment health and production evidence pass.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_opportunity_catalog.py](tools/buddy_opportunity_catalog.py)
+- [tools/build_buddy_bootcamp_resource_catalog.py](tools/build_buddy_bootcamp_resource_catalog.py)
+- [tools/build_buddy_library_seed_catalog.py](tools/build_buddy_library_seed_catalog.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_opportunity_catalog.py](tests/test_buddy_opportunity_catalog.py)

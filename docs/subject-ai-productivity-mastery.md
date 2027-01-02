@@ -34,3 +34,14 @@ The architecture is extensible so new curricula and professional domains can be 
 ## Human-first AI
 
 Buddy should teach the skill underneath the AI workflow, disclose uncertainty, preserve educator control, protect student privacy, and measure performance both with and without AI. The goal is to make people more capable, not merely more dependent on automation.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_buddy_pages_mastery_evidence.py](tools/build_buddy_pages_mastery_evidence.py)
+- [tools/validate_buddy_library_mastery_work_queue.py](tools/validate_buddy_library_mastery_work_queue.py)
+- [tools/validate_buddy_onet_31_subject_guides.py](tools/validate_buddy_onet_31_subject_guides.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

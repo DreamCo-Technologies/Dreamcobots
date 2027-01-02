@@ -100,7 +100,7 @@ Draft/review-skipped is not an approval. A green Cloudflare deployment status is
 
 - Core Health now runs `node --import tsx tools/run_bot_fleet_e2e.ts` before `npm run buddy:fleet:e2e` strict check.
 - Actions Failure Watch skips issue upsert and close jobs when `github.event.repository.has_issues` is false, while preserving artifact/report capture.
-- `tests/test_ci_failure_workflow_guards.py` checks these workflow contracts.
+- tests/test_ci_failure_workflow_guards.py (planned — not in the repository yet) checks these workflow contracts.
 - An earlier PR #7 check wave was `action_required` with zero jobs (workflow approval was required). After subsequent commits, the current head `c59607d5271b877759394755c11c441b5f058684` has 13 checks: 3 in progress and 10 queued at the latest observation. No required check has yet been verified successful on this head.
 
 ## Automation boundary
@@ -164,3 +164,9 @@ The failure catalog and this report are committed on PR #19526 itself. Each cata
 ### Safety and next actions
 
 All code changes in this audit were made only on existing review branches #19523, #19526, and #19528. No main-branch push, merge, production dispatch/deployment, secret change, permission broadening, data deletion, paid compute, or API-provider spend occurred. Continue to treat startup failures, queued/pending checks, cancelled checks, action-required checks, and unverified training as unresolved or blocked.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_dreamco_institute_catalog.py](tools/build_dreamco_institute_catalog.py)
+- [tools/build_dreamco_training_catalog.py](tools/build_dreamco_training_catalog.py)

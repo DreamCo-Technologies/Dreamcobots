@@ -45,3 +45,15 @@ Accounted source files missing: 0.
 Production-ready bots: 0.
 Saved per-bot latency: none.
 Host secrets still missing: DATABASE_URL, Stripe keys, OpenAI key.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_resource_preflight.py](tools/buddy_resource_preflight.py)
+- [tools/build_buddy_bootcamp_resource_catalog.py](tools/build_buddy_bootcamp_resource_catalog.py)
+- [website/buddy-bootcamp-resource-picker.js](website/buddy-bootcamp-resource-picker.js)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/buddy-bootcamp-resource-picker.test.mjs](tests/buddy-bootcamp-resource-picker.test.mjs)

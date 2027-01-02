@@ -20,3 +20,17 @@ Buddy may state that evidence is missing or uncertain. It must not manufacture a
 Each source can become a concept map, skill map, benchmark, quiz, project, simulation, game scenario, flashcard set, professional task, or regression test.
 
 The goal is not to build a giant copy of the internet. The goal is to build an evidence-backed capability graph that lets Buddy learn concepts and then demonstrate them independently.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_conversation_learning_policy.py](tools/buddy_conversation_learning_policy.py)
+- [tools/buddy_failure_learning.py](tools/buddy_failure_learning.py)
+- [tools/buddy_learning_economics.py](tools/buddy_learning_economics.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_conversation_learning_policy.py](tests/test_buddy_conversation_learning_policy.py)
+- [tests/test_buddy_failure_learning.py](tests/test_buddy_failure_learning.py)
+- [tests/test_buddy_learning_economics.py](tests/test_buddy_learning_economics.py)

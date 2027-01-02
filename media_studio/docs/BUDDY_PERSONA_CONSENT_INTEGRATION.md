@@ -25,3 +25,14 @@ Consent is purpose-specific: voice_use_approved does not imply likeness_use_appr
 - No generated audio or portrait is claimed when the runtime capability is unavailable.
 - HMAC integrity is not encryption; vault database, embeddings, keys, and backups still need OS-level controls and encryption.
 - Production release requires a trained waveform vocoder, trained identity model, independent evaluation, authenticated account authorization, audit trails, retention/deletion handling, and real-device end-to-end tests.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/generate_buddy_local_media_catalog.py](tools/generate_buddy_local_media_catalog.py)
+- [tools/generate_buddy_media_quality_lab.py](tools/generate_buddy_media_quality_lab.py)
+- [tools/generate_buddy_multimodal_studio.py](tools/generate_buddy_multimodal_studio.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

@@ -44,3 +44,12 @@ The exporter rejects unknown fields and known sensitive field names. This is an 
 - Raw exception text, stack traces, runner logs, actor identities, or arbitrary workflow payloads.
 
 Workflow health is derived from public GitHub Actions metadata only; it is not deployment health. Registry presence is not a live integration. A model target is not a trained model. A holdout score is only valid when its aggregate record identifies the model revision, evaluation commit, holdout state and evidence hash. No feed value can promote a model or mark a division production-ready.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/export_public_radar.py](tools/export_public_radar.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

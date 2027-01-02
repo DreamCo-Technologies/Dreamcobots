@@ -57,3 +57,14 @@ Buddy continuously asks:
 **What are humans doing? What makes it slow, expensive, difficult, error-prone, inaccessible, or repetitive? Can AI help? Can Buddy do it itself? Can we prove the improvement? Can the improvement become a reusable capability?**
 
 That loop is the core of DreamCo's benchmark, productivity, simulation, business, government, education, media, and software strategy.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/sandbox/buddy_sandbox.py](buddy/sandbox/buddy_sandbox.py)
+- [tools/buddy_research_benchmark_bridge.py](tools/buddy_research_benchmark_bridge.py)
+- [tools/build_buddy_benchmark_guide_queue.py](tools/build_buddy_benchmark_guide_queue.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

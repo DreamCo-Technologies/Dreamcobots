@@ -30,3 +30,14 @@ python tools/train_buddy_division_model.py \
 ```
 
 The example is documentation only; this PR does not run it. The current authorized dataset manifest is empty, so no dataset is currently eligible. A profile, queue entry, or successful test is not a trained model or a mastery/certification result.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_training_execution_manifest.py](tools/build_training_execution_manifest.py)
+- [tools/training_execution_metrics.py](tools/training_execution_metrics.py)
+- [tools/validate_training_execution_manifest.py](tools/validate_training_execution_manifest.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

@@ -28,5 +28,5 @@ Upstream snapshot: DreamCo-Technologies/Dreamcobots @ 24ca34bd (see evidence/ups
 
 ## Proposed upstream paths
 - `buddy/learning/srs/` (from `srs/`)
-- `tests/test_buddy_srs_sm2.py` (from `tests/test_sm2.py`)
+- `tests/test_buddy_srs_sm2.py` (from tests/test_sm2.py (planned — not in the repository yet))
 - `docs/plans/plan-study-skills-os.md` (this file)

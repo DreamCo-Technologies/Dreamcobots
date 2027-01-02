@@ -14,3 +14,12 @@ This package is the executable foundation for the approved DreamCo/Buddy directi
 - `build-pipeline.ts` — plan/generate/test/review/PR/CI/deploy lifecycle with explicit gates.
 
 No module performs an external attack, deploy, payment, secret access, or unrestricted self-modification.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/generate_buddy_platform_expansion.py](tools/generate_buddy_platform_expansion.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

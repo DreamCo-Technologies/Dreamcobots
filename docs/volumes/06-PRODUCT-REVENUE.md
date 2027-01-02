@@ -115,3 +115,10 @@ The seven volumes are curated navigation and synthesis layers over the source co
 - The follow-up snapshot adds proposal and DOCX generation, candidate Q&A export, source-map updates and duplicate/conflict entries. It is a review snapshot, not a verified release.
 - At this snapshot, exact-head CI, Ruff/Black, pytest and CodeQL checks were queued; no passing result or production-readiness claim is implied.
 - The original volume synthesis provenance above remains unchanged; this is an additive source supplement.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_revenue_lane_playbook_framework.py](tests/test_buddy_revenue_lane_playbook_framework.py)
+- [tests/test_buddy_revenue_playbook_queue.py](tests/test_buddy_revenue_playbook_queue.py)
+- [tests/test_live_revenue_readiness_coverage.py](tests/test_live_revenue_readiness_coverage.py)

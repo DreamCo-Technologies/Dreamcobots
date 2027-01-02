@@ -43,3 +43,17 @@ No wildcard such as `MIT` or `Apache-2.0` is accepted as a blanket platform clea
 - SkyReels-V2: https://github.com/SkyworkAI/SkyReels-V2/blob/main/LICENSE.txt
 - LivePortrait: https://github.com/KlingAIResearch/LivePortrait/blob/main/LICENSE
 - LatentSync: https://github.com/bytedance/LatentSync/blob/main/LICENSE and https://github.com/bytedance/LatentSync/issues/369
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/media/model_license_gate.py](buddy/media/model_license_gate.py)
+- [server/buddy-model-route-gate.ts](server/buddy-model-route-gate.ts)
+- [tools/license_provenance_gate.py](tools/license_provenance_gate.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/buddy-model-route-gate.test.ts](tests/buddy-model-route-gate.test.ts)
+- [tests/test_license_provenance_gate.py](tests/test_license_provenance_gate.py)
+- [tests/test_media_model_license_gate.py](tests/test_media_model_license_gate.py)

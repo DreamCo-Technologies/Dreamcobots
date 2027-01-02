@@ -49,3 +49,14 @@ Subject to applicable law and third-party rights, the parties designate [model o
 - **Reviewed by:** __________________________  **Date:** __________
 
 A manifest entry may be marked `APPROVED` only after the signed evidence is retained and every permission required for the intended training and model use is explicitly granted. Public availability, a repository URL, or an unverified license label is not sufficient evidence.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_dreamco_bootcamp_seed_data.py](tools/build_dreamco_bootcamp_seed_data.py)
+- [tools/build_dreamco_training_catalog.py](tools/build_dreamco_training_catalog.py)
+- [tools/build_dreamco_training_examples.py](tools/build_dreamco_training_examples.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

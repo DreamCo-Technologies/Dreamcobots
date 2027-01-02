@@ -112,3 +112,15 @@ Buddy should adapt its planning scale:
 Buddy should maintain a scorecard with evidence-backed status for economy, jobs, household income, poverty, housing, business formation, infrastructure, transportation, safety, health, education, digital access, environment, fiscal health, government service quality, resilience, inclusion, innovation, and resident satisfaction.
 
 Every metric should be labeled VERIFIED, ESTIMATED, STALE, MISSING, or TARGET-ONLY so projections are never confused with measured results.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_system_integrator.py](tools/buddy_system_integrator.py)
+- [tools/build_buddy_public_site.py](tools/build_buddy_public_site.py)
+- [tools/generate_buddy_category_system_registry.py](tools/generate_buddy_category_system_registry.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_system_integrator.py](tests/test_buddy_system_integrator.py)

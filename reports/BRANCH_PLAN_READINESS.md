@@ -101,3 +101,10 @@ Most of the fleet is **R0–R1** today. Target for active plan owners: move thei
 |---|---|
 | 2026-09-28 | Live branch count refreshed to 398; daily health report still dated 2026-09-19 (stale 9 days). Doc still absent on `main`. |
 | 2026-09-21 | Initial steward baseline. Doc was missing on `main`; seeded from `reports/branch-health-daily` (2026-09-19) + live branch inventory (391). Supersedes informal absence of a branch-plan readiness surface. |
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/buddy-app-builder.test.mjs](tests/buddy-app-builder.test.mjs)
+- [tests/buddy-arena-gateway.test.ts](tests/buddy-arena-gateway.test.ts)
+- [tests/buddy-bootcamp-resource-picker.test.mjs](tests/buddy-bootcamp-resource-picker.test.mjs)

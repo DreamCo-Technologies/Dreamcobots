@@ -43,7 +43,7 @@ Sell **DATA PACKAGES** as a DreamCo product SKU family:
 | O*NET® specs | `config/onet-sandbox-dataset-spec.json`, `config/onet-priority-curriculum.json`, `config/buddy_github_onet_codecademy_benchmark_system.json` | Curriculum/sandbox contracts |
 | O*NET® ingest tool | `tools/build_universal_work_ai_catalog.py` | Downloads O*NET® 30.3 Excel zip by default; writes catalog. DP-ONET overrides this with `--onet-zip-url` pointing at 31.0 (see the O*NET® pin note in §8); the default is unchanged for other users |
 | O*NET® consumers | `tools/build_ontology_snapshot.py`, `tools/build_universal_capability_benchmark.py`, `tools/build_maximum_sandbox_matrix.py` | Expect generated catalog |
-| Generated O*NET® catalog | `config/generated/universal-work-ai-catalog.json` | **Missing** (tool not run / not committed) |
+| Generated O*NET® catalog | config/generated/universal-work-ai-catalog.json (planned — not in the repository yet) | **Missing** (tool not run / not committed) |
 | User data package planner | `server/data-rights-policy.ts` → `createDataPackagePlan` | Consent-gated **plan only**; blocks sensitive/third-party PII |
 | API templates | `GET /api/data-packages`, `POST /api/buddy/data/package-plan` in `server/routes.ts` | Templates; `populatedDatasetCount: 0`; no sale |
 | Monetization bot profile | `bots/data-monetization.md` | Profile; **Production ready: False** |
@@ -187,7 +187,7 @@ capabilities/                           # capability package schema (extend or s
 | **Propose** | `tools/build_sellable_data_package.py` — assemble release artifacts; refuse on gate fail |
 | **Propose** | `tools/license_provenance_gate.py` — shared gate used by O*NET® + HF + synthesis |
 | **Propose** | `config/generated/data-package-catalog.json` — index of SKUs (empty pins OK) |
-| **Run existing** | `python3 tools/build_universal_work_ai_catalog.py` → `config/generated/universal-work-ai-catalog.json` |
+| **Run existing** | `python3 tools/build_universal_work_ai_catalog.py` → config/generated/universal-work-ai-catalog.json (planned — not in the repository yet) |
 
 Do **not** create a separate `data_empire/` or parallel buddy learning tree.
 
@@ -229,7 +229,7 @@ Gate outcomes: `approved_for_sale` | `approved_for_private_use` | `reference_onl
 
 Numbered, evidence-backed, no `production_ready` flips:
 
-1. Run O*NET® catalog generator (online or document offline blocker); commit or gitignore policy for `config/generated/universal-work-ai-catalog.json`.
+1. Run O*NET® catalog generator (online or document offline blocker); commit or gitignore policy for config/generated/universal-work-ai-catalog.json (planned — not in the repository yet).
 2. Add `tools/license_provenance_gate.py` stub: input candidate → output `pass|fail|reference_only` using ownership classes + commercial/redistribution flags.
 3. Add `buddy/learning/multi_view_synthesizer.py` stub that reads `multi_perspective_policy.json`, calls extended `synthesize_pattern`, writes one **sandbox** asset under `data/dreamco_knowledge/assets/_mvp_demo/` with provenance.
 4. Define one SKU stub `DP-ONET-OCC-SYN` v0.0.1 manifest (empty payload OK) + license gate must run.
@@ -271,3 +271,10 @@ See `reports/ONET_MASTERY_TRACK.md` for O*NET® days-to-ops-mastery and HF track
 - Catalog configs look complete while **runtime store and gate** are missing → overclaim risk.
 - Codecademy / proprietary course text must stay **lens only** (`buddy_github_onet_codecademy_benchmark_system.json` already says do not copy proprietary course text).
 - HF packs may include weights only when license permits; default is metadata + DreamCo evals (`HUGGINGFACE_MASTERY_TRACK.md`).
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/routes-buddy-complaints.test.mjs](tests/routes-buddy-complaints.test.mjs)
+- [tests/routes-communication-twin-contract.test.mjs](tests/routes-communication-twin-contract.test.mjs)
+- [tests/routes-demand-model-api.test.mjs](tests/routes-demand-model-api.test.mjs)

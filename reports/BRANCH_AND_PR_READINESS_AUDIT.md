@@ -108,3 +108,9 @@ The new Markdown Audit page follows that boundary: checkboxes and notes can be e
 ## Evidence policy
 
 Every completion claim must include the exact source revision and relevant test, workflow run, artifact, or production observation. A plan, Markdown description, branch name, registry entry, static page, or green unrelated workflow is not sufficient evidence.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_branch_health_fail_closed.py](tests/test_branch_health_fail_closed.py)
+- [tests/test_branch_health_public_report.py](tests/test_branch_health_public_report.py)

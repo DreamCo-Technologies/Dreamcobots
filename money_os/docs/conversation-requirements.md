@@ -12,3 +12,14 @@
 - Add monetization attribution for subscriptions, affiliate commissions, qualified leads, services, and permitted marketplace fees.
 - Add verification, confidence, freshness, observability, retries, failure routing, and revenue reconciliation.
 - Keep the production system compliant with source terms and prohibit credential abuse, CAPTCHA bypass, fake claims, fake reviews, and unauthorized submissions.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_public_money_transparency.py](tools/build_public_money_transparency.py)
+- [tools/build_user_money_map.py](tools/build_user_money_map.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_build_user_money_map.py](tests/test_build_user_money_map.py)

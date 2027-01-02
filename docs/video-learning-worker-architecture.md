@@ -19,3 +19,15 @@ Every worker emits source, timestamp, result, evidence, confidence, model versio
 `video → workers → evidence graph → structured knowledge → benchmark cases → capability training → regression tests → improved worker`
 
 This creates a reusable learning substrate for video understanding, filmmaking, education, music, games, simulation, and general computer-use benchmarks.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/run_buddy_training_queue_worker.py](tools/run_buddy_training_queue_worker.py)
+- [website/buddy-local-compute-worker.js](website/buddy-local-compute-worker.js)
+- [website/buddy-model-worker.js](website/buddy-model-worker.js)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/buddy-model-worker.test.mjs](tests/buddy-model-worker.test.mjs)

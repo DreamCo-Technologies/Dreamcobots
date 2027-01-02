@@ -57,7 +57,7 @@ Out of scope until evidence exists: trained model weights, and any "production_r
 
 ## P0 next steps
 
-1. Add `schemas/source_provenance_record.schema.json` and a validator (`tools/validate_source_provenance.py`) that loads the policy's `required_metadata`. Add tests.
+1. Add schemas/source_provenance_record.schema.json (planned — not in the repository yet) and a validator (tools/validate_source_provenance.py (planned — not in the repository yet)) that loads the policy's `required_metadata`. Add tests.
 2. Make `tools/buddy_source_selector.py` fail closed: `rights_ok=False` and `authorized=False` by default. Add a test.
 3. Make `tools/video_package_compiler.py` require a cleared provenance record for each `source`. Otherwise it refuses and exits non-zero.
 4. Extend `buddy/media/consent.py` scopes to `train` and `sell`. Call `ConsentRegistry.require(...)` in every upload ingest path.

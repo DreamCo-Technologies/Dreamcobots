@@ -38,3 +38,17 @@ Paid runs require an explicit maximum spend and approval for that run. The stati
 ## External Adapter Boundary
 
 Buddy Native provides local routing, planning, catalog audits, media capture, and task packets. Provider inference, remote app writes, cross-device control, media rendering, and third-party publishing still require an authenticated adapter that follows the owner approval policy.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [server/buddy-local-chat-adapter.ts](server/buddy-local-chat-adapter.ts)
+- [server/buddy-model-policy.ts](server/buddy-model-policy.ts)
+- [server/buddy-model-preferences.ts](server/buddy-model-preferences.ts)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/buddy-local-chat-adapter.test.ts](tests/buddy-local-chat-adapter.test.ts)
+- [tests/buddy-model-policy.test.ts](tests/buddy-model-policy.test.ts)
+- [tests/buddy-model-preferences.test.ts](tests/buddy-model-preferences.test.ts)

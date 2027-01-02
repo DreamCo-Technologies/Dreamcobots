@@ -135,3 +135,15 @@ Otherwise status stays `evidence_incomplete` or `rejected`. **Never** set `claim
 - v0.1 draft for PRC alignment
 - Ledger owner: Grok-Prod-Evidence-Ledger
 - Cert decisions: Grok-PRC-Certifier only, against this shape
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_production_readiness_evidence_manifest.py](tools/build_production_readiness_evidence_manifest.py)
+- [tools/generate_production_evidence_ledger.py](tools/generate_production_evidence_ledger.py)
+- [tools/production_readiness_ledger.py](tools/production_readiness_ledger.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_production_readiness_ledger.py](tests/test_production_readiness_ledger.py)

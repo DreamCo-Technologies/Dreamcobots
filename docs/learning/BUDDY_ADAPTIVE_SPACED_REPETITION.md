@@ -78,3 +78,10 @@ history. Before enabling optimized parameters:
 - Database API routes, authentication/authorization, UI settings, telemetry,
   concurrency/load tests, Anki version-specific parity fixtures and production
   migration execution remain required before production certification.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/shared-schema-communication-twin-contract.test.mjs](tests/shared-schema-communication-twin-contract.test.mjs)
+- [tests/test_buddy_division_schema_provisioning.py](tests/test_buddy_division_schema_provisioning.py)
+- [tests/test_buddy_platform_schema_migration.py](tests/test_buddy_platform_schema_migration.py)

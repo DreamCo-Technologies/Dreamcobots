@@ -56,3 +56,12 @@ Recommendations only. Nothing here is merged.
 
 ## Issue watch
 - 40 Actions failure issues. Do not treat these as product approvals.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/daily_approval_list.py](tools/daily_approval_list.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

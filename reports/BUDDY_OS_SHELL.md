@@ -17,3 +17,8 @@ Emitted by `website/os-observability.js` after load (or fail-closed).
 2. Yellow ≠ green for any aggregate percentage.
 3. Do not flip `production_ready` from the shell event bus.
 4. Tiles live on `actions.html` and `os.html` only — no extra nav empire.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/os-observability-tiles.test.mjs](tests/os-observability-tiles.test.mjs)

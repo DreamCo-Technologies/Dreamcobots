@@ -15,3 +15,17 @@ Signals include benchmark relevance, evidence quality, openness, reproducibility
 ## Independence
 
 The candidate registry is a teacher registry, not a dependency registry. Buddy should use projects to learn concepts and evaluation methods, then build original implementations wherever practical.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_continuous_value_discovery_backlog.py](tools/build_continuous_value_discovery_backlog.py)
+- [buddy_os/intelligence/branching_world_model.py](buddy_os/intelligence/branching_world_model.py)
+- [buddy_os/intelligence/world_model.py](buddy_os/intelligence/world_model.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_branching_world_model.py](tests/test_branching_world_model.py)
+- [tests/test_world_model.py](tests/test_world_model.py)
+- [tests/test_world_model_confidence.py](tests/test_world_model_confidence.py)

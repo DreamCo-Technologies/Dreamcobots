@@ -27,3 +27,7 @@ See `config/generated/placement-batch-1-approved.json`. Apply only with fleet re
 ## Wording
 
 **55 domain divisions** · **65 MasterBots**. Structural inclusion ≠ production readiness.
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

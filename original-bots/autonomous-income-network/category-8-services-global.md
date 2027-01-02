@@ -37,3 +37,16 @@ Service retainers, consulting fees, real estate assignment fees, agency subscrip
 - **200 bots** across 8 income categories
 - **Zero human input required** in Full Autonomy mode
 - **All income streams**: recurring subscriptions, trading profits, content revenue, service fees, real estate, licensing, royalties
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/hustles/daily_real_estate_digest.py](buddy/hustles/daily_real_estate_digest.py)
+- [buddy/hustles/real_estate_flipper.py](buddy/hustles/real_estate_flipper.py)
+- [server/real-estate-buyer-storage.ts](server/real-estate-buyer-storage.ts)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_daily_real_estate_digest.py](tests/test_daily_real_estate_digest.py)
+- [tests/test_real_estate_flipper.py](tests/test_real_estate_flipper.py)

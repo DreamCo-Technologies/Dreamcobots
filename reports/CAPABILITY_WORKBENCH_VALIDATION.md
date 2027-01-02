@@ -46,3 +46,8 @@ its build subprocess was blocked by the local tsx CLI IPC socket restriction.
 The equivalent build can be exercised with `node --import tsx script/build.ts`.
 Browser binary installation was unavailable in this environment; DOM integration
 is not a substitute for a real browser deployment check.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/capability-workbench.test.mjs](tests/capability-workbench.test.mjs)
