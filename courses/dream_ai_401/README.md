@@ -36,3 +36,14 @@ The holdout gate also requires a baseline model ID, immutable model SHA-256, evi
 ## Sandbox execution boundary
 
 The engine does not execute candidate code or create an OS/container sandbox. It calls the supplied `verifier_fn`; production use must supply a repository-approved isolated sandbox adapter with explicit CPU, memory, wall-time, filesystem, and network limits. The included tests use deterministic in-process fixtures only and do not prove sandbox isolation.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/run_teacher_student_benchmarks.py](tools/run_teacher_student_benchmarks.py)
+- [tools/master_teacher_distillation_loop.py](tools/master_teacher_distillation_loop.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_master_teacher_distillation_loop.py](tests/test_master_teacher_distillation_loop.py)

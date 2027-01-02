@@ -16,3 +16,14 @@ The repository contains additional benchmark suites, configs, workflows, and scr
 python -m pytest -q tests/test_buddy_benchmark_program_guides.py
 python tools/validate_buddy_benchmark_program_guides.py
 ```
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/validate_buddy_benchmark_program_guides.py](tools/validate_buddy_benchmark_program_guides.py)
+- [tools/buddy_research_benchmark_bridge.py](tools/buddy_research_benchmark_bridge.py)
+- [tools/build_buddy_benchmark_guide_queue.py](tools/build_buddy_benchmark_guide_queue.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

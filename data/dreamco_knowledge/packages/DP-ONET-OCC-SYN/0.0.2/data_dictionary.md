@@ -37,3 +37,8 @@ people and communication = 4.A.4.a.*, 4.A.4.b.*; physical and equipment = 4.A.3.
 4.A.3.b.6, 4.A.4.c.*. Knowledge (2.C.*) uses a parallel DreamCo grouping in the same file.
 
 `sample/occupation_cards.md` renders the same rows for people and ends with the full attribution text.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_build_dp_onet_occ_syn_sample.py](tests/test_build_dp_onet_occ_syn_sample.py)

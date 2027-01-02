@@ -26,3 +26,7 @@ for review; this bridge does not launch training or certify legal eligibility.
 Wikipedia text is generally CC BY-SA 4.0 and may also be available under GFDL;
 verify the actual page and applicable obligations before redistribution or use
 in a training corpus. Images and other media require their own license checks.
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

@@ -16,3 +16,15 @@ Buddy should become increasingly capable without requiring the external model/bo
 ## Guardrail
 
 A lower external-call count is not sufficient evidence of learning. Capability quality must remain stable or improve on held-out and regression tests.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_buddy_university_daily_plan.py](tools/build_buddy_university_daily_plan.py)
+- [buddy/autonomy/dependency_reduction.py](buddy/autonomy/dependency_reduction.py)
+- [buddy/learning/dependency_reduction_score.py](buddy/learning/dependency_reduction_score.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_dependency_reduction_score.py](tests/test_dependency_reduction_score.py)

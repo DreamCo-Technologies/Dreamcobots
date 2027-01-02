@@ -315,3 +315,12 @@ DreamCo-authored cards built with O*NET® 31.0 data. Values in the 'O*NET®-deri
 ---
 
 This dataset includes information from the O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA). Used under the CC BY 4.0 license (https://creativecommons.org/licenses/by/4.0/). O*NET® is a trademark of USDOL/ETA. DreamCo has modified all or some of this information. USDOL/ETA has not approved, endorsed, or tested these modifications. The O*NET® Database is sponsored by USDOL/ETA and developed by the National Center for O*NET Development (source: https://www.onetcenter.org/database.html). DreamCo's changes are listed in MODIFICATIONS.md. The O*NET® material is provided as-is under CC BY 4.0, including its disclaimer of warranties (Section 5).
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_dreamco_bootcamp_seed_data.py](tools/build_dreamco_bootcamp_seed_data.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

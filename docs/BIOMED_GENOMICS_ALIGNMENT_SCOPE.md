@@ -26,3 +26,13 @@ The event list is a deterministic alignment-difference exercise only. It must no
 - No division-targeted Buddy routing is enabled by this change.
 - The requested DreamHealth 48 / DreamScience 47 / DreamBiotech 23 ownership remains blocked until the canonical registry is reconciled by the repository owner.
 - Any future production research workflow requires an independently validated aligner, reference-build and coordinate-system controls, method-specific validation datasets, expert review, reproducibility records, and a separate authorization decision.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/bootcamp/biomed_alignment.py](buddy/bootcamp/biomed_alignment.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_biomed_alignment.py](tests/test_biomed_alignment.py)

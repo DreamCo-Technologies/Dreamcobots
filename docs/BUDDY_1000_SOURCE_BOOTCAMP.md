@@ -73,3 +73,15 @@ A capability cannot be labeled `mastered` merely because a lesson was read or a 
 ## Goal
 
 The system should become better by learning *how to learn*: select the best source, extract the transferable skill, practice cheaply, test independently, retain only measured improvements, and continuously search for the next highest-value capability gap.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_source_bootcamp_planner.py](tools/buddy_source_bootcamp_planner.py)
+- [tools/buddy_source_learning_engine.py](tools/buddy_source_learning_engine.py)
+- [tools/audit_buddy_bootcamp_coverage.py](tools/audit_buddy_bootcamp_coverage.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_source_learning_engine.py](tests/test_buddy_source_learning_engine.py)

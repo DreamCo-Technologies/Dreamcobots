@@ -46,3 +46,7 @@ All new capabilities should enter through the existing task-learning/professiona
 - DreamCodeLab: simulation adapters, control software, CI and reproducible benchmarks.
 
 The existing 55-domain / 65-MasterBot ownership crosswalk remains authoritative. These owners are proposed track responsibilities, not new divisions or automatic reassignment of existing bots.
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

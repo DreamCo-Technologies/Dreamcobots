@@ -27,3 +27,12 @@ A gap is considered closed only when a measurable capability test passes against
 ## Failure behavior
 
 Failed sources and failed experiments are recorded and requeued or replaced. Governance holds, safety holds, access failures and budget limits pause promotion rather than bypassing controls.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_gap_closure_runner.py](tools/buddy_gap_closure_runner.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

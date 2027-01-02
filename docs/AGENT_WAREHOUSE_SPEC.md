@@ -184,3 +184,8 @@ until Claude builds the page on it (or a successor PR) and the gates pass.
   issue. A second link opens the task so the prompt can be pasted there.
 - When GitHub is unavailable, assignments the owner saved stay visible and
   are labeled as saved without live status.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_nav_agent_warehouse.py](tests/test_nav_agent_warehouse.py)

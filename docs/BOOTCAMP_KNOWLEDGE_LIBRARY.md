@@ -54,3 +54,15 @@ The validator performs no network access and has no side effects. It validates c
 - Provider credentials, paid compute, or production deployment.
 
 Those require separate reviewable PRs and explicit source/compute authorization.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/learning/library_knowledge_router.py](buddy/learning/library_knowledge_router.py)
+- [tools/buddy_library_knowledge.py](tools/buddy_library_knowledge.py)
+- [tools/build_dreamco_bootcamp_120_candidates.py](tools/build_dreamco_bootcamp_120_candidates.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_library_knowledge_router.py](tests/test_buddy_library_knowledge_router.py)

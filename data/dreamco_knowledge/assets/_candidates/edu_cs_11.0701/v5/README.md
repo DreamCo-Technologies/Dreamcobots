@@ -24,7 +24,7 @@ The blindness of the items themselves holds up: lookup, shape, git history and t
 ## Checks
 
 **1. Verbatim / paraphrase overlap: PASS.**
-- Corpus: all 2,088 published plan .md/plan.json files, `data/practice_tasks.json`, `authored/*.json`, every tracked README/.md in the repo (kit excluded), O*NET 31.0 (tasks, occupation descriptions, job-zone reference) and O*NET 30.3 (tasks, descriptions). Also the deleted v1 kit from git history.
+- Corpus: all 2,088 published plan .md/plan.json files, data/practice_tasks.json (planned — not in the repository yet), `authored/*.json`, every tracked README/.md in the repo (kit excluded), O*NET 31.0 (tasks, occupation descriptions, job-zone reference) and O*NET 30.3 (tasks, descriptions). Also the deleted v1 kit from git history.
 - 5-grams: 0 hits for prompts, answers and rubrics against every source.
 - 4-grams: published-corpus density is at most 5.3% for prompts and at most 0.8% for answers, with 0 against O*NET.
 - 3-grams: at most 15% (prompts) and 7% (answers), all common phrasing.

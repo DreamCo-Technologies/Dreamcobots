@@ -84,3 +84,9 @@ A dataset is not training-ready until:
 ## Current truth boundary
 
 This directory establishes the canonical index and original DreamCo data format. It does not claim all repository resources have been downloaded or combined into one model dataset. The O*NET synthesis package is a small 44-occupation sample with its own field-level CC BY 4.0 attribution and a private-use license gate; it is not approved for sale. Third-party dataset links in the existing website catalog remain pointers until individually reviewed and ingested.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_resource_registry.py](tests/test_buddy_resource_registry.py)
+- [tests/test_dreamco_resource_registry.py](tests/test_dreamco_resource_registry.py)

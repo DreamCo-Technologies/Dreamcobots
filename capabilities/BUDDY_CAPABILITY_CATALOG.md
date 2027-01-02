@@ -138,3 +138,16 @@ Promotion requires objective evidence, including as applicable:
 ## Design goal
 
 The catalog is intended to support an AGI-oriented engineering roadmap: broad capabilities, continual learning, tool use, self-evaluation, safe autonomy, transfer across domains, and measurable real-world usefulness. It does not claim that DreamCo or Buddy is AGI today.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_capability_scheduler.py](tools/buddy_capability_scheduler.py)
+- [tools/buddy_connector_capability_audit.py](tools/buddy_connector_capability_audit.py)
+- [tools/buddy_opportunity_catalog.py](tools/buddy_opportunity_catalog.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_connector_capability_audit.py](tests/test_buddy_connector_capability_audit.py)
+- [tests/test_buddy_opportunity_catalog.py](tests/test_buddy_opportunity_catalog.py)

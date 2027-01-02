@@ -37,3 +37,14 @@ A DreamCo lesson must contain original explanations, examples, practice, and ass
 ## Training state
 
 Catalog creation is not model training. Dataset manifests are not trained weights. Record actual training only when a registered trainer has produced a run ID, checkpoint/adapter artifact, configuration, resource usage, and independent evaluation.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_dreamco_training_catalog.py](tools/build_dreamco_training_catalog.py)
+- [tools/build_dreamco_training_examples.py](tools/build_dreamco_training_examples.py)
+- [tools/build_dreamco_training_factory.py](tools/build_dreamco_training_factory.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

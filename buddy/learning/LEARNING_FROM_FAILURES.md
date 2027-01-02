@@ -24,3 +24,17 @@ Every CI failure is treated as an opportunity to improve, but an observation is 
 ## Success signal
 
 The strongest learning signal is a reproducible transition from a known failure signature to a passing validation, followed by a regression test that continues to pass on later runs.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_conversation_learning_policy.py](tools/buddy_conversation_learning_policy.py)
+- [tools/buddy_failure_learning.py](tools/buddy_failure_learning.py)
+- [tools/buddy_learning_economics.py](tools/buddy_learning_economics.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_conversation_learning_policy.py](tests/test_buddy_conversation_learning_policy.py)
+- [tests/test_buddy_failure_learning.py](tests/test_buddy_failure_learning.py)
+- [tests/test_buddy_learning_economics.py](tests/test_buddy_learning_economics.py)

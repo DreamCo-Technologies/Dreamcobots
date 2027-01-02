@@ -54,3 +54,9 @@ The preflight:
 A future full-source release requires the CAP-001–CAP-300 source and an approved canonical crosswalk for Google; verified complete upstream video inventory and per-item permissions/approved guides for the selected freeCodeCamp scope; current attribution/notices; independent assessment and holdout evidence; and a separately authorized model-training run if model weights are part of the release.
 
 A preflight pass is not legal clearance, certification, mastery, model training or production readiness.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_course_track_registry.py](tests/test_buddy_course_track_registry.py)
+- [tests/test_course_track_registry.py](tests/test_course_track_registry.py)

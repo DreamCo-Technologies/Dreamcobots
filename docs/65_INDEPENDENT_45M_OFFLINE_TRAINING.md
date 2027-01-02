@@ -28,3 +28,15 @@ All dependencies, authorized datasets, tokenizer artifacts, and run tickets must
 The native PyTorch runtime and ticketed training entry point are implemented. The policy and recipe generator do not authorize datasets, provision runners, issue 65 run tickets, train weights, evaluate private holdouts, or certify models. Generated recipe status remains `BLOCKED_UNTIL_LANE_DATA_AND_SIGNED_RUN_TICKET` until the exact lane's rights-cleared data and signed approvals exist.
 
 A 65-model claim is permitted only after 65 independent checkpoint manifests prove their exact parameter counts, distinct weight hashes, division-specific dataset lineage, optimizer updates, and independent holdout results.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/aggregate_masterbot_training_runs.py](tools/aggregate_masterbot_training_runs.py)
+- [tools/buddy_masterbot_training_lane.py](tools/buddy_masterbot_training_lane.py)
+- [tools/build_dreamco_training_catalog.py](tools/build_dreamco_training_catalog.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_masterbot_training_lane.py](tests/test_buddy_masterbot_training_lane.py)

@@ -103,3 +103,10 @@ Next implementation work should integrate the new registry with these existing c
 ## Evidence status
 
 This change adds a governed curriculum and research backlog only. It does **not** implement the listed neural architectures, train weights, benchmark model quality, enable runtime routing, or certify production readiness. Each item starts as `research_candidate` or `specification_pending` and must advance through the evidence states in the JSON contract.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_geometric_reasoning.py](tests/test_geometric_reasoning.py)
+- [tests/test_reasoning_evaluation.py](tests/test_reasoning_evaluation.py)
+- [tests/test_reasoning_fabric.py](tests/test_reasoning_fabric.py)

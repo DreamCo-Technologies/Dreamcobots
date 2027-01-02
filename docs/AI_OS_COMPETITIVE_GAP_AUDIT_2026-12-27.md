@@ -183,3 +183,10 @@ An original test must be run with the correct division owner and exact
 revision. Documentary coverage is not production readiness, and no code,
 data, model weights or functionality are copied from a competitor by this
 offline tool.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/actions-page.test.mjs](tests/actions-page.test.mjs)
+- [tests/buddy-app-builder.test.mjs](tests/buddy-app-builder.test.mjs)
+- [tests/buddy-arena-gateway.test.ts](tests/buddy-arena-gateway.test.ts)

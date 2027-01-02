@@ -12814,3 +12814,7 @@ Every taxonomy subsystem must receive its own owner lane, versioned input/output
 - **Source resource IDs:** `user_approved_reminders_and_follow_up`
 - **Source record count:** 1
 - **Lifecycle:** `catalogued` / `not_implemented` / `not_verified`
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

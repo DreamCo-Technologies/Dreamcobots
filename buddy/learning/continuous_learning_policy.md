@@ -48,3 +48,16 @@ Do not learn from secrets, private client data without authorization, untrusted 
 ## Daily boundary
 
 The daily repository scan is the full-system checkpoint. Continuous learning runs between checkpoints; the daily scan evaluates cumulative changes, detects regressions, and resets the next day's baseline. The daily report must include separate study, coding-exercise, actual-weight-update, and image-distillation ledgers; it must never collapse them into one generic "learning" or "distillation" count.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_conversation_learning_policy.py](tools/buddy_conversation_learning_policy.py)
+- [tools/validate_buddy_continuous_study_policy.py](tools/validate_buddy_continuous_study_policy.py)
+- [framework/buddy_navigation_policy.py](framework/buddy_navigation_policy.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_conversation_learning_policy.py](tests/test_buddy_conversation_learning_policy.py)
+- [tests/test_buddy_navigation_policy.py](tests/test_buddy_navigation_policy.py)

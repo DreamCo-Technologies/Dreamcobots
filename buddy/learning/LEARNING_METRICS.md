@@ -20,3 +20,17 @@ The original DreamCo model catalog remains intact. OpenRouter and other provider
 ## Interpretation
 
 Improvement means native solve rate rises while external assistance rate falls on comparable benchmark cohorts. A lower model count by itself is not evidence of learning.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_conversation_learning_policy.py](tools/buddy_conversation_learning_policy.py)
+- [tools/buddy_failure_learning.py](tools/buddy_failure_learning.py)
+- [tools/buddy_learning_economics.py](tools/buddy_learning_economics.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_conversation_learning_policy.py](tests/test_buddy_conversation_learning_policy.py)
+- [tests/test_buddy_failure_learning.py](tests/test_buddy_failure_learning.py)
+- [tests/test_buddy_learning_economics.py](tests/test_buddy_learning_economics.py)

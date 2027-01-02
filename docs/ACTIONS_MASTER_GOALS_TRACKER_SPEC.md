@@ -64,3 +64,9 @@ The browser refreshes the currently published snapshot every 60 seconds. The aut
 - Refresh does not mutate repository state or trigger privileged operations.
 - The Actions page remains usable on mobile and desktop.
 - The existing workflow, issue, agent, repair, benchmark, and repository evidence sections remain intact.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_generate_master_directive_status.py](tests/test_generate_master_directive_status.py)
+- [tests/test_master_directive_status.py](tests/test_master_directive_status.py)

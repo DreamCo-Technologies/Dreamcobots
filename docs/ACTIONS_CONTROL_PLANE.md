@@ -46,3 +46,16 @@ The workflow is intentionally independent of fixed bot/model counts. New models,
 - add resource measurements to `resource-audit`
 - publish the daily report to GitHub Pages
 - add regression and deployment health checks
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/audit_dreamco_control_plane.py](tools/audit_dreamco_control_plane.py)
+- [framework/dynamic_fleet/action_control_plane.py](framework/dynamic_fleet/action_control_plane.py)
+- [tools/buddy_control_plane.py](tools/buddy_control_plane.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_control_plane.py](tests/test_buddy_control_plane.py)
+- [tests/test_dynamic_fleet_action_control_plane.py](tests/test_dynamic_fleet_action_control_plane.py)

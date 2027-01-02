@@ -41,3 +41,12 @@ This is an experience goal, not a claim that Buddy is sentient or generally inte
 The interface must never imply that a thought was executed when only a plan was generated. It must never claim a tool ran without tool evidence, a dashboard is healthy without runtime verification, or a capability passed a benchmark without benchmark evidence.
 
 Autonomy should be graduated by risk. Read-only and sandbox actions can be highly automatic; destructive, financial, security-sensitive, external, or production actions remain governed by approval policy.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [website/buddy-operating-system.html](website/buddy-operating-system.html)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

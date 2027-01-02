@@ -63,3 +63,7 @@ The 500-model target is not yet a verified 500-model inventory. `config/buddy/50
 `.github/workflows/benchmark_500_matrix.yml` runs ten parallel readiness jobs and publishes JSON plans. This is free GitHub validation/planning only: it does not download weights, contact providers, train, infer, spend paid credits, or create scores. Actual execution remains blocked by `tools/run_500_model_benchmarks.py` until the approved evidence-producing runner, isolated holdouts, model-specific adapters, compute budgets, and explicit compute approval are available.
 
 A green readiness workflow means only that the planner and contract tests ran. It does not mean any model was benchmarked.
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

@@ -88,3 +88,9 @@ python -m unittest tests.test_engineering_competency -v
 ```
 
 A passing unit test proves only the tested software contract. It does not prove Buddy has completed an exam, passed practical work, trained weights, or achieved production readiness.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_library_knowledge_router.py](tests/test_buddy_library_knowledge_router.py)
+- [tests/test_create_buddy_engineering_exam.py](tests/test_create_buddy_engineering_exam.py)

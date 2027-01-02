@@ -33,7 +33,7 @@ Sale is still blocked for 4 reasons:
 
 ## Claim verification (independent checks; scripts in `verification/scripts/`)
 
-1. **162 hand-written scenarios: VERIFIED (not templated).** See `verification/diversity_report.json`.
+1. **162 hand-written scenarios: VERIFIED (not templated).** See verification/diversity_report.json (planned — not in the repository yet).
    - Structure: 162/162 items have 3 criteria and a reference outline. 159 distinct formats, 473 distinct rubric criterion names (each used at most twice), 154/162 distinct 6-token openings once the label prefix is removed.
    - Overlap: mean pairwise 5-gram Jaccard 0.0006 (max 0.024; 0 pairs above 0.2). Only 0.9% of 5-gram occurrences appear in 5 or more items, and those are all the "DreamCo-original practice prompt" label.
    - For contrast, v2 had 1 opening, 10 criterion names, Jaccard 0.2285, and 80% boilerplate.
@@ -41,14 +41,14 @@ Sale is still blocked for 4 reasons:
    - 8 random non-CS items also align with their tasks.
    - The 162 items are AI-authored ("hand-written" means per-item authored by the agent, not by a human).
 2. **Per-major course topics; no CAD for CS: VERIFIED.** All 297 topic strings across the 27 majors are distinct. "CAD" and "technical drawing" appear only in the Mechanical and Civil Engineering outlines, where they fit, and not in the CS md or plan.json. Minor: the CS outline maps 6 of its top-8 knowledge areas and omits Design and Administration and Management without saying so.
-3. **Software Developers is a target; Database Architects removed: VERIFIED.** Targets are 15-1252.00, 15-1253.00 and 15-1212.00, all Job Zone 4 in 31.0 `job_zones.csv`. The override reason is recorded in `authored/target_overrides.json`, plan.json and asset.json. Database Architects stays as a linked occupation only.
+3. **Software Developers is a target; Database Architects removed: VERIFIED.** Targets are 15-1252.00, 15-1253.00 and 15-1212.00, all Job Zone 4 in 31.0 `job_zones.csv`. The override reason is recorded in `study_packs/career_pathways/authored/target_overrides.json`, plan.json and asset.json. Database Architects stays as a linked occupation only.
 4. **Original-wording next steps; 0 O*NET leakage: VERIFIED.**
    - Method: 5-word shingles, tokens `[a-z0-9]+`, compared against O*NET 31.0 (`task_statements`, `occupation_data` Description, `job_zone_reference`; sha256-verified fresh downloads) and O*NET 30.3 (Task Statements, Occupation Data, Job Zone Reference from `db_30_3_excel.zip` sha256 78703906…). Shingles that fall entirely inside an occupation title were excluded, as was the provenance footer.
    - Result for the 27 authored md files, plan.json files and authored/*.json: **0 non-title hits** (2 raw hits, both title-only).
    - Control: the same checker finds 41 hits in the v2 CS plan, matching the regression's baseline_5gram_hits = 41.
    - Generated tier: 0 non-title O*NET shingles outside the attributed quote lines. The 2 hits found are a CIP title and an occupation title that overlaps Job Zone examples.
-   - See `verification/leakage_report.json`.
-5. **Regression evidence: VERIFIED, with 2 caveats.** See `verification/regression_and_evidence_check.json`.
+   - See verification/leakage_report.json (planned — not in the repository yet).
+5. **Regression evidence: VERIFIED, with 2 caveats.** See verification/regression_and_evidence_check.json (planned — not in the repository yet).
    - Coverage: 54 ids (27 authored × -01/-02). All resolve and conform to the schema (required fields, enums, evidence_id, source_reference = asset integrity_hash = plan md sha256, integrity_hash = sha256 of the results file, plus split/n_items/metric/score/threshold/passed; passed 1.0 ≥ 1.0).
    - Empty lists: sandbox, benchmark and holdout are empty everywhere, and generated plans have no ids.
    - Genuine comparison: it is a real item-level comparison against git 8cc1ce1. For CS: 68 items, 60 preserved, 6 changed with reason, 2 improved.
@@ -61,7 +61,7 @@ Sale is still blocked for 4 reasons:
    - md files: each quote line carries "(quoted verbatim, USDOL/ETA, CC BY 4.0)", and all 1,044 md footers carry every required notice (CC BY 4.0 + URL, ® trademark, "DreamCo has modified…", no endorsement, Crosswalk Files).
    - JSON: each JSON item has an `onet_task_statement_note` attribution. No third-party notice was stripped.
    - Gaps:
-     - `data/practice_tasks.json` has no license URL and no modification notice.
+     - data/practice_tasks.json (planned — not in the repository yet) has no license URL and no modification notice.
      - Its file-level `label` ("DreamCo-original practice prompt"), `authorship` ("authored by Grok… (AI)") and `ownership_class` (synthetic_generated_by_dreamco) describe all 6,264 items, including the 6,102 that embed O*NET text.
      - The generated items' own `ownership_class` is synthetic_generated_by_dreamco.
      - `plan.json` (both tiers) has no attribution or license block.

@@ -59,3 +59,8 @@ USDOL/ETA. DreamCo has modified all or some of this information. USDOL/ETA has n
 The O*NET® Database is sponsored by USDOL/ETA and developed by the National Center for O*NET Development
 (source: https://www.onetcenter.org/database.html). Changes: `MODIFICATIONS.md`. Full text: `ATTRIBUTION.md`.
 O*NET-SOC 2019 codes are based on the 2018 Standard Occupational Classification (U.S. Bureau of Labor Statistics, public domain).
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_score_data_package_dataset.py](tests/test_score_data_package_dataset.py)

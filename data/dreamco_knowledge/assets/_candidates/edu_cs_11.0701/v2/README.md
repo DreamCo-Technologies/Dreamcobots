@@ -49,3 +49,7 @@ What counts for a study-plan pack:
 - **holdout**: rubric-graded items that were not used while tuning build.py. Examples: held-out practice tasks or held-out majors, ideally including human graders with inter-rater agreement (a `human_evaluation` record).
 - **regression**: a rebuild of the same version that diffs links, targets, and scores against the prior release. No unexplained changes, and no score drop.
 - **Not acceptable**: `evidence/pytest.txt`. Build-integrity tests, schema checks, and hash checks are integrity evidence, not validation, and the builder already declines to count them.
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

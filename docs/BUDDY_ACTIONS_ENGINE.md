@@ -125,3 +125,15 @@ Actions must be observable, testable, replayable and recoverable. Every action s
 ## Anti-patterns
 
 Do not build an opaque "run everything" button. Do not claim success from a tool invocation alone. Do not silently retry destructive operations. Do not grant a worker permissions it did not already have. Do not create duplicate workers when an existing capability is sufficient.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [shared/buddy-role-engine-contract.ts](shared/buddy-role-engine-contract.ts)
+- [tools/buddy_bootcamp_engine.py](tools/buddy_bootcamp_engine.py)
+- [tools/buddy_learning_income_engine.py](tools/buddy_learning_income_engine.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_learning_income_engine.py](tests/test_buddy_learning_income_engine.py)
