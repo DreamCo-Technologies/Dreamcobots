@@ -40,6 +40,26 @@ jobs:
         run: make lint
       - name: Run repository and reverse-engineering regression tests
         run: make test
+      - name: Verify exported GameTitan browser boots offline
+        run: |
+          export GAMETITAN_SMOKE_DIR="$(mktemp -d)"
+          python - <<'PYTHON'
+          import os
+          from pathlib import Path
+          from divisions.gaming_studio.vibe_and_reverse_engine import VibeAndReverseEngine
+
+          folder = Path(os.environ["GAMETITAN_SMOKE_DIR"])
+          engine = VibeAndReverseEngine(folder)
+          ir = engine.compile_vibe_prompt("Create an original 4D city sandbox with 3 missions", "browser_smoke")
+          engine.build_all_targets(ir)
+          PYTHON
+          browser="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          test -n "$browser"
+          timeout 45s "$browser" --headless --no-sandbox --disable-dev-shm-usage --enable-unsafe-swiftshader --use-angle=swiftshader --disable-background-networking --disable-sync --no-first-run --virtual-time-budget=3000 --dump-dom "file://$GAMETITAN_SMOKE_DIR/browser_smoke/index.html" > "$GAMETITAN_SMOKE_DIR/dom.html"
+          grep -q 'class="dw-stage"' "$GAMETITAN_SMOKE_DIR/dom.html"
+          grep -q 'aria-label="Toggle driving or walking"' "$GAMETITAN_SMOKE_DIR/dom.html"
+          grep -q 'aria-label="Shift forward in the fourth direction"' "$GAMETITAN_SMOKE_DIR/dom.html"
+          grep -q 'Missions 0 / 3' "$GAMETITAN_SMOKE_DIR/dom.html"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
