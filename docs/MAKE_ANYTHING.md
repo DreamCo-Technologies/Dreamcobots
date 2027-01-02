@@ -61,3 +61,59 @@ python -m reverse_engineer ./old --compare ./new --i-am-allowed user_owned
 ## Checks
 
 `node --test tests/dream-maker.test.mjs` and `python -m pytest -q tests/test_reverse_engineer_deep.py`
+
+## GameTitan genre compiler and authorized studies
+
+The browser maker recognizes common racing, action-shooter and urban/open-world
+genre references, but creates original prototypes rather than reproducing named
+commercial games. The city mission mode uses a bounded street grid, original
+buildings, passive pedestrians, mission pickups, a finish depot, and an arcade
+walk/drive toggle. It shares the existing 3D/4D runtime, controls, renderer,
+rewind, offline HTML export and robot playtest. An open-world request is **not**
+a claim of world streaming or AAA production scope. Online multiplayer, full FPS
+campaigns, native console packaging and unsupported genres remain identified
+limitations; the maker labels the result a local prototype.
+
+GameTitan's Python adapter at `divisions/gaming_studio/vibe_and_reverse_engine.py`
+uses the same browser rules and the existing `validate_game_ir` graph budget,
+rather than maintaining a second game implementation. Node is required for
+compile, playtest and export. For example:
+
+```python
+from pathlib import Path
+from divisions.gaming_studio.vibe_and_reverse_engine import VibeAndReverseEngine
+
+engine = VibeAndReverseEngine(Path("workspace/local-games"))
+ir = engine.compile_vibe_prompt("Create an original 4D city sandbox with 4 missions")
+artifacts = engine.build_all_targets(ir)
+```
+
+Open the exported `index.html` offline (WebGL2), or run
+`python headless_sim.py` within its directory for a headless playtest using Node.
+The IR digest is deterministic and binds the graph, original world and analysis.
+The exporter refuses a changed digest, failed playtest, unsafe project IDs,
+or overwriting an existing output directory.
+
+Allowed telemetry is a bounded JSON file with schema
+`dreamco.gametitan.telemetry.v1`, containing a `frames` array with increasing
+timestamps and per-frame entities (`id`, `type`, `pos`, `vel`).
+The browser requires an owner, permission or license attestation before study.
+The Python API requires an explicit `AuthorizationReceipt` bound to the
+SHA-256 of the canonical frame JSON (or `source_manifest_sha256` for Python
+source trees). This validates content binding, not legal ownership independently.
+Telemetry reports observed motion, not definitive gravity, terminal speed or a
+fully recovered control law. The reverse mode generates a generic original
+starter based on observed roles and bounded movement speed, or accepts a
+separate original prompt for hybrid creation. AST analysis is structural counts
+only: source is never imported, run, or copied into a game. The static source
+path requires a distinct original prompt. A rights claim alone is not a
+verified commercial-use license.
+
+`build_all_targets` exports runnable browser HTML and the same engine's
+headless Node/Python entry point; it does **not** emit native Godot, Rust ECS,
+WebGPU or console executables. Native engine adapters, authoritative online
+multiplayer, huge streamed worlds, advanced vehicle physics, and independent
+performance/production certification remain separate work.
+
+Focused verification: `make test-gametitan` (Python IR contracts, Python
+compiler and authorization tests, browser runtime/genre/router/export tests).

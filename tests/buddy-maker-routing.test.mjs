@@ -10,7 +10,7 @@ const { answer } = await import("data:text/javascript," + encodeURIComponent(`co
 const page = async (words) => (await answer(words))?.page ?? null;
 
 test("Buddy sends each request to the maker that can build it", async () => {
-  for (const [words, kind] of [["Make a 4D racing game in space", "game"], ["Invent a solar powered backpack", "invention"], ["Create an ad for Fresh Cuts, $20 fades", "ad"], ["simulate a flu outbreak", "simulation"], ["help me start a side job mowing lawns", "hustle"], ["make a lesson about fractions", "lesson"]]) {
+  for (const [words, kind] of [["Make a 4D racing game in space", "game"], ["Build a game inspired by Need for Speed", "game"], ["Make a game inspired by Call of Duty", "game"], ["Make an original game inspired by Grand Theft Auto", "game"], ["Make a 4D open world city adventure", "game"], ["Invent a solar powered backpack", "invention"], ["Create an ad for Fresh Cuts, $20 fades", "ad"], ["simulate a flu outbreak", "simulation"], ["help me start a side job mowing lawns", "hustle"], ["make a lesson about fractions", "lesson"]]) {
     const to = await page(words);
     assert.ok(to?.startsWith(`dream-maker.html#make=${kind}&idea=`), `${words} -> ${to}`);
     assert.equal(decodeURIComponent(to.split("idea=")[1]), words);

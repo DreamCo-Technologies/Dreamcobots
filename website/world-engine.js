@@ -4,7 +4,7 @@
 (function (root) {
   const CELL = 2;
   const TAU = Math.PI * 2;
-  const KINDS = ["collect", "race", "shooter", "survival", "platform", "quiz", "code", "detective", "simulation"];
+  const KINDS = ["collect", "city", "race", "shooter", "survival", "platform", "quiz", "code", "detective", "simulation"];
   const SIZE = 0.55;
   const STEP = 1 / 60;
   const clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
@@ -36,7 +36,7 @@
     const spec = {
       schema: "dreamco.world.v1", kind: raw.kind, dims: dims, title: text(raw.title, 60, "My world"), by: text(raw.by, 60, ""), theme: text(raw.theme, 20, "day"), style: style,
       cols: whole(raw.cols, 7, 25, 15), rows: whole(raw.rows, 7, 21, 11), layers: dims === 4 ? whole(raw.layers, 2, 4, 3) : 1,
-      items: whole(raw.items, 0, 30, 6), foes: whole(raw.foes, 0, 16, 2), hard: whole(raw.hard, 0, 2, 1), seconds: whole(raw.seconds, 10, 180, 40), laps: whole(raw.laps, 1, 9, 2),
+      moveSpeed: whole(raw.moveSpeed, 3, 10, 6), items: whole(raw.items, 0, 30, 6), foes: whole(raw.foes, 0, 16, 2), hard: whole(raw.hard, 0, 2, 1), seconds: whole(raw.seconds, 10, 180, 40), laps: whole(raw.laps, 1, 9, 2),
       maze: raw.maze === true, win: text(raw.win, 120, "You won!"), music: text(raw.music, 20, ""), seed: text(raw.seed, 300, "dream")
     };
     if (spec.kind === "quiz") {
@@ -100,6 +100,11 @@
           stack.push([at[0] + d[0], at[1] + d[1]]);
         }
         for (let i = 0; i < cols * rows / 14; i += 1) { const x = 1 + Math.floor(random() * (cols - 2)); const z = 1 + Math.floor(random() * (rows - 2)); if ((x + z) % 2) layer[z][x] = 0; }
+      } else if (spec.kind === "city") {
+        // Orthogonal street grid; original building blocks, not a real or copied city.
+        for (let z = 2; z < rows - 1; z += 1) for (let x = 2; x < cols - 1; x += 1) {
+          if (x % 4 >= 2 && z % 4 >= 2) layer[z][x] = 1;
+        }
       } else if (spec.kind !== "quiz") {
         for (let i = 0; i < cols * rows * 0.09; i += 1) { const x = 2 + Math.floor(random() * (cols - 4)); const z = 1 + Math.floor(random() * (rows - 2)); if (x > 2 || z > 2) layer[z][x] = 1; }
       }
@@ -115,7 +120,7 @@
     const goal = spots[spots.length - 1] || map.start;
     const rest = shuffle(spots.slice(0, -1), random);
     map.goal = goal;
-    map.items = spec.kind === "collect" ? rest.splice(0, spec.items) : [];
+    map.items = ["collect", "city"].includes(spec.kind) ? rest.splice(0, spec.kind === "city" ? Math.max(1, spec.items) : spec.items) : [];
     map.foes = rest.filter(function (c) { return reach.seen.get(id(c[0], c[1], c[2])) > 5; }).slice(0, spec.kind === "quiz" ? 0 : spec.foes);
     map.reach = reach.seen.size;
     return map;
@@ -176,8 +181,9 @@
       s.p.at = middle(map.start);
       s.items = map.items.map(function (c) { return { at: middle(c), got: false }; });
       s.foes = map.foes.map(function (c, i) { return foe(spec, middle(c), i); });
-      s.need = spec.kind === "shooter" ? s.foes.length : spec.kind === "collect" ? s.items.length : spec.kind === "quiz" ? spec.questions.length : 0;
+      s.need = spec.kind === "shooter" ? s.foes.length : ["collect", "city"].includes(spec.kind) ? s.items.length : spec.kind === "quiz" ? spec.questions.length : 0;
     }
+    if (spec.kind === "city") { s.vehicle = false; s.actionHeld = false; }
     if (map.type === "track") {
       s.p.at = [map.line[0][0], 0, map.line[0][1], 0];
       s.p.face = Math.atan2(map.line[1][0] - map.line[0][0], map.line[1][1] - map.line[0][1]);
@@ -257,7 +263,7 @@
 
   function end(s, status, text) { if (s.status !== "playing") return; s.status = status; s.say = text; s.events.push(status); }
 
-  const SAVED = ["t", "score", "hp", "hurt", "cool", "speed", "along", "place", "wait", "pad", "question", "armed"];
+  const SAVED = ["t", "score", "hp", "hurt", "cool", "speed", "along", "place", "wait", "pad", "question", "armed", "vehicle", "actionHeld"];
   function remember(s) {
     const kept = { p: JSON.parse(JSON.stringify(s.p)) };
     SAVED.forEach(function (key) { kept[key] = s[key]; });
@@ -296,7 +302,12 @@
   function walk(s, input, dt) {
     const p = s.p;
     const size = Math.max(1, Math.hypot(input.x || 0, input.z || 0));
-    const vx = (input.x || 0) / size * 6, vz = (input.z || 0) / size * 6;
+    if (s.spec.kind === "city") {
+      if (input.fire && !s.actionHeld) { s.vehicle = !s.vehicle; s.say = s.vehicle ? "Driving mode" : "Walking mode"; }
+      s.actionHeld = Boolean(input.fire);
+    }
+    const speed = s.spec.kind === "city" && s.vehicle ? Math.max(10, s.spec.moveSpeed) : s.spec.moveSpeed;
+    const vx = (input.x || 0) / size * speed, vz = (input.z || 0) / size * speed;
     if (vx || vz) p.face = Math.atan2(vx, vz);
     p.v = [vx, 0, vz];
     slide(s, p.at, vx, vz, dt);
@@ -331,7 +342,7 @@
       if (s.t >= s.spec.seconds) end(s, "won", s.spec.win);
     }
     if (s.spec.kind === "shooter" && s.score >= s.need) end(s, "won", s.spec.win);
-    if (s.spec.kind === "collect" && s.score >= s.need) { const goal = middle(s.map.goal); if (layer === goal[3] && far(goal, p.at) < 1.2) end(s, "won", s.spec.win); }
+    if (["collect", "city"].includes(s.spec.kind) && s.score >= s.need) { const goal = middle(s.map.goal); if (layer === goal[3] && far(goal, p.at) < 1.2) end(s, "won", s.spec.win); }
     return s;
   }
 
@@ -346,7 +357,7 @@
       const steps = s.flow.seen.get(id(at[0], at[1], at[2]));
       const next = s.flow.from.get(id(at[0], at[1], at[2]));
       // They follow in space, but they can't leave their own layer of the fourth direction.
-      if (steps !== undefined && steps < (s.spec.kind === "survival" ? 99 : 6 + s.spec.hard) && Math.round(p.at[3]) === at[2] && (!next || next[2] === at[2])) {
+      if (s.spec.kind !== "city" && steps !== undefined && steps < (s.spec.kind === "survival" ? 99 : 6 + s.spec.hard) && Math.round(p.at[3]) === at[2] && (!next || next[2] === at[2])) {
         const aim = next && steps > 1 ? middle(next) : p.at;
         const size = Math.max(0.01, far(aim, f.at));
         f.face = Math.atan2(aim[0] - f.at[0], aim[2] - f.at[2]);
@@ -357,7 +368,7 @@
         f.face = f.axis === 0 ? f.way * Math.PI / 2 : f.way > 0 ? 0 : Math.PI;
         if (Math.abs(f.at[f.axis] - before) < 1e-6 || Math.abs(f.at[f.axis] - f.home[f.axis]) > CELL * 3) { f.way = -f.way; if (Math.abs(f.at[f.axis] - f.home[f.axis]) > CELL * 3) f.at[f.axis] = before; }
       }
-      if (Math.round(f.at[3]) === Math.round(p.at[3]) && far(f.at, p.at) < 1.05) wound(s, "They got you. Press Play again, or rewind time.");
+      if (s.spec.kind !== "city" && Math.round(f.at[3]) === Math.round(p.at[3]) && far(f.at, p.at) < 1.05) wound(s, "They got you. Press Play again, or rewind time.");
     });
   }
 
@@ -612,7 +623,7 @@
     const alive = s.foes.filter(function (f) { return f.hp > 0; });
     const layer = Math.round(p.at[3]);
     const near = alive.filter(function (f) { return Math.round(f.at[3]) === layer; }).sort(function (a, b) { return far(a.at, p.at) - far(b.at, p.at); });
-    if (s.spec.kind !== "collect" && near.length && clearShot(s, near[0])) {
+    if (!["collect", "city"].includes(s.spec.kind) && near.length && clearShot(s, near[0])) {
       const f = near[0];
       const x = f.at[0] - p.at[0], z = f.at[2] - p.at[2];
       const size = Math.hypot(x, z);
@@ -621,7 +632,7 @@
     }
     const danger = new Set();
     alive.forEach(function (f) { const c = cellOf(f.at); for (let x = -1; x <= 1; x += 1) for (let z = -1; z <= 1; z += 1) danger.add(id(c[0] + x, c[1] + z, c[2])); });
-    const goals = s.spec.kind === "collect" ? (s.items.some(function (i) { return !i.got; }) ? s.items.filter(function (i) { return !i.got; }).map(function (i) { return i.at; }) : [middle(s.map.goal)]) : (s.spec.kind === "survival" ? near : alive).map(function (f) { return f.at; });
+    const goals = ["collect", "city"].includes(s.spec.kind) ? (s.items.some(function (i) { return !i.got; }) ? s.items.filter(function (i) { return !i.got; }).map(function (i) { return i.at; }) : [middle(s.map.goal)]) : (s.spec.kind === "survival" ? near : alive).map(function (f) { return f.at; });
     if (!goals.length) return {};
     const at = cellOf(p.at);
     for (const avoid of s.spec.kind === "collect" ? [danger, null] : [null]) {

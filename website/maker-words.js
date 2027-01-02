@@ -22,10 +22,17 @@
   };
   const COLORS = { red: "#e63946", orange: "#f3722c", yellow: "#ffd23f", green: "#2dc653", blue: "#3a86ff", purple: "#8338ec", pink: "#ff70a6", white: "#f8f9fa", black: "#101014", gray: "#8d99ae", grey: "#8d99ae", brown: "#7f4f24", gold: "#ffbf00", teal: "#2a9d8f" };
   const PARTS = { sky: "sky", floor: "floor", ground: "floor", wall: "wall", walls: "wall", blocks: "wall", coin: "item", coins: "item", stars: "item", player: "player", hero: "player", car: "player", character: "player", exit: "goal", goal: "goal", enemies: "foe", enemy: "foe", monsters: "foe", rivals: "foe" };
-  const FOES = "enem(?:y|ies)|monsters?|ghosts?|zombies?|robots?|aliens?|dragons?|sharks?|spiders?|bad guys?|rivals?|cars?|racers?|opponents?|guards?|dinosaurs?|vampires?";
-  const ITEMS = "coins?|stars?|gems?|diamonds?|crystals?|keys?|treasures?|apples?|candies|pizzas?|hearts?|fish|prizes?|bones?|eggs?|flowers?|books?";
+  const FOES = "enem(?:y|ies)|monsters?|ghosts?|zombies?|robots?|aliens?|dragons?|sharks?|spiders?|bad guys?|rivals?|cars?|racers?|opponents?|guards?|dinosaurs?|vampires?|drones?|npcs?|pedestrians?";
+  const ITEMS = "coins?|stars?|gems?|diamonds?|crystals?|keys?|treasures?|apples?|candies|pizzas?|hearts?|fish|prizes?|bones?|eggs?|flowers?|books?|missions?|deliveries|delivery";
 
   const SIMS = [["ecosystem", /\b(ecosystem|rabbits?|fox(es)?|predators?|prey|food chain|wildlife|animals? population)\b/], ["spread", /\b(virus|flu|disease|epidemic|pandemic|illness|germs?|infection|vaccin\w+)\b/], ["orbit", /\b(orbit|satellite|launch a rocket|rocket launch|gravity assist|space ?flight)\b/], ["cannon", /\b(cannon|projectile|catapult|trajectory|artillery|basketball shot|throw a ball)\b/], ["hustle", /\b(hustle|side job|gig|start(ing)? a business|business simulat\w+)\b/], ["shop", /\b(shop|store|lemonade|bakery|restaurant|economy|supply and demand|profit|money|business)\b/], ["traffic", /\b(traffic|intersection|stop ?lights?|road network)\b/]];
+  // References describe a genre only; no titles, characters, assets or levels are imported.
+  const INSPIRATION = [
+    ["city", /\b(grand theft auto|gta|open[ -]world(?: city| urban)?|city sandbox|urban adventure|city missions?)\b/i],
+    ["race", /\b(need for speed|street rac(?:e|ing)|arcade rac(?:e|ing)|racing simulator)\b/i],
+    ["shooter", /\b(call of duty|cod|first[ -]person shooter|fps|tactical shooter)\b/i]
+  ];
+  function inspiration(words) { return INSPIRATION.find(function (row) { return row[1].test(words); }); }
   const KINDS = [
     ["code", /\b(vibe.?cod\w*|coding|programming|program a robot|learn to code|robot maze)\b/],
     ["detective", /\b(reverse.?engineer\w*|mystery machine|detective|crack the|secret rule|code ?breaker|hack(er|ing)?|escape room|puzzle)\b/],
@@ -87,7 +94,8 @@
     const typed = questions(raw, spec.seed);
     const sim = SIMS.find(function (row) { return row[1].test(text); });
     const wantsSim = /\b(simulat\w+|sim|model of|experiment)\b/.test(text);
-    let kind = KINDS.find(function (row) { return row[1].test(text); });
+    const reference = inspiration(text);
+    let kind = reference || KINDS.find(function (row) { return row[1].test(text); });
     if (typed.length) kind = ["quiz"];
     if (!before || (kind && /\b(make it|turn it into|change it to|now) an? \b/.test(text))) {
       if (sim && (wantsSim || !kind)) { spec.kind = "simulation"; spec.sim = sim[0]; }
@@ -95,18 +103,22 @@
       else if (kind) spec.kind = kind[0];
       else spec.kind = "collect";
       const odd = text.match(NOT_YET);
-      if (odd && (!kind || kind[0] === "collect")) note = "I don't have built-in rules for " + odd[0] + ", so this is the closest game I can make myself. To get exactly what you asked for, use \u201cHave a coding model build it\u201d.";
+      if (odd) note = "I don't have built-in rules for " + odd[0] + ", so this is a local prototype only. For additional mechanics, use \u201cHave a coding model build it\u201d.";
+      if (reference) note = [note, "Original " + LABELS[reference[0]].toLowerCase() + " inspired by the genre, not a recreation of an existing game. " + (reference[0] === "city" ? "This is a bounded city mission prototype, not a streamed open world." : reference[0] === "shooter" ? "This is a local third-person arena prototype, not a full campaign or online FPS." : "This is a local racing prototype, not a full automotive simulation.")].filter(Boolean).join(" ");
+      if (!kind && !wantsSim && !odd) note = "I don't recognize that game concept yet. This is a collecting prototype; use the coding model for other mechanics, or describe the genre and goals.";
       did.push("Kind: " + LABELS[spec.kind] + (spec.sim ? " (" + root.DreamSims.LIST[spec.sim].label + ")" : ""));
     }
     if (/\b(4d|four.?d|fourth dimension|4.?dimension\w*|hyper)\b/.test(text)) { spec.dims = 4; did.push("4D: on"); } else if (/\b(3d|no 4d|without 4d)\b/.test(text)) { spec.dims = 3; did.push("3D"); }
     const theme = Object.keys(THEMES).find(function (name) { return THEMES[name][0].test(text); });
     if (theme && (!before || /\b(theme|world|make it|turn it|set in|in a|in the|in space|look)\b/.test(text))) { spec.theme = theme; spec.style = Object.assign({}, THEMES[theme][1]); did.push("Look: " + theme); }
-    else if (!before) { spec.theme = spec.sim === "orbit" ? "space" : "day"; spec.style = Object.assign({}, THEMES[spec.theme][1]); }
+    else if (!before) { spec.theme = spec.kind === "city" ? "city" : spec.sim === "orbit" ? "space" : "day"; spec.style = Object.assign({}, THEMES[spec.theme][1]); }
     if (/\b(huge|giant|massive|open world)\b/.test(text)) { spec.cols = 23; spec.rows = 17; did.push("Size: huge"); } else if (/\b(bigger|big|large)\b/.test(text)) { spec.cols = before ? spec.cols + 4 : 19; spec.rows = before ? spec.rows + 2 : 13; did.push("Size: bigger"); } else if (/\b(smaller|small|tiny)\b/.test(text)) { spec.cols = Math.max(9, spec.cols - 4); spec.rows = Math.max(7, spec.rows - 2); did.push("Size: smaller"); }
     if (/\b(harder|hard|difficult|expert)\b/.test(text)) { spec.hard = before && /harder/.test(text) ? Math.min(2, spec.hard + 1) : 2; did.push("Hard"); } else if (/\b(easier|easy|simple|kids?|toddlers?|beginner)\b/.test(text)) { spec.hard = before && /easier/.test(text) ? Math.max(0, spec.hard - 1) : 0; did.push("Easy"); }
     const more = function (key, noun, most, label) { const n = count(text, noun); if (n === null) return; const add = new RegExp("\\b(add|more|extra)\\b").test(text) && before; spec[key] = Math.min(most, add ? (spec[key] || 0) + n : n); did.push(label + ": " + spec[key]); };
-    more("items", ITEMS, 30, "Things to collect");
-    more("foes", FOES, 16, spec.kind === "race" ? "Other cars" : "Enemies");
+    const motionSpeed = text.match(/\b(?:movement|move|player) speed\s*(?:of|=|:)?\s*(\d+(?:\.\d+)?)\b/);
+    if (motionSpeed) { spec.moveSpeed = Math.max(3, Math.min(10, Math.round(Number(motionSpeed[1])))); did.push("Movement speed: " + spec.moveSpeed); }
+    more("items", ITEMS, 30, spec.kind === "city" ? "Missions" : "Things to collect");
+    more("foes", FOES, 16, spec.kind === "race" ? "Other cars" : spec.kind === "city" ? "Pedestrians" : "Enemies");
     more("laps", "laps?", 9, "Laps");
     const time = text.match(new RegExp("\\b" + NUMBER + "[ -]?(seconds?|minutes?)\\b"));
     if (time) { spec.seconds = value(time[1]) * (/^min/.test(time[2]) ? 60 : 1); did.push("Time: " + Math.min(180, spec.seconds) + " seconds"); }
@@ -130,7 +142,7 @@
     if (before && !did.length) return { spec: before, did: [], note: "I didn't understand that change. Try a color, a number of enemies or things, harder, easier, bigger, 4D, a look or a title." };
     return { spec: spec, did: did, note: note };
   }
-  const LABELS = { collect: "Collecting game", race: "Racing game", shooter: "Shooter", survival: "Survival game", platform: "Jumping game", quiz: "Question game", code: "Coding game", detective: "Reverse-engineering game", simulation: "Simulation" };
+  const LABELS = { city: "City mission game", collect: "Collecting game", race: "Racing game", shooter: "Shooter", survival: "Survival game", platform: "Jumping game", quiz: "Question game", code: "Coding game", detective: "Reverse-engineering game", simulation: "Simulation" };
 
   // ---- Movies and ads --------------------------------------------------------
   const PLACES = [["space", /\b(space|star|planet|rocket|moon|galaxy)/], ["ocean", /\b(ocean|sea|boat|beach|water|river|island|ship)/], ["desert", /\b(desert|sand|heat|canyon)/], ["forest", /\b(forest|woods|tree|park|garden|farm|field|country)/], ["tunnel", /\b(tunnel|cave|subway|train|underground|basement)/], ["rooftop", /\b(roof|sky|night|balcony|apartment)/], ["stage", /\b(stage|show|concert|sing|dance|crowd|mic|club|perform|church|school|class)/], ["city", /\b(city|street|town|shop|store|car|office|work|home|house|block)/]];
@@ -224,9 +236,48 @@
       "## Check before you start", "", "Rules differ by place. Ask your city or state about licenses, permits, insurance and taxes. Food, hair, childcare and driving often need them.", "", "These numbers are the ones you typed or examples to replace. They are not a promise of income."]).filter(function (line, i, all) { return line !== "" || all[i - 1] !== ""; }).join("\n");
   }
 
+  /** Summarize bounded, authorized synthetic/user-owned motion samples; never infer a specific game. */
+  function telemetry(frames) {
+    if (!Array.isArray(frames) || frames.length < 2 || frames.length > 2000) throw new Error("Use 2–2000 telemetry frames.");
+    const number = function (v) { return typeof v === "number" && Number.isFinite(v) && Math.abs(v) <= 1e6; };
+    const vector = function (v) { return Array.isArray(v) && v.length === 3 && v.every(number); };
+    const kinds = new Set(["player", "npc", "vehicle", "rigid_body", "sensor"]);
+    let last = null, previous = new Map(), speeds = [], accel = [], roles = new Set();
+    for (const frame of frames) {
+      if (!frame || !number(frame.t) || frame.t < 0 || (last !== null && frame.t <= last) || !Array.isArray(frame.entities) || frame.entities.length > 128) throw new Error("Invalid telemetry frame or time.");
+      const now = new Map();
+      for (const entity of frame.entities) {
+        if (!entity || typeof entity.id !== "string" || !/^[A-Za-z0-9_-]{1,64}$/.test(entity.id) || now.has(entity.id) || !kinds.has(entity.type) || !vector(entity.pos) || !vector(entity.vel)) throw new Error("Invalid or duplicate telemetry entity.");
+        now.set(entity.id, entity);
+        roles.add(entity.type);
+        speeds.push(Math.hypot(entity.vel[0], entity.vel[2]));
+        const old = previous.get(entity.id);
+        if (old) {
+          if (old.type !== entity.type) throw new Error("Telemetry entity type changed.");
+          const value = (entity.vel[1] - old.vel[1]) / (frame.t - last);
+          if (!number(value)) throw new Error("Telemetry acceleration is out of bounds.");
+          accel.push(value);
+        }
+      }
+      last = frame.t; previous = now;
+    }
+    if (!accel.length) throw new Error("No repeated entities for motion analysis.");
+    const round = function (v) { return Math.round(v * 1000) / 1000; };
+    // This is observed acceleration, not necessarily gravity (collisions and input may contribute).
+    return { frameCount: frames.length, motionSamples: accel.length, maxObservedHorizontalSpeed: round(speeds.reduce(function (a,b) { return Math.max(a,b); }, 0)), meanObservedVerticalAcceleration: round(accel.reduce(function (a,b) { return a+b; }, 0) / accel.length), roles: Array.from(roles).sort(), limitation: "Observed samples only; no gravity, control law, or original level reconstruction is proven." };
+  }
+
+  /** Generic starter from observed roles; never recover a source game's identity or layout. */
+  function telemetryPrompt(report) {
+    const genre = report.roles.includes("vehicle") ? "city sandbox game" : "exploration collecting game";
+    const speed = Math.max(3, Math.min(10, Math.round(report.maxObservedHorizontalSpeed)));
+    return "Original " + genre + " with move speed " + speed;
+  }
   /** Which maker do these words need? */
   function wants(words) {
     const t = String(words).toLowerCase();
+    if (inspiration(t) && /\b(game|build|make|create|design|vibe.?code)\b/.test(t)) return "game";
+    if (/\b(game)\b/.test(t) && !/\b(ad|ads|advert\w*|commercial|promo|lesson|course|class|teach)\b/.test(t)) return "game";
     if (/\b(ad|ads|advert\w*|commercial|promo)\b/.test(t)) return "ad";
     if (/\b(invent\w*|prototype|gadget|device|machine that|blueprint|robot that|drone)\b/.test(t)) return "invention";
     if (/\b(lesson|course|class|teach)\b/.test(t)) return "lesson";
@@ -248,5 +299,5 @@
     return made;
   }
 
-  root.DreamWords = { THEMES: THEMES, LABELS: LABELS, world: world, questions: questions, script: script, movie: movie, movieMood: movieMood, adBrief: adBrief, ad: ad, hustle: hustle, hustleSums: sumsOf, hustlePlan: hustlePlan, song: song, wants: wants };
+  root.DreamWords = { telemetryPrompt: telemetryPrompt, telemetry: telemetry, inspiration: inspiration, THEMES: THEMES, LABELS: LABELS, world: world, questions: questions, script: script, movie: movie, movieMood: movieMood, adBrief: adBrief, ad: ad, hustle: hustle, hustleSums: sumsOf, hustlePlan: hustlePlan, song: song, wants: wants };
 })(typeof globalThis !== "undefined" ? globalThis : this);

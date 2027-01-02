@@ -34,7 +34,7 @@
       worker.postMessage({ id: 1, recipe: recipe });
     });
   }
-  const songFor = function (spec) { const genre = { race: "house", shooter: "drill", survival: "trap", platform: "pop", collect: "afrobeats", quiz: "lofi", code: "lofi", detective: "lofi", simulation: "cinematic" }[spec.kind]; return spec.recipe || B.recipe({ seed: "game" + spec.seed, genre: genre, mood: spec.theme === "spooky" ? "tense" : undefined, seconds: 32 }); };
+  const songFor = function (spec) { const genre = { city: "house", race: "house", shooter: "drill", survival: "trap", platform: "pop", collect: "afrobeats", quiz: "lofi", code: "lofi", detective: "lofi", simulation: "cinematic" }[spec.kind]; return spec.recipe || B.recipe({ seed: "game" + spec.seed, genre: genre, mood: spec.theme === "spooky" ? "tense" : undefined, seconds: 32 }); };
   async function voiceOf(use) { const id = by("use-voice").value; if (!id) return null; const entry = await P.use(id, use); const sound = new AudioContext({ sampleRate: B.RATE }); try { const data = await sound.decodeAudioData(await entry.blob.arrayBuffer()); const one = new Float32Array(data.length); for (let c = 0; c < data.numberOfChannels; c += 1) { const side = data.getChannelData(c); for (let i = 0; i < one.length; i += 1) one[i] += side[i] / data.numberOfChannels; } return { entry: entry, samples: one }; } finally { sound.close(); } }
   async function pictureOf(use) { const id = by("use-picture").value; if (!id) return null; const entry = await P.use(id, use); return { entry: entry, image: await picture(entry.blob) }; }
   const wavOf = function (beat) { return new Blob([B.wav(beat.left, beat.right)], { type: "audio/wav" }); };
@@ -348,6 +348,15 @@
     if (type === "song" && /^(audio|video)\//.test(blob.type)) { const sound = new AudioContext(); try { const data = await sound.decodeAudioData(await blob.arrayBuffer()); const one = Float32Array.from(data.getChannelData(0)); const s = L.sound(one, data.sampleRate); return { facts: ["Speed: about " + s.bpm + " beats a minute", "Key: probably " + s.key + (s.sure < 70 ? " (not very sure)" : ""), "Energy: " + Math.round(s.energy * 100) + " out of 100", "Length: " + s.seconds + " seconds", "The tune, words and sounds are not copied."], recipe: L.recipeFrom(s, name + s.seconds) }; } catch (error) { throw new Error(error.message || "This browser can't open that sound."); } finally { sound.close(); } }
     if ((type === "movie" || type === "ad") && /^video\//.test(blob.type)) { const s = L.pictures(await videoFrames(blob)); return { facts: [s.scenes + " scenes in " + s.seconds + " seconds, about " + s.each + " seconds each", "Brightness: " + s.light + " out of 100", "Closest DreamCo look: " + s.look, "Its pictures, people and words are not copied."], film: s }; }
     if (type === "hustle") { const s = L.sales(await blob.text()); return { facts: [s.sales + " sales read", "Usual price: $" + s.price, s.cost === null ? "No cost column found" : "Usual cost: $" + s.cost, s.week === null ? "No dates found, so customers a week is unknown" : "About " + s.week + " sold a week"], sales: s }; }
+    if ((type === "game" || type === "simulation") && /\.json$/i.test(name)) {
+      if (blob.size > 2000000) throw new Error("Telemetry or game design exceeds the local size limit.");
+      let raw; try { raw = JSON.parse(await blob.text()); } catch (_) { raw = null; }
+      if (raw && raw.schema === "dreamco.gametitan.telemetry.v1") {
+        if (right === "public") throw new Error("Telemetry files require ownership, explicit permission, or a license that allows analysis.");
+        const motion = D.telemetry(raw.frames);
+        return { facts: ["Authorized input attested by the user; rights have not been independently verified.", motion.frameCount + " frames and " + motion.motionSamples + " repeated motion samples", "Maximum observed horizontal speed: " + motion.maxObservedHorizontalSpeed, "Mean observed vertical acceleration: " + motion.meanObservedVerticalAcceleration, motion.limitation], words: D.telemetryPrompt(motion), telemetry: motion };
+      }
+    }
     if (/\.(json|html?)$/i.test(name)) try { const back = X.readBack(await blob.text()); const v = back.value; return { facts: back.type === "world" ? ["A DreamCo " + D.LABELS[v.kind].toLowerCase() + " called " + v.title, (v.dims === 4 ? "4D with " + v.layers + " layers" : "3D") + ", " + v.theme + " look", "All its settings were recovered."] : back.type === "invention" ? ["A DreamCo invention with " + v.parts.length + " parts", "All its settings were recovered."] : ["A DreamCo lesson with " + v.steps.length + " parts"], back: back }; } catch (error) { if (error.message !== "not a DreamCo file" && !(error instanceof SyntaxError)) throw error; }
     if (type === "invention") { const s = L.solid(new Uint8Array(await blob.arrayBuffer()), name); const facts = ["Size: " + s.size.join(" \u00d7 ") + " (in the file's own units)", s.triangles.toLocaleString() + " triangles"]; if (s.volume) facts.push("Solid volume: " + s.volume + " cubic units"); if (s.parts.length) facts.push("Named parts: " + s.parts.slice(0, 12).join(", ")); return { facts: facts, solid: s }; }
     if (type === "lesson") { const text = (await blob.text()).slice(0, 100000); const steps = text.split(/\n(?=#{1,4}\s)|\n{3,}/).map(function (p) { const m = p.trim().match(/^#{1,4}\s+(.+)\n?([\s\S]*)$/); return m ? { title: m[1].trim(), text: m[2].trim() } : { title: "", text: p.trim() }; }).filter(function (p) { return p.text || p.title; }).slice(0, 40); if (!steps.length) throw new Error("There are no words in that file."); return { facts: [steps.length + " parts found", "Check that you may teach from these notes."], steps: steps }; }
@@ -377,7 +386,7 @@
     const vibe = mode !== "reverse", words = vibe ? by("idea").value.trim() : "", f = mode === "vibe" ? null : found;
     if (mode !== "vibe" && !f) throw new Error("Open something to study first.");
     if (vibe && !words) throw new Error("Say what you want first.");
-    const learned = f ? ["Built from what I learned, not copied"] : [];
+    const learned = f ? [f.telemetry ? "Original prototype from your prompt or a generic motion-informed starter; this is not a proven reconstruction of source physics." : "Built from what I learned, not copied"] : [];
     if (f && f.back && mode !== "vibe") {
       if (f.back.type === "world") { const next = words ? D.world(words, f.back.value) : { spec: f.back.value, did: ["Recovered from the file"], note: "" }; const kept = W.make(next.spec); const face = await pictureOf("game"); return showWorld({ spec: kept.spec, did: next.did, test: kept.test, note: next.note || kept.note }, face); }
       if (f.back.type === "invention") { if (!words) return showInvention(f.back.value, ["Recovered from the file"]); const next = I.design(f.back.value.idea + ". " + words); next.name = f.back.value.name; return showInvention(next, ["Recovered, then changed: " + words]); }
@@ -391,7 +400,7 @@
       const next = D.world(text);
       const kept = W.make(next.spec);
       showWorld({ spec: kept.spec, did: next.did.concat(learned), test: kept.test, note: [next.note, kept.note].filter(Boolean).join(" ") }, face);
-      return say("Your " + type + " is ready.");
+      return say("Your local " + type + " prototype is ready to play.");
     }
     if (type === "song") { const voice = await voiceOf("song"); const next = f && f.recipe ? (words ? D.song(words, f.recipe) : { recipe: f.recipe, did: [] }) : D.song(words); return showSong(next.recipe, next.did.concat(learned), voice); }
     if (type === "movie") { if (f && !words) throw new Error("I know the pace and look now. Choose \u201cDo both\u201d and say what your movie is about."); const text = D.script(words); return showMovie(text, words.length < 50 ? words.replace(/[.!?]+$/, "") : "My movie", learned.concat(f && f.film ? "Look: " + f.film.look : ""), f && f.film ? { look: f.film.look } : {}); }
