@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open City — GTA-style starter game</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+#city{width:100%;max-width:720px;height:auto;background:#1a1d24;border-radius:10px;touch-action:none}
+.city-pad{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.city-pad button{min-width:56px;min-height:48px}
+</style>
+</head>
+<body>
+<div id="nav-placeholder"></div><script src="nav.js"></script>
+<main class="container">
+<h1>Open City</h1>
+<p>An original GTA-style starter: walk the city, take a car, drive, do delivery missions for cash, and outrun the police when your wanted stars rise. This is the open-city template your game builder was missing.</p>
+<p><strong>Controls:</strong> WASD / arrow keys move and drive · Shift run · <strong>E</strong> get in / out of a car · touch buttons on phone.</p>
+<p id="hud" role="status"></p>
+<canvas id="city" width="720" height="520"></canvas>
+<div class="city-pad">
+<button data-k="left" class="btn" type="button">◀</button>
+<button data-k="up" class="btn" type="button">▲</button>
+<button data-k="down" class="btn" type="button">▼</button>
+<button data-k="right" class="btn" type="button">▶</button>
+<button id="car-btn" class="btn btn-primary" type="button">Get in / out (E)</button>
+<button id="restart" class="btn" type="button">Restart</button>
+</div>
+<p id="msg"></p>
+<p><a href="game-builder.html">Game builder</a> · <a href="vibe-game-builder.html">Make a game from words</a> · <a href="dream-maker.html">Make anything</a></p>
+</main>
+<script src="open-city-core.js"></script>
+<script>
+(function(){
+"use strict";
+var C=window.DreamCity, canvas=document.getElementById("city"), ctx=canvas.getContext("2d");
+var state=C.newGame(20270101), keys={}, msg=document.getElementById("msg");
+var scale=26;
+function draw(){
+  var p=state.player;
+  var camX=Math.max(0,Math.min(state.size-canvas.width/scale,p.x-canvas.width/scale/2));
+  var camY=Math.max(0,Math.min(state.size-canvas.height/scale,p.y-canvas.height/scale/2));
+  ctx.fillStyle="#232833";ctx.fillRect(0,0,canvas.width,canvas.height);
+  for(var y=0;y<state.size;y++)for(var x=0;x<state.size;x++){
+    var sx=(x-camX)*scale, sy=(y-camY)*scale;
+    if(sx<-scale||sy<-scale||sx>canvas.width||sy>canvas.height)continue;
+    if(C.isRoad(x+0.5,y+0.5)){ctx.fillStyle="#3a3f4a";ctx.fillRect(sx,sy,scale,scale);
+      ctx.fillStyle="#565d6d";ctx.fillRect(sx+scale/2-1,sy+scale/2-1,2,2);}
+    else{ctx.fillStyle=["#5b4a68","#486581","#6d597a","#355070"][(x*7+y*13)%4];ctx.fillRect(sx+2,sy+2,scale-4,scale-4);
+      ctx.fillStyle="rgba(255,230,150,.75)";ctx.fillRect(sx+7,sy+7,4,4);ctx.fillRect(sx+16,sy+15,4,4);}
+  }
+  function dot(x,y,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc((x-camX)*scale,(y-camY)*scale,r,0,7);ctx.fill();}
+  dot(state.mission.x,state.mission.y,12,"rgba(255,209,63,.35)");dot(state.mission.x,state.mission.y,6,"#ffd13f");
+  state.peds.forEach(function(ped){dot(ped.x,ped.y,4,"#f2c9a0");});
+  function car(c,color,label){
+    ctx.save();ctx.translate((c.x-camX)*scale,(c.y-camY)*scale);ctx.rotate(c.angle);
+    ctx.fillStyle=color;ctx.fillRect(-13,-7,26,14);ctx.fillStyle="#17202c";ctx.fillRect(-4,-5,9,10);
+    ctx.fillStyle="#fff";ctx.fillRect(10,-6,3,4);ctx.fillRect(10,2,3,4);ctx.restore();
+    if(label){ctx.fillStyle="#fff";ctx.font="bold 11px sans-serif";ctx.fillText(label,(c.x-camX)*scale-10,(c.y-camY)*scale-14);}
+  }
+  state.cars.forEach(function(c,i){car(c,c.color,i===p.inCar?"YOU":"");});
+  state.police.forEach(function(cop){car(cop,"#f5f7fa","POLICE");dot(cop.x,cop.y,4,"#2f6bff");});
+  if(p.inCar<0){dot(p.x,p.y,7,"#37e08b");ctx.fillStyle="#fff";ctx.font="bold 11px sans-serif";ctx.fillText("YOU",(p.x-camX)*scale-10,(p.y-camY)*scale-12);}
+  /* minimap */
+  var ms=130/state.size;ctx.fillStyle="rgba(10,14,22,.85)";ctx.fillRect(canvas.width-140,10,130,130);
+  for(var my=0;my<state.size;my+=2)for(var mx=0;mx<state.size;mx+=2)if(C.isRoad(mx,my)){ctx.fillStyle="#4a5265";ctx.fillRect(canvas.width-140+mx*ms,10+my*ms,2,2);}
+  ctx.fillStyle="#ffd13f";ctx.fillRect(canvas.width-140+state.mission.x*ms-2,10+state.mission.y*ms-2,5,5);
+  ctx.fillStyle="#37e08b";ctx.fillRect(canvas.width-140+p.x*ms-2,10+p.y*ms-2,5,5);
+  state.police.forEach(function(cop){ctx.fillStyle="#ff4d4d";ctx.fillRect(canvas.width-140+cop.x*ms-2,10+cop.y*ms-2,4,4);});
+  var stars="★".repeat(Math.ceil(state.wanted))+"☆".repeat(5-Math.ceil(state.wanted));
+  document.getElementById("hud").textContent="💵 $"+state.money+" · Wanted "+stars+" · Missions done "+state.mission.done+
+    (state.busted>3?" · Busted meter "+Math.round(state.busted)+"%":"")+" · "+state.mission.text+
+    (state.lastCrime&&state.wanted>0?" · Last crime: "+state.lastCrime:"");
+  if(state.over){ctx.fillStyle="rgba(0,0,0,.65)";ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle="#fff";ctx.font="bold 34px sans-serif";ctx.textAlign="center";
+    ctx.fillText(state.over,canvas.width/2,canvas.height/2);ctx.font="18px sans-serif";
+    ctx.fillText("Press Restart to play again. Cash kept: $"+state.money,canvas.width/2,canvas.height/2+36);ctx.textAlign="left";}
+}
+var last=performance.now();
+function frame(now){
+  var dt=Math.min(0.05,(now-last)/1000);last=now;
+  C.move(state,{up:keys.up,down:keys.down,left:keys.left,right:keys.right,run:keys.run},dt);
+  draw();requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+var map={ArrowUp:"up",KeyW:"up",ArrowDown:"down",KeyS:"down",ArrowLeft:"left",KeyA:"left",ArrowRight:"right",KeyD:"right",ShiftLeft:"run",ShiftRight:"run"};
+document.addEventListener("keydown",function(e){
+  if(map[e.code]){keys[map[e.code]]=true;e.preventDefault();}
+  if(e.code==="KeyE")msg.textContent=C.toggleCar(state);
+});
+document.addEventListener("keyup",function(e){if(map[e.code])keys[map[e.code]]=false;});
+document.querySelectorAll("[data-k]").forEach(function(btn){
+  var k=btn.dataset.k;
+  btn.addEventListener("pointerdown",function(e){e.preventDefault();keys[k]=true;});
+  ["pointerup","pointerleave","pointercancel"].forEach(function(ev){btn.addEventListener(ev,function(){keys[k]=false;});});
+});
+document.getElementById("car-btn").addEventListener("click",function(){msg.textContent=C.toggleCar(state);});
+document.getElementById("restart").addEventListener("click",function(){state=C.newGame(Date.now()%100000);msg.textContent="New city, fresh start.";});
+msg.textContent="Walk to a parked car and press E, then follow the gold marker.";
+})();
+</script>
+</body>
+</html>
