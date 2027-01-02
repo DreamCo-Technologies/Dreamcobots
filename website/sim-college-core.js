@@ -104,5 +104,76 @@
     state.log.push("Sold product batch (+$140).");
     return state.log[state.log.length - 1];
   }
-  root.DreamSimCollege = { catalog: catalog, search: search, newLife: newLife, act: act, advanceDay: advanceDay, sell: sell, OCCUPATIONS: OCCUPATIONS };
+  
+  /* Expansion: more OOH titles + per-job tools/equipment/positions */
+  var MORE = {
+    "Management": ["Medical/Health Services Manager","Natural Sciences Manager","Public Relations Manager","Training Manager","Lodging Manager","Funeral Home Manager","Gaming Manager","Compensation Manager"],
+    "Business & Financial": ["Actuary","Appraiser","Claims Adjuster","Compliance Officer","Credit Counselor","Fundraiser","Management Analyst","Meeting/Event Planner","Personal Financial Advisor"],
+    "Computer & Math": ["Computer Programmer","Information Security Analyst","Operations Research Analyst","Computer Hardware Engineer","Quality Assurance Analyst"],
+    "Architecture & Engineering": ["Biomedical Engineer","Computer Hardware Engineer","Health/Safety Engineer","Industrial Engineer","Marine Engineer","Materials Engineer","Mining Engineer","Nuclear Engineer","Petroleum Engineer","Landscape Architect"],
+    "Healthcare Practitioners": ["Chiropractor","Optometrist","Podiatrist","Audiologist","Dietitian","Occupational Therapist","Speech-Language Pathologist","Respiratory Therapist","Physician Assistant","Nurse Practitioner"],
+    "Construction & Extraction": ["Boilermaker","Cement Mason","Drywall Installer","Glazier","Insulation Worker","Ironworker","Painter","Pipelayer","Plasterer","Sheet Metal Worker","Solar Photovoltaic Installer","Tile Setter"],
+    "Installation, Maintenance & Repair": ["Automotive Body Repairer","Diesel Mechanic","Electrical Power-Line Installer","Electronic Equipment Repairer","Maintenance Worker","Medical Equipment Repairer","Small Engine Mechanic","Telecom Equipment Installer","Wind Turbine Technician"],
+    "Production": ["Cabinetmaker","CNC Tool Operator","Food Processing Worker","Jeweler","Metal/Plastic Machine Worker","Printing Press Operator","Semiconductor Processor","Sewing Machine Operator","Woodworker"],
+    "Transportation & Material Moving": ["Air Traffic Controller","Cargo/Freight Agent","Crane/Tower Operator","Excavating Machine Operator","Industrial Truck Operator","Laborer/Material Mover","Packer/Packager","Railroad Conductor","Ship Engineer","Subway/Streetcar Operator","Tank Car Loader"],
+    "Education & Library": ["Adult Literacy Teacher","Career/Technical Teacher","Kindergarten Teacher","Middle School Teacher","Museum Technician","Postsecondary Teacher","School Counselor"],
+    "Arts, Design & Media": ["Actor","Announcer/DJ","Broadcast Technician","Dancer/Choreographer","Film/Video Editor","Floral Designer","Industrial Designer","Merchandise Displayer","Producer/Director","Public Relations Specialist","Technical Writer"],
+    "Protective Service": ["Bailiff","Crossing Guard","Fish/Game Warden","Parking Enforcement Officer","Private Detective","Transportation Security Screener"],
+    "Personal Care & Service": ["Animal Trainer","Baggage Porter","Casino Gaming Worker","Embalmer","Manicurist/Pedicurist","Mortician","Recreation Worker","Skincare Specialist","Ushers/Lobby Attendant"],
+    "Sales": ["Counter/Rental Clerk","Door-to-Door Sales Worker","Model","Parts Salesperson","Real Estate Broker","Sales Engineer","Securities/Commodities Sales Agent"],
+    "Office & Administrative": ["Billing Clerk","Cargo/Freight Agent","Court Clerk","File Clerk","Hotel Desk Clerk","Insurance Claims Clerk","Library Assistant","Loan Interviewer","New Accounts Clerk","Payroll Clerk","Postal Service Worker","Production Clerk","Statistical Assistant","Switchboard Operator"],
+    "Farming, Fishing & Forestry": ["Animal Breeder","Fallers","Fishing/Hunting Worker","Graders/Sorters Agricultural","Logging Equipment Operator"],
+    "Food Preparation & Serving": ["Dishwasher","Food Batchmaker","Food Server Nonrestaurant","Host/Hostess","Short Order Cook"],
+    "Building & Grounds": ["Maid/Housekeeping Cleaner"],
+    "Healthcare Support": ["Dental Assistant","Medical Equipment Preparer","Medical Transcriptionist","Occupational Therapy Assistant","Optician","Physical Therapist Assistant","Psychiatric Technician","Veterinary Assistant"],
+    "Community & Social Service": ["Health Education Specialist","Marriage/Family Therapist","Mental Health Counselor","Rehabilitation Counselor","School Social Worker","Substance Abuse Counselor"],
+    "Legal": ["Arbitrator/Mediator","Law Clerk"],
+    "Life, Physical & Social Science": ["Anthropologist","Archaeologist","Atmospheric Scientist","Biochemist","Clinical Lab Technologist","Environmental Science Technician","Forensic Science Technician","Genetic Counselor","Hydrologist","Microbiologist","Nuclear Technician","Sociologist","Zoologist"]
+  };
+  Object.keys(MORE).forEach(function (g) {
+    if (!OCCUPATIONS[g]) OCCUPATIONS[g] = [];
+    MORE[g].forEach(function (t) { if (!OCCUPATIONS[g].includes(t)) OCCUPATIONS[g].push(t); });
+  });
+  var GROUP_TOOLS = {
+    "Construction & Extraction": { tools: ["hammer","tape measure","level","drill","saw","wrench set"], equipment: ["crane","excavator","scaffold","cement mixer","forklift"], positions: ["apprentice","journeyman","foreman","superintendent"], safety: ["OSHA 30","hard hat","fall protection","PPE"] },
+    "Healthcare Practitioners": { tools: ["stethoscope","blood pressure cuff","thermometer","syringe"], equipment: ["X-ray","MRI","ventilator","patient monitor","EHR software"], positions: ["resident","attending","charge nurse","specialist"], safety: ["HIPAA","infection control","sharps safety"] },
+    "Computer & Math": { tools: ["laptop","code editor","terminal","version control"], equipment: ["servers","cloud platform","GPU cluster"], positions: ["junior developer","senior developer","tech lead","architect"], safety: ["cybersecurity hygiene","data privacy"] },
+    "Transportation & Material Moving": { tools: ["GPS","logbook/ELD","load straps"], equipment: ["semi truck","forklift","pallet jack","crane"], positions: ["driver","dispatcher","fleet manager"], safety: ["CDL rules","hours of service","cargo securement"] },
+    "Farming, Fishing & Forestry": { tools: ["shovel","pruners","soil tester"], equipment: ["tractor","combine","irrigation","greenhouse"], positions: ["farmhand","equipment operator","farm manager"], safety: ["pesticide safety","equipment lockout"] },
+    "Food Preparation & Serving": { tools: ["chef knife","cutting board","thermometer"], equipment: ["oven","grill","mixer","POS system"], positions: ["prep cook","line cook","sous chef","head chef"], safety: ["food handler card","knife safety","sanitation"] },
+    "Education & Library": { tools: ["lesson plans","whiteboard","gradebook"], equipment: ["projector","library catalog","LMS software"], positions: ["teacher assistant","teacher","department head","principal"], safety: ["child safety","emergency procedures"] },
+    "Production": { tools: ["calipers","hand tools","inspection gauges"], equipment: ["CNC machine","assembly line","3D printer","robotic arm"], positions: ["operator","machinist","quality inspector","plant manager"], safety: ["OSHA machine guarding","lockout/tagout","PPE"] },
+    "Installation, Maintenance & Repair": { tools: ["multimeter","socket set","diagnostic scanner"], equipment: ["lift","welder","HVAC gauges"], positions: ["helper","technician","master technician","shop owner"], safety: ["lockout/tagout","electrical safety","ASE/OSHA"] },
+    "Protective Service": { tools: ["radio","first aid kit","body camera"], equipment: ["patrol vehicle","fire engine","ambulance"], positions: ["officer","sergeant","captain","chief"], safety: ["de-escalation","CPR/AED","hazmat awareness"] }
+  };
+  var DEFAULT_TOOLS = { tools: ["computer","phone","notebook"], equipment: ["office software","internet"], positions: ["entry level","experienced","lead","manager"], safety: ["workplace safety basics"] };
+  function jobProfile(title) {
+    var group = null;
+    Object.keys(OCCUPATIONS).forEach(function (g) { if (OCCUPATIONS[g].includes(title)) group = g; });
+    if (!group) return null;
+    var t = GROUP_TOOLS[group] || DEFAULT_TOOLS;
+    return { title: title, group: group, tools: t.tools, equipment: t.equipment, positions: t.positions, safety: t.safety,
+      courses: COURSES.filter(function (c) { return c.toLowerCase().includes(title.split(" ")[0].toLowerCase()); }).concat(t.safety) };
+  }
+  /* AI / robot / software student: policy runner over the same life loop */
+  function runAgent(days, job, course) {
+    var life = newLife("AI Student"); life.job = job || "Electrician";
+    var actions = 0;
+    for (var d = 0; d < (days || 7); d++) {
+      var plan = ["work", "study", "eat", "hobby", "socialize", "shower", "pet", "sleep"];
+      if (d === 0) act(life, "order");
+      if (life.inventory.length) sell(life);
+      plan.forEach(function (a) {
+        var arg = a === "study" ? (course || "OSHA 30 Construction") : a === "hobby" ? "Coding" : a === "pet" ? "Dog" : null;
+        if (a === "sleep") advanceDay(life);
+        act(life, a, arg); actions++;
+      });
+    }
+    var needsAvg = Object.values(life.needs).reduce(function (a, b) { return a + b; }, 0) / 6;
+    return { days: days || 7, job: life.job, money: life.money, skills: life.skills,
+      needsAverage: Math.round(needsAvg), actions: actions, log: life.log,
+      verdict: life.money > 500 && needsAvg >= 40 ? "Thriving student" : "Needs support" };
+  }
+
+  root.DreamSimCollege = { jobProfile: jobProfile, runAgent: runAgent, catalog: catalog, search: search, newLife: newLife, act: act, advanceDay: advanceDay, sell: sell, OCCUPATIONS: OCCUPATIONS };
 })(typeof window !== "undefined" ? window : globalThis);

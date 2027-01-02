@@ -33,8 +33,10 @@
 <button id="sell" class="btn" type="button">Sell stock (+$140)</button>
 <pre id="log"></pre></section>
 <section class="card"><h2>Supply chain &amp; networking</h2><ul id="chain"></ul>
-<p>Occupation structure follows the U.S. Bureau of Labor Statistics <a href="https://www.bls.gov/ooh/">Occupational Outlook Handbook</a>. This is a starter catalog (188 job titles in 23 groups) built to expand to the full handbook; simulation outcomes are educational, not real credentials — OSHA and license courses here do not certify you.</p></section>
+<p>Occupation structure follows the U.S. Bureau of Labor Statistics <a href="https://www.bls.gov/ooh/">Occupational Outlook Handbook</a>. This is a starter catalog (300+ job titles in 23 groups) built to expand to the full handbook; simulation outcomes are educational, not real credentials — OSHA and license courses here do not certify you.</p></section>
 </div>
+<section class="card"><h2>Job profile: tools, equipment, positions, safety</h2><pre id="profile"></pre>
+<h2>AI / robot student run</h2><button id="agent" class="btn btn-primary" type="button">Run AI student for 7 days</button><pre id="agent-out"></pre></section>
 <p><a href="open-city.html">Open City world</a> · <a href="real-city-builder.html">Real City Builder</a> · <a href="industry-builder.html">Industry Builder</a> · <a href="dreamco-institute.html">DreamCo Institute</a> · <a href="model-test-lab.html">Model Test Lab (test AI here)</a></p>
 </main>
 <script src="sim-college-core.js"></script>
@@ -69,6 +71,10 @@ document.querySelectorAll("[data-act]").forEach(function(b){b.addEventListener("
   S.act(life,b.dataset.act,arg);show();
 });});
 $("order").addEventListener("click",function(){S.act(life,"order");show();});
+function profile(){var p=S.jobProfile($("job").value);$("profile").textContent=p?JSON.stringify(p,null,1):"";}
+$("job").addEventListener("change",profile);profile();
+$("agent").addEventListener("click",function(){var r=S.runAgent(7,$("job").value,$("course").value);
+$("agent-out").textContent=r.verdict+" · money $"+r.money+" · needs avg "+r.needsAverage+" · skills "+JSON.stringify(r.skills)+"\n"+r.log.slice(-8).join("\n");});
 $("sell").addEventListener("click",function(){S.sell(life);show();});
 })();
 </script></body></html>

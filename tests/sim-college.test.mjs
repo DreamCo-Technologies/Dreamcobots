@@ -29,3 +29,11 @@ test("page wires catalog, life actions and honest credential limit", () => {
   assert.match(page, /do not certify you/);
   assert.match(page, /Occupational Outlook Handbook/);
 });
+test("expanded catalog, job profiles, AI student runner", () => {
+  const c = S.catalog();
+  assert.ok(c.counts.occupations >= 300, String(c.counts.occupations));
+  const p = S.jobProfile("Electrician");
+  assert.ok(p && p.tools.length && p.equipment.length && p.positions.length && p.safety.length);
+  const r = S.runAgent(7, "Electrician", "OSHA 30 Construction");
+  assert.ok(r.money > 500 && r.actions === 56 && r.skills.Electrician === 7);
+});
