@@ -36,3 +36,15 @@ Run pytest -q tests/test_capital_funding_engine.py tests/test_human_resource_nav
 ## Amount-fit evidence boundary
 
 The matcher records the requested amount but does not claim that an instrument's typical range matches it unless a current, source-backed range is available. Each candidate therefore returns `amount_fit_status=not_assessed_no_verified_instrument_amount_range`. The user must verify current minimums, maximums, fees, uses and provider terms through the linked official directories or lender.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/finance/capital_funding_engine.py](buddy/finance/capital_funding_engine.py)
+- [shared/buddy-role-engine-contract.ts](shared/buddy-role-engine-contract.ts)
+- [tools/buddy_bootcamp_engine.py](tools/buddy_bootcamp_engine.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_capital_funding_engine.py](tests/test_capital_funding_engine.py)

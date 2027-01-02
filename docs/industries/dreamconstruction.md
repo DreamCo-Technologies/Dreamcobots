@@ -13,3 +13,7 @@ Federal grants: [Grants.gov](https://www.grants.gov/), [SAM.gov Assistance Listi
 Allowed signals: permit_hold, change_order, inspection_fail. Prohibited signals: worker_injury_detail. Approval gates: contract_award, change_order_sign.
 
 Workspace: `website/industry-dreamconstruction.html`.
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

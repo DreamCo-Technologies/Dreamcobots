@@ -702,3 +702,10 @@ A weight is a choice. A benchmark score is not measured until a result is saved.
 48 benchmark files are listed. Learned is 0. No benchmark score is invented.
 
 ---
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/actions-page.test.mjs](tests/actions-page.test.mjs)
+- [tests/buddy-app-builder.test.mjs](tests/buddy-app-builder.test.mjs)
+- [tests/buddy-arena-gateway.test.ts](tests/buddy-arena-gateway.test.ts)

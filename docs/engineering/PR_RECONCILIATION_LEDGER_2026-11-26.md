@@ -118,3 +118,8 @@ This ledger does not certify every division, every bot, every integration, model
 - PR #18539 now removes the heavyweight Buddy training runtime from that contract-only workflow and replaces repository-wide pytest with a focused set of benchmark, learning-progress, and prospectus regression tests. The Repository Test Matrix remains responsible for broad repository coverage.
 - PR #18538 also extends safe repair to regenerate the stale file prospectus shard before checking it, and retains full certification verification logs as artifacts.
 - The full-system certification's 3 governed-test failures still need their individual names/stack traces. The updated artifact upload in #18538 retains `tmp/dreamco-verification/*.log` for the next exact-head run; do not infer which tests failed from the truncated 4,000-character summary.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/dreamco_global_reconciliation.py](tools/dreamco_global_reconciliation.py)

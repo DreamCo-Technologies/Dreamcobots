@@ -24,7 +24,7 @@ Select the project's interpreter with **Python: Select Interpreter** instead.
   coverage/reporting plugins to discovery arguments. Run coverage separately
   in CI or a dedicated test command.
 - Do not pin a developer-specific `.venv` executable in shared settings.
-- Do not add `tests/__init__.py` or alter import paths blindly. Package layout
+- Do not add `media_studio/tests/__init__.py` or alter import paths blindly. Package layout
   differs; first use collection output to identify the actual import failure.
 
 ## First-line diagnosis
@@ -92,3 +92,13 @@ It does not install dependencies, delete caches, change source imports, or
 silence collection errors. A successful collection is not a passing test run;
 run the tests after discovery succeeds. Never mark a division or repository
 production-ready solely because pytest discovered its tests.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/pytest_discovery_preflight.py](tools/pytest_discovery_preflight.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_pytest_discovery_preflight.py](tests/test_pytest_discovery_preflight.py)

@@ -43,3 +43,8 @@ These entries remain subject to the current-main workflow and test results; clos
 ## Gmail discovery coverage
 
 The Gmail query for GitHub failure notifications concerning Dreamcobots since 2026-12-01 returned an estimated 201 threads. Five 50-thread pages were retrieved, but Gmail continued returning a next-page token. This registry is therefore a partial, deduplicated engineering snapshot, not a claim that the entire mailbox history has been exhausted. Continue pagination and search older date ranges, then verify each distinct run/commit against GitHub before changing status.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/validate_dreamco_mastery_registry.py](tools/validate_dreamco_mastery_registry.py)

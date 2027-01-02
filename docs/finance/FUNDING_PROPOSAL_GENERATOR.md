@@ -20,3 +20,15 @@ Evidence references are caller-supplied and explicitly marked not independently 
 ## Output boundary
 
 A completed draft is marked draft_ready_for_human_review. No external submission is performed. Professional review is required before use, and all factual claims must be checked against the referenced evidence.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/validate_buddy_lora_proposal.py](tools/validate_buddy_lora_proposal.py)
+- [buddy/finance/proposal_generator.py](buddy/finance/proposal_generator.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_funding_proposal_generator.py](tests/test_funding_proposal_generator.py)
+- [tests/test_validate_buddy_lora_proposal.py](tests/test_validate_buddy_lora_proposal.py)

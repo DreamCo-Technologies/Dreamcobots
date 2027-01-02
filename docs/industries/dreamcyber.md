@@ -13,3 +13,7 @@ Federal grants: [Grants.gov](https://www.grants.gov/), [SAM.gov Assistance Listi
 Allowed signals: overdue_patch, exposed_service_owned, missing_backup. Prohibited signals: stolen_credential. Approval gates: production_change, third_party_scan.
 
 Workspace: `website/industry-dreamcyber.html`.
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

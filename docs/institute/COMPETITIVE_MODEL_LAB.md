@@ -108,3 +108,14 @@ Only after the local adapter protocol is proven should the Institute add:
 5. signed benchmark reports and an append-only, versioned leaderboard.
 
 A leaderboard entry must identify the model revision, checkpoint hash, tokenizer hash, fixture hash, hardware, runtime, quantization, adapter revision, repetitions and evaluator revision. No benchmark score should be presented without that complete context.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_dreamco_institute_catalog.py](tools/build_dreamco_institute_catalog.py)
+- [tools/build_dreamco_institute_programs.py](tools/build_dreamco_institute_programs.py)
+- [tools/build_dreamco_institute_resource_plan.py](tools/build_dreamco_institute_resource_plan.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

@@ -13,3 +13,7 @@ Federal grants: [Grants.gov](https://www.grants.gov/), [SAM.gov Assistance Listi
 Allowed signals: scrap_spike, material_short, inspection_hold. Prohibited signals: worker_medical. Approval gates: shipment, spec_change.
 
 Workspace: `website/industry-dreamproduction.html`.
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

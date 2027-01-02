@@ -13,3 +13,7 @@ Federal grants: [Grants.gov](https://www.grants.gov/), [SAM.gov Assistance Listi
 Allowed signals: price_reduction, stale_listing, vacant_property_verified. Prohibited signals: death, divorce, illness, financial_hardship. Approval gates: binding_offer, purchase_contract, funds_transfer.
 
 Workspace: `website/industry-dreamrealestate.html`.
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

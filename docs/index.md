@@ -69,3 +69,13 @@ Model, bot, and capability counts are inventory values rather than architectural
 - [Reasoning efficiency and AI course system](REASONING_EFFICIENCY_AND_AI_COURSE_SYSTEM.md)
 - [Model Lab for users](MODEL_LAB_FOR_USERS.md)
 - [Global AI research observatory](AI_RESEARCH_OBSERVATORY.md)
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/generate_dreamco_search_index.ts](tools/generate_dreamco_search_index.ts)
+- [website/data/dreamco-search-index.js](website/data/dreamco-search-index.js)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

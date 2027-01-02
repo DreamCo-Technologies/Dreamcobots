@@ -13,3 +13,7 @@ Federal grants: [Grants.gov](https://www.grants.gov/), [SAM.gov Assistance Listi
 Allowed signals: inbound_unanswered, follow_up_due, consent_missing. Prohibited signals: purchased_personal_list. Approval gates: outbound_message.
 
 Workspace: `website/industry-dreamsalespro.html`.
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

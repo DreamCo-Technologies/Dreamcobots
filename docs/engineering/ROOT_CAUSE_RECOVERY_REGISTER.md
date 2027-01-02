@@ -88,7 +88,7 @@
 
 
 ### RC-11 — Frontier claim requires measured sandbox-soak evidence
-- Evidence: PRs #14397, #13176 and #13195 failed the strict frontier-claim gate because `config/generated/sandbox-24h-tick.json` and `reports/SANDBOX_24H.md` were missing; the claim remained `incomplete_or_unproven`.
+- Evidence: PRs #14397, #13176 and #13195 failed the strict frontier-claim gate because config/generated/sandbox-24h-tick.json (planned — not in the repository yet) and `reports/SANDBOX_24H.md` were missing; the claim remained `incomplete_or_unproven`.
 - Required work: produce real timestamped soak ticks and a reproducible report from the authorized sandbox runner, bind evidence to the exact commit and environment, and keep the claim non-claimable until the full soak is complete. Never create placeholder receipts or weaken the four-gate claim contract.
 - Status: **OPEN — real sandbox evidence required**.
 
@@ -562,7 +562,7 @@ Source of truth remains GitHub run IDs and exact commit heads. Gmail is read-onl
 | Idempotency test used a key shorter than the production minimum | Division Lifecycle Migration Contract run `51993516790`: `idempotency_key_invalid` from fixture `idem-1`. | PR #20134: use a valid generated fixture value and add an explicit short-key rejection regression. | Pending exact-head migration-contract checks. |
 | Gitleaks test incorrectly prohibited every path-scoped allowlist | Release Supply Chain Evidence run `51993517102`: test rejected legitimate path-scoped metadata exceptions. | PR #20134: assert one exact global redaction marker and require every other exception to be secret-targeted, anchored and path-scoped. | Pending exact-head supply-chain checks. |
 | Python syntax error in reverse-engineering test file caused three downstream failures | PR #20768 runs `51994439251` (Code Trust), `51994439202` (PR Quality), and `51994439260` (Five-Minute Repository Health Audit). | Corrected `tests/test_reverse_engineer.py` is present on the PR #20125 integration branch. | Update/rebase #20768 after #20125 is verified; do not duplicate the fix. |
-| Public engineering scan catalog link targeted a file absent from the recovery branch | PR #20132 internal Pages link check identified `website/buddy-control.html` → `data/engineering-scan-catalog.json`. | PR #20132 commit `0796652f906bfe9a828f66df5e7790d2f3ebb67b` adds `website/data/engineering-scan-catalog.json`, byte-identical to the canonical config. | Pending exact-head link check. |
+| Public engineering scan catalog link targeted a file absent from the recovery branch | PR #20132 internal Pages link check identified `website/buddy-control.html` → `website/data/engineering-scan-catalog.json`. | PR #20132 commit `0796652f906bfe9a828f66df5e7790d2f3ebb67b` adds `website/data/engineering-scan-catalog.json`, byte-identical to the canonical config. | Pending exact-head link check. |
 
 ### Non-bypassable blockers and evidence boundaries
 
@@ -594,11 +594,11 @@ Exact PostgreSQL logs for Repository Test Matrix run `51410336104` (job `1588525
 
 ### APR-021 recipe-contract correction — 2026-12-26
 
-The 65-Division Recipe Contract run `51995883364` (job `160764510385`, prior #20134 head `b6bd4256c2387afc410fc8f152fef0c80ffe3e2b`) found that `tools/generate_65_division_recipes.py` still hardcoded 45,038,208 even though the approved MasterBot policy declares 54,342,144. The test also loaded a nonexistent `config/division-model-54m-offline-policy.json`.
+The 65-Division Recipe Contract run `51995883364` (job `160764510385`, prior #20134 head `b6bd4256c2387afc410fc8f152fef0c80ffe3e2b`) found that `tools/generate_65_division_recipes.py` still hardcoded 45,038,208 even though the approved MasterBot policy declares 54,342,144. The test also loaded a nonexistent config/division-model-54m-offline-policy.json (planned — not in the repository yet).
 
 PR #20134 now:
 - enforces 54,342,144 in the 65-MasterBot recipe generator;
-- loads the canonical `config/masterbot-65-offline-policy.json`;
+- loads the canonical config/masterbot-65-offline-policy.json (planned — not in the repository yet);
 - renames the adapter-only guard so it describes independent MasterBot counting rather than the obsolete 45M label;
 - explicitly tests that adapter-only entries do not count as independent MasterBot targets.
 
@@ -725,7 +725,7 @@ A complete paginated GitHub REST inventory found 107 open Dreamcobots PRs (57 dr
  
 ## 2026-12-26 — Buddy Control Center scan-catalog link
 
-The full folder audit on PR #20768 failed because `website/buddy-control.html` links to `data/engineering-scan-catalog.json`, resolving to missing `website/data/engineering-scan-catalog.json`. The canonical input existed at `config/engineering-scan-catalog.json`.
+The full folder audit on PR #20768 failed because `website/buddy-control.html` links to `website/data/engineering-scan-catalog.json`, resolving to missing `website/data/engineering-scan-catalog.json`. The canonical input existed at `config/engineering-scan-catalog.json`.
 
 PR #20142 now fixes the source-of-truth flow:
 - `tools/build_engineering_scan_catalog.py` writes the canonical config mirror to `website/data/engineering-scan-catalog.json`.

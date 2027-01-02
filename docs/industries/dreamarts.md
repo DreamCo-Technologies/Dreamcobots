@@ -13,3 +13,7 @@ Federal grants: [Grants.gov](https://www.grants.gov/), [SAM.gov Assistance Listi
 Allowed signals: rights_gap, deadline_slip, venue_hold. Prohibited signals: artist_health. Approval gates: rights_transfer, public_exhibit.
 
 Workspace: `website/industry-dreamarts.html`.
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

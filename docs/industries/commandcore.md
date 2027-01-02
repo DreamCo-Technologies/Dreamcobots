@@ -13,3 +13,7 @@ Federal grants: [Grants.gov](https://www.grants.gov/), [SAM.gov Assistance Listi
 Allowed signals: queue_backlog, missing_owner, stale_evidence. Prohibited signals: employee_health, personal_finance. Approval gates: cross_division_write, external_publish.
 
 Workspace: `website/industry-commandcore.html`.
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

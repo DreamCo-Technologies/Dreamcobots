@@ -13,3 +13,7 @@ Federal grants: [Grants.gov](https://www.grants.gov/), [SAM.gov Assistance Listi
 Allowed signals: rights_unknown, schema_drift, duplicate_keys. Prohibited signals: raw_ssn_column. Approval gates: dataset_publish, join_personal_data.
 
 Workspace: `website/industry-dreamdata.html`.
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.
