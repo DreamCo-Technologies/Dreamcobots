@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sim College — simulated game college for humans, AI and robots</title><link rel="stylesheet" href="styles.css">
+<style>.sc-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}.sc button{margin:3px}.sc select,.sc input{width:100%;box-sizing:border-box;margin:4px 0}
+.bar{height:10px;background:#333;border-radius:5px}.bar i{display:block;height:10px;background:#37e08b;border-radius:5px}</style></head>
+<body><div id="nav-placeholder"></div><script src="nav.js"></script>
+<main class="container sc">
+<h1>Sim College</h1>
+<p>Your simulated game college — <strong>Sims life + open-city world</strong> — for <strong>humans, AI, robots, and software</strong> to learn from. Pick a job from the Occupational Outlook Handbook groups, take courses (including OSHA), work shifts, study school subjects, run a hustle with real sourcing → shipping → selling, care for animals, drive vehicles, and keep your Sim's needs alive.</p>
+<p id="counts"></p>
+<section class="card"><h2>Search everything</h2>
+<input id="q" placeholder="Search jobs, courses, OSHA, hobbies, hustles, animals, vehicles…">
+<pre id="search-out">Try: nurse, OSHA, fishing, forklift, dropshipping</pre></section>
+<div class="sc-grid">
+<section class="card"><h2>Your Sim</h2><div id="needs"></div><p id="life"></p>
+<label>Job <select id="job"></select></label>
+<label>Course / school subject <select id="course"></select></label>
+<label>Hobby <select id="hobby"></select></label>
+<label>Animal <select id="animal"></select></label>
+<label>Vehicle <select id="vehicle"></select></label></section>
+<section class="card"><h2>Live a day</h2>
+<button data-act="work" class="btn btn-primary" type="button">Work shift</button>
+<button data-act="study" class="btn" type="button">Study</button>
+<button data-act="eat" class="btn" type="button">Eat ($15)</button>
+<button data-act="sleep" class="btn" type="button">Sleep</button>
+<button data-act="hobby" class="btn" type="button">Hobby</button>
+<button data-act="socialize" class="btn" type="button">Socialize / network</button>
+<button data-act="shower" class="btn" type="button">Shower</button>
+<button data-act="pet" class="btn" type="button">Care for animal</button>
+<button data-act="drive" class="btn" type="button">Drive</button>
+<h3>Hustle: sourcing → shipping → sell</h3>
+<button id="order" class="btn" type="button">Source product batch ($60)</button>
+<button id="sell" class="btn" type="button">Sell stock (+$140)</button>
+<pre id="log"></pre></section>
+<section class="card"><h2>Supply chain &amp; networking</h2><ul id="chain"></ul>
+<p>Occupation structure follows the U.S. Bureau of Labor Statistics <a href="https://www.bls.gov/ooh/">Occupational Outlook Handbook</a>. This is a starter catalog (300+ job titles in 23 groups) built to expand to the full handbook; simulation outcomes are educational, not real credentials — OSHA and license courses here do not certify you.</p></section>
+</div>
+<section class="card"><h2>O*NET occupation database</h2>
+<p id="onet-status">Loading O*NET 31.1 (1,016 occupations)…</p>
+<input id="onet-q" placeholder="Search O*NET: electrician, nurse, welder, chef…"><pre id="onet-out"></pre></section>
+<section class="card"><h2>Job profile: tools, equipment, positions, safety</h2><pre id="profile"></pre>
+<h2>AI / robot student run</h2><button id="agent" class="btn btn-primary" type="button">Run AI student for 7 days</button><pre id="agent-out"></pre></section>
+<p><a href="open-city.html">Open City world</a> · <a href="real-city-builder.html">Real City Builder</a> · <a href="industry-builder.html">Industry Builder</a> · <a href="dreamco-institute.html">DreamCo Institute</a> · <a href="model-test-lab.html">Model Test Lab (test AI here)</a></p>
+</main>
+<script src="sim-college-core.js"></script>
+<script>
+(function(){"use strict";
+var S=window.DreamSimCollege,$=function(id){return document.getElementById(id)},c=S.catalog();
+$("counts").textContent="Catalog: "+c.counts.occupations+" job titles in "+c.counts.groups+" OOH groups · "+
+ c.counts.school+" school subjects · "+c.counts.courses+" courses (incl. OSHA) · "+c.counts.hobbies+" hobbies · "+
+ c.counts.hustles+" hustles · "+c.counts.animals+" animals · "+c.counts.vehicles+" vehicles.";
+function fill(id,items){items.forEach(function(n){var o=document.createElement("option");o.value=n;o.textContent=n;$(id).appendChild(o);});}
+fill("job",c.occupations.map(function(j){return j.title;}));
+fill("course",c.courses.concat(c.school));fill("hobby",c.hobbies);fill("animal",c.animals);fill("vehicle",c.vehicles);
+c.supplyChain.forEach(function(s){var li=document.createElement("li");li.textContent=s;$("chain").appendChild(li);});
+var life=S.newLife("Student");
+function show(){
+  $("needs").innerHTML=Object.keys(life.needs).map(function(k){
+    return "<div>"+k+" "+life.needs[k]+"<div class='bar'><i style='width:"+life.needs[k]+"%'></i></div></div>";}).join("");
+  $("life").textContent="Day "+life.day+" · "+life.hour+":00 · $"+life.money+" · Job: "+(life.job||"none")+
+    " · Skills: "+JSON.stringify(life.skills)+" · Stock: "+life.inventory.join(", ")+" · Orders: "+JSON.stringify(life.orders);
+  $("log").textContent=life.log.slice(-12).join("\n");
+}
+show();
+$("q").addEventListener("input",function(){
+  var r=S.search($("q").value);
+  $("search-out").textContent=r.length?r.map(function(x){return x.kind+": "+x.name+(x.detail?" ("+x.detail+")":"");}).join("\n"):"No matches yet — catalog is expandable.";
+});
+document.querySelectorAll("[data-act]").forEach(function(b){b.addEventListener("click",function(){
+  life.job=$("job").value;
+  var arg=b.dataset.act==="study"?$("course").value:b.dataset.act==="hobby"?$("hobby").value:
+    b.dataset.act==="pet"?$("animal").value:b.dataset.act==="drive"?$("vehicle").value:null;
+  if(b.dataset.act==="sleep")S.advanceDay(life);
+  S.act(life,b.dataset.act,arg);show();
+});});
+$("order").addEventListener("click",function(){S.act(life,"order");show();});
+function profile(){var p=S.jobProfile($("job").value);$("profile").textContent=p?JSON.stringify(p,null,1):"";}
+$("job").addEventListener("change",profile);profile();
+$("agent").addEventListener("click",function(){var r=S.runAgent(7,$("job").value,$("course").value);
+$("agent-out").textContent=r.verdict+" · money $"+r.money+" · needs avg "+r.needsAverage+" · skills "+JSON.stringify(r.skills)+"\n"+r.log.slice(-8).join("\n");});
+$("sell").addEventListener("click",function(){S.sell(life);show();});
+})();
+fetch("data/onet-occupations.json").then(function(r){return r.json();}).then(function(d){
+  window.__onet=d.occupations;
+  document.getElementById("onet-status").textContent=d.count+" O*NET occupations loaded with tasks, software, skills, knowledge, alternate titles and job zones. Source: "+d.source;
+}).catch(function(){document.getElementById("onet-status").textContent="O*NET data file could not load here; it ships at data/onet-occupations.json.";});
+document.getElementById("onet-q").addEventListener("input",function(){
+  var q=this.value.toLowerCase(),list=window.__onet||[];
+  var hits=list.filter(function(o){return (o.title+" "+o.alternateTitles.join(" ")).toLowerCase().includes(q);}).slice(0,5);
+  document.getElementById("onet-out").textContent=hits.map(function(o){
+    return o.code+" "+o.title+" (Job Zone "+o.jobZone+")\n"+o.description+"\nAlso called: "+o.alternateTitles.join(", ")+
+    "\nTasks: "+o.tasks.slice(0,3).join(" | ")+"\nSoftware: "+o.software.join(", ")+
+    "\nTop skills: "+o.topSkills.join(", ")+"\nTop knowledge: "+o.topKnowledge.join(", ");
+  }).join("\n\n")||"No O*NET matches.";
+});
+</script></body></html>
