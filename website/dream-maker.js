@@ -440,6 +440,67 @@
   });
 
   // ---- Choices ---------------------------------------------------------------------------------
+  function gamePartsPanel() {
+    const panel = el("details", "", { id:"game-parts-picker", className:"mk-card" });
+    panel.append(el("summary", "Build with the game parts you like"));
+    panel.append(el("p", "Name games or describe the mechanics you love or dislike. Buddy suggests general gameplay options; you confirm your preferences. Nothing is recorded in a tracking profile.", {className:"mk-small"}));
+    const label = el("label", "Favorite games and gameplay", {className:"mk-label", htmlFor:"game-part-ideas"});
+    const input = el("textarea", "", {id:"game-part-ideas", rows:3, maxLength:6000, placeholder:"I like racing, city missions and character progression, but dislike online multiplayer."});
+    const list = el("div"), result = el("div", "", {className:"mk-card"});
+    const status = el("p", "", {className:"mk-small"}); status.setAttribute("role","status");
+    const ratings = new Map();
+    let current = [];
+    const dimensions = el("select"); dimensions.setAttribute("aria-label","Preview dimensions");
+    dimensions.append(el("option","3D",{value:"3"}),el("option","4D",{value:"4"}));
+    const clearPlan = function () { result.replaceChildren(); status.textContent = "Review the ratings, then create your design."; };
+    const suggest = function () {
+      const words = input.value.trim() || by("idea").value.trim();
+      input.value = words;
+      current = D.gamePartSuggestions(words); ratings.clear();
+      dimensions.value = /\b(?:4d|fourth dimension)\b/i.test(words) ? "4" : "3";
+      list.replaceChildren(); result.replaceChildren();
+      for (const p of current) {
+        const group = el("div", "", {className:"mk-row"});
+        const field = el("label", p.label + " — " + (p.local ? "Local mechanic" : "Custom implementation"), {className:"mk-label"});
+        const choose = el("select"); choose.setAttribute("aria-label", "Rate " + p.label);
+        for (const [value,text] of [[-1,"Avoid"],[0,"Not selected"],[1,"Nice to have"],[2,"Like"],[3,"Favorite"]]) choose.append(el("option",text,{value:String(value)}));
+        choose.value = String(p.rating);
+        ratings.set(p.id,p.rating);
+        choose.addEventListener("change",function () { ratings.set(p.id,Number(choose.value)); clearPlan(); });
+        field.append(choose); group.append(field,el("span",p.reason,{className:"mk-small"})); list.append(group);
+      }
+      status.textContent = "Suggestions are not confirmed likes. Set preferred parts to Like or Favorite, then review.";
+    };
+    const analyze = button("Suggest gameplay parts",suggest);
+    analyze.id = "game-parts-analyze";
+    input.addEventListener("input",function () { current=[]; ratings.clear(); list.replaceChildren(); result.replaceChildren(); status.textContent="Update suggestions to use your new description."; });
+    dimensions.addEventListener("change",clearPlan);
+    const confirm = button("Confirm ratings and make a design",function () {
+      if (!current.length) throw new Error("Suggest gameplay parts first.");
+      const plan = D.planGameParts(Array.from(ratings,([id,rating])=>({id,rating})),Number(dimensions.value));
+      result.replaceChildren();
+      const line = el("p","Selected: " + plan.selected.map(p=>p.label).join("; "));
+      result.append(line);
+      if (plan.excluded.length) result.append(el("p","Avoid: " + plan.excluded.map(p=>p.label).join("; ")));
+      const brief = el("textarea","",{rows:6,readOnly:true,value:plan.brief}); brief.setAttribute("aria-label","Original game design brief");
+      result.append(brief);
+      if (plan.preview) {
+        result.append(el("p","Playable local preview includes: " + plan.local.map(p=>p.label).join("; ") + "."));
+        result.append(button("Use local preview only",function () {
+          setMode("vibe"); by("idea").value = plan.preview.prompt;
+          say("Local preview selected. Press Make it to play. The full design is still available above; unimplemented mechanics are excluded from this preview.");
+        }));
+      } else result.append(el("p","No compatible local preview. The full design needs a custom build."));
+      if (plan.remaining.length) result.append(el("p","Still needs custom implementation: " + plan.remaining.map(p=>p.label).join("; ")));
+      if (plan.customRequired) result.append(el("p","The full design is not a verified playable hybrid. Test the selected mechanics after a custom build."));
+      const handoff = el("a","Open full design in coding builder",{className:"btn btn-outline",href:"app-builder.html#idea="+encodeURIComponent(plan.brief)});
+      result.append(handoff);
+      status.textContent = "Preference design ready. Nothing has been sent to a coding model.";
+    },true);
+    panel.append(label,input,row(analyze,dimensions),list,confirm,status,result);
+    return panel;
+  }
+
   function choose(next, keep) {
     type = next;
     Array.from(by("types").children).forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.type === type)); });
@@ -447,6 +508,8 @@
     by("file-says").textContent = "Open something to study: " + TYPES[type][2];
     const oldGenre = by("genre-picker");
     if (oldGenre) oldGenre.remove();
+    const oldParts = by("game-parts-picker");
+    if (oldParts) oldParts.remove();
     if (type === "game") {
       const picker = el("div", "", { id: "genre-picker", className: "mk-card" });
       const label = el("label", "Browse game categories", { className: "mk-label" });
@@ -466,7 +529,7 @@
         by("idea").value = g.example;
         summary.textContent = g.status === "local_playable" ? "Built-in playable rules." : (g.status === "local_prototype" ? "Local prototype; remaining systems: " : "Use the coding model to implement: ") + g.missing.join(", ") + ".";
       });
-      label.append(select); picker.append(label,summary); by("examples").before(picker);
+      label.append(select); picker.append(label,summary); by("examples").before(picker,gamePartsPanel());
     }
     by("examples").replaceChildren.apply(by("examples"), TYPES[type][1].map(function (t) { return button(t, function () { by("idea").value = t; }); }));
     if (!keep) { found = null; by("learned").replaceChildren(); by("file").value = ""; }
@@ -484,5 +547,5 @@
   choose("game"); setMode("vibe");
   by("idea").value = TYPES.game[1][0];
   // Buddy and other pages can open this page with an idea already typed: #make=ad&idea=...
-  try { const asked = new URLSearchParams(location.hash.slice(1)); if (TYPES[asked.get("make")]) choose(asked.get("make")); if (["reverse", "both"].indexOf(asked.get("how")) !== -1) setMode(asked.get("how")); if (asked.get("idea")) by("idea").value = asked.get("idea").slice(0, 6000); } catch (error) { say("That link is broken. Say what you want below."); }
+  try { const asked = new URLSearchParams(location.hash.slice(1)); if (TYPES[asked.get("make")]) choose(asked.get("make")); if (["reverse", "both"].indexOf(asked.get("how")) !== -1) setMode(asked.get("how")); if (asked.get("idea")) by("idea").value = asked.get("idea").slice(0, 6000); if (type === "game" && mode !== "reverse" && asked.get("parts") === "1") { by("game-parts-picker").open = true; by("game-part-ideas").value = by("idea").value; by("game-parts-analyze").click(); } } catch (error) { say("That link is broken. Say what you want below."); }
 })();

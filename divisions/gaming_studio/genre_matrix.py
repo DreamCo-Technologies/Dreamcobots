@@ -10,7 +10,7 @@ import hashlib
 from pathlib import Path
 from typing import Any
 
-from .vibe_and_reverse_engine import VibeAndReverseEngine
+from .vibe_and_reverse_engine import VibeAndReverseEngine, canonical_json
 
 
 class UnsupportedGenreError(ValueError):
@@ -52,4 +52,37 @@ class UniversalGenreEngine(VibeAndReverseEngine):
             (record["id"] + "\n" + prompt).encode()
         ).hexdigest()[:20]
         ir = self.compile_vibe_prompt(prompt, pid, genre_id=record["id"])
+        return ir, self.build_all_targets(ir)
+
+
+    def suggest_game_parts(self, prompt: str) -> list[dict[str, Any]]:
+        """Return generic mechanic candidates, not inferred preference history."""
+        if not isinstance(prompt, str) or len(prompt) > 6000:
+            raise ValueError("Describe favorite game parts in up to 6000 characters.")
+        return self._node({"op": "part_suggestions", "prompt": prompt})["parts"]
+
+    def plan_game_parts(self, ratings: list[dict[str, Any]], dims: int = 3) -> dict[str, Any]:
+        """Plan only explicitly confirmed ratings, using the shared browser rules."""
+        return self._node({"op": "part_plan", "ratings": ratings, "dims": dims})["plan"]
+
+    def build_preference_project(
+        self, ratings: list[dict[str, Any]], dims: int = 3,
+        project_id: str | None = None, *, preview_only: bool = False,
+    ) -> tuple[dict[str, Any], dict[str, Path]]:
+        """Build the selected local slice; never certify an unfinished hybrid."""
+        plan = self.plan_game_parts(ratings, dims)
+        if not plan["preview"] or (plan["customRequired"] and preview_only is not True):
+            raise UnsupportedGenreError(
+                "Confirmed parts need custom implementation; request an explicit local preview if available."
+            )
+        pid = project_id if project_id is not None else "parts_" + hashlib.sha256(
+            canonical_json(plan)
+        ).hexdigest()[:20]
+        preview = plan["preview"]
+        ir = self.compile_vibe_prompt(preview["prompt"], pid, genre_id=preview["genre_id"])
+        ir.pop("ir_sha256")
+        ir["preference_plan"] = plan
+        ir["provenance"]["preference_plan_status"] = "local_preview_only"
+        ir["note"] = "Local preview only; the confirmed full design is recorded separately. " + ir["note"]
+        ir = self._finalize(ir)
         return ir, self.build_all_targets(ir)

@@ -5,7 +5,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from divisions.gaming_studio.genre_matrix import UniversalGenreEngine, UnsupportedGenreError
+from divisions.gaming_studio.genre_matrix import (
+    UniversalGenreEngine,
+    UnsupportedGenreError,
+)
 
 
 class UniversalGenreTests(unittest.TestCase):
@@ -46,3 +49,32 @@ class UniversalGenreTests(unittest.TestCase):
                         ["node", str(artifacts["headless_node"])], timeout=60))
                     self.assertEqual(report["kind"], kind)
                     self.assertTrue(report["won"])
+
+    def test_confirmed_preference_plan_builds_only_explicit_preview(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            engine = UniversalGenreEngine(Path(tmp))
+            ideas = engine.suggest_game_parts("Need for Speed and Grand Theft Auto")
+            self.assertTrue(all(part["rating"] == 0 for part in ideas))
+            ratings = [
+                {"id": "city_missions", "rating": 3},
+                {"id": "driving", "rating": 2},
+                {"id": "vehicle_customization", "rating": 3},
+                {"id": "racing_laps", "rating": 1},
+                {"id": "online_play", "rating": -1},
+            ]
+            plan = engine.plan_game_parts(ratings, 4)
+            self.assertEqual(plan["runtime"], "city")
+            self.assertTrue(plan["customRequired"])
+            with self.assertRaises(UnsupportedGenreError):
+                engine.build_preference_project(ratings, 4)
+            self.assertEqual(list(Path(tmp).iterdir()), [])
+            ir, artifacts = engine.build_preference_project(ratings, 4, preview_only=True)
+            self.assertEqual(ir["world"]["kind"], "city")
+            self.assertEqual(ir["world"]["dims"], 4)
+            self.assertEqual(ir["preference_plan"], plan)
+            self.assertEqual(ir["provenance"]["preference_plan_status"], "local_preview_only")
+            report = json.loads(subprocess.check_output(["node", str(artifacts["headless_node"])], timeout=60))
+            self.assertTrue(report["won"])
+            self.assertEqual(report["kind"], "city")
+            with self.assertRaises(ValueError):
+                engine.plan_game_parts([{"id": "driving", "rating": 6}])

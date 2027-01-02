@@ -44,7 +44,11 @@ let raw = '';
 for await (const chunk of process.stdin) raw += chunk;
 const request = JSON.parse(raw);
 const W = globalThis.DreamWorld, D = globalThis.DreamWords;
-if (request.op === 'genre_catalog') {
+if (request.op === 'part_suggestions') {
+  console.log(JSON.stringify({parts:D.gamePartSuggestions(request.prompt)}));
+} else if (request.op === 'part_plan') {
+  console.log(JSON.stringify({plan:D.planGameParts(request.ratings, request.dims)}));
+} else if (request.op === 'genre_catalog') {
   console.log(JSON.stringify({genres:D.genreCatalog()}));
 } else if (request.op === 'genre_detect') {
   console.log(JSON.stringify({genres:D.genreMatches(request.prompt).map(g=>D.genreCatalog().find(row=>row.id===g.id))}));

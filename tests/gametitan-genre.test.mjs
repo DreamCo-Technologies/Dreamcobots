@@ -107,3 +107,97 @@ test("custom category requests cannot be silently satisfied by an unrelated runt
   assert.match(parsed.note, /requires custom implementation/);
   assert.equal(D.world("Make a 4D prototype inspired by GTA", null, "puzzle_logic").spec.kind, "puzzle");
 });
+
+test("favorite titles suggest generic mechanics without assuming the user likes them", () => {
+  const parts = D.gamePartSuggestions("Need for Speed, Call of Duty, Grand Theft Auto");
+  for (const id of ["racing_laps","city_missions","arena_action"]) {
+    const p = parts.find(p => p.id === id);
+    assert.ok(p, id);
+    assert.equal(p.rating, 0, id);
+  }
+  const explicit = D.gamePartSuggestions("I love racing and city missions, but dislike multiplayer");
+  assert.equal(explicit.find(p => p.id === "racing_laps").rating,3);
+  assert.equal(explicit.find(p => p.id === "city_missions").rating,3);
+  assert.equal(explicit.find(p => p.id === "online_play").rating,-1);
+  const customization = D.gamePartSuggestions("I like car customization");
+  assert.equal(customization.find(p=>p.id==="vehicle_customization").rating,3);
+  assert.ok(!customization.some(p=>p.id==="driving" && p.rating>0));
+  const mixed = D.gamePartSuggestions("I like driving and hate racing");
+  assert.equal(mixed.find(p=>p.id==="driving").rating,3);
+  assert.equal(mixed.find(p=>p.id==="racing_laps").rating,-1);
+  const unknown = D.gamePartSuggestions("An unknown title");
+  assert.ok(unknown.length && unknown.every(p=>p.rating===0));
+  for (const genre of D.genreCatalog()) assert.ok(D.gamePartSuggestions(genre.example).length, genre.id);
+});
+
+test("confirmed parts rank a compatible runtime, honor exclusions and preserve missing features", () => {
+  const ratings = [
+    {id:"city_missions",rating:3}, {id:"driving",rating:2}, {id:"racing_laps",rating:1},
+    {id:"arena_action",rating:1}, {id:"vehicle_customization",rating:3}, {id:"online_play",rating:-1}
+  ];
+  const plan = D.planGameParts(ratings,4);
+  assert.equal(plan.runtime,"city");
+  assert.deepEqual(plan.local.map(p=>p.id),["city_missions","driving"]);
+  assert.deepEqual(new Set(plan.remaining.map(p=>p.id)),new Set(["racing_laps","arena_action","vehicle_customization"]));
+  assert.equal(plan.customRequired,true);
+  assert.match(plan.brief,/Avoid: Online multiplayer/);
+  assert.deepEqual(plan,D.planGameParts(ratings.slice().reverse(),4));
+  assert.ok(!/Need for Speed|Call of Duty|Grand Theft Auto/.test(plan.brief));
+  assert.ok(W.make(D.world(plan.preview.prompt,null,plan.preview.genre_id).spec).test.won);
+  const different = D.planGameParts([{id:"racing_laps",rating:3},{id:"city_missions",rating:1}]);
+  assert.equal(different.runtime,"race");
+  const avoid = D.planGameParts([{id:"driving",rating:3},{id:"racing_laps",rating:-1}]);
+  assert.equal(avoid.runtime,"city");
+  assert.equal(D.planGameParts([{id:"driving",rating:3},{id:"racing_laps",rating:-1},{id:"city_missions",rating:-1}]).preview,null);
+  assert.equal(D.planGameParts([{id:"crafting",rating:3}]).preview,null);
+  for(const bad of [[],[{id:"bad",rating:3}],[{id:"driving",rating:4}],[{id:"driving",rating:1},{id:"driving",rating:2}]]) assert.throws(()=>D.planGameParts(bad));
+});
+
+test("the maker exposes user confirmation, a separate local preview and custom design handoff", () => {
+  const page = readFileSync(new URL("../website/dream-maker.js",import.meta.url),"utf8");
+  assert.match(page,/Confirm ratings and make a design/);
+  assert.match(page,/Use local preview only/);
+  assert.match(page,/Open full design in coding builder/);
+  assert.match(page,/D\.planGameParts\(Array\.from\(ratings/);
+});
+
+test("favorite-parts UI confirmation, preview selection, handoff and stale design reset", async () => {
+  // Exercise the actual panel function and event callbacks with lightweight DOM
+  // doubles; this is not a browser layout or rendering certification.
+  class Element {
+    constructor(tag,text,attrs) { this.tag=tag; this.textContent=text; this.children=[]; this.handlers={}; this.value=""; Object.assign(this,attrs); }
+    append(...children) { this.children.push(...children); }
+    replaceChildren(...children) { this.children=children; }
+    setAttribute(key,value) { this[key]=value; }
+    addEventListener(name,cb) { this.handlers[name]=cb; }
+    click() { return this.handlers.click?.(); }
+  }
+  const el=(tag,text="",attrs={})=>new Element(tag,text,attrs);
+  const button=(text,act)=>{const node=el("button",text);node.addEventListener("click",act);return node;};
+  const row=(...nodes)=>{const node=el("div");node.append(...nodes);return node;};
+  const find=(node,fn)=>fn(node)?node:node.children.map(n=>find(n,fn)).find(Boolean);
+  const idea={value:"Create a game inspired by Need for Speed and GTA"};
+  let mode, notice;
+  const page = readFileSync(new URL("../website/dream-maker.js",import.meta.url),"utf8");
+  const body=page.slice(page.indexOf("  function gamePartsPanel()"),page.indexOf("  function choose(next, keep)"));
+  const mod=await import("data:text/javascript,"+encodeURIComponent("export const make=({D,el,button,row,by,setMode,say})=>{"+body+"return gamePartsPanel();}"));
+  const panel=mod.make({D,el,button,row,by:id=>{assert.equal(id,"idea");return idea;},setMode:value=>mode=value,say:value=>notice=value});
+  const analyze=find(panel,n=>n.id==="game-parts-analyze");
+  analyze.click();
+  for (const label of ["City missions and pickups","Arcade driving","Vehicle customization"]) {
+    const node=find(panel,n=>n["aria-label"]==="Rate "+label);
+    assert.ok(node,label);node.value="3";node.handlers.change();
+  }
+  find(panel,n=>n.textContent==="Confirm ratings and make a design").click();
+  const handoff=find(panel,n=>n.textContent==="Open full design in coding builder");
+  const brief=decodeURIComponent(handoff.href.split("idea=")[1]);
+  assert.match(brief,/Vehicle customization/);
+  assert.doesNotMatch(brief,/Need for Speed|GTA/);
+  find(panel,n=>n.textContent==="Use local preview only").click();
+  assert.equal(mode,"vibe");
+  assert.match(idea.value,/city sandbox/);
+  assert.match(notice,/unimplemented mechanics are excluded/);
+  const input=find(panel,n=>n.id==="game-part-ideas");
+  input.value="Something different";input.handlers.input();
+  assert.equal(find(panel,n=>n.textContent==="Open full design in coding builder"),undefined);
+});

@@ -153,3 +153,49 @@ The test matrix compiles every catalog example, robot-playtests each locally
 mapped category, rejects unsupported explicit categories, verifies browser
 routing, and runs several exported headless projects. New categories should
 declare missing mechanics until they have executable behavior and tests.
+
+### User-selected gameplay mechanics
+
+Open **Build with the game parts you like** in Dream Maker, or ask Buddy to
+build a game with your favorite parts. Name inspirations or describe the
+mechanics you enjoy. The offline rules suggest generic options from all
+recognized categories and from stated words such as driving or crafting.
+A favorite title alone is never treated as evidence of a liked mechanic.
+The user confirms or changes each rating (Avoid, Not selected, Nice to have,
+Like, Favorite). No browsing history, account telemetry, or background
+preference tracking is used. Ratings are session-only in the browser.
+
+The design planner ranks user-confirmed parts, applies exclusions, chooses
+the compatible local runtime with the largest total positive rating, and
+lists cross-runtime or missing mechanics separately. It writes an original
+design brief with a distinct title, characters, art, music, world and code.
+A full hybrid requires custom implementation and per-mechanic tests.
+The user can explicitly use the local preview only, or open the generic
+design brief in the existing coding builder. Opening it does not
+automatically invoke a coding model. A local preview is never proof
+that every preferred mechanic works together.
+
+The same rules are available to Python callers:
+
+```python
+from divisions.gaming_studio.genre_matrix import UniversalGenreEngine
+
+engine = UniversalGenreEngine()
+options = engine.suggest_game_parts("I like city missions and arcade driving")
+# The user confirms the following ratings, not merely inferred suggestions.
+ratings = [
+    {"id": "city_missions", "rating": 3},
+    {"id": "driving", "rating": 2},
+    {"id": "vehicle_customization", "rating": 3},
+    {"id": "online_play", "rating": -1},
+]
+plan = engine.plan_game_parts(ratings, dims=4)
+# Explicitly choose the local slice; the full preference plan remains in the IR.
+ir, artifacts = engine.build_preference_project(ratings, dims=4, preview_only=True)
+```
+
+The preference-plan API validates part IDs, rating bounds, duplicate entries,
+and selection size; unsupported hybrids fail closed unless the caller
+explicitly requests an available local preview. The preview IR records the
+confirmed generic preferences and missing requirements under its integrity
+digest. It does not retain the names of inspiration games or the raw prompt.

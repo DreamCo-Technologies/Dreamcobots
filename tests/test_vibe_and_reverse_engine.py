@@ -7,7 +7,10 @@ import unittest
 from pathlib import Path
 
 from divisions.gaming_studio.vibe_and_reverse_engine import (
-    AuthorizationReceipt, VibeAndReverseEngine, canonical_json, sha256,
+    AuthorizationReceipt,
+    VibeAndReverseEngine,
+    canonical_json,
+    sha256,
     source_manifest_sha256,
 )
 

@@ -1140,10 +1140,11 @@
       try {
         await import(new URL('maker-words.js', document.baseURI).href);
         const kind = /^\W*simulate\b/i.test(objective) ? 'simulation' : window.DreamWords.wants(objective);
-        const special = Boolean(window.DreamWords.inspiration(objective) || window.DreamWords.genreMatches(objective).length) || /\b(?:3d|4d|rac(?:e|ing)|shoot\w*|surviv\w*|platform\w*|jump\w*|quiz|times tables|coding|reverse.?engineer\w*)\b/i.test(objective);
+        const parts = kind === 'game' && window.DreamWords.wantsGameParts(objective);
+        const special = parts || Boolean(window.DreamWords.inspiration(objective) || window.DreamWords.genreMatches(objective).length) || /\b(?:3d|4d|rac(?:e|ing)|shoot\w*|surviv\w*|platform\w*|jump\w*|quiz|times tables|coding|reverse.?engineer\w*)\b/i.test(objective);
         if (['simulation', 'ad', 'invention', 'hustle', 'lesson'].includes(kind) || (kind === 'game' && special)) {
           const about = { simulation: 'I can build that as a simulation you can steer, with time you can move back and forth.', ad: 'I can make that ad from the facts you give me. I won\'t invent prices or reviews.', invention: 'I can draw a first 4D prototype with its parts, tools, steps and costs to check.', hustle: 'I can work out the numbers and a first week with you. It is a plan, not a promise of income.', lesson: 'I can set up that lesson. You can add your own voice, pictures and a game.', game: 'I can build an original local 3D or 4D prototype. A robot player tests it before you get it; the maker explains any unsupported features.' }[kind];
-          return { text: about, page: 'dream-maker.html#make=' + kind + '&idea=' + encodeURIComponent(objective), label: 'Open it in the maker' };
+          return { text: parts ? 'I can suggest gameplay mechanics from your inspirations. Confirm the parts you enjoy, rank them, and I will prepare an original game design and a playable local preview where supported.' : about, page: 'dream-maker.html#make=' + kind + '&idea=' + encodeURIComponent(objective) + (parts ? '&parts=1' : ''), label: parts ? 'Choose your favorite game parts' : 'Open it in the maker' };
         }
       } catch (error) {
         console.warn('The maker is unavailable; using normal routing.', error);

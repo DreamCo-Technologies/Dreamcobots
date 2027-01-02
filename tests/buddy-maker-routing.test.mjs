@@ -34,3 +34,14 @@ test("Buddy routes new supported and custom-required categories to the honest ge
     assert.match(result.text, /unsupported features/);
   }
 });
+
+test("Buddy opens favorite-parts review even for unfamiliar game inspirations", async () => {
+  const words = "Build a game with the best parts of my favorite games";
+  const result = await answer(words);
+  const url = new URL(result.page,"https://dreamco.test/");
+  const args = new URLSearchParams(url.hash.slice(1));
+  assert.equal(args.get("make"),"game");
+  assert.equal(args.get("parts"),"1");
+  assert.equal(args.get("idea"),words);
+  assert.match(result.text,/Confirm the parts you enjoy/);
+});

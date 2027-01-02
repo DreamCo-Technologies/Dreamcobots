@@ -99,6 +99,138 @@
   function genreMatches(words) { const text = String(words); return GENRES.filter(function (g) { return g.match.test(text); }); }
   function genreCatalog() { return GENRES.map(function (g) { const {match, ...record} = g; return record; }); }
   function genreById(id) { return GENRES.find(function (g) { return g.id === id; }); }
+
+  // Preference recommendations are deliberately separate from genre detection.
+  // A favorite title suggests candidates; it does not prove the player likes them.
+  const PART_RUNTIMES = Object.freeze({
+    city: ["open_world", "Original city sandbox game with missions"],
+    race: ["racing_vehicle", "Original arcade racing game with laps"],
+    shooter: ["fps_tps_shooter", "Original arena shooter game"],
+    collect: ["arcade_casual", "Original arcade collecting game"],
+    platform: ["platformer", "Original platformer game"],
+    survival: ["survival_crafting", "Original timed survival game"],
+    puzzle: ["puzzle_logic", "Original spatial puzzle game with switches"],
+    target: ["precision_sports", "Original precision target sports game"],
+    quiz: ["educational_serious", "Original educational math game"],
+    code: ["coding_game", "Original coding game"],
+    detective: ["reverse_engineering_game", "Original reverse-engineering game"],
+    "simulation:cannon": ["physics_puzzle", "Original projectile physics puzzle game"],
+    "simulation:ecosystem": ["ecosystem_sim", "Original ecosystem simulation game"],
+    "simulation:shop": ["city_tycoon_management", "Original tycoon management game"],
+    "simulation:traffic": ["transport_sim", "Original traffic simulation game"],
+    "simulation:orbit": ["flight_space_sim", "Original orbital simulation game"]
+  });
+  const part = (id, label, match, runtimes) => Object.freeze({ id, label, match, runtimes: Object.freeze(runtimes) });
+  const CORE_PARTS = Object.freeze([
+    part("city_missions", "City missions and pickups", /\b(missions?|deliveries|city sandbox)\b/i, ["city"]),
+    part("driving", "Arcade driving", /\b(driving|drive)\b/i, ["city", "race"]),
+    part("walk_drive", "Switch between walking and driving", /\b(walk[ -]?(?:and|or|to|\/) ?driv\w*|walk.drive)\b/i, ["city"]),
+    part("racing_laps", "Lap racing against rivals", /\b(racing|races?|laps?|rivals?)\b/i, ["race"]),
+    part("arena_action", "Third-person arena shooting", /\b(shooting|gunplay|arena combat|arena shooter)\b/i, ["shooter"]),
+    part("exploration", "Exploration and collecting", /\b(explor\w*|collect\w*|treasure hunt)\b/i, ["collect", "city"]),
+    part("platform_jumps", "Platform jumping", /\b(platform\w*|jumping|parkour)\b/i, ["platform"]),
+    part("timed_survival", "Timed survival challenge", /\b(surviv\w*|timed challenge)\b/i, ["survival"]),
+    part("switch_puzzles", "Numbered switch puzzles", /\b(puzzles?|switches|logic puzzle)\b/i, ["puzzle"]),
+    part("target_scores", "Target scoring challenges", /\b(targets?|archery|darts|target scoring)\b/i, ["target"]),
+    part("math_quiz", "Math quiz challenges", /\b(math|maths|quiz|trivia)\b/i, ["quiz"]),
+    part("programming", "Programming puzzles", /\b(coding|programming|robot maze)\b/i, ["code"]),
+    part("deduction", "Machine deduction puzzles", /\b(deduction|code breaker|mystery machine)\b/i, ["detective"]),
+    part("projectile_physics", "Projectile trajectory experiment", /\b(projectile|trajectory|catapult)\b/i, ["simulation:cannon"]),
+    part("ecosystem_model", "Ecosystem population experiment", /\b(ecosystem|food chain|wildlife)\b/i, ["simulation:ecosystem"]),
+    part("shop_economy", "Shop economy experiment", /\b(shop|shop economy|profit|store management)\b/i, ["simulation:shop"]),
+    part("traffic_model", "Traffic flow experiment", /\b(traffic|traffic lights|road network)\b/i, ["simulation:traffic"]),
+    part("orbital_model", "Orbital motion experiment", /\b(orbital|orbit|spaceflight)\b/i, ["simulation:orbit"]),
+    part("drifting", "Advanced drifting and handling", /\b(drift\w*|tire physics|car handling)\b/i, []),
+    part("vehicle_customization", "Vehicle customization", /\b(car customi[sz]\w*|vehicle customi[sz]\w*|car upgrades?|tuning)\b/i, []),
+    part("tactical_play", "Tactical team combat", /\b(tactical combat|tactical play|team combat|cover system)\b/i, []),
+    part("online_play", "Online multiplayer", /\b(multiplayer|online play|co[ -]op|online matches)\b/i, []),
+    part("branching_story", "Branching stories and choices", /\b(story choices|branching (?:story|stories|dialogue)|story missions|storytelling)\b/i, []),
+    part("character_growth", "Character progression and skill trees", /\b(level(?:ing|ling) up|skill trees?|character progression|character customi[sz]\w*)\b/i, []),
+    part("crafting", "Crafting and building", /\b(craft\w*|base building|building blocks|voxel)\b/i, []),
+    part("stealth_system", "Stealth and detection", /\b(stealth|sneak\w*|sound detection)\b/i, []),
+    part("world_streaming", "Seamless persistent worlds", /\b(world streaming|seamless world|persistent world|free roam)\b/i, []),
+    part("dynamic_weather", "Dynamic weather and day/night cycle", /\b(weather|day[ -]night|day\/night)\b/i, []),
+    part("rhythm_timing", "Rhythm timing and beat judgment", /\b(rhythm|beat judgment|note lanes)\b/i, []),
+    part("strategy_rules", "Resource and tactical strategy", /\b(strategy|resource management|unit orders|tech tree)\b/i, []),
+    part("card_rules", "Card effects and turn rules", /\b(cards?|deckbuild\w*|board games?|turn order)\b/i, [])
+  ]);
+  function runtimeFor(g) { return g.kind === "simulation" ? "simulation:" + g.sim : g.kind; }
+  function allParts() {
+    const related = {
+      drifting:["racing_vehicle"], vehicle_customization:["racing_vehicle","open_world"], tactical_play:["fps_tps_shooter","battle_royale","extraction_shooter"],
+      online_play:["mmo_social_party","moba","fps_tps_shooter","racing_vehicle","battle_royale","party_minigames"],
+      branching_story:["visual_novel_narrative","action_adventure","rpg_jrpg_arpg","open_world"],
+      character_growth:["rpg_jrpg_arpg","roguelike_roguelite","mmo_social_party"], crafting:["survival_crafting","sandbox_voxel","construction"],
+      stealth_system:["stealth","horror_stealth"], world_streaming:["open_world","sandbox_voxel"], dynamic_weather:["survival_crafting","farming_sim"],
+      rhythm_timing:["rhythm_music"], strategy_rules:["rts_grand_strategy","turn_based_tactics","moba"], card_rules:["deckbuilder","card_board_tabletop","traditional_board"]
+    };
+    const records = CORE_PARTS.map(p => ({ ...p, genres: Array.from(new Set(GENRES.filter(g => p.runtimes.includes(runtimeFor(g))).map(g => g.id).concat(related[p.id] || []))) }));
+    // Every category's declared missing systems become selectable design requirements,
+    // rather than being silently treated as completed gameplay.
+    for (const g of GENRES) for (const [i, label] of g.missing.entries()) {
+      const existing = records.find(p => p.label.toLowerCase() === label.toLowerCase() && !p.runtimes.length);
+      if (existing) { if (!existing.genres.includes(g.id)) existing.genres.push(g.id); }
+      else records.push({ id: "gap_" + g.id + "_" + i, label, match: null, runtimes: [], genres: [g.id] });
+    }
+    return records;
+  }
+  function wantsGameParts(text) { return /\b(?:favou?rite|best|preferred) (?:game )?(?:parts|mechanics|features)\b|\b(?:parts|mechanics|features) (?:that )?(?:i|we|users?|players?) (?:like|love|enjoy)\b|\b(?:combine|mix|blend)\b.{0,140}\bgames?\b/i.test(String(text)); }
+  function gamePartSuggestions(text) {
+    if (typeof text !== "string" || text.length > 6000) throw new Error("Describe favorite game parts in up to 6000 characters.");
+    const genres = genreMatches(text);
+    const ids = new Set(genres.map(g => g.id));
+    const clauses = text.split(/[.;!\n]+|\b(?:but|however|except)\b|\band\s+(?=i\b|don.t\b|do not\b|not\b|hate\b|avoid\b|dislike\b)/i);
+    const result = [];
+    for (const p of allParts()) {
+      const byGenre = p.genres.some(id => ids.has(id));
+      const direct = p.match ? p.match.test(text) : text.toLowerCase().includes(p.label.toLowerCase());
+      if (!byGenre && !direct) continue;
+      const statements = clauses.filter(c => p.match ? p.match.test(c) : c.toLowerCase().includes(p.label.toLowerCase()));
+      let liked = false, disliked = false;
+      for (const c of statements) {
+        const no = /\b(?:don't|do not|not|dislike|hate|avoid|without|no)\b/i.test(c);
+        const yes = /\b(?:i (?:really )?(?:love|like|enjoy|prefer|want)|my favou?rite|i care most about)\b/i.test(c);
+        if (no) disliked = true;
+        else if (yes) liked = true;
+      }
+      result.push({ id: p.id, label: p.label, local: p.runtimes.length > 0, rating: liked && !disliked ? 3 : disliked && !liked ? -1 : 0,
+        reason: liked && !disliked ? "Stated preference — review" : disliked && !liked ? "Stated avoidance — review" : direct ? "Mechanic mentioned — not rated" : "Genre suggestion — not rated" });
+    }
+    // Unknown titles have no inferred preference or fake feature history.
+    if (!result.length) for (const p of CORE_PARTS) result.push({ id: p.id, label: p.label, local: p.runtimes.length > 0, rating: 0, reason: "General option — not rated" });
+    return result.sort((a,b) => b.rating - a.rating || Number(b.local) - Number(a.local) || a.label.localeCompare(b.label) || a.id.localeCompare(b.id));
+  }
+  function planGameParts(ratings, dims = 3) {
+    if (!Array.isArray(ratings) || ratings.length > 250 || ![3,4].includes(dims)) throw new Error("Use a bounded list of part ratings and 3D or 4D.");
+    const parts = new Map(allParts().map(p => [p.id,p])), seen = new Set(), selected = [], excluded = [];
+    for (const entry of ratings) {
+      if (!entry || typeof entry.id !== "string" || !parts.has(entry.id) || seen.has(entry.id) || !Number.isInteger(entry.rating) || entry.rating < -1 || entry.rating > 3) throw new Error("Invalid or duplicate game part rating.");
+      seen.add(entry.id);
+      const item = { ...parts.get(entry.id), rating: entry.rating };
+      if (entry.rating > 0) selected.push(item);
+      else if (entry.rating === -1) excluded.push(item);
+    }
+    if (!selected.length || selected.length > 30 || excluded.length > 30) throw new Error("Select 1–30 desired parts and at most 30 exclusions.");
+    const order = (a,b) => b.rating - a.rating || a.id.localeCompare(b.id);
+    selected.sort(order); excluded.sort(order);
+    // Exclusions apply before choosing a runtime, including unavoidable core mechanics.
+    const banned = new Set(excluded.flatMap(p => p.runtimes));
+    const scored = Object.keys(PART_RUNTIMES).filter(r => !banned.has(r)).map(r => ({r, score: selected.reduce((sum,p) => sum + (p.runtimes.includes(r) ? p.rating : 0), 0)}))
+      .filter(x => x.score > 0).sort((a,b) => b.score-a.score || a.r.localeCompare(b.r));
+    const runtime = scored[0]?.r || null;
+    const item = p => ({id:p.id, label:p.label, rating:p.rating});
+    const local = selected.filter(p => runtime && p.runtimes.includes(runtime)).map(item);
+    const remaining = selected.filter(p => !runtime || !p.runtimes.includes(runtime)).map(item);
+    const brief = [
+      "Create an original " + dims + "D game with its own title, world, characters, art, music and code.",
+      "Prioritize these user-confirmed mechanics: " + selected.map(p => p.label + " (priority " + p.rating + "/3)").join("; ") + ".",
+      excluded.length ? "Avoid: " + excluded.map(p => p.label).join("; ") + "." : "",
+      "Implement and playtest each selected mechanic; do not copy specific existing games, assets, levels or distinctive content."
+    ].filter(Boolean).join("\n");
+    return { schema: "dreamco.gametitan.preference_plan.v1", dims, selected:selected.map(item), excluded:excluded.map(item), runtime,
+      preview: runtime ? { genre_id: PART_RUNTIMES[runtime][0], prompt: PART_RUNTIMES[runtime][1] + " in " + dims + "D" } : null,
+      local, remaining, brief, customRequired: remaining.length > 0 || excluded.some(p => !p.runtimes.length) };
+  }
   const KINDS = [
     ["code", /\b(vibe.?cod\w*|coding|programming|program a robot|learn to code|robot maze)\b/],
     ["detective", /\b(reverse.?engineer\w*|mystery machine|detective|crack the|secret rule|code ?breaker|hack(er|ing)?|escape room|puzzle)\b/],
@@ -381,5 +513,5 @@
     return made;
   }
 
-  root.DreamWords = { genreCatalog: genreCatalog, genreMatches: genreMatches, genreById: genreById, telemetryPrompt: telemetryPrompt, telemetry: telemetry, inspiration: inspiration, THEMES: THEMES, LABELS: LABELS, world: world, questions: questions, script: script, movie: movie, movieMood: movieMood, adBrief: adBrief, ad: ad, hustle: hustle, hustleSums: sumsOf, hustlePlan: hustlePlan, song: song, wants: wants };
+  root.DreamWords = { wantsGameParts: wantsGameParts, gamePartSuggestions: gamePartSuggestions, planGameParts: planGameParts, genreCatalog: genreCatalog, genreMatches: genreMatches, genreById: genreById, telemetryPrompt: telemetryPrompt, telemetry: telemetry, inspiration: inspiration, THEMES: THEMES, LABELS: LABELS, world: world, questions: questions, script: script, movie: movie, movieMood: movieMood, adBrief: adBrief, ad: ad, hustle: hustle, hustleSums: sumsOf, hustlePlan: hustlePlan, song: song, wants: wants };
 })(typeof globalThis !== "undefined" ? globalThis : this);
