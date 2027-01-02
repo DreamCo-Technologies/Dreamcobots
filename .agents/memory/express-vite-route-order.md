@@ -15,3 +15,10 @@ Never add new API routes via a separate file import inside `registerRoutes()` if
 - Always add new API routes as inline handlers directly inside `registerRoutes()` in `server/routes.ts`, using the `openai` client already declared at the top of that file.
 - Never import a separate `registerXRoutes(app)` helper that creates its own client with different env var names (`AI_INTEGRATIONS_OPENAI_API_KEY` vs `OPENAI_API_KEY`).
 - To verify a route is registered: test with empty/invalid input first (should return JSON error in <10ms, not HTML). If curl returns `<!DOCTYPE html>`, the route is not registered.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/routes-buddy-complaints.test.mjs](tests/routes-buddy-complaints.test.mjs)
+- [tests/routes-communication-twin-contract.test.mjs](tests/routes-communication-twin-contract.test.mjs)
+- [tests/routes-demand-model-api.test.mjs](tests/routes-demand-model-api.test.mjs)

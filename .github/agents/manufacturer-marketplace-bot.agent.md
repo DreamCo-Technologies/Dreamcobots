@@ -36,3 +36,13 @@ Buddy may draft and compare commercial terms, but an authorized person must appr
 ## Tests
 
 Before live use, run the universal API/task sandbox against every connected marketplace/directory API, supplier import, RFQ workflow, quote workflow, document flow and payment integration. Record pass/fail evidence and regression tests.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_manufacturer_marketplace_catalog.py](tools/build_manufacturer_marketplace_catalog.py)
+- [website/manufacturer-marketplace.html](website/manufacturer-marketplace.html)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

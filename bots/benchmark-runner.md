@@ -51,3 +51,15 @@ implement or configure adapters, pass sandbox checks, add authentication, and ve
 
 ---
 *Generated/updated by tools/ensure_bots_production_ready.py — profile completeness only; runtime production requires evidence.*
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/datasets/benchmark_runner.py](buddy/datasets/benchmark_runner.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_benchmark_runner_mastery_truth.py](tests/test_benchmark_runner_mastery_truth.py)
+- [tests/test_buddy_benchmark_runner_main_postcss_vite_audit_actions_health_optional.py](tests/test_buddy_benchmark_runner_main_postcss_vite_audit_actions_health_optional.py)
+- [tests/test_foundry_benchmark_runner.py](tests/test_foundry_benchmark_runner.py)

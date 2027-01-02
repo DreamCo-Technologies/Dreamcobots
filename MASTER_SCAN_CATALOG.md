@@ -87,3 +87,10 @@ The families below are mandatory catalog entries. They must be wired into the ru
 ### Catalog completeness rule
 
 This expansion consolidates scan needs found in the current recovery work and available prior-conversation context. It is not proof that every historical conversation has been individually reconciled. Keep a separate chat-to-requirement traceability register; add newly discovered scan families through reviewed catalog changes, and never mark the catalog complete while a known scan source or requirement remains unmapped.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_branch_recovery.py](tests/test_buddy_branch_recovery.py)
+- [tests/test_buddy_branch_recovery_executor.py](tests/test_buddy_branch_recovery_executor.py)
+- [tests/test_buddy_branch_recovery_ledger.py](tests/test_buddy_branch_recovery_ledger.py)

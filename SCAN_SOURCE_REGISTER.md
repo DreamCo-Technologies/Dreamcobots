@@ -31,3 +31,14 @@ For every external snapshot retain:
 - redacted evidence pointer.
 
 Never store credentials, tokens, private personal data, raw mailbox contents, or secrets in the registry. Store secret names and presence/validation state only.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/dreamco_portfolio_source_scan.py](tools/dreamco_portfolio_source_scan.py)
+- [tools/scan_open_source_ai_ecosystem.py](tools/scan_open_source_ai_ecosystem.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_dreamco_portfolio_source_scan.py](tests/test_dreamco_portfolio_source_scan.py)

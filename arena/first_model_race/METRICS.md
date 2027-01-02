@@ -50,7 +50,7 @@ changes the math doesn't count.
 - At least 5 runs, median reported, spread shown.
 - A language whose tools aren't installed shows "not run", never a made-up number.
 - Nothing is ever removed. Buddy keeps every language and routes each job to the current leader
-  for what that job needs (`results/buddy_routing.json`).
+  for what that job needs (results/buddy_routing.json (planned — not in the repository yet)).
 
 ## How long before you can trust a winner
 

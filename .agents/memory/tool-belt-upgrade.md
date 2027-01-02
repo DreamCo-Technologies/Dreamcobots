@@ -15,3 +15,12 @@ Current major exports:
 - SELF_LEARNING_PROMPT (learning loop with REVENUE SIGNAL + BOT NEEDED lines)
 - MODE_INSTRUCTIONS (plan/build/execute/teach)
 - BUDDY_BOT_PROTOCOL (routing all coding + auth to Buddy)
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [shared/tool-belt.ts](shared/tool-belt.ts)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

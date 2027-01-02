@@ -196,3 +196,10 @@ All bots are accessible via the Empire OS REST API:
 ---
 
 *Built by DreamCo Technologies.*
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/actions-page.test.mjs](tests/actions-page.test.mjs)
+- [tests/buddy-app-builder.test.mjs](tests/buddy-app-builder.test.mjs)
+- [tests/buddy-arena-gateway.test.ts](tests/buddy-arena-gateway.test.ts)

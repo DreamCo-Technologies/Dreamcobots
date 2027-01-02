@@ -51,3 +51,15 @@ implement or configure adapters, pass sandbox checks, add authentication, and ve
 
 ---
 *Generated/updated by tools/ensure_bots_production_ready.py — profile completeness only; runtime production requires evidence.*
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_library_knowledge.py](tools/buddy_library_knowledge.py)
+- [tools/build_buddy_library_seed_catalog.py](tools/build_buddy_library_seed_catalog.py)
+- [tools/create_buddy_library_guide_draft.py](tools/create_buddy_library_guide_draft.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_library_knowledge_router.py](tests/test_buddy_library_knowledge_router.py)

@@ -42,3 +42,14 @@
 - Do not use a provider until its endpoint, model, data policy, credentials, rate limits, and failure behavior are configured and tested.
 - MCP server commands must come from an owner-reviewed local registry; user or issue text must never select executable paths or arbitrary server arguments.
 - A completion endpoint may only claim a model is available when the checkpoint manifest, tokenizer, architecture, load, inference, and output-quality tests all pass.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [shared/buddy-personality-contract.ts](shared/buddy-personality-contract.ts)
+- [shared/buddy-role-engine-contract.ts](shared/buddy-role-engine-contract.ts)
+- [shared/buddy-success-contract.ts](shared/buddy-success-contract.ts)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

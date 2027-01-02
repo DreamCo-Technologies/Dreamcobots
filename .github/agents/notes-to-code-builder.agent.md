@@ -13,7 +13,7 @@ Turn actionable notes into working repository improvements without creating dupl
 
 ## Workflow
 
-1. Read `config/generated/notes-to-code-backlog.json` and select a reviewed/approved actionable item.
+1. Read config/generated/notes-to-code-backlog.json (planned — not in the repository yet) and select a reviewed/approved actionable item.
 2. Search the repository for existing implementations, tests, issues, generators, configs and canonical owners.
 3. If already implemented, attach evidence and mark the item as already implemented rather than rebuilding it.
 4. If partially implemented, strengthen the existing canonical owner.
@@ -40,3 +40,12 @@ Turn actionable notes into working repository improvements without creating dupl
 - `npm run easy:check`
 - `npm run easy:fleet`
 - `npm run easy:resources`
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_notes_to_code_backlog.py](tools/build_notes_to_code_backlog.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

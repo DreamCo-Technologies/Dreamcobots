@@ -51,3 +51,16 @@ implement or configure adapters, pass sandbox checks, add authentication, and ve
 
 ---
 *Generated/updated by tools/ensure_bots_production_ready.py — profile completeness only; runtime production requires evidence.*
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/hustles/daily_real_estate_digest.py](buddy/hustles/daily_real_estate_digest.py)
+- [buddy/hustles/real_estate_flipper.py](buddy/hustles/real_estate_flipper.py)
+- [server/real-estate-buyer-storage.ts](server/real-estate-buyer-storage.ts)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_daily_real_estate_digest.py](tests/test_daily_real_estate_digest.py)
+- [tests/test_real_estate_flipper.py](tests/test_real_estate_flipper.py)

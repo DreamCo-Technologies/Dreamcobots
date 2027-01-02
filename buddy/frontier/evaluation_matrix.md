@@ -166,3 +166,13 @@ Create private held-out suites for:
 Public benchmarks are reference points, not the sole definition of intelligence. Public tasks can saturate or leak. Maintain private held-out tasks, fresh tasks, adversarial tasks, and regression suites. Never train directly on held-out evaluation answers. Review transcripts when an evaluation result is surprising or suspicious.
 
 The suite must compare Buddy against strong frontier baselines using the same task versions, tools, timeouts, compute budgets, and grading rules. Report uncertainty rather than manufacturing a precise rank when evidence is insufficient.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/validate_buddy_evaluation_receipt.py](tools/validate_buddy_evaluation_receipt.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_validate_buddy_evaluation_receipt.py](tests/test_validate_buddy_evaluation_receipt.py)

@@ -27,3 +27,15 @@ The protected DreamCo model fleet and OpenRouter are teachers, specialists, comp
 ## Real-world priority
 
 Repository repair, issue resolution, CI recovery, coding, tool use, research, and long-horizon DreamCo tasks are first-class evaluations because they directly measure whether Buddy can improve the system that builds Buddy.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/check_buddy_personality_acting_program.py](tools/check_buddy_personality_acting_program.py)
+- [tools/generate_buddy_fleet_quality_program.ts](tools/generate_buddy_fleet_quality_program.ts)
+- [tools/generate_buddy_success_program.ts](tools/generate_buddy_success_program.ts)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/generate_buddy_success_program.test.ts](tests/generate_buddy_success_program.test.ts)

@@ -56,3 +56,7 @@ Checkout is intentionally disabled until payments, signed model-package delivery
 ## Canonical fleet update (APR-020)
 
 The training program now targets 120 independent full-weight models: all 65 MasterBots and all 55 domain profiles. Each targets exactly 54,342,144 parameters, with its own dataset rights, tokenizer artifact, training run, checkpoint, private holdout and evaluation. The former 45,000,000-parameter runtime is superseded; training is blocked until the 512/12/8/1376/32000 architecture and tokenizer migration is measured and verified. The 55 domains are not curriculum-only entries.
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

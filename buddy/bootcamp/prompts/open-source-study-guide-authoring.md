@@ -52,3 +52,16 @@ A guide is a learning asset, not proof of learning. Buddy must use the connected
 9. Re-study changed source revisions and schedule spaced review.
 
 Only an independent evaluator may verify lesson/exercise/capstone completion. Only the separate mastery verifier may award mastery. Reading, retrieval, summary generation, or an unverified self-report never counts as mastery or model-weight training.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_buddy_source_study_queue.py](tools/build_buddy_source_study_queue.py)
+- [buddy/learning/dreamco_summary_source.py](buddy/learning/dreamco_summary_source.py)
+- [tools/dreamco_portfolio_source_scan.py](tools/dreamco_portfolio_source_scan.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_dreamco_portfolio_source_scan.py](tests/test_dreamco_portfolio_source_scan.py)
+- [tests/test_dreamco_summary_source.py](tests/test_dreamco_summary_source.py)

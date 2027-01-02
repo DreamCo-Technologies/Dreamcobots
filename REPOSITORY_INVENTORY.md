@@ -138,3 +138,12 @@ The live Git tree inventory above is independently retrieved and complete (`trun
 ## Scope and limitations
 
 This report is a complete tracked-tree metadata inventory for the cited commit. It does not claim that every source file, dependency, API route, test, workflow, or Markdown requirement has been semantically inspected, built, or runtime-verified. Those activities remain separate engineering workstreams and must produce their own evidence.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_superbot_repository_inventory.py](tools/build_superbot_repository_inventory.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

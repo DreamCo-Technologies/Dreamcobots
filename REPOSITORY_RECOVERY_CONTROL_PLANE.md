@@ -79,3 +79,10 @@ The system is not complete until:
 - repair candidates pass exact-SHA tests and review;
 - post-merge verification is attached to the resulting main SHA;
 - remaining external/owner blockers are explicit rather than hidden.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_branch_audit.py](tests/test_branch_audit.py)
+- [tests/test_buddy_branch_recovery.py](tests/test_buddy_branch_recovery.py)
+- [tests/test_buddy_branch_recovery_executor.py](tests/test_buddy_branch_recovery_executor.py)

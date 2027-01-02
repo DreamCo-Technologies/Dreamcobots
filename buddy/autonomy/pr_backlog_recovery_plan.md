@@ -30,3 +30,17 @@ Backlog recovery should feed Buddy's capability-mastery system. External models 
 ## Protected model-fleet rule
 
 The original DreamCo model catalog remains intact. OpenRouter is supplemental and may contribute additional models, providers, benchmarks, and fallbacks, but it must not remove or replace the original catalog.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_branch_recovery.py](tools/buddy_branch_recovery.py)
+- [tools/buddy_branch_recovery_executor.py](tools/buddy_branch_recovery_executor.py)
+- [tools/buddy_branch_recovery_ledger.py](tools/buddy_branch_recovery_ledger.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_branch_recovery.py](tests/test_buddy_branch_recovery.py)
+- [tests/test_buddy_branch_recovery_executor.py](tests/test_buddy_branch_recovery_executor.py)
+- [tests/test_buddy_branch_recovery_ledger.py](tests/test_buddy_branch_recovery_ledger.py)

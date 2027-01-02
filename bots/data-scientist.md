@@ -8,10 +8,10 @@ The Data Science Agent provides governed dataset analysis, reproducible descript
 
 ## Canonical implementation
 - Specialist repository: [DreamCo-Technologies/dreamco-data-science](https://github.com/DreamCo-Technologies/dreamco-data-science)
-- Main-branch implementation: `src/dreamco_data_science/profile.py`, `src/dreamco_data_science/analytics.py`.
-- Signed Buddy adapter under review: [PR #9](https://github.com/DreamCo-Technologies/dreamco-data-science/pull/9), `src/dreamco_data_science/adapter.py`.
+- Main-branch implementation: src/dreamco_data_science/profile.py (planned — not in the repository yet), src/dreamco_data_science/analytics.py (planned — not in the repository yet).
+- Signed Buddy adapter under review: [PR #9](https://github.com/DreamCo-Technologies/dreamco-data-science/pull/9), src/dreamco_data_science/adapter.py (planned — not in the repository yet).
 - Capability manifest: `.dreamco/capability.json`.
-- Task/result contracts: `contracts/specialist-task.v1.schema.json`, `contracts/specialist-result.v1.schema.json`.
+- Task/result contracts: contracts/specialist-task.v1.schema.json (planned — not in the repository yet), contracts/specialist-result.v1.schema.json (planned — not in the repository yet).
 - Central registry: `config/specialist-repository-registry.json`, capability ID `dreamco.data_science`.
 
 ## Main-branch offline capabilities

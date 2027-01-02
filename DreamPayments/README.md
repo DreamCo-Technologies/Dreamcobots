@@ -48,3 +48,8 @@ The initial sales-packet contract is `contracts/sales-action-packet.schema.json`
 - Quotes, invoice creation, manual sale recording, refunds, and Square execution remain preview-only / not implemented until their separate adapters, persistence rules, and tests are added.
 
 Run focused contract tests with `npm run test:sales-processing`. Apply the additive migration `migrations/20261130_sales_processing.sql` through the existing migration runner before enabling the API routes.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/sales-processing-policy.test.ts](tests/sales-processing-policy.test.ts)

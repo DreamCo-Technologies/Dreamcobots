@@ -50,3 +50,15 @@ Never maximize raw ingestion at the expense of validation. Parallelize independe
 
 ## Safety rule
 The adapter must not bypass paywalls, authentication, robots/access controls, licensing restrictions or repository permissions. Public does not automatically mean unrestricted reuse.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [server/buddy-local-chat-adapter.ts](server/buddy-local-chat-adapter.ts)
+- [shared/buddy-personality-contract.ts](shared/buddy-personality-contract.ts)
+- [shared/buddy-role-engine-contract.ts](shared/buddy-role-engine-contract.ts)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/buddy-local-chat-adapter.test.ts](tests/buddy-local-chat-adapter.test.ts)

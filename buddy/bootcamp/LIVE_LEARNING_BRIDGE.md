@@ -64,3 +64,10 @@ The GitHub Actions learning runner performs the same focused pytest collection c
 The completion event's `verified` field is an assertion, not proof. `evaluate_learning_completion` therefore requires the host runtime to provide an `evidence_verifier` callback before it can mark an event verified for promotion. The callback must resolve and validate the immutable artifact and provenance references, exact commit, baseline, independent holdout, regression, and safety receipts against the trusted evidence store. If the callback is absent, raises, or returns anything other than literal `True`, the event may be retained for diagnosis but `promote=false`. The bridge does not itself verify checkpoint bytes; model-weight claims remain unverified until the separate checkpoint verifier and signed training-run workflow succeed.
 
 This adapter still does not fetch external course bodies, execute arbitrary lab code, launch compute, or train weights. It prepares a request for the existing host-owned executor and validates the returned receipt. A passing Bootcamp study session can create learning evidence; it does not automatically authorize shared SFT ingestion or weight updates.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_branch_recovery_executor.py](tests/test_buddy_branch_recovery_executor.py)
+- [tests/test_buddy_reasoning_local_executor.py](tests/test_buddy_reasoning_local_executor.py)
+- [tests/test_division_benchmark_executor.py](tests/test_division_benchmark_executor.py)

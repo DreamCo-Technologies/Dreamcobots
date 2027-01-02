@@ -29,3 +29,17 @@ Buddy should minimize unnecessary external calls, not blindly minimize the numbe
 A model or bot is never deleted merely because Buddy performed well once. Promotion requires repeated evidence. Replacement uses shadow testing and regression checks. Production retirement requires explicit policy approval and a preserved fallback for unique or critical capabilities.
 
 External training data must be authorized for the intended use. Secrets and credentials must never enter training artifacts, and client data must follow applicable DreamCo consent/retention policies.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [server/buddy-model-policy.ts](server/buddy-model-policy.ts)
+- [server/buddy-model-preferences.ts](server/buddy-model-preferences.ts)
+- [server/buddy-model-route-gate.ts](server/buddy-model-route-gate.ts)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/buddy-model-policy.test.ts](tests/buddy-model-policy.test.ts)
+- [tests/buddy-model-preferences.test.ts](tests/buddy-model-preferences.test.ts)
+- [tests/buddy-model-route-gate.test.ts](tests/buddy-model-route-gate.test.ts)

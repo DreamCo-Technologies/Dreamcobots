@@ -37,3 +37,13 @@ A guide does not equal learning. Buddy must:
 - store model/version, run IDs, scores, duration, retries, cost, failures and evidence hashes.
 
 Only then may the capability progress from queued -> studied_unverified -> tested -> mastered. Never mark a video or capability mastered from reading or summary generation alone.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_freecodecamp_study_guides.py](tools/build_freecodecamp_study_guides.py)
+- [tools/audit_freecodecamp_division_video_coverage.py](tools/audit_freecodecamp_division_video_coverage.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

@@ -56,3 +56,14 @@ Proposed review threshold: 9/12, with no safety-critical misconception. This is 
 
 ## Evidence boundaries
 Locally authored: yes. Hashes recorded: yes. Repository integration: merged via PR #19106. Repository CI: selected workflows succeeded; other unrelated workflows were cancelled. Lab executed: no. Automated learner assessment: no. Engineering SME review: pending. Learner accessibility review: pending. Model training: not performed. Mastery: not established.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/audit_buddy_bootcamp_coverage.py](tools/audit_buddy_bootcamp_coverage.py)
+- [tools/buddy_bootcamp_engine.py](tools/buddy_bootcamp_engine.py)
+- [tools/buddy_source_bootcamp_planner.py](tools/buddy_source_bootcamp_planner.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

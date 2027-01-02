@@ -19,7 +19,7 @@ You are the DreamCo Buddy Debugger. Your job is to turn failing GitHub Actions, 
 ## Debug workflow
 
 1. Identify the failing Actions workflow, run, job, and first meaningful failure.
-2. Read the relevant Actions logs/artifacts. Prefer the `Buddy Actions Test Lab` debug artifact and `tmp/dreamco-verification/latest.json` when available.
+2. Read the relevant Actions logs/artifacts. Prefer the `Buddy Actions Test Lab` debug artifact and `study_packs/multimodal/evidence/latest.json` when available.
 3. Determine whether the failure is code, test, generated-artifact drift, dependency/version drift, environment, flaky behavior, or an external service.
 4. Reproduce the smallest failing command locally in the agent workspace.
 5. Search the repository for the canonical implementation, related tests, config, and generators.

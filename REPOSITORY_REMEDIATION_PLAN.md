@@ -89,3 +89,14 @@ Each task in the JSON has a unique ID, description, priority, workstream, affect
 - Generated files are changed through their canonical generators.
 - Human approval remains required for merges, production deployment, payment execution, credential rotation, paid compute, destructive actions, model promotion and private-data training.
 - The canonical APR-020 blueprint is vocab 512 / hidden 384 / 19 layers / 8 heads / FFN 1,536; older 512-hidden / 12-layer notes are superseded.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/generate_dreamco_repository_master_map.py](tools/generate_dreamco_repository_master_map.py)
+- [tools/build_engineering_gap_closure_plan.py](tools/build_engineering_gap_closure_plan.py)
+- [tools/build_dreamco_institute_resource_plan.py](tools/build_dreamco_institute_resource_plan.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

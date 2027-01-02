@@ -267,3 +267,10 @@ The existing enabled automation "Daily DreamCo Distillation & Repair" was update
 - It distinguishes 7(a) working-capital/ownership-change/mixed-use pathways, 504 fixed-asset and qualifying real-estate/equipment use, and Microloan smaller startup/growth uses.
 - It records key use restrictions: 504 generally excludes working capital/inventory; SBA Microloan proceeds cannot purchase real estate or refinance existing debt. The user is directed to current SBA program rules and participating lenders; no eligibility, amount or approval is inferred.
 - Added catalog regression assertions for those program distinctions.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_advisory_document_builder.py](tests/test_advisory_document_builder.py)
+- [tests/test_advisory_router_case_research.py](tests/test_advisory_router_case_research.py)
+- [tests/test_capital_funding_engine.py](tests/test_capital_funding_engine.py)
