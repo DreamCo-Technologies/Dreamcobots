@@ -2041,7 +2041,7 @@ Running the repository: CI, workflows, deployment, scans, readiness, remediation
 - [False Readiness Audit](../FALSE_READINESS_AUDIT.md) — This register identifies claims that must not be accepted without direct evidence.
 - [Master Scan Catalog](../MASTER_SCAN_CATALOG.md) — This is the canonical catalog of repository-wide checks.
 - [Whole-Repository Production Readiness Registry](../PRODUCTION_READINESS_REGISTRY.md) — Canonical source: DreamCo-Technologies/Dreamcobots Default branch: main Registry owner: DreamCo engineering Purpose: Account for every tracked repository path, subsystem, requirement, test,...
-- [DreamCo and Buddy](../README.md) — Buddy is an open AI helper that learns from the people who use it.
+- [DreamCo Technologies and Buddy AI | Irean Jordan](../README.md) — Founder: Irean Jordan · Official project website · Public technical documentation
 - [Repository Inventory](../REPOSITORY_INVENTORY.md) — Generated: 2026-12-16 Repository: DreamCo-Technologies/Dreamcobots Inventory source: live Git tree at main, commit 9c1edaef7551d3257d1e13006f20570114b9381c.
 - [Repository Recovery Control Plane](../REPOSITORY_RECOVERY_CONTROL_PLANE.md) — One evidence-first operating system coordinates source inventory, CI failures, issue queues, pull requests, and branch recovery.
 - [Scan Coverage Matrix](../SCAN_COVERAGE_MATRIX.md) — Coverage is measured against the actual tracked repository tree and discovered runtime boundaries.
