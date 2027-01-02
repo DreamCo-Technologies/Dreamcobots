@@ -37,3 +37,10 @@ test("expanded catalog, job profiles, AI student runner", () => {
   const r = S.runAgent(7, "Electrician", "OSHA 30 Construction");
   assert.ok(r.money > 500 && r.actions === 56 && r.skills.Electrician === 7);
 });
+test("O*NET data ships with real occupations, tasks, software, skills", () => {
+  const d = JSON.parse(readFileSync(new URL("../website/data/onet-occupations.json", import.meta.url), "utf8"));
+  assert.ok(d.count >= 1000);
+  const e = d.occupations.find(o => o.title === "Electricians");
+  assert.ok(e && e.tasks.length >= 3 && e.software.length >= 3 && e.topSkills.length >= 3);
+  assert.match(d.source, /O\*NET 31\.1/);
+});

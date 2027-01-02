@@ -35,6 +35,9 @@
 <section class="card"><h2>Supply chain &amp; networking</h2><ul id="chain"></ul>
 <p>Occupation structure follows the U.S. Bureau of Labor Statistics <a href="https://www.bls.gov/ooh/">Occupational Outlook Handbook</a>. This is a starter catalog (300+ job titles in 23 groups) built to expand to the full handbook; simulation outcomes are educational, not real credentials — OSHA and license courses here do not certify you.</p></section>
 </div>
+<section class="card"><h2>O*NET occupation database</h2>
+<p id="onet-status">Loading O*NET 31.1 (1,016 occupations)…</p>
+<input id="onet-q" placeholder="Search O*NET: electrician, nurse, welder, chef…"><pre id="onet-out"></pre></section>
 <section class="card"><h2>Job profile: tools, equipment, positions, safety</h2><pre id="profile"></pre>
 <h2>AI / robot student run</h2><button id="agent" class="btn btn-primary" type="button">Run AI student for 7 days</button><pre id="agent-out"></pre></section>
 <p><a href="open-city.html">Open City world</a> · <a href="real-city-builder.html">Real City Builder</a> · <a href="industry-builder.html">Industry Builder</a> · <a href="dreamco-institute.html">DreamCo Institute</a> · <a href="model-test-lab.html">Model Test Lab (test AI here)</a></p>
@@ -77,4 +80,17 @@ $("agent").addEventListener("click",function(){var r=S.runAgent(7,$("job").value
 $("agent-out").textContent=r.verdict+" · money $"+r.money+" · needs avg "+r.needsAverage+" · skills "+JSON.stringify(r.skills)+"\n"+r.log.slice(-8).join("\n");});
 $("sell").addEventListener("click",function(){S.sell(life);show();});
 })();
+fetch("data/onet-occupations.json").then(function(r){return r.json();}).then(function(d){
+  window.__onet=d.occupations;
+  document.getElementById("onet-status").textContent=d.count+" O*NET occupations loaded with tasks, software, skills, knowledge, alternate titles and job zones. Source: "+d.source;
+}).catch(function(){document.getElementById("onet-status").textContent="O*NET data file could not load here; it ships at data/onet-occupations.json.";});
+document.getElementById("onet-q").addEventListener("input",function(){
+  var q=this.value.toLowerCase(),list=window.__onet||[];
+  var hits=list.filter(function(o){return (o.title+" "+o.alternateTitles.join(" ")).toLowerCase().includes(q);}).slice(0,5);
+  document.getElementById("onet-out").textContent=hits.map(function(o){
+    return o.code+" "+o.title+" (Job Zone "+o.jobZone+")\n"+o.description+"\nAlso called: "+o.alternateTitles.join(", ")+
+    "\nTasks: "+o.tasks.slice(0,3).join(" | ")+"\nSoftware: "+o.software.join(", ")+
+    "\nTop skills: "+o.topSkills.join(", ")+"\nTop knowledge: "+o.topKnowledge.join(", ");
+  }).join("\n\n")||"No O*NET matches.";
+});
 </script></body></html>
