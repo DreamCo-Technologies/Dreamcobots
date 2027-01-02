@@ -1,17 +1,17 @@
 # Markdown-to-Implementation Gap Audit
 
-Generated: 2027-01-02T06:37:36Z
+Generated: 2027-01-02T06:53:31Z
 
 This is a live inventory of Git-tracked Markdown requirements and their linked repository paths. Counts are computed from the current Git tree; no document, claim, or reference count is a fixed ceiling.
 
 ## Current derived summary
 
 - Markdown documents scanned: 2266
-- Actionable claim lines detected: 19902
+- Actionable claim lines detected: 22074
 - Documents with missing path references: 0
 - Path-template references (not concrete repository paths): 48 across 28 documents
 - Machine-local absolute paths (not repository paths): 110 across 6 documents
-- Documents without implementation references: 1489
+- Documents without implementation references: 403
 - Documents with implementation references but no test references: 0
 - Documents with inventory count claims: 250
 - Inventory count claims requiring review: 752
@@ -1664,98 +1664,98 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/3d-asset-mgr.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamArts.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/5s-audit-tool.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProduction.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/ab-testing-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/accelerator-prep.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamBizLaunch.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/access-control-mgr.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProtection.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/accessibility-auditor.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/ach-processor.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/DreamPayments.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/ad-copy.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamContent.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/adaptive-learning.md
@@ -1772,650 +1772,650 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/admin-analytics-elite.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAdmin.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/adversarial-ai-defense.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCyber.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/advocacy-scorer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamInfluence.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/advocacy-tracker.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamSocial.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/affiliate-marketing.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamMarket.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/after-action-review.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamMilitary.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/ag-analytics-elite.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAgriculture.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/agentgpt-browser.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAgents.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/ai-governance-hub.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAIInfra.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/ai-pair-prog.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/ai-security-scanner.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAIInfra.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/ai-self-learner.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/CommandCore.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/alarm-monitoring.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProtection.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/algo-trading.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/analytics-hub.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/CommandCore.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/animation-pipeline.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamArts.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/api-designer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/api-integration-hub.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAutomation.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/api-map.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamIntegrations.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/api-monetization.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAIInfra.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/app-perf-monitor.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/app-store-optimizer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSocial.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/apple-google-pay.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPayments.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/appliance-repair.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamMaintenance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/appointment-setter.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSalesPro.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/approval-workflow.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAutomation.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/aquaculture-mgr.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAgriculture.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/arbitrage-finder.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamMarket.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/art-portfolio.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamArts.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/assembly-line.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProduction.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/assessment-builder.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/DreamEducation.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/asset-perf-scorer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamEntFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/attack-surface-reducer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCyber.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/attendance-tracker.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamEducation.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/audience-notes.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamStreaming.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/auth-matrix.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamIntegrations.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/auto-defense-deploy.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCyber.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/auto-failover-ops.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamOps.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/auto-loan.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamLoans.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/auto-patch-mgr.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCyber.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/auto-recommender.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamDecision.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/auto-scaler.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamEmpire.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/auto-scaling-tasks.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamOps.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/autogen-agent.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamAgents.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/autogpt-agent.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamAgents.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/automation-gap-detector.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamOps.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/autonomous-fleet.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamTransport.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/awards-decorations.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamMilitary.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/babyagi-agent.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamAgents.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/barber-booking.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPersonalCare.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/bartender-ai.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFood.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/beam-agent.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamAgents.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/beauty-school.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPersonalCare.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/behavioral-anomaly-alert.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCustIntel.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/benchmark-runner.md
@@ -2432,254 +2432,254 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/beta-tester-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/bi-dashboard.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamData.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/bill-reminder.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamLoans.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/bim-coordinator.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamConstruction.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/blindspot-detector.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamDecision.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/blockchain-analytics.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCrypto.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/blog-writer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamContent.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/blueprint-analyzer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamConstruction.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/bond-income.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/books-app-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSocial.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/bottleneck-predictor.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamDecision.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/brand-builder.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamBizLaunch.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/brand-guidelines.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/DreamArts.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/brand-impersonation.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCyber.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/brand-perception-monitor.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCustIntel.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/brand-perception-steer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamInfluence.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/brand-protector.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRetail.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/brand-trust-monitor.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamInfluence.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/brand-voice.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamContent.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/btc-wallet.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCrypto.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/buddy-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/CommandCore.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/buddy-code-replicator.md
@@ -2732,86 +2732,86 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/budget-allocation-ai.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamEntFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/budget-realloc-ai.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamEntFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/budget-trip.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamTravel.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/building-automation.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamMaintenance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/business-card-scanner.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAdmin.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/business-loan.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamLoans.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/business-plan-gen.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamBizLaunch.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/cac-optimizer.md
@@ -2828,62 +2828,62 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/campaign-alignment-opt.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamInfluence.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/campaign-controller.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/DreamSalesPro.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/campaign-roi-analyzer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCustIntel.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/campaign-roi.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSalesPro.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/capacity-planner.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProServices.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/capex-opex-engine.md
@@ -2900,434 +2900,434 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/capital-alloc-ai.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamDecision.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/capital-alloc-optimizer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamEntFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/capital-sustainability.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamEntFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/captcha-handler.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/DreamFlow.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/case-manager.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamSocial.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/case-study.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamAgency.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/cashback-tracker.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamLoans.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/cashflow-stress-test.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/DreamEntFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/catalog-manager.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRetail.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/catering-coordinator.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFood.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/change-manager.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProServices.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/change-order-mgr.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamConstruction.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/channel-planner.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamStreaming.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/chargeback-mgr.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPayments.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/chatbot-builder.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/DreamAutomation.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/chemical-inventory.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamScience.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/chronic-care-mgr.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamHealth.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/churn-mitigation.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCustIntel.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/churn-predictor-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSalesPro.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/citation-formatter.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamScience.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/class-scheduler.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPersonalCare.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/classroom-behavior.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamEducation.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/client-billing.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProServices.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/client-intake-care.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPersonalCare.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/client-portal.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProServices.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/client-satisfaction.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProServices.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/client-success.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamSalesPro.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/clinical-decision.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 10
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 12
+- Implementation paths: App_bots/DreamHealth.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/clinical-trial-mgr.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamScience.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/cloud-scaler.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/CommandCore.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/clv-anomaly-detector.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCustIntel.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/clv-predictor.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRetail.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/cmms-analytics-elite.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamMaintenance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/cnc-optimizer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProduction.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/code-architect.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/code-reader.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/code-review-ai.md
@@ -3344,254 +3344,254 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/cohort-segmentation.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCustIntel.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/cold-chain-monitor.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamTransport.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/cold-email-engine.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSalesPro.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/college-readiness.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamEducation.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/color-palette.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamArts.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/commercial-scanner.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRealEstate.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/commodity-trader.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamTrade.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/comms-coordinator.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamMilitary.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/community-health-elite.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamSocial.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/competitive-benchmark.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCustIntel.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/competitive-intel.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProServices.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/competitor-monitor.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRetail.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/competitor-narrative.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamInfluence.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/compliance-auditor.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProServices.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/compliance-automation.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAutomation.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/compliance-kpi-monitor.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamLegal.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/compliance-mfg.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProduction.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/compliance-scanner.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAIInfra.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/compliance-trend-forecast.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamLegal.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/component-library.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/concrete-mix-ai.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/DreamConstruction.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/consequence-simulator.md
@@ -3608,962 +3608,962 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/construction-analytics-elite.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamConstruction.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/construction-budget.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRealEstate.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/construction-estimator.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamConstruction.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/consulting-proposal.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProServices.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/container-mgr.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/content-analytics.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/DreamContent.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/content-calendar.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamContent.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/contingency-planner.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamDecision.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/continuous-task-opt.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamOps.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/contract-admin.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAdmin.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/contract-lifecycle.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAutomation.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/contract-loophole.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamLegal.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/contract-manager.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProServices.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/contractual-risk-sim.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamLegal.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/conversion-funnel.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/DreamCustIntel.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/coordinated-attack-sim.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/DreamCyber.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/copywriting-ai.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamArts.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/cosmetology-license.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPersonalCare.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/cost-consolidation.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamEntFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/cost-reduction-engine.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamOps.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/coupon-aggregator.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamLoans.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/coze-agent.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAgents.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/crane-operations.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamConstruction.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/crash-reporter-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/creative-analytics-elite.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/DreamArts.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/creative-brief-gen.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamArts.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/creative-tester.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamAffiliate.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/creative-writer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamContent.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/credentialing-ai.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamHealth.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/credit-optimizer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamLoans.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/credit-underwriter.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/crewai-agent.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamAgents.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/crisis-hotline.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamSocial.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/crisis-management.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProtection.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/crm-exporter.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFlow.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/cro-engine.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSalesPro.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/crop-planner.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAgriculture.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/cross-border-ma.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamGlobal.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/cross-border-pay.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPayments.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/cross-border-payments.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamGlobal.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/cross-border-task-opt.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPlanetary.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/cross-chain-bridge.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCrypto.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/cross-continent-redundancy.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPlanetary.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/cross-dept-harmonizer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamDecision.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/cross-entity-governance.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamLegal.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/cross-industry-influence.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamInfluence.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/cross-jurisdiction-compliance.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamLegal.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/cross-region-deploy.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPlanetary.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/cross-sell-engine.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRetail.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/cross-team-efficiency.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamOps.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/cross-tenant-correlation.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCyber.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/crowd-management.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProtection.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/crypto-compliance.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCrypto.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/crypto-fund-mgr.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCrypto.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/crypto-news.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCrypto.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/crypto-security.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCrypto.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/crypto-staking.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/crypto-tax.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCrypto.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/crypto-trading.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/cultural-intel.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamGlobal.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/currency-hedging.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamGlobal.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/curriculum-mapper.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamEducation.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/customer-data.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamData.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/customer-discovery.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamBizLaunch.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/customer-segmentation.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRetail.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/customs-clearance.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamTransport.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/customs-tariffs.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamGlobal.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/cyber-physical.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProtection.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/cyberattack-predictor.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCyber.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/cybersecurity-mil.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamMilitary.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/daily-report-gen.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamConstruction.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/dairy-manager.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAgriculture.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/dao-governance.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCrypto.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/dark-web-monitor.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCyber.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/data-analysis-sci.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/DreamScience.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/data-catalog.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamData.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/data-cleaner.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFlow.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/data-governance.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamData.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/data-lake.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamData.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/data-monetization.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamData.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/data-quality-engine.md
@@ -4592,830 +4592,830 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/data-scientist.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamData.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/data-sync.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAutomation.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/data-warehouse.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamData.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/db-designer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/deal-intelligence.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSalesPro.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/debt-payoff.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamLoans.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/debug-detective.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/decision-confidence.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamDecision.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/decision-validator.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamDecision.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/deep-link-mgr.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/deep-research-agent.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamAgents.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/defense-analytics-elite.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamMilitary.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/defi-yield.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCrypto.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/deliverability-mgr.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSalesPro.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/deliverable-tracker.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProServices.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/delivery-board.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamAgency.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/delivery-integration.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFood.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/delivery-rating.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamTransport.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/demand-fluctuation.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCustIntel.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/demand-forecaster.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRetail.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/demand-planner.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamTrade.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/deployment-checklist.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamMilitary.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/deployment-manager.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAIInfra.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/deployment-mgr.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/derivatives-strategy.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/devin-agent.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAgents.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/devops-analytics-elite.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/digital-franchise.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamMarket.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/disability-services.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamSocial.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/disaster-recovery.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProtection.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/disaster-response-coord.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPlanetary.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/disaster-sim-multi-region.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/DreamPlanetary.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/disclosure-checker.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamAffiliate.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/discount-dominator.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamRetail.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/dispatch-center.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamTransport.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/dispute-detector.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamLegal.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/distressed-asset.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRealEstate.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/district-analytics-elite.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamEducation.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/dividend-investor.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/docs-generator.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/document-manager.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAdmin.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/document-processor.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAutomation.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/donation-tracker.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamSocial.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/dr-simulation.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPlanetary.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/dreambot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/CommandCore.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/drift-detector.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAIInfra.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/driver-compliance.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/DreamTransport.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/driver-training-ai.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamTransport.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/drone-scouting.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAgriculture.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/drone-security.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProtection.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/dropshipping-engine.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamMarket.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/drug-discovery-ai.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamScience.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/dynamic-pricing.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRetail.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/edtech-evaluator.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/DreamEducation.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/education-app-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamPersonalCare.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/ehr-migration.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamHealth.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/elder-care.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamSocial.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/electrical-inspector.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamMaintenance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/elevator-maint.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamMaintenance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/email-automation.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAutomation.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/email-newsletter.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamContent.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/embedded-finance.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPayments.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/emergency-dispatch.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProtection.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/emergency-triage.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamHealth.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/emerging-pattern-detector.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCustIntel.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/emerging-trend-detector.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCustIntel.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/empire-monitor.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamEmpire.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/employee-directory.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAdmin.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/energy-auditor.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamMaintenance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/energy-optimizer.md
@@ -5432,26 +5432,26 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/enrollment-forecast.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamEducation.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/enterprise-ethics-score.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamLegal.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/enterprise-policy-auto.md
@@ -5468,470 +5468,470 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/entertainment-app-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSocial.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/equipment-account.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamMilitary.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/equipment-tracker.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamConstruction.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/esg-optimizer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/etf-rotator.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/eth-defi.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCrypto.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/ethics-violation-detector.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamLegal.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/etl-pipeline.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamData.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/eval-card.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamFoundry.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/event-production.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamArts.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/exchange-1031.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRealEstate.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/executive-protection.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProtection.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/expense-anomaly-ai.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamEntFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/expense-reporter.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAdmin.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/experiment-tracker.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAIInfra.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/export-docs.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamGlobal.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/facilities-request.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAdmin.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/fairness-auditor.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAIInfra.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/farm-accounting.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAgriculture.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/farm-safety-check.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAgriculture.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/feature-adoption.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCustIntel.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/feature-flag-mgr.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/feature-flag.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/feature-store.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamData.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/feedback-sentiment.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCustIntel.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/fertilizer-calc.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAgriculture.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/field-log.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamRobotics.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/finance-app-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamPayments.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/financial-dashboard-gen.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamEntFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/financial-impact-sim.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamEntFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/financial-kpi-auto.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamEntFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/financial-literacy.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamLoans.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/financial-resilience-index.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamEntFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/financial-scenario-modeler.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamEntFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/finetune-orchestrator.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAIInfra.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/fire-investigation.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProtection.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/fire-safety-ai.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProtection.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/fire-sprinkler.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamMaintenance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/fitness-military.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/DreamMilitary.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/fitness-trainer.md
@@ -5948,254 +5948,254 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/fleet-admin.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAdmin.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/fleet-tracker.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamTransport.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/font-manager.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamArts.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/food-analytics-elite.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFood.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/food-bank-ops.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamSocial.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/food-cost-ctrl.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFood.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/food-drink-app-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamPersonalCare.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/food-inventory.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFood.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/food-truck-ops.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFood.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/foreclosure-finder.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 5
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
+- Implementation paths: App_bots/DreamLoans.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/forex-trader.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/form-automation.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAutomation.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/franchise-compliance.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamFranchise.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/franchise-launcher.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamBizLaunch.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/franchise-ops.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFood.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/franchise-packager.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamFranchise.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/fraud-detection-pay.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPayments.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/fraud-ring-detector.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCyber.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/fraud-shield.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRetail.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/freebie-finder.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamLoans.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/freight-broker.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamTransport.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/fuel-optimizer.md
@@ -6212,782 +6212,782 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/funding-finder.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamBizLaunch.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/funnel-optimizer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSalesPro.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/fx-arbitrage.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/game-ai-player.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/GameTitan.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/game-analytics.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/GameTitan.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/game-coach.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/GameTitan.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/games-app-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSocial.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/gamification-engine.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSocial.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/gaming-titan.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/GameTitan.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/gas-tracker.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCrypto.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/generator-monitor.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamMaintenance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/genomics-pipeline.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamScience.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/geo-load-sim.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/DreamPlanetary.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/geo-perf-analytics.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPlanetary.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/geo-resiliency-index.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPlanetary.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/geospatial.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamData.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/ghost-kitchen.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFood.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/git-workflow.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/global-availability.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPlanetary.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/global-bot-network.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/CommandCore.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/global-compliance.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamGlobal.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/global-influence-index.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamInfluence.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/global-ip.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamGlobal.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/global-outage-estimator.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPlanetary.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/global-redundancy-alert.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPlanetary.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/global-supply-chain.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamGlobal.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/go-to-market.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamBizLaunch.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/god-mode-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/CommandCore.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/gov-contract-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamAdmin.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/governance-anomaly.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamLegal.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/governance-dashboard.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamLegal.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/gpt-engineer-agent.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamAgents.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/grain-marketing.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAgriculture.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/grant-finder.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamLoans.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/grant-tracker-social.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamSocial.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/grant-writer-edu.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamEducation.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/grant-writer-sci.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamScience.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/graphic-design-mgr.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamArts.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/greenhouse-controller.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAgriculture.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/guard-scheduling.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProtection.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/hair-color-formula.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPersonalCare.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/harvest-planner.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAgriculture.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/health-analytics-elite.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamHealth.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/health-compliance.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamHealth.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/health-fitness-app-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamPersonalCare.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/health-inspection.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFood.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/hedge-fund-strategy.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/hft-market-maker.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/home-buyer-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamPersonalCare.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/home-maint-checklist.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamMaintenance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/hotel-room-service.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFood.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/housing-services.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamSocial.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/hr-onboarding.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAutomation.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/hustle-finder-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamPersonalCare.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/hvac-diagnostic.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamMaintenance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/hyper-resilient-defense.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCyber.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/hyper-resilient-mode.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPlanetary.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/icp-builder.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSalesPro.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/idea-validator.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamBizLaunch.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/idempotency-check.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamIntegrations.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/idle-time-minimizer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamOps.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/iep-manager.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamEducation.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/illustration-mgr.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamArts.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/immersive-xr.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamArts.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/immigrant-services.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamSocial.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/import-export.md
@@ -7004,770 +7004,770 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/improvement-engine.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamOps.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/in-app-purchase-opt.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamPayments.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/incident-reporter.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProtection.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/incident-response-auto.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCyber.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/influence-gap-detector.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamInfluence.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/influence-mapping.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamInfluence.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/influence-network-opt.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamInfluence.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/influencer-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSocial.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/influencer-engagement.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamInfluence.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/influencer-outreach.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamContent.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/infra-risk-map.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPlanetary.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/insider-threat-ai.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCyber.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/insurance-fraud.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/insurance-shopper.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamLoans.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/integration-runbook.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamIntegrations.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/intelligence-analyst.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamMilitary.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/intermodal-coordinator.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamTransport.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/international-sla.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPlanetary.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/intl-franchise.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamGlobal.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/intl-hr.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamGlobal.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/intl-tax.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamGlobal.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/intrusion-anomaly.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCyber.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/inventory-forecaster.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamTrade.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/inventory-manager.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRetail.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/inventory-mfg.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProduction.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/investigation-mgr.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProtection.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/investment-opp-scorer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamEntFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/investor-report-empire.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamEmpire.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/investor-reporting.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRealEstate.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/invoice-processor.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAutomation.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/ip-monitor.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamLegal.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/ip-valuator.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProServices.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/irrigation-ai.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAgriculture.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/it-service-desk.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/DreamAutomation.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/itinerary-builder.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamTravel.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/job-application-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamPersonalCare.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/journey-bottleneck.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCustIntel.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/json-formatter.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/k9-unit-tracker.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProtection.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/kids-family-app-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamPersonalCare.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/kitchen-order.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFood.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/knowledge-base.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProServices.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lab-equipment-mgr.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamScience.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lab-notebook.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamScience.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lab-results-tracker.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamHealth.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lab-safety-training.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamScience.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/land-bank.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRealEstate.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/landing-page-ai.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSalesPro.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/landscaping-mgr.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamMaintenance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/langchain-agent.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAgents.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/last-mile-ai.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamTransport.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/latency-anomaly.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPlanetary.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/latency-optimizer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAIInfra.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lead-scraper.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSalesPro.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lead-validator.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSalesPro.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lean-six-sigma.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProduction.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lease-analyzer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRealEstate.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lease-optimizer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRealEstate.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/legal-audit-reports.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamLegal.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/legal-contract-lifecycle.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamLegal.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/legal-money-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamLoans.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/legal-risk-scorer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamLegal.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/legal-scenario-sim.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamLegal.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lending-platform.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamLoans.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lesson-planner.md
@@ -7784,86 +7784,86 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/lib-angular.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-anthropic.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-astro.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-aws.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-axios.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-azure.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-bun.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-celery.md
@@ -7880,1238 +7880,1238 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/lib-cloudflare.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-cypress.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-date-fns.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-deno.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-docker.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-drizzle.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-elasticsearch.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-electron.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-elysiajs.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-esbuild.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-ethers.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-express.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-fastify.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-firebase.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-flutter.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-framer-motion.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-gcp.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-github-actions.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-godot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-golang.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-hono.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-huggingface.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-java-spring.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-javascript-es.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-jest.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 9
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 11
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-jetpack-compose.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-kotlin-multiplatform.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-kotlin.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-kubernetes.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-langchain.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-llamaindex.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-lodash.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-matplotlib.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-mongoose.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-nestjs.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-nextjs.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-ngrx.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-numpy.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-nuxt.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-ollama.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-openai-sdk.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-opencv.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-pandas.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-parcel.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-phaserjs.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-php-laravel.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-planetscale.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-playwright.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-polars.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-postgresql.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-prisma.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-pydantic.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-python-django.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-python-fastapi.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-python-flask.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-pytorch.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-qwik.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-react-native.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-react-query.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-react.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-reanimated.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-redis.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-redux.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-ruby-rails.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-rust.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-rxjs.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-scikit-learn.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-shadcn.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-solidity.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-solidjs.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-sqlalchemy.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-sqlite.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-stable-diffusion.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-storybook.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-streamlit.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-supabase.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-svelte.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-swiftui.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-tailwind.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-tauri.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-tensorflow.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-terraform.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-threejs.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-trpc.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-typescript.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-unity.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-vercel-ai.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-vercel.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-vite.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 9
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 11
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-vitest.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-vue.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-web3-storage.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-webpack.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-websockets.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-zod.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lib-zustand.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/license-chooser.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamLicensing.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lifestyle-app-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamPersonalCare.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/listing-optimizer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRetail.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/literature-review.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamScience.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/litigation-exposure-ai.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamLegal.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/livestock-tracker.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAgriculture.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/llc-formation.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamBizLaunch.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/llm-cost-optimizer.md
@@ -9128,686 +9128,686 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/lms-integrator.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamEducation.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/load-calculator.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamTransport.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/loan-finder.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamLoans.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/loan-servicing.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamLoans.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lobbying-detector.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamInfluence.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/localization-i18n.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/localization.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamGlobal.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/logistics-military.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamMilitary.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/logistics-router.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamTrade.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/long-cycle-roi-sim.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamDecision.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/long-horizon-predictor.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamDecision.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/lora-plan.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamFoundry.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/loyalty-impact-sim.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCustIntel.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/loyalty-program.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRetail.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/loyalty-rewards.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/DreamPayments.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/ma-advisory.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProServices.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/mail-room.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAdmin.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/maintenance-mfg.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProduction.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/manus-agent.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamAgents.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/mariner-agent.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamAgents.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/market-anomaly.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/market-entry.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamGlobal.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/market-intel-dashboard.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCustIntel.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/market-intel.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSalesPro.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/market-maker.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCrypto.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/market-opp-scorer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCustIntel.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/market-price-alert.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAgriculture.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/market-research-biz.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamBizLaunch.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/market-sentiment.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/marketplace-hub.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRetail.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/marketplace-manager.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamMarket.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/marketplace-sync.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAIInfra.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/massage-therapist.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPersonalCare.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/med-spa-mgr.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPersonalCare.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/medical-app-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamMaintenance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/medical-billing.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamHealth.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/medical-device-tracker.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamHealth.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/medical-readiness.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamMilitary.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/meeting-notes.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAdmin.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/meeting-scheduler.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAdmin.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/membership-mgr-care.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPersonalCare.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/memory-vault.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/CommandCore.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/mental-health-screen.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamHealth.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/mentorship-platform.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamSocial.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/menu-engineer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFood.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/merchant-onboarding.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPayments.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/messaging-impact-ai.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamInfluence.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/metagpt-agent.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/DreamAgents.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/mfg-analytics-elite.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProduction.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/micro-segment-cluster.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCustIntel.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/microscopy-ai.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamScience.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/milestone-tracker.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamOps.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/mining-monitor.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCrypto.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/mitigation-recommender.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCyber.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/ml-cicd.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAIInfra.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/mobile-pay.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPayments.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/model-card.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamFoundry.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/model-lifecycle.md
@@ -9836,146 +9836,146 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/monetization-optimizer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSalesPro.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/monorepo-mgr.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 9
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 11
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/mortgage-advisor.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamLoans.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/mos-career-planner.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamMilitary.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/multi-channel-outreach.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSalesPro.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/multi-currency-optimizer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamEntFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/multi-entity-cashflow.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamEntFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/multi-entity-policy.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamLegal.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/multi-layer-defense.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCyber.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/multi-market-alignment.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamDecision.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/multi-obj-optimizer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamDecision.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/multi-process-coord.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamOps.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/multi-region-cost-opt.md
@@ -9992,14 +9992,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/multi-region-recovery.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPlanetary.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/multi-scenario-forecast.md
@@ -10016,1466 +10016,1466 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/multi-tenant-scaler.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAIInfra.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/multi-tz-scheduler.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPlanetary.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/multi-var-decision.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamDecision.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/multichannel-amplifier.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamInfluence.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/multichannel-customer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCustIntel.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/multifamily-acquisition.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRealEstate.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/music-app-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSocial.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/music-production.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamArts.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/mvp-planner.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamBizLaunch.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/narrative-disruption-sim.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamInfluence.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/narrative-prioritizer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamInfluence.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/nav-app-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/network-attack-sim.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 9
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 11
+- Implementation paths: App_bots/DreamCyber.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/networking-mgr.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamBizLaunch.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/news-app-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSocial.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/nft-portfolio.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCrypto.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/nlp-analytics.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamData.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/nonprofit-mgr.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamSocial.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/notification-engine.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAutomation.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/nurse-scheduler.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamHealth.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/nutrition-planner.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPersonalCare.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/objection-handler-ai.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSalesPro.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/oee-tracker.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProduction.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/offer-researcher.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamAffiliate.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/office-supplies.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAdmin.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/offline-pack.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamTravel.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/onboarding-funnel-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSalesPro.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/openagents-web3.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamAgents.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/operations-setup.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamBizLaunch.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/operator-agent.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamAgents.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/opinion-leadership-map.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamInfluence.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/opinion-shift-predictor.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamInfluence.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/opportunity-risk-scorer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamDecision.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/ops-commander.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamOps.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/options-trader.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/orchestration-engine.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAIInfra.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/outcome-clustering.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamDecision.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/outreach-coordinator.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamSocial.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/painting-estimator.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamMaintenance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/parent-comm-hub.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/DreamEducation.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/partner-tracker.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamAffiliate.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/partnership-dev.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamBizLaunch.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/partnership-leverage.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamInfluence.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/partnership-manager.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProServices.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/parts-list.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamRobotics.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/patent-research.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamScience.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/patient-engagement.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamHealth.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/patient-intake-ai.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamHealth.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/payment-analytics-elite.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPayments.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/payment-gateway-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamPayments.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/payment-gateway.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/DreamPayments.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/payment-reconciliation.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPayments.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/payout-reconciler.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamAffiliate.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/payroll-processor.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAdmin.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/pci-compliance.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPayments.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/peer-review-ai.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamScience.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/penny-stock.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/perf-per-dollar.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamOps.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/perf-profiler.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/permit-tracker.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamConstruction.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/perplexity-agent.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamAgents.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/personal-care-analytics-elite.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPersonalCare.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/personalization-engine.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSalesPro.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/pest-control-mgr.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamMaintenance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/pest-disease-scout.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAgriculture.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/pharmacy-inventory.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamHealth.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/photo-video-app-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSocial.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/photography-workflow.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamArts.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/pipeline-manager.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSalesPro.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/pitch-craft-ai.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSalesPro.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/pitch-deck.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamBizLaunch.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/pivot-detector.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamDecision.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/planetary-risk-engine.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPlanetary.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/platform-eng.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/playbook-writer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamFranchise.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/plumbing-estimator.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamMaintenance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/podcast-producer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamContent.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/policy-deviation-alerts.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamLegal.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/policy-manager.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAdmin.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/pool-maintenance.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamMaintenance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/portfolio-rebalancer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/pos-analytics.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFood.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/pos-integrator.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRetail.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/pos-terminal.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPayments.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/ppe-tracker.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProtection.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/pr-impact-sim.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamInfluence.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/pr-press.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamContent.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/precision-ag.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAgriculture.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/predictive-analytics.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSalesPro.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/predictive-engagement.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCustIntel.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/predictive-maintenance.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRealEstate.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/predictive-modeler.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamData.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/premiere-checklist.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamStreaming.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/preventive-maint.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamMaintenance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/price-tracker.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamLoans.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/print-mgr.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAdmin.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/privacy-compliance.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamData.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/probability-ranker.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamDecision.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/process-control.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProduction.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/process-lifecycle.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamOps.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/process-miner.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAutomation.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/process-redundancy-eliminator.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamOps.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/procurement-auto.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamTrade.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/product-description.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/DreamContent.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/product-market-fit.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCustIntel.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/product-photo.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRetail.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/production-agency.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamProduction.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/production-scheduler.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProduction.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/productivity-app-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamAdmin.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/professional-dev.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamEducation.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/profit-center-tracker.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamEntFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/profit-per-feature.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamEntFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/profitability-anomaly.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamEntFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/project-management.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProServices.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/project-scheduler.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamConstruction.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/prompt-engineer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAIInfra.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/property-liquidity.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRealEstate.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/property-mgmt.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRealEstate.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/property-risk-sim.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRealEstate.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/property-value.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRealEstate.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/protocol-builder.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamScience.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/proxy-rotator.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFlow.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/pt-calculator.md
@@ -11492,146 +11492,146 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/punch-list-app.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamConstruction.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/push-notification-mgr.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSalesPro.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/qa-assurance.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProServices.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/quality-control.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAutomation.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/quality-inspector.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamTrade.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/quant-backtester.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/quantum-ai-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/radiology-ai.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamHealth.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/rag-index.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamFoundry.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/rank-insignia-guide.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamMilitary.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/re-crowdfunding.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRealEstate.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/re-investment.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRealEstate.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/re-rebalancer.md
@@ -11648,398 +11648,398 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/readiness-tracker.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamMilitary.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/reading-level-ai.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamEducation.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/rebate-tracker.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamLoans.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/receipt-scanner.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPayments.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/reception-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAdmin.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/recipe-scaler.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFood.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/recruitment-military.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamMilitary.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/recurring-task-optimizer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamOps.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/reentry-program.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamSocial.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/reference-app-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/referral-program-mgr.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamSalesPro.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/regex-builder.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/regional-anomaly-cluster.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPlanetary.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/regional-downtime-alert.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPlanetary.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/regulatory-change-auto.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamLegal.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/regulatory-reporter.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamLegal.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/reit-predictor.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRealEstate.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/relevance-agent.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAgents.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/renewal-calendar.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamLicensing.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/rental-cashflow-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamLoans.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/report-automation.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAutomation.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/reputation-attack-monitor.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCyber.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/research-analyst.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/CommandCore.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/research-analytics-elite.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamScience.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/research-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/CommandCore.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/research-compliance.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamScience.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/research-data-mgr.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamScience.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/reservation-ai.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFood.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/resilience-scorer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamOps.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/resource-alloc-optimizer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamDecision.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/resource-directory.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamSocial.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/resource-eligibility-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamPersonalCare.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/resource-forecaster.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAIInfra.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/resource-scheduler.md
@@ -12056,446 +12056,446 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/resume-builder-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamPersonalCare.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/retail-product-mgr.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPersonalCare.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/retainer-model.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamAgency.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/retention-risk-ai.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCustIntel.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/returns-optimizer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRetail.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/revenue-continuity.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPlanetary.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/revenue-engine.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSalesPro.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/revenue-impact-prioritizer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamOps.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/revenue-journey-optimizer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCustIntel.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/revenue-leakage-alert.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamEntFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/revenue-max-engine.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamEntFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/revenue-model.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamBizLaunch.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/revenue-optimizer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamEmpire.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/revenue-per-cohort.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCustIntel.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/revenue-per-task.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamEntFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/review-collector-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSalesPro.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/review-manager.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRetail.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/rewards-maximizer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamLoans.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/rfi-tracker.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamConstruction.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/risk-escalation-predictor.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/DreamCyber.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/risk-legal-recommender.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamLegal.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/risk-manager.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProServices.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/risk-monitor.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSalesPro.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/risk-scenario-modeler.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamDecision.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/robo-advisor.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/robot-task-spec.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamRobotics.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/rogue-bot-isolator.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCyber.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/roi-per-client.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamEntFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/roofing-estimator.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamMaintenance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/route-optimizer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamTransport.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/royalty-modeler.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamFranchise.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/royalty-split.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamLicensing.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/rpa-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAutomation.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/rumor-validation.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamInfluence.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/saas-builder.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSaaS.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/saas-churn.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSaaS.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/saas-onboarding.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSaaS.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/saas-package-bot.md
@@ -12512,1394 +12512,1394 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/saas-pricing.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSaaS.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/saas-status-page.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSaaS.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/safety-checklist.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProtection.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/safety-compliance-const.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamConstruction.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/safety-envelope.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamRobotics.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/safety-mfg.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProduction.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/sales-performance.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSalesPro.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/salon-scheduler.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPersonalCare.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/sample-tracker.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamScience.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/savings-analytics-elite.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamLoans.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/scaling-playbook.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamBizLaunch.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/scenario-comparison.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamDecision.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/scheduling-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAutomation.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/school-safety-ai.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamEducation.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/scope-manager.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProServices.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/scope-writer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamAgency.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/scrap-tracker.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProduction.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/script-coach.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamStreaming.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/seasonal-planner.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRetail.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/security-compliance.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/CommandCore.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/security-patrol.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProtection.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/security-posture.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCyber.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/security-scanner.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/self-debug-engine.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/CommandCore.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/sentiment-drift-detector.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamInfluence.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/sentiment-manipulation-alert.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamInfluence.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/seo-optimizer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamContent.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/session-tracker-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/shift-handover.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProduction.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/shipment-visibility.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamTransport.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/shipping-dock.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProduction.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/shipping-optimizer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRetail.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/shopify-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSalesPro.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/shopping-app-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSalesPro.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/sim-scenario.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamRobotics.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/site-logistics.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamConstruction.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/skincare-routine.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPersonalCare.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/sku-rights.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamLicensing.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/sla-compliance-tracker.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamLegal.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/sla-monitor.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAIInfra.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/smart-building-ai.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamConstruction.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/smart-building-elite.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamMaintenance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/smart-building.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRealEstate.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/smart-factory.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProduction.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/social-commerce.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRetail.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/social-content.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamContent.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/social-impact-elite.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamSocial.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/social-net-app-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSocial.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/social-scheduler.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAutomation.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/social-sharing-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSocial.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/soil-analyzer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/DreamAgriculture.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/sow-generator.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProServices.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/spa-manager.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPersonalCare.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/space-ai-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/split-pay-calc.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPayments.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/sports-app-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSocial.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/staff-scheduler-food.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFood.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/staffing-plan.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamAgency.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/stakeholder-impact.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamInfluence.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/stakeholder-risk-mitigator.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamInfluence.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/staking-mgr.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/DreamCrypto.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/startup-analytics-elite.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamBizLaunch.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/startup-costs.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamBizLaunch.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/stock-asset-finder.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamArts.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/stock-trading-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCrypto.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/strategic-revenue-proj.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamEntFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/strategic-timing.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamDecision.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/strategy-planner.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamMilitary.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/streaming-engine.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamData.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/stripe-billing.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSalesPro.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/student-analytics.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamEducation.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/student-loan.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamLoans.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/subcontractor-mgr.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamConstruction.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/subscription-billing.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/DreamPayments.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/subscription-box.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRetail.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/subscription-lifecycle-mgr.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamPayments.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/subscription-lifecycle.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSalesPro.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/substance-abuse.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamSocial.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/substitute-mgr.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamEducation.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/succession-planner.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProServices.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/superagi-agent.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamAgents.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/supplier-manager.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRetail.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/supply-chain-ag.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAgriculture.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/supply-chain-mfg.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProduction.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/supply-chain-optimizer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamTrade.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/supreme-compliance.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamLegal.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/surgical-scheduler.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamHealth.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/surveillance-analytics.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProtection.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/sustainability-food.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFood.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/swarm-agent.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamAgents.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/syndication-mgr.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRealEstate.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/tactical-strategic-tradeoff.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamDecision.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/takedown-draft.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamLicensing.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/talent-matcher.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProServices.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/task-acceleration.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamOps.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/task-delegation-ai.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamOps.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/task-dependency-mgr.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamOps.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/task-impact-scorer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamOps.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/task-reliability-opt.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamOps.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/task-scheduler.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/CommandCore.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/tax-incentive-finder.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRealEstate.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/tax-lien.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRealEstate.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/tax-optimizer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/telehealth-assistant.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamHealth.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/terminal-deploy.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPayments.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/territory-planner.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamFranchise.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/test-generator.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 10
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 12
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/therapy-notes-ai.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamHealth.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/thesis-writing-ai.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamScience.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/threat-assessment.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProtection.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/threat-intel-integrator.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCyber.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/threat-prioritizer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCyber.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/threejs-addons.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/Dream3D.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/threejs-animation.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/Dream3D.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/threejs-audio.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/Dream3D.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/threejs-cameras.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/Dream3D.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/threejs-core.md
@@ -13916,26 +13916,26 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/threejs-extras.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/Dream3D.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/threejs-geometries.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/Dream3D.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/threejs-global.md
@@ -13952,278 +13952,278 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/threejs-helpers.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/Dream3D.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/threejs-lights.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/Dream3D.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/threejs-loaders.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/Dream3D.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/threejs-materials.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/Dream3D.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/threejs-math.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/Dream3D.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/threejs-nodes.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/Dream3D.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/threejs-objects.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/Dream3D.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/threejs-renderers.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/Dream3D.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/threejs-scenes.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/Dream3D.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/threejs-textures.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/Dream3D.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/threejs-tsl.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 8
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: App_bots/Dream3D.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/throughput-maximizer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamOps.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/thumbnail-brief.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamStreaming.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/time-attendance.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAdmin.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/time-tracker.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProServices.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/tip-calculator.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFood.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/tip-processing.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPayments.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/tms-integrator.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamTransport.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/token-billing.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAIInfra.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/token-launch.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCrypto.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/tool-inventory.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamMaintenance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/toolbox-talks.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamConstruction.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/track-chooser.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamFoundry.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/trade-compliance-engine.md
@@ -14240,86 +14240,86 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/trade-finance.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamGlobal.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/trade-master.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamTrade.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/tradeoff-analyzer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamDecision.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/trading-bot-mgr.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCrypto.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/traffic-spike-predictor.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPlanetary.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/trailer-tracker.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamTransport.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/training-cert.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProServices.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/training-matrix.md
@@ -14348,398 +14348,398 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/transition-assist.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamMilitary.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/transport-analytics-elite.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamTransport.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/travel-agency.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamGlobal.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/travel-app-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSocial.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/travel-coordinator.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAdmin.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/treasury-analyzer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/tutoring-matcher.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamEducation.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/uptime-probability.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPlanetary.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/urban-heatmap.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRealEstate.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/user-feedback-aggregator.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/user-retention-engine.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSalesPro.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/user-segmentation-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSalesPro.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/utilities-app-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/utilization-optimizer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProServices.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/vaccine-tracker.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamHealth.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/vector-db-optimizer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAIInfra.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/vehicle-maintenance.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamTransport.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/vendor-compare.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamTravel.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/vendor-manager.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamTrade.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/venture-dealflow.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/venture-studio.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamBizLaunch.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/vertical-farm.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAgriculture.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/vfx-supervisor.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamArts.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/video-editor-ai.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamArts.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/video-script.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamContent.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/visa-checklist.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamTravel.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/visual-merch.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRetail.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/visual-planner.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamContent.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/volunteer-mgr.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamSocial.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/vuln-propagation.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCyber.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/warehouse-manager.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamTrade.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/warehouse-ops.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRetail.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/warehouse-robot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamProduction.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/wargame-simulator.md
@@ -14756,254 +14756,254 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/weather-app-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/weather-farming.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAgriculture.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/weather-impact.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamConstruction.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/web-scraper.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFlow.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/webhook-tester.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamIntegrations.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/website-builder.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/wellness-coach.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPersonalCare.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/wellness-retreat.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPersonalCare.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/whale-tracker.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCrypto.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/white-label-saas.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamSalesPro.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/whitelabel-empire.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamEmpire.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/whitelabel-publisher.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAIInfra.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/whitepaper-ebook.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamContent.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/wholesale-manager.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRetail.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/wholesale-trade-bot.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamSalesPro.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/wine-sommelier.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFood.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/work-order-mgr.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamMaintenance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/workflow-anomaly-alerts.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamOps.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/workflow-bottleneck.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamOps.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/workflow-builder.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAutomation.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/workflow-harmonizer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamOps.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/workflow-team-builder.md
@@ -15020,86 +15020,86 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/workout-timer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPersonalCare.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/workplace-experience.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamAdmin.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/yield-farmer.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamFinance.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/yoga-studio.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamPersonalCare.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/youth-program.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamSocial.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/zero-day-alert.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamCyber.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/zoning-compliance.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 9
+- Implementation paths: App_bots/DreamRealEstate.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### buddy/autonomy/README.md
@@ -27908,14 +27908,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### study_packs/trl/_sources/bots_lib-huggingface.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 6
-- Implementation paths: None detected
-- Test paths: None detected
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: App_bots/DreamCodeLab.json, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/router.py
+- Test paths: tests/test_documented_implementations_exist.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### study_packs/trl/_sources/docs_HUGGINGFACE_MASTERY_PLAN.md
