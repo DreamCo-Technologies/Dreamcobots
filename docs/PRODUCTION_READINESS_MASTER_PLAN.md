@@ -40,3 +40,16 @@ The platform may be called production-ready only after the certification workflo
 ## Live production API verification
 
 The production-readiness workflow must not receive database, Stripe, or OpenAI secret values. Store those credentials only in the production deployment environment. Configure the non-secret repository variable `DREAMCO_PRODUCTION_API_BASE_URL` to the HTTPS base URL of the deployed API. The readiness gate probes `/api/health` and reads only boolean flags for database, Stripe, Stripe webhook, and OpenAI configuration. If the URL is absent, the endpoint is unreachable, or any flag is false, production certification remains blocked. Never commit secrets or paste them into chat.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/dreamco_production_readiness.py](tools/dreamco_production_readiness.py)
+- [tools/build_dreamco_institute_resource_plan.py](tools/build_dreamco_institute_resource_plan.py)
+- [tools/dreamco_investigation_plan.py](tools/dreamco_investigation_plan.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/dreamco-investigation-planner.test.mjs](tests/dreamco-investigation-planner.test.mjs)
+- [tests/test_dreamco_production_readiness.py](tests/test_dreamco_production_readiness.py)

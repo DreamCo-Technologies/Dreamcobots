@@ -96,3 +96,15 @@ Run setup once. Restart with the export and uvicorn commands only. Open http://1
 FORMATS in hollywood_engine.py enumerates private document outputs. Frame and sample calculations use rational rates. Captioning needs supplied cues. Royalty estimates round down to cents and leave the balance unallocated. A grant share does not establish composer ownership. SVG guides are illustrative. Several IDs share one manifest snapshot. No seed replay, legal opinion, rights registration, live payouts, model training, rendering, broadcast certification or automatic publishing occurs. C2PA requests and unavailable adapters fail closed.
 
 Regenerate public_docs/hollywood-studio.md and the static Pages file with `python scripts/build_seo_site.py`. The generator reads the curated catalog and output map and updates shared navigation and the sitemap. Keep all private assets and contracts out of catalog.txt. The showcase is independent of the private portal.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/generate_buddy_multimodal_studio.py](tools/generate_buddy_multimodal_studio.py)
+- [tools/validate_buddy_connection_setup_guides.py](tools/validate_buddy_connection_setup_guides.py)
+- [website/buddy-interface-studio.html](website/buddy-interface-studio.html)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/buddy-interface-studio.test.mjs](tests/buddy-interface-studio.test.mjs)

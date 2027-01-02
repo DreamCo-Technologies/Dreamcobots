@@ -7,7 +7,7 @@ generator: "tools/build_md_library.py"
 
 # DreamCo Markdown Library Index
 
-All 2266 Markdown documents in this repository, sorted into 12 categories. Each entry links to the original file. Each category also has volumes that hold the full text of its documents in a few large files, for reading, search and model training. Machine-readable version: [library/index.json](library/index.json).
+All 2266 Markdown documents in this repository, sorted into 12 categories. Each entry links to the original file. Each category also has volumes that hold the full text of its documents in a few large files, for reading, search and model training. Machine-readable version: [library/index.json](docs/library/index.json).
 
 | Category | Documents | Volumes |
 |---|---|---|
@@ -2373,3 +2373,13 @@ General reference, research notes, knowledge-base articles and everything else.
 - [Local backend](LOCAL_BACKEND.md) — Local, cloud, and hybrid are modes.
 - [DreamCo Local Command Center](local-command-center.md) — The M5 Mac should act as Buddy's local execution workstation while GitHub remains the source of truth.
 - [Scoring criteria](../scoring-criteria.md) — A weight is a choice.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/generate_dreamco_search_index.ts](tools/generate_dreamco_search_index.ts)
+- [website/data/dreamco-search-index.js](website/data/dreamco-search-index.js)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

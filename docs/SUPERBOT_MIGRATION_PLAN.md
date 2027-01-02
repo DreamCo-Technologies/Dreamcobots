@@ -118,3 +118,15 @@ It must first be added as a capability to the appropriate Division Superbot. A s
 - Revenue workflows preserve attribution and reconciliation.
 - The repository becomes smaller in runtime complexity even if historical provenance is retained.
 - Future growth happens through capability modules, not bot proliferation.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/compile_superbot_migration.py](tools/compile_superbot_migration.py)
+- [tools/build_dreamco_institute_resource_plan.py](tools/build_dreamco_institute_resource_plan.py)
+- [tools/dreamco_investigation_plan.py](tools/dreamco_investigation_plan.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/dreamco-investigation-planner.test.mjs](tests/dreamco-investigation-planner.test.mjs)

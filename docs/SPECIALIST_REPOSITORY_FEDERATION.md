@@ -97,3 +97,8 @@ are explicit `dreamco.embedded_control`, `dreamco.inference`,
 `dreamco.memory_safe_systems`, `dreamco.apple_ui`, and
 `dreamco.orchestration`. The hint is omitted if the repository is unauthorized
 or its native language is outside the requested language set.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_digital_asset_registry.py](tests/test_digital_asset_registry.py)

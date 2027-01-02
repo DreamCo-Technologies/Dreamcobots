@@ -89,9 +89,9 @@ These are not repaired by changing test expectations, and this PR does not manuf
 
 The production gate correctly failed because required artifacts were missing, including:
 
-- `artifacts/production-readiness/live-api-health.json`
-- `artifacts/production-readiness/rollback-drill.json`
-- `artifacts/observability/benchmark-agent-traces.json`
+- artifacts/production-readiness/live-api-health.json (planned — not in the repository yet)
+- artifacts/production-readiness/rollback-drill.json (planned — not in the repository yet)
+- artifacts/observability/benchmark-agent-traces.json (planned — not in the repository yet)
 - Cost-accounting usage, provider-attribution, and budget-reconciliation evidence
 
 **Disposition:** keep the gate fail-closed. Generate these only from actual protected deployment, rollback, observability, and cost-accounting runs. Placeholder JSON would falsify readiness.
@@ -172,3 +172,13 @@ The async chat/provider work still needs a real session-store lifecycle, distrib
 - Do not close an incident solely because a new PR exists. Close only after the fix is merged or the exact-head checks demonstrate the repaired behavior and the linked issue's remaining acceptance criteria are met.
 - Keep missing evidence, unimplemented runners, unverified repositories, and unresolved security findings open.
 - Keep owner-controlled merges and protected production state unchanged.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/audit_dreamco_control_plane.py](tools/audit_dreamco_control_plane.py)
+- [tools/greenkeeper_root_cause.py](tools/greenkeeper_root_cause.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

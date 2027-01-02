@@ -64,3 +64,12 @@ Treat the laptop SwiftUI project as an Apple client prototype. Integrate API con
 ### P2 — Grok/Empire HQ UX
 
 Use the Grok repository's Empire HQ concepts as a UI experiment. Promote only components that provide measurable workflow or benchmark value over the existing client.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/generate_dreamco_repository_master_map.py](tools/generate_dreamco_repository_master_map.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

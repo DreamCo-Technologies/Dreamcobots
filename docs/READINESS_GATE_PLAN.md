@@ -42,3 +42,13 @@ A bot study task marked done is a local lesson. Production mastery still require
 - Open the operate-check fix and the API sign-in lockdown as a draft.
 - Open the data-package gate. Do not commit the O*NET zip.
 - Keep the XTTS install commented out.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/production_readiness_gate.py](tools/production_readiness_gate.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_production_readiness_gate.py](tests/test_production_readiness_gate.py)

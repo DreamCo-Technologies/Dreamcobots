@@ -316,3 +316,14 @@ The Python reference implementation lives in `training_college/college_2_supervi
 The 21 standalone tests exercise real PyTorch optimizer updates, frozen-base preservation, role-span and tokenizer validation, independent attention/label masks, padding, packed-sequence isolation, checkpoint/optimizer/scheduler restore, SHA and identity rejection, adapter load/unload/merge, PEFT configuration, and an end-to-end `certify_strategy` comparison. The local CPU test run passed 20 tests before repository CI. The CI workflow installs the pinned CPU PyTorch dependency and reruns the full contract suite.
 
 **Status boundary:** DoRA/AFT is implemented as an unverified Python strategy pending exact-head repository CI. C, Rust, and Swift DoRA/AFT implementations remain planned. The adapter is not a substitute for any of the 120 independent full-weight model targets, and no production model training is claimed by these tests.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_dreamco_training_catalog.py](tools/build_dreamco_training_catalog.py)
+- [tools/build_dreamco_training_examples.py](tools/build_dreamco_training_examples.py)
+- [tools/build_dreamco_training_factory.py](tools/build_dreamco_training_factory.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

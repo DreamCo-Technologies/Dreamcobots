@@ -143,7 +143,7 @@ Do not resolve conflicts by choosing an entire stale branch over current `main`.
 
 ## Global architecture rule
 
-All newly rebuilt bots must satisfy `framework/global_ai_sources_flow.py`, the canonical bot contract, governance/security controls, tests, static framework validation, and documentation requirements.
+All newly rebuilt bots must satisfy framework/global_ai_sources_flow.py (planned — not in the repository yet), the canonical bot contract, governance/security controls, tests, static framework validation, and documentation requirements.
 
 ## Truth rule
 

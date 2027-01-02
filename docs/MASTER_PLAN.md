@@ -111,3 +111,15 @@ A feature is complete only when its canonical implementation exists, required te
 5. Measure actual benchmark gaps before launching builder repairs.
 6. Wire Data Discovery, Universal Training Library, model-study, and low-level coding tracks into executable runtime/UI paths.
 7. Keep the repository shippable while expanding capability: small reviewed changes, tests, migration safety, and evidence first.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_dreamco_institute_resource_plan.py](tools/build_dreamco_institute_resource_plan.py)
+- [tools/dreamco_investigation_plan.py](tools/dreamco_investigation_plan.py)
+- [tools/generate_dreamco_repository_master_map.py](tools/generate_dreamco_repository_master_map.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/dreamco-investigation-planner.test.mjs](tests/dreamco-investigation-planner.test.mjs)

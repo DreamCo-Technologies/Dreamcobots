@@ -46,3 +46,16 @@ The optional Hugging Face publisher, if enabled in a future release workflow, mu
 ## Release truth
 
 A local readiness plan is not a trained checkpoint. A checkpoint is not a passed holdout. A passed holdout is not commercial clearance. Release packaging must consume actual checkpoint hashes, independent evaluation attestations, complete SBOM/license evidence and human release approval.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_buddy_self_bootcamp.py](tools/build_buddy_self_bootcamp.py)
+- [server/buddy-local-chat-adapter.ts](server/buddy-local-chat-adapter.ts)
+- [server/buddy-self-improvement-policy.ts](server/buddy-self-improvement-policy.ts)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/buddy-local-chat-adapter.test.ts](tests/buddy-local-chat-adapter.test.ts)
+- [tests/buddy-self-improvement-policy.test.ts](tests/buddy-self-improvement-policy.test.ts)

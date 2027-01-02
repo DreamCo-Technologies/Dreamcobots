@@ -68,3 +68,12 @@ The architecture should make it easy for contributors to add a capability, prove
 ## Completeness objective
 
 The taxonomy is deliberately broad but not considered complete. Missing domains are expected to be discovered through repository audits, user requests, benchmark gaps, industry research, and developer contributions.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_universal_capability_benchmark.py](tools/build_universal_capability_benchmark.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

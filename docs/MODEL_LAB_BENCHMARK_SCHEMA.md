@@ -62,3 +62,15 @@ This schema is intended to cover every current and future model in the DreamCo r
 ## No fabricated data
 
 Unknown values remain unknown. Reported claims and independently reproduced results are stored separately.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [server/model-benchmark-policy.ts](server/model-benchmark-policy.ts)
+- [shared/model-benchmark-targets.ts](shared/model-benchmark-targets.ts)
+- [tools/build_model_benchmark_scorecard.py](tools/build_model_benchmark_scorecard.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/model-benchmark-policy.test.ts](tests/model-benchmark-policy.test.ts)

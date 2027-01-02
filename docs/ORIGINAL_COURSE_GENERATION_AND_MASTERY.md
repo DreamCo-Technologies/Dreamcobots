@@ -84,3 +84,15 @@ A passed lab is required before teach-back can be recorded. The runner stores th
 ## Workflow artifacts
 
 The PR workflow runs taxonomy and generator tests, generates all 34 scaffolds, and uploads the catalog and manifest. The scheduled daily workflow archives its generated bundle and daily evidence. CI must pass on the exact PR head before merge.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/build_buddy_pages_mastery_evidence.py](tools/build_buddy_pages_mastery_evidence.py)
+- [tools/validate_buddy_library_mastery_work_queue.py](tools/validate_buddy_library_mastery_work_queue.py)
+- [tools/dreamco_division_mastery_orchestrator.py](tools/dreamco_division_mastery_orchestrator.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_dreamco_division_mastery_orchestrator.py](tests/test_dreamco_division_mastery_orchestrator.py)

@@ -79,3 +79,8 @@ Human rights review remains required.
 Use the canonical asset-level rights gate with complete, pinned evidence for
 each asset and obtain the required human approval. Do not treat an offline
 audit receipt as a digital signature or legal opinion.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_license_provenance_gate.py](tests/test_license_provenance_gate.py)

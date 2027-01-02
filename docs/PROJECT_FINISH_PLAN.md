@@ -66,3 +66,10 @@ An AI model can study lessons and take tests before any new model is trained. Th
 The [DreamCo Institute](../website/dreamco-institute.html) has five colleges, a course catalog, and a registrar. Each of the 120 programs has seven stages, from orientation to a capstone. The 55 divisions have a hands-on track. The 65 MasterBots have a trainer track, where they practice routing, coaching, and grading. People, AI agents, and robots each see how to study and what proof to keep.
 
 These are study plans. DreamCo is not an accredited school, and no model or robot has completed a program.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_dreamco_institute_catalog_build.py](tests/test_dreamco_institute_catalog_build.py)
+- [tests/test_dreamco_institute_programs.py](tests/test_dreamco_institute_programs.py)
+- [tests/test_dreamco_institute_registrar.py](tests/test_dreamco_institute_registrar.py)

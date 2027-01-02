@@ -43,3 +43,16 @@ python -m pytest -q tests/test_masterbot_registry_bridge.py tests/test_implement
 ```
 
 GitHub Actions runs the same focused offline suite on pull requests touching the bridge, API, Command Center, or tests.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/fleet_runtime/masterbot_registry.py](buddy/fleet_runtime/masterbot_registry.py)
+- [tools/audit_bootcamp_division_masterbot_coverage.py](tools/audit_bootcamp_division_masterbot_coverage.py)
+- [tools/build_masterbot_division_crosswalk.py](tools/build_masterbot_division_crosswalk.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/masterbot-registry.test.mjs](tests/masterbot-registry.test.mjs)
+- [tests/test_masterbot_registry_bridge.py](tests/test_masterbot_registry_bridge.py)

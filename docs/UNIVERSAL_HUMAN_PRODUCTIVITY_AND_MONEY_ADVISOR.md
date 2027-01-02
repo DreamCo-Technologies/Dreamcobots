@@ -105,3 +105,9 @@ The branch now includes `buddy/universal_assistance.py`, a thin entry point that
 - The adapter always returns non-executed planning output. A candidate that passes evidence screening still stops at human review; spending and external actions remain disabled.
 
 The focused tests cover catalog routing, invalid audience/domain rejection, evidence-label truthfulness, bounded result counts, existing router delegation, zero-budget behavior, and deceptive-opportunity rejection. CI must pass on this PR head before the integration slice is considered repository-tested. Live providers, user-facing chat/UI integration, tenant-scoped persistent profiles, and production execution remain separate unverified work.
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_buddy_universal_assistance.py](tests/test_buddy_universal_assistance.py)
+- [tests/test_universal_assistance_catalog.py](tests/test_universal_assistance_catalog.py)

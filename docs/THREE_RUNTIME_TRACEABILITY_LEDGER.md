@@ -7,7 +7,7 @@ Snapshot: 2026-11-23 local time (GitHub API timestamps may be 2026-11-24 UTC). T
 | Candidate | Repository | Canonical responsibility | Current evidence | Remaining gate |
 |---|---|---|---|---|
 | Python reference | `DreamCo-Technologies/Dreamcobots` | Buddy orchestration, division registry, provider policy, data, tokenizers, training, evaluation, benchmark definitions and release evidence | Main repository; multiple Python contract and training PRs merged | Complete remaining PR reconciliation; verify live DB/storage/queue/compute integrations; run actual approved tokenizer/weight training; private holdout and release gates |
-| Apple C | `ireanjordan24/dreamcobots` | Portable native runtime and later Apple Silicon execution adapter | `core-c/` CMake project, public header, source, C tests and `.github/workflows/dreamco-c-runtime.yml`; C workflow has successful runs on `main` and `feat/dreamco-c-runtime-foundation`; an earlier run failed on both OS matrix jobs | Reconcile branch/main history; investigate old Build failure; add shared contract fixtures, runtime implementation and benchmark evidence only after Python completion |
+| Apple C | `ireanjordan24/dreamcobots` | Portable native runtime and later Apple Silicon execution adapter | `core-c/` CMake project, public header, source, C tests and .github/workflows/dreamco-c-runtime.yml (planned — not in the repository yet); C workflow has successful runs on `main` and `feat/dreamco-c-runtime-foundation`; an earlier run failed on both OS matrix jobs | Reconcile branch/main history; investigate old Build failure; add shared contract fixtures, runtime implementation and benchmark evidence only after Python completion |
 | Apple Swift | `ireanjordan24/dreamcobots` | Existing macOS UI/provider/orchestration candidate | `dreamco/ContentView.swift`, `dreamco/OpenRouterService.swift`, `dreamco/dreamcoApp.swift`, Xcode project, unit tests and UI tests exist | Preserve app and provider path; add a dedicated Xcode build/test workflow and shared task/provider contract conformance after Python completion |
 
 ## Python-first work reconciliation
@@ -25,7 +25,7 @@ Snapshot: 2026-11-23 local time (GitHub API timestamps may be 2026-11-24 UTC). T
 
 ## Apple repository workflow evidence
 
-- C workflow: `.github/workflows/dreamco-c-runtime.yml`.
+- C workflow: .github/workflows/dreamco-c-runtime.yml (planned — not in the repository yet).
 - Successful run on Apple repository `main`: [run 45334180626](https://github.com/ireanjordan24/dreamcobots/actions/runs/45334180626).
 - Successful run on `feat/dreamco-c-runtime-foundation`: [run 45333790023](https://github.com/ireanjordan24/dreamcobots/actions/runs/45333790023).
 - Earlier failed C matrix run: [run 45333715060](https://github.com/ireanjordan24/dreamcobots/actions/runs/45333715060); both Ubuntu and macOS Build steps failed. Preserve and diagnose this evidence; later success does not erase the failure.

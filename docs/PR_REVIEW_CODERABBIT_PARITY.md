@@ -85,3 +85,13 @@ DreamCo should periodically run a feature-by-feature evaluation against the curr
 6. blocked by dependency/permission.
 
 The goal is not to copy CodeRabbit. The goal is to build an open, inspectable, benchmark-driven PR operating system that can meet or exceed useful review capabilities while adding DreamCo's capability graph, benchmark loop, recovery engine, model council, and evidence lineage.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/dreamco_10pillar_extensions.py](tools/dreamco_10pillar_extensions.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_dreamco_10pillar_extensions.py](tests/test_dreamco_10pillar_extensions.py)

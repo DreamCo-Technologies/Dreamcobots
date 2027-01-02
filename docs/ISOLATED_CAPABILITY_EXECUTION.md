@@ -34,3 +34,12 @@ Choose any local clone and repeat the command with another path to search differ
 The receipt's SHA-256 binds the sorted compact JSON envelope (without the digest field). It is not a signature or independent proof. Worktree status reports observed staged or missing tracked-file changes, otherwise unknown; committed-tree results never imply an uncommitted checkout is clean. Review the local report before sharing it: relative names may be private. No source snippets or raw diagnostics are exported. Use a trusted Git/Python installation and do not modify the clone concurrently. Exit 1 indicates a static failure, 2 indicates no complete receipt; exit 0 does not imply all components ran or production readiness.
 
 For real runtime checks, inspect the project's code and licenses first, obtain explicit permission and use a separately configured offline sandbox with no credentials, network, or repository write access. The existing constrained capability executor accepts compiler-generated candidates and is not a blanket arbitrary-project runner. This audit never authorizes repair, release, benchmark claims or training. Third-party source and reports require separate rights/consent before training or publishing.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/builder/isolated_capability_executor.py](buddy/builder/isolated_capability_executor.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

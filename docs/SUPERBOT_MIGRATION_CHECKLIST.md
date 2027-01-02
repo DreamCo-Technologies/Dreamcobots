@@ -66,3 +66,12 @@ Use this checklist for every Division Superbot. The migration is complete only w
 - [ ] Rollback manifest recorded.
 - [ ] Duplicate implementation marked deprecated.
 - [ ] Removal approved only after parity.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/compile_superbot_migration.py](tools/compile_superbot_migration.py)
+
+## Test references
+
+No focused behaviour test exists yet for this implementation. Existence of the documented implementation files is checked by [tests/test_documented_implementations_exist.py](tests/test_documented_implementations_exist.py); a focused behaviour test is still needed.

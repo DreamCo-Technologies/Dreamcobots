@@ -124,3 +124,15 @@ Model versions, licenses, pricing, APIs, weights and capabilities change. Every 
 ## Public/commercial boundary
 
 The prospectus may explain publicly available service information and use cases. It must not scrape or publish private information, expose credentials, bypass access restrictions, or imply endorsement by a provider.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/bootcamp/model_capability_parity.py](buddy/bootcamp/model_capability_parity.py)
+- [tools/build_500_model_prospectus_matrix.py](tools/build_500_model_prospectus_matrix.py)
+- [tools/build_customer_model_plan.py](tools/build_customer_model_plan.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_model_capability_parity.py](tests/test_model_capability_parity.py)

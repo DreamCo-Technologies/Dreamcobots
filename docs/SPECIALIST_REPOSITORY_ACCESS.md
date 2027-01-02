@@ -4,7 +4,7 @@ Dreamcobots keeps specialist discovery read-only. The central CI workflow always
 
 ## Optional live verification
 
-To let GitHub Actions fetch the actual `dreamco-repo.json` and `contracts/buddy-integration.json` files from all 14 specialist repositories, configure an organization-approved, fine-grained read-only token as the Actions secret:
+To let GitHub Actions fetch the actual `dreamco-repo.json` and contracts/buddy-integration.json (planned — not in the repository yet) files from all 14 specialist repositories, configure an organization-approved, fine-grained read-only token as the Actions secret:
 
 - Secret name: `DREAMCO_SPECIALIST_READ_TOKEN`
 - Resource owner: `DreamCo-Technologies`
@@ -19,3 +19,15 @@ When this secret is present, `.github/workflows/specialist-repository-contract.y
 ## Readiness truth
 
 A successful local catalog test is not proof that a specialist's domain implementation is complete. All 14 remain `review_pending` until domain tests, integration execution, security checks, immutable release evidence, and human review are complete.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/buddy_local_repository.py](tools/buddy_local_repository.py)
+- [tools/validate_buddy_division_specialist_courses.py](tools/validate_buddy_division_specialist_courses.py)
+- [buddy_os/assets/specialist_repository_registry.py](buddy_os/assets/specialist_repository_registry.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_specialist_repository_registry.py](tests/test_specialist_repository_registry.py)

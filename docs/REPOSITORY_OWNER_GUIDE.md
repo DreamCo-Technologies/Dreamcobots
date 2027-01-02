@@ -98,3 +98,15 @@ The portfolio interface now contains the 1,051 canonical profiles **plus 262 sep
 The Project coverage tab links safe feature families to existing source and names the gaps. A private local audit retrieved 48 conversations, 1,241 turns and 1,241 user-message records. One visible conversation could not be read because its conversation tree is corrupt; four content blocks were truncated by the access tool; four attachment references have no retrieved contents. The app listing is limited to 50 recent tasks, so this is not proof that every project conversation has been enumerated. A complete project export is required to close those source-coverage gaps. Raw chats, credentials and personal information are not published.
 
 The branch-health public report generator now uses neutral display labels for legacy platform names and preserves source commit SHAs, PR references, health scores, counts and the original scan timestamp. Display labels are explicitly marked and must not be used as Git refs. This resolves the locally reproduced branding preflight failure without changing its rules or declaring failed checks passed.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/generate_dreamco_repository_master_map.py](tools/generate_dreamco_repository_master_map.py)
+- [tools/generate_repository_guide.py](tools/generate_repository_guide.py)
+- [website/repository-guide.html](website/repository-guide.html)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_repository_guide.py](tests/test_repository_guide.py)

@@ -118,3 +118,14 @@ Run `npm run test:superbots`, then `python3 tools/fleet_daily_factory.py plan --
 `python3 tools/build_grok_package.py --out /tmp/grok-package --evidence /tmp/summary.json` creates every-file before/after inventory and division-sized work orders. Load only the relevant division to conserve context. Static scans and shared smoke tests do not replace independent specialist tests or qualified scientific validation.
 
 The Pages catalog reads the single canonical crosswalk from raw.githubusercontent.com, following the existing file-browser pattern. It is not duplicated into the size-limited website directory. The file prospectus reads distinct staged template blobs when a case-insensitive checkout aliases the existing uppercase/lowercase PR templates.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [tools/validate_dreamco_mastery_registry.py](tools/validate_dreamco_mastery_registry.py)
+- [tools/proposal_registry.py](tools/proposal_registry.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_proposal_registry.py](tests/test_proposal_registry.py)

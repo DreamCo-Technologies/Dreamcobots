@@ -73,3 +73,17 @@ When sources disagree, preserve both observations, score source quality, apply d
 ## Privacy and access
 
 The shared model must enforce ownership and permission boundaries. Cross-division reuse means controlled capability access, not unrestricted access to all underlying data.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy_os/intelligence/branching_world_model.py](buddy_os/intelligence/branching_world_model.py)
+- [buddy_os/intelligence/world_model.py](buddy_os/intelligence/world_model.py)
+- [buddy_os/intelligence/world_model_confidence.py](buddy_os/intelligence/world_model_confidence.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_branching_world_model.py](tests/test_branching_world_model.py)
+- [tests/test_world_model.py](tests/test_world_model.py)
+- [tests/test_world_model_confidence.py](tests/test_world_model_confidence.py)

@@ -70,3 +70,14 @@ python tools/markdown_capability_compiler.py --write --output-dir build/capabili
 ## Current boundary
 
 This increment supplies the structured parser, canonical registry validation, candidate bundle writer and focused tests. It does not claim that the isolated executor, 65 lane-specific runners, independent benchmark adapters, or release attestations are complete.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/builder/markdown_capability_compiler.py](buddy/builder/markdown_capability_compiler.py)
+- [tools/markdown_capability_compiler.py](tools/markdown_capability_compiler.py)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/test_markdown_capability_compiler.py](tests/test_markdown_capability_compiler.py)

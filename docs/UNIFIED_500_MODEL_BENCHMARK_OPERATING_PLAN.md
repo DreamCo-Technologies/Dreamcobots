@@ -80,3 +80,16 @@ The workflow must not silently trigger paid model/API calls. Evaluations requiri
 ## Benchmark interpretation
 
 A reference model is a comparator, not universal ground truth. Results are task- and condition-specific. A single overall score must not hide capability-specific strengths and weaknesses.
+
+## Implementation references
+
+Closest existing implementation files by name/topic match (verify behaviour before relying on them):
+- [buddy/models/unified_model_fleet.py](buddy/models/unified_model_fleet.py)
+- [server/model-benchmark-policy.ts](server/model-benchmark-policy.ts)
+- [shared/model-benchmark-targets.ts](shared/model-benchmark-targets.ts)
+
+## Test references
+
+Existing tests matching the referenced implementation by name (run them for acceptance evidence; linking is not proof they pass):
+- [tests/model-benchmark-policy.test.ts](tests/model-benchmark-policy.test.ts)
+- [tests/test_unified_model_fleet.py](tests/test_unified_model_fleet.py)
