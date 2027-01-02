@@ -134,14 +134,17 @@ class PublicSearchVisibilityTests(unittest.TestCase):
             catalog.write_text(json.dumps({"documents": [], "categories": [category]}))
             programs = root / "programs.json"
             programs.write_text('{"programs":[]}')
-            with patch.multiple(
-                library,
-                ROOT=root,
-                CATALOG=catalog,
-                PROGRAMS=programs,
-                LIBRARY_INDEX=root / "index.json",
-                EXCLUSIONS=root / "exclusions.json",
-            ), patch.object(library, "tracked_markdown", return_value=names):
+            with (
+                patch.multiple(
+                    library,
+                    ROOT=root,
+                    CATALOG=catalog,
+                    PROGRAMS=programs,
+                    LIBRARY_INDEX=root / "index.json",
+                    EXCLUSIONS=root / "exclusions.json",
+                ),
+                patch.object(library, "tracked_markdown", return_value=names),
+            ):
                 result = library.build(site)
             self.assertEqual(result["documents"], 2)
             self.assertEqual(result["withheld"], 2)
@@ -178,9 +181,10 @@ class PublicSearchVisibilityTests(unittest.TestCase):
                 file.relative_to(root).as_posix()
                 for file in (visible, held_file, volume)
             ]
-            with patch.multiple(
-                library, ROOT=root, EXCLUSIONS=root / "exclusions.json"
-            ), patch.object(library, "tracked_markdown", return_value=names):
+            with (
+                patch.multiple(library, ROOT=root, EXCLUSIONS=root / "exclusions.json"),
+                patch.object(library, "tracked_markdown", return_value=names),
+            ):
                 selected, held = library.select_public()
                 self.assertEqual(list(selected), ["docs/guide.md"])
                 self.assertTrue(set(names[1:]) <= held)
