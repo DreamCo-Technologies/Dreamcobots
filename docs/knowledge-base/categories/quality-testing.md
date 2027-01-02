@@ -2,7 +2,8 @@
 
 Test plans, QA, validation, acceptance criteria, regression, and reliability engineering.
 
-**Documents:** 10  
+**Documents:** 10
+
 **Classification:** deterministic path/title heuristic; review the catalog before treating this assignment as authoritative.
 
 ## Documents

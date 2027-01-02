@@ -9137,6 +9137,11 @@
     },
     {
       "from": "buddy:learning-os",
+      "to": "repo:9fb4dc70fd8e163f",
+      "type": "routes_to"
+    },
+    {
+      "from": "buddy:learning-os",
       "to": "repo:b1980a73e7e3a23b",
       "type": "routes_to"
     },
@@ -42363,6 +42368,20 @@
     },
     {
       "categories": [
+        "wrappers_adapters"
+      ],
+      "evidence": [
+        "tests/test_sim_college_vocational_bridge.py"
+      ],
+      "id": "repo:9fb4dc70fd8e163f",
+      "kind": "repository_component",
+      "name": "test_sim_college_vocational_bridge.py",
+      "readiness": "source_verified",
+      "source_path": "tests/test_sim_college_vocational_bridge.py",
+      "status": "connected"
+    },
+    {
+      "categories": [
         "runtime_workflows"
       ],
       "evidence": [
@@ -63454,13 +63473,13 @@
         "learning",
         "benchmarks"
       ],
-      "competitor_or_baseline_count": 2431,
+      "competitor_or_baseline_count": 2432,
       "evidence": [],
       "id": "referenced-source-index",
       "kind": "referenced_source_index",
       "name": "Repository study and benchmark source index",
       "readiness": "terms_and_authorization_required",
-      "reference_count": 11558,
+      "reference_count": 11573,
       "resolution": "Rebuild the graph to resolve each individual tracked URL from repository source before use.",
       "source_path": "tools/build_buddy_learning_os_connection_graph.py",
       "status": "partial"
@@ -63480,22 +63499,22 @@
       "resources": 213,
       "runtime_workflows": 503,
       "tools": 730,
-      "wrappers_adapters": 111
+      "wrappers_adapters": 112
     },
-    "competitor_or_baseline_reference_count": 2431,
-    "edge_count": 3312,
-    "external_reference_count": 11558,
-    "node_count": 3313,
+    "competitor_or_baseline_reference_count": 2432,
+    "edge_count": 3313,
+    "external_reference_count": 11573,
+    "node_count": 3314,
     "readiness_counts": {
       "adapter_ready": 10,
       "credentials_required": 3,
       "owner_export_required": 1,
       "repository_verified": 1,
-      "source_verified": 3297,
+      "source_verified": 3298,
       "terms_and_authorization_required": 1
     },
     "status_counts": {
-      "connected": 3298,
+      "connected": 3299,
       "partial": 15
     },
     "unlinked_node_count": 0

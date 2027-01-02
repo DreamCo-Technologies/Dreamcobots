@@ -2,7 +2,8 @@
 
 Generated reports, audit findings, evidence records, status summaries, and decision support.
 
-**Documents:** 77  
+**Documents:** 77
+
 **Classification:** deterministic path/title heuristic; review the catalog before treating this assignment as authoritative.
 
 ## Documents

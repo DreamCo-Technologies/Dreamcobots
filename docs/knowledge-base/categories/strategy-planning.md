@@ -2,7 +2,8 @@
 
 Strategic plans, roadmaps, proposals, milestones, initiatives, and delivery sequencing.
 
-**Documents:** 24  
+**Documents:** 24
+
 **Classification:** deterministic path/title heuristic; review the catalog before treating this assignment as authoritative.
 
 ## Documents

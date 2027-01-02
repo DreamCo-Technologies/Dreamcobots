@@ -2,7 +2,8 @@
 
 Reference material, source notes, historical context, and general knowledge documents.
 
-**Documents:** 172  
+**Documents:** 172
+
 **Classification:** deterministic path/title heuristic; review the catalog before treating this assignment as authoritative.
 
 ## Documents

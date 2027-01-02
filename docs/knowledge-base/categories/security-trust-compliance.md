@@ -2,7 +2,8 @@
 
 Security, privacy, consent, governance controls, licensing, legal obligations, and risk.
 
-**Documents:** 12  
+**Documents:** 12
+
 **Classification:** deterministic path/title heuristic; review the catalog before treating this assignment as authoritative.
 
 ## Documents

@@ -43,6 +43,7 @@ class RepositoryDependencyAuditTest(unittest.TestCase):
         self.assertIn("fastapi", roots)
         self.assertIn("pydantic", roots)
         self.assertIn("jwt", roots)
+        self.assertIn("playwright", roots)
 
     def test_media_studio_nested_packages_are_recognized_as_local(self) -> None:
         roots = local_python_roots()

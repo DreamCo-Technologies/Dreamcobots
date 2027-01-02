@@ -1,6 +1,10 @@
 {"schema":"dreamco.file_prospectus.shard.v1","shard":"divisions","rows":[
 ["divisions/DreamArts/bots.json",10,"auto-summary: json file 'bots' in divisions/DreamArts",0,1229,0,[],0,[],24],
+["divisions/gaming_studio/asset_foundry.py",44,"Deterministic original low-poly creator props, independent of game runtime.",1,1229,0,["buddy_os/server/sim_college_api.py","divisions/gaming_studio/world_college_sim.py"],5,["tests/test_asset_foundry.py","tests/test_sim_college_vocational_bridge.py"],24],
+["divisions/gaming_studio/npc_personality.py",44,"Local, deterministic NPC personality, needs and social relationships.",1,1229,0,["buddy_os/server/sim_college_api.py","tests/test_npc_personality.py"],2,["tests/test_npc_personality.py"],24],
 ["divisions/gaming_studio/unified_game_ir.py",44,"Offline game graph validation; estimates are not runtime measurements.",1,1229,0,["tests/test_gaming_ir_validation.py"],1,["tests/test_gaming_ir_validation.py"],24],
+["divisions/gaming_studio/world_college_sim.py",44,"Sim College vocational bridge: actual authored virtual lab execution.",1,1229,0,["buddy_os/server/sim_college_api.py","scripts/verify_sim_college_browser.py"],3,["tests/test_sim_college_vocational_bridge.py"],24],
+["divisions/gaming_studio/world_law_sim.py",44,"Offline game-law learning scenarios; no actual legal advice or legal authority.",1,1229,0,["buddy_os/server/sim_college_api.py","tests/test_world_law_sim.py"],2,["tests/test_world_law_sim.py"],24],
 ["divisions/media_studio/__init__.py",44,"Local Hollywood Studio extensions for Buddy Media Foundry.",1,1229,0,["divisions/media_studio/hollywood_engine.py","divisions/media_studio/music_engine.py"],5,["tests/test_hollywood_studio.py","tests/test_music_studio.py"],24],
 ["divisions/media_studio/api_server.py",44,"Unified entry point.",1,1229,0,["tests/test_media_studio_api.py"],1,["tests/test_media_studio_api.py"],24],
 ["divisions/media_studio/capability_registry.py",44,"auto-summary: python file 'capability registry' in divisions/media_studio",0,1229,0,["divisions/media_studio/hollywood_engine.py","divisions/media_studio/portal.py"],4,["tests/test_hollywood_studio.py"],24],

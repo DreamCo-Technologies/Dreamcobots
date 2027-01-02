@@ -2,7 +2,11 @@ from __future__ import annotations
 
 import unittest
 
-from scripts.build_markdown_knowledge_base import build_catalog, classify_new_document
+from scripts.build_markdown_knowledge_base import (
+    build_catalog,
+    classify_new_document,
+    render_category_index,
+)
 
 
 def base_catalog():
@@ -63,6 +67,13 @@ def base_catalog():
 
 
 class MarkdownKnowledgeBaseGeneratorTests(unittest.TestCase):
+    def test_category_markdown_uses_clean_paragraph_breaks(self):
+        category = base_catalog()["categories"][0]
+        category["count"] = 2
+        rendered = render_category_index(category, [])
+        self.assertIn("**Documents:** 2\n\n**Classification:**", rendered)
+        self.assertTrue(all(line == line.rstrip() for line in rendered.splitlines()))
+
     def test_new_document_classification_is_conservative_and_deterministic(self):
         self.assertEqual(
             classify_new_document("docs/BUDDY_ONET_31_TASK_SNAPSHOT_IMPORT.md")[:3],

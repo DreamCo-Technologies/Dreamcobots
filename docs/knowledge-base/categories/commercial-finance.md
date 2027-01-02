@@ -2,7 +2,8 @@
 
 Business operations, revenue, pricing, finance, payments, contracts, and marketplace operations.
 
-**Documents:** 22  
+**Documents:** 22
+
 **Classification:** deterministic path/title heuristic; review the catalog before treating this assignment as authoritative.
 
 ## Documents
