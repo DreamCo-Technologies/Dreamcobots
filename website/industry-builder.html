@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Industry Builder — design with real tools, equipment and software</title><link rel="stylesheet" href="styles.css">
+<style>.ib-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.ib button{margin:3px}</style></head>
+<body><div id="nav-placeholder"></div><script src="nav.js"></script>
+<main class="container">
+<h1>Industry Builder</h1>
+<p>Design structures for <strong>every industry</strong> — construction, interior design, architecture, automotive, farming, healthcare and more — using the real <strong>equipment, tools, and software</strong> each industry uses. Add items to your plan, get a rough cost estimate, and export it.</p>
+<label>Industry <select id="industry"></select></label>
+<div class="ib-grid" id="lists"></div>
+<section class="card"><h2>Your plan</h2><pre id="plan-out">Nothing added yet.</pre>
+<button id="export" class="btn" type="button">Download plan (JSON)</button>
+<button id="clear" class="btn" type="button">Clear</button></section>
+<p><a href="real-city-builder.html">Real City Builder</a> · <a href="open-city.html">Open City game</a> · <a href="game-categories.html">All game categories</a></p>
+</main>
+<script src="industry-core.js"></script>
+<script>
+(function(){"use strict";
+var I=window.DreamIndustry,$=function(id){return document.getElementById(id)},plan=[];
+I.INDUSTRIES.forEach(function(ind){var o=document.createElement("option");o.value=ind.id;o.textContent=ind.name;$("industry").appendChild(o);});
+function render(){
+  var ind=I.INDUSTRIES.find(function(i){return i.id===$("industry").value});
+  var groups=[["structure","Structures to design",ind.structures],["equipment","Equipment",ind.equipment],
+    ["tool","Tools",ind.tools],["software","Industry software",ind.software]];
+  $("lists").innerHTML="";
+  groups.forEach(function(g){
+    var sec=document.createElement("section");sec.className="card ib";
+    sec.innerHTML="<h2>"+g[1]+"</h2>";
+    g[2].forEach(function(name){
+      var b=document.createElement("button");b.type="button";b.className="btn btn-outline";b.textContent="+ "+name;
+      b.addEventListener("click",function(){plan.push({kind:g[0],name:name});showPlan();});
+      sec.appendChild(b);
+    });
+    $("lists").appendChild(sec);
+  });
+  showPlan();
+}
+function showPlan(){
+  if(!plan.length){$("plan-out").textContent="Nothing added yet.";return;}
+  var est=I.estimate(plan),val=I.validatePlan($("industry").value,plan);
+  $("plan-out").textContent=plan.map(function(p){return p.kind+": "+p.name;}).join("\n")+
+    "\n\nRough estimate: $"+est.total.toLocaleString()+"\n"+est.note+
+    (val.problems.length?"\nNotes: "+val.problems.join("; "):"\nPlan checks out for this industry.");
+}
+$("industry").addEventListener("change",function(){plan=[];render();});
+$("clear").addEventListener("click",function(){plan=[];showPlan();});
+$("export").addEventListener("click",function(){
+  var blob=new Blob([JSON.stringify({industry:$("industry").value,plan:plan,estimate:I.estimate(plan)},null,2)],{type:"application/json"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="industry-plan.json";a.click();
+});
+render();
+})();
+</script></body></html>
